@@ -37,4 +37,32 @@ public class Canvas {
     public void drawImage(Image image, int x, int y) {
         graphics.drawImage(image, x, y, null);
     }
+
+    // Draws the whole image resized to width x height.
+    public void drawImage(Image image, int x, int y, int width, int height) {
+        graphics.drawImage(image, x, y, width, height, null);
+    }
+
+    // Draws one part of an image (the source rectangle), at its original size.
+    public void drawImage(Image image, Rectangle source, int x, int y) {
+        drawImage(image, source, x, y, source.width, source.height);
+    }
+
+    // Draws one part of an image (the source rectangle), resized to width x height.
+    public void drawImage(Image image, Rectangle source, int x, int y, int width, int height) {
+        graphics.drawImage(image,
+                x, y, x + width, y + height,
+                source.x, source.y, source.x + source.width, source.y + source.height,
+                null);
+    }
+
+    // Opacity of everything drawn afterwards: 0 = invisible, 1 = fully visible.
+    public void setOpacity(float opacity) {
+        float clamped = Math.max(0f, Math.min(1f, opacity));
+        graphics.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, clamped));
+    }
+
+    public void resetOpacity() {
+        graphics.setComposite(AlphaComposite.SrcOver);
+    }
 }

@@ -28,6 +28,11 @@ public abstract class StaticActor {
         return new Rectangle(x, y, width, height);
     }
 
+    // Used to decide the drawing order: actors lower on the screen are drawn last (in front).
+    public int getDepth() {
+        return y + height;
+    }
+
     public int getX() {
         return x;
     }

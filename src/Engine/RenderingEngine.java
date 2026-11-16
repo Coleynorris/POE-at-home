@@ -6,22 +6,21 @@ import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
 
 public class RenderingEngine {
-    private final int WINDOW_WIDTH = 800;
-    private final int WINDOW_HEIGHT = 536;
-
     private JPanel mainPanel;
     private Screen screen;
 
     private BufferedImage bufferedImage;
+    private Graphics2D bufferGraphics;
 
     public RenderingEngine() {
         initializeScreen();
         initializePanel();
+        initializeBuffer();
     }
 
     private void initializePanel() {
         mainPanel = new JPanel();
-        mainPanel.setBackground(Color.BLUE);
+        mainPanel.setBackground(Color.BLACK);
         mainPanel.setFocusable(true);
         mainPanel.setDoubleBuffered(true);
         screen.setPanel(mainPanel);
@@ -33,7 +32,12 @@ public class RenderingEngine {
 
     private void initializeScreen() {
         screen = new Screen();
-        screen.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        screen.setSize(Config.WINDOW_WIDTH, Config.WINDOW_HEIGHT);
+    }
+
+    private void initializeBuffer() {
+        bufferedImage = ImageLoader.createCompatibleImage(
+                Config.GAME_WIDTH, Config.GAME_HEIGHT, Transparency.OPAQUE);
     }
 
     public void start() {
@@ -41,39 +45,86 @@ public class RenderingEngine {
     }
 
     public Canvas buildCanvas() {
-        bufferedImage = new BufferedImage(WINDOW_WIDTH, WINDOW_HEIGHT,
-                BufferedImage.TYPE_INT_RGB);
-        Graphics2D bufferEngine = bufferedImage.createGraphics();
-        bufferEngine.setRenderingHints(buildRenderingHints());
-        return new Canvas(bufferEngine);
+        disposeBufferGraphics();
+        bufferGraphics = bufferedImage.createGraphics();
+        bufferGraphics.setRenderingHints(buildRenderingHints());
+        bufferGraphics.setPaint(Color.BLACK);
+        bufferGraphics.fillRect(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight());
+        return new Canvas(bufferGraphics);
     }
 
     private RenderingHints buildRenderingHints() {
         RenderingHints hints = new RenderingHints(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
-        hints.put(RenderingHints.KEY_RENDERING,
-                RenderingHints.VALUE_RENDER_QUALITY);
+        hints.put(RenderingHints.KEY_INTERPOLATION, getInterpolation());
         return hints;
     }
 
+    // Smooth (bilinear) scaling looks better but is much slower at this resolution.
+    private Object getInterpolation() {
+        return Config.SMOOTH_SCALING
+                ? RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
+    }
+
+    // Size of the game area (internal resolution), not of the window.
     public int getWidth() {
-        return mainPanel.getWidth();
+        return bufferedImage.getWidth();
     }
 
     public int getHeight() {
-        return mainPanel.getHeight();
+        return bufferedImage.getHeight();
     }
 
     public void drawOnScreen() {
+        disposeBufferGraphics();
         Graphics2D graphics = (Graphics2D) mainPanel.getGraphics();
-
-        graphics.drawImage(bufferedImage, 0, 0,
-                screen.getWidth(), screen.getHeight(),
-                0,0,
+        if (graphics == null) {
+            return;
+        }
+        Rectangle viewport = getViewport();
+        drawBars(graphics, viewport);
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, getInterpolation());
+        graphics.drawImage(bufferedImage,
+                viewport.x, viewport.y,
+                viewport.x + viewport.width, viewport.y + viewport.height,
+                0, 0,
                 bufferedImage.getWidth(), bufferedImage.getHeight(),
                 null);
         graphics.dispose();
+    }
+
+    // Area of the window where the game is drawn: as large as possible
+    // while keeping the game's aspect ratio (black bars fill the rest).
+    public Rectangle getViewport() {
+        int panelWidth = mainPanel.getWidth();
+        int panelHeight = mainPanel.getHeight();
+        double scale = Math.min(
+                (double) panelWidth / bufferedImage.getWidth(),
+                (double) panelHeight / bufferedImage.getHeight());
+        int width = (int) Math.round(bufferedImage.getWidth() * scale);
+        int height = (int) Math.round(bufferedImage.getHeight() * scale);
+        return new Rectangle((panelWidth - width) / 2, (panelHeight - height) / 2, width, height);
+    }
+
+    private void drawBars(Graphics2D graphics, Rectangle viewport) {
+        int panelWidth = mainPanel.getWidth();
+        int panelHeight = mainPanel.getHeight();
+        graphics.setPaint(Color.BLACK);
+        graphics.fillRect(0, 0, viewport.x, panelHeight);
+        graphics.fillRect(viewport.x + viewport.width, 0,
+                panelWidth - viewport.x - viewport.width, panelHeight);
+        graphics.fillRect(0, 0, panelWidth, viewport.y);
+        graphics.fillRect(0, viewport.y + viewport.height,
+                panelWidth, panelHeight - viewport.y - viewport.height);
+    }
+
+    private void disposeBufferGraphics() {
+        if (bufferGraphics != null) {
+            bufferGraphics.dispose();
+            bufferGraphics = null;
+        }
     }
 
     public void stop() {
