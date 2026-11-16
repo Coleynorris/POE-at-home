@@ -34,6 +34,13 @@ public class Canvas {
         graphics.drawString(string, x, y);
     }
 
+    // Size, in game pixels, of the text drawn afterwards.
+    // The game is drawn at 1920x1080 and shrunk to fit the window, so text meant to be
+    // read in the small window needs to be around 28 or more.
+    public void setFontSize(int size) {
+        graphics.setFont(graphics.getFont().deriveFont((float) size));
+    }
+
     public void drawImage(Image image, int x, int y) {
         graphics.drawImage(image, x, y, null);
     }
@@ -54,6 +61,11 @@ public class Canvas {
                 x, y, x + width, y + height,
                 source.x, source.y, source.x + source.width, source.y + source.height,
                 null);
+    }
+
+    // Shifts everything drawn afterwards by (dx, dy). Used by Camera to draw the world.
+    public void translate(int dx, int dy) {
+        graphics.translate(dx, dy);
     }
 
     // Opacity of everything drawn afterwards: 0 = invisible, 1 = fully visible.

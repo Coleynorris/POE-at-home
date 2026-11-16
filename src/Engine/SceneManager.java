@@ -1,0 +1,98 @@
+package Engine;
+
+// Holds the active scene and switches between scenes.
+// The game calls update() and draw() once per frame.
+public class SceneManager {
+    private Scene current;
+    private Scene previous;
+    private Scene next;
+    private Thread loader;
+    private volatile RuntimeException loadError;
+
+    // Switches right away: the game freezes while the next scene loads.
+    public void changeTo(Scene scene) {
+        waitForLoader();
+        scene.load();
+        replaceCurrent(scene);
+    }
+
+    // Shows loadingScene while the next scene loads on a background thread,
+    // then switches to it on the first update after loading is done.
+    public void changeTo(Scene scene, Scene loadingScene) {
+        waitForLoader();
+        loadingScene.load();
+        previous = current;
+        current = loadingScene;
+        next = scene;
+        loadError = null;
+        loader = new Thread(() -> {
+            try {
+                scene.load();
+            } catch (RuntimeException e) {
+                loadError = e;
+            }
+        }, "scene-loader");
+        loader.setDaemon(true);
+        loader.start();
+    }
+
+    public void update() {
+        if (next != null && !loader.isAlive()) {
+            finishLoading();
+        }
+        if (current != null) {
+            current.update();
+        }
+    }
+
+    public void draw(Canvas canvas) {
+        if (current != null) {
+            current.draw(canvas);
+        }
+    }
+
+    public boolean isLoading() {
+        return next != null;
+    }
+
+    public Scene getCurrent() {
+        return current;
+    }
+
+    private void finishLoading() {
+        Scene loaded = next;
+        Scene loadingScene = current;
+        next = null;
+        loader = null;
+        if (loadError != null) {
+            // Report the problem on the game's own thread instead of losing it.
+            throw loadError;
+        }
+        if (previous != null) {
+            previous.unload();
+            previous = null;
+        }
+        loadingScene.unload();
+        current = loaded;
+    }
+
+    private void replaceCurrent(Scene scene) {
+        if (current != null) {
+            current.unload();
+        }
+        current = scene;
+    }
+
+    // A new change requested while a scene is still loading waits for that load first.
+    private void waitForLoader() {
+        if (loader == null) {
+            return;
+        }
+        try {
+            loader.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        finishLoading();
+    }
+}

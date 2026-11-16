@@ -30,6 +30,24 @@ public class RenderingEngine {
         mainPanel.addKeyListener(keyListener);
     }
 
+    public void addMouseController(MouseController mouseController) {
+        mouseController.attachTo(this);
+        mainPanel.addMouseListener(mouseController);
+        mainPanel.addMouseMotionListener(mouseController);
+    }
+
+    // Turns a position in the window into a position in the game image
+    // (undoes the scaling to the window size and the black bars).
+    public Point toGamePoint(int panelX, int panelY) {
+        Rectangle viewport = getViewport();
+        if (viewport.width <= 0 || viewport.height <= 0) {
+            return new Point(panelX, panelY);
+        }
+        int gameX = (int) Math.floor((panelX - viewport.x) * (double) bufferedImage.getWidth() / viewport.width);
+        int gameY = (int) Math.floor((panelY - viewport.y) * (double) bufferedImage.getHeight() / viewport.height);
+        return new Point(gameX, gameY);
+    }
+
     private void initializeScreen() {
         screen = new Screen();
         screen.setSize(Config.WINDOW_WIDTH, Config.WINDOW_HEIGHT);

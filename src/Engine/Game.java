@@ -42,6 +42,10 @@ public abstract class Game {
         engine.addKeyListener(keyListener);
     }
 
+    public void addMouseController(MouseController mouseController) {
+        engine.addMouseController(mouseController);
+    }
+
     public int getWidth() {
         return engine.getWidth();
     }
