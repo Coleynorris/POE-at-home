@@ -1,0 +1,75 @@
+package Exile;
+
+import Engine.Canvas;
+import Engine.Config;
+import Engine.Game;
+import Engine.LoadingScene;
+import Engine.MouseController;
+import Engine.SceneManager;
+
+import java.awt.*;
+
+public class ExileGame extends Game {
+    private static final int TEXT_SIZE = 28;
+
+    private final SceneManager scenes = new SceneManager();
+    private ExileGamePad gamePad;
+    private MouseController mouse;
+    private boolean fullScreenWasPressed;
+    private boolean debugWasPressed;
+    private boolean reloadWasPressed;
+
+    @Override
+    public void initialize() {
+        gamePad = new ExileGamePad();
+        addKeyListener(gamePad);
+        mouse = new MouseController();
+        addMouseController(mouse);
+        enterTestZone();
+    }
+
+    @Override
+    public void update() {
+        if (gamePad.isQuitPressed()) {
+            stop();
+        }
+        updateToggles();
+        scenes.update();
+    }
+
+    @Override
+    public void drawOnBuffer(Canvas canvas) {
+        scenes.draw(canvas);
+        canvas.setFontSize(TEXT_SIZE);
+        canvas.drawString(getWidth() - 140, 40, "FPS " + getFps(), Color.WHITE);
+    }
+
+    private void enterTestZone() {
+        scenes.changeTo(new SpriteTestScene(gamePad, mouse), new LoadingScene("Loading"));
+    }
+
+    // Keys that switch something on or off act once per press, not on every update.
+    private void updateToggles() {
+        boolean fullScreenPressed = gamePad.isFullScreenPressed();
+        if (fullScreenPressed && !fullScreenWasPressed) {
+            if (isFullScreen()) {
+                windowed();
+            } else {
+                fullScreen();
+            }
+        }
+        fullScreenWasPressed = fullScreenPressed;
+
+        boolean debugPressed = gamePad.isDebugPressed();
+        if (debugPressed && !debugWasPressed) {
+            Config.DEBUG = !Config.DEBUG;
+        }
+        debugWasPressed = debugPressed;
+
+        boolean reloadPressed = gamePad.isReloadPressed();
+        if (reloadPressed && !reloadWasPressed && !scenes.isLoading()) {
+            enterTestZone();
+        }
+        reloadWasPressed = reloadPressed;
+    }
+}

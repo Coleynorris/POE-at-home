@@ -1,0 +1,104 @@
+package Exile;
+
+import Engine.Canvas;
+import Engine.DirectionalAnimation;
+import Engine.Facing;
+import Engine.SpriteSheet;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
+
+// One animation of a character in 8 directions, loaded from a sprite sheet
+// ("name.png") and its settings file ("name.properties") in the resources folder.
+// It is drawn from the position of the character's feet, not from a corner.
+// The picture is loaded once and shared: every monster of the same kind uses the same
+// sheet, and only keeps its own place in the animation.
+public class ActorSprite {
+    private static final ConcurrentHashMap<String, SpriteSheet> SHEETS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Properties> SETTINGS = new ConcurrentHashMap<>();
+
+    private final DirectionalAnimation animation;
+    private final int frameWidth;
+    private final int frameHeight;
+    private final int anchorX;
+    private final int anchorY;
+    private final int frameCount;
+
+    // path without extension, e.g. "poe/zombie/zombie_walk1"
+    public ActorSprite(String path) {
+        Properties settings = SETTINGS.computeIfAbsent(path, key -> loadSettings(key + ".properties"));
+        frameWidth = number(settings, "frameWidth");
+        frameHeight = number(settings, "frameHeight");
+        frameCount = number(settings, "frameCount");
+        anchorX = number(settings, "anchorX");
+        anchorY = number(settings, "anchorY");
+
+        SpriteSheet sheet = SHEETS.computeIfAbsent(path,
+                key -> new SpriteSheet(key + ".png", frameWidth, frameHeight));
+        animation = new DirectionalAnimation(sheet, 0, frameCount, number(settings, "updatesPerFrame"));
+        animation.setLooping(Boolean.parseBoolean(settings.getProperty("looping", "true")));
+    }
+
+    public void update() {
+        animation.update();
+    }
+
+    public void draw(Canvas canvas, int feetX, int feetY) {
+        animation.draw(canvas, feetX - anchorX, feetY - anchorY);
+    }
+
+    public void setFacing(Facing facing) {
+        animation.setFacing(facing);
+    }
+
+    public void reset() {
+        animation.reset();
+    }
+
+    public boolean isFinished() {
+        return animation.isFinished();
+    }
+
+    public int getFrameWidth() {
+        return frameWidth;
+    }
+
+    public int getFrameHeight() {
+        return frameHeight;
+    }
+
+    public int getAnchorX() {
+        return anchorX;
+    }
+
+    public int getAnchorY() {
+        return anchorY;
+    }
+
+    public int getFrameCount() {
+        return frameCount;
+    }
+
+    private static Properties loadSettings(String path) {
+        try (InputStream stream = ActorSprite.class.getClassLoader().getResourceAsStream(path)) {
+            if (stream == null) {
+                throw new RuntimeException("Sprite settings not found in resources: " + path);
+            }
+            Properties settings = new Properties();
+            settings.load(stream);
+            return settings;
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to load sprite settings: " + path, e);
+        }
+    }
+
+    private static int number(Properties settings, String key) {
+        String value = settings.getProperty(key);
+        if (value == null) {
+            throw new RuntimeException("Missing sprite setting: " + key);
+        }
+        return Integer.parseInt(value.trim());
+    }
+}
