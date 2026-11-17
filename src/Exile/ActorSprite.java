@@ -5,6 +5,7 @@ import Engine.DirectionalAnimation;
 import Engine.Facing;
 import Engine.SpriteSheet;
 
+import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -28,6 +29,11 @@ public class ActorSprite {
 
     // path without extension, e.g. "poe/zombie/zombie_walk1"
     public ActorSprite(String path) {
+        this(path, null);
+    }
+
+    // light: tint for the zone's ambient light, or null. Tinted sheets are shared too.
+    public ActorSprite(String path, Color light) {
         Properties settings = SETTINGS.computeIfAbsent(path, key -> loadSettings(key + ".properties"));
         frameWidth = number(settings, "frameWidth");
         frameHeight = number(settings, "frameHeight");
@@ -35,8 +41,11 @@ public class ActorSprite {
         anchorX = number(settings, "anchorX");
         anchorY = number(settings, "anchorY");
 
-        SpriteSheet sheet = SHEETS.computeIfAbsent(path,
+        SpriteSheet plain = SHEETS.computeIfAbsent(path,
                 key -> new SpriteSheet(key + ".png", frameWidth, frameHeight));
+        SpriteSheet sheet = light == null ? plain
+                : SHEETS.computeIfAbsent(path + "@" + light.getRGB() + "/" + light.getAlpha(),
+                        key -> plain.tinted(light));
         animation = new DirectionalAnimation(sheet, 0, frameCount, number(settings, "updatesPerFrame"));
         animation.setLooping(Boolean.parseBoolean(settings.getProperty("looping", "true")));
     }

@@ -1,0 +1,125 @@
+package Exile;
+
+import Engine.Camera;
+import Engine.Config;
+import Engine.ImageLoader;
+
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// The decorations of a zone, read from maps/<name>.objects (one "sprite;x;y" per line)
+// and the sprite list of the zone's object set
+// ("name;anchorX;anchorY;flat;footX;footY;footRadiusX;footRadiusY" per line).
+// They are part of the fixed layout: the same in every instance of the zone.
+public class ZoneObjects {
+    // The zone is cut into squares of this size, to find quickly what is on screen.
+    private static final int CELL_SIZE = 512;
+    // Largest distance a picture can reach from its ground position.
+    private static final int REACH = 320;
+
+    private static final ConcurrentHashMap<String, ZoneObjects> LOADED = new ConcurrentHashMap<>();
+
+    private final Map<Long, List<Decoration>> cells = new HashMap<>();
+    private int count;
+
+    public static ZoneObjects load(ZoneMap map) {
+        return LOADED.computeIfAbsent(map.getName(), name -> new ZoneObjects(map));
+    }
+
+    private ZoneObjects(ZoneMap map) {
+        String placements = "maps/" + map.getName() + ".objects";
+        String set = map.getSettings().getProperty("objectSet");
+        if (set == null || !GameFiles.exists(placements)) {
+            return;
+        }
+        Map<String, String[]> sprites = new HashMap<>();
+        for (String line : GameFiles.readLines(set + "/sprites.txt")) {
+            if (!line.isBlank() && !line.startsWith("#")) {
+                String[] fields = line.split(";");
+                sprites.put(fields[0], fields);
+            }
+        }
+        Map<String, BufferedImage> images = new HashMap<>();
+        for (String line : GameFiles.readLines(placements)) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            String[] fields = line.split(";");
+            String[] sprite = sprites.get(fields[0]);
+            if (sprite == null) {
+                throw new RuntimeException("Unknown object sprite in " + placements + ": " + fields[0]);
+            }
+            BufferedImage image = images.computeIfAbsent(fields[0], name -> {
+                BufferedImage picture = ImageLoader.load(set + "/" + name + ".png");
+                return map.getAmbient() == null ? picture : ImageLoader.tint(picture, map.getAmbient());
+            });
+            Decoration decoration = new Decoration(image,
+                    Integer.parseInt(fields[1]), Integer.parseInt(fields[2]),
+                    Integer.parseInt(sprite[1]), Integer.parseInt(sprite[2]),
+                    Boolean.parseBoolean(sprite[3]),
+                    Integer.parseInt(sprite[4]), Integer.parseInt(sprite[5]),
+                    Integer.parseInt(sprite[6]), Integer.parseInt(sprite[7]));
+            cells.computeIfAbsent(key(decoration.getGroundX() / CELL_SIZE, decoration.getGroundY() / CELL_SIZE),
+                    k -> new ArrayList<>()).add(decoration);
+            count++;
+        }
+    }
+
+    // The decorations the camera can see (plus a margin for large pictures).
+    public List<Decoration> visibleTo(Camera camera) {
+        List<Decoration> visible = new ArrayList<>();
+        int left = camera.getX() - REACH;
+        int top = camera.getY() - REACH;
+        int right = camera.getX() + Config.GAME_WIDTH + REACH;
+        int bottom = camera.getY() + Config.GAME_HEIGHT + REACH;
+        for (int row = Math.floorDiv(top, CELL_SIZE); row <= Math.floorDiv(bottom, CELL_SIZE); row++) {
+            for (int column = Math.floorDiv(left, CELL_SIZE); column <= Math.floorDiv(right, CELL_SIZE); column++) {
+                List<Decoration> cell = cells.get(key(column, row));
+                if (cell == null) {
+                    continue;
+                }
+                for (Decoration decoration : cell) {
+                    if (decoration.getGroundX() >= left && decoration.getGroundX() <= right
+                            && decoration.getGroundY() >= top && decoration.getGroundY() <= bottom) {
+                        visible.add(decoration);
+                    }
+                }
+            }
+        }
+        return visible;
+    }
+
+    // True if a body of this radius at (worldX, worldY) would be inside a solid object.
+    public boolean isBlocked(double worldX, double worldY, double radius) {
+        int firstColumn = Math.floorDiv((int) worldX - REACH, CELL_SIZE);
+        int lastColumn = Math.floorDiv((int) worldX + REACH, CELL_SIZE);
+        int firstRow = Math.floorDiv((int) worldY - REACH, CELL_SIZE);
+        int lastRow = Math.floorDiv((int) worldY + REACH, CELL_SIZE);
+        for (int row = firstRow; row <= lastRow; row++) {
+            for (int column = firstColumn; column <= lastColumn; column++) {
+                List<Decoration> cell = cells.get(key(column, row));
+                if (cell == null) {
+                    continue;
+                }
+                for (Decoration decoration : cell) {
+                    if (decoration.blocks(worldX, worldY, radius)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    private static long key(int column, int row) {
+        return ((long) row << 32) | (column & 0xFFFFFFFFL);
+    }
+}

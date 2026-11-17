@@ -15,7 +15,13 @@ public class Zombie extends StaticActor {
     public enum State { IDLE, WALK, ATTACK, FLINCH, DEATH }
 
     private static final String SPRITES = "poe/zombie/zombie_";
-    private static final double WALK_SPEED = 1.0;
+    // World pixels per update that match the walk animation without the feet sliding.
+    public static final double WALK_SPEED = 1.0;
+    // How fast the facing follows a change of direction (1 = at once).
+    private static final double TURN_RATE = 0.15;
+    // The facing only changes once the heading is this many degrees past the middle
+    // between two facings, so a heading close to that middle doesn't flip back and forth.
+    private static final double TURN_MARGIN = 12;
     // Size of the ground area the zombie stands on, used for its bounds and draw order.
     private static final int FOOTPRINT_WIDTH = 44;
     private static final int FOOTPRINT_HEIGHT = 22;
@@ -25,6 +31,11 @@ public class Zombie extends StaticActor {
     private Facing facing = Facing.DOWN;
     private double feetX;
     private double feetY;
+    private double speed = WALK_SPEED;
+    // Recent direction of movement, averaged, so the facing doesn't flicker when the
+    // direction changes a little from one update to the next (sliding along a wall).
+    private double headingX;
+    private double headingY;
 
     public Zombie(double feetX, double feetY) {
         setDimensions(FOOTPRINT_WIDTH, FOOTPRINT_HEIGHT);
@@ -32,11 +43,16 @@ public class Zombie extends StaticActor {
     }
 
     public void load() {
-        sprites.put(State.IDLE, new ActorSprite(SPRITES + "idle"));
-        sprites.put(State.WALK, new ActorSprite(SPRITES + "walk1"));
-        sprites.put(State.ATTACK, new ActorSprite(SPRITES + "attack1"));
-        sprites.put(State.FLINCH, new ActorSprite(SPRITES + "flinch"));
-        sprites.put(State.DEATH, new ActorSprite(SPRITES + "death"));
+        load(null);
+    }
+
+    // light: the zone's ambient tint, or null.
+    public void load(Color light) {
+        sprites.put(State.IDLE, new ActorSprite(SPRITES + "idle", light));
+        sprites.put(State.WALK, new ActorSprite(SPRITES + "walk1", light));
+        sprites.put(State.ATTACK, new ActorSprite(SPRITES + "attack1", light));
+        sprites.put(State.FLINCH, new ActorSprite(SPRITES + "flinch", light));
+        sprites.put(State.DEATH, new ActorSprite(SPRITES + "death", light));
     }
 
     // Moves toward (dx, dy), any angle. Does nothing while attacking, flinching or dead.
@@ -49,9 +65,44 @@ public class Zombie extends StaticActor {
             setState(State.IDLE);
             return;
         }
-        placeAt(feetX + dx / length * WALK_SPEED, feetY + dy / length * WALK_SPEED);
-        face(Facing.fromVector(dx, dy));
+        placeAt(feetX + dx / length * speed, feetY + dy / length * speed);
+        if (state != State.WALK) {
+            headingX = dx / length;
+            headingY = dy / length;
+        } else {
+            headingX += (dx / length - headingX) * TURN_RATE;
+            headingY += (dy / length - headingY) * TURN_RATE;
+        }
+        if (state != State.WALK || isClearlyPast(headingX, headingY)) {
+            face(Facing.fromVector(headingX, headingY));
+        }
         setState(State.WALK);
+    }
+
+    // True if the heading is far enough from the current facing to turn to another one.
+    private boolean isClearlyPast(double x, double y) {
+        double angle = Math.toDegrees(Math.atan2(y, x));
+        double away = Math.abs(((angle - facing.degrees()) % 360 + 540) % 360 - 180);
+        return away > 22.5 + TURN_MARGIN;
+    }
+
+    // Stands still (unless attacking, flinching or dead).
+    public void stop() {
+        if (!isBusy()) {
+            setState(State.IDLE);
+        }
+    }
+
+    public void setSpeed(double speed) {
+        this.speed = speed;
+    }
+
+    public double getSpeed() {
+        return speed;
+    }
+
+    public boolean isDead() {
+        return state == State.DEATH;
     }
 
     public void attack() {

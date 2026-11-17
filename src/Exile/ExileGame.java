@@ -12,7 +12,11 @@ import java.awt.*;
 public class ExileGame extends Game {
     private static final int TEXT_SIZE = 28;
 
+    private static final String FIRST_AREA = "1_1_1";
+
     private final SceneManager scenes = new SceneManager();
+    private final InstanceCache instances = new InstanceCache();
+    private AreaGraph act1;
     private ExileGamePad gamePad;
     private MouseController mouse;
     private boolean fullScreenWasPressed;
@@ -25,7 +29,8 @@ public class ExileGame extends Game {
         addKeyListener(gamePad);
         mouse = new MouseController();
         addMouseController(mouse);
-        enterTestZone();
+        act1 = AreaGraph.load("areas/act1.areas");
+        enter(FIRST_AREA);
     }
 
     @Override
@@ -44,8 +49,12 @@ public class ExileGame extends Game {
         canvas.drawString(getWidth() - 140, 40, "FPS " + getFps(), Color.WHITE);
     }
 
-    private void enterTestZone() {
-        scenes.changeTo(new SpriteTestScene(gamePad, mouse), new LoadingScene("Loading"));
+    // Goes to an area through the loading screen. The instance cache decides whether
+    // the player finds the area as it was left or a fresh one.
+    private void enter(String areaId) {
+        AreaDefinition area = act1.get(areaId);
+        scenes.changeTo(new ZoneScene(act1, area, instances, gamePad, mouse),
+                new LoadingScene("Travelling to " + area.getName()));
     }
 
     // Keys that switch something on or off act once per press, not on every update.
@@ -68,7 +77,7 @@ public class ExileGame extends Game {
 
         boolean reloadPressed = gamePad.isReloadPressed();
         if (reloadPressed && !reloadWasPressed && !scenes.isLoading()) {
-            enterTestZone();
+            enter(FIRST_AREA);
         }
         reloadWasPressed = reloadPressed;
     }

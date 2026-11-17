@@ -4,7 +4,6 @@ package Engine;
 // The game calls update() and draw() once per frame.
 public class SceneManager {
     private Scene current;
-    private Scene previous;
     private Scene next;
     private Thread loader;
     private volatile RuntimeException loadError;
@@ -12,16 +11,23 @@ public class SceneManager {
     // Switches right away: the game freezes while the next scene loads.
     public void changeTo(Scene scene) {
         waitForLoader();
+        if (current != null) {
+            current.unload();
+        }
         scene.load();
-        replaceCurrent(scene);
+        current = scene;
     }
 
     // Shows loadingScene while the next scene loads on a background thread,
     // then switches to it on the first update after loading is done.
     public void changeTo(Scene scene, Scene loadingScene) {
         waitForLoader();
+        // The old scene is over as soon as the loading screen shows: it is unloaded
+        // before the next one starts loading, so the two never overlap.
+        if (current != null) {
+            current.unload();
+        }
         loadingScene.load();
-        previous = current;
         current = loadingScene;
         next = scene;
         loadError = null;
@@ -68,19 +74,8 @@ public class SceneManager {
             // Report the problem on the game's own thread instead of losing it.
             throw loadError;
         }
-        if (previous != null) {
-            previous.unload();
-            previous = null;
-        }
         loadingScene.unload();
         current = loaded;
-    }
-
-    private void replaceCurrent(Scene scene) {
-        if (current != null) {
-            current.unload();
-        }
-        current = scene;
     }
 
     // A new change requested while a scene is still loading waits for that load first.

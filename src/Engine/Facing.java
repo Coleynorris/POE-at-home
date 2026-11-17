@@ -23,6 +23,16 @@ public enum Facing {
         return CLOCKWISE_FROM_RIGHT[Math.floorMod(index, 8)];
     }
 
+    // Angle of this facing in degrees, clockwise from RIGHT (y grows downward).
+    public double degrees() {
+        for (int i = 0; i < CLOCKWISE_FROM_RIGHT.length; i++) {
+            if (CLOCKWISE_FROM_RIGHT[i] == this) {
+                return i * 45.0;
+            }
+        }
+        return 0;
+    }
+
     public static Facing from(Direction direction) {
         return switch (direction) {
             case UP -> UP;

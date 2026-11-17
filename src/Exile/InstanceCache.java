@@ -1,0 +1,91 @@
+package Exile;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Random;
+import java.util.function.LongSupplier;
+
+// Keeps the areas the player visited recently, so going back to one finds its monsters
+// as they were left. Like in Path of Exile:
+// - an area resets when the player has been away from it for too long;
+// - only a few areas are kept; beyond that, the one left longest ago is dropped;
+// - towns never reset.
+public class InstanceCache {
+    public static final int MAX_INSTANCES = 5;
+    public static final long EXPIRY_MILLIS = 10 * 60 * 1000;
+
+    private final Map<String, AreaInstance> instances = new HashMap<>();
+    private final LongSupplier clock;
+    private final Random seeds = new Random();
+
+    public InstanceCache() {
+        this(System::currentTimeMillis);
+    }
+
+    // clock: gives the current time in milliseconds (replaceable, to test expiry).
+    public InstanceCache(LongSupplier clock) {
+        this.clock = clock;
+    }
+
+    // Returns the kept instance of the area, or a new one if there is none or it expired.
+    public synchronized AreaInstance enter(AreaDefinition area) {
+        removeExpired();
+        AreaInstance instance = instances.get(area.getId());
+        if (instance == null) {
+            instance = new AreaInstance(area, seeds.nextLong());
+            instances.put(area.getId(), instance);
+        }
+        instance.setLeftAt(-1);
+        removeOldest();
+        return instance;
+    }
+
+    // Call when the player leaves an area: its expiry countdown starts now.
+    public synchronized void leave(AreaInstance instance) {
+        instance.setLeftAt(clock.getAsLong());
+    }
+
+    public synchronized boolean contains(AreaDefinition area) {
+        removeExpired();
+        return instances.containsKey(area.getId());
+    }
+
+    public synchronized int size() {
+        return instances.size();
+    }
+
+    private void removeExpired() {
+        long now = clock.getAsLong();
+        Iterator<AreaInstance> iterator = instances.values().iterator();
+        while (iterator.hasNext()) {
+            AreaInstance instance = iterator.next();
+            boolean away = instance.getLeftAt() >= 0;
+            if (away && !instance.getArea().isTown() && now - instance.getLeftAt() >= EXPIRY_MILLIS) {
+                iterator.remove();
+            }
+        }
+    }
+
+    // Towns and the area the player is in don't count and are never dropped.
+    private void removeOldest() {
+        while (true) {
+            AreaInstance oldest = null;
+            int count = 0;
+            for (AreaInstance instance : instances.values()) {
+                if (instance.getArea().isTown()) {
+                    continue;
+                }
+                count++;
+                boolean away = instance.getLeftAt() >= 0;
+                if (away && (oldest == null || instance.getLeftAt() < oldest.getLeftAt())) {
+                    oldest = instance;
+                }
+            }
+            if (count <= MAX_INSTANCES || oldest == null) {
+                return;
+            }
+            instances.remove(oldest.getArea().getId());
+        }
+    }
+}
