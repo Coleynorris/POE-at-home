@@ -16,7 +16,8 @@ public final class ItemArt {
 
     public static synchronized BufferedImage of(ItemBase base) {
         return PICTURES.computeIfAbsent(base, b -> {
-            BufferedImage image = ImageLoader.load("poe/items/" + b.getPicture() + ".png");
+            String path = b.getPicture().contains("/") ? "poe/" + b.getPicture() : "poe/items/" + b.getPicture();
+            BufferedImage image = ImageLoader.load(path + ".png");
             return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * SCALE),
                     (int) Math.round(image.getHeight() * SCALE));
         });

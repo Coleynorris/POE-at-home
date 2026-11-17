@@ -17,6 +17,8 @@ public class ExileGame extends Game {
     private final SceneManager scenes = new SceneManager();
     private final InstanceCache instances = new InstanceCache();
     private AreaGraph act1;
+    // The character, made once and carried from zone to zone.
+    private Player player;
     private ExileGamePad gamePad;
     private MouseController mouse;
     private boolean fullScreenWasPressed;
@@ -30,6 +32,11 @@ public class ExileGame extends Game {
         mouse = new MouseController();
         addMouseController(mouse);
         act1 = AreaGraph.load("areas/act1.areas");
+        player = new Player(CharacterClass.MARAUDER, 0, 0);
+        StartingKit.give(player);
+        for (int key : player.getSkillBar().getKeys()) {
+            gamePad.bindKey(key);
+        }
         enter(FIRST_AREA);
     }
 
@@ -53,7 +60,7 @@ public class ExileGame extends Game {
     // the player finds the area as it was left or a fresh one.
     private void enter(String areaId) {
         AreaDefinition area = act1.get(areaId);
-        scenes.changeTo(new ZoneScene(act1, area, instances, gamePad, mouse),
+        scenes.changeTo(new ZoneScene(act1, area, instances, gamePad, mouse, player),
                 new LoadingScene("Travelling to " + area.getName()));
     }
 

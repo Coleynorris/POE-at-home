@@ -3,9 +3,10 @@ package Exile;
 // Item base types, with the name, size (cells) and picture of the real game
 // (BaseItemTypes + ItemVisualIdentity tables). More bases get added here.
 public enum ItemBase {
-    DRIFTWOOD_CLUB("Driftwood Club", Item.Kind.ONE_HAND_WEAPON, 1, 3, "driftwood_club"),
-    RUSTED_SWORD("Rusted Sword", Item.Kind.ONE_HAND_WEAPON, 1, 3, "rusted_sword"),
-    DRIFTWOOD_MAUL("Driftwood Maul", Item.Kind.TWO_HAND_WEAPON, 2, 4, "driftwood_maul"),
+    // Weapons: physical damage and attacks per second (the game's WeaponTypes table).
+    DRIFTWOOD_CLUB("Driftwood Club", Item.Kind.ONE_HAND_WEAPON, 1, 3, "driftwood_club", 6, 8, 1.45),
+    RUSTED_SWORD("Rusted Sword", Item.Kind.ONE_HAND_WEAPON, 1, 3, "rusted_sword", 4, 9, 1.55),
+    DRIFTWOOD_MAUL("Driftwood Maul", Item.Kind.TWO_HAND_WEAPON, 2, 4, "driftwood_maul", 10, 16, 1.30),
     SPLINTERED_TOWER_SHIELD("Splintered Tower Shield", Item.Kind.SHIELD, 2, 4, "splintered_tower_shield"),
     IRON_HAT("Iron Hat", Item.Kind.HELMET, 2, 2, "iron_hat"),
     PLATE_VEST("Plate Vest", Item.Kind.BODY_ARMOUR, 2, 3, "plate_vest"),
@@ -18,7 +19,15 @@ public enum ItemBase {
     // per drink (the game's Flasks and ComponentCharges tables).
     SMALL_LIFE_FLASK("Small Life Flask", "small_life_flask", 70, 0, 3.0, 21, 7),
     SMALL_MANA_FLASK("Small Mana Flask", "small_mana_flask", 0, 50, 3.0, 24, 6),
-    SCROLL_OF_WISDOM("Scroll of Wisdom", Item.Kind.OTHER, 1, 1, "scroll_of_wisdom");
+    SCROLL_OF_WISDOM("Scroll of Wisdom", Item.Kind.OTHER, 1, 1, "scroll_of_wisdom"),
+    // Gems (1 x 1).
+    HEAVY_STRIKE_GEM(GemType.HEAVY_STRIKE),
+    GROUND_SLAM_GEM(GemType.GROUND_SLAM),
+    FIREBALL_GEM(GemType.FIREBALL),
+    ADDED_FIRE_DAMAGE_GEM(GemType.ADDED_FIRE_DAMAGE),
+    FASTER_ATTACKS_GEM(GemType.FASTER_ATTACKS),
+    MULTIPLE_PROJECTILES_GEM(GemType.MULTIPLE_PROJECTILES),
+    INCREASED_AREA_OF_EFFECT_GEM(GemType.INCREASED_AREA_OF_EFFECT);
 
     private final String displayName;
     private final Item.Kind kind;
@@ -30,8 +39,18 @@ public enum ItemBase {
     private final double recoverySeconds;
     private final int maxCharges;
     private final int chargesPerUse;
+    private final int minDamage;
+    private final int maxDamage;
+    private final double attacksPerSecond;
+    private final GemType gem;
 
     ItemBase(String displayName, Item.Kind kind, int width, int height, String picture) {
+        this(displayName, kind, width, height, picture, 0, 0, 0);
+    }
+
+    // A weapon base.
+    ItemBase(String displayName, Item.Kind kind, int width, int height, String picture,
+             int minDamage, int maxDamage, double attacksPerSecond) {
         this.displayName = displayName;
         this.kind = kind;
         this.width = width;
@@ -42,6 +61,28 @@ public enum ItemBase {
         this.recoverySeconds = 0;
         this.maxCharges = 0;
         this.chargesPerUse = 0;
+        this.minDamage = minDamage;
+        this.maxDamage = maxDamage;
+        this.attacksPerSecond = attacksPerSecond;
+        this.gem = null;
+    }
+
+    // A gem base.
+    ItemBase(GemType gem) {
+        this.displayName = gem.getDisplayName();
+        this.kind = Item.Kind.GEM;
+        this.width = 1;
+        this.height = 1;
+        this.picture = "gems/" + gem.getPicture();
+        this.lifePerUse = 0;
+        this.manaPerUse = 0;
+        this.recoverySeconds = 0;
+        this.maxCharges = 0;
+        this.chargesPerUse = 0;
+        this.minDamage = 0;
+        this.maxDamage = 0;
+        this.attacksPerSecond = 0;
+        this.gem = gem;
     }
 
     // A flask base (1 x 2 cells).
@@ -57,6 +98,38 @@ public enum ItemBase {
         this.recoverySeconds = recoverySeconds;
         this.maxCharges = maxCharges;
         this.chargesPerUse = chargesPerUse;
+        this.minDamage = 0;
+        this.maxDamage = 0;
+        this.attacksPerSecond = 0;
+        this.gem = null;
+    }
+
+    public int getMinDamage() {
+        return minDamage;
+    }
+
+    public int getMaxDamage() {
+        return maxDamage;
+    }
+
+    // 0 for anything that is not a weapon.
+    public double getAttacksPerSecond() {
+        return attacksPerSecond;
+    }
+
+    // The gem this base is, or null.
+    public GemType getGem() {
+        return gem;
+    }
+
+    // Most sockets this base can have: none for jewellery, flasks, gems; else as many as its
+    // cells, up to 6 (as in PoE).
+    public int getMaxSockets() {
+        if (kind == Item.Kind.AMULET || kind == Item.Kind.RING || kind == Item.Kind.BELT
+                || kind == Item.Kind.FLASK || kind == Item.Kind.GEM || kind == Item.Kind.OTHER) {
+            return 0;
+        }
+        return Math.min(6, width * height);
     }
 
     public int getLifePerUse() {
@@ -95,13 +168,13 @@ public enum ItemBase {
         return height;
     }
 
-    // Picture in resources/poe/items, without extension.
+    // Picture in resources/poe/items (or a folder of resources/poe if it has one), without extension.
     public String getPicture() {
         return picture;
     }
 
     // True for gear that can roll modifiers (not flasks or currency).
     public boolean canHaveModifiers() {
-        return kind != Item.Kind.FLASK && kind != Item.Kind.OTHER;
+        return kind != Item.Kind.FLASK && kind != Item.Kind.OTHER && kind != Item.Kind.GEM;
     }
 }

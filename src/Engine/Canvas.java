@@ -40,6 +40,13 @@ public class Canvas {
         graphics.setClip(oldClip);
     }
 
+    // A filled pie slice of the ellipse in (x, y, width, height): angles in degrees,
+    // counter-clockwise from the right (Java's convention).
+    public void drawArc(int x, int y, int width, int height, int startAngle, int arcAngle, Paint paint) {
+        graphics.setPaint(paint);
+        graphics.fillArc(x, y, width, height, startAngle, arcAngle);
+    }
+
     public void drawCircleOutline(int x, int y, int diameter, int thickness, Paint paint) {
         Stroke oldStroke = graphics.getStroke();
         graphics.setStroke(new BasicStroke(thickness));

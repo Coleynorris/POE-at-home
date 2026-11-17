@@ -1,0 +1,27 @@
+package Exile;
+
+// The numbers of one use of a skill, worked out from the gem, the player's weapon and
+// stats, then changed by each support gem linked to it.
+public class SkillStats {
+    public double manaCost;
+    public double minPhysical;
+    public double maxPhysical;
+    public double minFire;
+    public double maxFire;
+    // Uses per second (attack speed or cast speed).
+    public double usesPerSecond;
+    public int projectiles = 1;
+    // Multiplier of the area's size (1 = normal); radius grows with its square root.
+    public double areaMultiplier = 1;
+
+    // One damage roll of a hit.
+    public double rollDamage(java.util.Random random) {
+        return minPhysical + random.nextDouble() * (maxPhysical - minPhysical)
+                + minFire + random.nextDouble() * (maxFire - minFire);
+    }
+
+    // Average damage of a hit, for display.
+    public double averageDamage() {
+        return (minPhysical + maxPhysical + minFire + maxFire) / 2;
+    }
+}

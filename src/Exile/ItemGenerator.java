@@ -45,17 +45,70 @@ public class ItemGenerator {
         this.random = random;
     }
 
-    // A random item of any base: 60% normal, 30% magic, 10% rare.
+    // Chance that a random item is a gem.
+    private static final double GEM_CHANCE = 0.25;
+    // Socket colours of Strength gear (all bases so far): mostly red.
+    private static final double RED_SOCKET = 0.7;
+    private static final double GREEN_SOCKET = 0.15;
+    private static final double LINK_CHANCE = 0.4;
+
+    // A random item: sometimes a gem; else any base, 60% normal, 30% magic, 10% rare.
     public Item random() {
+        if (random.nextDouble() < GEM_CHANCE) {
+            GemType[] gems = GemType.values();
+            return gem(gems[random.nextInt(gems.length)]);
+        }
         ItemBase[] bases = ItemBase.values();
-        ItemBase base = bases[random.nextInt(bases.length)];
+        ItemBase base;
+        do {
+            base = bases[random.nextInt(bases.length)];
+        } while (base.getGem() != null);
         double roll = random.nextDouble();
         Rarity rarity = !base.canHaveModifiers() ? Rarity.NORMAL
                 : roll < 0.6 ? Rarity.NORMAL : roll < 0.9 ? Rarity.MAGIC : Rarity.RARE;
         return make(base, rarity);
     }
 
+    public static Item gem(GemType type) {
+        for (ItemBase base : ItemBase.values()) {
+            if (base.getGem() == type) {
+                return new Item(base);
+            }
+        }
+        throw new IllegalArgumentException("No base for " + type);
+    }
+
     public Item make(ItemBase base, Rarity rarity) {
+        Item item = makeWithoutSockets(base, rarity);
+        addSockets(item);
+        return item;
+    }
+
+    // Sockets for gear: mostly 1 to 3 (more are rare at low level, as in the game), up to
+    // what the base can hold; colours lean to the base's attribute; random links.
+    public void addSockets(Item item) {
+        int most = item.getBase().getMaxSockets();
+        if (most == 0) {
+            return;
+        }
+        double roll = random.nextDouble();
+        int count = roll < 0.35 ? 1 : roll < 0.7 ? 2 : roll < 0.9 ? 3 : roll < 0.98 ? 4 : 5;
+        count = Math.min(count, most);
+        List<SocketColour> colours = new ArrayList<>();
+        boolean[] links = new boolean[count];
+        for (int i = 0; i < count; i++) {
+            double colour = random.nextDouble();
+            colours.add(colour < RED_SOCKET ? SocketColour.RED
+                    : colour < RED_SOCKET + GREEN_SOCKET ? SocketColour.GREEN : SocketColour.BLUE);
+            links[i] = i < count - 1 && random.nextDouble() < LINK_CHANCE;
+        }
+        item.setSockets(colours, links);
+    }
+
+    private Item makeWithoutSockets(ItemBase base, Rarity rarity) {
+        if (base.getGem() != null) {
+            return new Item(base);
+        }
         if (rarity == Rarity.NORMAL || !base.canHaveModifiers()) {
             return new Item(base);
         }

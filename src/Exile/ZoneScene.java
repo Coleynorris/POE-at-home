@@ -10,6 +10,7 @@ import Engine.Scene;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Set;
 
 // A zone the player walks in: its ground, its monsters, and the player moved with the
 // mouse (a left click sets where to go; holding the button keeps following the cursor).
@@ -32,6 +33,13 @@ public class ZoneScene extends Scene {
     private static final int PLAYER_SEARCH_CELLS = 6000;
     private static final int REPATH_UPDATES = 10;
     private static final int MONSTER_SEARCHES_PER_UPDATE = 2;
+    private static final double UPDATES_PER_SECOND = 60;
+    // Fraction of a spell's animation at which it is released.
+    private static final double CAST_MOMENT = 0.55;
+    private static final double PROJECTILE_SPREAD_DEGREES = 12;
+    // Ground Slam: a wedge in front of the player.
+    private static final double SLAM_RADIUS = 230;
+    private static final double SLAM_HALF_ANGLE_DEGREES = 40;
     // Chance that a killed monster drops an item; how close the player must be to pick one up.
     private static final double DROP_CHANCE = 0.4;
     // Charges every equipped flask gains when a monster is killed.
@@ -65,6 +73,7 @@ public class ZoneScene extends Scene {
     private static final EquipmentSlot[] FLASK_SLOTS = {EquipmentSlot.FLASK_1, EquipmentSlot.FLASK_2,
             EquipmentSlot.FLASK_3, EquipmentSlot.FLASK_4, EquipmentSlot.FLASK_5};
     private boolean leftWasPressed;
+    private boolean rightWasPressed;
     // True from a click the inventory used until the button is released: no walking.
     private boolean clickTaken;
     private InventoryPanel inventoryPanel;
@@ -79,6 +88,10 @@ public class ZoneScene extends Scene {
     private double targetY;
     private boolean attackWasPressed;
     private Ground ground;
+    private final SkillEffects effects = new SkillEffects();
+    // The skill being used (null: the plain Space attack) and its numbers for this use.
+    private Skill pendingSkill;
+    private SkillStats pendingStats;
     private PathFinder pathFinder;
     // The way to the target when it can't be walked to in a straight line, or null.
     private Route route;
@@ -90,8 +103,10 @@ public class ZoneScene extends Scene {
     private double bestDistance;
     private int updatesWithoutProgress;
 
+    // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
-                     ExileGamePad gamePad, MouseController mouse) {
+                     ExileGamePad gamePad, MouseController mouse, Player player) {
+        this.player = player;
         this.graph = graph;
         this.area = area;
         this.cache = cache;
@@ -109,8 +124,9 @@ public class ZoneScene extends Scene {
         pathFinder = PathFinder.load(map, ground);
         camera.setWorldSize(map.getWorldWidth(), map.getWorldHeight());
 
-        player = new Player(CharacterClass.MARAUDER, instance.getPlayerX(), instance.getPlayerY());
+        player.placeAt(instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
+        player.refreshSkills();
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         characterPanel = new CharacterPanel(player);
         camera.centerOn(player.getFeetX(), player.getFeetY());
@@ -130,7 +146,9 @@ public class ZoneScene extends Scene {
             player.respawn(map.getSpawnX(), map.getSpawnY());
             hasTarget = false;
         }
+        player.refreshSkills();
         updateAttack();
+        effects.update(instance.getMonsters(), terrain, this::damage);
         updateMovement();
         updatePickUp();
         player.update();
@@ -166,6 +184,7 @@ public class ZoneScene extends Scene {
         }
         drawQueue.add(player);
         drawQueue.draw(canvas);
+        effects.draw(canvas, camera);
         if (Config.DEBUG) {
             for (Decoration decoration : objects.visibleTo(camera)) {
                 decoration.drawFootprint(canvas, FOOTPRINT);
@@ -243,6 +262,11 @@ public class ZoneScene extends Scene {
             clickTaken = false;
         }
         leftWasPressed = left;
+        boolean right = mouse.isRightPressed();
+        if (right && !rightWasPressed) {
+            inventoryPanel.rightPress(mx, my);
+        }
+        rightWasPressed = right;
         inventoryPanel.drag(mx, my, left);
         characterPanel.drag(mx, my, left);
     }
@@ -280,25 +304,117 @@ public class ZoneScene extends Scene {
         return null;
     }
 
-    // Space: swing toward the cursor. Part-way through the swing, monsters in reach on
-    // that side take a hit.
+    // Space: a plain swing toward the cursor (no gem, no mana). Skill bar keys (Q W E R T by
+    // default, see SkillBar): the skill in that slot, held to repeat, if there is mana.
+    // The animation plays at the skill's speed; part-way through, the skill takes effect.
     private void updateAttack() {
         boolean attackPressed = gamePad.isAttackPressed();
         if (attackPressed && !attackWasPressed && player.canAct()) {
-            aimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
-            aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
-            player.face(Facing.fromVector(aimX, aimY));
+            aim();
             player.attack();
-            hasTarget = false;
+            pendingSkill = null;
             blowLanded = false;
         }
         attackWasPressed = attackPressed;
-        if (!blowLanded && player.getState() == Creature.State.ATTACK
-                && player.getStateUpdates() >= player.getStateDuration(Creature.State.ATTACK) * HIT_MOMENT) {
+        if (player.canAct() && inventoryPanel.getHeld() == null) {
+            useSkillFromBar();
+        }
+        double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
+        if (!blowLanded && player.getState() == Creature.State.ATTACK && player.getStateProgress() >= moment) {
             blowLanded = true;
-            hitMonsters();
+            if (pendingSkill == null) {
+                hitMonsters();
+            } else {
+                release(pendingSkill, pendingStats);
+            }
         } else if (player.getState() != Creature.State.ATTACK) {
             blowLanded = true;
+        }
+    }
+
+    private void aim() {
+        aimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
+        aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
+        player.face(Facing.fromVector(aimX, aimY));
+        hasTarget = false;
+    }
+
+    private void useSkillFromBar() {
+        SkillBar bar = player.getSkillBar();
+        for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
+            if (!gamePad.isKeyPressed(bar.getKey(slot))) {
+                continue;
+            }
+            Skill skill = bar.skillIn(slot, player.getSkills());
+            if (skill == null) {
+                continue;
+            }
+            SkillStats stats = skill.computeStats(player);
+            if (!player.spendMana(Math.floor(stats.manaCost))) {
+                continue;
+            }
+            aim();
+            double wanted = UPDATES_PER_SECOND / Math.max(0.1, stats.usesPerSecond);
+            player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
+            pendingSkill = skill;
+            pendingStats = stats;
+            blowLanded = false;
+            return;
+        }
+    }
+
+    // The skill takes effect: a strike hits the nearest monster in front, an area skill
+    // every monster in its wedge, a projectile skill fires its projectiles.
+    private void release(Skill skill, SkillStats stats) {
+        double angle = Math.atan2(aimY, aimX);
+        Set<SkillTag> tags = skill.getTags();
+        if (tags.contains(SkillTag.PROJECTILE)) {
+            double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
+            for (int i = 0; i < stats.projectiles; i++) {
+                double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
+                effects.addProjectile(player.getFeetX(), player.getFeetY(), angle + offset, stats);
+            }
+        } else if (tags.contains(SkillTag.AREA)) {
+            double radius = SLAM_RADIUS * Math.sqrt(stats.areaMultiplier);
+            double half = Math.toRadians(SLAM_HALF_ANGLE_DEGREES);
+            effects.addFlash(player.getFeetX(), player.getFeetY(), radius, angle, half);
+            for (Monster monster : instance.getMonsters()) {
+                double dx = monster.getFeetX() - player.getFeetX();
+                double dy = monster.getFeetY() - player.getFeetY();
+                double off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle)));
+                if (Math.hypot(dx, dy) <= radius && off <= half) {
+                    damage(monster, stats.rollDamage(damageRandom));
+                }
+            }
+        } else {
+            Monster target = null;
+            double best = Double.MAX_VALUE;
+            double aimLength = Math.hypot(aimX, aimY);
+            for (Monster monster : instance.getMonsters()) {
+                double dx = monster.getFeetX() - player.getFeetX();
+                double dy = monster.getFeetY() - player.getFeetY();
+                double distance = Math.hypot(dx, dy);
+                boolean inFront = aimLength == 0 || distance == 0 || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
+                if (!monster.isDead() && distance <= ATTACK_REACH && inFront && distance < best) {
+                    best = distance;
+                    target = monster;
+                }
+            }
+            if (target != null) {
+                damage(target, stats.rollDamage(damageRandom));
+            }
+        }
+    }
+
+    // Deals damage to a monster; a kill fills the flasks a little and may drop an item.
+    private void damage(Monster monster, double amount) {
+        boolean wasAlive = !monster.isDead();
+        monster.takeDamage(amount);
+        if (wasAlive && monster.isDead()) {
+            player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
+            if (damageRandom.nextDouble() < DROP_CHANCE) {
+                instance.getGroundItems().add(new GroundItem(itemGenerator.random(), monster.getFeetX(), monster.getFeetY()));
+            }
         }
     }
 
@@ -311,15 +427,7 @@ public class ZoneScene extends Scene {
             boolean inFront = aimLength == 0 || distance == 0
                     || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
             if (distance <= ATTACK_REACH && inFront) {
-                boolean wasAlive = !monster.isDead();
-                monster.takeDamage(player.rollMeleeDamage(damageRandom));
-                if (wasAlive && monster.isDead()) {
-                    player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
-                }
-                if (wasAlive && monster.isDead() && damageRandom.nextDouble() < DROP_CHANCE) {
-                    instance.getGroundItems().add(new GroundItem(itemGenerator.random(),
-                            monster.getFeetX(), monster.getFeetY()));
-                }
+                damage(monster, player.rollMeleeDamage(damageRandom));
             }
         }
     }
@@ -408,7 +516,7 @@ public class ZoneScene extends Scene {
                     + "    Monsters left: " + instance.countLivingMonsters());
         }
         drawText(canvas, 20, 40, "Left click (hold): move    Space: attack toward the cursor");
-        drawText(canvas, 20, 80, "1-5: flasks    C: character    I: inventory    T: test item    H: hurt yourself (test)");
+        drawText(canvas, 20, 80, "Q W E R T: skills    1-5: flasks    C: character    I: inventory    T: test item    H: hurt (test)");
         drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());

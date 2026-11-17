@@ -28,6 +28,12 @@ public class Hud {
     private static final EquipmentSlot[] FLASK_SLOTS = {EquipmentSlot.FLASK_1, EquipmentSlot.FLASK_2,
             EquipmentSlot.FLASK_3, EquipmentSlot.FLASK_4, EquipmentSlot.FLASK_5};
     private static final int FLASK_KEY_SIZE = 18;
+    // The skill slots in the right frame picture: left edges, top and size (picture pixels).
+    private static final int[] SKILL_SLOT_X = {102, 184, 268, 350, 435};
+    private static final int SKILL_SLOT_Y = 241;
+    private static final int SKILL_SLOT_SIZE = 78;
+    private static final Color NO_MANA = new Color(20, 30, 90, 150);
+    private final java.util.EnumMap<GemType, BufferedImage> skillIcons = new java.util.EnumMap<>(GemType.class);
     // Where the liquid is in the full flask picture (fraction of its height).
     private static final double LIQUID_TOP = 0.335;
     private static final double LIQUID_BOTTOM = 0.915;
@@ -52,6 +58,7 @@ public class Hud {
         canvas.drawImage(leftFrame, 0, frameTop);
         canvas.drawImage(rightFrame, rightFrameX, frameTop);
         drawFlasks(canvas, player);
+        drawSkillBar(canvas, player);
     }
 
     // The flasks in the five arches of the left frame: the empty flask, the full one up to
@@ -83,6 +90,30 @@ public class Hud {
             String key = String.valueOf(i + 1);
             canvas.drawString(centreX - FLASK_GLOW_WIDTH / 2 + 3, bottom - 1, key, SHADOW);
             canvas.drawString(centreX - FLASK_GLOW_WIDTH / 2 + 2, bottom - 2, key, Color.WHITE);
+        }
+    }
+
+    // The skill bar in the bottom row of the right frame: each slot shows its skill's icon
+    // (dimmed when there is not enough mana) and its key.
+    private void drawSkillBar(Canvas canvas, Player player) {
+        SkillBar bar = player.getSkillBar();
+        int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
+        int y = frameTop + (int) Math.round(SKILL_SLOT_Y * SCALE);
+        canvas.setFontSize(FLASK_KEY_SIZE);
+        for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
+            int x = rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE);
+            Skill skill = bar.skillIn(slot, player.getSkills());
+            if (skill != null) {
+                BufferedImage icon = skillIcons.computeIfAbsent(skill.getType(), type -> ImageLoader.scaled(
+                        ImageLoader.load("poe/skills/" + type.getPicture() + ".png"), size - 6, size - 6));
+                canvas.drawImage(icon, x + 3, y + 3);
+                if (player.getMana() < Math.floor(skill.computeStats(player).manaCost)) {
+                    canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
+                }
+            }
+            String key = bar.getKeyName(slot);
+            canvas.drawString(x + 5, y + size - 4, key, SHADOW);
+            canvas.drawString(x + 4, y + size - 5, key, Color.WHITE);
         }
     }
 

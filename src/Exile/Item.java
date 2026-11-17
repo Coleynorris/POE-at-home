@@ -8,7 +8,35 @@ import java.util.List;
 public class Item {
 
     public enum Kind { ONE_HAND_WEAPON, TWO_HAND_WEAPON, SHIELD, HELMET, BODY_ARMOUR, GLOVES, BOOTS,
-        BELT, AMULET, RING, FLASK, OTHER }
+        BELT, AMULET, RING, FLASK, GEM, OTHER }
+
+    // A socket: its colour and the gem in it (or null).
+    public static final class Socket {
+        private final SocketColour colour;
+        private Item gem;
+
+        public Socket(SocketColour colour) {
+            this.colour = colour;
+        }
+
+        public SocketColour getColour() {
+            return colour;
+        }
+
+        public Item getGem() {
+            return gem;
+        }
+
+        // Puts a gem in (it must fit the colour) and returns the one that was there.
+        public Item setGem(Item newGem) {
+            if (newGem != null && !colour.accepts(newGem.getBase().getGem().getColour())) {
+                throw new IllegalArgumentException(newGem.getName() + " does not fit a " + colour + " socket");
+            }
+            Item old = gem;
+            gem = newGem;
+            return old;
+        }
+    }
 
     // A modifier with its tooltip text, e.g. "+12 to maximum Life".
     public record Affix(Modifier modifier, String text, boolean prefix) {
@@ -20,6 +48,9 @@ public class Item {
     private final List<Affix> affixes;
     // Flasks only: charges left (a new flask is full).
     private int charges;
+    // Sockets in order (as laid out on the item) and whether each is linked to the next.
+    private final List<Socket> sockets = new ArrayList<>();
+    private boolean[] linkedToNext = new boolean[0];
 
     public Item(ItemBase base, Rarity rarity, String name, List<Affix> affixes) {
         this.base = base;
@@ -60,6 +91,39 @@ public class Item {
             list.add(new Modifier(m.stat(), m.type(), m.value(), source));
         }
         return list;
+    }
+
+    public void setSockets(List<SocketColour> colours, boolean[] links) {
+        sockets.clear();
+        for (SocketColour colour : colours) {
+            sockets.add(new Socket(colour));
+        }
+        linkedToNext = links.clone();
+    }
+
+    public List<Socket> getSockets() {
+        return sockets;
+    }
+
+    public boolean isLinkedToNext(int index) {
+        return index < linkedToNext.length && linkedToNext[index];
+    }
+
+    // Groups of linked sockets: support gems only work with active gems in the same group.
+    public List<List<Socket>> linkGroups() {
+        List<List<Socket>> groups = new ArrayList<>();
+        List<Socket> group = new ArrayList<>();
+        for (int i = 0; i < sockets.size(); i++) {
+            group.add(sockets.get(i));
+            if (!isLinkedToNext(i)) {
+                groups.add(group);
+                group = new ArrayList<>();
+            }
+        }
+        if (!group.isEmpty()) {
+            groups.add(group);
+        }
+        return groups;
     }
 
     public int getCharges() {

@@ -41,6 +41,10 @@ public class Creature extends StaticActor {
     private double headingY;
     // Updates spent in the current state.
     private int stateUpdates;
+    // Speed of the current animation (1 = as rendered); attacks play faster or slower to
+    // match the attack or cast speed of the skill.
+    private double animationRate = 1;
+    private double animationCarry;
     // Which way (1 or -1) the creature last turned to glide along an obstacle.
     private int slideSide = 1;
 
@@ -139,7 +143,11 @@ public class Creature extends StaticActor {
     public void update() {
         stateUpdates++;
         ActorSprite sprite = sprites.get(state);
-        sprite.update();
+        animationCarry += animationRate;
+        while (animationCarry >= 1) {
+            sprite.update();
+            animationCarry -= 1;
+        }
         boolean playedOnce = state == State.ATTACK || state == State.FLINCH;
         if (playedOnce && sprite.isFinished()) {
             setState(State.IDLE);
@@ -180,9 +188,24 @@ public class Creature extends StaticActor {
         }
         this.state = state;
         stateUpdates = 0;
+        animationRate = 1;
+        animationCarry = 0;
         ActorSprite sprite = sprites.get(state);
         sprite.reset();
         sprite.setFacing(facing);
+    }
+
+    // Plays the attack animation at a given speed (2 = twice as fast), if free to act.
+    public void playAttack(double rate) {
+        if (!isBusy()) {
+            setState(State.ATTACK);
+            animationRate = Math.max(0.2, rate);
+        }
+    }
+
+    // How far the current animation has played (0 to 1), taking its speed into account.
+    public double getStateProgress() {
+        return stateUpdates * animationRate / sprites.get(state).getDuration();
     }
 
     public int getStateUpdates() {

@@ -20,6 +20,44 @@ public class Player extends Creature {
     private static final double MANA_REGENERATION = 1.75;
     private static final double MAXIMUM_RESISTANCE = 75;
     private static final double CRITICAL_MULTIPLIER = 150;
+    // Builds the skills from the gems socketed in equipped gear: every active gem with the
+    // support gems linked to it that can support it (Decorator: each support wraps the
+    // skill). The skill bar then follows (new skills get a free slot by themselves).
+    public void refreshSkills() {
+        skills.clear();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            Item item = equipment.get(slot);
+            if (item == null) {
+                continue;
+            }
+            for (java.util.List<Item.Socket> group : item.linkGroups()) {
+                for (Item.Socket socket : group) {
+                    Item gem = socket.getGem();
+                    if (gem == null || gem.getBase().getGem().isSupport()) {
+                        continue;
+                    }
+                    Skill skill = new ActiveSkill(gem);
+                    for (Item.Socket other : group) {
+                        Item support = other.getGem();
+                        if (support != null && support.getBase().getGem().supports(skill.getTags())) {
+                            skill = SupportedSkill.wrap(skill, support.getBase().getGem());
+                        }
+                    }
+                    skills.add(skill);
+                }
+            }
+        }
+        skillBar.refresh(skills);
+    }
+
+    public java.util.List<Skill> getSkills() {
+        return skills;
+    }
+
+    public SkillBar getSkillBar() {
+        return skillBar;
+    }
+
     // Unarmed melee damage (PoE 1: 2 to 6 physical).
     private static final double UNARMED_MIN_DAMAGE = 2;
     private static final double UNARMED_MAX_DAMAGE = 6;
@@ -32,6 +70,9 @@ public class Player extends Creature {
     private final Stats stats = new Stats();
     private final Inventory inventory = new Inventory();
     private final Equipment equipment = new Equipment(stats);
+    private final SkillBar skillBar = new SkillBar();
+    // The skills given by the gems in equipped gear (rebuilt by refreshSkills).
+    private final java.util.List<Skill> skills = new java.util.ArrayList<>();
     // Flask effects running: life and mana given each update, updates left, and the flask.
     private final java.util.List<Object[]> recoveries = new java.util.ArrayList<>();
     private int level = 1;
@@ -106,10 +147,14 @@ public class Player extends Creature {
         mana = getMaximumMana();
     }
 
-    // Damage of one melee hit: the weapon's roll (unarmed for now) times the player's
+    // Damage of one melee hit: the weapon's roll (or bare hands) times the player's
     // physical and melee physical damage modifiers.
     public double rollMeleeDamage(java.util.Random random) {
-        double roll = UNARMED_MIN_DAMAGE + random.nextDouble() * (UNARMED_MAX_DAMAGE - UNARMED_MIN_DAMAGE);
+        Item weapon = equipment.get(EquipmentSlot.MAIN_HAND);
+        boolean armed = weapon != null && weapon.getBase().getAttacksPerSecond() > 0;
+        double min = armed ? weapon.getBase().getMinDamage() : UNARMED_MIN_DAMAGE;
+        double max = armed ? weapon.getBase().getMaxDamage() : UNARMED_MAX_DAMAGE;
+        double roll = min + random.nextDouble() * (max - min);
         return roll * stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
     }
 

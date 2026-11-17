@@ -21,6 +21,8 @@ public final class ItemTooltip {
     private static final Color BACK = new Color(0, 0, 0, 225);
     private static final Color GREY = new Color(127, 127, 127);
     private static final Color MOD = new Color(136, 136, 255);
+    // Gem names are this teal in the game.
+    public static final Color GEM = new Color(27, 162, 155);
 
     private static final EnumMap<Rarity, BufferedImage[]> HEADERS = new EnumMap<>(Rarity.class);
     private static final EnumMap<Rarity, BufferedImage> SEPARATORS = new EnumMap<>(Rarity.class);
@@ -33,8 +35,15 @@ public final class ItemTooltip {
         BufferedImage[] header = header(item.getRarity());
         boolean twoLines = item.getRarity() == Rarity.RARE;
         List<String> lines = new java.util.ArrayList<>();
-        lines.add(kindName(item.getKind()));
         ItemBase base = item.getBase();
+        lines.add(base.getGem() != null ? base.getGem().tagLine() : kindName(item.getKind()));
+        if (base.getGem() != null) {
+            lines.addAll(base.getGem().describe());
+        }
+        if (base.getAttacksPerSecond() > 0) {
+            lines.add("Physical Damage: " + base.getMinDamage() + "-" + base.getMaxDamage());
+            lines.add(String.format("Attacks per Second: %.2f", base.getAttacksPerSecond()));
+        }
         if (item.getKind() == Item.Kind.FLASK) {
             String seconds = String.format("%.2f", base.getRecoverySeconds());
             if (base.getLifePerUse() > 0) {
@@ -76,7 +85,7 @@ public final class ItemTooltip {
             canvas.drawImage(header[1], new Rectangle(0, 0, piece, header[1].getHeight()), mx, y);
         }
         canvas.drawImage(header[2], right, y);
-        Color colour = item.getRarity().getColour();
+        Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         canvas.setFontSize(NAME_SIZE);
         if (twoLines) {
             centred(canvas, item.getName(), x, width, y + headerHeight / 2 - 6, colour);
@@ -131,6 +140,7 @@ public final class ItemTooltip {
             case AMULET -> "Amulet";
             case RING -> "Ring";
             case FLASK -> "Flask";
+            case GEM -> "Gem";
             case OTHER -> "Currency";
         };
     }

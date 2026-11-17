@@ -15,7 +15,9 @@ import java.util.List;
 // Mouse, as in PoE: a click picks an item up onto the cursor; a click puts it down in the
 // bag or in an equipment slot that takes it (swapping with the one item in the way).
 // A double click equips an item from the bag in the right slot, or sends an equipped
-// item back to the bag.
+// item back to the bag. Gems: click a socket of matching colour (or white) with a gem on
+// the cursor to put it in (swapping with the gem there); right click a socketed gem to
+// take it out.
 public class InventoryPanel extends Window {
     private static final String ART = "poe/ui/inventory/";
     // Layout in picture pixels (the panel is 969 wide).
@@ -48,6 +50,11 @@ public class InventoryPanel extends Window {
     private static final Color RARE_BACK = new Color(58, 52, 20);
     private static final int TEXT_SIZE = 28;
 
+    private static final String SOCKETS = "poe/ui/sockets/ItemsSocket";
+    // Socket pictures by colour, and the link pictures (across and up/down).
+    private final java.util.EnumMap<SocketColour, BufferedImage> socketPictures = new java.util.EnumMap<>(SocketColour.class);
+    private final BufferedImage linkAcross;
+    private final BufferedImage linkDown;
     private final Inventory inventory;
     private final Equipment equipment;
     // The title bar has see-through parts; the rest is solid, which draws much faster.
@@ -68,6 +75,25 @@ public class InventoryPanel extends Window {
                 Config.GAME_WIDTH - (int) Math.round(WIDTH * INVENTORY_SCALE), 0, INVENTORY_SCALE, false, true);
         this.inventory = inventory;
         this.equipment = equipment;
+        for (SocketColour colour : SocketColour.values()) {
+            socketPictures.put(colour, scaledPicture(ImageLoader.load(SOCKETS + colour.getArt() + ".png")));
+        }
+        linkAcross = scaledPicture(ImageLoader.load(SOCKETS + "Connection.png"));
+        linkDown = turned(linkAcross);
+    }
+
+    // A right click: takes the gem out of the socket under the cursor (onto the cursor).
+    public boolean rightPress(int x, int y) {
+        if (!isOpen()) {
+            return false;
+        }
+        Item.Socket socket = socketAt(x, y);
+        if (socket != null && socket.getGem() != null && held == null) {
+            held = socket.setGem(null);
+            remember(null, -1, -1, null);
+            return true;
+        }
+        return contains(x, y);
     }
 
     // The item on the cursor, or null.
@@ -89,6 +115,16 @@ public class InventoryPanel extends Window {
         lastClickTime = time;
         lastClickX = x;
         lastClickY = y;
+        if (held != null && held.getKind() == Item.Kind.GEM) {
+            Item.Socket socket = socketAt(x, y);
+            if (socket != null) {
+                if (socket.getColour().accepts(held.getBase().getGem().getColour())) {
+                    held = socket.setGem(held);
+                    remember(null, -1, -1, null);
+                }
+                return true;
+            }
+        }
         if (isDouble && held != null && held == lastPicked) {
             lastClickTime = -1;
             if (pickedSlot != null) {
@@ -220,7 +256,10 @@ public class InventoryPanel extends Window {
     public void drawHeld(Canvas canvas, int mouseX, int mouseY) {
         if (held != null) {
             BufferedImage picture = ItemArt.of(held.getBase());
-            canvas.drawImage(picture, mouseX - picture.getWidth() / 2, mouseY - picture.getHeight() / 2);
+            int x = mouseX - picture.getWidth() / 2;
+            int y = mouseY - picture.getHeight() / 2;
+            canvas.drawImage(picture, x, y);
+            drawSockets(canvas, held, new Rectangle(x, y, picture.getWidth(), picture.getHeight()));
         }
     }
 
@@ -228,6 +267,10 @@ public class InventoryPanel extends Window {
     public Item itemAt(int mouseX, int mouseY) {
         if (!isOpen() || held != null) {
             return null;
+        }
+        Item.Socket socket = socketAt(mouseX, mouseY);
+        if (socket != null && socket.getGem() != null) {
+            return socket.getGem();
         }
         EquipmentSlot slot = slotAt(mouseX, mouseY);
         if (slot != null) {
@@ -241,7 +284,16 @@ public class InventoryPanel extends Window {
     }
 
     // Where the held item would go (green: it can, red: it can't), or the cell under the cursor.
+    // A gem held over a socket shows whether it fits that socket.
     private void drawPlacement(Canvas canvas, int mouseX, int mouseY) {
+        if (held != null && held.getKind() == Item.Kind.GEM) {
+            Object[] target = socketTargetAt(mouseX, mouseY);
+            if (target != null) {
+                boolean fits = ((Item.Socket) target[0]).getColour().accepts(held.getBase().getGem().getColour());
+                canvas.drawRectangle((Rectangle) target[1], fits ? CAN_PLACE : CANNOT_PLACE);
+                return;
+            }
+        }
         EquipmentSlot slot = slotAt(mouseX, mouseY);
         if (slot != null) {
             if (held != null) {
@@ -278,6 +330,120 @@ public class InventoryPanel extends Window {
         canvas.drawRectangle(x + 1, y + 1, width - 2, height - 2, back);
         BufferedImage picture = ItemArt.of(item.getBase());
         canvas.drawImage(picture, x + (width - picture.getWidth()) / 2, y + (height - picture.getHeight()) / 2);
+        drawSockets(canvas, item, new Rectangle(x, y, width, height));
+    }
+
+    // The sockets of an item drawn over it, with their links and the gems in them.
+    private void drawSockets(Canvas canvas, Item item, Rectangle area) {
+        List<Item.Socket> sockets = item.getSockets();
+        if (sockets.isEmpty()) {
+            return;
+        }
+        Rectangle[] places = socketPlaces(item, area);
+        for (int i = 0; i + 1 < sockets.size(); i++) {
+            if (item.isLinkedToNext(i)) {
+                Rectangle a = places[i];
+                Rectangle b = places[i + 1];
+                boolean across = a.y == b.y;
+                BufferedImage link = across ? linkAcross : linkDown;
+                int cx = (a.x + b.x + a.width) / 2;
+                int cy = (a.y + b.y + a.height) / 2;
+                canvas.drawImage(link, cx - link.getWidth() / 2, cy - link.getHeight() / 2);
+            }
+        }
+        for (int i = 0; i < sockets.size(); i++) {
+            Rectangle place = places[i];
+            canvas.drawImage(socketPictures.get(sockets.get(i).getColour()), place.x, place.y);
+            Item gem = sockets.get(i).getGem();
+            if (gem != null) {
+                BufferedImage gemPicture = ItemArt.of(gem.getBase());
+                int inset = place.width / 8;
+                canvas.drawImage(gemPicture, place.x + inset, place.y + inset, place.width - 2 * inset, place.height - 2 * inset);
+            }
+        }
+    }
+
+    // Where each socket of an item sits: one per cell, in the game's order (a single
+    // column top to bottom; two columns zigzag: left-right, then right-left, ...).
+    private Rectangle[] socketPlaces(Item item, Rectangle area) {
+        double cell = CELL * INVENTORY_SCALE;
+        int size = socketPictures.get(SocketColour.RED).getWidth();
+        double left = area.x + (area.width - item.getWidth() * cell) / 2;
+        double top = area.y + (area.height - item.getHeight() * cell) / 2;
+        Rectangle[] places = new Rectangle[item.getSockets().size()];
+        for (int i = 0; i < places.length; i++) {
+            int column;
+            int row;
+            if (item.getWidth() == 1) {
+                column = 0;
+                row = i;
+            } else {
+                row = i / 2;
+                column = row % 2 == 0 ? i % 2 : 1 - i % 2;
+            }
+            int cx = (int) Math.round(left + (column + 0.5) * cell);
+            int cy = (int) Math.round(top + (row + 0.5) * cell);
+            places[i] = new Rectangle(cx - size / 2, cy - size / 2, size, size);
+        }
+        return places;
+    }
+
+    // The socket under the cursor, on any shown item (equipped or in the bag), or null.
+    private Item.Socket socketAt(int x, int y) {
+        Object[] target = socketTargetAt(x, y);
+        return target == null ? null : (Item.Socket) target[0];
+    }
+
+    // The socket under the cursor and its place on the screen ({socket, rectangle}), or null.
+    private Object[] socketTargetAt(int x, int y) {
+        if (!isOpen()) {
+            return null;
+        }
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            Item item = equipment.get(slot);
+            if (item != null) {
+                Object[] target = socketAt(item, screenFrame(slot), x, y);
+                if (target != null) {
+                    return target;
+                }
+            }
+        }
+        for (Inventory.Placed placed : inventory.getItems()) {
+            Rectangle area = new Rectangle(cellX(placed.column()), cellY(placed.row()),
+                    cellX(placed.column() + placed.item().getWidth()) - cellX(placed.column()),
+                    cellY(placed.row() + placed.item().getHeight()) - cellY(placed.row()));
+            Object[] target = socketAt(placed.item(), area, x, y);
+            if (target != null) {
+                return target;
+            }
+        }
+        return null;
+    }
+
+    private Object[] socketAt(Item item, Rectangle area, int x, int y) {
+        Rectangle[] places = socketPlaces(item, area);
+        for (int i = 0; i < places.length; i++) {
+            if (places[i].contains(x, y)) {
+                return new Object[]{item.getSockets().get(i), places[i]};
+            }
+        }
+        return null;
+    }
+
+    private static BufferedImage scaledPicture(BufferedImage image) {
+        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * INVENTORY_SCALE),
+                (int) Math.round(image.getHeight() * INVENTORY_SCALE));
+    }
+
+    // The picture turned a quarter (for links between sockets above each other).
+    private static BufferedImage turned(BufferedImage image) {
+        BufferedImage turned = ImageLoader.createCompatibleImage(image.getHeight(), image.getWidth(), Transparency.TRANSLUCENT);
+        Graphics2D g = turned.createGraphics();
+        g.translate(image.getHeight(), 0);
+        g.rotate(Math.PI / 2);
+        g.drawImage(image, 0, 0, null);
+        g.dispose();
+        return turned;
     }
 
     // Top-left cell for an item held centred on the cursor, kept inside the grid.
