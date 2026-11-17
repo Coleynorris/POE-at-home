@@ -1,0 +1,170 @@
+package Exile;
+
+import java.util.List;
+
+// The player's character: a class, a level and a full set of stats, plus current life
+// and mana. Every stat of the game is there (see Stat) so the skill tree and items can
+// change any of them; the character menu only shows a few.
+public class Player extends Creature {
+    private static final int UPDATES_PER_SECOND = 60;
+    // World pixels per update at 100% movement speed.
+    private static final double BASE_SPEED = 4.5;
+    // Base values every character has (PoE 1).
+    private static final double BASE_LIFE = 38;
+    private static final double LIFE_PER_LEVEL = 12;
+    private static final double BASE_MANA = 34;
+    private static final double MANA_PER_LEVEL = 6;
+    private static final double ACCURACY_PER_LEVEL = 2;
+    private static final double BASE_EVASION = 15;
+    private static final double EVASION_PER_LEVEL = 3;
+    private static final double MANA_REGENERATION = 1.75;
+    private static final double MAXIMUM_RESISTANCE = 75;
+    private static final double CRITICAL_MULTIPLIER = 150;
+    // Unarmed melee damage (PoE 1: 2 to 6 physical).
+    private static final double UNARMED_MIN_DAMAGE = 2;
+    private static final double UNARMED_MAX_DAMAGE = 6;
+    // A hit stuns (flinch, stops moving) only if it takes at least this share of maximum life.
+    private static final double STUN_SHARE = 0.2;
+    // How long the body lies on the ground before the player comes back.
+    private static final int RESPAWN_UPDATES = 3 * UPDATES_PER_SECOND;
+
+    private final CharacterClass characterClass;
+    private final Stats stats = new Stats();
+    private int level = 1;
+    private double life;
+    private double mana;
+    private int deadFor;
+
+    public Player(CharacterClass characterClass, double feetX, double feetY) {
+        super(feetX, feetY, characterClass.getSheets());
+        this.characterClass = characterClass;
+        stats.addAll(List.of(
+                Modifier.flat(Stat.STRENGTH, characterClass.getStrength(), "class"),
+                Modifier.flat(Stat.DEXTERITY, characterClass.getDexterity(), "class"),
+                Modifier.flat(Stat.INTELLIGENCE, characterClass.getIntelligence(), "class"),
+                Modifier.flat(Stat.MAXIMUM_LIFE, BASE_LIFE, "base"),
+                Modifier.flat(Stat.MAXIMUM_MANA, BASE_MANA, "base"),
+                Modifier.flat(Stat.EVASION, BASE_EVASION, "base"),
+                Modifier.flat(Stat.MANA_REGENERATION_PERCENT, MANA_REGENERATION, "base"),
+                Modifier.flat(Stat.MAXIMUM_FIRE_RESISTANCE, MAXIMUM_RESISTANCE, "base"),
+                Modifier.flat(Stat.MAXIMUM_COLD_RESISTANCE, MAXIMUM_RESISTANCE, "base"),
+                Modifier.flat(Stat.MAXIMUM_LIGHTNING_RESISTANCE, MAXIMUM_RESISTANCE, "base"),
+                Modifier.flat(Stat.MAXIMUM_CHAOS_RESISTANCE, MAXIMUM_RESISTANCE, "base"),
+                Modifier.flat(Stat.CRITICAL_STRIKE_MULTIPLIER, CRITICAL_MULTIPLIER, "base"),
+                Modifier.flat(Stat.ATTACK_SPEED, 100, "base"),
+                Modifier.flat(Stat.CAST_SPEED, 100, "base"),
+                Modifier.flat(Stat.MOVEMENT_SPEED, 100, "base")));
+        applyLevel();
+        life = getMaximumLife();
+        mana = getMaximumMana();
+    }
+
+    @Override
+    public void update() {
+        super.update();
+        if (isDead()) {
+            deadFor++;
+            return;
+        }
+        double perUpdate = 1.0 / UPDATES_PER_SECOND;
+        life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
+                + getMaximumLife() * stats.get(Stat.LIFE_REGENERATION_PERCENT) / 100) * perUpdate);
+        mana = Math.min(getMaximumMana(),
+                mana + getMaximumMana() * stats.get(Stat.MANA_REGENERATION_PERCENT) / 100 * perUpdate);
+    }
+
+    // Loses life; at 0 the player dies.
+    public void takeDamage(double amount) {
+        if (isDead() || amount <= 0) {
+            return;
+        }
+        life = Math.max(0, life - amount);
+        if (life == 0) {
+            die();
+            deadFor = 0;
+        } else if (amount >= getMaximumLife() * STUN_SHARE) {
+            flinch();
+        }
+    }
+
+    // True once the player has lain dead long enough to come back.
+    public boolean isReadyToRespawn() {
+        return isDead() && deadFor >= RESPAWN_UPDATES;
+    }
+
+    // Comes back to life at (x, y) with full life and mana.
+    public void respawn(double x, double y) {
+        placeAt(x, y);
+        revive();
+        life = getMaximumLife();
+        mana = getMaximumMana();
+    }
+
+    // Damage of one melee hit: the weapon's roll (unarmed for now) times the player's
+    // physical and melee physical damage modifiers.
+    public double rollMeleeDamage(java.util.Random random) {
+        double roll = UNARMED_MIN_DAMAGE + random.nextDouble() * (UNARMED_MAX_DAMAGE - UNARMED_MIN_DAMAGE);
+        return roll * stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
+    }
+
+    // Spends mana; false (and nothing spent) if there is not enough.
+    public boolean spendMana(double amount) {
+        if (mana < amount) {
+            return false;
+        }
+        mana -= amount;
+        return true;
+    }
+
+    public void setLevel(int level) {
+        this.level = Math.max(1, Math.min(100, level));
+        applyLevel();
+        life = Math.min(life, getMaximumLife());
+        mana = Math.min(mana, getMaximumMana());
+    }
+
+    // Movement per update, from the movement speed stat.
+    @Override
+    public double getSpeed() {
+        return BASE_SPEED * stats.get(Stat.MOVEMENT_SPEED) / 100;
+    }
+
+    public CharacterClass getCharacterClass() {
+        return characterClass;
+    }
+
+    public Stats getStats() {
+        return stats;
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public double getLife() {
+        return life;
+    }
+
+    public double getMana() {
+        return mana;
+    }
+
+    public int getMaximumLife() {
+        return stats.getInt(Stat.MAXIMUM_LIFE);
+    }
+
+    public int getMaximumMana() {
+        return stats.getInt(Stat.MAXIMUM_MANA);
+    }
+
+    // Life, mana, accuracy and evasion grow with each level.
+    private void applyLevel() {
+        stats.removeSource("level");
+        int extra = level - 1;
+        stats.addAll(List.of(
+                Modifier.flat(Stat.MAXIMUM_LIFE, LIFE_PER_LEVEL * level, "level"),
+                Modifier.flat(Stat.MAXIMUM_MANA, MANA_PER_LEVEL * level, "level"),
+                Modifier.flat(Stat.ACCURACY, ACCURACY_PER_LEVEL * level, "level"),
+                Modifier.flat(Stat.EVASION, EVASION_PER_LEVEL * extra, "level")));
+    }
+}

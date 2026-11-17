@@ -8,13 +8,15 @@ import Engine.StaticActor;
 import java.awt.*;
 import java.util.EnumMap;
 
-// A zombie drawn with the sprite sheets rendered from the game's model.
+// A character drawn with sprite sheets rendered from the game's models (a zombie by default).
 // Its position (feetX, feetY) is the point on the ground between its feet.
-public class Zombie extends StaticActor {
+public class Creature extends StaticActor {
 
     public enum State { IDLE, WALK, ATTACK, FLINCH, DEATH }
 
-    private static final String SPRITES = "poe/zombie/zombie_";
+    // Sprite sheets of each state, in State order (IDLE, WALK, ATTACK, FLINCH, DEATH).
+    public static final String[] ZOMBIE_SHEETS = {"poe/zombie/zombie_idle", "poe/zombie/zombie_walk1",
+            "poe/zombie/zombie_attack1", "poe/zombie/zombie_flinch", "poe/zombie/zombie_death"};
     // World pixels per update that match the walk animation without the feet sliding.
     public static final double WALK_SPEED = 1.0;
     // How fast the facing follows a change of direction (1 = at once).
@@ -27,6 +29,7 @@ public class Zombie extends StaticActor {
     private static final int FOOTPRINT_HEIGHT = 22;
 
     private final EnumMap<State, ActorSprite> sprites = new EnumMap<>(State.class);
+    private final String[] sheets;
     private State state = State.IDLE;
     private Facing facing = Facing.DOWN;
     private double feetX;
@@ -36,8 +39,18 @@ public class Zombie extends StaticActor {
     // direction changes a little from one update to the next (sliding along a wall).
     private double headingX;
     private double headingY;
+    // Updates spent in the current state.
+    private int stateUpdates;
+    // Which way (1 or -1) the creature last turned to glide along an obstacle.
+    private int slideSide = 1;
 
-    public Zombie(double feetX, double feetY) {
+    public Creature(double feetX, double feetY) {
+        this(feetX, feetY, ZOMBIE_SHEETS);
+    }
+
+    // sheets: one sprite sheet per state, in State order.
+    public Creature(double feetX, double feetY, String[] sheets) {
+        this.sheets = sheets;
         setDimensions(FOOTPRINT_WIDTH, FOOTPRINT_HEIGHT);
         placeAt(feetX, feetY);
     }
@@ -48,11 +61,9 @@ public class Zombie extends StaticActor {
 
     // light: the zone's ambient tint, or null.
     public void load(Color light) {
-        sprites.put(State.IDLE, new ActorSprite(SPRITES + "idle", light));
-        sprites.put(State.WALK, new ActorSprite(SPRITES + "walk1", light));
-        sprites.put(State.ATTACK, new ActorSprite(SPRITES + "attack1", light));
-        sprites.put(State.FLINCH, new ActorSprite(SPRITES + "flinch", light));
-        sprites.put(State.DEATH, new ActorSprite(SPRITES + "death", light));
+        for (State each : State.values()) {
+            sprites.put(each, new ActorSprite(sheets[each.ordinal()], light));
+        }
     }
 
     // Moves toward (dx, dy), any angle. Does nothing while attacking, flinching or dead.
@@ -65,7 +76,7 @@ public class Zombie extends StaticActor {
             setState(State.IDLE);
             return;
         }
-        placeAt(feetX + dx / length * speed, feetY + dy / length * speed);
+        placeAt(feetX + dx / length * getSpeed(), feetY + dy / length * getSpeed());
         if (state != State.WALK) {
             headingX = dx / length;
             headingY = dy / length;
@@ -126,6 +137,7 @@ public class Zombie extends StaticActor {
     }
 
     public void update() {
+        stateUpdates++;
         ActorSprite sprite = sprites.get(state);
         sprite.update();
         boolean playedOnce = state == State.ATTACK || state == State.FLINCH;
@@ -167,9 +179,27 @@ public class Zombie extends StaticActor {
             return;
         }
         this.state = state;
+        stateUpdates = 0;
         ActorSprite sprite = sprites.get(state);
         sprite.reset();
         sprite.setFacing(facing);
+    }
+
+    public int getStateUpdates() {
+        return stateUpdates;
+    }
+
+    // Updates the animation of a state takes to play once.
+    public int getStateDuration(State state) {
+        return sprites.get(state).getDuration();
+    }
+
+    public int getSlideSide() {
+        return slideSide;
+    }
+
+    public void setSlideSide(int slideSide) {
+        this.slideSide = slideSide;
     }
 
     public State getState() {

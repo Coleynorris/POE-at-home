@@ -30,8 +30,8 @@ public class SpriteTestScene extends Scene {
     private final MouseController mouse;
     private final Camera camera = new Camera();
     private final DrawQueue drawQueue = new DrawQueue();
-    private final ArrayList<Zombie> samples = new ArrayList<>();
-    private Zombie player;
+    private final ArrayList<Creature> samples = new ArrayList<>();
+    private Creature player;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
@@ -44,16 +44,16 @@ public class SpriteTestScene extends Scene {
     @Override
     public void load() {
         camera.setWorldSize(WORLD_WIDTH, WORLD_HEIGHT);
-        player = new Zombie(WORLD_WIDTH / 2.0, WORLD_HEIGHT / 2.0);
+        player = new Creature(WORLD_WIDTH / 2.0, WORLD_HEIGHT / 2.0);
         player.load();
 
         Facing[] facings = Facing.values();
         int spacing = Config.GAME_WIDTH / (facings.length + 1);
         int left = WORLD_WIDTH / 2 - Config.GAME_WIDTH / 2;
         for (int i = 0; i < facings.length; i++) {
-            Zombie sample = new Zombie(left + spacing * (i + 1), WORLD_HEIGHT / 2.0 - 300);
+            Creature sample = new Creature(left + spacing * (i + 1), WORLD_HEIGHT / 2.0 - 300);
             sample.load();
-            sample.setState(Zombie.State.WALK);
+            sample.setState(Creature.State.WALK);
             sample.face(facings[i]);
             samples.add(sample);
         }
@@ -65,7 +65,7 @@ public class SpriteTestScene extends Scene {
         updateActions();
         updateMovement();
         player.update();
-        for (Zombie sample : samples) {
+        for (Creature sample : samples) {
             sample.update();
         }
         camera.centerOn(player.getFeetX(), player.getFeetY());
@@ -151,7 +151,7 @@ public class SpriteTestScene extends Scene {
         canvas.setFontSize(TEXT_SIZE);
         Facing[] facings = Facing.values();
         for (int i = 0; i < samples.size(); i++) {
-            Zombie sample = samples.get(i);
+            Creature sample = samples.get(i);
             canvas.drawString((int) sample.getFeetX() - 70, (int) sample.getFeetY() + 60,
                     facings[i].name(), Color.WHITE);
         }

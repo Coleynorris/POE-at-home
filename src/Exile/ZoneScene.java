@@ -19,17 +19,19 @@ public class ZoneScene extends Scene {
     private static final Color TARGET = new Color(255, 230, 120, 160);
     private static final Color SHADOW = new Color(0, 0, 0, 170);
     private static final Color FOOTPRINT = new Color(255, 60, 60, 110);
-    // The player moves faster than its (zombie) walk animation: its feet slide for now.
-    private static final double PLAYER_SPEED = 4.5;
     private static final double ARRIVAL_DISTANCE = 6;
     // The player's feet need this much room from a wall.
     private static final double BODY_RADIUS = 12;
     private static final double ATTACK_REACH = 130;
-    // Directions tried, in degrees away from the wanted one, when the way is blocked.
-    private static final double[] SLIDE_TURNS = {0, 15, 30, 45, 60, 75, 88};
-    // Points around the feet (in body radii) that must all be on walkable ground.
-    private static final double[][] BODY_POINTS = {
-            {0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0.7, 0.7}, {-0.7, 0.7}, {0.7, -0.7}, {-0.7, -0.7}};
+    // Fraction of the player's swing at which the blow lands.
+    private static final double HIT_MOMENT = 0.45;
+    // The player can't walk closer than this to a monster.
+    private static final double MONSTER_SPACING = 40;
+    // Largest search for the player's path (cells), and how often it is found again
+    // while the target moves with the cursor.
+    private static final int PLAYER_SEARCH_CELLS = 6000;
+    private static final int REPATH_UPDATES = 10;
+    private static final int MONSTER_SEARCHES_PER_UPDATE = 2;
     // Updates without getting closer to a clicked point before the player gives up.
     private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
@@ -46,12 +48,23 @@ public class ZoneScene extends Scene {
     private ZoneMap map;
     private Terrain terrain;
     private ZoneObjects objects;
-    private Zombie player;
+    private Player player;
+    private final Hud hud = new Hud();
+    private boolean menuWasPressed;
+    private boolean hurtWasPressed;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
     private boolean attackWasPressed;
-    private int slideSide = 1;
+    private Ground ground;
+    private PathFinder pathFinder;
+    // The way to the target when it can't be walked to in a straight line, or null.
+    private Route route;
+    private int repathIn;
+    private final java.util.Random damageRandom = new java.util.Random();
+    private double aimX;
+    private double aimY;
+    private boolean blowLanded = true;
     private double bestDistance;
     private int updatesWithoutProgress;
 
@@ -70,11 +83,12 @@ public class ZoneScene extends Scene {
         map = instance.getMap();
         terrain = Terrain.load(map);
         objects = ZoneObjects.load(map);
+        ground = new Ground(terrain, objects);
+        pathFinder = PathFinder.load(map, ground);
         camera.setWorldSize(map.getWorldWidth(), map.getWorldHeight());
 
-        player = new Zombie(instance.getPlayerX(), instance.getPlayerY());
+        player = new Player(CharacterClass.MARAUDER, instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
-        player.setSpeed(PLAYER_SPEED);
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
     }
@@ -87,11 +101,18 @@ public class ZoneScene extends Scene {
 
     @Override
     public void update() {
+        updateKeys();
+        if (player.isReadyToRespawn()) {
+            player.respawn(map.getSpawnX(), map.getSpawnY());
+            hasTarget = false;
+        }
         updateAttack();
         updateMovement();
         player.update();
-        for (Zombie monster : instance.getMonsters()) {
+        pathFinder.startUpdate(MONSTER_SEARCHES_PER_UPDATE);
+        for (Monster monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {
+                monster.think(player, ground, pathFinder, instance.getMonsters());
                 monster.update();
             }
         }
@@ -113,7 +134,7 @@ public class ZoneScene extends Scene {
         if (hasTarget) {
             canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
         }
-        for (Zombie monster : instance.getMonsters()) {
+        for (Creature monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {
                 drawQueue.add(monster);
             }
@@ -133,34 +154,56 @@ public class ZoneScene extends Scene {
         return instance;
     }
 
-    public Zombie getPlayer() {
+    public Player getPlayer() {
         return player;
     }
 
-    // Space: swing toward the cursor; monsters in reach on that side die.
+    // C opens or closes the character menu; H hurts the player (to test the life globe).
+    private void updateKeys() {
+        boolean menuPressed = gamePad.isCharacterMenuPressed();
+        if (menuPressed && !menuWasPressed) {
+            hud.toggleCharacterMenu();
+        }
+        menuWasPressed = menuPressed;
+        boolean hurtPressed = gamePad.isFlinchPressed();
+        if (hurtPressed && !hurtWasPressed) {
+            player.takeDamage(player.getMaximumLife() * 0.2);
+        }
+        hurtWasPressed = hurtPressed;
+    }
+
+    // Space: swing toward the cursor. Part-way through the swing, monsters in reach on
+    // that side take a hit.
     private void updateAttack() {
         boolean attackPressed = gamePad.isAttackPressed();
         if (attackPressed && !attackWasPressed && player.canAct()) {
-            double aimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
-            double aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
+            aimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
+            aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
             player.face(Facing.fromVector(aimX, aimY));
             player.attack();
             hasTarget = false;
-            hitMonsters(aimX, aimY);
+            blowLanded = false;
         }
         attackWasPressed = attackPressed;
+        if (!blowLanded && player.getState() == Creature.State.ATTACK
+                && player.getStateUpdates() >= player.getStateDuration(Creature.State.ATTACK) * HIT_MOMENT) {
+            blowLanded = true;
+            hitMonsters();
+        } else if (player.getState() != Creature.State.ATTACK) {
+            blowLanded = true;
+        }
     }
 
-    private void hitMonsters(double aimX, double aimY) {
+    private void hitMonsters() {
         double aimLength = Math.hypot(aimX, aimY);
-        for (Zombie monster : instance.getMonsters()) {
+        for (Monster monster : instance.getMonsters()) {
             double dx = monster.getFeetX() - player.getFeetX();
             double dy = monster.getFeetY() - player.getFeetY();
             double distance = Math.hypot(dx, dy);
             boolean inFront = aimLength == 0 || distance == 0
                     || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
             if (distance <= ATTACK_REACH && inFront) {
-                monster.die();
+                monster.takeDamage(player.rollMeleeDamage(damageRandom));
             }
         }
     }
@@ -186,17 +229,45 @@ public class ZoneScene extends Scene {
             player.stop();
             return;
         }
-        // After a click (button released), give up when a wall keeps the player from
-        // getting any closer, instead of rubbing against it forever.
-        if (distance < bestDistance - 1) {
-            bestDistance = distance;
+        // Around walls: follow a route found by the path finder. While the button is held
+        // the target moves with the cursor, so the route is found again now and then.
+        double goalX = targetX;
+        double goalY = targetY;
+        double left = distance;
+        if (pathFinder.isClear(player.getFeetX(), player.getFeetY(), targetX, targetY)) {
+            route = null;
+        } else {
+            if (repathIn > 0) {
+                repathIn--;
+            }
+            boolean keep = route != null && (route.leadsTo(targetX, targetY, PathFinder.CELL * 2)
+                    || route.retarget(pathFinder, targetX, targetY, player.getFeetX(), player.getFeetY()));
+            if (route == null || (!keep && repathIn == 0)) {
+                route = new Route(pathFinder.find(player.getFeetX(), player.getFeetY(), targetX, targetY,
+                        PLAYER_SEARCH_CELLS), targetX, targetY);
+                repathIn = REPATH_UPDATES;
+            }
+            double[] waypoint = route.next(player.getFeetX(), player.getFeetY());
+            if (waypoint != null) {
+                goalX = waypoint[0];
+                goalY = waypoint[1];
+                left = route.remaining(player.getFeetX(), player.getFeetY());
+            }
+        }
+        dx = goalX - player.getFeetX();
+        dy = goalY - player.getFeetY();
+        // After a click (button released), give up when nothing brings the player any
+        // closer (the target can't be reached), instead of rubbing against a wall forever.
+        if (left < bestDistance - 1) {
+            bestDistance = left;
             updatesWithoutProgress = 0;
         } else if (!held && ++updatesWithoutProgress > GIVE_UP_AFTER) {
             hasTarget = false;
             player.stop();
             return;
         }
-        if (!stepToward(dx, dy, Math.min(player.getSpeed(), distance))) {
+        if (!ground.step(player, dx, dy, Math.min(player.getSpeed(), Math.hypot(dx, dy)), BODY_RADIUS,
+                instance.getMonsters(), MONSTER_SPACING)) {
             player.stop();
             if (!held) {
                 hasTarget = false;
@@ -204,44 +275,7 @@ public class ZoneScene extends Scene {
         }
     }
 
-    // Takes one step toward (dx, dy). If the way is blocked, tries directions turned a
-    // little more to one side, then the other: the player glides along walls and around
-    // objects instead of stopping. Returns false when every direction is blocked.
-    private boolean stepToward(double dx, double dy, double step) {
-        double wanted = Math.atan2(dy, dx);
-        for (double turn : SLIDE_TURNS) {
-            // Try the side used last time first, so the player does not wobble.
-            for (int side = 0; side < 2; side++) {
-                double angle = wanted + Math.toRadians(turn) * (side == 0 ? slideSide : -slideSide);
-                double stepX = Math.cos(angle) * step;
-                double stepY = Math.sin(angle) * step;
-                if (canStandAt(player.getFeetX() + stepX, player.getFeetY() + stepY)) {
-                    if (turn != 0 && side == 1) {
-                        slideSide = -slideSide;
-                    }
-                    player.move(stepX, stepY);
-                    return true;
-                }
-                if (turn == 0) {
-                    break;
-                }
-            }
-        }
-        return false;
-    }
-
-    // The feet need room on every side: the ground must be sand all around,
-    // with no solid object in the way.
-    private boolean canStandAt(double x, double y) {
-        for (double[] offset : BODY_POINTS) {
-            if (!terrain.isSand(x + offset[0] * BODY_RADIUS, y + offset[1] * BODY_RADIUS)) {
-                return false;
-            }
-        }
-        return !objects.isBlocked(x, y, BODY_RADIUS);
-    }
-
-    private boolean isNearScreen(Zombie actor) {
+    private boolean isNearScreen(Creature actor) {
         int x = camera.toScreenX(actor.getFeetX());
         int y = camera.toScreenY(actor.getFeetY());
         return x > -DRAW_MARGIN && x < Config.GAME_WIDTH + DRAW_MARGIN
@@ -255,7 +289,13 @@ public class ZoneScene extends Scene {
         drawText(canvas, Config.GAME_WIDTH - 520, 130, "Monster level: " + area.getLevel()
                 + "    Monsters left: " + instance.countLivingMonsters());
         drawText(canvas, 20, 40, "Left click (hold): move    Space: attack toward the cursor");
-        drawText(canvas, 20, 80, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
+        drawText(canvas, 20, 80, "C: character    H: hurt yourself (test)    F: full screen");
+        drawText(canvas, 20, 120, "G: debug boxes    L: leave and come back    Esc: quit");
+        hud.draw(canvas, player);
+        if (player.isDead()) {
+            canvas.setFontSize(TITLE_SIZE);
+            drawText(canvas, Config.GAME_WIDTH / 2 - 180, Config.GAME_HEIGHT / 2 - 160, "You have died");
+        }
         if (map.isExit(player.getFeetX(), player.getFeetY())) {
             canvas.setFontSize(TITLE_SIZE);
             drawText(canvas, Config.GAME_WIDTH / 2 - 330, 220, "Exit to " + exitName() + " (not built yet)");

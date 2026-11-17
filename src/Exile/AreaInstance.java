@@ -19,7 +19,7 @@ public class AreaInstance {
 
     private final AreaDefinition area;
     private final ZoneMap map;
-    private final List<Zombie> monsters = new ArrayList<>();
+    private final List<Monster> monsters = new ArrayList<>();
     private double playerX;
     private double playerY;
     private long leftAt = -1;
@@ -37,6 +37,7 @@ public class AreaInstance {
     private void spawnMonsters(Random random) {
         List<Point> floor = map.getFloorTiles();
         ZoneObjects objects = ZoneObjects.load(map);
+        Ground ground = new Ground(Terrain.load(map), objects);
         Facing[] facings = Facing.values();
         int attempts = 0;
         while (monsters.size() < MONSTER_COUNT && attempts < MONSTER_COUNT * 50 && !floor.isEmpty()) {
@@ -45,10 +46,10 @@ public class AreaInstance {
             double x = map.centerX(tile);
             double y = map.centerY(tile);
             if (Math.hypot(x - map.getSpawnX(), y - map.getSpawnY()) < SAFE_DISTANCE
-                    || objects.isBlocked(x, y, MONSTER_RADIUS)) {
+                    || !ground.canStandAt(x, y, MONSTER_RADIUS)) {
                 continue;
             }
-            Zombie monster = new Zombie(x, y);
+            Monster monster = new Monster(x, y, random.nextLong());
             monster.load(map.getAmbient());
             monster.face(facings[random.nextInt(facings.length)]);
             monsters.add(monster);
@@ -63,13 +64,13 @@ public class AreaInstance {
         return map;
     }
 
-    public List<Zombie> getMonsters() {
+    public List<Monster> getMonsters() {
         return monsters;
     }
 
     public int countLivingMonsters() {
         int living = 0;
-        for (Zombie monster : monsters) {
+        for (Monster monster : monsters) {
             if (!monster.isDead()) {
                 living++;
             }

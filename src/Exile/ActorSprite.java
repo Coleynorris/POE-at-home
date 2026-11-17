@@ -26,6 +26,7 @@ public class ActorSprite {
     private final int anchorX;
     private final int anchorY;
     private final int frameCount;
+    private final int updatesPerFrame;
 
     // path without extension, e.g. "poe/zombie/zombie_walk1"
     public ActorSprite(String path) {
@@ -46,7 +47,8 @@ public class ActorSprite {
         SpriteSheet sheet = light == null ? plain
                 : SHEETS.computeIfAbsent(path + "@" + light.getRGB() + "/" + light.getAlpha(),
                         key -> plain.tinted(light));
-        animation = new DirectionalAnimation(sheet, 0, frameCount, number(settings, "updatesPerFrame"));
+        updatesPerFrame = number(settings, "updatesPerFrame");
+        animation = new DirectionalAnimation(sheet, 0, frameCount, updatesPerFrame);
         animation.setLooping(Boolean.parseBoolean(settings.getProperty("looping", "true")));
     }
 
@@ -84,6 +86,11 @@ public class ActorSprite {
 
     public int getAnchorY() {
         return anchorY;
+    }
+
+    // Updates the whole animation takes to play once.
+    public int getDuration() {
+        return frameCount * updatesPerFrame;
     }
 
     public int getFrameCount() {

@@ -12,6 +12,7 @@ public class ExileGamePad extends GamePad {
     private final int fullScreenKey = KeyEvent.VK_F;
     private final int debugKey = KeyEvent.VK_G;
     private final int reloadKey = KeyEvent.VK_L;
+    private final int characterMenuKey = KeyEvent.VK_C;
 
     public ExileGamePad() {
         bindKey(attackKey);
@@ -21,6 +22,7 @@ public class ExileGamePad extends GamePad {
         bindKey(fullScreenKey);
         bindKey(debugKey);
         bindKey(reloadKey);
+        bindKey(characterMenuKey);
     }
 
     public boolean isAttackPressed() {
@@ -45,6 +47,10 @@ public class ExileGamePad extends GamePad {
 
     public boolean isDebugPressed() {
         return isKeyPressed(debugKey);
+    }
+
+    public boolean isCharacterMenuPressed() {
+        return isKeyPressed(characterMenuKey);
     }
 
     public boolean isReloadPressed() {

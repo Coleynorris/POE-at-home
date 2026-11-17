@@ -29,6 +29,38 @@ public class Canvas {
         graphics.fillOval(x, y, diameter, diameter);
     }
 
+    // Fills the bottom part of a circle, like liquid in a globe: fraction 0 = empty, 1 = full.
+    public void drawCirclePart(int x, int y, int diameter, double fraction, Paint paint) {
+        double level = Math.max(0, Math.min(1, fraction));
+        Shape oldClip = graphics.getClip();
+        graphics.clip(new java.awt.geom.Ellipse2D.Double(x, y, diameter, diameter));
+        graphics.setPaint(paint);
+        int height = (int) Math.round(diameter * level);
+        graphics.fillRect(x, y + diameter - height, diameter, height);
+        graphics.setClip(oldClip);
+    }
+
+    public void drawCircleOutline(int x, int y, int diameter, int thickness, Paint paint) {
+        Stroke oldStroke = graphics.getStroke();
+        graphics.setStroke(new BasicStroke(thickness));
+        graphics.setPaint(paint);
+        graphics.drawOval(x, y, diameter, diameter);
+        graphics.setStroke(oldStroke);
+    }
+
+    public void drawRectangleOutline(int x, int y, int width, int height, int thickness, Paint paint) {
+        Stroke oldStroke = graphics.getStroke();
+        graphics.setStroke(new BasicStroke(thickness));
+        graphics.setPaint(paint);
+        graphics.drawRect(x, y, width, height);
+        graphics.setStroke(oldStroke);
+    }
+
+    // Width in pixels of a text at the current font size.
+    public int getTextWidth(String text) {
+        return graphics.getFontMetrics().stringWidth(text);
+    }
+
     public void drawString(int x, int y, String string, Paint paint) {
         graphics.setPaint(paint);
         graphics.drawString(string, x, y);

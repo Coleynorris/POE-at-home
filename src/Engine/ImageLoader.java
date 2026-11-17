@@ -41,6 +41,18 @@ public class ImageLoader {
                 .createCompatibleImage(width, height, transparency);
     }
 
+    // Returns a copy resized to width x height with smooth (bicubic) scaling.
+    // Resize once when loading and keep the result: smooth scaling every frame is slow.
+    public static BufferedImage scaled(BufferedImage image, int width, int height) {
+        BufferedImage scaled = createCompatibleImage(width, height, Transparency.TRANSLUCENT);
+        Graphics2D graphics = scaled.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        graphics.drawImage(image, 0, 0, width, height, null);
+        graphics.dispose();
+        return scaled;
+    }
+
     // Returns a tinted copy of the image (transparent pixels stay transparent).
     // The colour's alpha sets the strength: new Color(255, 220, 0, 90) is a light yellow tint.
     // Tint once when loading and keep the result, not every frame.
