@@ -12,9 +12,11 @@ import java.util.EnumMap;
 // Its position (feetX, feetY) is the point on the ground between its feet.
 public class Creature extends StaticActor {
 
-    public enum State { IDLE, WALK, ATTACK, FLINCH, DEATH }
+    // SPECIAL: a creature's own action played once (Hillock pulling the sword out of his
+    // shoulder); creatures with no sheet for it use their idle one.
+    public enum State { IDLE, WALK, ATTACK, FLINCH, DEATH, SPECIAL }
 
-    // Sprite sheets of each state, in State order (IDLE, WALK, ATTACK, FLINCH, DEATH).
+    // Sprite sheets of each state, in State order (IDLE, WALK, ATTACK, FLINCH, DEATH[, SPECIAL]).
     public static final String[] ZOMBIE_SHEETS = {"poe/zombie/zombie_idle", "poe/zombie/zombie_walk1",
             "poe/zombie/zombie_attack1", "poe/zombie/zombie_flinch", "poe/zombie/zombie_death"};
     // World pixels per update that match the walk animation without the feet sliding.
@@ -30,6 +32,7 @@ public class Creature extends StaticActor {
 
     private final EnumMap<State, ActorSprite> sprites = new EnumMap<>(State.class);
     private final String[] sheets;
+    private Color light;
     private State state = State.IDLE;
     private Facing facing = Facing.DOWN;
     private double feetX;
@@ -65,9 +68,23 @@ public class Creature extends StaticActor {
 
     // light: the zone's ambient tint, or null.
     public void load(Color light) {
+        this.light = light;
         for (State each : State.values()) {
-            sprites.put(each, new ActorSprite(sheets[each.ordinal()], light));
+            String sheet = each.ordinal() < sheets.length ? sheets[each.ordinal()] : sheets[State.IDLE.ordinal()];
+            sprites.put(each, new ActorSprite(sheet, light));
         }
+    }
+
+    protected Color getLight() {
+        return light;
+    }
+
+    // Changes the sprite sheet of one state (another attack, another form). Sheets are
+    // loaded once and shared, so this is cheap after the first time.
+    protected void useSheet(State state, String sheet) {
+        ActorSprite sprite = new ActorSprite(sheet, light);
+        sprite.setFacing(facing);
+        sprites.put(state, sprite);
     }
 
     // Moves toward (dx, dy), any angle. Does nothing while attacking, flinching or dead.
@@ -128,6 +145,10 @@ public class Creature extends StaticActor {
         playOnce(State.FLINCH);
     }
 
+    public void special() {
+        playOnce(State.SPECIAL);
+    }
+
     public void die() {
         if (state != State.DEATH) {
             setState(State.DEATH);
@@ -148,7 +169,7 @@ public class Creature extends StaticActor {
             sprite.update();
             animationCarry -= 1;
         }
-        boolean playedOnce = state == State.ATTACK || state == State.FLINCH;
+        boolean playedOnce = state == State.ATTACK || state == State.FLINCH || state == State.SPECIAL;
         if (playedOnce && sprite.isFinished()) {
             setState(State.IDLE);
         }
@@ -259,6 +280,6 @@ public class Creature extends StaticActor {
     }
 
     private boolean isBusy() {
-        return state == State.ATTACK || state == State.FLINCH || state == State.DEATH;
+        return state == State.ATTACK || state == State.FLINCH || state == State.DEATH || state == State.SPECIAL;
     }
 }

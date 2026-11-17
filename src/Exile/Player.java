@@ -65,6 +65,7 @@ public class Player extends Creature {
     private static final double STUN_SHARE = 0.2;
     // How long the body lies on the ground before the player comes back.
     private static final int RESPAWN_UPDATES = 3 * UPDATES_PER_SECOND;
+    private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
 
     private final CharacterClass characterClass;
     private final Stats stats = new Stats();
@@ -75,7 +76,12 @@ public class Player extends Creature {
     private final java.util.List<Skill> skills = new java.util.ArrayList<>();
     // Flask effects running: life and mana given each update, updates left, and the flask.
     private final java.util.List<Object[]> recoveries = new java.util.ArrayList<>();
+    private final PassiveAllocation passives;
     private int level = 1;
+    // Total experience earned (the level follows it, see Experience).
+    private long experience;
+    // Updates left to show the "level up" message, and the level it was for.
+    private int levelUpMessage;
     private double life;
     private double mana;
     private int deadFor;
@@ -99,14 +105,68 @@ public class Player extends Creature {
                 Modifier.flat(Stat.ATTACK_SPEED, 100, "base"),
                 Modifier.flat(Stat.CAST_SPEED, 100, "base"),
                 Modifier.flat(Stat.MOVEMENT_SPEED, 100, "base")));
+        passives = new PassiveAllocation(characterClass, stats);
         applyLevel();
         life = getMaximumLife();
         mana = getMaximumMana();
     }
 
+    // Adds experience (from a kill); every level reached gives a passive skill point and,
+    // as in PoE 1, fills life and mana.
+    public void gainExperience(double amount) {
+        if (level >= Experience.MAXIMUM_LEVEL || amount <= 0) {
+            return;
+        }
+        experience += Math.round(amount);
+        int reached = level;
+        while (reached < Experience.MAXIMUM_LEVEL && experience >= Experience.forLevel(reached + 1)) {
+            reached++;
+        }
+        if (reached > level) {
+            passives.addPoints(reached - level);
+            setLevel(reached);
+            life = getMaximumLife();
+            mana = getMaximumMana();
+            levelUpMessage = LEVEL_UP_MESSAGE_UPDATES;
+        }
+    }
+
+    // Testing: jumps straight to the next level (with its passive point).
+    public void gainLevel() {
+        if (level < Experience.MAXIMUM_LEVEL) {
+            gainExperience(Experience.forLevel(level + 1) - experience);
+        }
+    }
+
+    public long getExperience() {
+        return experience;
+    }
+
+    // How far through the current level the character is, from 0 to 1.
+    public double getLevelProgress() {
+        if (level >= Experience.MAXIMUM_LEVEL) {
+            return 1;
+        }
+        long from = Experience.forLevel(level);
+        long to = Experience.forLevel(level + 1);
+        return Math.max(0, Math.min(1, (double) (experience - from) / (to - from)));
+    }
+
+    public PassiveAllocation getPassives() {
+        return passives;
+    }
+
+    // True while the "You have reached level N" message should show.
+    public boolean isShowingLevelUp() {
+        return levelUpMessage > 0;
+    }
+
     @Override
     public void update() {
         super.update();
+        if (levelUpMessage > 0) {
+            levelUpMessage--;
+        }
         if (isDead()) {
             deadFor++;
             return;

@@ -47,6 +47,26 @@ public class Canvas {
         graphics.fillArc(x, y, width, height, startAngle, arcAngle);
     }
 
+    public void drawLine(int x1, int y1, int x2, int y2, float thickness, Paint paint) {
+        Stroke oldStroke = graphics.getStroke();
+        graphics.setStroke(new BasicStroke(thickness, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+        graphics.setPaint(paint);
+        graphics.drawLine(x1, y1, x2, y2);
+        graphics.setStroke(oldStroke);
+    }
+
+    // Part of a circle's outline: centre, radius, start and length in degrees
+    // (counter-clockwise from 3 o'clock, as Graphics2D measures them).
+    public void drawArcOutline(double centreX, double centreY, double radius, double startAngle,
+                               double arcAngle, float thickness, Paint paint) {
+        Stroke oldStroke = graphics.getStroke();
+        graphics.setStroke(new BasicStroke(thickness, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+        graphics.setPaint(paint);
+        graphics.draw(new java.awt.geom.Arc2D.Double(centreX - radius, centreY - radius, radius * 2, radius * 2,
+                startAngle, arcAngle, java.awt.geom.Arc2D.OPEN));
+        graphics.setStroke(oldStroke);
+    }
+
     public void drawCircleOutline(int x, int y, int diameter, int thickness, Paint paint) {
         Stroke oldStroke = graphics.getStroke();
         graphics.setStroke(new BasicStroke(thickness));

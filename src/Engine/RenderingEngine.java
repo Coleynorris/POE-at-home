@@ -34,6 +34,7 @@ public class RenderingEngine {
         mouseController.attachTo(this);
         mainPanel.addMouseListener(mouseController);
         mainPanel.addMouseMotionListener(mouseController);
+        mainPanel.addMouseWheelListener(mouseController);
     }
 
     // Turns a position in the window into a position in the game image

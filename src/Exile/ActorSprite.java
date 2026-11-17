@@ -42,14 +42,21 @@ public class ActorSprite {
         anchorX = number(settings, "anchorX");
         anchorY = number(settings, "anchorY");
 
-        SpriteSheet plain = SHEETS.computeIfAbsent(path,
-                key -> new SpriteSheet(key + ".png", frameWidth, frameHeight));
-        SpriteSheet sheet = light == null ? plain
+        // A tinted sheet is made from the plain picture, which is then let go (only the
+        // version the zone uses stays in memory).
+        SpriteSheet sheet = light == null
+                ? SHEETS.computeIfAbsent(path, key -> new SpriteSheet(key + ".png", frameWidth, frameHeight))
                 : SHEETS.computeIfAbsent(path + "@" + light.getRGB() + "/" + light.getAlpha(),
-                        key -> plain.tinted(light));
+                        key -> new SpriteSheet(path + ".png", frameWidth, frameHeight).tinted(light));
         updatesPerFrame = number(settings, "updatesPerFrame");
         animation = new DirectionalAnimation(sheet, 0, frameCount, updatesPerFrame);
         animation.setLooping(Boolean.parseBoolean(settings.getProperty("looping", "true")));
+    }
+
+    // Loads a sheet now (e.g. on a background thread before it is needed), so that making
+    // an ActorSprite of it later is instant.
+    public static void preload(String path, Color light) {
+        new ActorSprite(path, light);
     }
 
     public void update() {

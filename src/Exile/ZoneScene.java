@@ -42,6 +42,9 @@ public class ZoneScene extends Scene {
     private static final double SLAM_HALF_ANGLE_DEGREES = 40;
     // Chance that a killed monster drops an item; how close the player must be to pick one up.
     private static final double DROP_CHANCE = 0.4;
+    private static final int BOSS_DROPS = 4;
+    // A boss's life bar shows while it is alive and the player is this close.
+    private static final double BOSS_BAR_RANGE = 1400;
     // Charges every equipped flask gains when a monster is killed.
     private static final int FLASK_CHARGES_PER_KILL = 3;
     private static final double PICK_UP_REACH = 70;
@@ -78,6 +81,9 @@ public class ZoneScene extends Scene {
     private boolean clickTaken;
     private InventoryPanel inventoryPanel;
     private CharacterPanel characterPanel;
+    private PassiveTreeScreen treeScreen;
+    private boolean treeWasPressed;
+    private boolean levelUpWasPressed;
     private final ItemGenerator itemGenerator = new ItemGenerator(new java.util.Random());
     // Labels of the items on the ground, as last drawn (screen rectangles), for clicks.
     private final List<Object[]> labels = new java.util.ArrayList<>();
@@ -129,6 +135,9 @@ public class ZoneScene extends Scene {
         player.refreshSkills();
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         characterPanel = new CharacterPanel(player);
+        // Loads and scales the tree pictures now, under the loading screen (once per game).
+        treeScreen = new PassiveTreeScreen(player);
+        treeScreen.prepare();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
     }
@@ -141,7 +150,27 @@ public class ZoneScene extends Scene {
 
     @Override
     public void update() {
-        updateKeys();
+        boolean treePressed = gamePad.isPassiveTreePressed();
+        if (treePressed && !treeWasPressed) {
+            treeScreen.toggle();
+        }
+        treeWasPressed = treePressed;
+        boolean levelUpPressed = gamePad.isLevelUpPressed();
+        if (levelUpPressed && !levelUpWasPressed) {
+            player.gainLevel();
+        }
+        levelUpWasPressed = levelUpPressed;
+        int wheel = mouse.takeWheelRotation();
+        if (treeScreen.isOpen()) {
+            // The tree takes the mouse; the world keeps going behind it (as in PoE).
+            treeScreen.update(mouse.getX(), mouse.getY(), mouse.isLeftPressed(), mouse.isRightPressed(), wheel);
+            leftWasPressed = mouse.isLeftPressed();
+            rightWasPressed = mouse.isRightPressed();
+            clickTaken = true;
+            hasTarget = false;
+        } else {
+            updateKeys();
+        }
         if (player.isReadyToRespawn()) {
             player.respawn(map.getSpawnX(), map.getSpawnY());
             hasTarget = false;
@@ -164,6 +193,11 @@ public class ZoneScene extends Scene {
 
     @Override
     public void draw(Canvas canvas) {
+        if (treeScreen.isOpen()) {
+            // The tree covers the whole screen: no need to draw the zone under it.
+            treeScreen.draw(canvas, mouse.getX(), mouse.getY());
+            return;
+        }
         camera.apply(canvas);
         terrain.draw(canvas, camera);
         // Objects lying on the ground first; standing ones are sorted with the characters.
@@ -243,6 +277,10 @@ public class ZoneScene extends Scene {
         if (left && !leftWasPressed) {
             long now = System.currentTimeMillis();
             clickTaken = inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now);
+            if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
+                treeScreen.toggle();
+                clickTaken = true;
+            }
             if (!clickTaken && inventoryPanel.getHeld() != null) {
                 dropHeldItem();
                 clickTaken = true;
@@ -412,8 +450,14 @@ public class ZoneScene extends Scene {
         monster.takeDamage(amount);
         if (wasAlive && monster.isDead()) {
             player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
-            if (damageRandom.nextDouble() < DROP_CHANCE) {
-                instance.getGroundItems().add(new GroundItem(itemGenerator.random(), monster.getFeetX(), monster.getFeetY()));
+            player.gainExperience(Experience.forKill(area.getLevel(), player.getLevel(), monster.getExperiencePercent()));
+            // A boss always drops a few items, spread around where it fell.
+            int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < DROP_CHANCE ? 1 : 0;
+            for (int i = 0; i < drops; i++) {
+                double angle = Math.PI * 2 * i / Math.max(1, drops);
+                double spread = drops > 1 ? 50 : 0;
+                instance.getGroundItems().add(new GroundItem(itemGenerator.random(),
+                        monster.getFeetX() + Math.cos(angle) * spread, monster.getFeetY() + Math.sin(angle) * spread * 0.6));
             }
         }
     }
@@ -516,11 +560,18 @@ public class ZoneScene extends Scene {
                     + "    Monsters left: " + instance.countLivingMonsters());
         }
         drawText(canvas, 20, 40, "Left click (hold): move    Space: attack toward the cursor");
-        drawText(canvas, 20, 80, "Q W E R T: skills    1-5: flasks    C: character    I: inventory    T: test item    H: hurt (test)");
+        drawText(canvas, 20, 80, "Q W E R T: skills    1-5: flasks    C: character    I: inventory    P: passive tree    T: test item    H: hurt (test)    N: +1 level (test)");
         drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
-        hud.draw(canvas, player);
+        hud.draw(canvas, player, mouse.getX(), mouse.getY());
+        for (Monster monster : instance.getMonsters()) {
+            if (monster.isUnique() && !monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
+                    monster.getFeetY() - player.getFeetY()) < BOSS_BAR_RANGE) {
+                hud.drawBossBar(canvas, monster);
+                break;
+            }
+        }
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
             canvas.setFontSize(TITLE_SIZE);

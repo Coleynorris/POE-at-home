@@ -49,7 +49,62 @@ public class Hud {
     private final int frameTop = Config.GAME_HEIGHT - leftFrame.getHeight();
     private final int rightFrameX = Config.GAME_WIDTH - rightFrame.getWidth();
 
+    // Experience bar between the two frames: the game's bar pictures, tiled and stretched.
+    private static final int XP_MARKERS = 10;
+    private static final Color XP_TEXT = new Color(230, 220, 190);
+    private final BufferedImage xpBackground = load("ExperienceBarBackground", 1);
+    private final BufferedImage xpFill = load("ExperienceBarFill", 1);
+    private final BufferedImage xpMarker = load("ExperienceBarMarker", 1);
+    private final int xpLeft = leftFrame.getWidth() - 12;
+    private final int xpRight = rightFrameX + 12;
+    private final int xpTop = Config.GAME_HEIGHT - xpBackground.getHeight();
+    // The square slot left of the flasks (picture pixels): the "passive points to spend"
+    // button shows there, as in the game.
+    private static final int POINTS_SLOT_X = 447;
+    private static final int POINTS_SLOT_Y = 214;
+    private static final int POINTS_SLOT_WIDTH = 68;
+    private final BufferedImage[] pointsButton = pointsButton();
+
+    // The act boss life bar at the top of the screen: the game's frame, ornament and fill.
+    private final BufferedImage bossMiddle = load("ActBossFrameMiddle", 1);
+    private final BufferedImage bossLeft = load("ActBossFrameLeft", 1);
+    private final BufferedImage bossRight = load("ActBossFrameRight", 1);
+    private final BufferedImage bossFill = load("ActBossHealthBarFill", 1);
+    private final BufferedImage bossOrnament = load("ActBossOrnament", 1);
+    private static final int BOSS_BAR_TOP = 230;
+
+    // Draws a boss's name and life bar at the top middle of the screen.
+    public void drawBossBar(Canvas canvas, Monster boss) {
+        int width = bossMiddle.getWidth();
+        int x = (Config.GAME_WIDTH - width) / 2;
+        int y = BOSS_BAR_TOP;
+        int fillTop = y + (bossMiddle.getHeight() - bossFill.getHeight()) / 2;
+        int filled = (int) Math.round(width * Math.max(0, boss.getLife() / boss.getMaximumLife()));
+        canvas.drawRectangle(x, fillTop, width, bossFill.getHeight(), new Color(0, 0, 0, 200));
+        if (filled > 0) {
+            canvas.drawImage(bossFill, x, fillTop, filled, bossFill.getHeight());
+        }
+        canvas.drawImage(bossMiddle, x, y);
+        canvas.drawImage(bossLeft, x - bossLeft.getWidth() + 6, y);
+        canvas.drawImage(bossRight, x + width - 6, y);
+        // The ornament's art is in the top third of its picture: it sits on the bar's top edge.
+        canvas.drawImage(bossOrnament, (Config.GAME_WIDTH - bossOrnament.getWidth()) / 2, y - bossOrnament.getHeight() / 3 + 4);
+        canvas.setFontSize(TEXT_SIZE);
+        String name = boss.getName();
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(name)) / 2, y - bossOrnament.getHeight() / 3 - 4,
+                name, new Color(175, 96, 37));
+        canvas.setFontSize(FLASK_KEY_SIZE + 2);
+        String life = (int) Math.ceil(boss.getLife()) + " / " + (int) boss.getMaximumLife();
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(life)) / 2, fillTop + bossFill.getHeight() / 2 + 8,
+                life, Color.WHITE);
+    }
+
     public void draw(Canvas canvas, Player player) {
+        draw(canvas, player, -1, -1);
+    }
+
+    public void draw(Canvas canvas, Player player, int mouseX, int mouseY) {
+        drawExperienceBar(canvas, player);
         int globeTop = frameTop + (int) Math.round(GLOBE_CENTRE_Y * SCALE) - globeSize / 2;
         drawGlobe(canvas, (int) Math.round(LIFE_CENTRE_X * SCALE) - globeSize / 2, globeTop,
                 life, player.getLife(), player.getMaximumLife());
@@ -59,6 +114,98 @@ public class Hud {
         canvas.drawImage(rightFrame, rightFrameX, frameTop);
         drawFlasks(canvas, player);
         drawSkillBar(canvas, player);
+        drawPointsButton(canvas, player, mouseX, mouseY);
+        drawLevelUp(canvas, player);
+        if (mouseY >= xpTop && mouseX >= xpLeft && mouseX < xpRight) {
+            drawExperienceTooltip(canvas, player, mouseX);
+        }
+    }
+
+    // True if (x, y) is on the passive points button while it shows.
+    public boolean isOverPointsButton(Player player, int x, int y) {
+        if (player.getPassives().getUnspentPoints() == 0) {
+            return false;
+        }
+        Rectangle box = pointsButtonBox();
+        return box.contains(x, y);
+    }
+
+    private void drawExperienceBar(Canvas canvas, Player player) {
+        for (int x = xpLeft; x < xpRight; x += xpBackground.getWidth()) {
+            int width = Math.min(xpBackground.getWidth(), xpRight - x);
+            canvas.drawImage(xpBackground, new Rectangle(0, 0, width, xpBackground.getHeight()), x, xpTop);
+        }
+        int inside = xpRight - xpLeft - 8;
+        int filled = (int) Math.round(inside * player.getLevelProgress());
+        if (filled > 0) {
+            canvas.drawImage(xpFill, xpLeft + 4, xpTop + 1, filled, xpBackground.getHeight() - 2);
+        }
+        for (int i = 1; i < XP_MARKERS; i++) {
+            int x = xpLeft + 4 + inside * i / XP_MARKERS - xpMarker.getWidth() / 2;
+            canvas.drawImage(xpMarker, x, xpTop + 1, xpMarker.getWidth(), xpBackground.getHeight() - 2);
+        }
+    }
+
+    private void drawExperienceTooltip(Canvas canvas, Player player, int mouseX) {
+        canvas.setFontSize(FLASK_KEY_SIZE + 4);
+        long from = Experience.forLevel(player.getLevel());
+        long to = Experience.forLevel(player.getLevel() + 1);
+        String text = player.getLevel() >= Experience.MAXIMUM_LEVEL ? "Level 100"
+                : String.format("Experience: %,d / %,d (%d%%)    Level %d", player.getExperience(), to,
+                (int) Math.floor(100.0 * (player.getExperience() - from) / Math.max(1, to - from)), player.getLevel());
+        int width = canvas.getTextWidth(text) + 20;
+        int x = Math.max(4, Math.min(Config.GAME_WIDTH - width - 4, mouseX - width / 2));
+        int y = xpTop - 40;
+        canvas.drawRectangle(x, y, width, 32, new Color(0, 0, 0, 220));
+        canvas.drawRectangleOutline(x, y, width, 32, 1, new Color(110, 90, 50));
+        drawText(canvas, x + 10, y + 24, text, XP_TEXT);
+    }
+
+    private void drawPointsButton(Canvas canvas, Player player, int mouseX, int mouseY) {
+        int points = player.getPassives().getUnspentPoints();
+        if (points == 0) {
+            return;
+        }
+        Rectangle box = pointsButtonBox();
+        canvas.drawImage(pointsButton[box.contains(mouseX, mouseY) ? 1 : 0], box.x, box.y);
+        canvas.setFontSize(FLASK_KEY_SIZE);
+        String count = String.valueOf(points);
+        drawText(canvas, box.x + box.width - canvas.getTextWidth(count) - 1, box.y + box.height - 2, count, Color.WHITE);
+        if (box.contains(mouseX, mouseY)) {
+            canvas.setFontSize(FLASK_KEY_SIZE + 4);
+            String text = points + (points == 1 ? " passive skill point" : " passive skill points") + " to spend (P)";
+            int width = canvas.getTextWidth(text) + 20;
+            canvas.drawRectangle(box.x, box.y - 42, width, 32, new Color(0, 0, 0, 220));
+            drawText(canvas, box.x + 10, box.y - 18, text, XP_TEXT);
+        }
+    }
+
+    // "You have reached level N" in the middle of the screen for a few seconds after levelling.
+    private void drawLevelUp(Canvas canvas, Player player) {
+        if (!player.isShowingLevelUp()) {
+            return;
+        }
+        canvas.setFontSize(TEXT_SIZE + 8);
+        String text = "You have reached level " + player.getLevel() + "!";
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(text)) / 2, 260, text, new Color(240, 210, 140));
+        canvas.setFontSize(TEXT_SIZE - 4);
+        String hint = "Passive skill point gained: press P to open the passive skill tree";
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(hint)) / 2, 300, hint, XP_TEXT);
+    }
+
+    private Rectangle pointsButtonBox() {
+        int size = pointsButton[0].getWidth();
+        int centreX = (int) Math.round(POINTS_SLOT_X * SCALE);
+        int centreY = frameTop + (int) Math.round(POINTS_SLOT_Y * SCALE);
+        return new Rectangle(centreX - size / 2, centreY - pointsButton[0].getHeight() / 2, size, pointsButton[0].getHeight());
+    }
+
+    private static BufferedImage[] pointsButton() {
+        BufferedImage normal = ImageLoader.load(ART + "GemLevelupButtonNormal.png");
+        BufferedImage hover = ImageLoader.load(ART + "GemLevelupButtonHover.png");
+        int width = (int) Math.round(POINTS_SLOT_WIDTH * SCALE);
+        int height = (int) Math.round(normal.getHeight() * (double) width / normal.getWidth());
+        return new BufferedImage[]{ImageLoader.scaled(normal, width, height), ImageLoader.scaled(hover, width, height)};
     }
 
     // The flasks in the five arches of the left frame: the liquid up to the flask's charges,

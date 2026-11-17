@@ -4,11 +4,13 @@ import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 
 // Mouse position and buttons. Register it with Game.addMouseController().
 // The position is given in game pixels (0..GAME_WIDTH, 0..GAME_HEIGHT), whatever the
 // window size, so it matches what is drawn. Use a Camera to turn it into a world position.
-public class MouseController implements MouseListener, MouseMotionListener {
+public class MouseController implements MouseListener, MouseMotionListener, MouseWheelListener {
     private RenderingEngine engine;
     private volatile int panelX;
     private volatile int panelY;
@@ -16,6 +18,8 @@ public class MouseController implements MouseListener, MouseMotionListener {
     private volatile boolean rightPressed;
     private volatile boolean middlePressed;
     private volatile boolean insideWindow;
+    // Wheel notches turned since the last takeWheelRotation (negative: away from the user).
+    private int wheelRotation;
 
     void attachTo(RenderingEngine engine) {
         this.engine = engine;
@@ -39,6 +43,20 @@ public class MouseController implements MouseListener, MouseMotionListener {
 
     public boolean isMiddlePressed() {
         return middlePressed;
+    }
+
+    // The wheel notches turned since the last call (negative: turned away from the user,
+    // usually "zoom in"), then starts counting again from 0.
+    public synchronized int takeWheelRotation() {
+        int rotation = wheelRotation;
+        wheelRotation = 0;
+        return rotation;
+    }
+
+    @Override
+    public synchronized void mouseWheelMoved(MouseWheelEvent e) {
+        remember(e);
+        wheelRotation += e.getWheelRotation();
     }
 
     public boolean isInsideWindow() {
