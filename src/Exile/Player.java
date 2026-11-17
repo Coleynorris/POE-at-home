@@ -30,6 +30,8 @@ public class Player extends Creature {
 
     private final CharacterClass characterClass;
     private final Stats stats = new Stats();
+    private final Inventory inventory = new Inventory();
+    private final Equipment equipment = new Equipment(stats);
     private int level = 1;
     private double life;
     private double mana;
@@ -131,6 +133,14 @@ public class Player extends Creature {
 
     public CharacterClass getCharacterClass() {
         return characterClass;
+    }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public Equipment getEquipment() {
+        return equipment;
     }
 
     public Stats getStats() {

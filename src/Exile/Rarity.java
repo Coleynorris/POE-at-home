@@ -1,0 +1,40 @@
+package Exile;
+
+import java.awt.*;
+
+// Item rarity: how many modifiers an item has, and the colour and tooltip header of
+// its name (PoE's own colours and pictures).
+public enum Rarity {
+    NORMAL(new Color(200, 200, 200), "White", 0, 0),
+    MAGIC(new Color(136, 136, 255), "Magic", 1, 2),
+    RARE(new Color(255, 255, 119), "Rare", 3, 4);
+
+    private final Color colour;
+    private final String art;
+    private final int minModifiers;
+    private final int maxModifiers;
+
+    Rarity(Color colour, String art, int minModifiers, int maxModifiers) {
+        this.colour = colour;
+        this.art = art;
+        this.minModifiers = minModifiers;
+        this.maxModifiers = maxModifiers;
+    }
+
+    public Color getColour() {
+        return colour;
+    }
+
+    // Name part of the tooltip pictures (ItemsHeader<art>Left...).
+    public String getArt() {
+        return art;
+    }
+
+    public int getMinModifiers() {
+        return minModifiers;
+    }
+
+    public int getMaxModifiers() {
+        return maxModifiers;
+    }
+}

@@ -32,6 +32,11 @@ public class ZoneScene extends Scene {
     private static final int PLAYER_SEARCH_CELLS = 6000;
     private static final int REPATH_UPDATES = 10;
     private static final int MONSTER_SEARCHES_PER_UPDATE = 2;
+    // Chance that a killed monster drops an item; how close the player must be to pick one up.
+    private static final double DROP_CHANCE = 0.4;
+    private static final double PICK_UP_REACH = 70;
+    private static final int LABEL_SIZE = 22;
+    private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
     // Updates without getting closer to a clicked point before the player gives up.
     private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
@@ -52,6 +57,18 @@ public class ZoneScene extends Scene {
     private final Hud hud = new Hud();
     private boolean menuWasPressed;
     private boolean hurtWasPressed;
+    private boolean inventoryWasPressed;
+    private boolean testItemWasPressed;
+    private boolean leftWasPressed;
+    // True from a click the inventory used until the button is released: no walking.
+    private boolean clickTaken;
+    private InventoryPanel inventoryPanel;
+    private CharacterPanel characterPanel;
+    private final ItemGenerator itemGenerator = new ItemGenerator(new java.util.Random());
+    // Labels of the items on the ground, as last drawn (screen rectangles), for clicks.
+    private final List<Object[]> labels = new java.util.ArrayList<>();
+    // The ground item the player is walking to, to pick it up on arrival.
+    private GroundItem pickingUp;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
@@ -89,6 +106,8 @@ public class ZoneScene extends Scene {
 
         player = new Player(CharacterClass.MARAUDER, instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
+        inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
+        characterPanel = new CharacterPanel(player);
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
     }
@@ -108,6 +127,7 @@ public class ZoneScene extends Scene {
         }
         updateAttack();
         updateMovement();
+        updatePickUp();
         player.update();
         pathFinder.startUpdate(MONSTER_SEARCHES_PER_UPDATE);
         for (Monster monster : instance.getMonsters()) {
@@ -147,6 +167,7 @@ public class ZoneScene extends Scene {
             }
         }
         camera.reset(canvas);
+        drawGroundItems(canvas);
         drawHud(canvas);
     }
 
@@ -158,11 +179,12 @@ public class ZoneScene extends Scene {
         return player;
     }
 
-    // C opens or closes the character menu; H hurts the player (to test the life globe).
+    // C opens or closes the character screen, I the inventory; H hurts the player (to
+    // test the life globe); T adds a random item to the bag (to test the inventory).
     private void updateKeys() {
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
-            hud.toggleCharacterMenu();
+            characterPanel.toggle();
         }
         menuWasPressed = menuPressed;
         boolean hurtPressed = gamePad.isFlinchPressed();
@@ -170,6 +192,80 @@ public class ZoneScene extends Scene {
             player.takeDamage(player.getMaximumLife() * 0.2);
         }
         hurtWasPressed = hurtPressed;
+        boolean inventoryPressed = gamePad.isInventoryPressed();
+        if (inventoryPressed && !inventoryWasPressed) {
+            inventoryPanel.toggle();
+        }
+        inventoryWasPressed = inventoryPressed;
+        boolean testItemPressed = gamePad.isTestItemPressed();
+        if (testItemPressed && !testItemWasPressed) {
+            player.getInventory().add(itemGenerator.random());
+        }
+        testItemWasPressed = testItemPressed;
+
+        // A new left click goes to the open windows first (the inventory is drawn on top),
+        // then drops the item on the cursor, then picks up a ground item; if any of
+        // these uses it, the player doesn't walk until the button is released.
+        boolean left = mouse.isLeftPressed();
+        int mx = mouse.getX();
+        int my = mouse.getY();
+        if (left && !leftWasPressed) {
+            long now = System.currentTimeMillis();
+            clickTaken = inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now);
+            if (!clickTaken && inventoryPanel.getHeld() != null) {
+                dropHeldItem();
+                clickTaken = true;
+            }
+            if (!clickTaken) {
+                GroundItem item = labelAt(mx, my);
+                pickingUp = item;
+                if (item != null) {
+                    targetX = item.x();
+                    targetY = item.y();
+                    hasTarget = true;
+                    bestDistance = Double.MAX_VALUE;
+                    clickTaken = true;
+                }
+            }
+        } else if (!left) {
+            clickTaken = false;
+        }
+        leftWasPressed = left;
+        inventoryPanel.drag(mx, my, left);
+        characterPanel.drag(mx, my, left);
+    }
+
+    // The item on the cursor falls at the feet of the player.
+    private void dropHeldItem() {
+        Item item = inventoryPanel.takeHeld();
+        double angle = damageRandom.nextDouble() * Math.PI * 2;
+        instance.getGroundItems().add(new GroundItem(item, player.getFeetX() + Math.cos(angle) * 30,
+                player.getFeetY() + Math.sin(angle) * 20));
+    }
+
+    // Picks up the ground item walked to, once close enough (if the bag has room).
+    private void updatePickUp() {
+        if (pickingUp == null) {
+            return;
+        }
+        if (Math.hypot(pickingUp.x() - player.getFeetX(), pickingUp.y() - player.getFeetY()) <= PICK_UP_REACH) {
+            if (player.getInventory().add(pickingUp.item())) {
+                instance.getGroundItems().remove(pickingUp);
+            }
+            pickingUp = null;
+            hasTarget = false;
+        } else if (!hasTarget) {
+            pickingUp = null;
+        }
+    }
+
+    private GroundItem labelAt(int x, int y) {
+        for (int i = labels.size() - 1; i >= 0; i--) {
+            if (((Rectangle) labels.get(i)[1]).contains(x, y)) {
+                return (GroundItem) labels.get(i)[0];
+            }
+        }
+        return null;
     }
 
     // Space: swing toward the cursor. Part-way through the swing, monsters in reach on
@@ -203,14 +299,19 @@ public class ZoneScene extends Scene {
             boolean inFront = aimLength == 0 || distance == 0
                     || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
             if (distance <= ATTACK_REACH && inFront) {
+                boolean wasAlive = !monster.isDead();
                 monster.takeDamage(player.rollMeleeDamage(damageRandom));
+                if (wasAlive && monster.isDead() && damageRandom.nextDouble() < DROP_CHANCE) {
+                    instance.getGroundItems().add(new GroundItem(itemGenerator.random(),
+                            monster.getFeetX(), monster.getFeetY()));
+                }
             }
         }
     }
 
     // A press sets where to go; holding the button keeps moving that point with the cursor.
     private void updateMovement() {
-        boolean held = mouse.isLeftPressed();
+        boolean held = mouse.isLeftPressed() && !clickTaken;
         if (held) {
             targetX = camera.toWorldX(mouse.getX());
             targetY = camera.toWorldY(mouse.getY());
@@ -283,15 +384,20 @@ public class ZoneScene extends Scene {
     }
 
     private void drawHud(Canvas canvas) {
-        canvas.setFontSize(TITLE_SIZE);
-        drawText(canvas, Config.GAME_WIDTH - 520, 90, area.getName());
         canvas.setFontSize(TEXT_SIZE);
-        drawText(canvas, Config.GAME_WIDTH - 520, 130, "Monster level: " + area.getLevel()
-                + "    Monsters left: " + instance.countLivingMonsters());
+        if (!inventoryPanel.isOpen()) {
+            canvas.setFontSize(TITLE_SIZE);
+            drawText(canvas, Config.GAME_WIDTH - 520, 90, area.getName());
+            canvas.setFontSize(TEXT_SIZE);
+            drawText(canvas, Config.GAME_WIDTH - 520, 130, "Monster level: " + area.getLevel()
+                    + "    Monsters left: " + instance.countLivingMonsters());
+        }
         drawText(canvas, 20, 40, "Left click (hold): move    Space: attack toward the cursor");
-        drawText(canvas, 20, 80, "C: character    H: hurt yourself (test)    F: full screen");
-        drawText(canvas, 20, 120, "G: debug boxes    L: leave and come back    Esc: quit");
+        drawText(canvas, 20, 80, "C: character    I: inventory    T: test item    H: hurt yourself (test)    Double click: equip");
+        drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
         hud.draw(canvas, player);
+        characterPanel.draw(canvas, mouse.getX(), mouse.getY());
+        inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
             canvas.setFontSize(TITLE_SIZE);
             drawText(canvas, Config.GAME_WIDTH / 2 - 180, Config.GAME_HEIGHT / 2 - 160, "You have died");
@@ -299,6 +405,37 @@ public class ZoneScene extends Scene {
         if (map.isExit(player.getFeetX(), player.getFeetY())) {
             canvas.setFontSize(TITLE_SIZE);
             drawText(canvas, Config.GAME_WIDTH / 2 - 330, 220, "Exit to " + exitName() + " (not built yet)");
+        }
+        inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
+        Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
+        if (hovered == null && inventoryPanel.getHeld() == null && !inventoryPanel.contains(mouse.getX(), mouse.getY())
+                && !characterPanel.contains(mouse.getX(), mouse.getY())) {
+            GroundItem onGround = labelAt(mouse.getX(), mouse.getY());
+            hovered = onGround == null ? null : onGround.item();
+        }
+        if (hovered != null) {
+            ItemTooltip.draw(canvas, hovered, mouse.getX(), mouse.getY());
+        }
+    }
+
+    // Item names on the ground, in a dark box with the colour of their rarity, as in PoE.
+    private void drawGroundItems(Canvas canvas) {
+        labels.clear();
+        canvas.setFontSize(LABEL_SIZE);
+        for (GroundItem item : instance.getGroundItems()) {
+            int sx = camera.toScreenX(item.x());
+            int sy = camera.toScreenY(item.y());
+            if (sx < -200 || sx > Config.GAME_WIDTH + 200 || sy < -50 || sy > Config.GAME_HEIGHT + 50) {
+                continue;
+            }
+            String name = item.item().getName();
+            int width = canvas.getTextWidth(name) + 16;
+            Rectangle box = new Rectangle(sx - width / 2, sy - 34, width, 30);
+            Color colour = item.item().getRarity().getColour();
+            canvas.drawRectangle(box, LABEL_BACK);
+            canvas.drawRectangleOutline(box.x, box.y, box.width, box.height, 1, colour);
+            canvas.drawString(box.x + 8, box.y + 23, name, colour);
+            labels.add(new Object[]{item, box});
         }
     }
 

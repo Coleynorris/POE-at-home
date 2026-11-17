@@ -20,6 +20,7 @@ public class AreaInstance {
     private final AreaDefinition area;
     private final ZoneMap map;
     private final List<Monster> monsters = new ArrayList<>();
+    private final List<GroundItem> groundItems = new ArrayList<>();
     private double playerX;
     private double playerY;
     private long leftAt = -1;
@@ -66,6 +67,11 @@ public class AreaInstance {
 
     public List<Monster> getMonsters() {
         return monsters;
+    }
+
+    // Items lying in this instance (dropped by monsters or by the player).
+    public List<GroundItem> getGroundItems() {
+        return groundItems;
     }
 
     public int countLivingMonsters() {
