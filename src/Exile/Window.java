@@ -6,9 +6,10 @@ import Engine.ImageLoader;
 
 import java.awt.image.BufferedImage;
 
-// A panel on the screen (inventory, character...) that opens and closes, has the game's
-// golden close button at the top left of its title bar, and can be dragged by its title
-// bar. Positions are in game pixels; the panel stays on the screen.
+// A panel on the screen (inventory, character...) that opens and closes and has the game's
+// golden close button in its title bar. A movable one can be dragged by its title bar
+// (it stays on the screen); a fixed one stays where it is, like the game's inventory.
+// Positions are in game pixels.
 public abstract class Window {
     // The game's pictures are drawn at this size at 1080p.
     protected static final double SCALE = 0.625;
@@ -23,6 +24,10 @@ public abstract class Window {
     private final int width;
     private final int height;
     private final int titleHeight;
+    // Size of the game's pictures in this window (game pixels per picture pixel).
+    private final double scale;
+    private final boolean movable;
+    private final boolean closeOnRight;
     protected int left;
     protected int top;
     private boolean open;
@@ -31,14 +36,22 @@ public abstract class Window {
     private int grabY;
 
     protected Window(int width, int height, int titleHeight, int left, int top) {
+        this(width, height, titleHeight, left, top, SCALE, true, false);
+    }
+
+    protected Window(int width, int height, int titleHeight, int left, int top, double scale,
+                     boolean movable, boolean closeOnRight) {
+        this.scale = scale;
+        this.movable = movable;
+        this.closeOnRight = closeOnRight;
         this.width = width;
         this.height = height;
         this.titleHeight = titleHeight;
         this.left = left;
         this.top = top;
         if (closeNormal == null) {
-            closeNormal = scaled(ImageLoader.load(CLOSE + "Normal.png"));
-            closeHover = scaled(ImageLoader.load(CLOSE + "Hover.png"));
+            closeNormal = ImageLoader.load(CLOSE + "Normal.png");
+            closeHover = ImageLoader.load(CLOSE + "Hover.png");
         }
     }
 
@@ -70,7 +83,7 @@ public abstract class Window {
             close();
             return true;
         }
-        if (contains(x, y) && y < top + titleHeight) {
+        if (movable && contains(x, y) && y < top + titleHeight) {
             dragging = true;
             grabX = x - left;
             grabY = y - top;
@@ -101,22 +114,33 @@ public abstract class Window {
 
     protected void drawCloseButton(Canvas canvas, int mouseX, int mouseY) {
         canvas.drawImage(isOverClose(mouseX, mouseY) ? closeHover : closeNormal,
-                left + (int) Math.round(CLOSE_X * SCALE), top + (int) Math.round(CLOSE_Y * SCALE));
+                closeX(), closeY(), closeSize(), closeSize());
     }
 
     private boolean isOverClose(int x, int y) {
-        int bx = left + (int) Math.round(CLOSE_X * SCALE);
-        int by = top + (int) Math.round(CLOSE_Y * SCALE);
-        return x >= bx && x < bx + closeNormal.getWidth() && y >= by && y < by + closeNormal.getHeight();
+        return x >= closeX() && x < closeX() + closeSize() && y >= closeY() && y < closeY() + closeSize();
+    }
+
+    private int closeX() {
+        int offset = (int) Math.round(CLOSE_X * scale);
+        return closeOnRight ? left + width - offset - closeSize() : left + offset;
+    }
+
+    private int closeY() {
+        return top + (int) Math.round(CLOSE_Y * scale);
+    }
+
+    private int closeSize() {
+        return (int) Math.round(closeNormal.getWidth() * scale);
     }
 
     // Picture pixels to screen pixels.
     protected int x(double pictureX) {
-        return left + (int) Math.round(pictureX * SCALE);
+        return left + (int) Math.round(pictureX * scale);
     }
 
     protected int y(double pictureY) {
-        return top + (int) Math.round(pictureY * SCALE);
+        return top + (int) Math.round(pictureY * scale);
     }
 
     protected static BufferedImage scaled(BufferedImage image) {

@@ -34,6 +34,18 @@ public final class ItemTooltip {
         boolean twoLines = item.getRarity() == Rarity.RARE;
         List<String> lines = new java.util.ArrayList<>();
         lines.add(kindName(item.getKind()));
+        ItemBase base = item.getBase();
+        if (item.getKind() == Item.Kind.FLASK) {
+            String seconds = String.format("%.2f", base.getRecoverySeconds());
+            if (base.getLifePerUse() > 0) {
+                lines.add("Recovers " + base.getLifePerUse() + " Life over " + seconds + " Seconds");
+            }
+            if (base.getManaPerUse() > 0) {
+                lines.add("Recovers " + base.getManaPerUse() + " Mana over " + seconds + " Seconds");
+            }
+            lines.add("Consumes " + base.getChargesPerUse() + " of " + base.getMaxCharges() + " Charges on use");
+            lines.add("Currently has " + item.getCharges() + " Charges");
+        }
         for (Item.Affix affix : item.getAffixes()) {
             lines.add(affix.text());
         }
@@ -48,7 +60,9 @@ public final class ItemTooltip {
         }
         width = Math.max(width + 2 * PADDING + header[0].getWidth(), 320);
         int headerHeight = header[0].getHeight();
-        int bodyHeight = PADDING + LINE + (item.getAffixes().isEmpty() ? 0 : 14 + LINE * item.getAffixes().size()) + PADDING / 2;
+        int properties = lines.size() - 1 - item.getAffixes().size();
+        int bodyHeight = PADDING + LINE * (1 + properties)
+                + (item.getAffixes().isEmpty() ? 0 : 14 + LINE * item.getAffixes().size()) + PADDING / 2;
         int height = headerHeight + bodyHeight;
 
         int x = Math.max(4, Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4));
@@ -75,6 +89,10 @@ public final class ItemTooltip {
         canvas.setFontSize(TEXT_SIZE);
         int lineY = y + headerHeight + PADDING + 22;
         centred(canvas, lines.get(0), x, width, lineY, GREY);
+        for (int i = 1; i <= properties; i++) {
+            lineY += LINE;
+            centred(canvas, lines.get(i), x, width, lineY, Color.WHITE);
+        }
         if (!item.getAffixes().isEmpty()) {
             BufferedImage separator = SEPARATORS.get(item.getRarity());
             int sepWidth = Math.min(separator.getWidth(), width - 20);

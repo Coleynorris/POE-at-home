@@ -15,6 +15,7 @@ public class ExileGamePad extends GamePad {
     private final int characterMenuKey = KeyEvent.VK_C;
     private final int inventoryKey = KeyEvent.VK_I;
     private final int testItemKey = KeyEvent.VK_T;
+    private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
 
     public ExileGamePad() {
         bindKey(attackKey);
@@ -27,6 +28,9 @@ public class ExileGamePad extends GamePad {
         bindKey(characterMenuKey);
         bindKey(inventoryKey);
         bindKey(testItemKey);
+        for (int key : flaskKeys) {
+            bindKey(key);
+        }
     }
 
     public boolean isAttackPressed() {
@@ -63,6 +67,11 @@ public class ExileGamePad extends GamePad {
 
     public boolean isTestItemPressed() {
         return isKeyPressed(testItemKey);
+    }
+
+    // Flask keys 1 to 5 (index 0 to 4).
+    public boolean isFlaskPressed(int index) {
+        return isKeyPressed(flaskKeys[index]);
     }
 
     public boolean isReloadPressed() {

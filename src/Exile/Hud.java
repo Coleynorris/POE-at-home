@@ -21,6 +21,19 @@ public class Hud {
     private static final int GLOBE_PICTURE_SIZE = 322;
     private static final int TEXT_SIZE = 28;
     private static final Color SHADOW = new Color(0, 0, 0, 170);
+    // The flask arches in the left frame picture (picture pixels): centres and top/bottom.
+    private static final int[] FLASK_CENTRE_X = {544, 613, 681, 750, 818};
+    private static final int FLASK_TOP = 184;
+    private static final int FLASK_BOTTOM = 318;
+    private static final EquipmentSlot[] FLASK_SLOTS = {EquipmentSlot.FLASK_1, EquipmentSlot.FLASK_2,
+            EquipmentSlot.FLASK_3, EquipmentSlot.FLASK_4, EquipmentSlot.FLASK_5};
+    private static final int FLASK_KEY_SIZE = 18;
+    // Where the liquid is in the full flask picture (fraction of its height).
+    private static final double LIQUID_TOP = 0.335;
+    private static final double LIQUID_BOTTOM = 0.915;
+    private static final int FLASK_GLOW_WIDTH = 38;
+    private static final Color FLASK_GLOW = new Color(255, 230, 150, 200);
+    private final java.util.EnumMap<ItemBase, BufferedImage[]> flaskPictures = new java.util.EnumMap<>(ItemBase.class);
 
     private final BufferedImage leftFrame = load("MainLeft", 1);
     private final BufferedImage rightFrame = load("MainRight", 1);
@@ -38,6 +51,50 @@ public class Hud {
                 mana, player.getMana(), player.getMaximumMana());
         canvas.drawImage(leftFrame, 0, frameTop);
         canvas.drawImage(rightFrame, rightFrameX, frameTop);
+        drawFlasks(canvas, player);
+    }
+
+    // The flasks in the five arches of the left frame: the empty flask, the full one up to
+    // its charges, a glow while it is working, and the key that drinks it.
+    private void drawFlasks(Canvas canvas, Player player) {
+        canvas.setFontSize(FLASK_KEY_SIZE);
+        for (int i = 0; i < FLASK_SLOTS.length; i++) {
+            int centreX = (int) Math.round(FLASK_CENTRE_X[i] * SCALE);
+            int top = frameTop + (int) Math.round(FLASK_TOP * SCALE);
+            int bottom = frameTop + (int) Math.round(FLASK_BOTTOM * SCALE);
+            Item flask = player.getEquipment().get(FLASK_SLOTS[i]);
+            if (flask != null) {
+                BufferedImage[] pictures = flaskPictures(flask.getBase());
+                int x = centreX - pictures[0].getWidth() / 2;
+                int y = bottom - pictures[0].getHeight();
+                canvas.drawImage(pictures[0], x, y);
+                // The liquid fills only the body of the bottle: charges map onto that part.
+                double fraction = (double) flask.getCharges() / flask.getBase().getMaxCharges();
+                if (fraction > 0) {
+                    int height = pictures[1].getHeight();
+                    int from = (int) Math.round(height * (LIQUID_TOP + (1 - fraction) * (LIQUID_BOTTOM - LIQUID_TOP)));
+                    canvas.drawImage(pictures[1], new Rectangle(0, from, pictures[1].getWidth(), height - from), x, y + from);
+                }
+                if (player.isRecovering(flask)) {
+                    canvas.drawRectangleOutline(centreX - FLASK_GLOW_WIDTH / 2, top, FLASK_GLOW_WIDTH, bottom - top,
+                            2, FLASK_GLOW);
+                }
+            }
+            String key = String.valueOf(i + 1);
+            canvas.drawString(centreX - FLASK_GLOW_WIDTH / 2 + 3, bottom - 1, key, SHADOW);
+            canvas.drawString(centreX - FLASK_GLOW_WIDTH / 2 + 2, bottom - 2, key, Color.WHITE);
+        }
+    }
+
+    // Empty and full pictures of a flask, scaled to fit the arches.
+    private BufferedImage[] flaskPictures(ItemBase base) {
+        return flaskPictures.computeIfAbsent(base, b -> {
+            BufferedImage empty = ImageLoader.load("poe/items/" + b.getPicture() + "_empty.png");
+            BufferedImage full = ImageLoader.load("poe/items/" + b.getPicture() + ".png");
+            int height = (int) Math.round((FLASK_BOTTOM - FLASK_TOP) * SCALE);
+            int width = (int) Math.round(full.getWidth() * (double) height / full.getHeight());
+            return new BufferedImage[]{ImageLoader.scaled(empty, width, height), ImageLoader.scaled(full, width, height)};
+        });
     }
 
     // An empty globe, the liquid up to the current level, then the glass highlight.

@@ -32,6 +32,8 @@ public class Player extends Creature {
     private final Stats stats = new Stats();
     private final Inventory inventory = new Inventory();
     private final Equipment equipment = new Equipment(stats);
+    // Flask effects running: life and mana given each update, updates left, and the flask.
+    private final java.util.List<Object[]> recoveries = new java.util.ArrayList<>();
     private int level = 1;
     private double life;
     private double mana;
@@ -68,6 +70,7 @@ public class Player extends Creature {
             deadFor++;
             return;
         }
+        recover();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
                 + getMaximumLife() * stats.get(Stat.LIFE_REGENERATION_PERCENT) / 100) * perUpdate);
@@ -98,6 +101,7 @@ public class Player extends Creature {
     public void respawn(double x, double y) {
         placeAt(x, y);
         revive();
+        recoveries.clear();
         life = getMaximumLife();
         mana = getMaximumMana();
     }
@@ -107,6 +111,54 @@ public class Player extends Creature {
     public double rollMeleeDamage(java.util.Random random) {
         double roll = UNARMED_MIN_DAMAGE + random.nextDouble() * (UNARMED_MAX_DAMAGE - UNARMED_MIN_DAMAGE);
         return roll * stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
+    }
+
+    // Drinks the flask in a flask slot (if it has enough charges and is not already
+    // working): its life and mana come back over its recovery time.
+    public boolean useFlask(EquipmentSlot slot) {
+        Item flask = equipment.get(slot);
+        if (flask == null || isDead() || isRecovering(flask) || !flask.useCharges()) {
+            return false;
+        }
+        ItemBase base = flask.getBase();
+        int updates = Math.max(1, (int) Math.round(base.getRecoverySeconds() * UPDATES_PER_SECOND));
+        recoveries.add(new Object[]{(double) base.getLifePerUse() / updates, (double) base.getManaPerUse() / updates,
+                updates, flask});
+        return true;
+    }
+
+    // True while this flask is still giving back life or mana.
+    public boolean isRecovering(Item flask) {
+        for (Object[] recovery : recoveries) {
+            if (recovery[3] == flask) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Every equipped flask gains charges (on killing a monster).
+    public void gainFlaskCharges(int amount) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            Item item = equipment.get(slot);
+            if (item != null && item.getKind() == Item.Kind.FLASK) {
+                item.addCharges(amount);
+            }
+        }
+    }
+
+    private void recover() {
+        for (int i = recoveries.size() - 1; i >= 0; i--) {
+            Object[] recovery = recoveries.get(i);
+            life = Math.min(getMaximumLife(), life + (double) recovery[0]);
+            mana = Math.min(getMaximumMana(), mana + (double) recovery[1]);
+            int left = (int) recovery[2] - 1;
+            if (left <= 0) {
+                recoveries.remove(i);
+            } else {
+                recovery[2] = left;
+            }
+        }
     }
 
     // Spends mana; false (and nothing spent) if there is not enough.

@@ -34,6 +34,8 @@ public class ZoneScene extends Scene {
     private static final int MONSTER_SEARCHES_PER_UPDATE = 2;
     // Chance that a killed monster drops an item; how close the player must be to pick one up.
     private static final double DROP_CHANCE = 0.4;
+    // Charges every equipped flask gains when a monster is killed.
+    private static final int FLASK_CHARGES_PER_KILL = 3;
     private static final double PICK_UP_REACH = 70;
     private static final int LABEL_SIZE = 22;
     private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
@@ -59,6 +61,9 @@ public class ZoneScene extends Scene {
     private boolean hurtWasPressed;
     private boolean inventoryWasPressed;
     private boolean testItemWasPressed;
+    private final boolean[] flaskWasPressed = new boolean[5];
+    private static final EquipmentSlot[] FLASK_SLOTS = {EquipmentSlot.FLASK_1, EquipmentSlot.FLASK_2,
+            EquipmentSlot.FLASK_3, EquipmentSlot.FLASK_4, EquipmentSlot.FLASK_5};
     private boolean leftWasPressed;
     // True from a click the inventory used until the button is released: no walking.
     private boolean clickTaken;
@@ -202,6 +207,13 @@ public class ZoneScene extends Scene {
             player.getInventory().add(itemGenerator.random());
         }
         testItemWasPressed = testItemPressed;
+        for (int i = 0; i < FLASK_SLOTS.length; i++) {
+            boolean flaskPressed = gamePad.isFlaskPressed(i);
+            if (flaskPressed && !flaskWasPressed[i]) {
+                player.useFlask(FLASK_SLOTS[i]);
+            }
+            flaskWasPressed[i] = flaskPressed;
+        }
 
         // A new left click goes to the open windows first (the inventory is drawn on top),
         // then drops the item on the cursor, then picks up a ground item; if any of
@@ -301,6 +313,9 @@ public class ZoneScene extends Scene {
             if (distance <= ATTACK_REACH && inFront) {
                 boolean wasAlive = !monster.isDead();
                 monster.takeDamage(player.rollMeleeDamage(damageRandom));
+                if (wasAlive && monster.isDead()) {
+                    player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
+                }
                 if (wasAlive && monster.isDead() && damageRandom.nextDouble() < DROP_CHANCE) {
                     instance.getGroundItems().add(new GroundItem(itemGenerator.random(),
                             monster.getFeetX(), monster.getFeetY()));
@@ -393,11 +408,12 @@ public class ZoneScene extends Scene {
                     + "    Monsters left: " + instance.countLivingMonsters());
         }
         drawText(canvas, 20, 40, "Left click (hold): move    Space: attack toward the cursor");
-        drawText(canvas, 20, 80, "C: character    I: inventory    T: test item    H: hurt yourself (test)    Double click: equip");
+        drawText(canvas, 20, 80, "1-5: flasks    C: character    I: inventory    T: test item    H: hurt yourself (test)");
         drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
+        // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
+        inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         hud.draw(canvas, player);
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
-        inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
             canvas.setFontSize(TITLE_SIZE);
             drawText(canvas, Config.GAME_WIDTH / 2 - 180, Config.GAME_HEIGHT / 2 - 160, "You have died");

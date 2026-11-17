@@ -9,8 +9,9 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 // The inventory screen (I), built from the game's own panel pictures: title bar,
-// equipment slots, then the 12 x 5 bag grid. The static picture is put together once.
-// It can be dragged by its title bar and closed with the golden X.
+// equipment slots, the 12 x 5 bag grid and the panel's bottom. As in the game it takes
+// the right side of the screen from top to bottom, stays there, and closes with the
+// golden X at the top right. The static picture is put together once.
 // Mouse, as in PoE: a click picks an item up onto the cursor; a click puts it down in the
 // bag or in an equipment slot that takes it (swapping with the one item in the way).
 // A double click equips an item from the bag in the right slot, or sends an equipped
@@ -26,7 +27,9 @@ public class InventoryPanel extends Window {
     private static final int GRID_TOP = GRID_BLOCK_TOP + 14;
     private static final double CELL = 935.0 / Inventory.COLUMNS;
     private static final int GRID_BLOCK_BOTTOM = GRID_TOP + (int) Math.ceil(CELL * Inventory.ROWS) + 14;
-    private static final int HEIGHT = GRID_BLOCK_BOTTOM + 45;
+    private static final int HEIGHT = GRID_BLOCK_BOTTOM + 315;
+    // The whole panel fills the screen height, as in the game (about 0.68).
+    public static final double INVENTORY_SCALE = (double) Config.GAME_HEIGHT / HEIGHT;
     // Centre of the gold plaque in the title bar (text baseline).
     private static final int TITLE_X = 484;
     private static final int TITLE_Y = 113;
@@ -61,8 +64,8 @@ public class InventoryPanel extends Window {
     private EquipmentSlot pickedSlot;
 
     public InventoryPanel(Inventory inventory, Equipment equipment) {
-        super((int) Math.round(WIDTH * SCALE), (int) Math.round(HEIGHT * SCALE), (int) Math.round(TITLE_HEIGHT * SCALE),
-                Config.GAME_WIDTH - (int) Math.round(WIDTH * SCALE), 20);
+        super((int) Math.round(WIDTH * INVENTORY_SCALE), Config.GAME_HEIGHT, (int) Math.round(TITLE_HEIGHT * INVENTORY_SCALE),
+                Config.GAME_WIDTH - (int) Math.round(WIDTH * INVENTORY_SCALE), 0, INVENTORY_SCALE, false, true);
         this.inventory = inventory;
         this.equipment = equipment;
     }
@@ -279,8 +282,8 @@ public class InventoryPanel extends Window {
 
     // Top-left cell for an item held centred on the cursor, kept inside the grid.
     private Point targetCell(Item item, int mouseX, int mouseY) {
-        double column = (mouseX - x(GRID_LEFT)) / (CELL * SCALE) - item.getWidth() / 2.0;
-        double row = (mouseY - y(GRID_TOP)) / (CELL * SCALE) - item.getHeight() / 2.0;
+        double column = (mouseX - x(GRID_LEFT)) / (CELL * INVENTORY_SCALE) - item.getWidth() / 2.0;
+        double row = (mouseY - y(GRID_TOP)) / (CELL * INVENTORY_SCALE) - item.getHeight() / 2.0;
         int c = (int) Math.round(column);
         int r = (int) Math.round(row);
         return new Point(Math.max(0, Math.min(Inventory.COLUMNS - item.getWidth(), c)),
@@ -311,11 +314,11 @@ public class InventoryPanel extends Window {
     }
 
     private int columnAt(int x) {
-        return Math.max(0, Math.min(Inventory.COLUMNS - 1, (int) ((x - x(GRID_LEFT)) / (CELL * SCALE))));
+        return Math.max(0, Math.min(Inventory.COLUMNS - 1, (int) ((x - x(GRID_LEFT)) / (CELL * INVENTORY_SCALE))));
     }
 
     private int rowAt(int y) {
-        return Math.max(0, Math.min(Inventory.ROWS - 1, (int) ((y - y(GRID_TOP)) / (CELL * SCALE))));
+        return Math.max(0, Math.min(Inventory.ROWS - 1, (int) ((y - y(GRID_TOP)) / (CELL * INVENTORY_SCALE))));
     }
 
     private int cellX(int column) {
@@ -328,7 +331,7 @@ public class InventoryPanel extends Window {
 
     private static BufferedImage buildTitle() {
         BufferedImage bar = load("PanelTitleBar");
-        return ImageLoader.scaled(bar, (int) Math.round(WIDTH * SCALE), (int) Math.round(TITLE_HEIGHT * SCALE));
+        return ImageLoader.scaled(bar, (int) Math.round(WIDTH * INVENTORY_SCALE), (int) Math.round(TITLE_HEIGHT * INVENTORY_SCALE));
     }
 
     // Puts the rest of the panel together once, at full size, then scales it to 1080p.
@@ -354,10 +357,10 @@ public class InventoryPanel extends Window {
         g.drawImage(load("12x5_InventoryBorderBottom"), GRID_LEFT, GRID_BLOCK_BOTTOM - 14, null);
         g.drawImage(load("12x5_InventoryBorderLeft"), GRID_LEFT - 16, GRID_BLOCK_TOP, null);
         g.drawImage(load("12x5_InventoryBorderRight"), GRID_LEFT + 935, GRID_BLOCK_TOP, null);
-        g.drawImage(load("PanelFrameBottom"), (WIDTH - 936) / 2, GRID_BLOCK_BOTTOM, null);
+        g.drawImage(load("PanelBottom"), 0, GRID_BLOCK_BOTTOM, null);
         g.dispose();
-        BufferedImage scaled = ImageLoader.createCompatibleImage((int) Math.round(WIDTH * SCALE),
-                (int) Math.round(height * SCALE), Transparency.OPAQUE);
+        BufferedImage scaled = ImageLoader.createCompatibleImage((int) Math.round(WIDTH * INVENTORY_SCALE),
+                (int) Math.round(height * INVENTORY_SCALE), Transparency.OPAQUE);
         Graphics2D sg = scaled.createGraphics();
         sg.drawImage(ImageLoader.scaled(full, scaled.getWidth(), scaled.getHeight()), 0, 0, null);
         sg.dispose();

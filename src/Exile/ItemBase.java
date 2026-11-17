@@ -14,8 +14,10 @@ public enum ItemBase {
     RUSTIC_SASH("Rustic Sash", Item.Kind.BELT, 2, 1, "rustic_sash"),
     CORAL_AMULET("Coral Amulet", Item.Kind.AMULET, 1, 1, "coral_amulet"),
     IRON_RING("Iron Ring", Item.Kind.RING, 1, 1, "iron_ring"),
-    SMALL_LIFE_FLASK("Small Life Flask", Item.Kind.FLASK, 1, 2, "small_life_flask"),
-    SMALL_MANA_FLASK("Small Mana Flask", Item.Kind.FLASK, 1, 2, "small_mana_flask"),
+    // Flasks: life and mana recovered, recovery time (seconds), charges held and used
+    // per drink (the game's Flasks and ComponentCharges tables).
+    SMALL_LIFE_FLASK("Small Life Flask", "small_life_flask", 70, 0, 3.0, 21, 7),
+    SMALL_MANA_FLASK("Small Mana Flask", "small_mana_flask", 0, 50, 3.0, 24, 6),
     SCROLL_OF_WISDOM("Scroll of Wisdom", Item.Kind.OTHER, 1, 1, "scroll_of_wisdom");
 
     private final String displayName;
@@ -23,6 +25,11 @@ public enum ItemBase {
     private final int width;
     private final int height;
     private final String picture;
+    private final int lifePerUse;
+    private final int manaPerUse;
+    private final double recoverySeconds;
+    private final int maxCharges;
+    private final int chargesPerUse;
 
     ItemBase(String displayName, Item.Kind kind, int width, int height, String picture) {
         this.displayName = displayName;
@@ -30,6 +37,46 @@ public enum ItemBase {
         this.width = width;
         this.height = height;
         this.picture = picture;
+        this.lifePerUse = 0;
+        this.manaPerUse = 0;
+        this.recoverySeconds = 0;
+        this.maxCharges = 0;
+        this.chargesPerUse = 0;
+    }
+
+    // A flask base (1 x 2 cells).
+    ItemBase(String displayName, String picture, int lifePerUse, int manaPerUse, double recoverySeconds,
+             int maxCharges, int chargesPerUse) {
+        this.displayName = displayName;
+        this.kind = Item.Kind.FLASK;
+        this.width = 1;
+        this.height = 2;
+        this.picture = picture;
+        this.lifePerUse = lifePerUse;
+        this.manaPerUse = manaPerUse;
+        this.recoverySeconds = recoverySeconds;
+        this.maxCharges = maxCharges;
+        this.chargesPerUse = chargesPerUse;
+    }
+
+    public int getLifePerUse() {
+        return lifePerUse;
+    }
+
+    public int getManaPerUse() {
+        return manaPerUse;
+    }
+
+    public double getRecoverySeconds() {
+        return recoverySeconds;
+    }
+
+    public int getMaxCharges() {
+        return maxCharges;
+    }
+
+    public int getChargesPerUse() {
+        return chargesPerUse;
     }
 
     public String getDisplayName() {

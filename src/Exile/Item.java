@@ -18,12 +18,15 @@ public class Item {
     private final Rarity rarity;
     private final String name;
     private final List<Affix> affixes;
+    // Flasks only: charges left (a new flask is full).
+    private int charges;
 
     public Item(ItemBase base, Rarity rarity, String name, List<Affix> affixes) {
         this.base = base;
         this.rarity = rarity;
         this.name = name;
         this.affixes = new ArrayList<>(affixes);
+        this.charges = base.getMaxCharges();
     }
 
     // A normal (white) item of this base.
@@ -57,6 +60,24 @@ public class Item {
             list.add(new Modifier(m.stat(), m.type(), m.value(), source));
         }
         return list;
+    }
+
+    public int getCharges() {
+        return charges;
+    }
+
+    // Flasks: gains charges, up to the most the flask holds.
+    public void addCharges(int amount) {
+        charges = Math.min(base.getMaxCharges(), charges + amount);
+    }
+
+    // Flasks: spends the charges of one drink; false (nothing spent) if there are too few.
+    public boolean useCharges() {
+        if (base.getChargesPerUse() == 0 || charges < base.getChargesPerUse()) {
+            return false;
+        }
+        charges -= base.getChargesPerUse();
+        return true;
     }
 
     public Kind getKind() {
