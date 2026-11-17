@@ -61,8 +61,8 @@ public class Hud {
         drawSkillBar(canvas, player);
     }
 
-    // The flasks in the five arches of the left frame: the empty flask, the full one up to
-    // its charges, a glow while it is working, and the key that drinks it.
+    // The flasks in the five arches of the left frame: the liquid up to the flask's charges,
+    // the glass bottle over it, a glow while it is working, and the key that drinks it.
     private void drawFlasks(Canvas canvas, Player player) {
         canvas.setFontSize(FLASK_KEY_SIZE);
         for (int i = 0; i < FLASK_SLOTS.length; i++) {
@@ -74,7 +74,6 @@ public class Hud {
                 BufferedImage[] pictures = flaskPictures(flask.getBase());
                 int x = centreX - pictures[0].getWidth() / 2;
                 int y = bottom - pictures[0].getHeight();
-                canvas.drawImage(pictures[0], x, y);
                 // The liquid fills only the body of the bottle: charges map onto that part.
                 double fraction = (double) flask.getCharges() / flask.getBase().getMaxCharges();
                 if (fraction > 0) {
@@ -82,6 +81,7 @@ public class Hud {
                     int from = (int) Math.round(height * (LIQUID_TOP + (1 - fraction) * (LIQUID_BOTTOM - LIQUID_TOP)));
                     canvas.drawImage(pictures[1], new Rectangle(0, from, pictures[1].getWidth(), height - from), x, y + from);
                 }
+                canvas.drawImage(pictures[0], x, y);
                 if (player.isRecovering(flask)) {
                     canvas.drawRectangleOutline(centreX - FLASK_GLOW_WIDTH / 2, top, FLASK_GLOW_WIDTH, bottom - top,
                             2, FLASK_GLOW);
@@ -117,11 +117,11 @@ public class Hud {
         }
     }
 
-    // Empty and full pictures of a flask, scaled to fit the arches.
+    // The glass bottle and the liquid of a flask (the game draws one over the other), scaled to fit the arches.
     private BufferedImage[] flaskPictures(ItemBase base) {
         return flaskPictures.computeIfAbsent(base, b -> {
             BufferedImage empty = ImageLoader.load("poe/items/" + b.getPicture() + "_empty.png");
-            BufferedImage full = ImageLoader.load("poe/items/" + b.getPicture() + ".png");
+            BufferedImage full = ImageLoader.load("poe/items/" + b.getPicture() + "_liquid.png");
             int height = (int) Math.round((FLASK_BOTTOM - FLASK_TOP) * SCALE);
             int width = (int) Math.round(full.getWidth() * (double) height / full.getHeight());
             return new BufferedImage[]{ImageLoader.scaled(empty, width, height), ImageLoader.scaled(full, width, height)};
