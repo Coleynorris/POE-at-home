@@ -13,7 +13,13 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
    Facts the reference marks **unverified** must be checked in the game data before you
    use them. Write down where each value came from (table + row, or URL) in your summary.
    Art (UI pieces, sprites) also comes from the game's files via our scripts, as the rest
-   of `resources/poe` did.
+   of `resources/poe` did. The commands (run them with the Bash tool, exactly like this):
+   - look up a table row: `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]`
+     (e.g. `lookup.py mods Id==MonsterRare2`; `<column>=<regex>` searches instead)
+   - find a UI atlas piece: `python -X utf8 C:/Projects/poe-extract/scripts/cut_ui_piece.py --find "<regex>"`
+   - cut it into the game: `python -X utf8 C:/Projects/poe-extract/scripts/cut_ui_piece.py resources/poe/ui/<folder> <PieceName> [...]`
+     (use the plain pieces, not the `4K/` or `Console/` copies; put new pieces in an
+     existing folder such as `resources/poe/ui/hud`)
 4. Review feedback from the last attempt: `{{FEEDBACK}}`. When it lists bugs or fixes,
    fix **every** one of them before anything else. Both reviewers have to pass the feature.
 5. Read the code you're changing, and follow its style: plain Java, short comments that

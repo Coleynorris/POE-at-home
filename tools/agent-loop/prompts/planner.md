@@ -7,7 +7,9 @@ engine, `src/Engine` + `src/Exile`). Don't write or change any code.
 - The plan and the decisions already made: `{{TODO}}` (the "Decisions" table is binding).
 - Specs written so far: `{{SPECS_DIR}}`; their status: `{{STATE}}` (done / blocked).
 - `tools/agent-loop/GAME_DATA.md`: where the game files and the PoE data tool are. Look
-  up the real numbers there while writing the reference, and name the table/row.
+  up the real numbers there while writing the reference, and name the table/row:
+  `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]`
+  (and `cut_ui_piece.py --find "<regex>"` for the names and sizes of UI art pieces).
 - An example of a good spec: `{{EXAMPLE_SPEC}}`, and its reference file in `{{REFS_DIR}}`.
 - Enough of the code to know what already exists. Many TODO items are partly done; the
   TODO's notes say what's missing.
