@@ -66,6 +66,15 @@ function Invoke-GitRaw {
     return $output
 }
 
+# Runs an agent CLI, showing its output and saving it to a log. Its stderr must not stop
+# the loop (same Windows PowerShell 5.1 issue as git above).
+function Invoke-Native($exe, $cliArgs, $logFile, [switch]$Append) {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $exe @cliArgs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $logFile -Append:$Append | Out-Host }
+    finally { $ErrorActionPreference = $previous }
+}
+
 function Invoke-Git {
     $output = Invoke-GitRaw @args
     if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed:`n$($output -join "`n")" }
@@ -150,20 +159,19 @@ function Invoke-Claude($promptFile, $logFile) {
     } else {
         $cliArgs += @('--permission-mode', 'acceptEdits', '--allowedTools', ($implementerTools -join ','))
     }
-    & claude @cliArgs *>&1 | Tee-Object -FilePath $logFile | Out-Host
+    Invoke-Native 'claude' $cliArgs $logFile
 }
 
 function Invoke-Build($logFile) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $loop 'build.ps1') *>&1 |
-        Tee-Object -FilePath $logFile | Out-Host
+    Invoke-Native 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $loop 'build.ps1')) $logFile
     return ($LASTEXITCODE -eq 0)
 }
 
 function Invoke-Captures($spec, $shotsDir, $logFile) {
     $ok = $true
     foreach ($scenario in $spec.scenarioList) {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $loop 'capture.ps1') `
-            -Scenario $scenario -OutDir $shotsDir *>&1 | Tee-Object -FilePath $logFile -Append | Out-Host
+        Invoke-Native 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $loop 'capture.ps1'),
+            '-Scenario', $scenario, '-OutDir', $shotsDir) $logFile -Append
         if ($LASTEXITCODE -ne 0) { $ok = $false }
     }
     return $ok
@@ -208,18 +216,19 @@ function Get-Agy {
 function Invoke-AntigravityReview($request, $verdictPath) {
     if ($AntigravityMode -eq 'agy') {
         # Headless: file edits are auto-approved (it writes only the verdict; the loop checks
-        # the tree), and the only commands allowed are the read-only ones in the settings file.
+        # the tree). Terminal commands are refused: agy's print mode denies anything that
+        # needs a confirmation, and its allow rules (settings permissions.allow) aren't
+        # applied there (tested with agy 1.5.11), so the prompt tells it not to run any.
         $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.",
                   '--model', $AntigravityModel, '--add-dir', $repo, '--mode', 'accept-edits',
-                  '--settings', (Join-Path $loop 'agy-reviewer-settings.json'),
                   '--print-timeout', "$($ReviewTimeoutMin)m")
-        & (Get-Agy) @cliArgs *>&1 | Tee-Object -FilePath (Join-Path $request.attemptDir 'antigravity.log') | Out-Host
+        Invoke-Native (Get-Agy) $cliArgs (Join-Path $request.attemptDir 'antigravity.log')
         return
     }
     if ($AntigravityMode -eq 'gemini-cli') {
         $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.", '--yolo')
         if ($GeminiModel) { $cliArgs += @('-m', $GeminiModel) }
-        & gemini @cliArgs *>&1 | Tee-Object -FilePath (Join-Path $request.attemptDir 'antigravity.log') | Out-Host
+        Invoke-Native 'gemini' $cliArgs (Join-Path $request.attemptDir 'antigravity.log')
         return
     }
     # Session mode: drop the request in the queue; the Antigravity session picks it up with
@@ -244,7 +253,7 @@ function Invoke-CopilotReview($request) {
               '--deny-tool', 'shell(git push)', '--deny-tool', 'shell(git commit)')
     foreach ($shot in $request.screenshots) { $cliArgs += @('--attachment', $shot) }
     if ($CopilotModel) { $cliArgs += @('--model', $CopilotModel) }
-    & copilot @cliArgs *>&1 | Tee-Object -FilePath (Join-Path $request.attemptDir 'copilot.log') | Out-Host
+    Invoke-Native 'copilot' $cliArgs (Join-Path $request.attemptDir 'copilot.log')
 }
 
 # On automatic model selection Copilot can't name its model in the verdict ("Auto mode"),
@@ -404,6 +413,11 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                     'If you can pick the model for this task, use a GPT model, not a Claude one: the implementer is Claude, and a different model family catches different mistakes. If you are on automatic model selection and cannot pick, carry on.'
                 } else { 'Use the model this session runs on.' })
                 WEB = $(if ($reviewer -eq 'antigravity') { 'yes' } else { 'only if the reference file is missing something you need' })
+                DATA_CHECK = $(if ($reviewer -eq 'copilot') {
+                    'Look rows up in the extracted tables listed in GAME_DATA.md (read-only) with `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]` (e.g. `lookup.py mods Id==MonsterRare2`). Don''t use `--dump`: it writes files.'
+                } else {
+                    'You can''t run terminal commands in this session (they are refused, and a refused command ends your review without a verdict), so don''t try. Check the numbers against the values the reference file gives with their table and row; the other reviewer checks the tables themselves.'
+                })
             } (Join-Path $attemptDir "reviewer-$reviewer-prompt.md")
             if ($reviewer -eq 'antigravity') { Invoke-AntigravityReview $request $verdictPath } else { Invoke-CopilotReview $request }
             $verdict = Read-Verdict $verdictPath $reviewer

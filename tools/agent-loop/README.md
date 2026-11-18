@@ -27,7 +27,6 @@ When the specs run out, Claude writes the next one from `TODO.md` (`prompts/plan
 | `run-loop.ps1` | the loop |
 | `build.ps1` | compiles `src/` into `out/agent` |
 | `capture.ps1` | runs one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
-| `agy-reviewer-settings.json` | the read-only commands the Antigravity CLI reviewer may run |
 | `antigravity-wait.ps1` | only for `-AntigravityMode session`: waits for a review request |
 | `ANTIGRAVITY.md` | only for `-AntigravityMode session`: the prompt to paste in an Antigravity session |
 | `prompts/` | implementer, reviewer (shared by both reviewers), planner |

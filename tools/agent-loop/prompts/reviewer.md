@@ -36,15 +36,10 @@ only file you write is your verdict. Don't run git commands that change anything
    (nulls, index errors, concurrent modification), state that is never reset, features
    that only work in the capture scenario and not in normal play, and existing behaviour
    that got broken or removed.
-5. **Check the numbers against the game data.** Use the extracted tables listed in
-   GAME_DATA.md (read-only) to check every number in the notes, the summary and the code:
-   life, damage, multipliers, modifier values, pack sizes. Look a row up with
-   `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]`
-   (e.g. `lookup.py mods Id==MonsterRare2`), or read
-   `C:\Projects\poe-extract\out	ables\data\<table>.datc64.json` directly. Don't use
-   `--dump` or `cut_ui_piece.py` without `--find`: they write files. A number that
-   doesn't match the game data is a bug unless the spec allows it. Say which table/row
-   you checked in `references_used`.
+5. **Check the numbers against the game data.** Every number in the notes, the summary and
+   the code (life, damage, multipliers, modifier values, pack sizes) must match the game
+   data. {{DATA_CHECK}} A number that doesn't match the game data is a bug unless the spec
+   allows it. Say which table/row you checked in `references_used`.
 
 ## Scoring
 - `fidelity` 0–10: how close it is to PoE 1 within what the spec asks for.
