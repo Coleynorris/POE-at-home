@@ -55,9 +55,20 @@ function Write-Step($text) { Write-Host ""; Write-Host "== $text" -ForegroundCol
 function Write-Text($path, $text) { [IO.File]::WriteAllText($path, $text, $utf8) }
 function Read-Text($path) { [IO.File]::ReadAllText($path, $utf8) }
 
+# Windows PowerShell 5.1 turns a native command's stderr into errors when it is redirected,
+# and with $ErrorActionPreference = 'Stop' a harmless git warning ("LF will be replaced by
+# CRLF") would end the loop. Git runs with 'Continue'; only its exit code counts.
+function Invoke-GitRaw {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $output = @(& git @args 2>&1 | ForEach-Object { "$_" }) }
+    finally { $ErrorActionPreference = $previous }
+    return $output
+}
+
 function Invoke-Git {
-    $output = & git @args 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed:`n$output" }
+    $output = Invoke-GitRaw @args
+    if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed:`n$($output -join "`n")" }
     return $output
 }
 
@@ -253,7 +264,7 @@ function Set-CopilotModel($verdict, $logFile) {
 function Initialize-LoopTodo {
     if (& git ls-files TODO.md) { return }
     $source = 'origin/todo'
-    & git rev-parse --verify --quiet "${source}:TODO.md" 2>&1 | Out-Null
+    Invoke-GitRaw rev-parse --verify --quiet "${source}:TODO.md" | Out-Null
     if ($LASTEXITCODE -ne 0) { $source = 'todo' }
     $text = (& git show "${source}:TODO.md") -join "`n"
     if ($LASTEXITCODE -ne 0 -or -not $text) { throw "No TODO.md on the todo branch to start the loop's copy from" }
@@ -368,7 +379,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         }
 
         # 3. review package
-        & git add -A -N 2>&1 | Out-Null
+        Invoke-GitRaw add -A -N | Out-Null
         $diffPath = Join-Path $attemptDir 'changes.diff'
         Write-Text $diffPath ((& git diff $base) -join "`n")
         $shots = @(Get-ChildItem $shotsDir -Filter *.png | ForEach-Object { $_.FullName })
@@ -418,7 +429,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
     }
 
     # 5. commit or park
-    & git add -A 2>&1 | Out-Null
+    Invoke-GitRaw add -A | Out-Null
     if ($accepted) {
         $message = $spec.title
         Assert-CleanMessage $message
