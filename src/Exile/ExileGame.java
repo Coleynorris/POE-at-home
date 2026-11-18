@@ -2,6 +2,7 @@ package Exile;
 
 import Engine.Canvas;
 import Engine.Config;
+import Engine.FrameCapture;
 import Engine.Game;
 import Engine.LoadingScene;
 import Engine.MouseController;
@@ -24,6 +25,9 @@ public class ExileGame extends Game {
     private boolean fullScreenWasPressed;
     private boolean debugWasPressed;
     private boolean reloadWasPressed;
+    // Scripted screenshot run (only with -Dcapture.dir, see Engine.FrameCapture).
+    private CaptureScenario captureScenario;
+    private int updatesInZone = -1;
 
     @Override
     public void initialize() {
@@ -37,6 +41,10 @@ public class ExileGame extends Game {
         for (int key : player.getSkillBar().getKeys()) {
             gamePad.bindKey(key);
         }
+        if (FrameCapture.isEnabled()) {
+            Config.DEBUG = false;
+            captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
+        }
         enter(FIRST_AREA);
     }
 
@@ -47,6 +55,32 @@ public class ExileGame extends Game {
         }
         updateToggles();
         scenes.update();
+        if (captureScenario != null) {
+            updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
+            captureScenario.update(this, updatesInZone);
+        }
+    }
+
+    // The zone being played, or null while the loading screen shows.
+    public ZoneScene getCurrentZone() {
+        return !scenes.isLoading() && scenes.getCurrent() instanceof ZoneScene zone ? zone : null;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public MouseController getMouse() {
+        return mouse;
+    }
+
+    public ExileGamePad getGamePad() {
+        return gamePad;
+    }
+
+    // Travels to another area through the loading screen (for capture scenarios).
+    public void travelTo(String areaId) {
+        enter(areaId);
     }
 
     @Override

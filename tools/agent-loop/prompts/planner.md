@@ -1,0 +1,38 @@
+# Write the next feature spec
+
+You plan work for an unattended agent loop that builds a PoE 1–style ARPG (Java, Doctrina
+engine, `src/Engine` + `src/Exile`). Don't write or change any code.
+
+## Read
+- The plan and the decisions already made: `{{TODO}}` (the "Decisions" table is binding).
+- Specs written so far: `{{SPECS_DIR}}`; their status: `{{STATE}}` (done / blocked).
+- `tools/agent-loop/GAME_DATA.md`: where the game files and the PoE data tool are. Look
+  up the real numbers there while writing the reference, and name the table/row.
+- An example of a good spec: `{{EXAMPLE_SPEC}}`, and its reference file in `{{REFS_DIR}}`.
+- Enough of the code to know what already exists. Many TODO items are partly done; the
+  TODO's notes say what's missing.
+
+## Pick
+Pick the **one** next unchecked TODO item that:
+- doesn't need the user (not "Check on screen (user)", nothing that needs someone to play
+  the real game, nothing still open under "Open decisions"). Reading the installed game's
+  files with the tools in GAME_DATA.md is fine;
+- can be shown in screenshots, or in logged values for logic features, by a capture
+  scenario;
+- fits in one session (if an item is too big, take its first useful slice);
+- isn't blocked in the status file.
+
+## Write
+1. `{{SPECS_DIR}}/<NNN>-<short-name>.md`, numbered after the highest existing spec, in
+   the same format as the example: front matter (`id`, `title` = the commit message:
+   short, plain English, no AI names; `todo_item` = the exact text after `- [ ] ` at the
+   start of the TODO line, enough to be unique; `reference`; `scenarios`; `min_fidelity`),
+   then Goal, Scope, Out of scope, Acceptance criteria (numbered AC1…, each checkable from
+   a screenshot or a logged value), Capture scenarios (what each one sets up and shoots),
+   and Allowed differences.
+2. `{{REFS_DIR}}/<NNN>-<short-name>.md` with how PoE 1 does it: facts and numbers with a
+   source each (game data table/row first, poewiki.net second), what to look for in reference pictures, and search
+   queries for finding gameplay screenshots. Mark anything you couldn't verify as
+   **unverified**.
+
+Write nothing else. Then stop.

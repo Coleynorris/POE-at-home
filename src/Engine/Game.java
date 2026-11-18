@@ -28,6 +28,12 @@ public abstract class Game {
         while (playing) {
             update();
             drawOnBuffer(engine.buildCanvas());
+            if (FrameCapture.isEnabled()) {
+                FrameCapture.afterDraw(engine.getFrameImage());
+                if (FrameCapture.isOverTime()) {
+                    stop();
+                }
+            }
             engine.drawOnScreen();
             gameTime.synchronize();
         }

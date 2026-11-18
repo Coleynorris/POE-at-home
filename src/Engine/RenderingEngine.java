@@ -96,6 +96,11 @@ public class RenderingEngine {
         return bufferedImage.getHeight();
     }
 
+    // The finished game image of this frame (for FrameCapture).
+    BufferedImage getFrameImage() {
+        return bufferedImage;
+    }
+
     public void drawOnScreen() {
         disposeBufferGraphics();
         Graphics2D graphics = (Graphics2D) mainPanel.getGraphics();

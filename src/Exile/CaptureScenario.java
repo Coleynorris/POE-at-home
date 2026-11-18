@@ -1,0 +1,11 @@
+package Exile;
+
+// A scripted run of the game used by the agent loop (tools/agent-loop) to take
+// screenshots of one feature: it sets the game up (place the player, spawn a monster,
+// open a panel...), asks Engine.FrameCapture for screenshots, then stops the game.
+// Only used when the game is started with -Dcapture.dir (see Engine.FrameCapture).
+public interface CaptureScenario {
+    // Called once per update, after the game's own update.
+    // updatesInZone: updates since the current zone finished loading (-1 while loading).
+    void update(ExileGame game, int updatesInZone);
+}

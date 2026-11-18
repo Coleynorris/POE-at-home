@@ -1,0 +1,79 @@
+package Engine;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.List;
+
+// Screenshots for automatic checks (tools/agent-loop). Off unless the game is started with
+//   -Dcapture.dir=<folder>          where to write the screenshots and notes
+//   -Dcapture.scenario=<name>       which scripted run the game plays (the game decides)
+//   -Dcapture.maxFrames=<n>         safety stop (default 1800 frames = 30 s)
+// The game asks for a screenshot with request(name); the next finished frame is saved as
+// <folder>/<name>.png at the game's internal resolution. note(text) adds a line to
+// <folder>/notes.txt, for values a reviewer can't read from a picture.
+public final class FrameCapture {
+    private static final String DIRECTORY = System.getProperty("capture.dir");
+    private static final int MAX_FRAMES = Integer.getInteger("capture.maxFrames", 1800);
+    private static final List<String> pending = new ArrayList<>();
+    private static int frame;
+
+    private FrameCapture() {
+    }
+
+    public static boolean isEnabled() {
+        return DIRECTORY != null;
+    }
+
+    public static String getScenario() {
+        return System.getProperty("capture.scenario", "zone_start");
+    }
+
+    // Frames drawn since the game started.
+    public static int getFrame() {
+        return frame;
+    }
+
+    public static void request(String name) {
+        if (isEnabled()) {
+            pending.add(name);
+        }
+    }
+
+    public static void note(String text) {
+        if (!isEnabled()) {
+            return;
+        }
+        try (PrintWriter writer = new PrintWriter(new FileWriter(new File(folder(), "notes.txt"), true))) {
+            writer.println("[frame " + frame + "] " + text);
+        } catch (IOException e) {
+            System.err.println("Unable to write capture note: " + e.getMessage());
+        }
+    }
+
+    static void afterDraw(BufferedImage image) {
+        frame++;
+        for (String name : pending) {
+            try {
+                ImageIO.write(image, "png", new File(folder(), name + ".png"));
+            } catch (IOException e) {
+                System.err.println("Unable to save capture " + name + ": " + e.getMessage());
+            }
+        }
+        pending.clear();
+    }
+
+    static boolean isOverTime() {
+        return frame >= MAX_FRAMES;
+    }
+
+    private static File folder() {
+        File folder = new File(DIRECTORY);
+        folder.mkdirs();
+        return folder;
+    }
+}

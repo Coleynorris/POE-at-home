@@ -31,3 +31,8 @@ bin/
 # Local planning notes
 TODO.md
 docs/ARCHITECTURE.md
+.CLAUDE_CONTEXT.md
+# Agent loop working files
+tools/agent-loop/runs/
+tools/agent-loop/queue/
+tools/agent-loop/state.json

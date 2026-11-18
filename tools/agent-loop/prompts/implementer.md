@@ -1,0 +1,52 @@
+# Implement one feature of the PoE 1–style ARPG
+
+You are working alone, without a human, in the Java project at the current directory
+(Doctrina engine in `src/Engine`, the game in `src/Exile`, art and data in `resources/`).
+This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
+
+## Read first
+1. The spec: `{{SPEC}}`. This is the contract. Do what it says and nothing more.
+2. The reference: `{{REFERENCE}}`. It lists how the real Path of Exile 1 looks and behaves.
+3. `tools/agent-loop/GAME_DATA.md`: where the game's files, our extraction scripts and the
+   PoE data tool are on this PC. **Take every number from the game data** (the tool or the
+   extracted tables). Use poewiki only for what the data doesn't cover, or as a cross-check.
+   Facts the reference marks **unverified** must be checked in the game data before you
+   use them. Write down where each value came from (table + row, or URL) in your summary.
+   Art (UI pieces, sprites) also comes from the game's files via our scripts, as the rest
+   of `resources/poe` did.
+4. Review feedback from the last attempt: `{{FEEDBACK}}`. When it lists bugs or fixes,
+   fix **every** one of them before anything else. Both reviewers have to pass the feature.
+5. Read the code you're changing, and follow its style: plain Java, short comments that
+   explain why, and names in plain English.
+
+## Do
+- Implement the spec in the main code (not only in a test path).
+- Add the capture scenario(s) the spec lists ({{SCENARIOS}}) to
+  `src/Exile/CaptureScenarios.java`. Each scenario sets up the situation the spec
+  describes, calls `FrameCapture.request("<shot name>")` for each screenshot the spec
+  asks for, and `FrameCapture.note(...)` for values a reviewer can't see in a picture
+  (life totals, chosen modifiers, timings). Then it calls `game.stop()`. Scenarios may
+  use test-only setup (spawning a monster next to the player, moving the mouse with
+  `game.getMouse()`), but the feature itself must work in normal play.
+- Build: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1`
+- Capture: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1 -Scenario <name> -OutDir {{SCRATCH}}`
+  Then **open the PNGs and look at them**. Compare them with the reference yourself
+  before you finish: overlapping text, things off screen, the wrong colour or the wrong
+  size are bugs.
+- Run these two scripts with the Bash tool, written exactly as above.
+
+## Don't
+- Don't commit, branch, push, or run any other git command that changes something. The
+  loop commits after the reviews.
+- Don't edit anything under `tools/agent-loop/` (scripts, prompts, specs, references).
+- Don't add libraries, build files or new resource folders the spec doesn't ask for.
+- Don't remove or weaken features that already work in order to make this one pass.
+- No AI attribution anywhere (comments, files, strings).
+
+## Finish
+Write `{{SUMMARY}}` (Markdown, short):
+- what you changed, file by file;
+- every number or rule you used, with its source (URL or game file);
+- which screenshot shows each acceptance criterion;
+- what you couldn't do, or did differently from the spec, and why.
+Then stop.
