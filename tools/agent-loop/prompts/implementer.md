@@ -39,7 +39,10 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
   Then **open the PNGs and look at them**. Compare them with the reference yourself
   before you finish: overlapping text, things off screen, the wrong colour or the wrong
   size are bugs.
-- Run these two scripts with the Bash tool, written exactly as above.
+- Run these two scripts written exactly as above with the Bash tool. With the PowerShell
+  tool, call them directly instead (it refuses a nested `powershell`):
+  `tools/agent-loop/build.ps1` and
+  `tools/agent-loop/capture.ps1 -Scenario <name> -OutDir {{SCRATCH}}`.
 
 ## Don't
 - Don't commit, branch, push, or run any other git command that changes something. The

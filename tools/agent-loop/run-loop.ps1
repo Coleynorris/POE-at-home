@@ -110,17 +110,32 @@ function New-Prompt($template, $values, $outPath) {
     return $outPath
 }
 
+# What the implementer (and planner) may run without asking. On Windows, Claude often uses
+# its PowerShell tool instead of Bash. That tool refuses to start a nested `powershell`
+# process, so there the scripts are called directly (`tools/agent-loop/build.ps1`).
+$implementerTools = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch',
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1:*)',
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1:*)')
+foreach ($script in 'build.ps1', 'capture.ps1') {
+    foreach ($form in "tools/agent-loop/$script", "./tools/agent-loop/$script", "& tools/agent-loop/$script", "& ./tools/agent-loop/$script") {
+        $implementerTools += "PowerShell(${form}:*)"
+    }
+}
+foreach ($shell in 'Bash', 'PowerShell') {
+    $implementerTools += @(
+        "${shell}(python -X utf8 C:/Projects/poe-extract/scripts/lookup.py:*)",
+        "${shell}(python -X utf8 C:/Projects/poe-extract/scripts/cut_ui_piece.py:*)",
+        "${shell}(git status:*)", "${shell}(git diff:*)", "${shell}(git log:*)", "${shell}(git show:*)")
+}
+$implementerTools += @('Bash(ls:*)', 'Bash(cat:*)', 'PowerShell(Get-ChildItem:*)', 'PowerShell(Get-Content:*)')
+
 function Invoke-Claude($promptFile, $logFile) {
     $cliArgs = @('-p', "Read the file $promptFile and follow its instructions exactly.",
               '--model', $ImplementerModel)
     if ($Unattended) {
         $cliArgs += '--dangerously-skip-permissions'
     } else {
-        $cliArgs += @('--permission-mode', 'acceptEdits', '--allowedTools',
-            'Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,' +
-            'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1:*),' +
-            'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1:*),' +
-            'Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(ls:*),Bash(cat:*)')
+        $cliArgs += @('--permission-mode', 'acceptEdits', '--allowedTools', ($implementerTools -join ','))
     }
     & claude @cliArgs *>&1 | Tee-Object -FilePath $logFile | Out-Host
 }
