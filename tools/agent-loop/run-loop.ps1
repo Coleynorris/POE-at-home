@@ -5,7 +5,7 @@
 #     repeat up to -MaxAttempts:
 #       Claude (fresh session) implements the spec        -> prompts/implementer.md
 #       the script builds and runs every capture scenario  -> screenshots + notes
-#       Antigravity reviews (file handoff, or gemini CLI)  -> prompts/reviewer.md
+#       Antigravity reviews (agy CLI, or file handoff)     -> prompts/reviewer.md
 #       Copilot CLI reviews                                -> prompts/reviewer.md
 #       both pass  -> commit, fast-forward the test branch, tick the loop's TODO.md copy there
 #       otherwise  -> their findings go back to Claude for the next attempt
@@ -15,14 +15,16 @@
 # Usage (from the repo root):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1
 #   ... -MaxFeatures 1                  stop after one feature
-#   ... -AntigravityMode gemini-cli     use the gemini CLI instead of an Antigravity session
+#   ... -AntigravityMode session        hand reviews to an open Antigravity session instead of the agy CLI
+#   ... -AntigravityMode gemini-cli     use the gemini CLI instead
 #   ... -NoPlanner                      stop when the specs run out instead of writing new ones
 #   ... -Push                           push the test branch after each accepted feature
 #   ... -BaseBranch test                the branch the loop works on (master/main are refused)
 param(
     [int]$MaxFeatures = 0,
     [int]$MaxAttempts = 3,
-    [ValidateSet('session', 'gemini-cli')][string]$AntigravityMode = 'session',
+    [ValidateSet('agy', 'session', 'gemini-cli')][string]$AntigravityMode = 'agy',
+    [string]$AntigravityModel = 'gemini-3.8-flash-high',
     [int]$ReviewTimeoutMin = 45,
     [string]$ImplementerModel = 'opus',
     [string]$CopilotModel = '',
@@ -183,7 +185,26 @@ function Get-TreeFingerprint {
     return ((& git status --porcelain) + (& git diff) -join "`n").GetHashCode()
 }
 
+# The Antigravity CLI. Its installer adds it to PATH, but shells opened before that don't see it.
+function Get-Agy {
+    $command = Get-Command agy -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    $path = Join-Path $env:LOCALAPPDATA 'agyingy.exe'
+    if (Test-Path $path) { return $path }
+    return $null
+}
+
 function Invoke-AntigravityReview($request, $verdictPath) {
+    if ($AntigravityMode -eq 'agy') {
+        # Headless: file edits are auto-approved (it writes only the verdict; the loop checks
+        # the tree), and the only commands allowed are the read-only ones in the settings file.
+        $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.",
+                  '--model', $AntigravityModel, '--add-dir', $repo, '--mode', 'accept-edits',
+                  '--settings', (Join-Path $loop 'agy-reviewer-settings.json'),
+                  '--print-timeout', "$($ReviewTimeoutMin)m")
+        & (Get-Agy) @cliArgs *>&1 | Tee-Object -FilePath (Join-Path $request.attemptDir 'antigravity.log') | Out-Host
+        return
+    }
     if ($AntigravityMode -eq 'gemini-cli') {
         $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.", '--yolo')
         if ($GeminiModel) { $cliArgs += @('-m', $GeminiModel) }
@@ -203,11 +224,28 @@ function Invoke-AntigravityReview($request, $verdictPath) {
 }
 
 function Invoke-CopilotReview($request) {
+    # Writing files (its verdict) and read-only commands only; the loop checks the tree.
     $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.",
-              '--allow-all-tools', '--add-dir', $repo)
+              '--add-dir', $repo, '--allow-tool', 'write',
+              '--allow-tool', 'shell(git status:*)', '--allow-tool', 'shell(git diff:*)',
+              '--allow-tool', 'shell(git log:*)', '--allow-tool', 'shell(git show:*)',
+              '--allow-tool', 'shell(python -X utf8 C:/Projects/poe-extract/scripts/lookup.py:*)',
+              '--deny-tool', 'shell(git push)', '--deny-tool', 'shell(git commit)')
     foreach ($shot in $request.screenshots) { $cliArgs += @('--attachment', $shot) }
     if ($CopilotModel) { $cliArgs += @('--model', $CopilotModel) }
     & copilot @cliArgs *>&1 | Tee-Object -FilePath (Join-Path $request.attemptDir 'copilot.log') | Out-Host
+}
+
+# On automatic model selection Copilot can't name its model in the verdict ("Auto mode"),
+# but its log says which one it picked: "Copilot Fusion selected GPT-5.6 Luna because ...".
+function Set-CopilotModel($verdict, $logFile) {
+    if (-not (Test-Path $logFile)) { return }
+    $line = Select-String -Path $logFile -Pattern 'selected (.+?) because' | Select-Object -First 1
+    if (-not $line) { return }
+    $picked = $line.Matches[0].Groups[1].Value
+    if (-not $verdict.model -or $verdict.model -match '(?i)auto|unknown') {
+        $verdict | Add-Member -NotePropertyName model -NotePropertyValue "$picked (automatic selection)" -Force
+    }
 }
 
 # TODO.md is ignored on master. On the test branch the loop keeps its own tracked copy,
@@ -252,6 +290,7 @@ function Assert-CleanMessage($message) {
 foreach ($tool in 'git', 'java', 'javac', 'claude', 'copilot') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
 }
+if ($AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CLI) not found' }
 if ($AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
     throw 'gemini not found on PATH'
 }
@@ -357,6 +396,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             } (Join-Path $attemptDir "reviewer-$reviewer-prompt.md")
             if ($reviewer -eq 'antigravity') { Invoke-AntigravityReview $request $verdictPath } else { Invoke-CopilotReview $request }
             $verdict = Read-Verdict $verdictPath $reviewer
+            if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') }
             if ((Get-TreeFingerprint) -ne $fingerprint) {
                 $verdict.verdict = 'fail'
                 $verdict.bugs = @($verdict.bugs) + "$reviewer changed files in the repository (reviewers must only write their verdict). Review discarded."

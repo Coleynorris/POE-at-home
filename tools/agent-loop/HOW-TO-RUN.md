@@ -9,24 +9,18 @@
 2. Fill in `tools/agent-loop/GAME_DATA.md`: where the game, the extracted files, our
    scripts and the PoE tool are. (Or give `HANDOFF-main-pc.md` to Claude and let it do this.)
 3. Check that these commands work in a terminal:
-   `java -version`, `javac -version`, `claude --version`, `copilot --version`
-4. Log in once in each tool, if not done already: `claude`, then `copilot`.
+   `java -version`, `javac -version`, `claude --version`, `copilot --version`, `agy --version`
+4. Log in once in each tool, if not done already: `claude`, `copilot`, `agy`.
 
 ## Each time you run it
 
-**Window 1: Antigravity (reviewer 1)**
-1. Open the project folder in Antigravity.
-2. Choose the model **Gemini 3.8 Flash**.
-3. Start a new agent chat and paste everything under the line in `tools/agent-loop/ANTIGRAVITY.md`.
-4. Leave it open. It waits for work on its own.
-
-**Window 2: a PowerShell terminal in the project folder (runs everything else)**
+**One PowerShell terminal in the project folder runs everything**
 ```
 git switch test
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1 -MaxFeatures 1
 ```
-- Claude (writes the code) and Copilot (reviewer 2) start by themselves from this
-  terminal. You don't open them.
+- Claude (writes the code), Antigravity (`agy`, reviewer 1, Gemini 3.8 Flash) and Copilot
+  (reviewer 2) start by themselves from this terminal. You don't open them.
 - The game window opens and closes by itself a few times. Don't touch it, and don't
   move the mouse over it.
 - `-MaxFeatures 1` = do one feature and stop. Remove it to keep going until you stop it
@@ -47,5 +41,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps
   `git restore --source origin/todo --worktree TODO.md`
 - Add a feature yourself: copy `specs/001-…md` and `references/001-…md`, rename them
   `002-…`, and edit them. With no specs left, Claude writes the next one from TODO.md.
-- If Antigravity isn't answering, the loop waits up to 45 minutes. To use the gemini CLI
-  instead, add `-AntigravityMode gemini-cli`.
+- A review gets up to 45 minutes. To use an open Antigravity app session instead of the
+  CLI, add `-AntigravityMode session` and paste `ANTIGRAVITY.md` into it.

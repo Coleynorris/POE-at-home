@@ -27,8 +27,9 @@ When the specs run out, Claude writes the next one from `TODO.md` (`prompts/plan
 | `run-loop.ps1` | the loop |
 | `build.ps1` | compiles `src/` into `out/agent` |
 | `capture.ps1` | runs one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
-| `antigravity-wait.ps1` | run by the Antigravity session: waits for a review request |
-| `ANTIGRAVITY.md` | the prompt to paste in the Antigravity session |
+| `agy-reviewer-settings.json` | the read-only commands the Antigravity CLI reviewer may run |
+| `antigravity-wait.ps1` | only for `-AntigravityMode session`: waits for a review request |
+| `ANTIGRAVITY.md` | only for `-AntigravityMode session`: the prompt to paste in an Antigravity session |
 | `prompts/` | implementer, reviewer (shared by both reviewers), planner |
 | `specs/` | one feature each, with acceptance criteria (`001-…` is the example) |
 | `references/` | how PoE 1 does it, with sources, one per spec |
@@ -43,15 +44,17 @@ The game side is `src/Engine/FrameCapture.java` (off unless `-Dcapture.dir` is s
    extraction scripts, the PoE data tool and an example query). Every agent reads it, and
    numbers must come from the game data.
 1. Switch to the `test` branch (the loop refuses master/main, and a dirty tree).
-2. Open the repo in Antigravity and paste `ANTIGRAVITY.md` into an agent (Gemini 3.8 Flash).
+2. Log in once to the Claude, Copilot and Antigravity (`agy`) CLIs. The loop starts all
+   three by itself; the Antigravity reviewer runs headless with Gemini 3.8 Flash (High).
 3. From the repo root:
    ```
    powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1 -MaxFeatures 1
    ```
    Do one feature first and look at `runs/` before letting it run with no limit.
 
-Options: `-MaxAttempts 3`, `-AntigravityMode gemini-cli` (headless gemini instead of the
-Antigravity session), `-CopilotModel <name>`, `-NoPlanner`, `-Push`, `-Unattended`
+Options: `-MaxAttempts 3`, `-AntigravityModel <id>` (see `agy models`),
+`-AntigravityMode session` (hand reviews to an open Antigravity app session instead, with
+`ANTIGRAVITY.md`), `-AntigravityMode gemini-cli`, `-CopilotModel <name>`, `-NoPlanner`, `-Push`, `-Unattended`
 (Claude skips permission prompts. Use it only if the allowlist keeps blocking it).
 
 ## Rules the loop enforces
