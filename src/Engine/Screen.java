@@ -16,17 +16,46 @@ public class Screen {
     }
 
     private void initializeDevice() {
-        device = GraphicsEnvironment
-                .getLocalGraphicsEnvironment().getDefaultScreenDevice();
+        device = chooseDevice();
         fullScreenDisplayMode = device.getDisplayMode();
 
+    }
+
+    // -Dscreen.monitor=<n> opens the window on another monitor: 0 = the main one (default),
+    // 1 = the first other one, and so on. Used for captures, so the game's window doesn't
+    // cover the screen you're working on. An unknown number falls back to the main monitor.
+    private static GraphicsDevice chooseDevice() {
+        GraphicsEnvironment environment = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        GraphicsDevice main = environment.getDefaultScreenDevice();
+        int wanted = Integer.getInteger("screen.monitor", 0);
+        if (wanted <= 0) {
+            return main;
+        }
+        int index = 0;
+        for (GraphicsDevice other : environment.getScreenDevices()) {
+            if (other != main && ++index == wanted) {
+                return other;
+            }
+        }
+        return main;
+    }
+
+    // Centres the window on the chosen monitor (setLocationRelativeTo(null) always uses the main one).
+    private void centre() {
+        if (device == null) {
+            mainFrame.setLocationRelativeTo(null);
+            return;
+        }
+        Rectangle bounds = device.getDefaultConfiguration().getBounds();
+        mainFrame.setLocation(bounds.x + (bounds.width - mainFrame.getWidth()) / 2,
+                bounds.y + (bounds.height - mainFrame.getHeight()) / 2);
     }
 
     public void fullScreen() {
         if (device.isFullScreenSupported()) {
             device.setFullScreenWindow(mainFrame);
         }
-        mainFrame.setLocationRelativeTo(null);
+        centre();
         isFullScreen = true;
     }
 
@@ -34,7 +63,7 @@ public class Screen {
         if (device.isFullScreenSupported()) {
             device.setFullScreenWindow(null);
         }
-        mainFrame.setLocationRelativeTo(null);
+        centre();
         isFullScreen = false;
     }
 
@@ -45,6 +74,8 @@ public class Screen {
         mainFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         mainFrame.setState(JFrame.NORMAL);
         mainFrame.setUndecorated(true);
+        // A capture run shouldn't take the keyboard from whatever you're typing in.
+        mainFrame.setAutoRequestFocus(!FrameCapture.isEnabled());
     }
 
     public void start() {
@@ -62,7 +93,7 @@ public class Screen {
 
     public void setSize(int width, int height) {
         mainFrame.setSize(width, height);
-        mainFrame.setLocationRelativeTo(null);
+        centre();
     }
 
     public int getWidth() {

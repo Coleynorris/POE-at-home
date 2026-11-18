@@ -21,8 +21,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps
 ```
 - Claude (writes the code), Antigravity (`agy`, reviewer 1, Gemini 3.8 Flash) and Copilot
   (reviewer 2) start by themselves from this terminal. You don't open them.
-- The game window opens and closes by itself a few times. Don't touch it, and don't
-  move the mouse over it.
+- The game window opens and closes by itself a few times. Don't close it. To keep it on
+  your second monitor (and out of your way: it doesn't take the keyboard), run this in
+  the same terminal first: `$env:EXILE_CAPTURE_MONITOR = '1'`
 - `-MaxFeatures 1` = do one feature and stop. Remove it to keep going until you stop it
   with Ctrl+C.
 

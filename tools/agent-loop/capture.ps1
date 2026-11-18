@@ -1,6 +1,7 @@
 # Runs one capture scenario of the game (needs build.ps1 first) and saves its screenshots.
 # Usage: powershell -NoProfile -File tools/agent-loop/capture.ps1 -Scenario zone_start -OutDir <folder>
-# The game window opens for a few seconds and closes by itself.
+# The game window opens for a few seconds and closes by itself. To open it on another monitor,
+# set EXILE_CAPTURE_MONITOR first (1 = the first monitor that isn't the main one).
 # Exit code 0 = the game ended normally and wrote at least one PNG.
 param(
     [Parameter(Mandatory = $true)][string]$Scenario,
@@ -18,6 +19,7 @@ $err = Join-Path $OutDir "$Scenario.err.log"
 $javaArgs = @(
     "-Dcapture.dir=`"$OutDir`"",
     "-Dcapture.scenario=$Scenario",
+    "-Dscreen.monitor=$(if ($env:EXILE_CAPTURE_MONITOR) { $env:EXILE_CAPTURE_MONITOR } else { 0 })",
     '-cp', "`"$classpath`"",
     'Exile.App'
 )
