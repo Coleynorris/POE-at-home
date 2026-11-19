@@ -1,0 +1,14 @@
+# Starting numbers of the seven classes, from PoE 1's Characters table (dumped with
+# poe_data_tools), rows 0-6. Fields are separated by tabs.
+#
+# class <Name> <BaseMaxLife> <BaseMaxMana> <BaseStrength> <BaseDexterity> <BaseIntelligence>
+#       <MinDamage> <MaxDamage> <WeaponSpeed (ms per unarmed attack)> <MaxAttackDistance>
+#   Min/MaxDamage and WeaponSpeed are the bare-hands attack. MaxAttackDistance is kept but
+#   not used yet (its unit is unknown).
+class	Marauder	38	34	32	14	14	2	8	833	8
+class	Witch	38	34	14	14	32	2	5	833	8
+class	Scion	38	34	20	20	20	2	6	833	8
+class	Ranger	38	34	14	32	14	2	5	833	8
+class	Duelist	38	34	23	23	14	2	6	833	8
+class	Shadow	38	34	14	23	23	2	5	833	8
+class	Templar	38	34	23	14	23	2	6	833	8

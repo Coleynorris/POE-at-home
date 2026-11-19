@@ -1,50 +1,118 @@
 package Exile;
 
-// The seven PoE classes with their starting attributes.
+import java.util.HashMap;
+import java.util.Map;
+
+// The seven PoE classes. Their starting life, mana, attributes and bare-hands attack come
+// from the game's Characters table (resources/character_classes.txt).
 // Only the Marauder has sprites so far; the others borrow them until theirs are rendered.
 public enum CharacterClass {
-    MARAUDER("Marauder", 32, 14, 14),
-    RANGER("Ranger", 14, 32, 14),
-    WITCH("Witch", 14, 14, 32),
-    DUELIST("Duelist", 23, 23, 14),
-    TEMPLAR("Templar", 23, 14, 23),
-    SHADOW("Shadow", 14, 23, 23),
-    SCION("Scion", 20, 20, 20);
+    MARAUDER("Marauder"),
+    RANGER("Ranger"),
+    WITCH("Witch"),
+    DUELIST("Duelist"),
+    TEMPLAR("Templar"),
+    SHADOW("Shadow"),
+    SCION("Scion");
 
+    // One row of the Characters table.
+    public record Row(int life, int mana, int strength, int dexterity, int intelligence,
+                      int minDamage, int maxDamage, int attackTimeMillis, int reach) {
+    }
+
+    private static final String FILE = "character_classes.txt";
     private static final String[] MARAUDER_SHEETS = {"poe/marauder/marauder_idle_unarmed",
             "poe/marauder/marauder_run_unarmed", "poe/marauder/marauder_attack1_unarmed",
             "poe/marauder/marauder_flinch_unarmed", "poe/marauder/marauder_death"};
 
     private final String displayName;
-    private final int strength;
-    private final int dexterity;
-    private final int intelligence;
 
-    CharacterClass(String displayName, int strength, int dexterity, int intelligence) {
+    CharacterClass(String displayName) {
         this.displayName = displayName;
-        this.strength = strength;
-        this.dexterity = dexterity;
-        this.intelligence = intelligence;
     }
 
     public String getDisplayName() {
         return displayName;
     }
 
+    // This class's row of the table.
+    public Row getRow() {
+        Row row = Table.ROWS.get(displayName);
+        if (row == null) {
+            throw new IllegalStateException("No class " + displayName + " in " + FILE);
+        }
+        return row;
+    }
+
+    public int getBaseLife() {
+        return getRow().life();
+    }
+
+    public int getBaseMana() {
+        return getRow().mana();
+    }
+
     public int getStrength() {
-        return strength;
+        return getRow().strength();
     }
 
     public int getDexterity() {
-        return dexterity;
+        return getRow().dexterity();
     }
 
     public int getIntelligence() {
-        return intelligence;
+        return getRow().intelligence();
+    }
+
+    // The bare-hands attack: physical damage and milliseconds per attack.
+    public int getUnarmedMinDamage() {
+        return getRow().minDamage();
+    }
+
+    public int getUnarmedMaxDamage() {
+        return getRow().maxDamage();
+    }
+
+    public int getUnarmedAttackTimeMillis() {
+        return getRow().attackTimeMillis();
+    }
+
+    public double getUnarmedAttacksPerSecond() {
+        return 1000.0 / getUnarmedAttackTimeMillis();
+    }
+
+    public int getReach() {
+        return getRow().reach();
     }
 
     // Sprite sheets of each Creature.State, in State order.
     public String[] getSheets() {
         return MARAUDER_SHEETS;
+    }
+
+    // Read once, the first time a class's numbers are asked for (an enum's own static
+    // fields are not ready yet while its constants are built).
+    private static final class Table {
+        private static final Map<String, Row> ROWS = load();
+
+        private static Map<String, Row> load() {
+            Map<String, Row> rows = new HashMap<>();
+            for (String line : GameFiles.readLines(FILE)) {
+                if (line.isBlank() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] parts = line.split("\t");
+                if (!parts[0].equals("class") || parts.length != 11) {
+                    throw new IllegalArgumentException("Unknown line in " + FILE + ": " + line);
+                }
+                int[] values = new int[9];
+                for (int i = 0; i < values.length; i++) {
+                    values[i] = Integer.parseInt(parts[i + 2]);
+                }
+                rows.put(parts[1], new Row(values[0], values[1], values[2], values[3], values[4],
+                        values[5], values[6], values[7], values[8]));
+            }
+            return rows;
+        }
     }
 }

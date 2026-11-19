@@ -11,14 +11,15 @@ public class Player extends Creature {
     private static final int UPDATES_PER_SECOND = 60;
     // World pixels per update at 100% movement speed.
     private static final double BASE_SPEED = 4.5;
-    // Base values every character has (PoE 1).
-    private static final double BASE_LIFE = 38;
+    // Base values every character has (PoE 1). Starting life, mana and attributes come
+    // from the class's row of the Characters table (CharacterClass).
     private static final double LIFE_PER_LEVEL = 12;
-    private static final double BASE_MANA = 34;
     private static final double MANA_PER_LEVEL = 6;
     private static final double ACCURACY_PER_LEVEL = 2;
     private static final double BASE_EVASION = 15;
     private static final double EVASION_PER_LEVEL = 3;
+    // Percent of maximum mana per second. The wiki gives 1.8, but the base is not in the
+    // dumped tables (it lives in the character's .ot file), so the old value stays.
     private static final double MANA_REGENERATION = 1.75;
     private static final double MAXIMUM_RESISTANCE = 75;
     private static final double CRITICAL_MULTIPLIER = 150;
@@ -60,9 +61,6 @@ public class Player extends Creature {
         return skillBar;
     }
 
-    // Unarmed melee damage (PoE 1: 2 to 6 physical).
-    private static final double UNARMED_MIN_DAMAGE = 2;
-    private static final double UNARMED_MAX_DAMAGE = 6;
     // A hit stuns (flinch, stops moving) only if it takes at least this share of maximum life.
     private static final double STUN_SHARE = 0.2;
     // How long the body lies on the ground before the player comes back.
@@ -95,8 +93,8 @@ public class Player extends Creature {
                 Modifier.flat(Stat.STRENGTH, characterClass.getStrength(), "class"),
                 Modifier.flat(Stat.DEXTERITY, characterClass.getDexterity(), "class"),
                 Modifier.flat(Stat.INTELLIGENCE, characterClass.getIntelligence(), "class"),
-                Modifier.flat(Stat.MAXIMUM_LIFE, BASE_LIFE, "base"),
-                Modifier.flat(Stat.MAXIMUM_MANA, BASE_MANA, "base"),
+                Modifier.flat(Stat.MAXIMUM_LIFE, characterClass.getBaseLife(), "base"),
+                Modifier.flat(Stat.MAXIMUM_MANA, characterClass.getBaseMana(), "base"),
                 Modifier.flat(Stat.EVASION, BASE_EVASION, "base"),
                 Modifier.flat(Stat.MANA_REGENERATION_PERCENT, MANA_REGENERATION, "base"),
                 Modifier.flat(Stat.MAXIMUM_FIRE_RESISTANCE, MAXIMUM_RESISTANCE, "base"),
@@ -223,12 +221,41 @@ public class Player extends Creature {
     // Damage of one melee hit: the weapon's roll (or bare hands) times the player's
     // physical and melee physical damage modifiers.
     public double rollMeleeDamage(java.util.Random random) {
+        return rollBaseAttackDamage(random) * stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
+    }
+
+    // The weapon's (or bare hands') roll alone, before any modifier.
+    public double rollBaseAttackDamage(java.util.Random random) {
+        double min = getAttackMinDamage();
+        double max = getAttackMaxDamage();
+        return min + random.nextDouble() * (max - min);
+    }
+
+    // The main hand weapon, or null when the player fights with bare hands.
+    private ItemBase mainHandWeapon() {
         Item weapon = equipment.get(EquipmentSlot.MAIN_HAND);
-        boolean armed = weapon != null && weapon.getBase().getAttacksPerSecond() > 0;
-        double min = armed ? weapon.getBase().getMinDamage() : UNARMED_MIN_DAMAGE;
-        double max = armed ? weapon.getBase().getMaxDamage() : UNARMED_MAX_DAMAGE;
-        double roll = min + random.nextDouble() * (max - min);
-        return roll * stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
+        return weapon != null && weapon.getBase().getAttackTimeMillis() > 0 ? weapon.getBase() : null;
+    }
+
+    // The base attack before any modifier: the weapon's, or the class's bare hands.
+    public int getAttackMinDamage() {
+        ItemBase weapon = mainHandWeapon();
+        return weapon != null ? weapon.getMinDamage() : characterClass.getUnarmedMinDamage();
+    }
+
+    public int getAttackMaxDamage() {
+        ItemBase weapon = mainHandWeapon();
+        return weapon != null ? weapon.getMaxDamage() : characterClass.getUnarmedMaxDamage();
+    }
+
+    // Milliseconds from the start of one attack to the next.
+    public int getAttackTimeMillis() {
+        ItemBase weapon = mainHandWeapon();
+        return weapon != null ? weapon.getAttackTimeMillis() : characterClass.getUnarmedAttackTimeMillis();
+    }
+
+    public double getAttacksPerSecond() {
+        return 1000.0 / getAttackTimeMillis();
     }
 
     // Drinks the flask in a flask slot (if it has enough charges and is not already

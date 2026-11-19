@@ -3,10 +3,12 @@ package Exile;
 // Item base types, with the name, size (cells) and picture of the real game
 // (BaseItemTypes + ItemVisualIdentity tables). More bases get added here.
 public enum ItemBase {
-    // Weapons: physical damage and attacks per second (the game's WeaponTypes table).
-    DRIFTWOOD_CLUB("Driftwood Club", Item.Kind.ONE_HAND_WEAPON, 1, 3, "driftwood_club", 6, 8, 1.45),
-    RUSTED_SWORD("Rusted Sword", Item.Kind.ONE_HAND_WEAPON, 1, 3, "rusted_sword", 4, 9, 1.55),
-    DRIFTWOOD_MAUL("Driftwood Maul", Item.Kind.TWO_HAND_WEAPON, 2, 4, "driftwood_maul", 10, 16, 1.30),
+    // Weapons: physical damage, milliseconds per attack, critical chance (hundredths of a
+    // percent) and reach, as the game's WeaponTypes table has them (Damage, Speed, Critical,
+    // RangeMax): rows 173 (Driftwood Club), 119 (Rusted Sword), 336 (Driftwood Maul).
+    DRIFTWOOD_CLUB("Driftwood Club", Item.Kind.ONE_HAND_WEAPON, 1, 3, "driftwood_club", 6, 8, 690, 500, 11),
+    RUSTED_SWORD("Rusted Sword", Item.Kind.ONE_HAND_WEAPON, 1, 3, "rusted_sword", 4, 9, 645, 500, 11),
+    DRIFTWOOD_MAUL("Driftwood Maul", Item.Kind.TWO_HAND_WEAPON, 2, 4, "driftwood_maul", 10, 16, 769, 500, 13),
     SPLINTERED_TOWER_SHIELD("Splintered Tower Shield", Item.Kind.SHIELD, 2, 4, "splintered_tower_shield"),
     IRON_HAT("Iron Hat", Item.Kind.HELMET, 2, 2, "iron_hat"),
     PLATE_VEST("Plate Vest", Item.Kind.BODY_ARMOUR, 2, 3, "plate_vest"),
@@ -41,16 +43,18 @@ public enum ItemBase {
     private final int chargesPerUse;
     private final int minDamage;
     private final int maxDamage;
-    private final double attacksPerSecond;
+    private final int attackTimeMillis;
+    private final int criticalChance;
+    private final int reach;
     private final GemType gem;
 
     ItemBase(String displayName, Item.Kind kind, int width, int height, String picture) {
-        this(displayName, kind, width, height, picture, 0, 0, 0);
+        this(displayName, kind, width, height, picture, 0, 0, 0, 0, 0);
     }
 
     // A weapon base.
     ItemBase(String displayName, Item.Kind kind, int width, int height, String picture,
-             int minDamage, int maxDamage, double attacksPerSecond) {
+             int minDamage, int maxDamage, int attackTimeMillis, int criticalChance, int reach) {
         this.displayName = displayName;
         this.kind = kind;
         this.width = width;
@@ -63,7 +67,9 @@ public enum ItemBase {
         this.chargesPerUse = 0;
         this.minDamage = minDamage;
         this.maxDamage = maxDamage;
-        this.attacksPerSecond = attacksPerSecond;
+        this.attackTimeMillis = attackTimeMillis;
+        this.criticalChance = criticalChance;
+        this.reach = reach;
         this.gem = null;
     }
 
@@ -81,7 +87,9 @@ public enum ItemBase {
         this.chargesPerUse = 0;
         this.minDamage = 0;
         this.maxDamage = 0;
-        this.attacksPerSecond = 0;
+        this.attackTimeMillis = 0;
+        this.criticalChance = 0;
+        this.reach = 0;
         this.gem = gem;
     }
 
@@ -100,7 +108,9 @@ public enum ItemBase {
         this.chargesPerUse = chargesPerUse;
         this.minDamage = 0;
         this.maxDamage = 0;
-        this.attacksPerSecond = 0;
+        this.attackTimeMillis = 0;
+        this.criticalChance = 0;
+        this.reach = 0;
         this.gem = null;
     }
 
@@ -112,9 +122,24 @@ public enum ItemBase {
         return maxDamage;
     }
 
+    // Milliseconds from the start of one attack to the next; 0 for anything that is not a weapon.
+    public int getAttackTimeMillis() {
+        return attackTimeMillis;
+    }
+
     // 0 for anything that is not a weapon.
     public double getAttacksPerSecond() {
-        return attacksPerSecond;
+        return attackTimeMillis > 0 ? 1000.0 / attackTimeMillis : 0;
+    }
+
+    // Critical strike chance in percent (WeaponTypes Critical 500 = 5.00 %).
+    public double getCriticalChance() {
+        return criticalChance / 100.0;
+    }
+
+    // WeaponTypes RangeMax (not used yet: its unit in pixels is unknown).
+    public int getReach() {
+        return reach;
     }
 
     // The gem this base is, or null.

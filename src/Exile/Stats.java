@@ -70,6 +70,18 @@ public class Stats {
         return Math.max(0, 1 + increased / 100) * more;
     }
 
+    // The flat amount one source gives a stat (e.g. the class's base life), without the
+    // attribute bonuses or other sources.
+    public double flatFrom(Stat stat, String source) {
+        double flat = 0;
+        for (Modifier modifier : modifiers.getOrDefault(stat, List.of())) {
+            if (modifier.type() == Modifier.Type.FLAT && modifier.source().equals(source)) {
+                flat += modifier.value();
+            }
+        }
+        return flat;
+    }
+
     // Every stat that has at least one modifier, with its total (for debugging).
     public Map<Stat, Double> all() {
         EnumMap<Stat, Double> all = new EnumMap<>(Stat.class);
