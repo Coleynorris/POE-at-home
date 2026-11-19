@@ -7,6 +7,8 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 // One live copy of an area: its monsters and where the player was standing.
 // The layout is always the same (ZoneMap); what is in it is rolled anew for each instance.
@@ -38,6 +40,11 @@ public class AreaInstance {
     private final ChangeList<GroundItem> groundItems = new ChangeList<>();
     // What the player has seen of this instance, for the minimap.
     private final ExploredArea explored;
+    // Sprite sheets of every monster ever placed in this instance (even ones removed since),
+    // so the cache can let them go when it drops the instance (see ZoneResources).
+    private final Set<String> sheetKeys = ConcurrentHashMap.newKeySet();
+    // The cache that dropped this instance, once it has (its resources were let go then).
+    private volatile InstanceCache droppedBy;
     private double playerX;
     private double playerY;
     private long leftAt = -1;
@@ -69,7 +76,7 @@ public class AreaInstance {
         };
         boss.load(map.getAmbient());
         boss.face(Facing.DOWN_LEFT);
-        monsters.addNow(boss);
+        addMonsterNow(boss);
     }
 
     // The monsters come in packs of 1 to 3 placed close together (MonsterPacks
@@ -124,7 +131,7 @@ public class AreaInstance {
             monster.load(map.getAmbient());
             monster.face(facings[random.nextInt(facings.length)]);
             members.add(monster);
-            monsters.addNow(monster);
+            addMonsterNow(monster);
         }
         return new MonsterPack(kind, x, y, List.copyOf(members));
     }
@@ -181,6 +188,8 @@ public class AreaInstance {
 
     // Asked during an update (a summon): the monster joins the list when the update ends.
     public void addMonster(Monster monster) {
+        sheetKeys.addAll(monster.getSheetKeys());
+        monster.setHome(this);
         monsters.add(monster);
     }
 
@@ -190,7 +199,33 @@ public class AreaInstance {
 
     // Immediate, only outside an update (building the zone, a capture scenario's set-up).
     public void addMonsterNow(Monster monster) {
+        sheetKeys.addAll(monster.getSheetKeys());
+        monster.setHome(this);
         monsters.addNow(monster);
+    }
+
+    // Called by the cache when it drops this instance, just before its resources go.
+    void markDropped(InstanceCache cache) {
+        droppedBy = cache;
+    }
+
+    public boolean isDropped() {
+        return droppedBy != null;
+    }
+
+    // Sheets a background loader of this instance finished loading (Hillock's sword set):
+    // if the instance was dropped meanwhile, they are let go too, unless a kept instance
+    // uses them.
+    void releaseLateSheets(java.util.Collection<String> keys) {
+        InstanceCache cache = droppedBy;
+        if (cache != null) {
+            cache.releaseLateSheets(keys);
+        }
+    }
+
+    // Sprite sheets this instance's monsters use (ActorSprite.sheetKey).
+    public Set<String> getSheetKeys() {
+        return java.util.Collections.unmodifiableSet(sheetKeys);
     }
 
     public void removeMonsterNow(Monster monster) {

@@ -60,6 +60,15 @@ public class Terrain {
         return LOADED.computeIfAbsent(map.getName(), name -> new Terrain(map));
     }
 
+    // Forgets a zone's ground (and the pieces painted of it) once no kept instance uses it.
+    static void release(String mapName) {
+        LOADED.remove(mapName);
+    }
+
+    static int loadedCount() {
+        return LOADED.size();
+    }
+
     private Terrain(ZoneMap map) {
         Properties settings = map.getSettings();
         scaleX = GameFiles.decimal(settings, "terrainScaleX");

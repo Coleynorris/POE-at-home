@@ -87,6 +87,8 @@ public class Monster extends Creature {
 
     private final Random random;
     private Route route;
+    // The instance the monster was placed in (set by AreaInstance), or null.
+    private AreaInstance home;
     // Updates until the route is searched again.
     private final Cooldown repath = new Cooldown();
     private double life;
@@ -431,6 +433,14 @@ public class Monster extends Creature {
 
     protected boolean isChasing() {
         return chasing;
+    }
+
+    void setHome(AreaInstance home) {
+        this.home = home;
+    }
+
+    protected AreaInstance getHome() {
+        return home;
     }
 
     protected Random getRandom() {

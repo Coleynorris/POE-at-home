@@ -34,6 +34,15 @@ public class ZoneMap {
         return LOADED.computeIfAbsent(name, ZoneMap::new);
     }
 
+    // Forgets a map no kept instance uses (see ZoneResources); the next load reads it again.
+    static void release(String name) {
+        LOADED.remove(name);
+    }
+
+    static int loadedCount() {
+        return LOADED.size();
+    }
+
     private ZoneMap(String name) {
         this.name = name;
         settings = GameFiles.readProperties("maps/" + name + ".properties");

@@ -16,7 +16,7 @@ public class ExileGame extends Game {
     private static final String FIRST_AREA = "1_1_1";
 
     private final SceneManager scenes = new SceneManager();
-    private final InstanceCache instances = new InstanceCache();
+    private InstanceCache instances = new InstanceCache();
     private AreaGraph act1;
     // The character, made once and carried from zone to zone.
     private Player player;
@@ -52,6 +52,10 @@ public class ExileGame extends Game {
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
             captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
+            InstanceCache own = captureScenario.makeInstanceCache();
+            if (own != null) {
+                instances = own;
+            }
         }
         enter(FIRST_AREA);
     }
@@ -111,6 +115,12 @@ public class ExileGame extends Game {
     // Travels to another area through the loading screen (for capture scenarios).
     public void travelTo(String areaId) {
         enter(areaId);
+    }
+
+    // Leaves the current zone for a black screen, entering no other area (for capture
+    // scenarios that need the player out of every zone).
+    public void leaveToBlankScreen() {
+        scenes.changeTo(new LoadingScene(""));
     }
 
     @Override

@@ -33,6 +33,15 @@ public class PathFinder {
         return LOADED.computeIfAbsent(map.getName(), name -> new PathFinder(map, ground));
     }
 
+    // Forgets a zone's grid once no kept instance uses it.
+    static void release(String mapName) {
+        LOADED.remove(mapName);
+    }
+
+    static int loadedCount() {
+        return LOADED.size();
+    }
+
     private PathFinder(ZoneMap map, Ground ground) {
         columns = map.getWorldWidth() / CELL;
         rows = map.getWorldHeight() / CELL;

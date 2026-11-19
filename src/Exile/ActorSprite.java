@@ -8,6 +8,7 @@ import Engine.SpriteSheet;
 import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collection;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -46,7 +47,7 @@ public class ActorSprite {
         // version the zone uses stays in memory).
         SpriteSheet sheet = light == null
                 ? SHEETS.computeIfAbsent(path, key -> new SpriteSheet(key + ".png", frameWidth, frameHeight))
-                : SHEETS.computeIfAbsent(path + "@" + light.getRGB() + "/" + light.getAlpha(),
+                : SHEETS.computeIfAbsent(sheetKey(path, light),
                         key -> new SpriteSheet(path + ".png", frameWidth, frameHeight).tinted(light));
         updatesPerFrame = number(settings, "updatesPerFrame");
         animation = new DirectionalAnimation(sheet, 0, frameCount, updatesPerFrame);
@@ -57,6 +58,32 @@ public class ActorSprite {
     // an ActorSprite of it later is instant.
     public static void preload(String path, Color light) {
         new ActorSprite(path, light);
+    }
+
+    // The name a sheet is kept under: its path, plus the tint for a tinted one.
+    public static String sheetKey(String path, Color light) {
+        return light == null ? path : path + "@" + light.getRGB() + "/" + light.getAlpha();
+    }
+
+    // Lets go of sheets nobody needs any more (a dropped zone's monsters). Sprites made
+    // from them keep their picture; making a new one loads the sheet again.
+    public static void release(Collection<String> keys) {
+        for (String key : keys) {
+            SHEETS.remove(key);
+        }
+    }
+
+    public static boolean isLoaded(String key) {
+        return SHEETS.containsKey(key);
+    }
+
+    // Sheets in memory, plain or tinted.
+    public static int countSheets(boolean tinted) {
+        int count = 0;
+        for (String key : SHEETS.keySet()) {
+            count += key.contains("@") == tinted ? 1 : 0;
+        }
+        return count;
     }
 
     public void update() {

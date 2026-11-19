@@ -44,10 +44,18 @@ public class Minimap {
     // pixel or more is explored: blending the pictures every frame would cost much more.
     // (Premultiplied: Java draws it over the game faster.)
     private final BufferedImage composed = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB_PRE);
+    // Forgotten when the zone is left (forget): the minimap lasts the whole game and mustn't
+    // keep a dropped zone's map alive.
     private ExploredArea composedFor;
     private int composedX = Integer.MIN_VALUE;
     private int composedY;
     private int composedCount;
+
+    // Lets go of the zone it last drew (called when the player leaves it); the next draw
+    // composes the panel again.
+    public void forget() {
+        composedFor = null;
+    }
 
     public void toggle() {
         visible = !visible;

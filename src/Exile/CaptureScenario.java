@@ -14,4 +14,10 @@ public interface CaptureScenario {
     default boolean takeStop() {
         return false;
     }
+
+    // The instance cache the game should use, or null for the normal one. A scenario gives
+    // its own to move the cache's clock by hand (expiry tests).
+    default InstanceCache makeInstanceCache() {
+        return null;
+    }
 }

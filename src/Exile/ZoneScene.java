@@ -168,6 +168,7 @@ public class ZoneScene extends Scene {
     public void unload() {
         // Stops a key box waiting for a key: the next zone makes its own screen.
         keyBindingPanel.close();
+        minimap.forget();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }

@@ -11,6 +11,8 @@ import java.util.function.LongSupplier;
 // - an area resets when the player has been away from it for too long;
 // - only a few areas are kept; beyond that, the one left longest ago is dropped;
 // - towns never reset.
+// A dropped instance's art and map data are let go (ZoneResources), unless another kept
+// instance uses them too.
 public class InstanceCache {
     public static final int MAX_INSTANCES = 5;
     public static final long EXPIRY_MILLIS = 10 * 60 * 1000;
@@ -63,6 +65,7 @@ public class InstanceCache {
             boolean away = instance.getLeftAt() >= 0;
             if (away && !instance.getArea().isTown() && now - instance.getLeftAt() >= EXPIRY_MILLIS) {
                 iterator.remove();
+                dropped(instance);
             }
         }
     }
@@ -86,6 +89,19 @@ public class InstanceCache {
                 return;
             }
             instances.remove(oldest.getArea().getId());
+            dropped(oldest);
         }
+    }
+
+    // An instance just taken out: its resources go, except what a kept one uses.
+    private void dropped(AreaInstance instance) {
+        instance.markDropped(this);
+        ZoneResources.release(instance, instances.values());
+    }
+
+    // Sheets a dropped instance's background loader finished after the drop (from that
+    // loader's thread; synchronized like every other use of the kept instances).
+    synchronized void releaseLateSheets(java.util.Collection<String> keys) {
+        ZoneResources.releaseSheets(keys, instances.values());
     }
 }

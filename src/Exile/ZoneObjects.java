@@ -30,6 +30,15 @@ public class ZoneObjects {
         return LOADED.computeIfAbsent(map.getName(), name -> new ZoneObjects(map));
     }
 
+    // Forgets a zone's decorations and their pictures once no kept instance uses them.
+    static void release(String mapName) {
+        LOADED.remove(mapName);
+    }
+
+    static int loadedCount() {
+        return LOADED.size();
+    }
+
     private ZoneObjects(ZoneMap map) {
         String placements = "maps/" + map.getName() + ".objects";
         String set = map.getSettings().getProperty("objectSet");

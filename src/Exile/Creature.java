@@ -7,6 +7,8 @@ import Engine.StaticActor;
 
 import java.awt.*;
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Set;
 
 // A character drawn with sprite sheets rendered from the game's models (a zombie by default).
 // Its position (feetX, feetY) is the point on the ground between its feet.
@@ -77,6 +79,16 @@ public class Creature extends StaticActor {
 
     protected Color getLight() {
         return light;
+    }
+
+    // Keys (ActorSprite.sheetKey) of every sheet this creature loads or may load later,
+    // so the zone it lives in knows what to let go when it is dropped. Call after load().
+    public Set<String> getSheetKeys() {
+        Set<String> keys = new HashSet<>();
+        for (String sheet : sheets) {
+            keys.add(ActorSprite.sheetKey(sheet, light));
+        }
+        return keys;
     }
 
     // Changes the sprite sheet of one state (another attack, another form). Sheets are

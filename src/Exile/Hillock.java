@@ -27,6 +27,8 @@ public class Hillock extends Monster {
     // MonsterVarieties ZombieBossHillockNormal ExperienceMultiplier.
     private static final double EXPERIENCE_PERCENT = 150;
     private static final int REST_AFTER_SWING = 20;
+    // Name of the thread that loads the sword sheets (capture scenarios wait for it).
+    static final String LOADER_NAME = "Hillock sword sprites";
 
     private enum Form { UNARMED, EXTRACTING, SWORD }
 
@@ -64,12 +66,21 @@ public class Hillock extends Monster {
             // background now, so the change of form doesn't stop the game.
             swordLoading = true;
             java.awt.Color light = getLight();
+            AreaInstance home = getHome();
             Thread loader = new Thread(() -> {
+                java.util.List<String> keys = new java.util.ArrayList<>();
                 for (String sheet : SWORD) {
                     ActorSprite.preload(sheet, light);
+                    keys.add(ActorSprite.sheetKey(sheet, light));
                 }
                 ActorSprite.preload(ART + "attack2_sword", light);
-            }, "Hillock sword sprites");
+                keys.add(ActorSprite.sheetKey(ART + "attack2_sword", light));
+                // If his instance was dropped while this ran, what loaded after the drop
+                // would stay forever: let it go now (unless a kept instance uses it).
+                if (home != null) {
+                    home.releaseLateSheets(keys);
+                }
+            }, LOADER_NAME);
             loader.setDaemon(true);
             loader.start();
         }
@@ -86,6 +97,18 @@ public class Hillock extends Monster {
     public void load(java.awt.Color light) {
         super.load(light);
         ActorSprite.preload(ART + "attack2_unarmed", light);
+    }
+
+    // His second punch and the whole sword set too, which load later in the fight.
+    @Override
+    public java.util.Set<String> getSheetKeys() {
+        java.util.Set<String> keys = super.getSheetKeys();
+        for (String sheet : SWORD) {
+            keys.add(ActorSprite.sheetKey(sheet, getLight()));
+        }
+        keys.add(ActorSprite.sheetKey(ART + "attack2_unarmed", getLight()));
+        keys.add(ActorSprite.sheetKey(ART + "attack2_sword", getLight()));
+        return keys;
     }
 
     // The moment the extract animation ends, every animation switches to the sword set
