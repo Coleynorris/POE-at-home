@@ -86,7 +86,7 @@ Scope: core PoE mechanics + Act 1 only.
 - [x] Depth sorting: `DrawQueue` + `StaticActor.getDepth()` (bottom edge; override if needed)
 - [x] Check on screen (user, 2026-11-16, with the zombie test scene): full screen looks right and every key works. In the 1280×720 window the default-size text was unreadable, so `Canvas.setFontSize` was added and the test scene's text is now 28 px. Rule for later UI: text must be about 28 px or more in game pixels to survive the shrink to the window
 - [ ] Load sprites per zone (during the loading screen) to keep memory low — scene system is there now. `ActorSprite` loads each sheet once and shares it between monsters, but never frees it yet
-- [ ] Reusable `Cooldown` class
+- [x] Reusable `Cooldown` class (agent loop, test branch, 2026-11-19)
 - [ ] Safe add/remove of actors during the update loop (avoid `ConcurrentModificationException`)
 
 ### Phase 2 — Zones: preset maps + instance cache (D2, D3, D4)
