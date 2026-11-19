@@ -28,7 +28,9 @@ $process = Start-Process -FilePath 'java' -ArgumentList $javaArgs -WorkingDirect
 $null = $process.Handle   # keeps the handle so ExitCode is readable after the wait
 
 if (-not $process.WaitForExit($TimeoutSec * 1000)) {
-    Stop-Process -Id $process.Id -Force
+    # The java on PATH can be a launcher that starts the real JDK java as a child: end the
+    # whole tree, or the game keeps running and holds the caller's output pipe open.
+    & taskkill /PID $process.Id /T /F 2>&1 | Out-Null
     Write-Host "CAPTURE TIMEOUT after $TimeoutSec s (scenario $Scenario never stopped the game)"
     exit 2
 }

@@ -75,6 +75,21 @@ function Invoke-Native($exe, $cliArgs, $logFile, [switch]$Append) {
     finally { $ErrorActionPreference = $previous }
 }
 
+# A CLI that ran out of its plan's usage prints a message and quits without doing the work.
+# That isn't a failed attempt, so the loop stops instead of burning attempts on it.
+function Test-OutOfQuota($logFile) {
+    if (-not (Test-Path $logFile)) { return $false }
+    return [bool](Select-String -Path $logFile -Quiet -Pattern @(
+        "hit your .*limit", 'usage limit', 'rate limit', 'quota', 'out of credits',
+        'insufficient credits', 'exceeded your', 'resource.?exhausted'))
+}
+
+function Stop-OutOfQuota($tool, $logFile) {
+    Write-Step "$tool is out of usage (see $logFile). Stopping; nothing was committed."
+    Write-Host "Run the loop again once its limit resets. Work so far is left uncommitted on $(Invoke-Git rev-parse --abbrev-ref HEAD)." -ForegroundColor Yellow
+    exit 3
+}
+
 function Invoke-Git {
     $output = Invoke-GitRaw @args
     if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed:`n$($output -join "`n")" }
@@ -340,6 +355,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             EXAMPLE_SPEC = (Get-ChildItem $specsDir -Filter *.md | Select-Object -First 1).FullName
         } (Join-Path $planDir 'planner-prompt.md')
         Invoke-Claude $prompt (Join-Path $planDir 'planner.log')
+        if (Test-OutOfQuota (Join-Path $planDir 'planner.log')) { Stop-OutOfQuota 'Claude (planner)' (Join-Path $planDir 'planner.log') }
         Invoke-Git checkout -- . | Out-Null   # the planner may only add specs/references
         if (-not (Get-NextSpec)) { Write-Step 'The planner wrote no new spec. Stopping.'; break }
         continue
@@ -371,6 +387,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             SUMMARY = (Join-Path $attemptDir 'implementer-summary.md'); SCRATCH = (Join-Path $attemptDir 'scratch')
         } (Join-Path $attemptDir 'implementer-prompt.md')
         Invoke-Claude $prompt (Join-Path $attemptDir 'implementer.log')
+        if (Test-OutOfQuota (Join-Path $attemptDir 'implementer.log')) { Stop-OutOfQuota 'Claude (implementer)' (Join-Path $attemptDir 'implementer.log') }
         $head = (Invoke-Git rev-parse HEAD).Trim()
         if ($head -ne $base) { Invoke-Git reset -q --soft $base | Out-Null }
 
@@ -420,6 +437,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 })
             } (Join-Path $attemptDir "reviewer-$reviewer-prompt.md")
             if ($reviewer -eq 'antigravity') { Invoke-AntigravityReview $request $verdictPath } else { Invoke-CopilotReview $request }
+            $reviewLog = Join-Path $attemptDir "$reviewer.log"
+            if (-not (Test-Path $verdictPath) -and (Test-OutOfQuota $reviewLog)) { Stop-OutOfQuota $reviewer $reviewLog }
             $verdict = Read-Verdict $verdictPath $reviewer
             if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') }
             if ((Get-TreeFingerprint) -ne $fingerprint) {
