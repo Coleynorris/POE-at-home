@@ -17,12 +17,16 @@ import java.util.Random;
 // A monster can be normal, magic or rare (MonsterModifiers): magic and rare ones have
 // modifiers and the bonuses of their rarity.
 public class Monster extends Creature {
-    // Defaults: a Drowned zombie of the Twilight Strand (level 1). Values are estimates
-    // except the experience (MonsterVarieties: Drowned 90%). Other kinds (Hillock) change
-    // them in their constructor.
-    protected double maximumLife = 22;
-    protected double minDamage = 3;
-    protected double maxDamage = 6;
+    // By default a Drowned zombie of the Twilight Strand: its life, damage, attack time and
+    // experience come from the game's tables for its level (MonsterStats). Other kinds
+    // (Hillock) change them in their constructor.
+    private static final String KIND = "Drowned";
+    // Level of the Twilight Strand, for monsters a capture scenario places there.
+    private static final int STRAND_LEVEL = 1;
+    private final int level;
+    protected double maximumLife;
+    protected double minDamage;
+    protected double maxDamage;
     protected double noticeRange = 520;
     protected double giveUpRange = 1100;
     protected double attackReach = 70;
@@ -30,13 +34,14 @@ public class Monster extends Creature {
     protected double hitReach = 95;
     // Fraction of the swing at which the blow lands.
     protected double hitMoment = 0.55;
-    protected int attackCooldown = 50;
+    // Updates from the start of one swing to the next, for a normal monster.
+    protected int attackTime;
     // Monsters keep this far apart from each other and from the player.
     protected double spacing = 46;
     // A hit stuns (flinch, interrupting a swing) only if it takes this share of maximum life.
     protected double stunShare = 0.25;
-    // Experience it gives, in percent of a normal monster of its level.
-    protected double experiencePercent = 90;
+    // Experience a kill gives, before the penalty for a level far from the player's.
+    protected double experience;
     // Evasion rating of a level 1 monster (DefaultMonsterStats level 1: Evasion 67).
     protected double evasion = 67;
     // Chance that it drops an item when killed (a boss always drops several, see ZoneScene).
@@ -53,7 +58,8 @@ public class Monster extends Creature {
     private Rarity rarity = Rarity.NORMAL;
     private final List<MonsterMod> modifiers = new java.util.ArrayList<>();
     private String rareName;
-    // Values before the rarity bonus, for checks: base life, and life with the modifiers.
+    // Values before the rarity bonus, for checks (not rounded): base life, and life with
+    // the modifiers.
     private double baseLife;
     private double lifeBeforeRarity;
     private double damageMultiplier = 1;
@@ -89,15 +95,30 @@ public class Monster extends Creature {
     // Rest between two swings (counted from the start of a swing).
     private final Cooldown attackRest = new Cooldown();
 
+    // A Drowned of the Twilight Strand.
     public Monster(double feetX, double feetY, long seed) {
-        this(feetX, feetY, seed, ZOMBIE_SHEETS);
+        this(feetX, feetY, seed, STRAND_LEVEL);
+    }
+
+    // A Drowned of an area of this level.
+    public Monster(double feetX, double feetY, long seed, int level) {
+        this(feetX, feetY, seed, level, ZOMBIE_SHEETS);
     }
 
     // sheets: one sprite sheet per Creature.State.
-    protected Monster(double feetX, double feetY, long seed, String[] sheets) {
+    protected Monster(double feetX, double feetY, long seed, int level, String[] sheets) {
         super(feetX, feetY, sheets);
+        this.level = level;
         spawnX = feetX;
         spawnY = feetY;
+        MonsterStats stats = MonsterStats.of(KIND, level, Rarity.NORMAL);
+        baseLife = stats.baseLife();
+        lifeBeforeRarity = baseLife;
+        maximumLife = stats.maximumLife();
+        minDamage = stats.minHit();
+        maxDamage = stats.maxHit();
+        attackTime = stats.attackTimeUpdates();
+        experience = stats.experience();
         random = new Random(seed);
         // Spread the route searches of different monsters over different updates.
         repath.start(random.nextInt(REPATH_UPDATES));
@@ -143,7 +164,7 @@ public class Monster extends Creature {
                 // Magic and rare monsters swing faster (their rarity's attack speed bonus).
                 playAttack(attackSpeed);
                 hitDone = false;
-                attackRest.start((int) Math.round((attackCooldown + getStateDuration(State.ATTACK)) / attackSpeed));
+                attackRest.start(attackRestUpdates());
             } else {
                 stop();
             }
@@ -183,9 +204,11 @@ public class Monster extends Creature {
         }
     }
 
-    // One blow: its physical roll, and the elemental damage its modifiers add to it.
+    // One blow: its physical roll (in the table's range, then the rarity's damage factor, once,
+    // kept to a tenth by MonsterStats.roundHit), and the elemental damage its modifiers add to it.
     public Damage rollHit() {
-        double physical = (minDamage + random.nextDouble() * (maxDamage - minDamage)) * damageMultiplier;
+        double physical = MonsterStats.roundHit(
+                (minDamage + random.nextDouble() * (maxDamage - minDamage)) * damageMultiplier);
         return new Damage(physical, physical * addedFire / 100, physical * addedCold / 100,
                 physical * addedLightning / 100);
     }
@@ -238,7 +261,7 @@ public class Monster extends Creature {
         this.rareName = rareName;
         modifiers.clear();
         modifiers.addAll(mods);
-        baseLife = maximumLife;
+        MonsterStats stats = MonsterStats.of(getTypeName(), level, rarity);
         double increasedLife = 0;
         double increasedEvasion = 0;
         double shieldShare = 0;
@@ -257,14 +280,13 @@ public class Monster extends Creature {
             shieldDelayFaster += mod.get("energy_shield_delay_-%");
         }
         lifeBeforeRarity = baseLife * (1 + increasedLife / 100);
-        maximumLife = lifeBeforeRarity * (1 + rules.lifeFinal() / 100);
+        maximumLife = stats.maximumLife(increasedLife);
         evasion *= 1 + increasedEvasion / 100;
         maximumShield = maximumLife * shieldShare / 100;
         shieldDelayUpdates = (int) Math.round(SHIELD_DELAY_SECONDS / (1 + shieldDelayFaster / 100) * UPDATES_PER_SECOND);
-        experiencePercent *= 1 + rules.experience() / 100;
-        // "attack speed +X% and damage -X% final" comes with the rarity's own damage bonus.
-        attackSpeed = 1 + rules.attackSpeed() / 100;
-        damageMultiplier = (1 + rules.damageFinal() / 100) * (1 - rules.attackSpeed() / 100);
+        experience = stats.experience();
+        attackSpeed = stats.attackSpeed();
+        damageMultiplier = stats.damageFactor();
         setSpeed(getSpeed() * (1 + rules.movement() / 100));
         if (!isDead()) {
             life = maximumLife;
@@ -279,6 +301,11 @@ public class Monster extends Creature {
         if (++updatesSinceHit >= shieldDelayUpdates) {
             shield = Math.min(maximumShield, shield + maximumShield * SHIELD_RECHARGE_PER_SECOND / UPDATES_PER_SECOND);
         }
+    }
+
+    // Updates until it may swing again, counted from the start of this swing.
+    protected int attackRestUpdates() {
+        return (int) Math.round(attackTime / attackSpeed);
     }
 
     // Called just before each swing: a monster with several attacks picks one here.
@@ -322,13 +349,28 @@ public class Monster extends Creature {
         return names;
     }
 
+    // Life from the tables before the rarity bonus and modifiers (not rounded).
     public double getBaseLife() {
-        return rarity == Rarity.NORMAL ? maximumLife : baseLife;
+        return baseLife;
     }
 
-    // Maximum life with its modifiers but before the rarity bonus.
+    // Maximum life with its modifiers but before the rarity bonus (not rounded).
     public double getLifeBeforeRarity() {
-        return rarity == Rarity.NORMAL ? maximumLife : lifeBeforeRarity;
+        return lifeBeforeRarity;
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    // Updates between the starts of two swings of a normal monster of its kind.
+    public int getAttackTime() {
+        return attackTime;
+    }
+
+    // Updates between the starts of two swings (with its rarity's attack speed).
+    public int getAttackRestUpdates() {
+        return attackRestUpdates();
     }
 
     public double getEnergyShield() {
@@ -400,8 +442,8 @@ public class Monster extends Creature {
         return life;
     }
 
-    public double getExperiencePercent() {
-        return experiencePercent;
+    public double getExperience() {
+        return experience;
     }
 
     public double getDropChance() {

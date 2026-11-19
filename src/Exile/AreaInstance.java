@@ -64,7 +64,7 @@ public class AreaInstance {
         double x = GameFiles.decimal(map.getSettings(), "bossX");
         double y = GameFiles.decimal(map.getSettings(), "bossY");
         Monster boss = switch (kind.trim()) {
-            case "hillock" -> new Hillock(x, y, random.nextLong());
+            case "hillock" -> new Hillock(x, y, random.nextLong(), area.getLevel());
             default -> throw new IllegalArgumentException("Unknown boss: " + kind);
         };
         boss.load(map.getAmbient());
@@ -116,7 +116,8 @@ public class AreaInstance {
             if (spot == null) {
                 break;
             }
-            Monster monster = new Monster(spot[0], spot[1], random.nextLong());
+            // Its life, damage, attack time and experience are those of the area's level.
+            Monster monster = new Monster(spot[0], spot[1], random.nextLong(), area.getLevel());
             Rarity rarity = kind == MonsterPack.Kind.MAGIC ? Rarity.MAGIC
                     : kind == MonsterPack.Kind.RARE_LED && i == 0 ? Rarity.RARE : Rarity.NORMAL;
             MonsterModifiers.give(monster, rarity, random);

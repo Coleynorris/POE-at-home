@@ -557,7 +557,7 @@ public class ZoneScene extends Scene {
         monster.takeHit(hit);
         if (wasAlive && monster.isDead()) {
             player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
-            player.gainExperience(Experience.forKill(area.getLevel(), player.getLevel(), monster.getExperiencePercent()));
+            player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));
             // A boss always drops a few items, spread around where it fell.
             // TODO: magic and rare monsters should drop more and better items (their rarity's
             // item quantity / rarity bonus, Mods MonsterMagic3-4 / MonsterRare3-4).

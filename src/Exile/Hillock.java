@@ -24,6 +24,9 @@ public class Hillock extends Monster {
     private static final double[] UNARMED_HITS = {0.70, 0.70};
     private static final double[] SWORD_HITS = {0.68, 0.59};
     private static final double EXTRACT_AT_LIFE = 0.5;
+    // MonsterVarieties ZombieBossHillockNormal ExperienceMultiplier.
+    private static final double EXPERIENCE_PERCENT = 150;
+    private static final int REST_AFTER_SWING = 20;
 
     private enum Form { UNARMED, EXTRACTING, SWORD }
 
@@ -31,8 +34,9 @@ public class Hillock extends Monster {
     private boolean swordLoading;
     private int nextAttack;
 
-    public Hillock(double feetX, double feetY, long seed) {
-        super(feetX, feetY, seed, UNARMED);
+    // level: the area's level (his life and damage stay his own until his table values are used).
+    public Hillock(double feetX, double feetY, long seed, int level) {
+        super(feetX, feetY, seed, level, UNARMED);
         maximumLife = 160;
         minDamage = 5;
         maxDamage = 9;
@@ -41,12 +45,16 @@ public class Hillock extends Monster {
         attackReach = 105;
         hitReach = 140;
         hitMoment = UNARMED_HITS[0];
-        // 1.65 s per attack: the swing (~1.3 s) and a short rest.
-        attackCooldown = 20;
         spacing = 62;
         stunShare = 0.4;
-        experiencePercent = 150;
+        experience = MonsterStats.experience(level, EXPERIENCE_PERCENT);
         setSpeed(0.85);
+    }
+
+    // 1.65 s per attack: the swing (~1.3 s) and a short rest.
+    @Override
+    protected int attackRestUpdates() {
+        return REST_AFTER_SWING + getStateDuration(State.ATTACK);
     }
 
     @Override
