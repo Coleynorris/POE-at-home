@@ -31,6 +31,9 @@
 #                                     continues the last one's session, which saves Claude usage)
 #   ... -Push                           push the test branch after each accepted feature
 #   ... -BaseBranch test                the branch the loop works on (master/main are refused)
+#   ... -Retry 002-minimap,003-x        retry blocked features first: Claude starts from the code of
+#                                     their last attempt and the reviews it got, with fresh attempts
+#   ... -ContextWindow 400000           Claude's context cap in tokens (auto-compacts past it; 0 = model default)
 param(
     [int]$MaxFeatures = 0,
     [int]$MaxAttempts = 3,
@@ -48,12 +51,15 @@ param(
     [switch]$NoPlanner,
     [switch]$Push,
     [string]$BaseBranch = 'test',
+    [string[]]$Retry = @(),
+    [int]$ContextWindow = 400000,
     [switch]$Unattended   # Claude runs with --dangerously-skip-permissions instead of an allowlist
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $loop = $PSScriptRoot
 Set-Location $repo
+if ($ContextWindow -gt 0) { $env:CLAUDE_CODE_AUTO_COMPACT_WINDOW = "$ContextWindow" }
 
 $specsDir = Join-Path $loop 'specs'
 $refsDir = Join-Path $loop 'references'
@@ -483,11 +489,89 @@ if (Test-Path $resumePath) {
 Remove-Item $stoppedPath -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $runsDir, $specsDir, $refsDir | Out-Null
 
+# The feedback for the next attempt, from the reviews of the last one.
+function Get-Feedback($reviews, $spec, $attempt, $shotsDir) {
+    $passed = @($reviews | Where-Object { Test-Pass $_ $spec })
+    $failedNames = @($reviews | Where-Object { -not (Test-Pass $_ $spec) } | ForEach-Object { $_.reviewer }) -join ', '
+    $feedback = "The feature was rejected: $voteRule A pass means verdict pass, no bugs, fidelity >= $($spec.min_fidelity). This attempt got $($passed.Count) of $($reviews.Count); failed by: $failedNames.`n"
+    $deepseekReview = $reviews | Where-Object { $_.reviewer -eq 'deepseek' } | Select-Object -First 1
+    $deepseekSteps = @(if ($deepseekReview) { @($deepseekReview.instructions) + @($deepseekReview.bugs) | Where-Object { $_ } })
+    if ($deepseekSteps.Count -gt 0) {
+        $feedback += "`n## 1. First priority: DeepSeek's instructions to match the real game (do them in order)`n"
+        $step = 0
+        foreach ($item in $deepseekSteps) { $step++; $feedback += "$step. $(Format-Item $item)`n" }
+    }
+    $others = @($reviews | Where-Object { $_.reviewer -ne 'deepseek' -and -not (Test-Pass $_ $spec) })
+    if ($others.Count -gt 0) {
+        $feedback += "`n## 2. Also fix: why the other reviewers failed it`n"
+        $feedback += "Compare each point with DeepSeek's instructions above. Where it doesn't conflict, fix it too. " +
+            "Where it does conflict on how the feature should look or behave, follow DeepSeek. A crash, a logic error, a number " +
+            "that doesn't match the game data, or something the spec asks for is never a conflict: always fix those. In your " +
+            "summary, list each point below as fixed, or not fixed and why (e.g. 'conflicts with DeepSeek step 2').`n"
+        foreach ($review in $others) {
+            $feedback += "`n### $($review.reviewer) (fail, fidelity $($review.fidelity)/10): $(Format-Item $review.summary)`n"
+            $point = 0
+            foreach ($bug in @($review.bugs | Where-Object { $_ })) { $point++; $feedback += "- $($review.reviewer) bug ${point}: $(Format-Item $bug)`n" }
+            foreach ($criterion in @($review.criteria | Where-Object { $_ -and $_.met -eq $false })) {
+                $feedback += "- $($review.reviewer): $($criterion.id) not met: $(Format-Item $criterion.evidence)`n"
+            }
+            if ([double]$review.fidelity -lt [double]$spec.min_fidelity) {
+                $feedback += "- $($review.reviewer): fidelity $($review.fidelity) is under $($spec.min_fidelity); its fixes say how to raise it.`n"
+            }
+            foreach ($fix in @($review.fixes | Where-Object { $_ }) | Select-Object -First 6) { $feedback += "- $($review.reviewer) suggests: $(Format-Item $fix)`n" }
+        }
+    }
+    $feedback += "`n## 3. All reviews of attempt $attempt in full`n"
+    foreach ($review in $reviews) {
+        $feedback += "`n### $($review.reviewer): $($review.verdict), fidelity $($review.fidelity)/10`n``````json`n$($review | ConvertTo-Json -Depth 6)`n``````"
+    }
+    $feedback += "`n`nScreenshots of that attempt: $shotsDir"
+    return $feedback
+}
+
+# Puts the code of a blocked feature's last commit in the working tree, uncommitted.
+# Returns the files left with conflict markers (Claude resolves them in its first attempt).
+function Copy-RetryCode($commit) {
+    $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        & git cherry-pick --no-commit $commit 2>&1 | Out-Null
+        $conflicts = @(& git diff --name-only --diff-filter=U 2>$null)
+        & git cherry-pick --quit 2>&1 | Out-Null
+        & git add -A 2>&1 | Out-Null
+        & git reset -q 2>&1 | Out-Null
+    } finally { $ErrorActionPreference = $previous }
+    return $conflicts
+}
+
 # ---------------------------------------------------------------- loop
 
 $featuresDone = 0
+if ($resume -and $Retry.Count -gt 0) { throw "-Retry can't be used while a stopped run waits to carry on ($resumePath): run the loop without -Retry first, or delete that file" }
+$retryQueue = [System.Collections.Generic.List[string]]::new()
+foreach ($id in $Retry) { $retryQueue.Add($id) }
 while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
-    $spec = $(if ($resume) { Read-Spec $resume.specPath } else { Get-NextSpec })
+    $retryOf = $null; $retryConflicts = @()
+    if ($resume) {
+        $spec = Read-Spec $resume.specPath
+    } elseif ($retryQueue.Count -gt 0) {
+        # Retry a blocked feature: a new branch from the base branch, with the code of the old
+        # branch's last commit in the working tree (the old branch is kept as agent/<id>-prev).
+        $retryOf = $retryQueue[0]; $retryQueue.RemoveAt(0)
+        $oldBranch = "agent/$retryOf"
+        & git show-ref --verify --quiet "refs/heads/$oldBranch"
+        if ($LASTEXITCODE -ne 0) { throw "No branch $oldBranch to retry" }
+        $retryTip = (Invoke-Git rev-parse $oldBranch).Trim()
+        $retryRunDir = "$((Get-State).$retryOf.note)" -replace '^.*last feedback in ', ''
+        if (-not (Test-Path $retryRunDir)) { throw "Can't find the last run of $retryOf (state.json note: $retryRunDir)" }
+        $base = (Invoke-Git rev-parse HEAD).Trim()
+        Invoke-Git branch -f "$oldBranch-prev" $retryTip | Out-Null
+        Invoke-Git branch -D $oldBranch | Out-Null
+        Invoke-Git switch -q -c $oldBranch | Out-Null
+        $retryConflicts = @(Copy-RetryCode $retryTip)
+        $spec = Read-Spec (Join-Path $specsDir "$retryOf.md")
+    } else {
+        $spec = Get-NextSpec
+    }
     if (-not $spec) {
         if ($NoPlanner) { Write-Step 'No spec left. Done.'; break }
         Write-Step 'No spec left: Claude writes the next one from TODO.md'
@@ -513,14 +597,30 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $runDir = Join-Path $runsDir ((Get-Date -Format 'yyyyMMdd-HHmmss') + "-$($spec.id)")
         New-Item -ItemType Directory -Force $runDir | Out-Null
         $branch = "agent/$($spec.id)"
-        $base = (Invoke-Git rev-parse HEAD).Trim()
-        & git show-ref --verify --quiet "refs/heads/$branch"
-        if ($LASTEXITCODE -eq 0) { Invoke-Git branch -D $branch | Out-Null }
-        Invoke-Git switch -q -c $branch | Out-Null
+        if (-not $retryOf) {
+            $base = (Invoke-Git rev-parse HEAD).Trim()
+            & git show-ref --verify --quiet "refs/heads/$branch"
+            if ($LASTEXITCODE -eq 0) { Invoke-Git branch -D $branch | Out-Null }
+            Invoke-Git switch -q -c $branch | Out-Null
+        }
         $firstAttempt = 1
     }
 
     $feedback = 'None: this is the first attempt.'
+    if ($retryOf) {
+        $lastDir = Get-ChildItem $retryRunDir -Directory -Filter 'attempt-*' |
+            Where-Object { Test-Path (Join-Path $_.FullName 'verdict-*.json') } |
+            Sort-Object { [int]($_.Name -replace '\D', '') } | Select-Object -Last 1
+        $oldReviews = @(Get-ChildItem $lastDir.FullName -Filter 'verdict-*.json' | Sort-Object Name |
+            ForEach-Object { Read-Verdict $_.FullName ($_.BaseName -replace '^verdict-', '') })
+        $feedback = "This feature was blocked after its earlier attempts and is now retried. The working tree already has the code of its last attempt ($($lastDir.FullName)): improve that code with the reviews below, don't start over.`n"
+        if ($retryConflicts.Count -gt 0) {
+            $feedback += "`nFirst: putting that code on top of the newer base left git conflict markers (<<<<<<< ======= >>>>>>>) in $($retryConflicts -join ', '). Resolve them by keeping both sides (the base's newer changes and this feature's), then build.`n"
+        }
+        $feedback += "`nThe reviews below were written by $(@($oldReviews | ForEach-Object { $_.reviewer }) -join ', '). This time only $($reviewers -join ' and ') judge the feature, but fix every reviewer's valid points. " +
+            "Ignore any point about files under tools/agent-loop (specs, references) showing in the diff: that was a bug of the loop, now fixed. Don't change anything under tools/agent-loop.`n`n"
+        $feedback += Get-Feedback $oldReviews $spec ([int]($lastDir.Name -replace '\D', '')) (Join-Path $lastDir.FullName 'screenshots')
+    }
     $accepted = $false
     # The Claude session of the last attempt, which the next attempt continues.
     $sessionId = $(if ($resume -and $resume.sessionId) { $resume.sessionId } else { '' })
@@ -669,40 +769,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         # 2. why Antigravity and Copilot failed it (their bugs and unmet criteria), which
         # Claude checks against DeepSeek's steps and fixes too where they don't conflict,
         # 3. every review in full.
-        $failedNames = @($reviews | Where-Object { -not (Test-Pass $_ $spec) } | ForEach-Object { $_.reviewer }) -join ', '
-        $feedback = "The feature was rejected: $voteRule A pass means verdict pass, no bugs, fidelity >= $($spec.min_fidelity). This attempt got $($passed.Count) of $($reviewers.Count); failed by: $failedNames.`n"
-        $deepseekReview = $reviews | Where-Object { $_.reviewer -eq 'deepseek' } | Select-Object -First 1
-        $deepseekSteps = @(if ($deepseekReview) { @($deepseekReview.instructions) + @($deepseekReview.bugs) | Where-Object { $_ } })
-        if ($deepseekSteps.Count -gt 0) {
-            $feedback += "`n## 1. First priority: DeepSeek's instructions to match the real game (do them in order)`n"
-            $step = 0
-            foreach ($item in $deepseekSteps) { $step++; $feedback += "$step. $(Format-Item $item)`n" }
-        }
-        $others = @($reviews | Where-Object { $_.reviewer -ne 'deepseek' -and -not (Test-Pass $_ $spec) })
-        if ($others.Count -gt 0) {
-            $feedback += "`n## 2. Also fix: why the other reviewers failed it`n"
-            $feedback += "Compare each point with DeepSeek's instructions above. Where it doesn't conflict, fix it too. " +
-                "Where it does conflict on how the feature should look or behave, follow DeepSeek. A crash, a logic error, a number " +
-                "that doesn't match the game data, or something the spec asks for is never a conflict: always fix those. In your " +
-                "summary, list each point below as fixed, or not fixed and why (e.g. 'conflicts with DeepSeek step 2').`n"
-            foreach ($review in $others) {
-                $feedback += "`n### $($review.reviewer) (fail, fidelity $($review.fidelity)/10): $(Format-Item $review.summary)`n"
-                $point = 0
-                foreach ($bug in @($review.bugs | Where-Object { $_ })) { $point++; $feedback += "- $($review.reviewer) bug ${point}: $(Format-Item $bug)`n" }
-                foreach ($criterion in @($review.criteria | Where-Object { $_ -and $_.met -eq $false })) {
-                    $feedback += "- $($review.reviewer): $($criterion.id) not met: $(Format-Item $criterion.evidence)`n"
-                }
-                if ([double]$review.fidelity -lt [double]$spec.min_fidelity) {
-                    $feedback += "- $($review.reviewer): fidelity $($review.fidelity) is under $($spec.min_fidelity); its fixes say how to raise it.`n"
-                }
-                foreach ($fix in @($review.fixes | Where-Object { $_ }) | Select-Object -First 6) { $feedback += "- $($review.reviewer) suggests: $(Format-Item $fix)`n" }
-            }
-        }
-        $feedback += "`n## 3. All reviews of attempt $attempt in full`n"
-        foreach ($review in $reviews) {
-            $feedback += "`n### $($review.reviewer): $($review.verdict), fidelity $($review.fidelity)/10`n``````json`n$($review | ConvertTo-Json -Depth 6)`n``````"
-        }
-        $feedback += "`n`nScreenshots of that attempt: $shotsDir"
+        $feedback = Get-Feedback $reviews $spec $attempt $shotsDir
     }
 
     # 5. commit or park
