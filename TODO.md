@@ -147,7 +147,7 @@ Scope: core PoE mechanics + Act 1 only.
 - [x] Support gems, Decorator pattern: `Skill` interface, `ActiveSkill`, `SupportedSkill` (abstract decorator, multiplies the mana cost, one subclass per support). Added Fire Damage (x120% cost, 25% of physical as extra fire), Faster Attacks (x110%, 20% more attack speed, attacks only), Multiple Projectiles (x130%, +2 projectiles, 15% less damage, projectiles only), Increased Area of Effect (x130% estimated, 30% increased area, area skills only). A support only applies to active gems linked to it whose tags it supports (`Player.refreshSkills`)
 - [ ] More gems: 3 actives + 4 supports so far (add gems = a `GemType` entry + icons; new kinds of skill need a branch in `ZoneScene.release`)
 - [x] Skill bar: `SkillBar` with 5 slots (Q W E R T) drawn in the HUD squares of the right frame (game skill icons, key letters, dimmed when mana is short); a socketed active gem goes to the first free slot by itself and leaves when unsocketed. `setKey` / `assign` ready for a key binding screen (not built). Mana is spent per use; holding the key repeats
-- [ ] Key binding screen (change the key of each skill slot; the game pad must bind the new key) and the 3 top slots (mouse buttons)
+- [x] Key binding screen (change the key of each skill slot; the game pad must bind the new key) and the 3 top slots (mouse buttons) (agent loop, test branch, 2026-11-19)
 
 - [x] The player is made once (`ExileGame`) and carried between zones; `StartingKit`: Driftwood Club (R-R linked: Heavy Strike + Added Fire Damage), 2 life + 1 mana flask, Plate Vest (R-G-B linked + B) and 5 gems in the bag
 - [ ] Skill effects art: projectiles and the slam are placeholder shapes (extract the game's effect textures later)
