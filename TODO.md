@@ -302,7 +302,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     swings; (2) Shift + click on empty ground: the player swings without moving; `notes.txt` logs the
     distance at the first swing (≤ reach) and "moved = false" for the Shift case.
   - Needs: nothing.
-- [ ] B05 Life bars over monsters
+- [x] B05 Life bars over monsters (agent loop, test branch, 2026-11-19)
   - Game: a monster that has been hurt, or is under the cursor, shows a small red bar over its head.
   - Values: UI:`MiniHealthBarBackground` 108×14, `MiniHealthBarFillEnemy` 8×14 (stretched to the life
     share); centred above the sprite. **UNVERIFIED**: whether full-life monsters show a bar by default.
