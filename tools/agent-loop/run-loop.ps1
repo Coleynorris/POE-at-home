@@ -25,6 +25,9 @@
 #   ... -DeepSeekWeight 2               how much DeepSeek's vote counts (Antigravity and Copilot: 1)
 #   ... -NoDeepSeek                     review with Antigravity and Copilot only
 #   ... -NoPlanner                    stop when the specs run out instead of writing new ones
+#   ... -PlannerModel opus            write specs with Opus instead of Sonnet
+#   ... -FreshAttempts                each attempt in a new Claude session (default: an attempt
+#                                     continues the last one's session, which saves Claude usage)
 #   ... -Push                           push the test branch after each accepted feature
 #   ... -BaseBranch test                the branch the loop works on (master/main are refused)
 param(
@@ -34,6 +37,8 @@ param(
     [string]$AntigravityModel = 'gemini-3.8-flash-high',
     [int]$ReviewTimeoutMin = 45,
     [string]$ImplementerModel = 'opus',
+    [string]$PlannerModel = 'sonnet',   # writing a spec is lighter work: Sonnet saves Claude usage
+    [switch]$FreshAttempts,   # each attempt in a new Claude session instead of continuing the last one
     [string]$CopilotModel = '',
     [string]$GeminiModel = '',
     [string]$DeepSeekModel = 'deepseek-flash',   # the DeepSeek model that takes images
@@ -55,6 +60,8 @@ $promptsDir = Join-Path $loop 'prompts'
 $runsDir = Join-Path $loop 'runs'
 $queueDir = Join-Path $loop 'queue\antigravity'
 $statePath = Join-Path $loop 'state.json'
+$resumePath = Join-Path $runsDir 'resume.json'    # where to carry on after a reviewer ran out of usage
+$stoppedPath = Join-Path $runsDir 'STOPPED.txt'   # why the last run stopped, if it ran out of usage
 $todoPath = Join-Path $repo 'TODO.md'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8   # git output (TODO.md) is UTF-8
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -87,16 +94,68 @@ function Invoke-Native($exe, $cliArgs, $logFile, [switch]$Append) {
 
 # A CLI that ran out of its plan's usage prints a message and quits without doing the work.
 # That isn't a failed attempt, so the loop stops instead of burning attempts on it.
+$quotaPatterns = @("hit your .*limit", 'usage limit', 'rate limit', 'quota', 'out of credits',
+    'insufficient (credits|balance)', 'exceeded your', 'resource.?exhausted')
 function Test-OutOfQuota($logFile) {
     if (-not (Test-Path $logFile)) { return $false }
-    return [bool](Select-String -Path $logFile -Quiet -Pattern @(
-        "hit your .*limit", 'usage limit', 'rate limit', 'quota', 'out of credits',
-        'insufficient credits', 'exceeded your', 'resource.?exhausted'))
+    return [bool](Select-String -Path $logFile -Quiet -Pattern $quotaPatterns)
 }
 
-function Stop-OutOfQuota($tool, $logFile) {
-    Write-Step "$tool is out of usage (see $logFile). Stopping; nothing was committed."
-    Write-Host "Run the loop again once its limit resets. Work so far is left uncommitted on $(Invoke-Git rev-parse --abbrev-ref HEAD)." -ForegroundColor Yellow
+# The tool's own words about the limit, and when it says the limit resets.
+function Get-QuotaMessage($logFile) {
+    if (-not (Test-Path $logFile)) { return @('(no log)') }
+    $patterns = $quotaPatterns + @('reset', 'try again', 'retry after', 'available (again|at|in)', 'upgrade')
+    $lines = @(Select-String -Path $logFile -Pattern $patterns | ForEach-Object { $_.Line.Trim() } |
+        Where-Object { $_ } | Select-Object -Unique | Select-Object -Last 8)
+    if ($lines.Count -eq 0) { $lines = @(Get-Content $logFile -Tail 5) }
+    return $lines
+}
+
+# A Windows notification (and a beep), so a stop is noticed away from the terminal.
+function Send-Notice($title, $text) {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $icon = New-Object System.Windows.Forms.NotifyIcon
+        $icon.Icon = [System.Drawing.SystemIcons]::Warning
+        $icon.Visible = $true
+        $icon.ShowBalloonTip(60000, $title, $text.Substring(0, [Math]::Min(250, $text.Length)), 'Warning')
+        Start-Sleep -Seconds 8   # the notification goes away with the process that showed it
+        $icon.Dispose()
+    } catch { }
+    try { [Console]::Beep(880, 400) } catch { }
+}
+
+# Same text as git diff, so the hash says whether the code changed since the loop stopped.
+function Get-CodeHash($base) {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $text = (& git diff $base 2>$null) -join "`n" } finally { $ErrorActionPreference = $previous }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    return [BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($text))).Replace('-', '')
+}
+
+# Stops the loop because a tool ran out of usage. When a reviewer stopped, $resume says
+# where: the next run picks up at the missing reviews instead of having Claude redo the code.
+function Stop-OutOfQuota($tool, $logFile, $resume = $null) {
+    $message = Get-QuotaMessage $logFile
+    $branch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
+    Write-Step "STOPPED at $(Get-Date -Format 'HH:mm'): $tool is out of usage. Nothing was committed."
+    Write-Host "What $tool said (full log: $logFile):" -ForegroundColor Yellow
+    foreach ($line in $message) { Write-Host "  $line" -ForegroundColor Yellow }
+    if ($resume) {
+        Write-Text $resumePath ($resume | ConvertTo-Json -Depth 5)
+        if ($resume.kind -eq 'implementer') {
+            $next = "Claude's unfinished code is kept, uncommitted, on $branch. When the limit resets, run the loop again with the same command: Claude's session is resumed where it stopped (attempt $($resume.attempt))."
+        } else {
+            $next = "Claude's code is kept, uncommitted, on $branch. When the limit resets, run the loop again with the same command: it only runs the reviews that are missing (attempt $($resume.attempt)), Claude doesn't write the code again."
+        }
+    } else {
+        $next = "Nothing to keep. When the limit resets, run 'git checkout -- .' if 'git status' shows changes, then run the loop again."
+    }
+    Write-Host $next -ForegroundColor Yellow
+    Write-Text $stoppedPath ("$(Get-Date -Format 's') $tool is out of usage.`r`n`r`nWhat it said:`r`n" +
+        (($message | ForEach-Object { "  $_" }) -join "`r`n") + "`r`n`r`nLog: $logFile`r`n`r`n$next`r`n")
+    Send-Notice "Agent loop stopped: $tool is out of usage" (($message | Select-Object -Last 2) -join ' ')
     exit 3
 }
 
@@ -176,9 +235,21 @@ foreach ($shell in 'Bash', 'PowerShell') {
 }
 $implementerTools += @('Bash(ls:*)', 'Bash(cat:*)', 'PowerShell(Get-ChildItem:*)', 'PowerShell(Get-Content:*)')
 
-function Invoke-Claude($promptFile, $logFile) {
-    $cliArgs = @('-p', "Read the file $promptFile and follow its instructions exactly.",
-              '--model', $ImplementerModel)
+# A new session gets a known id ($sessionId), so that when Claude runs out of usage the next
+# run can resume that same session ($resumeId) with everything it had read and done,
+# instead of starting over and doing it all again.
+# $message replaces the default resume message (used for a new attempt in the same session).
+function Invoke-Claude($promptFile, $logFile, $sessionId = '', $resumeId = '', $message = '', $model = $ImplementerModel) {
+    if ($resumeId) {
+        if (-not $message) {
+            $message = "Your usage limit stopped you in the middle of this task. It has reset: carry on from where you stopped and finish the task from $promptFile, including its Finish section. The files you changed are as you left them; you don't need to read again what you already read."
+        }
+        $cliArgs = @('-p', $message, '--resume', $resumeId)
+    } else {
+        $cliArgs = @('-p', "Read the file $promptFile and follow its instructions exactly.")
+        if ($sessionId) { $cliArgs += @('--session-id', $sessionId) }
+    }
+    $cliArgs += @('--model', $model)
     if ($Unattended) {
         $cliArgs += '--dangerously-skip-permissions'
     } else {
@@ -226,14 +297,18 @@ function Test-Pass($verdict, $spec) {
 }
 
 function Get-TreeFingerprint {
-    return ((& git status --porcelain) + (& git diff) -join "`n").GetHashCode()
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'   # git's line-ending warnings on stderr are only noise here
+    try { $text = (@(& git status --porcelain 2>$null) + @(& git diff 2>$null)) -join "`n" }
+    finally { $ErrorActionPreference = $previous }
+    return $text.GetHashCode()
 }
 
 # The Antigravity CLI. Its installer adds it to PATH, but shells opened before that don't see it.
 function Get-Agy {
     $command = Get-Command agy -ErrorAction SilentlyContinue
     if ($command) { return $command.Source }
-    $path = Join-Path $env:LOCALAPPDATA 'agyingy.exe'
+    $path = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
     if (Test-Path $path) { return $path }
     return $null
 }
@@ -370,20 +445,39 @@ $voteWeights = ($reviewers | ForEach-Object { "$_ $($weights[$_])" }) -join ', '
 $charter = Read-Text (Join-Path $promptsDir 'reviewer-charter.md')
 $voteRule = "The reviewers vote with weights ($voteWeights); the feature is accepted when the reviewers who pass it hold more than half of the total weight."
 if ($BaseBranch -in 'master', 'main') { throw "The loop never works on ${BaseBranch}: use a test branch" }
-if ((Invoke-Git rev-parse --abbrev-ref HEAD).Trim() -ne $BaseBranch) {
-    throw "Check out the $BaseBranch branch first (git switch $BaseBranch)"
+$resume = $null
+$currentBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
+if (Test-Path $resumePath) {
+    # The last run stopped because a tool was out of usage: carry on from there. Either
+    # Claude stopped while writing the code (kind 'implementer': its session is resumed),
+    # or a reviewer stopped (kind 'reviews': only the missing reviews run).
+    $resume = Read-Text $resumePath | ConvertFrom-Json
+    if ($currentBranch -ne $resume.branch) {
+        throw "The last run stopped during $($resume.specId) and can carry on from there, but $currentBranch is checked out. Run 'git switch $($resume.branch)', or delete $resumePath to start that feature over."
+    }
+    if ($resume.kind -eq 'implementer') {
+        Write-Step "Carrying on with $($resume.specId), attempt $($resume.attempt): Claude's stopped session is resumed"
+    } else {
+        if ((Get-CodeHash $resume.base) -ne $resume.codeHash) {
+            throw "The code on $($resume.branch) changed since the loop stopped, so its reviews can't carry on. To start the feature over: delete $resumePath, then 'git stash -u' and 'git switch $BaseBranch'."
+        }
+        Write-Step "Carrying on with $($resume.specId), attempt $($resume.attempt): only the reviews that are missing run ($($resume.stoppedBy) stopped last time)"
+    }
+} else {
+    if ($currentBranch -ne $BaseBranch) { throw "Check out the $BaseBranch branch first (git switch $BaseBranch)" }
+    if (& git status --porcelain --untracked-files=no) {
+        throw "$BaseBranch has uncommitted changes: commit or stash them first (the loop commits on its own)"
+    }
+    Initialize-LoopTodo
 }
-if (& git status --porcelain --untracked-files=no) {
-    throw "$BaseBranch has uncommitted changes: commit or stash them first (the loop commits on its own)"
-}
-Initialize-LoopTodo
+Remove-Item $stoppedPath -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $runsDir, $specsDir, $refsDir | Out-Null
 
 # ---------------------------------------------------------------- loop
 
 $featuresDone = 0
 while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
-    $spec = Get-NextSpec
+    $spec = $(if ($resume) { Read-Spec $resume.specPath } else { Get-NextSpec })
     if (-not $spec) {
         if ($NoPlanner) { Write-Step 'No spec left. Done.'; break }
         Write-Step 'No spec left: Claude writes the next one from TODO.md'
@@ -394,7 +488,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             TODO = $todoSource; SPECS_DIR = $specsDir; REFS_DIR = $refsDir; STATE = $statePath
             EXAMPLE_SPEC = (Get-ChildItem $specsDir -Filter *.md | Select-Object -First 1).FullName
         } (Join-Path $planDir 'planner-prompt.md')
-        Invoke-Claude $prompt (Join-Path $planDir 'planner.log')
+        Invoke-Claude $prompt (Join-Path $planDir 'planner.log') -model $PlannerModel
         if (Test-OutOfQuota (Join-Path $planDir 'planner.log')) { Stop-OutOfQuota 'Claude (planner)' (Join-Path $planDir 'planner.log') }
         Invoke-Git checkout -- . | Out-Null   # the planner may only add specs/references
         if (-not (Get-NextSpec)) { Write-Step 'The planner wrote no new spec. Stopping.'; break }
@@ -402,47 +496,96 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
     }
 
     Write-Step "Feature $($spec.id): $($spec.title)"
-    $runDir = Join-Path $runsDir ((Get-Date -Format 'yyyyMMdd-HHmmss') + "-$($spec.id)")
-    New-Item -ItemType Directory -Force $runDir | Out-Null
-    $branch = "agent/$($spec.id)"
-    $base = (Invoke-Git rev-parse HEAD).Trim()
-    & git show-ref --verify --quiet "refs/heads/$branch"
-    if ($LASTEXITCODE -eq 0) { Invoke-Git branch -D $branch | Out-Null }
-    Invoke-Git switch -q -c $branch | Out-Null
+    if ($resume) {
+        $runDir = $resume.runDir; $branch = $resume.branch; $base = $resume.base
+        $firstAttempt = [int]$resume.attempt
+    } else {
+        $runDir = Join-Path $runsDir ((Get-Date -Format 'yyyyMMdd-HHmmss') + "-$($spec.id)")
+        New-Item -ItemType Directory -Force $runDir | Out-Null
+        $branch = "agent/$($spec.id)"
+        $base = (Invoke-Git rev-parse HEAD).Trim()
+        & git show-ref --verify --quiet "refs/heads/$branch"
+        if ($LASTEXITCODE -eq 0) { Invoke-Git branch -D $branch | Out-Null }
+        Invoke-Git switch -q -c $branch | Out-Null
+        $firstAttempt = 1
+    }
 
     $feedback = 'None: this is the first attempt.'
     $accepted = $false
-    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
-        Write-Step "Attempt $attempt / $MaxAttempts"
+    # The Claude session of the last attempt, which the next attempt continues.
+    $sessionId = $(if ($resume -and $resume.sessionId) { $resume.sessionId } else { '' })
+    for ($attempt = $firstAttempt; $attempt -le $MaxAttempts; $attempt++) {
+        # Carrying on after a reviewer ran out ($resuming): the code, build and screenshots of
+        # this attempt are already there, and so are the verdicts written before the stop.
+        # Carrying on after Claude ran out ($resumingClaude): its session is resumed.
+        $resumingClaude = [bool]$resume -and $attempt -eq $firstAttempt -and $resume.kind -eq 'implementer'
+        $resuming = [bool]$resume -and $attempt -eq $firstAttempt -and -not $resumingClaude
+        Write-Step "Attempt $attempt / $MaxAttempts$(if ($resuming) { ' (carrying on with the reviews)' } elseif ($resumingClaude) { ' (carrying on with Claude''s session)' })"
         $attemptDir = Join-Path $runDir "attempt-$attempt"
         $shotsDir = Join-Path $attemptDir 'screenshots'
         New-Item -ItemType Directory -Force $shotsDir | Out-Null
         $feedbackFile = Join-Path $attemptDir 'feedback.md'
-        Write-Text $feedbackFile $feedback
+        if (-not $resuming) {
+            # 1. implement
+            $prompt = Join-Path $attemptDir 'implementer-prompt.md'
+            if ($resumingClaude) {
+                # Same session, same context: Claude doesn't read and redo what it already did.
+                $sessionId = $resume.sessionId
+                $implementerLog = Join-Path $attemptDir ("implementer-resumed-" + (Get-Date -Format 'HHmmss') + '.log')
+                Invoke-Claude $prompt $implementerLog '' $sessionId
+                if (Select-String -Path $implementerLog -Quiet -Pattern 'No conversation found|not found.*session|session.*not found') {
+                    # The session is gone: a new one builds on the unfinished code instead.
+                    Write-Host "Claude's stopped session can't be resumed; a new session carries on from the unfinished code" -ForegroundColor Yellow
+                    Add-Content -Path $feedbackFile -Encoding UTF8 -Value "`n`nNote: an earlier session ran out of usage in the middle of this attempt. Its unfinished changes are already in the working tree (see git diff): build on them instead of starting over."
+                    $sessionId = [guid]::NewGuid().ToString()
+                    Invoke-Claude $prompt $implementerLog $sessionId
+                }
+                Remove-Item $resumePath -ErrorAction SilentlyContinue
+                $resume = $null
+            } else {
+                Write-Text $feedbackFile $feedback
+                New-Prompt 'implementer.md' @{
+                    SPEC = $spec.path; REFERENCE = (Join-Path $refsDir $spec.reference); FEEDBACK = $feedbackFile
+                    ATTEMPT = $attempt; MAX_ATTEMPTS = $MaxAttempts; SCENARIOS = ($spec.scenarioList -join ', ')
+                    SUMMARY = (Join-Path $attemptDir 'implementer-summary.md'); SCRATCH = (Join-Path $attemptDir 'scratch')
+                } $prompt | Out-Null
+                $implementerLog = Join-Path $attemptDir 'implementer.log'
+                $continued = $false
+                if ($sessionId -and -not $FreshAttempts) {
+                    # A new attempt goes on in the last attempt's session: Claude already knows the
+                    # code, the spec and its own changes, so it goes straight to the review's fixes
+                    # instead of reading everything again.
+                    Invoke-Claude $prompt $implementerLog '' $sessionId ("The loop rejected attempt $($attempt - 1). This is attempt $attempt of ${MaxAttempts}: its instructions are in $prompt (same task; the summary and scratch paths are new). " +
+                        "Read the feedback in $feedbackFile first and fix every bug and fix it lists, whichever reviewer wrote it, then rebuild, capture, look at the screenshots and write the new summary. Your changes from the last attempt are still in the working tree.")
+                    $continued = -not (Select-String -Path $implementerLog -Quiet -Pattern 'No conversation found|not found.*session|session.*not found')
+                    if (-not $continued) { Write-Host 'The last session cannot be continued; this attempt starts a new one' -ForegroundColor Yellow }
+                }
+                if (-not $continued) {
+                    $sessionId = [guid]::NewGuid().ToString()
+                    Invoke-Claude $prompt $implementerLog $sessionId
+                }
+            }
+            if (Test-OutOfQuota $implementerLog) {
+                Stop-OutOfQuota 'Claude (implementer)' $implementerLog ([pscustomobject]@{
+                    kind = 'implementer'; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base
+                    runDir = $runDir; attempt = $attempt; sessionId = $sessionId; stoppedBy = 'claude'; date = (Get-Date -Format 's') })
+            }
+            $head = (Invoke-Git rev-parse HEAD).Trim()
+            if ($head -ne $base) { Invoke-Git reset -q --soft $base | Out-Null }
 
-        # 1. implement
-        $prompt = New-Prompt 'implementer.md' @{
-            SPEC = $spec.path; REFERENCE = (Join-Path $refsDir $spec.reference); FEEDBACK = $feedbackFile
-            ATTEMPT = $attempt; MAX_ATTEMPTS = $MaxAttempts; SCENARIOS = ($spec.scenarioList -join ', ')
-            SUMMARY = (Join-Path $attemptDir 'implementer-summary.md'); SCRATCH = (Join-Path $attemptDir 'scratch')
-        } (Join-Path $attemptDir 'implementer-prompt.md')
-        Invoke-Claude $prompt (Join-Path $attemptDir 'implementer.log')
-        if (Test-OutOfQuota (Join-Path $attemptDir 'implementer.log')) { Stop-OutOfQuota 'Claude (implementer)' (Join-Path $attemptDir 'implementer.log') }
-        $head = (Invoke-Git rev-parse HEAD).Trim()
-        if ($head -ne $base) { Invoke-Git reset -q --soft $base | Out-Null }
-
-        # 2. build and capture, by the script itself (the implementer's word isn't enough)
-        Write-Step 'Build + screenshots'
-        if (-not (Invoke-Build (Join-Path $attemptDir 'build.log'))) {
-            $feedback = "The build failed. javac output:`n``````n$(Read-Text (Join-Path $attemptDir 'build.log'))`n``````"
-            continue
-        }
-        if (-not (Invoke-Captures $spec $shotsDir (Join-Path $attemptDir 'capture.log'))) {
-            $feedback = "Building worked but a capture scenario failed:`n``````n$(Read-Text (Join-Path $attemptDir 'capture.log'))`n``````"
-            $errors = Get-ChildItem $shotsDir -Filter *.err.log | ForEach-Object { "--- $($_.Name)`n" + (Get-Content $_.FullName -Tail 40 | Out-String) }
-            $feedback += "`n" + ($errors -join "`n")
-            continue
-        }
+            # 2. build and capture, by the script itself (the implementer's word isn't enough)
+            Write-Step 'Build + screenshots'
+            if (-not (Invoke-Build (Join-Path $attemptDir 'build.log'))) {
+                $feedback = "The build failed. javac output:`n``````n$(Read-Text (Join-Path $attemptDir 'build.log'))`n``````"
+                continue
+            }
+            if (-not (Invoke-Captures $spec $shotsDir (Join-Path $attemptDir 'capture.log'))) {
+                $feedback = "Building worked but a capture scenario failed:`n``````n$(Read-Text (Join-Path $attemptDir 'capture.log'))`n``````"
+                $errors = Get-ChildItem $shotsDir -Filter *.err.log | ForEach-Object { "--- $($_.Name)`n" + (Get-Content $_.FullName -Tail 40 | Out-String) }
+                $feedback += "`n" + ($errors -join "`n")
+                continue
+            }
+        }   # end of the steps a resumed attempt skips
 
         # 3. review package
         Invoke-GitRaw add -A -N | Out-Null
@@ -474,13 +617,21 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                     'Don''t run any: in this session they are refused, and a refused command ends your review without a verdict. Copilot checks the numbers in the game data; for a number you can see on screen, compare it with the value the reference file gives.'
                 })
             } (Join-Path $attemptDir "reviewer-$reviewer-prompt.md")
-            switch ($reviewer) {
-                'antigravity' { Invoke-AntigravityReview $request $verdictPath }
-                'copilot' { Invoke-CopilotReview $request }
-                'deepseek' { Invoke-DeepSeekReview $request }
+            if ($resuming -and (Test-Path $verdictPath)) {
+                Write-Host "$reviewer reviewed this attempt before the stop: its verdict is kept"
+            } else {
+                switch ($reviewer) {
+                    'antigravity' { Invoke-AntigravityReview $request $verdictPath }
+                    'copilot' { Invoke-CopilotReview $request }
+                    'deepseek' { Invoke-DeepSeekReview $request }
+                }
             }
             $reviewLog = Join-Path $attemptDir "$reviewer.log"
-            if (-not (Test-Path $verdictPath) -and (Test-OutOfQuota $reviewLog)) { Stop-OutOfQuota $reviewer $reviewLog }
+            if (-not (Test-Path $verdictPath) -and (Test-OutOfQuota $reviewLog)) {
+                Stop-OutOfQuota $reviewer $reviewLog ([pscustomobject]@{
+                    kind = 'reviews'; sessionId = $sessionId; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base; runDir = $runDir
+                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = $reviewer; date = (Get-Date -Format 's') })
+            }
             $verdict = Read-Verdict $verdictPath $reviewer
             if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') $verdictPath }
             if ((Get-TreeFingerprint) -ne $fingerprint) {
@@ -492,6 +643,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             $reviews += $verdict
             Write-Host ("{0}: {1}, fidelity {2}/10, {3} bug(s)" -f $reviewer, $verdict.verdict, $verdict.fidelity, @($verdict.bugs | Where-Object { $_ }).Count)
         }
+
+        if ($resuming) { Remove-Item $resumePath -ErrorAction SilentlyContinue; $resume = $null }
 
         # 4. decide: weighted vote, accepted when the passing weight is more than half the total
         $passWeight = 0; $totalWeight = 0

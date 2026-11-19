@@ -46,7 +46,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps
 - Done / blocked list: `tools/agent-loop/state.json`. To retry a blocked feature, delete
   its entry there.
 
+## When a tool runs out of usage
+The loop stops by itself (exit code 3) and commits nothing. A Windows notification and the
+terminal say which tool stopped and what it said, including when its limit resets. The
+same text is saved in `tools/agent-loop/runs/STOPPED.txt`.
+- **A reviewer** (Antigravity, Copilot, DeepSeek) ran out: Claude's code stays as it is.
+  When the limit resets, run the **same command again** without changing anything (stay
+  on the `agent/<feature>` branch it left you on). The loop keeps the verdicts already
+  written and runs only the missing reviews. Claude doesn't write the code again.
+  To start that feature over instead: delete `tools/agent-loop/runs/resume.json`, then
+  `git stash -u` and `git switch test`.
+- **Claude** ran out while writing the code: its unfinished code stays as it is. When the
+  limit resets, run the **same command again**: the loop resumes Claude's same session, so
+  it carries on where it stopped without reading everything again. (If that session can't
+  be resumed, a new one is told to build on the unfinished code.)
+- **Claude** ran out while writing a new spec (the planner): nothing to keep. Run
+  `git checkout -- .` if `git status` shows changes, then the loop command.
+
 ## Good to know
+- To save Claude usage, attempts 2 and 3 of a feature continue attempt 1's Claude session
+  (it already knows the code and goes straight to the reviewers' fixes), and new specs are
+  written with Sonnet. The code itself is written with Opus.
 - The loop never touches `master`. Moving a good feature to master is up to you.
 - On `test` the loop keeps its own `TODO.md`. When you go back to master
   (`git switch master`), get your real TODO back with:
