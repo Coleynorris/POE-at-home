@@ -24,6 +24,7 @@
 #   ... -AntigravityMode gemini-cli     use the gemini CLI instead
 #   ... -DeepSeekModel <id>              DeepSeek model (default deepseek-flash, which takes images)
 #   ... -NoDeepSeek                     review with Antigravity and Copilot only
+#   ... -NoAntigravity                  review with Copilot and DeepSeek only
 #   ... -NoPlanner                    stop when the specs run out instead of writing new ones
 #   ... -PlannerModel opus            write specs with Opus instead of Sonnet
 #   ... -FreshAttempts                each attempt in a new Claude session (default: an attempt
@@ -43,6 +44,7 @@ param(
     [string]$GeminiModel = '',
     [string]$DeepSeekModel = 'deepseek-flash',   # the DeepSeek model that takes images
     [switch]$NoDeepSeek,
+    [switch]$NoAntigravity,   # review without Antigravity (e.g. while it is out of quota)
     [switch]$NoPlanner,
     [switch]$Push,
     [string]$BaseBranch = 'test',
@@ -436,11 +438,11 @@ function Assert-CleanMessage($message) {
 foreach ($tool in 'git', 'java', 'javac', 'claude', 'copilot') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
 }
-if ($AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CLI) not found' }
-if ($AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
+if (-not $NoAntigravity -and $AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CLI) not found' }
+if (-not $NoAntigravity -and $AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
     throw 'gemini not found on PATH'
 }
-$reviewers = @('antigravity', 'copilot')
+$reviewers = @(if (-not $NoAntigravity) { 'antigravity' }) + @('copilot')
 if (-not $NoDeepSeek) {
     if (-not $env:DEEPSEEK_API_KEY) {
         Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek (both other reviewers must pass).' -ForegroundColor Yellow
@@ -598,7 +600,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         # 3. review package
         Invoke-GitRaw add -A -N | Out-Null
         $diffPath = Join-Path $attemptDir 'changes.diff'
-        Write-Text $diffPath ((& git diff $base) -join "`n")
+        # The loop's own files (spec, reference) are inputs, not part of the feature: keep them out of the diff.
+        Write-Text $diffPath ((& git diff $base -- . ':(exclude)tools/agent-loop') -join "`n")
         $shots = @(Get-ChildItem $shotsDir -Filter *.png | ForEach-Object { $_.FullName })
         $notes = Join-Path $shotsDir 'notes.txt'
         $reviews = @()

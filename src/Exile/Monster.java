@@ -1,5 +1,6 @@
 package Exile;
 
+import Engine.Cooldown;
 import Engine.Facing;
 
 import java.util.List;
@@ -78,11 +79,13 @@ public class Monster extends Creature {
 
     private final Random random;
     private Route route;
-    private int repathIn;
+    // Updates until the route is searched again.
+    private final Cooldown repath = new Cooldown();
     private double life;
     private boolean chasing;
     private boolean hitDone;
-    private int cooldown;
+    // Rest between two swings (counted from the start of a swing).
+    private final Cooldown attackRest = new Cooldown();
 
     public Monster(double feetX, double feetY, long seed) {
         this(feetX, feetY, seed, ZOMBIE_SHEETS);
@@ -95,7 +98,7 @@ public class Monster extends Creature {
         spawnY = feetY;
         random = new Random(seed);
         // Spread the route searches of different monsters over different updates.
-        repathIn = random.nextInt(REPATH_UPDATES);
+        repath.start(random.nextInt(REPATH_UPDATES));
     }
 
     // One update of behaviour. crowd: the other monsters, to keep apart from.
@@ -105,9 +108,7 @@ public class Monster extends Creature {
             return;
         }
         rechargeShield();
-        if (cooldown > 0) {
-            cooldown--;
-        }
+        attackRest.tick();
         double dx = player.getFeetX() - getFeetX();
         double dy = player.getFeetY() - getFeetY();
         double distance = Math.hypot(dx, dy);
@@ -135,12 +136,12 @@ public class Monster extends Creature {
         }
         if (distance <= attackReach) {
             face(Facing.fromVector(dx, dy));
-            if (cooldown == 0) {
+            if (attackRest.isReady()) {
                 chooseAttack();
                 // Magic and rare monsters swing faster (their rarity's attack speed bonus).
                 playAttack(attackSpeed);
                 hitDone = false;
-                cooldown = (int) Math.round((attackCooldown + getStateDuration(State.ATTACK)) / attackSpeed);
+                attackRest.start((int) Math.round((attackCooldown + getStateDuration(State.ATTACK)) / attackSpeed));
             } else {
                 stop();
             }
@@ -149,8 +150,9 @@ public class Monster extends Creature {
         double stepX = dx;
         double stepY = dy;
         double step = Math.min(getSpeed(), distance - attackReach + 1);
-        if (--repathIn <= 0 && paths.takeSearch()) {
-            repathIn = REPATH_UPDATES;
+        repath.tick();
+        if (repath.isReady() && paths.takeSearch()) {
+            repath.start(REPATH_UPDATES);
             route = paths.isClear(getFeetX(), getFeetY(), player.getFeetX(), player.getFeetY()) ? null
                     : new Route(paths.find(getFeetX(), getFeetY(), player.getFeetX(), player.getFeetY(), SEARCH_CELLS),
                             player.getFeetX(), player.getFeetY());

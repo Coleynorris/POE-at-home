@@ -1,5 +1,7 @@
 package Exile;
 
+import Engine.Cooldown;
+
 import java.util.List;
 
 // The player's character: a class, a level and a full set of stats, plus current life
@@ -74,14 +76,14 @@ public class Player extends Creature {
     private final SkillBar skillBar = new SkillBar();
     // The skills given by the gems in equipped gear (rebuilt by refreshSkills).
     private final java.util.List<Skill> skills = new java.util.ArrayList<>();
-    // Flask effects running: life and mana given each update, updates left, and the flask.
-    private final java.util.List<Object[]> recoveries = new java.util.ArrayList<>();
+    // Flask effects running.
+    private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     private final PassiveAllocation passives;
     private int level = 1;
     // Total experience earned (the level follows it, see Experience).
     private long experience;
-    // Updates left to show the "level up" message, and the level it was for.
-    private int levelUpMessage;
+    // How long the "level up" message still shows.
+    private final Cooldown levelUpMessage = new Cooldown();
     private double life;
     private double mana;
     private int deadFor;
@@ -127,7 +129,7 @@ public class Player extends Creature {
             setLevel(reached);
             life = getMaximumLife();
             mana = getMaximumMana();
-            levelUpMessage = LEVEL_UP_MESSAGE_UPDATES;
+            levelUpMessage.start(LEVEL_UP_MESSAGE_UPDATES);
         }
     }
 
@@ -158,15 +160,13 @@ public class Player extends Creature {
 
     // True while the "You have reached level N" message should show.
     public boolean isShowingLevelUp() {
-        return levelUpMessage > 0;
+        return !levelUpMessage.isReady();
     }
 
     @Override
     public void update() {
         super.update();
-        if (levelUpMessage > 0) {
-            levelUpMessage--;
-        }
+        levelUpMessage.tick();
         if (isDead()) {
             deadFor++;
             return;
@@ -240,15 +240,15 @@ public class Player extends Creature {
         }
         ItemBase base = flask.getBase();
         int updates = Math.max(1, (int) Math.round(base.getRecoverySeconds() * UPDATES_PER_SECOND));
-        recoveries.add(new Object[]{(double) base.getLifePerUse() / updates, (double) base.getManaPerUse() / updates,
-                updates, flask});
+        recoveries.add(new Recovery(flask, (double) base.getLifePerUse() / updates,
+                (double) base.getManaPerUse() / updates, updates));
         return true;
     }
 
     // True while this flask is still giving back life or mana.
     public boolean isRecovering(Item flask) {
-        for (Object[] recovery : recoveries) {
-            if (recovery[3] == flask) {
+        for (Recovery recovery : recoveries) {
+            if (recovery.flask == flask) {
                 return true;
             }
         }
@@ -267,15 +267,28 @@ public class Player extends Creature {
 
     private void recover() {
         for (int i = recoveries.size() - 1; i >= 0; i--) {
-            Object[] recovery = recoveries.get(i);
-            life = Math.min(getMaximumLife(), life + (double) recovery[0]);
-            mana = Math.min(getMaximumMana(), mana + (double) recovery[1]);
-            int left = (int) recovery[2] - 1;
-            if (left <= 0) {
+            Recovery recovery = recoveries.get(i);
+            life = Math.min(getMaximumLife(), life + recovery.lifePerUpdate);
+            mana = Math.min(getMaximumMana(), mana + recovery.manaPerUpdate);
+            recovery.left.tick();
+            if (recovery.left.isReady()) {
                 recoveries.remove(i);
-            } else {
-                recovery[2] = left;
             }
+        }
+    }
+
+    // One flask effect running: the life and mana it gives each update, for its recovery time.
+    private static final class Recovery {
+        private final Item flask;
+        private final double lifePerUpdate;
+        private final double manaPerUpdate;
+        private final Cooldown left = new Cooldown();
+
+        Recovery(Item flask, double lifePerUpdate, double manaPerUpdate, int updates) {
+            this.flask = flask;
+            this.lifePerUpdate = lifePerUpdate;
+            this.manaPerUpdate = manaPerUpdate;
+            left.start(updates);
         }
     }
 

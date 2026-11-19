@@ -3,6 +3,7 @@ package Exile;
 import Engine.Camera;
 import Engine.Canvas;
 import Engine.Config;
+import Engine.Cooldown;
 import Engine.DrawQueue;
 import Engine.Facing;
 import Engine.MouseController;
@@ -107,7 +108,8 @@ public class ZoneScene extends Scene {
     private PathFinder pathFinder;
     // The way to the target when it can't be walked to in a straight line, or null.
     private Route route;
-    private int repathIn;
+    // Updates before a route that no longer fits may be searched again.
+    private final Cooldown repath = new Cooldown();
     private final java.util.Random damageRandom = new java.util.Random();
     private double aimX;
     private double aimY;
@@ -528,15 +530,13 @@ public class ZoneScene extends Scene {
         if (pathFinder.isClear(player.getFeetX(), player.getFeetY(), targetX, targetY)) {
             route = null;
         } else {
-            if (repathIn > 0) {
-                repathIn--;
-            }
+            repath.tick();
             boolean keep = route != null && (route.leadsTo(targetX, targetY, PathFinder.CELL * 2)
                     || route.retarget(pathFinder, targetX, targetY, player.getFeetX(), player.getFeetY()));
-            if (route == null || (!keep && repathIn == 0)) {
+            if (route == null || (!keep && repath.isReady())) {
                 route = new Route(pathFinder.find(player.getFeetX(), player.getFeetY(), targetX, targetY,
                         PLAYER_SEARCH_CELLS), targetX, targetY);
-                repathIn = REPATH_UPDATES;
+                repath.start(REPATH_UPDATES);
             }
             double[] waypoint = route.next(player.getFeetX(), player.getFeetY());
             if (waypoint != null) {
