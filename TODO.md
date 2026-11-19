@@ -325,7 +325,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     entrance with full life; `notes.txt` logs experience before and after (equal) and Hillock's life back
     to full after a death during his fight.
   - Needs: nothing (town part: Z01-MAP).
-- [ ] B07 Hillock's numbers from the table
+- [x] B07 Hillock's numbers from the table (agent loop, test branch, 2026-11-19)
   - Game: Hillock is the unique `ZombieBossHillockNormal` (T:monstervarieties r1193): life 180, damage 101,
     experience 150, attack 1650 ms, reach 10, speed 16, skills `Melee` and `ZombieBossExtract` (extract
     takes 3000 ms, T:grantedeffects r2632). At about half life he pulls the sword out, which speeds his
