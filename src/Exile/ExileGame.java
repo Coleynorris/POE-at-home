@@ -77,6 +77,16 @@ public class ExileGame extends Game {
         }
     }
 
+    // In a capture run, a scenario made of several (CaptureScenario.takeStop) goes on to
+    // its next part instead of ending the game.
+    @Override
+    public void stop() {
+        if (captureScenario != null && captureScenario.takeStop()) {
+            return;
+        }
+        super.stop();
+    }
+
     // The zone being played, or null while the loading screen shows.
     public ZoneScene getCurrentZone() {
         return !scenes.isLoading() && scenes.getCurrent() instanceof ZoneScene zone ? zone : null;

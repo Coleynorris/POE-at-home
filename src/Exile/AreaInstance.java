@@ -1,5 +1,6 @@
 package Exile;
 
+import Engine.ChangeList;
 import Engine.Facing;
 
 import java.awt.*;
@@ -31,9 +32,10 @@ public class AreaInstance {
 
     private final AreaDefinition area;
     private final ZoneMap map;
-    private final List<Monster> monsters = new ArrayList<>();
+    // Changed during an update only through add / remove, done at its end (applyChanges).
+    private final ChangeList<Monster> monsters = new ChangeList<>();
     private final List<MonsterPack> packs = new ArrayList<>();
-    private final List<GroundItem> groundItems = new ArrayList<>();
+    private final ChangeList<GroundItem> groundItems = new ChangeList<>();
     // What the player has seen of this instance, for the minimap.
     private final ExploredArea explored;
     private double playerX;
@@ -67,7 +69,7 @@ public class AreaInstance {
         };
         boss.load(map.getAmbient());
         boss.face(Facing.DOWN_LEFT);
-        monsters.add(boss);
+        monsters.addNow(boss);
     }
 
     // The monsters come in packs of 1 to 3 placed close together (MonsterPacks
@@ -121,7 +123,7 @@ public class AreaInstance {
             monster.load(map.getAmbient());
             monster.face(facings[random.nextInt(facings.length)]);
             members.add(monster);
-            monsters.add(monster);
+            monsters.addNow(monster);
         }
         return new MonsterPack(kind, x, y, List.copyOf(members));
     }
@@ -155,7 +157,7 @@ public class AreaInstance {
 
     // Normal monsters keep away from the boss's spot, so the fight is his.
     private boolean isNearBoss(double x, double y) {
-        for (Monster monster : monsters) {
+        for (Monster monster : monsters.items()) {
             if (monster.isUnique() && Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) < BOSS_CLEARING) {
                 return true;
             }
@@ -171,8 +173,31 @@ public class AreaInstance {
         return map;
     }
 
+    // Read-only; see addMonster / removeMonster.
     public List<Monster> getMonsters() {
-        return monsters;
+        return monsters.items();
+    }
+
+    // Asked during an update (a summon): the monster joins the list when the update ends.
+    public void addMonster(Monster monster) {
+        monsters.add(monster);
+    }
+
+    public void removeMonster(Monster monster) {
+        monsters.remove(monster);
+    }
+
+    // Immediate, only outside an update (building the zone, a capture scenario's set-up).
+    public void addMonsterNow(Monster monster) {
+        monsters.addNow(monster);
+    }
+
+    public void removeMonsterNow(Monster monster) {
+        monsters.removeNow(monster);
+    }
+
+    public void removeMonstersNowIf(java.util.function.Predicate<Monster> test) {
+        monsters.removeNowIf(test);
     }
 
     // The packs the monsters were placed in (the boss is in none).
@@ -181,8 +206,33 @@ public class AreaInstance {
     }
 
     // Items lying in this instance (dropped by monsters or by the player).
+    // Read-only; see addGroundItem / removeGroundItem.
     public List<GroundItem> getGroundItems() {
-        return groundItems;
+        return groundItems.items();
+    }
+
+    // Asked during an update (a loot drop, a pick-up): done when the update ends.
+    public void addGroundItem(GroundItem item) {
+        groundItems.add(item);
+    }
+
+    public void removeGroundItem(GroundItem item) {
+        groundItems.remove(item);
+    }
+
+    // Immediate, only outside an update (a capture scenario's set-up).
+    public void addGroundItemNow(GroundItem item) {
+        groundItems.addNow(item);
+    }
+
+    public void removeGroundItemNow(GroundItem item) {
+        groundItems.removeNow(item);
+    }
+
+    // Does the monster and ground item changes asked during the update (end of ZoneScene.update).
+    public void applyChanges() {
+        monsters.apply();
+        groundItems.apply();
     }
 
     public ExploredArea getExplored() {
@@ -191,7 +241,7 @@ public class AreaInstance {
 
     public int countLivingMonsters() {
         int living = 0;
-        for (Monster monster : monsters) {
+        for (Monster monster : monsters.items()) {
             if (!monster.isDead()) {
                 living++;
             }

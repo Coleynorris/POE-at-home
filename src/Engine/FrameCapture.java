@@ -12,13 +12,14 @@ import java.util.List;
 // Screenshots for automatic checks (tools/agent-loop). Off unless the game is started with
 //   -Dcapture.dir=<folder>          where to write the screenshots and notes
 //   -Dcapture.scenario=<name>       which scripted run the game plays (the game decides)
-//   -Dcapture.maxFrames=<n>         safety stop (default 1800 frames = 30 s)
+//   -Dcapture.maxFrames=<n>         safety stop (default 3600 frames = 60 s: a scenario can
+//                                   play several others after it in the same run)
 // The game asks for a screenshot with request(name); the next finished frame is saved as
 // <folder>/<name>.png at the game's internal resolution. note(text) adds a line to
 // <folder>/notes.txt, for values a reviewer can't read from a picture.
 public final class FrameCapture {
     private static final String DIRECTORY = System.getProperty("capture.dir");
-    private static final int MAX_FRAMES = Integer.getInteger("capture.maxFrames", 1800);
+    private static final int MAX_FRAMES = Integer.getInteger("capture.maxFrames", 3600);
     private static final List<String> pending = new ArrayList<>();
     private static int frame;
 

@@ -8,4 +8,10 @@ public interface CaptureScenario {
     // Called once per update, after the game's own update.
     // updatesInZone: updates since the current zone finished loading (-1 while loading).
     void update(ExileGame game, int updatesInZone);
+
+    // Called when the game is asked to stop. A scenario that plays several others one
+    // after the other answers true to go on with the next one instead.
+    default boolean takeStop() {
+        return false;
+    }
 }

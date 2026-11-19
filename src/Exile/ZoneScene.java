@@ -41,8 +41,8 @@ public class ZoneScene extends Scene {
     // Ground Slam: a wedge in front of the player.
     private static final double SLAM_RADIUS = 230;
     private static final double SLAM_HALF_ANGLE_DEGREES = 40;
-    // Chance that a killed monster drops an item; how close the player must be to pick one up.
-    private static final double DROP_CHANCE = 0.4;
+    // Items a boss drops (other monsters: Monster.getDropChance); how close the player
+    // must be to pick one up.
     private static final int BOSS_DROPS = 4;
     // A boss's life bar shows while it is alive and the player is this close.
     private static final double BOSS_BAR_RANGE = 1400;
@@ -215,6 +215,10 @@ public class ZoneScene extends Scene {
         camera.centerOn(player.getFeetX(), player.getFeetY());
         // The ground around the player is explored, whether the minimap shows or not.
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
+        // Monsters, projectiles and ground items added or removed during this update join or
+        // leave now, once, after every loop over them is done.
+        instance.applyChanges();
+        effects.applyChanges();
     }
 
     @Override
@@ -405,7 +409,7 @@ public class ZoneScene extends Scene {
     private void dropHeldItem() {
         Item item = inventoryPanel.takeHeld();
         double angle = damageRandom.nextDouble() * Math.PI * 2;
-        instance.getGroundItems().add(new GroundItem(item, player.getFeetX() + Math.cos(angle) * 30,
+        instance.addGroundItem(new GroundItem(item, player.getFeetX() + Math.cos(angle) * 30,
                 player.getFeetY() + Math.sin(angle) * 20));
     }
 
@@ -416,7 +420,7 @@ public class ZoneScene extends Scene {
         }
         if (Math.hypot(pickingUp.x() - player.getFeetX(), pickingUp.y() - player.getFeetY()) <= PICK_UP_REACH) {
             if (player.getInventory().add(pickingUp.item())) {
-                instance.getGroundItems().remove(pickingUp);
+                instance.removeGroundItem(pickingUp);
             }
             pickingUp = null;
             hasTarget = false;
@@ -503,7 +507,9 @@ public class ZoneScene extends Scene {
             double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
             for (int i = 0; i < stats.projectiles; i++) {
                 double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
-                effects.addProjectile(player.getFeetX(), player.getFeetY(), angle + offset, stats);
+                // Fired before the projectiles move (no loop over them is running), so it
+                // joins at once and flies in this same update, as it always did.
+                effects.addProjectileNow(player.getFeetX(), player.getFeetY(), angle + offset, stats);
             }
         } else if (tags.contains(SkillTag.AREA)) {
             double radius = SLAM_RADIUS * Math.sqrt(stats.areaMultiplier);
@@ -544,6 +550,8 @@ public class ZoneScene extends Scene {
     }
 
     // Deals damage to a monster; a kill fills the flasks a little and may drop an item.
+    // Called during the update (a hit can come from inside the projectile loop), so the
+    // dropped items join the ground at the end of the update.
     private void damage(Monster monster, Damage hit) {
         boolean wasAlive = !monster.isDead();
         monster.takeHit(hit);
@@ -553,11 +561,11 @@ public class ZoneScene extends Scene {
             // A boss always drops a few items, spread around where it fell.
             // TODO: magic and rare monsters should drop more and better items (their rarity's
             // item quantity / rarity bonus, Mods MonsterMagic3-4 / MonsterRare3-4).
-            int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < DROP_CHANCE ? 1 : 0;
+            int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < monster.getDropChance() ? 1 : 0;
             for (int i = 0; i < drops; i++) {
                 double angle = Math.PI * 2 * i / Math.max(1, drops);
                 double spread = drops > 1 ? 50 : 0;
-                instance.getGroundItems().add(new GroundItem(itemGenerator.random(),
+                instance.addGroundItem(new GroundItem(itemGenerator.random(),
                         monster.getFeetX() + Math.cos(angle) * spread, monster.getFeetY() + Math.sin(angle) * spread * 0.6));
             }
         }

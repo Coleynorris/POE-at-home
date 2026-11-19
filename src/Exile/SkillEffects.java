@@ -2,6 +2,7 @@ package Exile;
 
 import Engine.Camera;
 import Engine.Canvas;
+import Engine.ChangeList;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -29,13 +30,29 @@ public class SkillEffects {
     private record Flash(double x, double y, double radius, double angle, double halfAngle, int[] left) {
     }
 
-    private final List<Projectile> projectiles = new ArrayList<>();
+    // Fired and ended projectiles join or leave at the end of the zone's update (applyChanges),
+    // so a hit that fires another one (a split, a summon) can't break the loop in update.
+    private final ChangeList<Projectile> projectiles = new ChangeList<>();
     private final List<Flash> flashes = new ArrayList<>();
     private final Random random = new Random();
 
+    // Asked during an update (from a hit: a split, a chain): the projectile joins at
+    // applyChanges and flies from the next update on.
     public void addProjectile(double x, double y, double angle, SkillStats stats) {
         projectiles.add(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
                 new double[]{PROJECTILE_RANGE}));
+    }
+
+    // Joins at once: only for code that runs while no loop over the projectiles is going
+    // on (the player's skill, released before update moves them), so it flies this update.
+    public void addProjectileNow(double x, double y, double angle, SkillStats stats) {
+        projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
+                new double[]{PROJECTILE_RANGE}));
+    }
+
+    // Does the projectile changes asked during the update (end of ZoneScene.update).
+    public void applyChanges() {
+        projectiles.apply();
     }
 
     public void addFlash(double x, double y, double radius, double angle, double halfAngle) {
@@ -45,8 +62,11 @@ public class SkillEffects {
     // Moves projectiles: one hitting a living monster deals its damage (through `hit`) and
     // is gone; one reaching a wall or its range is gone.
     public void update(List<Monster> monsters, Terrain terrain, BiConsumer<Monster, Damage> hit) {
-        for (int i = projectiles.size() - 1; i >= 0; i--) {
-            Projectile p = projectiles.get(i);
+        // Newest first, as before: it decides which of two projectiles reaching a monster in
+        // the same update hits it.
+        List<Projectile> flying = projectiles.items();
+        for (int i = flying.size() - 1; i >= 0; i--) {
+            Projectile p = flying.get(i);
             p.position()[0] += p.dx() * PROJECTILE_SPEED;
             p.position()[1] += p.dy() * PROJECTILE_SPEED;
             p.left()[0] -= PROJECTILE_SPEED;
@@ -59,7 +79,7 @@ public class SkillEffects {
                 }
             }
             if (gone) {
-                projectiles.remove(i);
+                projectiles.remove(p);
             }
         }
         for (int i = flashes.size() - 1; i >= 0; i--) {
@@ -78,7 +98,7 @@ public class SkillEffects {
             canvas.drawArc((int) (f.x() - f.radius()), (int) (f.y() - f.radius()), size, size, start,
                     (int) Math.round(Math.toDegrees(2 * f.halfAngle())), new Color(230, 190, 120, alpha));
         }
-        for (Projectile p : projectiles) {
+        for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
             canvas.drawCircle(x - 18, y - 18, 36, FIRE_OUTER);

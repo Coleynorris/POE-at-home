@@ -39,6 +39,8 @@ public class Monster extends Creature {
     protected double experiencePercent = 90;
     // Evasion rating of a level 1 monster (DefaultMonsterStats level 1: Evasion 67).
     protected double evasion = 67;
+    // Chance that it drops an item when killed (a boss always drops several, see ZoneScene).
+    protected double dropChance = 0.4;
     // Same as the path finder's grid, so every route it finds is wide enough.
     private static final double BODY_RADIUS = 12;
     private static final double UPDATES_PER_SECOND = 60;
@@ -400,5 +402,9 @@ public class Monster extends Creature {
 
     public double getExperiencePercent() {
         return experiencePercent;
+    }
+
+    public double getDropChance() {
+        return dropChance;
     }
 }
