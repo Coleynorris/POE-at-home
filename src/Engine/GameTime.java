@@ -53,6 +53,12 @@ public class GameTime {
         synchronizeTime();
     }
 
+    // Counts the frame for the FPS without waiting for the next one.
+    public void countFrame() {
+        update();
+        synchronizeTime();
+    }
+
     private void synchronizeTime() {
         syncTime = getCurrentTime();
     }

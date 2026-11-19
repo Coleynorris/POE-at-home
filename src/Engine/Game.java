@@ -35,7 +35,12 @@ public abstract class Game {
                 }
             }
             engine.drawOnScreen();
-            gameTime.synchronize();
+            if (FrameCapture.isUnpaced()) {
+                // A capture run that must fit a long scripted walk in its time limit.
+                gameTime.countFrame();
+            } else {
+                gameTime.synchronize();
+            }
         }
         engine.stop();
     }
