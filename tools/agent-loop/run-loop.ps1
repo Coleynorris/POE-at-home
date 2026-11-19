@@ -5,10 +5,14 @@
 #     repeat up to -MaxAttempts:
 #       Claude (fresh session) implements the spec        -> prompts/implementer.md
 #       the script builds and runs every capture scenario  -> screenshots + notes
-#       Antigravity reviews (agy CLI, or file handoff)     -> prompts/reviewer.md
-#       Copilot CLI reviews                                -> prompts/reviewer.md
-#       both pass  -> commit, fast-forward the test branch, tick the loop's TODO.md copy there
+#       Antigravity reviews the spec + look (agy CLI)      -> prompts/reviewer-antigravity.md
+#       Copilot CLI reviews the code + game data           -> prompts/reviewer-copilot.md
+#       DeepSeek reviews the look and gameplay through its API -> prompts/reviewer-deepseek.md
+#       (all three get the shared rules of prompts/reviewer-charter.md)
+#       weighted vote (DeepSeek 2, the others 1 each): passing weight > half the total
+#                  -> commit, fast-forward the test branch, tick the loop's TODO.md copy there
 #       otherwise  -> their findings go back to Claude for the next attempt
+#       (without DEEPSEEK_API_KEY, or with -NoDeepSeek, both other reviewers must pass)
 #     still failing -> WIP commit kept on the branch, spec marked blocked
 #   no spec left -> Claude writes the next one from TODO.md (prompts/planner.md)
 #
@@ -17,7 +21,10 @@
 #   ... -MaxFeatures 1                  stop after one feature
 #   ... -AntigravityMode session        hand reviews to an open Antigravity session instead of the agy CLI
 #   ... -AntigravityMode gemini-cli     use the gemini CLI instead
-#   ... -NoPlanner                      stop when the specs run out instead of writing new ones
+#   ... -DeepSeekModel <id>              DeepSeek model (default deepseek-flash, which takes images)
+#   ... -DeepSeekWeight 2               how much DeepSeek's vote counts (Antigravity and Copilot: 1)
+#   ... -NoDeepSeek                     review with Antigravity and Copilot only
+#   ... -NoPlanner                    stop when the specs run out instead of writing new ones
 #   ... -Push                           push the test branch after each accepted feature
 #   ... -BaseBranch test                the branch the loop works on (master/main are refused)
 param(
@@ -29,6 +36,9 @@ param(
     [string]$ImplementerModel = 'opus',
     [string]$CopilotModel = '',
     [string]$GeminiModel = '',
+    [string]$DeepSeekModel = 'deepseek-flash',   # the DeepSeek model that takes images
+    [int]$DeepSeekWeight = 2,     # Antigravity and Copilot count 1 each
+    [switch]$NoDeepSeek,
     [switch]$NoPlanner,
     [switch]$Push,
     [string]$BaseBranch = 'test',
@@ -273,14 +283,30 @@ function Invoke-CopilotReview($request) {
 
 # On automatic model selection Copilot can't name its model in the verdict ("Auto mode"),
 # but its log says which one it picked: "Copilot Fusion selected GPT-5.6 Luna because ...".
-function Set-CopilotModel($verdict, $logFile) {
-    if (-not (Test-Path $logFile)) { return }
+# The name goes into the verdict file too, so the run's record shows it.
+function Set-CopilotModel($verdict, $logFile, $verdictPath) {
+    if (-not (Test-Path $logFile) -or -not (Test-Path $verdictPath)) { return }
     $line = Select-String -Path $logFile -Pattern 'selected (.+?) because' | Select-Object -First 1
     if (-not $line) { return }
     $picked = $line.Matches[0].Groups[1].Value
     if (-not $verdict.model -or $verdict.model -match '(?i)auto|unknown') {
         $verdict | Add-Member -NotePropertyName model -NotePropertyValue "$picked (automatic selection)" -Force
+        Write-Text $verdictPath ($verdict | ConvertTo-Json -Depth 8)
     }
+}
+
+# DeepSeek has no CLI: deepseek-review.py calls its API with the screenshots attached and
+# read-only tools (web search, web pages and pictures, zoom into a screenshot, read a repo
+# file), and writes the verdict the model returns. It reviews the look and the gameplay;
+# Copilot checks the numbers against the game data.
+function Invoke-DeepSeekReview($request) {
+    $cliArgs = @('-X', 'utf8', (Join-Path $loop 'deepseek-review.py'), '--prompt', $request.prompt,
+              '--verdict', $request.verdict, '--repo', $repo, '--model', $DeepSeekModel,
+              '--timeout-min', $ReviewTimeoutMin,
+              '--inline', $request.spec, $request.reference, $request.summary)
+    if ($request.notes) { $cliArgs += $request.notes }
+    if (@($request.screenshots).Count -gt 0) { $cliArgs += @('--shots') + @($request.screenshots) }
+    Invoke-Native 'python' $cliArgs (Join-Path $request.attemptDir 'deepseek.log')
 }
 
 # TODO.md is ignored on master. On the test branch the loop keeps its own tracked copy,
@@ -329,6 +355,20 @@ if ($AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CL
 if ($AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
     throw 'gemini not found on PATH'
 }
+$reviewers = @('antigravity', 'copilot')
+$weights = @{ antigravity = 1; copilot = 1; deepseek = $DeepSeekWeight }
+if (-not $NoDeepSeek) {
+    if (-not $env:DEEPSEEK_API_KEY) {
+        Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek (both other reviewers must pass).' -ForegroundColor Yellow
+    } elseif (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+        throw 'python not found on PATH (needed for the DeepSeek reviewer; or use -NoDeepSeek)'
+    } else {
+        $reviewers += 'deepseek'
+    }
+}
+$voteWeights = ($reviewers | ForEach-Object { "$_ $($weights[$_])" }) -join ', '
+$charter = Read-Text (Join-Path $promptsDir 'reviewer-charter.md')
+$voteRule = "The reviewers vote with weights ($voteWeights); the feature is accepted when the reviewers who pass it hold more than half of the total weight."
 if ($BaseBranch -in 'master', 'main') { throw "The loop never works on ${BaseBranch}: use a test branch" }
 if ((Invoke-Git rev-parse --abbrev-ref HEAD).Trim() -ne $BaseBranch) {
     throw "Check out the $BaseBranch branch first (git switch $BaseBranch)"
@@ -412,7 +452,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $notes = Join-Path $shotsDir 'notes.txt'
         $reviews = @()
         $fingerprint = Get-TreeFingerprint
-        foreach ($reviewer in 'antigravity', 'copilot') {
+        foreach ($reviewer in $reviewers) {
             Write-Step "Review: $reviewer"
             $verdictPath = Join-Path $attemptDir "verdict-$reviewer.json"
             $request = [pscustomobject]@{
@@ -422,25 +462,27 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 notes = $(if (Test-Path $notes) { $notes } else { '' }); verdict = $verdictPath
                 minFidelity = $spec.min_fidelity; prompt = ''
             }
-            $request.prompt = New-Prompt 'reviewer.md' @{
+            $request.prompt = New-Prompt "reviewer-$reviewer.md" @{
+                CHARTER = $charter; VOTE = $voteRule; WEIGHT = $weights[$reviewer]
+                SCREENSHOT_NAMES = (($shots | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')
                 REVIEWER = $reviewer; SPEC = $request.spec; REFERENCE = $request.reference; DIFF = $diffPath
                 SUMMARY = $request.summary; SCREENSHOTS = ($shots -join "`n- "); NOTES = $request.notes
                 VERDICT = $verdictPath; MIN_FIDELITY = $spec.min_fidelity
-                MODEL_NOTE = $(if ($reviewer -eq 'copilot') {
-                    'If you can pick the model for this task, use a GPT model, not a Claude one: the implementer is Claude, and a different model family catches different mistakes. If you are on automatic model selection and cannot pick, carry on.'
-                } else { 'Use the model this session runs on.' })
-                WEB = $(if ($reviewer -eq 'antigravity') { 'yes' } else { 'only if the reference file is missing something you need' })
                 DATA_CHECK = $(if ($reviewer -eq 'copilot') {
                     'Look rows up in the extracted tables listed in GAME_DATA.md (read-only) with `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]` (e.g. `lookup.py mods Id==MonsterRare2`). Don''t use `--dump`: it writes files.'
                 } else {
-                    'You can''t run terminal commands in this session (they are refused, and a refused command ends your review without a verdict), so don''t try. Check the numbers against the values the reference file gives with their table and row; the other reviewer checks the tables themselves.'
+                    'Don''t run any: in this session they are refused, and a refused command ends your review without a verdict. Copilot checks the numbers in the game data; for a number you can see on screen, compare it with the value the reference file gives.'
                 })
             } (Join-Path $attemptDir "reviewer-$reviewer-prompt.md")
-            if ($reviewer -eq 'antigravity') { Invoke-AntigravityReview $request $verdictPath } else { Invoke-CopilotReview $request }
+            switch ($reviewer) {
+                'antigravity' { Invoke-AntigravityReview $request $verdictPath }
+                'copilot' { Invoke-CopilotReview $request }
+                'deepseek' { Invoke-DeepSeekReview $request }
+            }
             $reviewLog = Join-Path $attemptDir "$reviewer.log"
             if (-not (Test-Path $verdictPath) -and (Test-OutOfQuota $reviewLog)) { Stop-OutOfQuota $reviewer $reviewLog }
             $verdict = Read-Verdict $verdictPath $reviewer
-            if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') }
+            if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') $verdictPath }
             if ((Get-TreeFingerprint) -ne $fingerprint) {
                 $verdict.verdict = 'fail'
                 $verdict.bugs = @($verdict.bugs) + "$reviewer changed files in the repository (reviewers must only write their verdict). Review discarded."
@@ -451,10 +493,15 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             Write-Host ("{0}: {1}, fidelity {2}/10, {3} bug(s)" -f $reviewer, $verdict.verdict, $verdict.fidelity, @($verdict.bugs | Where-Object { $_ }).Count)
         }
 
-        # 4. decide
-        $failed = @($reviews | Where-Object { -not (Test-Pass $_ $spec) })
-        if ($failed.Count -eq 0) { $accepted = $true; break }
-        $feedback = "Both reviewers must pass the feature (verdict pass, no bugs, fidelity >= $($spec.min_fidelity)). Their reviews of attempt ${attempt}:`n"
+        # 4. decide: weighted vote, accepted when the passing weight is more than half the total
+        $passWeight = 0; $totalWeight = 0
+        foreach ($review in $reviews) {
+            $totalWeight += $weights[$review.reviewer]
+            if (Test-Pass $review $spec) { $passWeight += $weights[$review.reviewer] }
+        }
+        Write-Host "Vote: $passWeight of $totalWeight for (more than half needed)" -ForegroundColor Cyan
+        if ($passWeight * 2 -gt $totalWeight) { $accepted = $true; break }
+        $feedback = "The feature was rejected: $voteRule A pass means verdict pass, no bugs, fidelity >= $($spec.min_fidelity). This attempt got $passWeight of $totalWeight. Fix every bug any reviewer lists. Their reviews of attempt ${attempt}:`n"
         foreach ($review in $reviews) {
             $feedback += "`n### $($review.reviewer): $($review.verdict), fidelity $($review.fidelity)/10`n``````json`n$($review | ConvertTo-Json -Depth 6)`n``````"
         }

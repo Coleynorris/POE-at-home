@@ -11,6 +11,14 @@
 3. Check that these commands work in a terminal:
    `java -version`, `javac -version`, `claude --version`, `copilot --version`, `agy --version`
 4. Log in once in each tool, if not done already: `claude`, `copilot`, `agy`.
+5. DeepSeek (third reviewer, judges the look and gameplay against real pictures from the
+   web; its vote counts double):
+   - Make an API key at https://platform.deepseek.com (API keys) and add some credit
+     (Top up). The API is paid per use and separate from the free chat app.
+   - Save the key for your user, then open a **new** terminal:
+     `setx DEEPSEEK_API_KEY "sk-..."`
+   - Check it: `python -X utf8 tools/agent-loop/deepseek-review.py --ping`
+     (prints `model deepseek-flash…: 'ready'`).
 
 ## Each time you run it
 
@@ -19,8 +27,11 @@
 git switch test
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1 -MaxFeatures 1
 ```
-- Claude (writes the code), Antigravity (`agy`, reviewer 1, Gemini 3.8 Flash) and Copilot
-  (reviewer 2) start by themselves from this terminal. You don't open them.
+- Claude (writes the code), Antigravity (`agy`, Gemini 3.8 Flash), Copilot and DeepSeek
+  (through its API) start by themselves from this terminal. You don't open them.
+- Votes: DeepSeek 2, Antigravity 1, Copilot 1. A feature is accepted when the reviewers
+  who pass it have more than half of the votes: DeepSeek and at least one other. Without
+  `DEEPSEEK_API_KEY` (or with `-NoDeepSeek`), Antigravity and Copilot must both pass.
 - The game window opens and closes by itself a few times. Don't close it. To keep it on
   your second monitor (and out of your way: it doesn't take the keyboard), run this in
   the same terminal first: `$env:EXILE_CAPTURE_MONITOR = '1'`

@@ -9,12 +9,14 @@ specs/NNN-*.md  ──►  Claude (opus, fresh session) implements it
                        ▼
               build.ps1 + capture.ps1  (the game takes its own screenshots)
                        │
-           ┌───────────┴───────────┐
-           ▼                       ▼
-   Antigravity reviewer      Copilot CLI reviewer
-   (web refs + screenshots)  (screenshots + diff)
-           └───────────┬───────────┘
-          both pass?   │   no → findings go back to Claude (up to 3 attempts)
+       ┌───────────────┼────────────────┐
+       ▼               ▼                ▼
+  Antigravity       Copilot CLI       DeepSeek API (deepseek-review.py)
+  web refs +        screenshots +     look + gameplay: screenshots
+  screenshots       diff + tables     vs real pictures from the web
+  vote 1            vote 1            vote 2
+       └───────────────┼────────────────┘
+   passing votes > half? │ no → every review goes back to Claude (up to 3 attempts)
                        ▼
    commit on the test branch  +  tick its TODO.md copy
 ```
@@ -29,7 +31,8 @@ When the specs run out, Claude writes the next one from `TODO.md` (`prompts/plan
 | `capture.ps1` | runs one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
 | `antigravity-wait.ps1` | only for `-AntigravityMode session`: waits for a review request |
 | `ANTIGRAVITY.md` | only for `-AntigravityMode session`: the prompt to paste in an Antigravity session |
-| `prompts/` | implementer, reviewer (shared by both reviewers), planner |
+| `deepseek-review.py` | the DeepSeek reviewer: calls its API with the screenshots and read-only tools (web search, web pages and pictures, zoom into a screenshot, read a repo file) |
+| `prompts/` | implementer, planner, one reviewer prompt each (`reviewer-antigravity`: spec + look, `reviewer-copilot`: code + game data, `reviewer-deepseek`: look vs real gameplay) and the rules they share (`reviewer-charter`) |
 | `specs/` | one feature each, with acceptance criteria (`001-…` is the example) |
 | `references/` | how PoE 1 does it, with sources, one per spec |
 | `state.json` | done / blocked per spec (ignored by git) |
@@ -45,6 +48,8 @@ The game side is `src/Engine/FrameCapture.java` (off unless `-Dcapture.dir` is s
 1. Switch to the `test` branch (the loop refuses master/main, and a dirty tree).
 2. Log in once to the Claude, Copilot and Antigravity (`agy`) CLIs. The loop starts all
    three by itself; the Antigravity reviewer runs headless with Gemini 3.8 Flash (High).
+   For DeepSeek, set the `DEEPSEEK_API_KEY` environment variable (see HOW-TO-RUN.md).
+   Without it the loop runs with the two other reviewers, and both must pass.
 3. From the repo root:
    ```
    powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1 -MaxFeatures 1
@@ -53,7 +58,8 @@ The game side is `src/Engine/FrameCapture.java` (off unless `-Dcapture.dir` is s
 
 Options: `-MaxAttempts 3`, `-AntigravityModel <id>` (see `agy models`),
 `-AntigravityMode session` (hand reviews to an open Antigravity app session instead, with
-`ANTIGRAVITY.md`), `-AntigravityMode gemini-cli`, `-CopilotModel <name>`, `-NoPlanner`, `-Push`, `-Unattended`
+`ANTIGRAVITY.md`), `-AntigravityMode gemini-cli`, `-CopilotModel <name>`, `-DeepSeekModel <id>`,
+`-DeepSeekWeight 2`, `-NoDeepSeek`, `-NoPlanner`, `-Push`, `-Unattended`
 (Claude skips permission prompts. Use it only if the allowlist keeps blocking it).
 
 ## Rules the loop enforces

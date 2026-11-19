@@ -21,7 +21,8 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
      (use the plain pieces, not the `4K/` or `Console/` copies; put new pieces in an
      existing folder such as `resources/poe/ui/hud`)
 4. Review feedback from the last attempt: `{{FEEDBACK}}`. When it lists bugs or fixes,
-   fix **every** one of them before anything else. Both reviewers have to pass the feature.
+   fix **every** one of them before anything else, whichever reviewer found them. The
+   reviewers vote, and a bug any of them finds can sink the next vote.
 5. Read the code you're changing, and follow its style: plain Java, short comments that
    explain why, and names in plain English.
 
