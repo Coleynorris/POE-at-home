@@ -260,7 +260,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
 
 ### Phase B — Combat rules from the game tables (The Twilight Strand, art already there)
 
-- [ ] B01 Monster values come from the game tables, by area level
+- [x] B01 Monster values come from the game tables, by area level (agent loop, test branch, 2026-11-19)
   - Game: rule R1. Today the Drowned has 22 life and 3–6 damage typed in by hand.
   - Values: a data file under `resources/` with, per monster, the columns of rule R1 copied from
     T:monstervarieties (Drowned of the Strand = `ZombieDrownedStrand1` r1219: life 108, damage 90,
