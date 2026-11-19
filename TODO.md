@@ -227,7 +227,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
 
 ### Phase A — Engine upkeep
 
-- [ ] A01 Safe add and remove of actors during the update loop
+- [x] A01 Safe add and remove of actors during the update loop (agent loop, test branch, 2026-11-19)
   - Game: nothing visible; it stops `ConcurrentModificationException` when a monster dies, a projectile ends
     or an item drops while lists are being walked.
   - Values: adds and removes asked during an update are applied once, after the update, in the order asked.
