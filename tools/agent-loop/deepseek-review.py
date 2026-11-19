@@ -21,6 +21,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from PIL import Image
@@ -32,6 +33,11 @@ MAX_DOWNLOAD = 15 * 1024 * 1024
 USER_AGENT = 'Mozilla/5.0 (agent-loop reviewer)'
 
 FUNCTIONS = [
+    {'type': 'function', 'function': {
+        'name': 'web_search',
+        'description': 'Search the Path of Exile wiki (pathofexile.fandom.com): matching pages, and pictures with '
+                       'their URLs for view_image. Short queries work best, e.g. "minimap" or "rare monster".',
+        'parameters': {'type': 'object', 'properties': {'query': {'type': 'string'}}, 'required': ['query']}}},
     {'type': 'function', 'function': {
         'name': 'fetch_page',
         'description': 'Read a web page (e.g. a poewiki.net page or a Reddit thread): its text, '
@@ -61,7 +67,7 @@ FUNCTIONS = [
             'max_lines': {'type': 'integer', 'description': 'default 400'}},
             'required': ['path']}}},
 ]
-WEB_SEARCH = {'type': 'deepseek_web_search'}
+MAX_ANSWER_TOKENS = 32000   # a thinking model spends part of it on its reasoning
 
 
 def log(text):
@@ -121,6 +127,10 @@ def image_part(image, max_side=2048):
 
 
 def fetch_page(url):
+    # Both wikis refuse scripts on their normal pages: read the Fandom copy through its API.
+    wiki = re.match(r'(?i)^https?://(?:www\.)?(?:poewiki\.net|pathofexile\.fandom\.com)/wiki/([^?#]+)', url or '')
+    if wiki:
+        return fetch_wiki_page(urllib.parse.unquote(wiki.group(1)))
     data, charset, final_url = download(url)
     page = data.decode(charset, 'replace')
     images = []
@@ -134,6 +144,50 @@ def fetch_page(url):
     text = re.sub(r'\s+', ' ', text).strip()
     out = text[:MAX_TOOL_CHARS - 4000]
     return out + '\n\nImages on the page:\n' + '\n'.join(images[:60])
+
+
+# General search engines and poewiki.net turn scripts away (bot checks), so the search goes
+# to the Path of Exile wiki on Fandom through its MediaWiki API: pages, and pictures with
+# their file URLs (ready for view_image).
+WIKI = 'https://pathofexile.fandom.com'
+
+
+def wiki_api(params):
+    data, charset, _ = download(f'{WIKI}/api.php?format=json&' + urllib.parse.urlencode(params))
+    return json.loads(data.decode(charset, 'replace'))
+
+
+def fetch_wiki_page(title):
+    parsed = wiki_api({'action': 'parse', 'page': title, 'prop': 'text|images', 'redirects': 1}).get('parse')
+    if not parsed:
+        return f'No wiki page "{title}" on {WIKI} (poewiki.net pages are read from that copy).'
+    text = re.sub(r'(?is)<(script|style)\b.*?</\1>', ' ', parsed['text']['*'])
+    text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', text))).strip()
+    images = []
+    names = parsed.get('images', [])[:40]
+    if names:
+        info = wiki_api({'action': 'query', 'titles': '|'.join('File:' + n for n in names), 'prop': 'imageinfo', 'iiprop': 'url'})
+        for page in info.get('query', {}).get('pages', {}).values():
+            if (page.get('imageinfo') or [{}])[0].get('url'):
+                images.append(f"{page['title']}: {page['imageinfo'][0]['url']}")
+    return (f"{parsed['title']} ({WIKI}/wiki/{urllib.parse.quote(parsed['title'].replace(' ', '_'))})\n\n"
+            + text[:MAX_TOOL_CHARS - 5000] + '\n\nPictures on the page:\n' + '\n'.join(images))
+
+
+def web_search(query):
+    q = urllib.parse.quote(str(query))
+    lines = ['Wiki pages:']
+    data, charset, _ = download(f'{WIKI}/api.php?action=query&list=search&format=json&srlimit=8&srsearch={q}')
+    for hit in json.loads(data.decode(charset, 'replace')).get('query', {}).get('search', []):
+        lines.append(f"- {hit['title']}: {WIKI}/wiki/{urllib.parse.quote(hit['title'].replace(' ', '_'))}")
+    lines.append('Pictures:')
+    data, charset, _ = download(f'{WIKI}/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=10'
+                                f'&prop=imageinfo&iiprop=url&format=json&gsrsearch={q}')
+    for page in json.loads(data.decode(charset, 'replace')).get('query', {}).get('pages', {}).values():
+        info = (page.get('imageinfo') or [{}])[0]
+        if info.get('url'):
+            lines.append(f"- {page['title']}: {info['url']}")
+    return '\n'.join(lines)
 
 
 def view_image(url):
@@ -184,7 +238,9 @@ def run_tool(repo, shots, call):
     name = call['function']['name']
     try:
         arguments = json.loads(call['function'].get('arguments') or '{}')
-        if name == 'fetch_page':
+        if name == 'web_search':
+            output = web_search(arguments.get('query', ''))
+        elif name == 'fetch_page':
             output = fetch_page(arguments.get('url', ''))
         elif name == 'view_image':
             output = view_image(arguments.get('url', ''))
@@ -239,7 +295,6 @@ def main():
     parser.add_argument('--inline', nargs='*', default=[])
     parser.add_argument('--shots', nargs='*', default=[])
     parser.add_argument('--timeout-min', type=float, default=45)
-    parser.add_argument('--no-web-search', action='store_true')
     parser.add_argument('--ping', action='store_true')
     args = parser.parse_args()
 
@@ -255,53 +310,81 @@ def main():
         return
 
     shots = {os.path.basename(p): p for p in args.shots if os.path.isfile(p)}
-    tools = FUNCTIONS + ([] if args.no_web_search else [WEB_SEARCH])
     deadline = time.time() + args.timeout_min * 60
     messages = [first_message(args.prompt, args.inline, shots)]
     model_name = args.model
-    for round_number in range(1, MAX_ROUNDS + 1):
-        if time.time() > deadline:
-            sys.exit('DeepSeek: review timed out without a verdict')
-        last_round = round_number == MAX_ROUNDS
-        if last_round:
-            messages.append({'role': 'user', 'content': 'No more tool calls: answer now with the verdict JSON only.'})
-        body = {'model': args.model, 'messages': messages, 'max_tokens': 8000}
-        if not last_round:
-            body['tools'] = tools
+    max_tokens = MAX_ANSWER_TOKENS
+
+    def ask(with_tools):
+        nonlocal max_tokens, model_name
+        body = {'model': args.model, 'messages': messages, 'max_tokens': max_tokens}
+        if with_tools:
+            body['tools'] = FUNCTIONS
         try:
             reply = call_api(base_url, key, body)
         except RuntimeError as error:
-            # If this model or account doesn't offer DeepSeek's web search, go on without it.
-            if WEB_SEARCH in tools and 'deepseek_web_search' in str(error):
-                log(f'DeepSeek web search unavailable, continuing without it: {error}')
-                tools = FUNCTIONS
-                continue
-            raise
+            if 'max_tokens' in str(error) and max_tokens > 8192:   # this model allows less
+                max_tokens = 8192
+                body['max_tokens'] = max_tokens
+                reply = call_api(base_url, key, body)
+            else:
+                raise
         model_name = reply.get('model') or model_name
-        message = reply['choices'][0]['message']
-        calls = [c for c in (message.get('tool_calls') or []) if c.get('type', 'function') == 'function']
+        choice = reply['choices'][0]
+        message = choice['message']
+        usage = reply.get('usage') or {}
+        log(f"round: finish {choice.get('finish_reason')}, answer {len(message.get('content') or '')} chars, "
+            f"reasoning {len(message.get('reasoning_content') or '')} chars, tool calls {len(message.get('tool_calls') or [])}, "
+            f"tokens in {usage.get('prompt_tokens')} out {usage.get('completion_tokens')}")
+        return choice, message
+
+    def keep(message, calls):
         kept = {'role': 'assistant', 'content': message.get('content') or ''}
         if message.get('reasoning_content'):
             kept['reasoning_content'] = message['reasoning_content']   # thinking mode needs it back during tool use
         if calls:
             kept['tool_calls'] = calls
         messages.append(kept)
+
+    answer = ''
+    for round_number in range(1, MAX_ROUNDS + 1):
+        if time.time() > deadline:
+            sys.exit('DeepSeek: review timed out without a verdict')
+        if round_number == MAX_ROUNDS:
+            messages.append({'role': 'user', 'content': 'No more tool calls: answer now with the verdict JSON only.'})
+        choice, message = ask(with_tools=round_number < MAX_ROUNDS)
+        calls = message.get('tool_calls') or []
+        keep(message, calls)
         if not calls:
+            answer = message.get('content') or ''
             break
         for call in calls:
             log(f"tool {call['function']['name']} {call['function'].get('arguments')}")
             messages.append({'role': 'tool', 'tool_call_id': call['id'], 'content': run_tool(args.repo, shots, call)})
 
-    answer = messages[-1].get('content') or ''
     log(answer)
-    try:
-        verdict = parse_verdict(answer)
-    except ValueError as error:
-        messages.append({'role': 'user', 'content': f'That was not valid JSON ({error}). Answer with the verdict JSON object only.'})
-        reply = call_api(base_url, key, {'model': args.model, 'messages': messages, 'max_tokens': 8000})
-        answer = reply['choices'][0]['message'].get('content') or ''
-        log(answer)
-        verdict = parse_verdict(answer)
+    verdict = None
+    for retry in range(3):
+        try:
+            verdict = parse_verdict(answer)
+            break
+        except ValueError:
+            # The verdict is sometimes left in the reasoning, or the answer ran out of room.
+            reasoning = messages[-1].get('reasoning_content') or ''
+            try:
+                verdict = parse_verdict(reasoning)
+                log('verdict taken from the reasoning')
+                break
+            except ValueError:
+                pass
+            if retry == 2:
+                sys.exit('DeepSeek: no verdict JSON after 3 tries (see the rounds above)')
+            messages.append({'role': 'user', 'content': 'Your answer had no verdict JSON. Answer now with only the verdict JSON object '
+                             'described in the prompt, no other text, and keep each field short.'})
+            choice, message = ask(with_tools=False)
+            keep(message, [])
+            answer = message.get('content') or ''
+            log(answer)
     verdict['reviewer'] = 'deepseek'
     verdict['model'] = model_name
     with open(args.verdict, 'w', encoding='utf-8') as f:

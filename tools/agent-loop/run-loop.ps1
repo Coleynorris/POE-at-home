@@ -136,10 +136,10 @@ function Get-CodeHash($base) {
 
 # Stops the loop because a tool ran out of usage. When a reviewer stopped, $resume says
 # where: the next run picks up at the missing reviews instead of having Claude redo the code.
-function Stop-OutOfQuota($tool, $logFile, $resume = $null) {
-    $message = Get-QuotaMessage $logFile
+function Stop-OutOfQuota($tool, $logFile, $resume = $null, $reason = 'is out of usage') {
+    $message = $(if ($reason -eq 'is out of usage') { Get-QuotaMessage $logFile } else { @(Get-Content $logFile -Tail 8 -ErrorAction SilentlyContinue) })
     $branch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
-    Write-Step "STOPPED at $(Get-Date -Format 'HH:mm'): $tool is out of usage. Nothing was committed."
+    Write-Step "STOPPED at $(Get-Date -Format 'HH:mm'): $tool $reason. Nothing was committed."
     Write-Host "What $tool said (full log: $logFile):" -ForegroundColor Yellow
     foreach ($line in $message) { Write-Host "  $line" -ForegroundColor Yellow }
     if ($resume) {
@@ -153,9 +153,9 @@ function Stop-OutOfQuota($tool, $logFile, $resume = $null) {
         $next = "Nothing to keep. When the limit resets, run 'git checkout -- .' if 'git status' shows changes, then run the loop again."
     }
     Write-Host $next -ForegroundColor Yellow
-    Write-Text $stoppedPath ("$(Get-Date -Format 's') $tool is out of usage.`r`n`r`nWhat it said:`r`n" +
+    Write-Text $stoppedPath ("$(Get-Date -Format 's') $tool $reason.`r`n`r`nWhat it said:`r`n" +
         (($message | ForEach-Object { "  $_" }) -join "`r`n") + "`r`n`r`nLog: $logFile`r`n`r`n$next`r`n")
-    Send-Notice "Agent loop stopped: $tool is out of usage" (($message | Select-Object -Last 2) -join ' ')
+    Send-Notice "Agent loop stopped: $tool $reason" (($message | Select-Object -Last 2) -join ' ')
     exit 3
 }
 
@@ -321,6 +321,9 @@ function Invoke-AntigravityReview($request, $verdictPath) {
         # applied there (tested with agy 1.5.11), so the prompt tells it not to run any.
         $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.",
                   '--model', $AntigravityModel, '--add-dir', $repo, '--mode', 'accept-edits',
+                  # specs and references name files of our extraction folder; reading a file
+                  # outside the added folders is refused headless, and that ends the review
+                  '--add-dir', 'C:\Projects\poe-extract',
                   '--print-timeout', "$($ReviewTimeoutMin)m")
         Invoke-Native (Get-Agy) $cliArgs (Join-Path $request.attemptDir 'antigravity.log')
         return
@@ -627,10 +630,14 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 }
             }
             $reviewLog = Join-Path $attemptDir "$reviewer.log"
-            if (-not (Test-Path $verdictPath) -and (Test-OutOfQuota $reviewLog)) {
+            # No verdict is never a judgement of the code: the tool ran out of usage or broke.
+            # Either way the loop stops (Claude's next attempt couldn't pass a vote with a
+            # missing reviewer) and the next run carries on with the missing reviews.
+            if (-not (Test-Path $verdictPath)) {
+                $why = $(if (Test-OutOfQuota $reviewLog) { 'is out of usage' } else { 'stopped without writing a verdict (an error: see the end of its log)' })
                 Stop-OutOfQuota $reviewer $reviewLog ([pscustomobject]@{
                     kind = 'reviews'; sessionId = $sessionId; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base; runDir = $runDir
-                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = $reviewer; date = (Get-Date -Format 's') })
+                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = $reviewer; date = (Get-Date -Format 's') }) $why
             }
             $verdict = Read-Verdict $verdictPath $reviewer
             if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') $verdictPath }

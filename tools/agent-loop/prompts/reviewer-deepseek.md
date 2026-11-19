@@ -18,8 +18,12 @@ visible on screen and plainly wrong.
 - The screenshots of this build, taken by the game itself at 1920×1080, attached below:
   {{SCREENSHOT_NAMES}}.
 - Tools, all read-only:
-  - web search (DeepSeek's own search): find real PoE 1 gameplay of the same thing.
-  - `fetch_page(url)`: read a page's text, with the URLs of its images.
+  - `web_search(query)`: search the Path of Exile wiki (pages, and pictures with their
+    URLs). Short queries work best ("minimap", "rare monster", "Twilight Strand").
+  - `fetch_page(url)`: read a page's text, with the URLs of its images. poewiki.net and
+    Fandom wiki links are read from the wiki's API, so they work; other sites may refuse.
+    Official pictures on `web.poecdn.com` (patch notes, news) and YouTube thumbnails
+    (`i.ytimg.com/vi/<id>/maxresdefault.jpg`) open fine with `view_image`.
   - `view_image(url)`: look at a picture from the web (a screenshot, a wiki image, a
     video thumbnail).
   - `zoom_screenshot(name, x, y, width, height)`: enlarge part of one of our screenshots
