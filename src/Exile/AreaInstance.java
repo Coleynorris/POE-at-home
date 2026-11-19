@@ -12,7 +12,18 @@ import java.util.Random;
 // The InstanceCache keeps instances for a while, so coming back to an area finds it
 // as it was left.
 public class AreaInstance {
-    private static final int MONSTER_COUNT = 45;
+    // 22 packs of 1-3 (plus the rares) make about the 45 monsters the strand had before.
+    private static final int PACK_COUNT = 22;
+    private static final int PACK_MIN = 1;
+    private static final int PACK_MAX = 3;
+    // Shares of magic and rare-led packs: not in the game's tables (see spawnMonsters).
+    private static final double MAGIC_PACK_SHARE = 0.17;
+    private static final double RARE_PACK_SHARE = 0.08;
+    // A pack's monsters stand within this distance of its centre, this far apart from each
+    // other; pack centres are at least PACK_GAP apart, so packs read as separate groups.
+    private static final double PACK_RADIUS = 95;
+    private static final double PACK_SPACING = 50;
+    private static final double PACK_GAP = 420;
     // Monsters keep this far from where the player arrives.
     private static final double SAFE_DISTANCE = 900;
     private static final double MONSTER_RADIUS = 20;
@@ -21,6 +32,7 @@ public class AreaInstance {
     private final AreaDefinition area;
     private final ZoneMap map;
     private final List<Monster> monsters = new ArrayList<>();
+    private final List<MonsterPack> packs = new ArrayList<>();
     private final List<GroundItem> groundItems = new ArrayList<>();
     private double playerX;
     private double playerY;
@@ -55,27 +67,87 @@ public class AreaInstance {
         monsters.add(boss);
     }
 
+    // The monsters come in packs of 1 to 3 placed close together (MonsterPacks
+    // Act1-ZombieDrownedStrand: MinCount 1, MaxCount 3). Which packs are magic or led by a
+    // rare isn't in the game's tables: about 17% are all magic and 8% are led by one rare
+    // (that rare comes on top of the pack's normal monsters); the rest are normal. The
+    // kinds are dealt from a shuffled list in those shares, so every instance has some of each.
     private void spawnMonsters(Random random) {
         List<Point> floor = map.getFloorTiles();
+        if (floor.isEmpty()) {
+            return;
+        }
         ZoneObjects objects = ZoneObjects.load(map);
         Ground ground = new Ground(Terrain.load(map), objects);
-        Facing[] facings = Facing.values();
+        List<MonsterPack.Kind> kinds = new ArrayList<>();
+        int magic = (int) Math.round(PACK_COUNT * MAGIC_PACK_SHARE);
+        int rare = (int) Math.round(PACK_COUNT * RARE_PACK_SHARE);
+        for (int i = 0; i < PACK_COUNT; i++) {
+            kinds.add(i < magic ? MonsterPack.Kind.MAGIC : i < magic + rare ? MonsterPack.Kind.RARE_LED
+                    : MonsterPack.Kind.NORMAL);
+        }
+        java.util.Collections.shuffle(kinds, random);
         int attempts = 0;
-        int bosses = monsters.size();
-        while (monsters.size() < MONSTER_COUNT + bosses && attempts < MONSTER_COUNT * 50 && !floor.isEmpty()) {
+        while (!kinds.isEmpty() && attempts < PACK_COUNT * 200) {
             attempts++;
             Point tile = floor.get(random.nextInt(floor.size()));
             double x = map.centerX(tile);
             double y = map.centerY(tile);
             if (Math.hypot(x - map.getSpawnX(), y - map.getSpawnY()) < SAFE_DISTANCE
-                    || !ground.canStandAt(x, y, MONSTER_RADIUS) || isNearBoss(x, y)) {
+                    || !ground.canStandAt(x, y, MONSTER_RADIUS) || isNearBoss(x, y) || isNearPack(x, y)) {
                 continue;
             }
-            Monster monster = new Monster(x, y, random.nextLong());
+            packs.add(spawnPack(kinds.remove(kinds.size() - 1), x, y, ground, random));
+        }
+    }
+
+    // One pack around (x, y): its rare (if any) in the middle, the others around it.
+    private MonsterPack spawnPack(MonsterPack.Kind kind, double x, double y, Ground ground, Random random) {
+        Facing[] facings = Facing.values();
+        int size = PACK_MIN + random.nextInt(PACK_MAX - PACK_MIN + 1) + (kind == MonsterPack.Kind.RARE_LED ? 1 : 0);
+        List<Monster> members = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            double[] spot = i == 0 ? new double[]{x, y} : freeSpotNear(x, y, members, ground, random);
+            if (spot == null) {
+                break;
+            }
+            Monster monster = new Monster(spot[0], spot[1], random.nextLong());
+            Rarity rarity = kind == MonsterPack.Kind.MAGIC ? Rarity.MAGIC
+                    : kind == MonsterPack.Kind.RARE_LED && i == 0 ? Rarity.RARE : Rarity.NORMAL;
+            MonsterModifiers.give(monster, rarity, random);
             monster.load(map.getAmbient());
             monster.face(facings[random.nextInt(facings.length)]);
+            members.add(monster);
             monsters.add(monster);
         }
+        return new MonsterPack(kind, x, y, List.copyOf(members));
+    }
+
+    // A spot close to a pack's centre where a monster can stand, not on top of the others.
+    private double[] freeSpotNear(double x, double y, List<Monster> members, Ground ground, Random random) {
+        for (int tries = 0; tries < 40; tries++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double distance = PACK_SPACING + random.nextDouble() * (PACK_RADIUS - PACK_SPACING);
+            double sx = x + Math.cos(angle) * distance;
+            double sy = y + Math.sin(angle) * distance;
+            boolean free = ground.canStandAt(sx, sy, MONSTER_RADIUS);
+            for (Monster other : members) {
+                free &= Math.hypot(other.getFeetX() - sx, other.getFeetY() - sy) >= PACK_SPACING;
+            }
+            if (free) {
+                return new double[]{sx, sy};
+            }
+        }
+        return null;
+    }
+
+    private boolean isNearPack(double x, double y) {
+        for (MonsterPack pack : packs) {
+            if (Math.hypot(pack.centreX() - x, pack.centreY() - y) < PACK_GAP) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Normal monsters keep away from the boss's spot, so the fight is his.
@@ -98,6 +170,11 @@ public class AreaInstance {
 
     public List<Monster> getMonsters() {
         return monsters;
+    }
+
+    // The packs the monsters were placed in (the boss is in none).
+    public List<MonsterPack> getPacks() {
+        return java.util.Collections.unmodifiableList(packs);
     }
 
     // Items lying in this instance (dropped by monsters or by the player).

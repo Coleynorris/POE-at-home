@@ -54,6 +54,12 @@ public class ZoneScene extends Scene {
     private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
     private static final int DRAW_MARGIN = 300;
+    // The part of the screen over a monster that counts as pointing at it (world pixels
+    // around its feet: about the size of a Drowned's body).
+    private static final double HOVER_HALF_WIDTH = 32;
+    private static final double HOVER_HEIGHT = 120;
+    private static final double HOVER_BELOW_FEET = 15;
+    private static final int PLATE_UNDER_BOSS_BAR = 12;
 
     private final AreaGraph graph;
     private final AreaDefinition area;
@@ -235,6 +241,15 @@ public class ZoneScene extends Scene {
 
     public Player getPlayer() {
         return player;
+    }
+
+    public Camera getCamera() {
+        return camera;
+    }
+
+    // Loads a monster added after the zone was made (capture scenarios) with the zone's light.
+    public void prepare(Monster monster) {
+        monster.load(map.getAmbient());
     }
 
     // C opens or closes the character screen, I the inventory; H hurts the player (to
@@ -420,8 +435,8 @@ public class ZoneScene extends Scene {
                 double dx = monster.getFeetX() - player.getFeetX();
                 double dy = monster.getFeetY() - player.getFeetY();
                 double off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle)));
-                if (Math.hypot(dx, dy) <= radius && off <= half) {
-                    damage(monster, stats.rollDamage(damageRandom));
+                if (Math.hypot(dx, dy) <= radius && off <= half && hits(monster, tags)) {
+                    damage(monster, stats.rollHit(damageRandom));
                 }
             }
         } else {
@@ -438,20 +453,28 @@ public class ZoneScene extends Scene {
                     target = monster;
                 }
             }
-            if (target != null) {
-                damage(target, stats.rollDamage(damageRandom));
+            if (target != null && hits(target, tags)) {
+                damage(target, stats.rollHit(damageRandom));
             }
         }
     }
 
+    // Attacks can be evaded (the monster's evasion against the player's accuracy); spells always hit.
+    private boolean hits(Monster monster, Set<SkillTag> tags) {
+        return !tags.contains(SkillTag.ATTACK)
+                || damageRandom.nextDouble() < monster.chanceToBeHit(player.getStats().get(Stat.ACCURACY));
+    }
+
     // Deals damage to a monster; a kill fills the flasks a little and may drop an item.
-    private void damage(Monster monster, double amount) {
+    private void damage(Monster monster, Damage hit) {
         boolean wasAlive = !monster.isDead();
-        monster.takeDamage(amount);
+        monster.takeHit(hit);
         if (wasAlive && monster.isDead()) {
             player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
             player.gainExperience(Experience.forKill(area.getLevel(), player.getLevel(), monster.getExperiencePercent()));
             // A boss always drops a few items, spread around where it fell.
+            // TODO: magic and rare monsters should drop more and better items (their rarity's
+            // item quantity / rarity bonus, Mods MonsterMagic3-4 / MonsterRare3-4).
             int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < DROP_CHANCE ? 1 : 0;
             for (int i = 0; i < drops; i++) {
                 double angle = Math.PI * 2 * i / Math.max(1, drops);
@@ -470,8 +493,8 @@ public class ZoneScene extends Scene {
             double distance = Math.hypot(dx, dy);
             boolean inFront = aimLength == 0 || distance == 0
                     || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
-            if (distance <= ATTACK_REACH && inFront) {
-                damage(monster, player.rollMeleeDamage(damageRandom));
+            if (distance <= ATTACK_REACH && inFront && hits(monster, Set.of(SkillTag.ATTACK))) {
+                damage(monster, Damage.physical(player.rollMeleeDamage(damageRandom)));
             }
         }
     }
@@ -565,12 +588,18 @@ public class ZoneScene extends Scene {
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         hud.draw(canvas, player, mouse.getX(), mouse.getY());
+        int plateTop = 0;
         for (Monster monster : instance.getMonsters()) {
             if (monster.isUnique() && !monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
                     monster.getFeetY() - player.getFeetY()) < BOSS_BAR_RANGE) {
-                hud.drawBossBar(canvas, monster);
+                plateTop = hud.drawBossBar(canvas, monster) + PLATE_UNDER_BOSS_BAR;
                 break;
             }
+        }
+        // The hovered monster's name plate goes under the boss bar while that shows.
+        Monster target = monsterAt(mouse.getX(), mouse.getY());
+        if (target != null) {
+            hud.drawNamePlate(canvas, target, plateTop);
         }
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
@@ -591,6 +620,26 @@ public class ZoneScene extends Scene {
         if (hovered != null) {
             ItemTooltip.draw(canvas, hovered, mouse.getX(), mouse.getY());
         }
+    }
+
+    // The living monster under the mouse (the front-most one), for its name plate; none
+    // while the mouse is over an open window. Bosses have their own bar instead.
+    public Monster monsterAt(int screenX, int screenY) {
+        if (inventoryPanel.contains(screenX, screenY) || characterPanel.contains(screenX, screenY)) {
+            return null;
+        }
+        double x = camera.toWorldX(screenX);
+        double y = camera.toWorldY(screenY);
+        Monster found = null;
+        for (Monster monster : instance.getMonsters()) {
+            boolean over = Math.abs(x - monster.getFeetX()) <= HOVER_HALF_WIDTH
+                    && y >= monster.getFeetY() - HOVER_HEIGHT && y <= monster.getFeetY() + HOVER_BELOW_FEET;
+            if (over && !monster.isDead() && !monster.isUnique()
+                    && (found == null || monster.getDepth() > found.getDepth())) {
+                found = monster;
+            }
+        }
+        return found;
     }
 
     // Item names on the ground, in a dark box with the colour of their rarity, as in PoE.

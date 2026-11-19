@@ -13,6 +13,8 @@ import java.util.Random;
 //          the player is still in reach and in front; then waits before swinging again,
 //   gives up the chase if the player gets far away.
 // Big hits make it flinch (which interrupts its swing); at 0 life it dies.
+// A monster can be normal, magic or rare (MonsterModifiers): magic and rare ones have
+// modifiers and the bonuses of their rarity.
 public class Monster extends Creature {
     // Defaults: a Drowned zombie of the Twilight Strand (level 1). Values are estimates
     // except the experience (MonsterVarieties: Drowned 90%). Other kinds (Hillock) change
@@ -34,8 +36,40 @@ public class Monster extends Creature {
     protected double stunShare = 0.25;
     // Experience it gives, in percent of a normal monster of its level.
     protected double experiencePercent = 90;
+    // Evasion rating of a level 1 monster (DefaultMonsterStats level 1: Evasion 67).
+    protected double evasion = 67;
     // Same as the path finder's grid, so every route it finds is wide enough.
     private static final double BODY_RADIUS = 12;
+    private static final double UPDATES_PER_SECOND = 60;
+    // Energy shield (Resplendent): starts recharging 2 s after the last hit, at 33.3% of
+    // its maximum per second (PoE 1 base values, poewiki "Energy shield"; not in the tables).
+    private static final double SHIELD_DELAY_SECONDS = 2;
+    private static final double SHIELD_RECHARGE_PER_SECOND = 1 / 3.0;
+
+    // Rarity and modifiers (normal monsters have none); see MonsterModifiers.
+    private Rarity rarity = Rarity.NORMAL;
+    private final List<MonsterMod> modifiers = new java.util.ArrayList<>();
+    private String rareName;
+    // Values before the rarity bonus, for checks: base life, and life with the modifiers.
+    private double baseLife;
+    private double lifeBeforeRarity;
+    private double damageMultiplier = 1;
+    private double attackSpeed = 1;
+    // Defences from modifiers (percent).
+    private double physicalReduction;
+    private double fireResistance;
+    private double coldResistance;
+    private double lightningResistance;
+    // Share of its physical damage added as each element (percent).
+    private double addedFire;
+    private double addedCold;
+    private double addedLightning;
+    private double maximumShield;
+    private double shield;
+    private int shieldDelayUpdates;
+    private int updatesSinceHit;
+    private final double spawnX;
+    private final double spawnY;
 
     // Largest search for a route (cells): enough to go around a cliff, cheap enough
     // for many monsters.
@@ -57,6 +91,8 @@ public class Monster extends Creature {
     // sheets: one sprite sheet per Creature.State.
     protected Monster(double feetX, double feetY, long seed, String[] sheets) {
         super(feetX, feetY, sheets);
+        spawnX = feetX;
+        spawnY = feetY;
         random = new Random(seed);
         // Spread the route searches of different monsters over different updates.
         repathIn = random.nextInt(REPATH_UPDATES);
@@ -68,6 +104,7 @@ public class Monster extends Creature {
         if (isDead()) {
             return;
         }
+        rechargeShield();
         if (cooldown > 0) {
             cooldown--;
         }
@@ -100,9 +137,10 @@ public class Monster extends Creature {
             face(Facing.fromVector(dx, dy));
             if (cooldown == 0) {
                 chooseAttack();
-                attack();
+                // Magic and rare monsters swing faster (their rarity's attack speed bonus).
+                playAttack(attackSpeed);
                 hitDone = false;
-                cooldown = attackCooldown + getStateDuration(State.ATTACK);
+                cooldown = (int) Math.round((attackCooldown + getStateDuration(State.ATTACK)) / attackSpeed);
             } else {
                 stop();
             }
@@ -129,7 +167,7 @@ public class Monster extends Creature {
     }
 
     private void landBlow(Player player, double dx, double dy, double distance) {
-        if (hitDone || getStateUpdates() < getStateDuration(State.ATTACK) * hitMoment) {
+        if (hitDone || getStateProgress() < hitMoment) {
             return;
         }
         hitDone = true;
@@ -137,23 +175,105 @@ public class Monster extends Creature {
         boolean inFront = distance == 0
                 || (dx * Math.cos(facingAngle) + dy * Math.sin(facingAngle)) / distance > 0.2;
         if (distance <= hitReach && inFront) {
-            player.takeDamage(minDamage + random.nextDouble() * (maxDamage - minDamage));
+            player.takeHit(rollHit());
         }
     }
 
-    // Loses life (a big hit also makes it flinch, interrupting a swing); at 0 it dies.
+    // One blow: its physical roll, and the elemental damage its modifiers add to it.
+    public Damage rollHit() {
+        double physical = (minDamage + random.nextDouble() * (maxDamage - minDamage)) * damageMultiplier;
+        return new Damage(physical, physical * addedFire / 100, physical * addedCold / 100,
+                physical * addedLightning / 100);
+    }
+
+    // A physical hit.
     public void takeDamage(double amount) {
+        takeHit(Damage.physical(amount));
+    }
+
+    // Loses life after its defences (physical damage reduction, resistances); its energy
+    // shield, if any, is lost first. A big hit makes it flinch (interrupting a swing); at 0 it dies.
+    public void takeHit(Damage damage) {
         fillLife();
+        double amount = afterDefences(damage);
         if (isDead() || amount <= 0) {
             return;
         }
         chasing = true;
-        life -= amount;
+        updatesSinceHit = 0;
+        double absorbed = Math.min(shield, amount);
+        shield -= absorbed;
+        life -= amount - absorbed;
         if (life <= 0) {
             life = 0;
             die();
         } else if (amount >= maximumLife * stunShare) {
             setState(State.FLINCH);
+        }
+    }
+
+    // What is left of a hit after its defences.
+    public double afterDefences(Damage damage) {
+        return damage.physical() * (1 - physicalReduction / 100)
+                + damage.fire() * (1 - fireResistance / 100)
+                + damage.cold() * (1 - coldResistance / 100)
+                + damage.lightning() * (1 - lightningResistance / 100);
+    }
+
+    // Chance (0 to 1) that an attack with this accuracy hits it, PoE 1's formula
+    // (poewiki "Accuracy"): 1.25 x accuracy / (accuracy + (evasion x 0.2) ^ 0.9), 5% to 100%.
+    public double chanceToBeHit(double accuracy) {
+        double chance = 1.25 * accuracy / (accuracy + Math.pow(evasion * 0.2, 0.9));
+        return Math.max(0.05, Math.min(1, chance));
+    }
+
+    // Makes it magic or rare (called once, when it spawns): its modifiers and the bonuses
+    // of its rarity change its life, damage, speed, defences and experience.
+    void becomeRarity(Rarity rarity, MonsterModifiers.RarityRules rules, List<MonsterMod> mods, String rareName) {
+        this.rarity = rarity;
+        this.rareName = rareName;
+        modifiers.clear();
+        modifiers.addAll(mods);
+        baseLife = maximumLife;
+        double increasedLife = 0;
+        double increasedEvasion = 0;
+        double shieldShare = 0;
+        double shieldDelayFaster = 0;
+        for (MonsterMod mod : mods) {
+            increasedLife += mod.get("maximum_life_+%");
+            increasedEvasion += mod.get("evasion_rating_+%");
+            physicalReduction += mod.get("base_additional_physical_damage_reduction_%");
+            fireResistance += mod.get("base_fire_damage_resistance_%");
+            coldResistance += mod.get("base_cold_damage_resistance_%");
+            lightningResistance += mod.get("base_lightning_damage_resistance_%");
+            addedFire += mod.get("physical_damage_%_to_add_as_fire");
+            addedCold += mod.get("physical_damage_%_to_add_as_cold");
+            addedLightning += mod.get("physical_damage_%_to_add_as_lightning");
+            shieldShare += mod.get("maximum_life_%_to_add_as_maximum_energy_shield");
+            shieldDelayFaster += mod.get("energy_shield_delay_-%");
+        }
+        lifeBeforeRarity = baseLife * (1 + increasedLife / 100);
+        maximumLife = lifeBeforeRarity * (1 + rules.lifeFinal() / 100);
+        evasion *= 1 + increasedEvasion / 100;
+        maximumShield = maximumLife * shieldShare / 100;
+        shieldDelayUpdates = (int) Math.round(SHIELD_DELAY_SECONDS / (1 + shieldDelayFaster / 100) * UPDATES_PER_SECOND);
+        experiencePercent *= 1 + rules.experience() / 100;
+        // "attack speed +X% and damage -X% final" comes with the rarity's own damage bonus.
+        attackSpeed = 1 + rules.attackSpeed() / 100;
+        damageMultiplier = (1 + rules.damageFinal() / 100) * (1 - rules.attackSpeed() / 100);
+        setSpeed(getSpeed() * (1 + rules.movement() / 100));
+        if (!isDead()) {
+            life = maximumLife;
+            shield = maximumShield;
+        }
+    }
+
+    private void rechargeShield() {
+        if (maximumShield <= 0 || shield >= maximumShield) {
+            return;
+        }
+        if (++updatesSinceHit >= shieldDelayUpdates) {
+            shield = Math.min(maximumShield, shield + maximumShield * SHIELD_RECHARGE_PER_SECOND / UPDATES_PER_SECOND);
         }
     }
 
@@ -172,9 +292,90 @@ public class Monster extends Creature {
         return maximumLife;
     }
 
-    // Name shown over its life bar (unique monsters), or null.
+    // Name shown on its name plate (rares: their own name) or over a boss's life bar.
     public String getName() {
-        return null;
+        return rareName != null ? rareName : getTypeName();
+    }
+
+    // The kind of monster (MonsterVarieties.Name), shown under a rare's own name.
+    public String getTypeName() {
+        return "Drowned";
+    }
+
+    public Rarity getRarity() {
+        return rarity;
+    }
+
+    public List<MonsterMod> getModifiers() {
+        return java.util.Collections.unmodifiableList(modifiers);
+    }
+
+    public List<String> getModifierNames() {
+        List<String> names = new java.util.ArrayList<>();
+        for (MonsterMod mod : modifiers) {
+            names.add(mod.name());
+        }
+        return names;
+    }
+
+    public double getBaseLife() {
+        return rarity == Rarity.NORMAL ? maximumLife : baseLife;
+    }
+
+    // Maximum life with its modifiers but before the rarity bonus.
+    public double getLifeBeforeRarity() {
+        return rarity == Rarity.NORMAL ? maximumLife : lifeBeforeRarity;
+    }
+
+    public double getEnergyShield() {
+        return shield;
+    }
+
+    public double getMaximumEnergyShield() {
+        return maximumShield;
+    }
+
+    public double getEvasion() {
+        return evasion;
+    }
+
+    public double getDamageMultiplier() {
+        return damageMultiplier;
+    }
+
+    public double getAttackSpeed() {
+        return attackSpeed;
+    }
+
+    public double getMinDamage() {
+        return minDamage;
+    }
+
+    public double getMaxDamage() {
+        return maxDamage;
+    }
+
+    public double getPhysicalReduction() {
+        return physicalReduction;
+    }
+
+    // Fire, cold and lightning resistance (percent).
+    public double[] getResistances() {
+        return new double[]{fireResistance, coldResistance, lightningResistance};
+    }
+
+    // Share of its physical damage added as fire, cold and lightning (percent).
+    public double[] getAddedElements() {
+        return new double[]{addedFire, addedCold, addedLightning};
+    }
+
+    // Where it was placed when the instance was made.
+    public double getSpawnX() {
+        return spawnX;
+    }
+
+    public double getSpawnY() {
+        return spawnY;
     }
 
     // Unique monsters (bosses): a life bar at the top of the screen, more loot.

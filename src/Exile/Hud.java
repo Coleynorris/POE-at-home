@@ -73,8 +73,24 @@ public class Hud {
     private final BufferedImage bossOrnament = load("ActBossOrnament", 1);
     private static final int BOSS_BAR_TOP = 230;
 
-    // Draws a boss's name and life bar at the top middle of the screen.
-    public void drawBossBar(Canvas canvas, Monster boss) {
+    // The name plate of the hovered monster: the game's frame pictures at their 1080p size
+    // (EntityFrame<Rarity>..., EntityLifeBar), under the help text at the top of the screen.
+    private static final int PLATE_TOP = 140;
+    private static final int PLATE_NAME_SIZE = 30;
+    private static final int PLATE_LINE_SIZE = 22;
+    private static final int PLATE_FRAME_GAP = 2;
+    private static final int PLATE_NAME_MARGIN = 80;
+    private static final int SEE_THROUGH = 100;
+    private static final Color PLATE_KIND = new Color(200, 200, 200);
+    private static final Color PLATE_MODIFIER = new Color(136, 136, 255);
+    private static final Color PLATE_BAR_BACK = new Color(0, 0, 0, 200);
+    private final java.util.EnumMap<Rarity, BufferedImage[]> plateFrames = new java.util.EnumMap<>(Rarity.class);
+    private final BufferedImage lifeBar = ImageLoader.load(ART + "EntityLifeBar.png");
+    private PlateWindow plateWindow;
+
+    // Draws a boss's name and life bar at the top middle of the screen; returns the
+    // bottom of the bar, so a name plate can go under it.
+    public int drawBossBar(Canvas canvas, Monster boss) {
         int width = bossMiddle.getWidth();
         int x = (Config.GAME_WIDTH - width) / 2;
         int y = BOSS_BAR_TOP;
@@ -97,6 +113,143 @@ public class Hud {
         String life = (int) Math.ceil(boss.getLife()) + " / " + (int) boss.getMaximumLife();
         drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(life)) / 2, fillTop + bossFill.getHeight() / 2 + 8,
                 life, Color.WHITE);
+        return y + bossMiddle.getHeight();
+    }
+
+    // The name plate of the monster under the mouse, at the top middle of the screen as in
+    // PoE: its name in the colour of its rarity (a rare's own name, then its kind), the
+    // game's frame for that rarity (EntityFrame<Rarity>, left / repeat / middle / repeat /
+    // right) with the life bar in its window, and a magic or rare monster's modifiers under it.
+    public void drawNamePlate(Canvas canvas, Monster monster) {
+        drawNamePlate(canvas, monster, PLATE_TOP);
+    }
+
+    // top: where the plate starts (lower than usual while a boss bar shows).
+    public void drawNamePlate(Canvas canvas, Monster monster, int top) {
+        Rarity rarity = monster.getRarity();
+        BufferedImage[] frame = plateFrames.computeIfAbsent(rarity, Hud::loadPlateFrame);
+        BufferedImage left = frame[0];
+        BufferedImage middle = frame[1];
+        BufferedImage right = frame[2];
+        BufferedImage repeat = frame[3];
+        if (plateWindow == null) {
+            plateWindow = measureWindow(left, middle, repeat, right);
+        }
+        int y = Math.max(PLATE_TOP, top);
+        canvas.setFontSize(PLATE_NAME_SIZE);
+        String name = monster.getName();
+        int nameWidth = canvas.getTextWidth(name);
+        y += PLATE_NAME_SIZE;
+        drawText(canvas, (Config.GAME_WIDTH - nameWidth) / 2, y, name, plateColour(rarity));
+        if (rarity == Rarity.RARE) {
+            canvas.setFontSize(PLATE_LINE_SIZE);
+            String kind = monster.getTypeName();
+            y += PLATE_LINE_SIZE + 4;
+            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(kind)) / 2, y, kind, PLATE_KIND);
+        }
+        // Enough repeat pieces on each side for the frame to be wider than the name.
+        int fixed = left.getWidth() + middle.getWidth() + right.getWidth();
+        int repeats = Math.max(1, (int) Math.ceil((nameWidth + PLATE_NAME_MARGIN - fixed) / (2.0 * repeat.getWidth())));
+        int width = fixed + 2 * repeats * repeat.getWidth();
+        int x = (Config.GAME_WIDTH - width) / 2;
+        int frameTop = y + PLATE_FRAME_GAP;
+        // Life bar: a dark back, then the game's bar picture stretched to the share of life left.
+        int barX = x + plateWindow.x;
+        int barY = frameTop + plateWindow.y;
+        int barWidth = width - plateWindow.x - plateWindow.width;
+        canvas.drawRectangle(barX, barY, barWidth, plateWindow.height, PLATE_BAR_BACK);
+        int filled = (int) Math.round(barWidth * Math.max(0, Math.min(1, monster.getLife() / monster.getMaximumLife())));
+        if (filled > 0) {
+            canvas.drawImage(lifeBar, barX, barY, filled, plateWindow.height);
+        }
+        int pieceX = x;
+        canvas.drawImage(left, pieceX, frameTop);
+        pieceX += left.getWidth();
+        for (int i = 0; i < repeats; i++, pieceX += repeat.getWidth()) {
+            canvas.drawImage(repeat, pieceX, frameTop);
+        }
+        canvas.drawImage(middle, pieceX, frameTop);
+        pieceX += middle.getWidth();
+        for (int i = 0; i < repeats; i++, pieceX += repeat.getWidth()) {
+            canvas.drawImage(repeat, pieceX, frameTop);
+        }
+        canvas.drawImage(right, pieceX, frameTop);
+        // Modifiers, one per line, under the frame.
+        canvas.setFontSize(PLATE_LINE_SIZE);
+        y = frameTop + plateWindow.bottom;
+        for (String modifier : monster.getModifierNames()) {
+            y += PLATE_LINE_SIZE + 2;
+            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(modifier)) / 2, y, modifier, PLATE_MODIFIER);
+        }
+    }
+
+    // Normal names are white (the game's Rarity table: Normal #FFFFFF); magic and rare use
+    // this project's rarity colours (PoE's item text colours, easier to read than the
+    // table's #4040FF / #FFFF30 on a dark frame).
+    private static Color plateColour(Rarity rarity) {
+        return rarity == Rarity.NORMAL ? Color.WHITE : rarity.getColour();
+    }
+
+    private static BufferedImage[] loadPlateFrame(Rarity rarity) {
+        String kind = switch (rarity) {
+            case NORMAL -> "Normal";
+            case MAGIC -> "Magic";
+            case RARE -> "Rare";
+        };
+        String[] parts = {"Left", "Middle", "Right", "Repeat"};
+        BufferedImage[] pictures = new BufferedImage[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            pictures[i] = ImageLoader.load(ART + "EntityFrame" + kind + parts[i] + ".png");
+        }
+        return pictures;
+    }
+
+    // Where the see-through window for the life bar is in the frame pictures: its left
+    // inset (x), top (y), right inset (width), height, and where the frame's art ends at
+    // the bottom (bottom). Measured on the pictures, so it follows the game's art.
+    private record PlateWindow(int x, int y, int width, int height, int bottom) {
+    }
+
+    private static PlateWindow measureWindow(BufferedImage left, BufferedImage middle, BufferedImage repeat,
+                                             BufferedImage right) {
+        int column = repeat.getWidth() / 2;
+        int top = -1;
+        int bottom = -1;
+        int bestTop = 0;
+        int bestHeight = 0;
+        for (int row = 0; row <= repeat.getHeight(); row++) {
+            boolean clear = row < repeat.getHeight() && alpha(repeat, column, row) < SEE_THROUGH;
+            if (clear && top < 0) {
+                top = row;
+            } else if (!clear && top >= 0) {
+                if (row - top > bestHeight) {
+                    bestTop = top;
+                    bestHeight = row - top;
+                }
+                top = -1;
+            }
+        }
+        // The middle piece's ornament hangs lowest: the modifier lines start under it.
+        for (int row = middle.getHeight() - 1; row >= 0 && bottom < 0; row--) {
+            if (alpha(middle, middle.getWidth() / 2, row) >= SEE_THROUGH) {
+                bottom = row + 1;
+            }
+        }
+        int middleRow = bestTop + bestHeight / 2;
+        int leftInset = left.getWidth();
+        while (leftInset > 0 && alpha(left, leftInset - 1, middleRow) < SEE_THROUGH) {
+            leftInset--;
+        }
+        int rightInset = 0;
+        while (rightInset < right.getWidth() && alpha(right, rightInset, middleRow) < SEE_THROUGH) {
+            rightInset++;
+        }
+        rightInset = right.getWidth() - rightInset;
+        return new PlateWindow(leftInset, bestTop, rightInset, bestHeight, bottom);
+    }
+
+    private static int alpha(BufferedImage image, int x, int y) {
+        return image.getRGB(x, y) >>> 24;
     }
 
     public void draw(Canvas canvas, Player player) {

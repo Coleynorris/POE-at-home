@@ -20,6 +20,12 @@ public class SkillStats {
                 + minFire + random.nextDouble() * (maxFire - minFire);
     }
 
+    // One damage roll of a hit, by type (so monster resistances apply to its fire part).
+    public Damage rollHit(java.util.Random random) {
+        return new Damage(minPhysical + random.nextDouble() * (maxPhysical - minPhysical),
+                minFire + random.nextDouble() * (maxFire - minFire), 0, 0);
+    }
+
     // Average damage of a hit, for display.
     public double averageDamage() {
         return (minPhysical + maxPhysical + minFire + maxFire) / 2;

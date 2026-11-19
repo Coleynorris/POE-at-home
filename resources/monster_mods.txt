@@ -1,0 +1,31 @@
+# Monster rarities and modifiers, from PoE 1's own tables (dumped with poe_data_tools).
+# Fields are separated by tabs.
+#
+# rarity  <RARITY> <min mods> <max mods> <max prefixes> <max suffixes>
+#         <life +% final> <experience +%> <damage +% final> <movement +%> <attack speed +% (and damage -% final)>
+#   counts: Rarity rows 1 (Magic) and 2 (Rare): MinMods, MaxMods, MaxPrefix, MaxSuffix
+#   life:   Mods MonsterMagic2 / MonsterRare2      monster_life_+%_final_from_rarity
+#   xp:     Mods MonsterMagic1 / MonsterRare1      monster_slain_experience_+%
+#   damage: Mods MonsterMagic5 / MonsterRare5      monster_rarity_damage_+%_final
+#   speed:  Mods MonsterMagic8 / MonsterRare8      base_movement_velocity_+%
+#   attack: Mods MonsterMagic9 / MonsterRare9      monster_rarity_attack_cast_speed_+%_and_damage_-%_final
+rarity	MAGIC	1	2	1	1	148	250	30	10	20
+rarity	RARE	4	6	3	3	390	750	50	25	33
+#
+# monster <type name> <tags, comma separated>
+#   MonsterVarieties ZombieDrownedStrand1 (row 1219), TagsKeys
+monster	Drowned	flesh_armour,is_unarmed,medium_height,melee,physical_affinity,red_blood,undead,very_slow_movement,zombie
+#
+# mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
+#   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).
+#   Weight: SpawnWeight_Values of "default"; the never-tags are the ones with weight 0.
+mod	MonsterModIncreasedLife	PREFIX	8000	-	Fecund	maximum_life_+%=40
+mod	MonsterModPhysicalDamageReduction	PREFIX	5000	not_str	Carapaced	base_additional_physical_damage_reduction_%=50
+mod	MonsterModIncreasedEvasionRating	PREFIX	5000	not_dex	Blurred	evasion_rating_+%=100
+mod	MonsterModFasterStartOfEnergyShield	PREFIX	5000	not_int,ward_armour	Resplendent	maximum_life_%_to_add_as_maximum_energy_shield=40	energy_shield_delay_-%=150
+mod	MonsterModExtraFireDamage	SUFFIX	5000	cold_affinity,lightning_affinity	of Flames	physical_damage_%_to_add_as_fire=50	fire_exposure_on_hit_magnitude=-25
+mod	MonsterModExtraColdDamage	SUFFIX	5000	fire_affinity,lightning_affinity	of Rime	physical_damage_%_to_add_as_cold=50	cold_exposure_on_hit_magnitude=-25
+mod	MonsterModExtraLightningDamage	SUFFIX	5000	fire_affinity,cold_affinity	of Electricity	physical_damage_%_to_add_as_lightning=50	lightning_exposure_on_hit_magnitude=-25
+mod	MonsterModResistantToFire	SUFFIX	5000	-	of the Magma	base_fire_damage_resistance_%=75	base_self_ignite_duration_-%=80
+mod	MonsterModResistantToCold	SUFFIX	5000	-	of the Ice	base_cold_damage_resistance_%=75	chill_effectiveness_on_self_+%=-80	base_self_freeze_duration_-%=-80
+mod	MonsterModResistantToLightning	SUFFIX	5000	-	of the Tempest	base_lightning_damage_resistance_%=75	shocked_effect_on_self_+%=-80

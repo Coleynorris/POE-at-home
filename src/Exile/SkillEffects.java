@@ -44,7 +44,7 @@ public class SkillEffects {
 
     // Moves projectiles: one hitting a living monster deals its damage (through `hit`) and
     // is gone; one reaching a wall or its range is gone.
-    public void update(List<Monster> monsters, Terrain terrain, BiConsumer<Monster, Double> hit) {
+    public void update(List<Monster> monsters, Terrain terrain, BiConsumer<Monster, Damage> hit) {
         for (int i = projectiles.size() - 1; i >= 0; i--) {
             Projectile p = projectiles.get(i);
             p.position()[0] += p.dx() * PROJECTILE_SPEED;
@@ -54,7 +54,7 @@ public class SkillEffects {
             for (Monster monster : monsters) {
                 if (!gone && !monster.isDead() && Math.hypot(monster.getFeetX() - p.position()[0],
                         monster.getFeetY() - p.position()[1]) <= PROJECTILE_HIT) {
-                    hit.accept(monster, p.stats().rollDamage(random));
+                    hit.accept(monster, p.stats().rollHit(random));
                     gone = true;
                 }
             }

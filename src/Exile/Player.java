@@ -179,6 +179,19 @@ public class Player extends Creature {
                 mana + getMaximumMana() * stats.get(Stat.MANA_REGENERATION_PERCENT) / 100 * perUpdate);
     }
 
+    // A monster's blow: each element is reduced by the player's resistance to it
+    // (up to its maximum), then the rest is lost as life.
+    public void takeHit(Damage damage) {
+        takeDamage(damage.physical()
+                + damage.fire() * (1 - resistance(Stat.FIRE_RESISTANCE, Stat.MAXIMUM_FIRE_RESISTANCE) / 100)
+                + damage.cold() * (1 - resistance(Stat.COLD_RESISTANCE, Stat.MAXIMUM_COLD_RESISTANCE) / 100)
+                + damage.lightning() * (1 - resistance(Stat.LIGHTNING_RESISTANCE, Stat.MAXIMUM_LIGHTNING_RESISTANCE) / 100));
+    }
+
+    private double resistance(Stat resistance, Stat maximum) {
+        return Math.min(stats.get(resistance), stats.get(maximum));
+    }
+
     // Loses life; at 0 the player dies.
     public void takeDamage(double amount) {
         if (isDead() || amount <= 0) {

@@ -109,19 +109,24 @@ public class Hillock extends Monster {
 
     // While pulling the sword out he doesn't flinch.
     @Override
-    public void takeDamage(double amount) {
+    public void takeHit(Damage damage) {
         if (getState() == State.SPECIAL) {
             double flinchProof = stunShare;
             stunShare = Double.MAX_VALUE;
-            super.takeDamage(amount);
+            super.takeHit(damage);
             stunShare = flinchProof;
         } else {
-            super.takeDamage(amount);
+            super.takeHit(damage);
         }
     }
 
     @Override
     public String getName() {
+        return "Hillock";
+    }
+
+    @Override
+    public String getTypeName() {
         return "Hillock";
     }
 

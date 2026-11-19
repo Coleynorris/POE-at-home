@@ -18,6 +18,7 @@ public class MouseController implements MouseListener, MouseMotionListener, Mous
     private volatile boolean rightPressed;
     private volatile boolean middlePressed;
     private volatile boolean insideWindow;
+    private volatile Point placed;
     // Wheel notches turned since the last takeWheelRotation (negative: away from the user).
     private int wheelRotation;
 
@@ -26,11 +27,21 @@ public class MouseController implements MouseListener, MouseMotionListener, Mous
     }
 
     public int getX() {
-        return toGamePoint().x;
+        return placed != null ? placed.x : toGamePoint().x;
     }
 
     public int getY() {
-        return toGamePoint().y;
+        return placed != null ? placed.y : toGamePoint().y;
+    }
+
+    // Scripted runs (screenshots): puts the pointer at a game pixel and keeps it there,
+    // whatever the real mouse does, until release() is called.
+    public void placeAt(int gameX, int gameY) {
+        placed = new Point(gameX, gameY);
+    }
+
+    public void release() {
+        placed = null;
     }
 
     public boolean isLeftPressed() {
