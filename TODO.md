@@ -234,7 +234,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: a scenario kills 20 monsters and spawns 20 projectiles and 20 ground items inside single
     updates for 600 updates; `notes.txt` logs "exceptions = 0" and the three counts before and after.
   - Needs: nothing.
-- [ ] A02 Free a zone's sprite sheets and ground pieces when its instance leaves the cache
+- [x] A02 Free a zone's sprite sheets and ground pieces when its instance leaves the cache (agent loop, test branch, 2026-11-19)
   - Game: nothing visible; memory stays level when walking through many zones.
   - Values: an instance dropped by `InstanceCache` (D13: 5 areas, 10 min) releases the sheets that only it
     used; sheets used by the player and the HUD stay.
