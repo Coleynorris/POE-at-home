@@ -6,12 +6,14 @@ import java.util.List;
 
 // The skill bar: five slots (Q W E R T by default) shown in the HUD. A skill is tied to its
 // active gem: when a gem is socketed into equipped gear its skill goes to the first free
-// slot by itself; when the gem is taken out the slot frees up. Keys and slot contents can
-// be changed later (setKey, assign) for a key binding screen.
+// slot by itself; when the gem is taken out the slot frees up. The key binding screen
+// (KeyBindingPanel) changes the keys with setKey.
 public class SkillBar {
     public static final int SLOTS = 5;
 
-    private final int[] keys = {KeyEvent.VK_Q, KeyEvent.VK_W, KeyEvent.VK_E, KeyEvent.VK_R, KeyEvent.VK_T};
+    private static final int[] DEFAULT_KEYS = {KeyEvent.VK_Q, KeyEvent.VK_W, KeyEvent.VK_E, KeyEvent.VK_R, KeyEvent.VK_T};
+
+    private final int[] keys = DEFAULT_KEYS.clone();
     private final Item[] gems = new Item[SLOTS];
 
     // Follows the skills the player has now: drops the ones gone, adds new ones.
@@ -52,6 +54,21 @@ public class SkillBar {
     // Changes the key of a slot (the game pad must also be told to watch that key).
     public void setKey(int slot, int keyCode) {
         keys[slot] = keyCode;
+    }
+
+    // Back to Q W E R T.
+    public void resetKeys() {
+        System.arraycopy(DEFAULT_KEYS, 0, keys, 0, SLOTS);
+    }
+
+    // The slot this key casts, or -1.
+    public int slotWithKey(int keyCode) {
+        for (int slot = 0; slot < SLOTS; slot++) {
+            if (keys[slot] == keyCode) {
+                return slot;
+            }
+        }
+        return -1;
     }
 
     public String getKeyName(int slot) {

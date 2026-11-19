@@ -97,6 +97,8 @@ public class ZoneScene extends Scene {
     private boolean clickTaken;
     private InventoryPanel inventoryPanel;
     private CharacterPanel characterPanel;
+    private KeyBindingPanel keyBindingPanel;
+    private boolean keyBindingWasPressed;
     private PassiveTreeScreen treeScreen;
     private boolean treeWasPressed;
     private boolean levelUpWasPressed;
@@ -153,6 +155,7 @@ public class ZoneScene extends Scene {
         player.refreshSkills();
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         characterPanel = new CharacterPanel(player);
+        keyBindingPanel = new KeyBindingPanel(player, gamePad);
         // Loads and scales the tree pictures now, under the loading screen (once per game).
         treeScreen = new PassiveTreeScreen(player);
         treeScreen.prepare();
@@ -163,6 +166,8 @@ public class ZoneScene extends Scene {
 
     @Override
     public void unload() {
+        // Stops a key box waiting for a key: the next zone makes its own screen.
+        keyBindingPanel.close();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -284,14 +289,46 @@ public class ZoneScene extends Scene {
         updatesWithoutProgress = 0;
     }
 
+    public KeyBindingPanel getKeyBindingPanel() {
+        return keyBindingPanel;
+    }
+
+    public boolean isInventoryOpen() {
+        return inventoryPanel.isOpen();
+    }
+
+    public boolean isCharacterOpen() {
+        return characterPanel.isOpen();
+    }
+
+    public boolean isTreeOpen() {
+        return treeScreen.isOpen();
+    }
+
+    // Escape closes the key binding screen if it is open (then it doesn't quit the game).
+    public boolean takeEscape() {
+        if (keyBindingPanel.isOpen()) {
+            keyBindingPanel.close();
+            return true;
+        }
+        return false;
+    }
+
     // Loads a monster added after the zone was made (capture scenarios) with the zone's light.
     public void prepare(Monster monster) {
         monster.load(map.getAmbient());
     }
 
     // C opens or closes the character screen, I the inventory; H hurts the player (to
-    // test the life globe); T adds a random item to the bag (to test the inventory).
+    // test the life globe); T adds a random item to the bag (to test the inventory);
+    // O opens or closes the key binding screen.
     private void updateKeys() {
+        keyBindingPanel.update();
+        boolean keyBindingPressed = gamePad.isKeyBindingPressed();
+        if (keyBindingPressed && !keyBindingWasPressed) {
+            keyBindingPanel.toggle();
+        }
+        keyBindingWasPressed = keyBindingPressed;
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
             characterPanel.toggle();
@@ -328,7 +365,9 @@ public class ZoneScene extends Scene {
         int my = mouse.getY();
         if (left && !leftWasPressed) {
             long now = System.currentTimeMillis();
-            clickTaken = inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now);
+            // The key binding screen is drawn on top of the other windows: it goes first.
+            clickTaken = keyBindingPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now)
+                    || characterPanel.press(mx, my, now);
             if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
                 treeScreen.toggle();
                 clickTaken = true;
@@ -359,6 +398,7 @@ public class ZoneScene extends Scene {
         rightWasPressed = right;
         inventoryPanel.drag(mx, my, left);
         characterPanel.drag(mx, my, left);
+        keyBindingPanel.drag(mx, my, left);
     }
 
     // The item on the cursor falls at the feet of the player.
@@ -406,7 +446,8 @@ public class ZoneScene extends Scene {
             blowLanded = false;
         }
         attackWasPressed = attackPressed;
-        if (player.canAct() && inventoryPanel.getHeld() == null) {
+        // No skill while the key binding screen waits for a key.
+        if (player.canAct() && inventoryPanel.getHeld() == null && !keyBindingPanel.isWaiting()) {
             useSkillFromBar();
         }
         double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
@@ -622,9 +663,9 @@ public class ZoneScene extends Scene {
             drawText(canvas, right - canvas.getTextWidth(info), nameY + LINE_GAP, info);
         }
         // Three short lines, so they end left of the minimap.
-        drawText(canvas, 20, 40, "Left click (hold): move    Space: attack    Q W E R T: skills    1-5: flasks    C: character");
+        drawText(canvas, 20, 40, "Left click (hold): move    Space: attack    " + skillKeyNames() + ": skills    1-5: flasks    C: character");
         drawText(canvas, 20, 80, "I: inventory    P: passive tree    M: minimap    T: test item    H: hurt (test)    N: +1 level (test)");
-        drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
+        drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         hud.draw(canvas, player, mouse.getX(), mouse.getY());
@@ -642,6 +683,7 @@ public class ZoneScene extends Scene {
             hud.drawNamePlate(canvas, target, plateTop);
         }
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
+        keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
             canvas.setFontSize(TITLE_SIZE);
             drawText(canvas, Config.GAME_WIDTH / 2 - 180, Config.GAME_HEIGHT / 2 - 160, "You have died");
@@ -653,7 +695,8 @@ public class ZoneScene extends Scene {
         inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
         if (hovered == null && inventoryPanel.getHeld() == null && !inventoryPanel.contains(mouse.getX(), mouse.getY())
-                && !characterPanel.contains(mouse.getX(), mouse.getY())) {
+                && !characterPanel.contains(mouse.getX(), mouse.getY())
+                && !keyBindingPanel.contains(mouse.getX(), mouse.getY())) {
             GroundItem onGround = labelAt(mouse.getX(), mouse.getY());
             hovered = onGround == null ? null : onGround.item();
         }
@@ -665,7 +708,8 @@ public class ZoneScene extends Scene {
     // The living monster under the mouse (the front-most one), for its name plate; none
     // while the mouse is over an open window. Bosses have their own bar instead.
     public Monster monsterAt(int screenX, int screenY) {
-        if (inventoryPanel.contains(screenX, screenY) || characterPanel.contains(screenX, screenY)) {
+        if (inventoryPanel.contains(screenX, screenY) || characterPanel.contains(screenX, screenY)
+                || keyBindingPanel.contains(screenX, screenY)) {
             return null;
         }
         double x = camera.toWorldX(screenX);
@@ -701,6 +745,16 @@ public class ZoneScene extends Scene {
             canvas.drawString(box.x + 8, box.y + 23, name, colour);
             labels.add(new Object[]{item, box});
         }
+    }
+
+    // The skill bar's keys for the help line ("Q W E R T" by default).
+    private String skillKeyNames() {
+        SkillBar bar = player.getSkillBar();
+        StringBuilder names = new StringBuilder();
+        for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
+            names.append(slot == 0 ? "" : " ").append(bar.getKeyName(slot));
+        }
+        return names.toString();
     }
 
     private String exitName() {

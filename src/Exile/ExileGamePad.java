@@ -3,8 +3,13 @@ package Exile;
 import Engine.GamePad;
 
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 public class ExileGamePad extends GamePad {
+    public static final int NO_KEY = KeyEvent.VK_UNDEFINED;
+
     private final int attackKey = KeyEvent.VK_SPACE;
     private final int flinchKey = KeyEvent.VK_H;
     private final int dieKey = KeyEvent.VK_K;
@@ -18,7 +23,18 @@ public class ExileGamePad extends GamePad {
     private final int passiveTreeKey = KeyEvent.VK_P;
     private final int levelUpKey = KeyEvent.VK_N;
     private final int minimapKey = KeyEvent.VK_M;
+    private final int keyBindingKey = KeyEvent.VK_O;
     private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
+    // The keys the game itself watches; skill keys come and go, these stay.
+    private final Set<Integer> fixedKeys;
+    private List<Integer> skillKeys = new ArrayList<>();
+
+    // The key binding screen asks for "the next key pressed": that press goes to it only
+    // (it doesn't fire a skill, open a window or quit), and the key's auto-repeat is
+    // ignored until it is let go.
+    private volatile boolean waitingForKey;
+    private volatile int caughtKey = NO_KEY;
+    private volatile int swallowedKey = NO_KEY;
 
     public ExileGamePad() {
         bindKey(attackKey);
@@ -34,9 +50,97 @@ public class ExileGamePad extends GamePad {
         bindKey(passiveTreeKey);
         bindKey(levelUpKey);
         bindKey(minimapKey);
+        bindKey(keyBindingKey);
         for (int key : flaskKeys) {
             bindKey(key);
         }
+        fixedKeys = getBoundKeys();
+    }
+
+    // Watches the skill bar's keys (SkillBar.getKeys); call again after a key changes.
+    // Old skill keys stop being watched unless the game uses them for something else.
+    public synchronized void watchSkillKeys(List<Integer> keys) {
+        for (int old : skillKeys) {
+            if (!fixedKeys.contains(old) && !keys.contains(old)) {
+                unbindKey(old);
+            }
+        }
+        skillKeys = new ArrayList<>(keys);
+        for (int key : skillKeys) {
+            if (!isKeyBound(key)) {
+                bindKey(key);
+            }
+        }
+    }
+
+    // What a fixed game key does, for "Key already used by ...", or null if it is free
+    // for a skill. T (test item) and R (revive) are left out: they are default skill keys.
+    public String useOf(int keyCode) {
+        for (int i = 0; i < flaskKeys.length; i++) {
+            if (keyCode == flaskKeys[i]) {
+                return "Flask " + (i + 1);
+            }
+        }
+        return switch (keyCode) {
+            case KeyEvent.VK_C -> "Character";
+            case KeyEvent.VK_I -> "Inventory";
+            case KeyEvent.VK_P -> "Passive Skill Tree";
+            case KeyEvent.VK_N -> "Level up (test)";
+            case KeyEvent.VK_O -> "Key Bindings";
+            case KeyEvent.VK_M -> "Minimap";
+            case KeyEvent.VK_F -> "Full screen";
+            case KeyEvent.VK_G -> "Debug boxes";
+            case KeyEvent.VK_L -> "Leave and come back";
+            case KeyEvent.VK_H -> "Hurt (test)";
+            case KeyEvent.VK_K -> "Die (test)";
+            case KeyEvent.VK_SPACE -> "Attack";
+            case KeyEvent.VK_ESCAPE -> "Quit";
+            default -> null;
+        };
+    }
+
+    // The next key pressed is kept for takeCaughtKey instead of acting.
+    public void waitForKey() {
+        caughtKey = NO_KEY;
+        waitingForKey = true;
+    }
+
+    public void stopWaitingForKey() {
+        waitingForKey = false;
+        caughtKey = NO_KEY;
+    }
+
+    public boolean isWaitingForKey() {
+        return waitingForKey;
+    }
+
+    // The key caught since waitForKey, or NO_KEY (then forgets it).
+    public int takeCaughtKey() {
+        int key = caughtKey;
+        caughtKey = NO_KEY;
+        return key;
+    }
+
+    @Override
+    public synchronized void press(int keyCode) {
+        if (keyCode == swallowedKey) {
+            return;
+        }
+        if (waitingForKey) {
+            caughtKey = keyCode;
+            waitingForKey = false;
+            swallowedKey = keyCode;
+            return;
+        }
+        super.press(keyCode);
+    }
+
+    @Override
+    public synchronized void release(int keyCode) {
+        if (keyCode == swallowedKey) {
+            swallowedKey = NO_KEY;
+        }
+        super.release(keyCode);
     }
 
     public boolean isAttackPressed() {
@@ -69,6 +173,10 @@ public class ExileGamePad extends GamePad {
 
     public boolean isInventoryPressed() {
         return isKeyPressed(inventoryKey);
+    }
+
+    public boolean isKeyBindingPressed() {
+        return isKeyPressed(keyBindingKey);
     }
 
     // Testing: gain one level.

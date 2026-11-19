@@ -28,6 +28,7 @@ public class ExileGame extends Game {
     private boolean minimapWasPressed;
     // One minimap for the whole game, so hiding it lasts from zone to zone.
     private Minimap minimap;
+    private boolean quitWasPressed;
     // Scripted screenshot run (only with -Dcapture.dir, see Engine.FrameCapture).
     private CaptureScenario captureScenario;
     private int updatesInZone = -1;
@@ -46,9 +47,8 @@ public class ExileGame extends Game {
         minimap = new Minimap();
         player = new Player(CharacterClass.MARAUDER, 0, 0);
         StartingKit.give(player);
-        for (int key : player.getSkillBar().getKeys()) {
-            gamePad.bindKey(key);
-        }
+        // The key binding screen calls this again when a skill key changes.
+        gamePad.watchSkillKeys(player.getSkillBar().getKeys());
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
             captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
@@ -59,9 +59,16 @@ public class ExileGame extends Game {
     @Override
     public void update() {
         frameStart = System.nanoTime();
-        if (gamePad.isQuitPressed()) {
-            stop();
+        // Escape quits, unless it closes the key binding screen. Once per press, so the
+        // press that closed the screen doesn't quit on the next update.
+        boolean quitPressed = gamePad.isQuitPressed();
+        if (quitPressed && !quitWasPressed) {
+            ZoneScene zone = getCurrentZone();
+            if (zone == null || !zone.takeEscape()) {
+                stop();
+            }
         }
+        quitWasPressed = quitPressed;
         updateToggles();
         scenes.update();
         if (captureScenario != null) {

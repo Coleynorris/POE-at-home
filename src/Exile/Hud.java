@@ -33,6 +33,10 @@ public class Hud {
     private static final int SKILL_SLOT_Y = 241;
     private static final int SKILL_SLOT_SIZE = 78;
     private static final Color NO_MANA = new Color(20, 30, 90, 150);
+    // Skill hotkey letters: PoE's small cream letters (compared with the game's skill bar in
+    // https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/6d65ee65891d3e467ee0318a75db3591329d6ef5/ss_6d65ee65891d3e467ee0318a75db3591329d6ef5.1920x1080.jpg).
+    private static final int SKILL_KEY_SIZE = 13;
+    private static final Color SKILL_KEY = new Color(230, 220, 190);
     private final java.util.EnumMap<GemType, BufferedImage> skillIcons = new java.util.EnumMap<>(GemType.class);
     // Where the liquid is in the full flask picture (fraction of its height).
     private static final double LIQUID_TOP = 0.335;
@@ -411,10 +415,20 @@ public class Hud {
                     canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
                 }
             }
+            // As in PoE: a small cream letter inside the slot's bottom-left corner.
+            canvas.setFontSize(SKILL_KEY_SIZE);
             String key = bar.getKeyName(slot);
-            canvas.drawString(x + 5, y + size - 4, key, SHADOW);
-            canvas.drawString(x + 4, y + size - 5, key, Color.WHITE);
+            canvas.drawString(x + 7, y + size - 6, key, SHADOW);
+            canvas.drawString(x + 6, y + size - 7, key, SKILL_KEY);
         }
+    }
+
+    // An empty skill slot as the HUD shows it (cut from the right frame picture), at a size
+    // in screen pixels: the key binding screen draws its rows' slots with it.
+    public static BufferedImage skillSlotPicture(int size) {
+        BufferedImage frame = ImageLoader.load(ART + "MainRight.png");
+        BufferedImage slot = frame.getSubimage(SKILL_SLOT_X[1], SKILL_SLOT_Y, SKILL_SLOT_SIZE, SKILL_SLOT_SIZE);
+        return ImageLoader.scaled(slot, size, size);
     }
 
     // The glass bottle and the liquid of a flask (the game draws one over the other), scaled to fit the arches.

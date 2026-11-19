@@ -122,6 +122,11 @@ public abstract class Window {
                 closeX(), closeY(), closeSize(), closeSize());
     }
 
+    // The middle of the close button on the screen (for scripted clicks).
+    public java.awt.Point closeButtonCentre() {
+        return new java.awt.Point(closeX() + closeSize() / 2, closeY() + closeSize() / 2);
+    }
+
     private boolean isOverClose(int x, int y) {
         return x >= closeX() && x < closeX() + closeSize() && y >= closeY() && y < closeY() + closeSize();
     }
