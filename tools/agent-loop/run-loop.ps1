@@ -9,9 +9,10 @@
 #       Copilot CLI reviews the code + game data           -> prompts/reviewer-copilot.md
 #       DeepSeek reviews the look and gameplay through its API -> prompts/reviewer-deepseek.md
 #       (all three get the shared rules of prompts/reviewer-charter.md)
-#       weighted vote (DeepSeek 2, the others 1 each): passing weight > half the total
+#       all reviewers pass (unanimous)
 #                  -> commit, fast-forward the test branch, tick the loop's TODO.md copy there
-#       otherwise  -> their findings go back to Claude for the next attempt
+#       otherwise  -> their findings go back to Claude for the next attempt, DeepSeek's
+#                     instructions for matching the real game first
 #       (without DEEPSEEK_API_KEY, or with -NoDeepSeek, both other reviewers must pass)
 #     still failing -> WIP commit kept on the branch, spec marked blocked
 #   no spec left -> Claude writes the next one from TODO.md (prompts/planner.md)
@@ -22,7 +23,6 @@
 #   ... -AntigravityMode session        hand reviews to an open Antigravity session instead of the agy CLI
 #   ... -AntigravityMode gemini-cli     use the gemini CLI instead
 #   ... -DeepSeekModel <id>              DeepSeek model (default deepseek-flash, which takes images)
-#   ... -DeepSeekWeight 2               how much DeepSeek's vote counts (Antigravity and Copilot: 1)
 #   ... -NoDeepSeek                     review with Antigravity and Copilot only
 #   ... -NoPlanner                    stop when the specs run out instead of writing new ones
 #   ... -PlannerModel opus            write specs with Opus instead of Sonnet
@@ -42,7 +42,6 @@ param(
     [string]$CopilotModel = '',
     [string]$GeminiModel = '',
     [string]$DeepSeekModel = 'deepseek-flash',   # the DeepSeek model that takes images
-    [int]$DeepSeekWeight = 2,     # Antigravity and Copilot count 1 each
     [switch]$NoDeepSeek,
     [switch]$NoPlanner,
     [switch]$Push,
@@ -129,7 +128,8 @@ function Send-Notice($title, $text) {
 function Get-CodeHash($base) {
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    try { $text = (& git diff $base 2>$null) -join "`n" } finally { $ErrorActionPreference = $previous }
+    # The loop's own files don't count: fixing a reviewer's script mustn't block carrying on.
+    try { $text = (& git diff $base -- . ':(exclude)tools/agent-loop' 2>$null) -join "`n" } finally { $ErrorActionPreference = $previous }
     $sha = [Security.Cryptography.SHA256]::Create()
     return [BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($text))).Replace('-', '')
 }
@@ -291,6 +291,13 @@ function Read-Verdict($path, $reviewer) {
     return $verdict
 }
 
+# A verdict list entry as one line of text (reviewers write strings, sometimes objects).
+function Format-Item($item) {
+    if ($null -eq $item) { return '' }
+    if ($item -is [string]) { return $item }
+    return ($item | ConvertTo-Json -Depth 4 -Compress)
+}
+
 function Test-Pass($verdict, $spec) {
     return ($verdict.verdict -eq 'pass') -and ([double]$verdict.fidelity -ge [double]$spec.min_fidelity) -and
            (@($verdict.bugs | Where-Object { $_ }).Count -eq 0)
@@ -434,7 +441,6 @@ if ($AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction
     throw 'gemini not found on PATH'
 }
 $reviewers = @('antigravity', 'copilot')
-$weights = @{ antigravity = 1; copilot = 1; deepseek = $DeepSeekWeight }
 if (-not $NoDeepSeek) {
     if (-not $env:DEEPSEEK_API_KEY) {
         Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek (both other reviewers must pass).' -ForegroundColor Yellow
@@ -444,9 +450,8 @@ if (-not $NoDeepSeek) {
         $reviewers += 'deepseek'
     }
 }
-$voteWeights = ($reviewers | ForEach-Object { "$_ $($weights[$_])" }) -join ', '
 $charter = Read-Text (Join-Path $promptsDir 'reviewer-charter.md')
-$voteRule = "The reviewers vote with weights ($voteWeights); the feature is accepted when the reviewers who pass it hold more than half of the total weight."
+$voteRule = "All $($reviewers.Count) reviewers ($($reviewers -join ', ')) review the feature on their own, and it is accepted only if every one of them passes it."
 if ($BaseBranch -in 'master', 'main') { throw "The loop never works on ${BaseBranch}: use a test branch" }
 $resume = $null
 $currentBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
@@ -609,7 +614,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 minFidelity = $spec.min_fidelity; prompt = ''
             }
             $request.prompt = New-Prompt "reviewer-$reviewer.md" @{
-                CHARTER = $charter; VOTE = $voteRule; WEIGHT = $weights[$reviewer]
+                CHARTER = $charter; VOTE = $voteRule
                 SCREENSHOT_NAMES = (($shots | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')
                 REVIEWER = $reviewer; SPEC = $request.spec; REFERENCE = $request.reference; DIFF = $diffPath
                 SUMMARY = $request.summary; SCREENSHOTS = ($shots -join "`n- "); NOTES = $request.notes
@@ -653,15 +658,44 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
 
         if ($resuming) { Remove-Item $resumePath -ErrorAction SilentlyContinue; $resume = $null }
 
-        # 4. decide: weighted vote, accepted when the passing weight is more than half the total
-        $passWeight = 0; $totalWeight = 0
-        foreach ($review in $reviews) {
-            $totalWeight += $weights[$review.reviewer]
-            if (Test-Pass $review $spec) { $passWeight += $weights[$review.reviewer] }
+        # 4. decide: unanimous, every reviewer has to pass the feature
+        $passed = @($reviews | Where-Object { Test-Pass $_ $spec })
+        Write-Host "Vote: $($passed.Count) of $($reviewers.Count) pass (all needed)" -ForegroundColor Cyan
+        if ($passed.Count -eq $reviewers.Count) { $accepted = $true; break }
+        # The feedback, in priority order: 1. DeepSeek's steps to match the real game,
+        # 2. why Antigravity and Copilot failed it (their bugs and unmet criteria), which
+        # Claude checks against DeepSeek's steps and fixes too where they don't conflict,
+        # 3. every review in full.
+        $failedNames = @($reviews | Where-Object { -not (Test-Pass $_ $spec) } | ForEach-Object { $_.reviewer }) -join ', '
+        $feedback = "The feature was rejected: $voteRule A pass means verdict pass, no bugs, fidelity >= $($spec.min_fidelity). This attempt got $($passed.Count) of $($reviewers.Count); failed by: $failedNames.`n"
+        $deepseekReview = $reviews | Where-Object { $_.reviewer -eq 'deepseek' } | Select-Object -First 1
+        $deepseekSteps = @(if ($deepseekReview) { @($deepseekReview.instructions) + @($deepseekReview.bugs) | Where-Object { $_ } })
+        if ($deepseekSteps.Count -gt 0) {
+            $feedback += "`n## 1. First priority: DeepSeek's instructions to match the real game (do them in order)`n"
+            $step = 0
+            foreach ($item in $deepseekSteps) { $step++; $feedback += "$step. $(Format-Item $item)`n" }
         }
-        Write-Host "Vote: $passWeight of $totalWeight for (more than half needed)" -ForegroundColor Cyan
-        if ($passWeight * 2 -gt $totalWeight) { $accepted = $true; break }
-        $feedback = "The feature was rejected: $voteRule A pass means verdict pass, no bugs, fidelity >= $($spec.min_fidelity). This attempt got $passWeight of $totalWeight. Fix every bug any reviewer lists. Their reviews of attempt ${attempt}:`n"
+        $others = @($reviews | Where-Object { $_.reviewer -ne 'deepseek' -and -not (Test-Pass $_ $spec) })
+        if ($others.Count -gt 0) {
+            $feedback += "`n## 2. Also fix: why the other reviewers failed it`n"
+            $feedback += "Compare each point with DeepSeek's instructions above. Where it doesn't conflict, fix it too. " +
+                "Where it does conflict on how the feature should look or behave, follow DeepSeek. A crash, a logic error, a number " +
+                "that doesn't match the game data, or something the spec asks for is never a conflict: always fix those. In your " +
+                "summary, list each point below as fixed, or not fixed and why (e.g. 'conflicts with DeepSeek step 2').`n"
+            foreach ($review in $others) {
+                $feedback += "`n### $($review.reviewer) (fail, fidelity $($review.fidelity)/10): $(Format-Item $review.summary)`n"
+                $point = 0
+                foreach ($bug in @($review.bugs | Where-Object { $_ })) { $point++; $feedback += "- $($review.reviewer) bug ${point}: $(Format-Item $bug)`n" }
+                foreach ($criterion in @($review.criteria | Where-Object { $_ -and $_.met -eq $false })) {
+                    $feedback += "- $($review.reviewer): $($criterion.id) not met: $(Format-Item $criterion.evidence)`n"
+                }
+                if ([double]$review.fidelity -lt [double]$spec.min_fidelity) {
+                    $feedback += "- $($review.reviewer): fidelity $($review.fidelity) is under $($spec.min_fidelity); its fixes say how to raise it.`n"
+                }
+                foreach ($fix in @($review.fixes | Where-Object { $_ }) | Select-Object -First 6) { $feedback += "- $($review.reviewer) suggests: $(Format-Item $fix)`n" }
+            }
+        }
+        $feedback += "`n## 3. All reviews of attempt $attempt in full`n"
         foreach ($review in $reviews) {
             $feedback += "`n### $($review.reviewer): $($review.verdict), fidelity $($review.fidelity)/10`n``````json`n$($review | ConvertTo-Json -Depth 6)`n``````"
         }

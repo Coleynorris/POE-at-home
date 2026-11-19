@@ -14,9 +14,9 @@ specs/NNN-*.md  ──►  Claude (opus, fresh session) implements it
   Antigravity       Copilot CLI       DeepSeek API (deepseek-review.py)
   web refs +        screenshots +     look + gameplay: screenshots
   screenshots       diff + tables     vs real pictures from the web
-  vote 1            vote 1            vote 2
        └───────────────┼────────────────┘
-   passing votes > half? │ no → every review goes back to Claude (up to 3 attempts)
+      all three pass?  │ no → every review goes back to Claude, DeepSeek's
+                       │      instructions first (up to 3 attempts)
                        ▼
    commit on the test branch  +  tick its TODO.md copy
 ```
@@ -59,7 +59,7 @@ The game side is `src/Engine/FrameCapture.java` (off unless `-Dcapture.dir` is s
 Options: `-MaxAttempts 3`, `-AntigravityModel <id>` (see `agy models`),
 `-AntigravityMode session` (hand reviews to an open Antigravity app session instead, with
 `ANTIGRAVITY.md`), `-AntigravityMode gemini-cli`, `-CopilotModel <name>`, `-DeepSeekModel <id>`,
-`-DeepSeekWeight 2`, `-NoDeepSeek`, `-NoPlanner`, `-PlannerModel opus` (specs are written with Sonnet by
+`-NoDeepSeek`, `-NoPlanner`, `-PlannerModel opus` (specs are written with Sonnet by
 default), `-FreshAttempts` (a new Claude session per attempt; by default attempts 2 and 3
 continue the last attempt's session), `-Push`, `-Unattended`
 (Claude skips permission prompts. Use it only if the allowlist keeps blocking it).

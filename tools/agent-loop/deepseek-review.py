@@ -116,14 +116,36 @@ def download(url):
         return data, response.headers.get_content_charset() or 'utf-8', response.geturl()
 
 
-def image_part(image, max_side=2048):
+# Every request sends the whole conversation again, pictures included, and DeepSeek refuses
+# a request over 48 MB (HTTP 413). The model sees each picture at about 1024 tokens anyway,
+# so pictures go as good-quality JPEG (a tenth of a PNG), and only the last few web
+# pictures stay in the conversation (see forget_old_images).
+def image_part(image, max_side=1600):
     image = image.convert('RGB')
     if max(image.size) > max_side:
         image.thumbnail((max_side, max_side))
     buffer = io.BytesIO()
-    image.save(buffer, 'PNG')
-    url = 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
+    image.save(buffer, 'JPEG', quality=90)
+    url = 'data:image/jpeg;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
     return {'type': 'image_url', 'image_url': {'url': url, 'detail': 'high'}}
+
+
+KEEP_TOOL_IMAGES = 8
+MAX_REQUEST_BYTES = 30 * 1024 * 1024
+
+
+def forget_old_images(messages):
+    """Replaces all but the last KEEP_TOOL_IMAGES pictures returned by tools with a note.
+    Our screenshots, in the first message, always stay."""
+    seen = 0
+    for message in reversed(messages):
+        if message.get('role') != 'tool' or not isinstance(message.get('content'), list):
+            continue
+        if any(part.get('type') == 'image_url' for part in message['content']):
+            seen += 1
+            if seen > KEEP_TOOL_IMAGES:
+                label = ' '.join(part.get('text', '') for part in message['content'] if part.get('type') == 'text')
+                message['content'] = f'{label} (picture viewed earlier; removed to keep the request small: write down what you saw)'
 
 
 def fetch_page(url):
@@ -282,7 +304,7 @@ def first_message(prompt_path, inline_paths, shots):
     parts = [{'type': 'text', 'text': text + '\n\n---\n## The screenshots of this build (1920x1080)'}]
     for name, path in shots.items():
         parts.append({'type': 'text', 'text': f'Screenshot {name}:'})
-        parts.append(image_part(Image.open(path), max_side=1920))
+        parts.append(image_part(Image.open(path), max_side=1920))   # our screenshots at full size
     return {'role': 'user', 'content': parts}
 
 
@@ -317,9 +339,17 @@ def main():
 
     def ask(with_tools):
         nonlocal max_tokens, model_name
+        forget_old_images(messages)
         body = {'model': args.model, 'messages': messages, 'max_tokens': max_tokens}
         if with_tools:
             body['tools'] = FUNCTIONS
+        size = len(json.dumps(body))
+        global KEEP_TOOL_IMAGES
+        while size > MAX_REQUEST_BYTES and KEEP_TOOL_IMAGES > 0:   # still too big: forget more
+            KEEP_TOOL_IMAGES -= 2
+            forget_old_images(messages)
+            size = len(json.dumps(body))
+        log(f'request {size / 1e6:.1f} MB')
         try:
             reply = call_api(base_url, key, body)
         except RuntimeError as error:

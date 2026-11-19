@@ -1,8 +1,8 @@
 # Review one feature: is the code right, and are its numbers the game's?
 
 You are **copilot**, one of three reviewers of a 2D Java remake of Path of Exile 1's Act 1
-(a personal school project). Claude wrote the feature. {{VOTE}} Your vote weighs
-{{WEIGHT}}. Your seat: **the code and the game data.** Antigravity and DeepSeek judge how
+(a personal school project). Claude wrote the feature. {{VOTE}}
+Your seat: **the code and the game data.** Antigravity and DeepSeek judge how
 close the look is to the real game; you don't score that, but you still report a bug you
 can plainly see in a screenshot (overlapping text, something off screen, an exception).
 
@@ -56,6 +56,14 @@ running as in the `model` field.
   4 = recognisable but wrong in important ways. 0 = unrelated.
 - `verdict` = `pass` only if every acceptance criterion is met with evidence, `bugs` is
   empty, and fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
+- **When you fail it, say why so Claude can fix it.** Your reasons go back to Claude for
+  the next attempt, next to DeepSeek's instructions for matching the real game. Claude
+  weighs each one against those instructions, so make each reason stand on its own:
+  every bug in `bugs` says what is wrong, where (file:line, or the screenshot and area),
+  why (the spec line, the reference fact or the real picture it breaks) and what would be
+  right. Every unmet criterion says the same in its `evidence`. Your `summary` says, in
+  two sentences, the main reason it failed. A fail with no reason Claude can act on wastes
+  an attempt.
 
 ## Output
 Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}`:

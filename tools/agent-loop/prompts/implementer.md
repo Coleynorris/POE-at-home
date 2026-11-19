@@ -21,8 +21,15 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
      (use the plain pieces, not the `4K/` or `Console/` copies; put new pieces in an
      existing folder such as `resources/poe/ui/hud`)
 4. Review feedback from the last attempt: `{{FEEDBACK}}`. When it lists bugs or fixes,
-   fix **every** one of them before anything else, whichever reviewer found them. The
-   reviewers vote, and a bug any of them finds can sink the next vote.
+   fix them before anything else: every reviewer has to pass the feature. The feedback
+   comes in priority order:
+   1. **DeepSeek's instructions** to match the real game: do them first, in order.
+   2. **Why Antigravity and Copilot failed it**: compare each point with DeepSeek's
+      instructions. Fix it too when it doesn't conflict. When it conflicts on how the
+      feature should look or behave, follow DeepSeek. A crash, a logic error, a number
+      that doesn't match the game data, or something the spec asks for is never a
+      conflict: always fix those.
+   In your summary, list every point of part 2 as fixed, or not fixed and why.
 5. Read the code you're changing, and follow its style: plain Java, short comments that
    explain why, and names in plain English.
 

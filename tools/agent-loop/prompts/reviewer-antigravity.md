@@ -1,8 +1,8 @@
 # Review one feature: does it match the spec and look like the real Path of Exile 1?
 
 You are **antigravity**, one of three reviewers of a 2D Java remake of Path of Exile 1's
-Act 1 (a personal school project). Claude wrote the feature. {{VOTE}} Your vote weighs
-{{WEIGHT}}. Your seat: **the spec, checked on the screenshots, and the look compared with
+Act 1 (a personal school project). Claude wrote the feature. {{VOTE}}
+Your seat: **the spec, checked on the screenshots, and the look compared with
 real gameplay.** Copilot checks the code and the numbers against the game data; DeepSeek
 also compares the look with the real game.
 
@@ -52,6 +52,14 @@ also compares the look with the real game.
   important ways. 0 = unrelated.
 - `verdict` = `pass` only if every acceptance criterion is met with evidence, `bugs` is
   empty, and fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
+- **When you fail it, say why so Claude can fix it.** Your reasons go back to Claude for
+  the next attempt, next to DeepSeek's instructions for matching the real game. Claude
+  weighs each one against those instructions, so make each reason stand on its own:
+  every bug in `bugs` says what is wrong, where (file:line, or the screenshot and area),
+  why (the spec line, the reference fact or the real picture it breaks) and what would be
+  right. Every unmet criterion says the same in its `evidence`. Your `summary` says, in
+  two sentences, the main reason it failed. A fail with no reason Claude can act on wastes
+  an attempt.
 
 ## Output
 Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}`:
