@@ -47,15 +47,36 @@ running as in the `model` field.
    the code (life, damage, experience, multipliers, modifier values and weights, pack
    sizes, colours) must match the game data. {{DATA_CHECK}} Recompute the logged values
    yourself (e.g. a rare's life = the normal value × the rarity and modifier bonuses). A
-   number that doesn't match the game data is a bug unless the spec allows it. List the
+   number that doesn't match the game data beyond rounding (see "How strict to be") is a bug
+   unless the spec allows it. List the
    table and row you checked in `references_used`.
+
+## How strict to be
+Fail a feature for what matters, not for wording or decimals. These rules come before the
+reviewer rules above ("one is enough", "can't check it means not met") where they differ.
+- **Numbers can be rounded.** Compare a value at the precision the spec, the reference or the
+  game shows it. A value that rounds to the expected one matches: 5.838 for "<= 5.8", 23.6
+  for 24, 0.30000001 for 0.3. Floating-point leftovers, display rounding and differences a
+  player couldn't notice (under about 2 %) are not bugs: list them in
+  `differences_from_game`.
+- **Judge a criterion by its purpose, not its letter.** When the behaviour is right and the
+  notes, code or screenshots show it, the criterion is met, even if the log line is worded
+  differently or the check is done another way than the spec describes.
+- **Don't ask for proof the capture can't give.** A criterion about speed or memory compared
+  with an earlier build, or over a long time, is met when the code gives no reason to
+  doubt it (no new work every frame, nothing that keeps growing). Don't fail for a missing
+  benchmark or a missing baseline from an older build.
+- **Only real defects go in `bugs`:** wrong behaviour, a wrong formula, a number off by more
+  than rounding, a crash or exception, existing behaviour broken, a criterion not met in
+  substance, or code a player hits in normal play that is plainly wrong. Style, naming, the
+  wording of the capture notes and small cleanups go in `fixes`, and don't fail the feature.
 
 ## Scoring
 - `fidelity` 0–10: how faithful the behaviour and the numbers are to PoE 1 within what the
   spec asks for. 10 = exactly the game's. 7 = the same rules with small differences.
   4 = recognisable but wrong in important ways. 0 = unrelated.
-- `verdict` = `pass` only if every acceptance criterion is met with evidence, `bugs` is
-  empty, and fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
+- `verdict` = `pass` when every acceptance criterion is met in substance (see "How strict to
+  be"), `bugs` is empty, and fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
 - **When you fail it, say why so Claude can fix it.** Your reasons go back to Claude for
   the next attempt, next to DeepSeek's instructions for matching the real game. Claude
   weighs each one against those instructions, so make each reason stand on its own:

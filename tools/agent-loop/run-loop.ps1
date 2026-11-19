@@ -33,6 +33,7 @@
 #   ... -BaseBranch test                the branch the loop works on (master/main are refused)
 #   ... -Retry 002-minimap,003-x        retry blocked features first: Claude starts from the code of
 #                                     their last attempt and the reviews it got, with fresh attempts
+#                                     (a reviewer that passed the last attempt isn't called again)
 #   ... -ContextWindow 400000           Claude's context cap in tokens (auto-compacts past it; 0 = model default)
 param(
     [int]$MaxFeatures = 0,
@@ -460,7 +461,11 @@ if (-not $NoDeepSeek) {
     }
 }
 $charter = Read-Text (Join-Path $promptsDir 'reviewer-charter.md')
-$voteRule = "All $($reviewers.Count) reviewers ($($reviewers -join ', ')) review the feature on their own, and it is accepted only if every one of them passes it."
+$allReviewers = $reviewers
+function Get-VoteRule($list) {
+    if ($list.Count -eq 1) { return "You are the only reviewer of this feature: it is accepted if you pass it." }
+    "All $($list.Count) reviewers ($($list -join ', ')) review the feature on their own, and it is accepted only if every one of them passes it."
+}
 if ($BaseBranch -in 'master', 'main') { throw "The loop never works on ${BaseBranch}: use a test branch" }
 $resume = $null
 $currentBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
@@ -554,9 +559,10 @@ foreach ($id in @($Retry | ForEach-Object { $_ -split ',' } | ForEach-Object { $
     if (-not ($resume -and $resume.specId -eq $id)) { $retryQueue.Add($id) }
 }
 while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
-    $retryOf = $null; $retryConflicts = @()
+    $retryOf = $null; $retryConflicts = @(); $reviewers = $allReviewers
     if ($resume) {
         $spec = Read-Spec $resume.specPath
+        if ($resume.reviewers) { $reviewers = @($resume.reviewers) }
     } elseif ($retryQueue.Count -gt 0) {
         # Retry a blocked feature: a new branch from the base branch, with the code of the old
         # branch's last commit in the working tree (the old branch is kept as agent/<id>-prev).
@@ -617,14 +623,20 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             Sort-Object { [int]($_.Name -replace '\D', '') } | Select-Object -Last 1
         $oldReviews = @(Get-ChildItem $lastDir.FullName -Filter 'verdict-*.json' | Sort-Object Name |
             ForEach-Object { Read-Verdict $_.FullName ($_.BaseName -replace '^verdict-', '') })
+        # A reviewer that already passed the last attempt isn't called again: only the ones
+        # that failed it (or never reviewed it) judge the retry.
+        $stillToPass = @($allReviewers | Where-Object { $name = $_; -not @($oldReviews | Where-Object { $_.reviewer -eq $name -and (Test-Pass $_ $spec) }) })
+        if ($stillToPass.Count -gt 0) { $reviewers = $stillToPass }
         $feedback = "This feature was blocked after its earlier attempts and is now retried. The working tree already has the code of its last attempt ($($lastDir.FullName)): improve that code with the reviews below, don't start over.`n"
         if ($retryConflicts.Count -gt 0) {
             $feedback += "`nFirst: putting that code on top of the newer base left git conflict markers (<<<<<<< ======= >>>>>>>) in $($retryConflicts -join ', '). Resolve them by keeping both sides (the base's newer changes and this feature's), then build.`n"
         }
-        $feedback += "`nThe reviews below were written by $(@($oldReviews | ForEach-Object { $_.reviewer }) -join ', '). This time only $($reviewers -join ' and ') judge the feature, but fix every reviewer's valid points. " +
+        $feedback += "`nThe reviews below were written by $(@($oldReviews | ForEach-Object { $_.reviewer }) -join ', '). This time only $($reviewers -join ' and ') judge the feature$(if ($reviewers.Count -lt $allReviewers.Count) { " ($(@($allReviewers | Where-Object { $_ -notin $reviewers }) -join ' and ') already passed it and won't review again: keep what they approved as it is)" }), but fix every reviewer's valid points. " +
             "Ignore any point about files under tools/agent-loop (specs, references) showing in the diff: that was a bug of the loop, now fixed. Don't change anything under tools/agent-loop.`n`n"
         $feedback += Get-Feedback $oldReviews $spec ([int]($lastDir.Name -replace '\D', '')) (Join-Path $lastDir.FullName 'screenshots')
     }
+    $voteRule = Get-VoteRule $reviewers
+    if ($reviewers.Count -ne $allReviewers.Count) { Write-Host "Judged by: $($reviewers -join ', ') (the others already passed it)" -ForegroundColor Cyan }
     $accepted = $false
     # The Claude session of the last attempt, which the next attempt continues.
     $sessionId = $(if ($resume -and $resume.sessionId) { $resume.sessionId } else { '' })
@@ -681,7 +693,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             }
             if (Test-OutOfQuota $implementerLog) {
                 Stop-OutOfQuota 'Claude (implementer)' $implementerLog ([pscustomobject]@{
-                    kind = 'implementer'; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base
+                    kind = 'implementer'; reviewers = $reviewers; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base
                     runDir = $runDir; attempt = $attempt; sessionId = $sessionId; stoppedBy = 'claude'; date = (Get-Date -Format 's') })
             }
             $head = (Invoke-Git rev-parse HEAD).Trim()
@@ -759,7 +771,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 $why = $(if (Test-OutOfQuota $reviewLog) { 'is out of usage' } else { 'stopped without writing a verdict (an error: see the end of its log)' })
                 Stop-OutOfQuota $reviewer $reviewLog ([pscustomobject]@{
                     kind = 'reviews'; sessionId = $sessionId; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base; runDir = $runDir
-                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = $reviewer; date = (Get-Date -Format 's') }) $why
+                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = $reviewer; reviewers = $reviewers; date = (Get-Date -Format 's') }) $why
             }
             $verdict = Read-Verdict $verdictPath $reviewer
             if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') $verdictPath }
