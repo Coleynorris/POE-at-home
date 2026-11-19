@@ -282,7 +282,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     a 10 damage hit on 27 armour (27 / (27 + 50) = 35 %), and stun results for hits of 5 %, 15 % and 50 % of
     life (never, sometimes at 30 %, always).
   - Needs: B01.
-- [ ] B03 Player base values checked against the tables
+- [x] B03 Player base values checked against the tables (agent loop, test branch, 2026-11-19)
   - Game: an unarmed Marauder hits for 2–8 every 833 ms; the plan had 2–6.
   - Values: T:characters r0 (Marauder): `MinDamage` 2, `MaxDamage` 8, `WeaponSpeed` 833 ms, strength 32,
     dexterity 14, intelligence 14, life 38, mana 34; the other classes rows 1–6. Mana regeneration 1.8 % of
