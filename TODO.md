@@ -242,7 +242,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     test) and logs the number of loaded sheets and used heap before, inside and after: "after" is within 5 %
     of "before".
   - Needs: nothing.
-- [ ] A03 Paint new ground pieces off the game thread
+- [x] A03 Paint new ground pieces off the game thread (agent loop, test branch, 2026-11-19)
   - Game: no hitch while walking (today a new 256 px piece costs 8–10 ms on the game thread).
   - Values: pieces are painted on a background thread; an unpainted piece shows the terrain picture's flat
     colour until it is ready; p95 frame time while walking the whole beach ≤ 4 ms and no frame over 16 ms.
