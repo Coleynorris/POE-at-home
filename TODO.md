@@ -139,7 +139,7 @@ Scope: core PoE mechanics + Act 1 only.
   - Pipeline additions (in `C:\Projects\poe-extract\scripts`): `smd_to_gltf.py --part-texture` (a part with its own texture) and `--attach` (a held item fixed to a bone), reading of the newer "V3" mesh format (the held sword); `splice_sheets.py` (first frames from one render, the rest from another: the extract with the sword going from shoulder to hand at frame 6); `trim_sheet.py` (crop sheets to what is drawn, keep 1 frame out of N: deaths at 13 frames). Sheets saved with a 256-colour palette (38 MB → 6 MB, no visible change)
   - Memory: a tinted sprite sheet no longer keeps its untinted copy too (halves sprite memory for the Drowned as well); Hillock's sword sheets load on a background thread when the fight starts
 - [ ] 3–4 monster types for the first zones
-- [ ] Packs + rare monsters with modifiers
+- [x] Packs + rare monsters with modifiers (agent loop, test branch, 2026-11-18)
 - [ ] Monster spawning from the map's spawn zones, stored in the `AreaInstance`
 
 ### Phase 5 — Skills & gems
