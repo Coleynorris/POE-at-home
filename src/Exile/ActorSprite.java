@@ -21,7 +21,13 @@ public class ActorSprite {
     private static final ConcurrentHashMap<String, SpriteSheet> SHEETS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Properties> SETTINGS = new ConcurrentHashMap<>();
 
+    // Alpha from which a pixel counts as part of the body (soft edges don't).
+    private static final int OPAQUE = 128;
+
     private final DirectionalAnimation animation;
+    private final SpriteSheet sheet;
+    // getTallestHeadHeight's answer (-1: not measured yet).
+    private int tallestHeadHeight = -1;
     private final int frameWidth;
     private final int frameHeight;
     private final int anchorX;
@@ -45,7 +51,7 @@ public class ActorSprite {
 
         // A tinted sheet is made from the plain picture, which is then let go (only the
         // version the zone uses stays in memory).
-        SpriteSheet sheet = light == null
+        sheet = light == null
                 ? SHEETS.computeIfAbsent(path, key -> new SpriteSheet(key + ".png", frameWidth, frameHeight))
                 : SHEETS.computeIfAbsent(sheetKey(path, light),
                         key -> new SpriteSheet(path + ".png", frameWidth, frameHeight).tinted(light));
@@ -92,6 +98,22 @@ public class ActorSprite {
 
     public void draw(Canvas canvas, int feetX, int feetY) {
         animation.draw(canvas, feetX - anchorX, feetY - anchorY);
+    }
+
+    // How far above the feet the top (highest mostly opaque row) of the tallest frame of
+    // this animation is, in any direction: one height for the whole animation, so what is
+    // drawn over a character's head stays still while it moves. Measured once.
+    public int getTallestHeadHeight() {
+        if (tallestHeadHeight < 0) {
+            int top = frameHeight;
+            for (int row = 0; row < Facing.values().length; row++) {
+                for (int column = 0; column < frameCount; column++) {
+                    top = Math.min(top, sheet.getTopRow(column, row, OPAQUE));
+                }
+            }
+            tallestHeadHeight = anchorY - top;
+        }
+        return tallestHeadHeight;
     }
 
     public void setFacing(Facing facing) {

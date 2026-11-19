@@ -250,6 +250,7 @@ public class ZoneScene extends Scene {
         drawQueue.add(player);
         drawQueue.draw(canvas);
         effects.draw(canvas, camera);
+        drawLifeBars(canvas);
         if (Config.DEBUG) {
             for (Decoration decoration : objects.visibleTo(camera)) {
                 decoration.drawFootprint(canvas, FOOTPRINT);
@@ -679,12 +680,9 @@ public class ZoneScene extends Scene {
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         hud.draw(canvas, player, mouse.getX(), mouse.getY());
         int plateTop = 0;
-        for (Monster monster : instance.getMonsters()) {
-            if (monster.isUnique() && !monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
-                    monster.getFeetY() - player.getFeetY()) < BOSS_BAR_RANGE) {
-                plateTop = hud.drawBossBar(canvas, monster) + PLATE_UNDER_BOSS_BAR;
-                break;
-            }
+        Monster boss = bossWithBar();
+        if (boss != null) {
+            plateTop = hud.drawBossBar(canvas, boss) + PLATE_UNDER_BOSS_BAR;
         }
         // The hovered monster's name plate goes under the boss bar while that shows.
         Monster target = monsterAt(mouse.getX(), mouse.getY());
@@ -712,6 +710,46 @@ public class ZoneScene extends Scene {
         if (hovered != null) {
             ItemTooltip.draw(canvas, hovered, mouse.getX(), mouse.getY());
         }
+    }
+
+    // The boss whose life bar shows at the top of the screen (alive and close), or null.
+    private Monster bossWithBar() {
+        for (Monster monster : instance.getMonsters()) {
+            if (monster.isUnique() && !monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
+                    monster.getFeetY() - player.getFeetY()) < BOSS_BAR_RANGE) {
+                return monster;
+            }
+        }
+        return null;
+    }
+
+    // The small life bars over the monsters' heads, after every actor (so no monster covers
+    // another's bar) and before the HUD. Drawn with the camera on.
+    private void drawLifeBars(Canvas canvas) {
+        Monster hovered = monsterAt(mouse.getX(), mouse.getY());
+        Monster boss = bossWithBar();
+        for (Monster monster : instance.getMonsters()) {
+            if (isNearScreen(monster) && showsLifeBar(monster, hovered, boss)) {
+                hud.drawMiniLifeBar(canvas, monster);
+            }
+        }
+    }
+
+    // True if a monster shows its small life bar now: alive, and hurt or under the mouse;
+    // not a boss while its big bar shows at the top of the screen.
+    public boolean showsLifeBar(Monster monster) {
+        return showsLifeBar(monster, monsterAt(mouse.getX(), mouse.getY()), bossWithBar());
+    }
+
+    private boolean showsLifeBar(Monster monster, Monster hovered, Monster boss) {
+        if (monster.isDead() || monster == boss) {
+            return false;
+        }
+        return monster == hovered || monster.getLife() < monster.getMaximumLife();
+    }
+
+    public Hud getHud() {
+        return hud;
     }
 
     // The living monster under the mouse (the front-most one), for its name plate; none

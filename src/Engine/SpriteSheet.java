@@ -8,6 +8,8 @@ public class SpriteSheet {
     private final BufferedImage image;
     private final int frameWidth;
     private final int frameHeight;
+    // getTopRow's answers, one per frame (-1: not measured yet).
+    private int[] topRows;
 
     public SpriteSheet(String path, int frameWidth, int frameHeight) {
         this(ImageLoader.load(path), frameWidth, frameHeight);
@@ -28,6 +30,31 @@ public class SpriteSheet {
 
     public void draw(Canvas canvas, int column, int row, int x, int y, int width, int height) {
         canvas.drawImage(image, getFrameBounds(column, row), x, y, width, height);
+    }
+
+    // The first row of a frame (from its top) with a pixel at least this opaque, or the
+    // frame's height if it is empty. Measured once per frame, when first asked (so ask a
+    // sheet always with the same alpha).
+    public int getTopRow(int column, int row, int minimumAlpha) {
+        if (topRows == null) {
+            topRows = new int[getColumns() * getRows()];
+            java.util.Arrays.fill(topRows, -1);
+        }
+        int index = row * getColumns() + column;
+        if (topRows[index] < 0) {
+            Rectangle bounds = getFrameBounds(column, row);
+            int top = frameHeight;
+            for (int y = 0; y < frameHeight && top == frameHeight; y++) {
+                for (int x = 0; x < frameWidth; x++) {
+                    if (image.getRGB(bounds.x + x, bounds.y + y) >>> 24 >= minimumAlpha) {
+                        top = y;
+                        break;
+                    }
+                }
+            }
+            topRows[index] = top;
+        }
+        return topRows[index];
     }
 
     public Rectangle getFrameBounds(int column, int row) {

@@ -92,6 +92,24 @@ public class Hud {
     private final BufferedImage lifeBar = ImageLoader.load(ART + "EntityLifeBar.png");
     private PlateWindow plateWindow;
 
+    // The small life bar over a hurt or hovered monster's head: the game's frame
+    // (MiniHealthBarBackground, 108x13) with its red fill (MiniHealthBarFillEnemy, 7x13)
+    // stretched in it. Where the frame's inside is, in the piece's pixels: columns 3-105 and
+    // rows 2-11, the same rows as the fill piece's colour (its rows 0-1 and 12 are clear).
+    private static final int MINI_INSIDE_X = 3;
+    private static final int MINI_INSIDE_WIDTH = 103;
+    private static final int MINI_INSIDE_Y = 2;
+    private static final int MINI_INSIDE_HEIGHT = 10;
+    // Gap between the top of the monster's picture and the bar's bottom edge.
+    private static final int MINI_ABOVE_HEAD = 10;
+    private final BufferedImage miniFrame = load("MiniHealthBarBackground", 1);
+    private final BufferedImage miniFill = ImageLoader.load(ART + "MiniHealthBarFillEnemy.png");
+    private final Rectangle miniFillColour = new Rectangle(0, MINI_INSIDE_Y, miniFill.getWidth(), MINI_INSIDE_HEIGHT);
+    private final int miniInsideX = (int) Math.round(MINI_INSIDE_X * SCALE);
+    private final int miniInsideY = (int) Math.round(MINI_INSIDE_Y * SCALE);
+    private final int miniInsideWidth = (int) Math.round(MINI_INSIDE_WIDTH * SCALE);
+    private final int miniInsideHeight = (int) Math.round(MINI_INSIDE_HEIGHT * SCALE);
+
     // Draws a boss's name and life bar at the top middle of the screen; returns the
     // bottom of the bar, so a name plate can go under it.
     public int drawBossBar(Canvas canvas, Monster boss) {
@@ -118,6 +136,35 @@ public class Hud {
         drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(life)) / 2, fillTop + bossFill.getHeight() / 2 + 8,
                 life, Color.WHITE);
         return y + bossMiddle.getHeight();
+    }
+
+    // The small life bar over a monster, in world pixels (draw it with the camera on): the
+    // frame centred over its feet, its bottom edge a little above the top of its picture,
+    // the fill from the left to the share of life left.
+    public void drawMiniLifeBar(Canvas canvas, Monster monster) {
+        Rectangle box = miniLifeBarBox(monster);
+        canvas.drawImage(miniFrame, box.x, box.y);
+        int filled = miniLifeBarFill(monster);
+        if (filled > 0) {
+            canvas.drawImage(miniFill, miniFillColour, box.x + miniInsideX, box.y + miniInsideY, filled, miniInsideHeight);
+        }
+    }
+
+    // Where a monster's small bar frame is now, in world pixels.
+    public Rectangle miniLifeBarBox(Monster monster) {
+        int x = (int) Math.round(monster.getFeetX()) - miniFrame.getWidth() / 2;
+        int bottom = (int) Math.round(monster.getFeetY()) - monster.getHeadHeight() - MINI_ABOVE_HEAD;
+        return new Rectangle(x, bottom - miniFrame.getHeight(), miniFrame.getWidth(), miniFrame.getHeight());
+    }
+
+    // Width in pixels of the red part of a monster's small bar: its share of life of the
+    // frame's inside, at least 1 pixel while it lives (an empty bar would read as dead).
+    public int miniLifeBarFill(Monster monster) {
+        if (monster.isDead() || monster.getLife() <= 0) {
+            return 0;
+        }
+        double share = Math.min(1, monster.getLife() / monster.getMaximumLife());
+        return Math.max(1, (int) Math.round(miniInsideWidth * share));
     }
 
     // The name plate of the monster under the mouse, at the top middle of the screen as in

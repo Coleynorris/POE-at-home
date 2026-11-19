@@ -203,6 +203,12 @@ public class Creature extends StaticActor {
         }
     }
 
+    // How far above the feet the top of its standing picture is (world pixels): the tallest
+    // frame of its idle animation, the same whatever it is doing, so a bar over its head
+    // doesn't bob with the walk or the swing.
+    public int getHeadHeight() {
+        return sprites.get(State.IDLE).getTallestHeadHeight();
+    }
     public void face(Facing facing) {
         this.facing = facing;
         sprites.get(state).setFacing(facing);
