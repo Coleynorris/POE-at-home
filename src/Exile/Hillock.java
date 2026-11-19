@@ -10,11 +10,13 @@ import java.util.List;
 // the game's ZombieBoss.act does (attack1 then attack2); once hurt enough he pulls the
 // sword out ("extract", 3 s in the game) and from then on swings it (the WithSword set).
 //
-// From the game tables (MonsterVarieties, ZombieBossHillockNormal): 180% life and 101%
-// damage of a normal monster of his level, one attack every 1.65 s (a Drowned: 2.4 s),
-// 150% experience, 30% bigger. When he pulls the sword is not in the files: half life is
-// an estimate. Life and damage include an estimated unique-monster bonus.
+// His life, hit range, attack time and experience come from the tables (MonsterStats, kind
+// "Hillock": MonsterVarieties ZombieBossHillockNormal, with the unique-monster bonus).
+// At half life he pulls the sword out: the first second of it no hit hurts him, and when
+// the sword is out his life is full again (as players see in the game; the tables don't
+// say, and the stat set of the extract skill is empty). It happens once.
 public class Hillock extends Monster {
+    private static final String KIND = "Hillock";
     private static final String ART = "poe/hillock/hillock_";
     private static final String[] UNARMED = {ART + "idle_unarmed", ART + "run_unarmed", ART + "attack1_unarmed",
             ART + "flinch_unarmed", ART + "death_unarmed", ART + "extract"};
@@ -24,9 +26,16 @@ public class Hillock extends Monster {
     private static final double[] UNARMED_HITS = {0.70, 0.70};
     private static final double[] SWORD_HITS = {0.68, 0.59};
     private static final double EXTRACT_AT_LIFE = 0.5;
-    // MonsterVarieties ZombieBossHillockNormal ExperienceMultiplier.
-    private static final double EXPERIENCE_PERCENT = 150;
-    private static final int REST_AFTER_SWING = 20;
+    // The extract takes 3 s (GrantedEffects ZombieBossExtract, row 2632, CastTime 3000 ms);
+    // its animation from the files is shorter, so it plays slower.
+    private static final double EXTRACT_MILLIS = 3000;
+    // No hit hurts him for this long from the start of the extract (about one second, as
+    // seen in the game; not in the tables).
+    private static final int UNHURT_UPDATES = 60;
+    // With the sword each attack takes 80% of the time (20% faster). An assumption: the
+    // tables have no value for it.
+    private static final double SWORD_ATTACK_TIME = 0.8;
+    private static final double UPDATES_PER_SECOND = 60;
     // Name of the thread that loads the sword sheets (capture scenarios wait for it).
     static final String LOADER_NAME = "Hillock sword sprites";
 
@@ -35,13 +44,13 @@ public class Hillock extends Monster {
     private Form form = Form.UNARMED;
     private boolean swordLoading;
     private int nextAttack;
+    private int extracts;
+    private int hitsIgnored;
 
-    // level: the area's level (his life and damage stay his own until his table values are used).
+    // level: the area's level.
     public Hillock(double feetX, double feetY, long seed, int level) {
         super(feetX, feetY, seed, level, UNARMED);
-        maximumLife = 160;
-        minDamage = 5;
-        maxDamage = 9;
+        useStats(MonsterStats.unique(KIND, level));
         noticeRange = 600;
         giveUpRange = 1600;
         attackReach = 105;
@@ -49,14 +58,14 @@ public class Hillock extends Monster {
         hitMoment = UNARMED_HITS[0];
         spacing = 62;
         stunShare = 0.4;
-        experience = MonsterStats.experience(level, EXPERIENCE_PERCENT);
         setSpeed(0.85);
     }
 
-    // 1.65 s per attack: the swing (~1.3 s) and a short rest.
+    // From the start of one attack to the next: his table's AttackSpeed (1650 ms), and 20%
+    // less with the sword. His swings (1.1 to 1.3 s) fit in both, then he rests.
     @Override
     protected int attackRestUpdates() {
-        return REST_AFTER_SWING + getStateDuration(State.ATTACK);
+        return form == Form.SWORD ? (int) Math.round(attackTime * SWORD_ATTACK_TIME) : attackTime;
     }
 
     @Override
@@ -86,8 +95,9 @@ public class Hillock extends Monster {
         }
         if (form == Form.UNARMED && canAct() && isChasing() && getLife() <= getMaximumLife() * EXTRACT_AT_LIFE) {
             form = Form.EXTRACTING;
+            extracts++;
             face(Facing.fromVector(player.getFeetX() - getFeetX(), player.getFeetY() - getFeetY()));
-            special();
+            special(getStateDuration(State.SPECIAL) / (EXTRACT_MILLIS / 1000 * UPDATES_PER_SECOND));
             return;
         }
         super.think(player, ground, paths, crowd);
@@ -112,13 +122,14 @@ public class Hillock extends Monster {
     }
 
     // The moment the extract animation ends, every animation switches to the sword set
-    // (in the same update, so no frame of the old idle shows).
+    // (in the same update, so no frame of the old idle shows), and his life is full again.
     @Override
     public void update() {
         super.update();
         if (form == Form.EXTRACTING && getState() != State.SPECIAL && !isDead()) {
             // The sword is in his hand now: every animation from the sword set.
             form = Form.SWORD;
+            refillLife();
             for (State state : new State[]{State.IDLE, State.WALK, State.ATTACK, State.FLINCH, State.DEATH}) {
                 useSheet(state, SWORD[state.ordinal()]);
             }
@@ -138,10 +149,13 @@ public class Hillock extends Monster {
         nextAttack = 1 - nextAttack;
     }
 
-    // While pulling the sword out he doesn't flinch.
+    // While pulling the sword out he doesn't flinch, and the first second of it no hit
+    // hurts him.
     @Override
     public void takeHit(Damage damage) {
-        if (getState() == State.SPECIAL) {
+        if (isUnhurtable()) {
+            hitsIgnored++;
+        } else if (getState() == State.SPECIAL) {
             double flinchProof = stunShare;
             stunShare = Double.MAX_VALUE;
             super.takeHit(damage);
@@ -168,5 +182,24 @@ public class Hillock extends Monster {
 
     public boolean hasSword() {
         return form == Form.SWORD;
+    }
+
+    public boolean isExtracting() {
+        return form == Form.EXTRACTING && getState() == State.SPECIAL;
+    }
+
+    // True in the first second of the extract, when hits do nothing.
+    public boolean isUnhurtable() {
+        return isExtracting() && getStateUpdates() < UNHURT_UPDATES;
+    }
+
+    // How many times he has started pulling the sword out (once at most).
+    public int getExtracts() {
+        return extracts;
+    }
+
+    // Hits that did nothing because he was pulling the sword out.
+    public int getHitsIgnored() {
+        return hitsIgnored;
     }
 }

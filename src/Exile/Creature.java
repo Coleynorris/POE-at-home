@@ -161,6 +161,14 @@ public class Creature extends StaticActor {
         playOnce(State.SPECIAL);
     }
 
+    // Plays the special action at a given speed (0.5 = half as fast), if free to act.
+    public void special(double rate) {
+        if (!isBusy()) {
+            setState(State.SPECIAL);
+            animationRate = Math.max(0.2, rate);
+        }
+    }
+
     public void die() {
         if (state != State.DEATH) {
             setState(State.DEATH);

@@ -320,6 +320,12 @@ public class ZoneScene extends Scene {
         return false;
     }
 
+    // A hit on a monster from outside the player's swing (capture scenarios), through the
+    // same path as the player's hits: a kill gives experience and drops items.
+    void strike(Monster monster, Damage hit) {
+        damage(monster, hit);
+    }
+
     // Loads a monster added after the zone was made (capture scenarios) with the zone's light.
     public void prepare(Monster monster) {
         monster.load(map.getAmbient());

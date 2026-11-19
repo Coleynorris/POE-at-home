@@ -117,7 +117,7 @@ public class Hud {
         int x = (Config.GAME_WIDTH - width) / 2;
         int y = BOSS_BAR_TOP;
         int fillTop = y + (bossMiddle.getHeight() - bossFill.getHeight()) / 2;
-        int filled = (int) Math.round(width * Math.max(0, boss.getLife() / boss.getMaximumLife()));
+        int filled = bossBarFill(boss);
         canvas.drawRectangle(x, fillTop, width, bossFill.getHeight(), new Color(0, 0, 0, 200));
         if (filled > 0) {
             canvas.drawImage(bossFill, x, fillTop, filled, bossFill.getHeight());
@@ -136,6 +136,15 @@ public class Hud {
         drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(life)) / 2, fillTop + bossFill.getHeight() / 2 + 8,
                 life, Color.WHITE);
         return y + bossMiddle.getHeight();
+    }
+
+    // Width in pixels of the red part of the boss bar, and of the whole bar.
+    public int bossBarFill(Monster boss) {
+        return (int) Math.round(bossBarWidth() * Math.max(0, boss.getLife() / boss.getMaximumLife()));
+    }
+
+    public int bossBarWidth() {
+        return bossMiddle.getWidth();
     }
 
     // The small life bar over a monster, in world pixels (draw it with the camera on): the

@@ -113,17 +113,23 @@ public class Monster extends Creature {
         this.level = level;
         spawnX = feetX;
         spawnY = feetY;
-        MonsterStats stats = MonsterStats.of(KIND, level, Rarity.NORMAL);
+        useStats(MonsterStats.of(KIND, level, Rarity.NORMAL));
+        random = new Random(seed);
+        // Spread the route searches of different monsters over different updates.
+        repath.start(random.nextInt(REPATH_UPDATES));
+    }
+
+    // Takes its life, hit range, attack time and experience from the tables (another kind,
+    // or a unique monster, calls this again in its constructor).
+    protected void useStats(MonsterStats stats) {
         baseLife = stats.baseLife();
         lifeBeforeRarity = baseLife;
         maximumLife = stats.maximumLife();
         minDamage = stats.minHit();
         maxDamage = stats.maxHit();
+        damageMultiplier = stats.damageFactor();
         attackTime = stats.attackTimeUpdates();
         experience = stats.experience();
-        random = new Random(seed);
-        // Spread the route searches of different monsters over different updates.
-        repath.start(random.nextInt(REPATH_UPDATES));
     }
 
     // One update of behaviour. crowd: the other monsters, to keep apart from.
@@ -317,6 +323,13 @@ public class Monster extends Creature {
     // The life starts full once the kind has set its maximum (first update).
     private void fillLife() {
         if (life == 0 && !isDead()) {
+            life = maximumLife;
+        }
+    }
+
+    // Back to full life (Hillock once he has pulled his sword out).
+    protected void refillLife() {
+        if (!isDead()) {
             life = maximumLife;
         }
     }

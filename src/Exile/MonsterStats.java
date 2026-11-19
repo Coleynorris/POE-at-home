@@ -24,7 +24,7 @@ public final class MonsterStats {
                        String type, double damageSpread, double accuracy, double armour, double evasion) {
     }
 
-    // The bonuses of a unique monster (not used yet: bosses keep their own numbers for now).
+    // The bonuses of a unique monster (Hillock): more life and damage (final) and experience.
     public record UniqueBonus(double lifeFinal, double experience, double damageFinal) {
     }
 
@@ -32,27 +32,38 @@ public final class MonsterStats {
     private static final double UPDATES_PER_SECOND = 60;
     private static final Map<Integer, Level> LEVELS = new TreeMap<>();
     private static final Map<String, Kind> KINDS = new HashMap<>();
-    private static UniqueBonus unique;
+    private static UniqueBonus uniqueBonus;
     private static boolean loaded;
 
     private final Kind kind;
     private final Level level;
     private final Rarity rarity;
+    private final boolean unique;
 
-    private MonsterStats(Kind kind, Level level, Rarity rarity) {
+    private MonsterStats(Kind kind, Level level, Rarity rarity, boolean unique) {
         this.kind = kind;
         this.level = level;
         this.rarity = rarity;
+        this.unique = unique;
     }
 
     // The numbers of a kind of monster (its MonsterVarieties Name) of a level and rarity.
     public static MonsterStats of(String kind, int level, Rarity rarity) {
+        return new MonsterStats(kind(kind), level(level), rarity, false);
+    }
+
+    // The numbers of a unique monster (a boss) of a level: its kind's, with the unique bonus.
+    public static MonsterStats unique(String kind, int level) {
+        return new MonsterStats(kind(kind), level(level), Rarity.NORMAL, true);
+    }
+
+    private static Kind kind(String kind) {
         load();
         Kind found = KINDS.get(kind);
         if (found == null) {
             throw new IllegalArgumentException("No monster kind " + kind + " in " + FILE);
         }
-        return new MonsterStats(found, level(level), rarity);
+        return found;
     }
 
     public static Level level(int level) {
@@ -72,7 +83,7 @@ public final class MonsterStats {
 
     public static UniqueBonus uniqueBonus() {
         load();
-        return unique;
+        return uniqueBonus;
     }
 
     public Kind kind() {
@@ -124,6 +135,19 @@ public final class MonsterStats {
         return baseHit() * (1 + kind.damageSpread() / 100);
     }
 
+    // The same range and its middle after the rarity's damage factor: what its hits really do.
+    public double meanHitAfterRarity() {
+        return baseHit() * damageFactor();
+    }
+
+    public double minHitAfterRarity() {
+        return minHit() * damageFactor();
+    }
+
+    public double maxHitAfterRarity() {
+        return maxHit() * damageFactor();
+    }
+
     // A rolled hit kept to a tenth, the precision the hit range is given in (a level 1 Drowned:
     // 3.1 to 5.8): a roll never goes past the range's rounded ends, and stays within 0.05 of
     // the exact table value (3.144 to 5.838).
@@ -161,7 +185,17 @@ public final class MonsterStats {
         return Math.round(level(level).experience() * percent / 100);
     }
 
+    public boolean isUnique() {
+        return unique;
+    }
+
+    // The bonuses as one rarity's rules (a unique monster has no faster attacks or movement).
     private MonsterModifiers.RarityRules rarityRules() {
+        if (unique) {
+            UniqueBonus bonus = uniqueBonus();
+            return new MonsterModifiers.RarityRules(0, 0, 0, 0, bonus.lifeFinal(), bonus.experience(),
+                    bonus.damageFinal(), 0, 0);
+        }
         if (rarity == Rarity.NORMAL) {
             return new MonsterModifiers.RarityRules(0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -189,7 +223,7 @@ public final class MonsterStats {
                         Double.parseDouble(parts[7]), Double.parseDouble(parts[8]), parts[9],
                         Double.parseDouble(parts[10]), Double.parseDouble(parts[11]), Double.parseDouble(parts[12]),
                         Double.parseDouble(parts[13])));
-                case "unique" -> unique = new UniqueBonus(Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
+                case "unique" -> uniqueBonus = new UniqueBonus(Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
                         Double.parseDouble(parts[3]));
                 default -> throw new IllegalArgumentException("Unknown line in " + FILE + ": " + line);
             }
