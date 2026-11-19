@@ -51,8 +51,15 @@ public class Screen {
                 bounds.y + (bounds.height - mainFrame.getHeight()) / 2);
     }
 
+    // A capture run (tools/agent-loop) never opens a window: the screenshots come from the game's
+    // own image, and a window popping up would pull the user out of a full-screen program.
+    // -Dcapture.window=true shows it anyway (to watch a scenario play).
+    private static boolean isHidden() {
+        return FrameCapture.isEnabled() && !Boolean.getBoolean("capture.window");
+    }
+
     public void fullScreen() {
-        if (device.isFullScreenSupported()) {
+        if (device.isFullScreenSupported() && !isHidden()) {
             device.setFullScreenWindow(mainFrame);
         }
         centre();
@@ -60,7 +67,7 @@ public class Screen {
     }
 
     public void windowed() {
-        if (device.isFullScreenSupported()) {
+        if (device.isFullScreenSupported() && !isHidden()) {
             device.setFullScreenWindow(null);
         }
         centre();
@@ -79,7 +86,9 @@ public class Screen {
     }
 
     public void start() {
-        mainFrame.setVisible(true);
+        if (!isHidden()) {
+            mainFrame.setVisible(true);
+        }
     }
 
     public void stop() {

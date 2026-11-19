@@ -1,7 +1,8 @@
 # Runs one capture scenario of the game (needs build.ps1 first) and saves its screenshots.
 # Usage: powershell -NoProfile -File tools/agent-loop/capture.ps1 -Scenario zone_start -OutDir <folder>
-# The game window opens for a few seconds and closes by itself. To open it on another monitor,
-# set EXILE_CAPTURE_MONITOR first (1 = the first monitor that isn't the main one).
+# No window opens: the game plays the scenario off-screen and saves its own frames, so a capture never
+# pulls you out of a full-screen program. To watch it play, add -Dcapture.window=true to the java
+# arguments below (EXILE_CAPTURE_MONITOR then picks the monitor: 1 = the first one that isn't the main one).
 # Exit code 0 = the game ended normally and wrote at least one PNG.
 param(
     [Parameter(Mandatory = $true)][string]$Scenario,
@@ -24,7 +25,7 @@ $javaArgs = @(
     'Exile.App'
 )
 $process = Start-Process -FilePath 'java' -ArgumentList $javaArgs -WorkingDirectory $repo `
-    -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Normal
+    -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
 $null = $process.Handle   # keeps the handle so ExitCode is readable after the wait
 
 if (-not $process.WaitForExit($TimeoutSec * 1000)) {
