@@ -395,8 +395,9 @@ function Set-CopilotModel($verdict, $logFile, $verdictPath) {
 function Invoke-DeepSeekReview($request) {
     $cliArgs = @('-X', 'utf8', (Join-Path $loop 'deepseek-review.py'), '--prompt', $request.prompt,
               '--verdict', $request.verdict, '--repo', $repo, '--model', $DeepSeekModel,
-              '--timeout-min', $ReviewTimeoutMin,
-              '--inline', $request.spec, $request.reference, $request.summary)
+              '--timeout-min', $ReviewTimeoutMin)
+    if ($request.previousDeepseek) { $cliArgs += @('--previous', $request.previousDeepseek) }
+    $cliArgs += @('--inline', $request.spec, $request.reference, $request.summary)
     if ($request.notes) { $cliArgs += $request.notes }
     if (@($request.screenshots).Count -gt 0) { $cliArgs += @('--shots') + @($request.screenshots) }
     Invoke-Native 'python' $cliArgs (Join-Path $request.attemptDir 'deepseek.log')
@@ -546,9 +547,12 @@ function Copy-RetryCode($commit) {
 # ---------------------------------------------------------------- loop
 
 $featuresDone = 0
-if ($resume -and $Retry.Count -gt 0) { throw "-Retry can't be used while a stopped run waits to carry on ($resumePath): run the loop without -Retry first, or delete that file" }
+# -Retry takes a list (-Command) or one comma-separated string (-File). The feature a stopped
+# run carries on with is already being retried, so it isn't queued again.
 $retryQueue = [System.Collections.Generic.List[string]]::new()
-foreach ($id in $Retry) { $retryQueue.Add($id) }
+foreach ($id in @($Retry | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+    if (-not ($resume -and $resume.specId -eq $id)) { $retryQueue.Add($id) }
+}
 while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
     $retryOf = $null; $retryConflicts = @()
     if ($resume) {
@@ -706,6 +710,16 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $notes = Join-Path $shotsDir 'notes.txt'
         $reviews = @()
         $fingerprint = Get-TreeFingerprint
+        # DeepSeek's last review of this feature (an earlier attempt, or the run a retry comes from):
+        # it reuses that research on the real game instead of doing it again.
+        $previousDeepseek = ''
+        foreach ($dir in @(@($runDir) + @(if ($retryOf) { $retryRunDir }))) {
+            $found = Get-ChildItem $dir -Directory -Filter 'attempt-*' -ErrorAction SilentlyContinue |
+                Where-Object { $dir -ne $runDir -or [int]($_.Name -replace '\D', '') -lt $attempt } |
+                Sort-Object { [int]($_.Name -replace '\D', '') } -Descending |
+                ForEach-Object { Join-Path $_.FullName 'verdict-deepseek.json' } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($found) { $previousDeepseek = $found; break }
+        }
         foreach ($reviewer in $reviewers) {
             Write-Step "Review: $reviewer"
             $verdictPath = Join-Path $attemptDir "verdict-$reviewer.json"
@@ -714,7 +728,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 spec = $spec.path; reference = (Join-Path $refsDir $spec.reference); diff = $diffPath
                 summary = (Join-Path $attemptDir 'implementer-summary.md'); screenshots = $shots
                 notes = $(if (Test-Path $notes) { $notes } else { '' }); verdict = $verdictPath
-                minFidelity = $spec.min_fidelity; prompt = ''
+                minFidelity = $spec.min_fidelity; prompt = ''; previousDeepseek = $previousDeepseek
             }
             $request.prompt = New-Prompt "reviewer-$reviewer.md" @{
                 CHARTER = $charter; VOTE = $voteRule

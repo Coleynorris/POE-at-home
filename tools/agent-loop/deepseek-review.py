@@ -13,6 +13,7 @@ Needs Pillow (already used by our extraction scripts).
 """
 import argparse
 import base64
+import hashlib
 import html
 import io
 import json
@@ -105,9 +106,33 @@ def call_api(base_url, key, body, timeout=600):
             raise
 
 
+# Pages and pictures from the web are kept on disk: the next review of the same feature
+# (or the next attempt) reads them from there instead of downloading them again.
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runs', '.web-cache')
+
+
 def download(url):
     if not re.match(r'(?i)^https?://', url or ''):
         raise ValueError('only http(s) URLs')
+    path = os.path.join(CACHE_DIR, hashlib.sha1(url.encode('utf-8')).hexdigest())
+    if os.path.isfile(path) and os.path.isfile(path + '.json'):
+        with open(path + '.json', encoding='utf-8') as f:
+            meta = json.load(f)
+        with open(path, 'rb') as f:
+            return f.read(), meta['charset'], meta['final_url']
+    data, charset, final_url = download_live(url)
+    try:
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(data)
+        with open(path + '.json', 'w', encoding='utf-8') as f:
+            json.dump({'url': url, 'charset': charset, 'final_url': final_url}, f)
+    except OSError:
+        pass
+    return data, charset, final_url
+
+
+def download_live(url):
     request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
         data = response.read(MAX_DOWNLOAD + 1)
@@ -130,12 +155,15 @@ def image_part(image, max_side=1600):
     return {'type': 'image_url', 'image_url': {'url': url, 'detail': 'high'}}
 
 
-KEEP_TOOL_IMAGES = 8
+# DeepSeek caches the start of a request that matches an earlier one (cache hits are much
+# cheaper), so earlier messages are changed as rarely as possible: old web pictures are only
+# dropped when the request gets too big, and then several at once.
+KEEP_TOOL_IMAGES = 6
 MAX_REQUEST_BYTES = 30 * 1024 * 1024
 
 
-def forget_old_images(messages):
-    """Replaces all but the last KEEP_TOOL_IMAGES pictures returned by tools with a note.
+def forget_old_images(messages, keep=KEEP_TOOL_IMAGES):
+    """Replaces all but the last `keep` pictures returned by tools with a note.
     Our screenshots, in the first message, always stay."""
     seen = 0
     for message in reversed(messages):
@@ -143,7 +171,7 @@ def forget_old_images(messages):
             continue
         if any(part.get('type') == 'image_url' for part in message['content']):
             seen += 1
-            if seen > KEEP_TOOL_IMAGES:
+            if seen > keep:
                 label = ' '.join(part.get('text', '') for part in message['content'] if part.get('type') == 'text')
                 message['content'] = f'{label} (picture viewed earlier; removed to keep the request small: write down what you saw)'
 
@@ -287,7 +315,28 @@ def parse_verdict(text):
     return json.loads(text[start:end + 1])
 
 
-def first_message(prompt_path, inline_paths, shots):
+def previous_notes(path):
+    """What DeepSeek found when it reviewed the last attempt of this feature: its research on
+    the real game is reused instead of being done again."""
+    if not path or not os.path.isfile(path):
+        return ''
+    try:
+        with open(path, encoding='utf-8-sig') as f:
+            old = parse_verdict(f.read())
+    except (ValueError, OSError):
+        return ''
+    kept = {k: old.get(k) for k in ('verdict', 'fidelity', 'summary', 'region_comparison', 'inspected',
+                                    'differences_from_game', 'instructions', 'bugs', 'references_used') if old.get(k)}
+    return ('\n\n---\n## Your notes from reviewing the previous attempt of this feature\n'
+            'You already researched the real game for this feature; your notes are below. Reuse them: '
+            'they are what the real game looks like. Do not search or open real pictures again for what '
+            'they already describe; open one only when you need a detail the notes lack. Spend your tool '
+            'calls on this build instead (zoom into the screenshots, read the code), check each of your '
+            'earlier instructions and bugs (done or not), and look for anything new.\n'
+            '```json\n' + json.dumps(kept, indent=1, ensure_ascii=False)[:40000] + '\n```')
+
+
+def first_message(prompt_path, inline_paths, shots, previous=''):
     with open(prompt_path, encoding='utf-8') as f:
         text = f.read()
     budget = MAX_INLINE_CHARS
@@ -301,6 +350,7 @@ def first_message(prompt_path, inline_paths, shots):
             content = content[:max(budget, 0)] + '\n... (cut)'
         budget -= len(content)
         text += f'\n\n---\n## {path}\n```\n{content}\n```'
+    text += previous_notes(previous)
     parts = [{'type': 'text', 'text': text + '\n\n---\n## The screenshots of this build (1920x1080)'}]
     for name, path in shots.items():
         parts.append({'type': 'text', 'text': f'Screenshot {name}:'})
@@ -316,6 +366,7 @@ def main():
     parser.add_argument('--model', default='deepseek-flash')
     parser.add_argument('--inline', nargs='*', default=[])
     parser.add_argument('--shots', nargs='*', default=[])
+    parser.add_argument('--previous', default='', help="DeepSeek's verdict on the last attempt of this feature")
     parser.add_argument('--timeout-min', type=float, default=45)
     parser.add_argument('--ping', action='store_true')
     args = parser.parse_args()
@@ -333,22 +384,22 @@ def main():
 
     shots = {os.path.basename(p): p for p in args.shots if os.path.isfile(p)}
     deadline = time.time() + args.timeout_min * 60
-    messages = [first_message(args.prompt, args.inline, shots)]
+    messages = [first_message(args.prompt, args.inline, shots, args.previous)]
+    totals = {'in': 0, 'hit': 0, 'out': 0}
     model_name = args.model
     max_tokens = MAX_ANSWER_TOKENS
 
     def ask(with_tools):
         nonlocal max_tokens, model_name
-        forget_old_images(messages)
         body = {'model': args.model, 'messages': messages, 'max_tokens': max_tokens}
         if with_tools:
             body['tools'] = FUNCTIONS
         size = len(json.dumps(body))
-        global KEEP_TOOL_IMAGES
-        while size > MAX_REQUEST_BYTES and KEEP_TOOL_IMAGES > 0:   # still too big: forget more
-            KEEP_TOOL_IMAGES -= 2
-            forget_old_images(messages)
+        keep_images = KEEP_TOOL_IMAGES
+        while size > MAX_REQUEST_BYTES and keep_images >= 0:   # too big: forget old pictures, several at once
+            forget_old_images(messages, keep_images)
             size = len(json.dumps(body))
+            keep_images -= 2
         log(f'request {size / 1e6:.1f} MB')
         try:
             reply = call_api(base_url, key, body)
@@ -365,7 +416,10 @@ def main():
         usage = reply.get('usage') or {}
         log(f"round: finish {choice.get('finish_reason')}, answer {len(message.get('content') or '')} chars, "
             f"reasoning {len(message.get('reasoning_content') or '')} chars, tool calls {len(message.get('tool_calls') or [])}, "
-            f"tokens in {usage.get('prompt_tokens')} out {usage.get('completion_tokens')}")
+            f"tokens in {usage.get('prompt_tokens')} (cache hit {usage.get('prompt_cache_hit_tokens')}) out {usage.get('completion_tokens')}")
+        totals['in'] += usage.get('prompt_tokens') or 0
+        totals['hit'] += usage.get('prompt_cache_hit_tokens') or 0
+        totals['out'] += usage.get('completion_tokens') or 0
         return choice, message
 
     def keep(message, calls):
@@ -415,6 +469,7 @@ def main():
             keep(message, [])
             answer = message.get('content') or ''
             log(answer)
+    log(f"total tokens: in {totals['in']} (cache hit {totals['hit']}), out {totals['out']}")
     verdict['reviewer'] = 'deepseek'
     verdict['model'] = model_name
     with open(args.verdict, 'w', encoding='utf-8') as f:

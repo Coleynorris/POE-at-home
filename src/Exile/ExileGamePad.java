@@ -17,6 +17,7 @@ public class ExileGamePad extends GamePad {
     private final int testItemKey = KeyEvent.VK_T;
     private final int passiveTreeKey = KeyEvent.VK_P;
     private final int levelUpKey = KeyEvent.VK_N;
+    private final int minimapKey = KeyEvent.VK_M;
     private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
 
     public ExileGamePad() {
@@ -32,6 +33,7 @@ public class ExileGamePad extends GamePad {
         bindKey(testItemKey);
         bindKey(passiveTreeKey);
         bindKey(levelUpKey);
+        bindKey(minimapKey);
         for (int key : flaskKeys) {
             bindKey(key);
         }
@@ -85,6 +87,10 @@ public class ExileGamePad extends GamePad {
     // Flask keys 1 to 5 (index 0 to 4).
     public boolean isFlaskPressed(int index) {
         return isKeyPressed(flaskKeys[index]);
+    }
+
+    public boolean isMinimapPressed() {
+        return isKeyPressed(minimapKey);
     }
 
     public boolean isReloadPressed() {

@@ -34,6 +34,8 @@ public class AreaInstance {
     private final List<Monster> monsters = new ArrayList<>();
     private final List<MonsterPack> packs = new ArrayList<>();
     private final List<GroundItem> groundItems = new ArrayList<>();
+    // What the player has seen of this instance, for the minimap.
+    private final ExploredArea explored;
     private double playerX;
     private double playerY;
     private long leftAt = -1;
@@ -41,6 +43,7 @@ public class AreaInstance {
     public AreaInstance(AreaDefinition area, long seed) {
         this.area = area;
         this.map = ZoneMap.load(area.getMapName());
+        explored = new ExploredArea(map);
         playerX = map.getSpawnX();
         playerY = map.getSpawnY();
         if (!area.isTown()) {
@@ -180,6 +183,10 @@ public class AreaInstance {
     // Items lying in this instance (dropped by monsters or by the player).
     public List<GroundItem> getGroundItems() {
         return groundItems;
+    }
+
+    public ExploredArea getExplored() {
+        return explored;
     }
 
     public int countLivingMonsters() {

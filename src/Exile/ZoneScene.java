@@ -61,6 +61,14 @@ public class ZoneScene extends Scene {
     private static final double HOVER_HEIGHT = 120;
     private static final double HOVER_BELOW_FEET = 15;
     private static final int PLATE_UNDER_BOSS_BAR = 12;
+    // The zone's name and monster count, then the FPS counter (ExileGame), right-aligned
+    // with the minimap, just under it. As in PoE the area's details stay in the same place
+    // whether the map shows or not, so M doesn't move them.
+    private static final int CORNER_LINE_Y = Minimap.bottom() + 36;
+    private static final int LINE_GAP = 36;
+    // The FPS counter while the inventory is open: left of the panel, under the help text,
+    // so it doesn't read as part of the help's first line.
+    private static final int FPS_BESIDE_WINDOW_Y = 160;
 
     private final AreaGraph graph;
     private final AreaDefinition area;
@@ -75,6 +83,7 @@ public class ZoneScene extends Scene {
     private ZoneObjects objects;
     private Player player;
     private final Hud hud = new Hud();
+    private final Minimap minimap;
     private boolean menuWasPressed;
     private boolean hurtWasPressed;
     private boolean inventoryWasPressed;
@@ -119,8 +128,9 @@ public class ZoneScene extends Scene {
 
     // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
-                     ExileGamePad gamePad, MouseController mouse, Player player) {
+                     ExileGamePad gamePad, MouseController mouse, Player player, Minimap minimap) {
         this.player = player;
+        this.minimap = minimap;
         this.graph = graph;
         this.area = area;
         this.cache = cache;
@@ -148,6 +158,7 @@ public class ZoneScene extends Scene {
         treeScreen.prepare();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
+        instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
     }
 
     @Override
@@ -197,6 +208,8 @@ public class ZoneScene extends Scene {
             }
         }
         camera.centerOn(player.getFeetX(), player.getFeetY());
+        // The ground around the player is explored, whether the minimap shows or not.
+        instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
     }
 
     @Override
@@ -247,6 +260,28 @@ public class ZoneScene extends Scene {
 
     public Camera getCamera() {
         return camera;
+    }
+
+    // Where the FPS counter goes: its right end and its line, or null while the passive tree
+    // covers the whole screen. Under the zone's name and monster line, right-aligned with
+    // them; left of the inventory while it is open, so it never covers a window.
+    public Point fpsPlace() {
+        if (treeScreen.isOpen()) {
+            return null;
+        }
+        if (inventoryPanel.isOpen()) {
+            return new Point(inventoryPanel.getLeft() - Minimap.MARGIN, FPS_BESIDE_WINDOW_Y);
+        }
+        return new Point(Config.GAME_WIDTH - Minimap.MARGIN, CORNER_LINE_Y + 2 * LINE_GAP);
+    }
+
+    // Sends the player walking to a world point, as a click there does (capture scenarios).
+    public void walkTo(double x, double y) {
+        targetX = x;
+        targetY = y;
+        hasTarget = true;
+        bestDistance = Double.MAX_VALUE;
+        updatesWithoutProgress = 0;
     }
 
     // Loads a monster added after the zone was made (capture scenarios) with the zone's light.
@@ -574,16 +609,21 @@ public class ZoneScene extends Scene {
     }
 
     private void drawHud(Canvas canvas) {
+        // The minimap first: the windows are drawn over it.
+        minimap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing());
         canvas.setFontSize(TEXT_SIZE);
         if (!inventoryPanel.isOpen()) {
+            int right = Config.GAME_WIDTH - Minimap.MARGIN;
+            int nameY = CORNER_LINE_Y;
             canvas.setFontSize(TITLE_SIZE);
-            drawText(canvas, Config.GAME_WIDTH - 520, 90, area.getName());
+            drawText(canvas, right - canvas.getTextWidth(area.getName()), nameY, area.getName());
             canvas.setFontSize(TEXT_SIZE);
-            drawText(canvas, Config.GAME_WIDTH - 520, 130, "Monster level: " + area.getLevel()
-                    + "    Monsters left: " + instance.countLivingMonsters());
+            String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
+            drawText(canvas, right - canvas.getTextWidth(info), nameY + LINE_GAP, info);
         }
-        drawText(canvas, 20, 40, "Left click (hold): move    Space: attack toward the cursor");
-        drawText(canvas, 20, 80, "Q W E R T: skills    1-5: flasks    C: character    I: inventory    P: passive tree    T: test item    H: hurt (test)    N: +1 level (test)");
+        // Three short lines, so they end left of the minimap.
+        drawText(canvas, 20, 40, "Left click (hold): move    Space: attack    Q W E R T: skills    1-5: flasks    C: character");
+        drawText(canvas, 20, 80, "I: inventory    P: passive tree    M: minimap    T: test item    H: hurt (test)    N: +1 level (test)");
         drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    Esc: quit");
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());

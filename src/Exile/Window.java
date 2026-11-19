@@ -65,6 +65,11 @@ public abstract class Window {
         dragging = false;
     }
 
+    // Left edge of the window on the screen.
+    public int getLeft() {
+        return left;
+    }
+
     public boolean isOpen() {
         return open;
     }

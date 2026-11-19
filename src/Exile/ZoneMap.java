@@ -87,6 +87,22 @@ public class ZoneMap {
         return tiles[row][column];
     }
 
+    // Tile at a grid position (column, row); outside the map counts as rock.
+    public char tileAtCell(int column, int row) {
+        if (column < 0 || row < 0 || column >= columns || row >= rows) {
+            return ROCK;
+        }
+        return tiles[row][column];
+    }
+
+    public int getColumns() {
+        return columns;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
     public double getSpawnX() {
         return (spawnTile.x + 0.5) * tileSize;
     }

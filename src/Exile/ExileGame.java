@@ -25,9 +25,16 @@ public class ExileGame extends Game {
     private boolean fullScreenWasPressed;
     private boolean debugWasPressed;
     private boolean reloadWasPressed;
+    private boolean minimapWasPressed;
+    // One minimap for the whole game, so hiding it lasts from zone to zone.
+    private Minimap minimap;
     // Scripted screenshot run (only with -Dcapture.dir, see Engine.FrameCapture).
     private CaptureScenario captureScenario;
     private int updatesInZone = -1;
+    // Time the last frame took to update and draw (not counting the wait for the next
+    // frame or the copy to the window), for capture scenarios that compare frame times.
+    private long frameStart;
+    private long lastFrameNanos;
 
     @Override
     public void initialize() {
@@ -36,6 +43,7 @@ public class ExileGame extends Game {
         mouse = new MouseController();
         addMouseController(mouse);
         act1 = AreaGraph.load("areas/act1.areas");
+        minimap = new Minimap();
         player = new Player(CharacterClass.MARAUDER, 0, 0);
         StartingKit.give(player);
         for (int key : player.getSkillBar().getKeys()) {
@@ -50,6 +58,7 @@ public class ExileGame extends Game {
 
     @Override
     public void update() {
+        frameStart = System.nanoTime();
         if (gamePad.isQuitPressed()) {
             stop();
         }
@@ -78,6 +87,10 @@ public class ExileGame extends Game {
         return gamePad;
     }
 
+    public Minimap getMinimap() {
+        return minimap;
+    }
+
     // Travels to another area through the loading screen (for capture scenarios).
     public void travelTo(String areaId) {
         enter(areaId);
@@ -87,14 +100,27 @@ public class ExileGame extends Game {
     public void drawOnBuffer(Canvas canvas) {
         scenes.draw(canvas);
         canvas.setFontSize(TEXT_SIZE);
-        canvas.drawString(getWidth() - 140, 40, "FPS " + getFps(), Color.WHITE);
+        // Right-aligned under the zone's name (the zone decides where, clear of the minimap
+        // and the windows); in the top right corner on the loading screen.
+        ZoneScene zone = getCurrentZone();
+        Point place = zone == null ? new Point(Config.GAME_WIDTH - Minimap.MARGIN, 40) : zone.fpsPlace();
+        if (place != null) {
+            String fps = "FPS " + getFps();
+            canvas.drawString(place.x - canvas.getTextWidth(fps), place.y, fps, Color.WHITE);
+        }
+        lastFrameNanos = System.nanoTime() - frameStart;
+    }
+
+    // Milliseconds the previous frame spent in update and draw.
+    public double getLastFrameMillis() {
+        return lastFrameNanos / 1e6;
     }
 
     // Goes to an area through the loading screen. The instance cache decides whether
     // the player finds the area as it was left or a fresh one.
     private void enter(String areaId) {
         AreaDefinition area = act1.get(areaId);
-        scenes.changeTo(new ZoneScene(act1, area, instances, gamePad, mouse, player),
+        scenes.changeTo(new ZoneScene(act1, area, instances, gamePad, mouse, player, minimap),
                 new LoadingScene("Travelling to " + area.getName()));
     }
 
@@ -121,5 +147,11 @@ public class ExileGame extends Game {
             enter(FIRST_AREA);
         }
         reloadWasPressed = reloadPressed;
+
+        boolean minimapPressed = gamePad.isMinimapPressed();
+        if (minimapPressed && !minimapWasPressed) {
+            minimap.toggle();
+        }
+        minimapWasPressed = minimapPressed;
     }
 }
