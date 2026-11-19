@@ -14,16 +14,28 @@ are on automatic model selection and can't pick, carry on. Write the model you a
 running as in the `model` field.
 
 ## Inputs
+The spec, the reference, the implementer's summary, the capture notes and the code changes
+are copied at the end of this file, under "The inputs". **Don't open those files again**: every
+file you open is sent again on each of your later steps, so read only the code you need
+around a change and the game tables you check.
 - Spec (the acceptance criteria): `{{SPEC}}`
 - Reference (the real game's facts, each with its game table and row): `{{REFERENCE}}`
 - The code changes: `{{DIFF}}`
 - The implementer's summary: `{{SUMMARY}}`
-- Screenshots of this build (1920×1080):
-- {{SCREENSHOTS}}
 - Values the game logged during the capture (may be empty): `{{NOTES}}`
+- Screenshots of this build (1920×1080), not attached: DeepSeek judges the look. Open one
+  only to check something the notes and the code can't show (an exception on screen,
+  overlapping text):
+- {{SCREENSHOTS}}
+- More evidence the implementer saved for this attempt (e.g. earlier scenarios run on their
+  own, with their notes and screenshots); its summary says which criterion each one proves.
+  Look here before you call a criterion unproven:
+- {{SCRATCH_FILES}}
 - Where the real game's data is on this PC: `tools/agent-loop/GAME_DATA.md`
 
 ## Steps
+0. **If "Your review of the previous attempt" is below**, start there: it says what to
+   check again and what you can keep.
 1. **Read the spec** and judge every acceptance criterion (AC1, AC2, ...) in `criteria`.
    For a criterion that only a picture can show, check the code that draws it and say so.
 2. **Read the whole diff, hunk by hunk.** For each hunk: what does it do, and does the spec
@@ -105,4 +117,22 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}`:
   "summary": "two sentences"
 }
 
-Then stop.
+Then stop. (What you review follows below, under "The inputs".)
+
+---
+# The inputs
+
+## Spec
+{{SPEC_TEXT}}
+
+## Reference
+{{REFERENCE_TEXT}}
+
+## The implementer's summary
+{{SUMMARY_TEXT}}
+
+## Capture notes (notes.txt)
+{{NOTES_TEXT}}
+
+{{PREVIOUS_REVIEW}}
+{{DIFF_SECTION}}

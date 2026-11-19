@@ -218,6 +218,64 @@ function Get-NextSpec {
 }
 
 # Fills {{NAME}} placeholders of a prompt template and writes the result to $outPath.
+# git's text output with its stderr warnings left out (they would end up in the diff).
+function Get-GitText {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { return ((& git @args 2>$null) -join "`n") } finally { $ErrorActionPreference = $previous }
+}
+
+# Copilot's diff: code in full; a big file that isn't code (a data table, generated text) as one
+# line, which Copilot opens if it needs the content. Binary files are one line already.
+function Get-ReviewDiff($from) {
+    $files = @((Get-GitText diff --name-only $from -- . ':(exclude)tools/agent-loop') -split "`n" | Where-Object { $_ })
+    $parts = foreach ($file in $files) {
+        $text = Get-GitText diff $from -- $file
+        if ($file -notmatch '\.java$' -and $text.Length -gt 12000) {
+            $counts = (Get-GitText diff --numstat $from -- $file) -replace '\s+\S+$', ''
+            "diff --git a/$file b/$file`n(changes left out here: $($text.Length) characters; lines added and removed: $counts. Open the file if you need them.)"
+        } else { $text }
+    }
+    return ($parts -join "`n")
+}
+
+# The code as a reviewer saw it, saved as a git tree (through a temporary index, so the real
+# index and git status don't change): the next attempt's review only gets the changes since.
+function Save-ReviewedTree($path) {
+    $index = Join-Path $env:TEMP ('agent-loop-index-' + [guid]::NewGuid())
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        Copy-Item (Join-Path $repo (Get-GitText rev-parse --git-path index)) $index
+        $env:GIT_INDEX_FILE = $index
+        & git add -A 2>$null | Out-Null
+        $tree = (Get-GitText write-tree).Trim()
+    } finally {
+        Remove-Item Env:GIT_INDEX_FILE -ErrorAction SilentlyContinue
+        Remove-Item $index -ErrorAction SilentlyContinue
+        $ErrorActionPreference = $previous
+    }
+    if ($tree -match '^[0-9a-f]{40}$') { Write-Text $path $tree }
+}
+
+# The verdict file a reviewer wrote on the last earlier attempt of this feature (in this run,
+# or in the run a retry comes from), or ''.
+function Find-PreviousVerdict($reviewer, $runDir, $attempt, $otherRunDir) {
+    foreach ($dir in @(@($runDir) + @(if ($otherRunDir) { $otherRunDir }))) {
+        $found = Get-ChildItem $dir -Directory -Filter 'attempt-*' -ErrorAction SilentlyContinue |
+            Where-Object { $dir -ne $runDir -or [int]($_.Name -replace '\D', '') -lt $attempt } |
+            Sort-Object { [int]($_.Name -replace '\D', '') } -Descending |
+            ForEach-Object { Join-Path $_.FullName "verdict-$reviewer.json" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($found) { return $found }
+    }
+    return ''
+}
+
+function Read-TextOr($path, $missing) {
+    if ($path -and (Test-Path $path)) { return (Read-Text $path).Trim() }
+    return $missing
+}
+
 function New-Prompt($template, $values, $outPath) {
     $text = Read-Text (Join-Path $promptsDir $template)
     foreach ($key in $values.Keys) { $text = $text.Replace("{{$key}}", [string]$values[$key]) }
@@ -370,7 +428,8 @@ function Invoke-CopilotReview($request) {
               '--allow-tool', 'shell(git log:*)', '--allow-tool', 'shell(git show:*)',
               '--allow-tool', 'shell(python -X utf8 C:/Projects/poe-extract/scripts/lookup.py:*)',
               '--deny-tool', 'shell(git push)', '--deny-tool', 'shell(git commit)')
-    foreach ($shot in $request.screenshots) { $cliArgs += @('--attachment', $shot) }
+    # No screenshots attached: DeepSeek judges the look, and every attached picture is sent again on each of
+    # Copilot's tool rounds. The prompt lists their paths, so it opens one only when it needs to.
     if ($CopilotModel) { $cliArgs += @('--model', $CopilotModel) }
     Invoke-Native 'copilot' $cliArgs (Join-Path $request.attemptDir 'copilot.log')
 }
@@ -724,13 +783,33 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $fingerprint = Get-TreeFingerprint
         # DeepSeek's last review of this feature (an earlier attempt, or the run a retry comes from):
         # it reuses that research on the real game instead of doing it again.
-        $previousDeepseek = ''
-        foreach ($dir in @(@($runDir) + @(if ($retryOf) { $retryRunDir }))) {
-            $found = Get-ChildItem $dir -Directory -Filter 'attempt-*' -ErrorAction SilentlyContinue |
-                Where-Object { $dir -ne $runDir -or [int]($_.Name -replace '\D', '') -lt $attempt } |
-                Sort-Object { [int]($_.Name -replace '\D', '') } -Descending |
-                ForEach-Object { Join-Path $_.FullName 'verdict-deepseek.json' } | Where-Object { Test-Path $_ } | Select-Object -First 1
-            if ($found) { $previousDeepseek = $found; break }
+        $otherRunDir = $(if ($retryOf) { $retryRunDir } else { '' })
+        $previousDeepseek = Find-PreviousVerdict 'deepseek' $runDir $attempt $otherRunDir
+        Save-ReviewedTree (Join-Path $attemptDir 'reviewed-tree.txt')
+        # Copilot gets its inputs in the prompt (no read rounds for them). After an earlier review of
+        # this feature it gets that verdict and only the changes since, not the whole diff again.
+        $previousCopilot = Find-PreviousVerdict 'copilot' $runDir $attempt $otherRunDir
+        $previousTree = $(if ($previousCopilot) { Read-TextOr (Join-Path (Split-Path $previousCopilot) 'reviewed-tree.txt') '' } else { '' })
+        $fence = '```'
+        if ($previousCopilot -and $previousTree) {
+            $diffSection = "## Changes since your last review`n" +
+                "The whole diff from the base is in $diffPath : open it only for context these changes don't give.`n`n" +
+                "${fence}diff`n$(Get-ReviewDiff $previousTree)`n$fence`n"
+        } else {
+            $diffSection = "## The code changes (the whole diff from the base, also in $diffPath)`n${fence}diff`n$(Get-ReviewDiff $base)`n$fence`n"
+        }
+        $scratchFiles = @(Get-ChildItem (Join-Path $attemptDir 'scratch') -Recurse -File -ErrorAction SilentlyContinue |
+            Select-Object -First 80 | ForEach-Object { $_.FullName })
+        $scratchList = $(if ($scratchFiles.Count) { $scratchFiles -join "`n- " } else { '(none)' })
+        $previousSection = ''
+        if ($previousCopilot) {
+            $previousSection = "## Your review of the previous attempt`n" +
+                "You reviewed an earlier attempt of this feature; your verdict is below, and Claude has changed the code since. " +
+                "First check each bug and unmet criterion of that verdict: fixed or not, with evidence. Then review the changes since that review" +
+                $(if ($previousTree) { ' (below)' } else { ' (the whole diff is below: the code you saw then was not kept)' }) +
+                " hunk by hunk, as in steps 2 to 7. A criterion you found met before, whose code and notes these changes don't touch, stays met: " +
+                "say so in its evidence instead of checking it again. Don't re-read files you checked before unless the changes touch them.`n`n" +
+                "${fence}json`n$(Read-TextOr $previousCopilot '{}')`n$fence`n"
         }
         foreach ($reviewer in $reviewers) {
             Write-Step "Review: $reviewer"
@@ -748,6 +827,11 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 REVIEWER = $reviewer; SPEC = $request.spec; REFERENCE = $request.reference; DIFF = $diffPath
                 SUMMARY = $request.summary; SCREENSHOTS = ($shots -join "`n- "); NOTES = $request.notes
                 VERDICT = $verdictPath; MIN_FIDELITY = $spec.min_fidelity
+                SPEC_TEXT = (Read-TextOr $request.spec '(missing)'); REFERENCE_TEXT = (Read-TextOr $request.reference '(no reference file)')
+                SUMMARY_TEXT = (Read-TextOr $request.summary '(the implementer wrote no summary)')
+                NOTES_TEXT = (Read-TextOr $request.notes '(no notes.txt: the capture logged nothing)')
+                PREVIOUS_REVIEW = $previousSection; DIFF_SECTION = $diffSection
+                SCRATCH_FILES = $scratchList
                 DATA_CHECK = $(if ($reviewer -eq 'copilot') {
                     'Look rows up in the extracted tables listed in GAME_DATA.md (read-only) with `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]` (e.g. `lookup.py mods Id==MonsterRare2`). Don''t use `--dump`: it writes files.'
                 } else {
