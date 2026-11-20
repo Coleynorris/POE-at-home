@@ -20,6 +20,7 @@ experience	GemProgression8	6	211327
 gem	HEAVY_STRIKE	GemProgression1
 gem	GROUND_SLAM	GemProgression1
 gem	FIREBALL	GemProgression1
+gem	MOLTEN_STRIKE	GemProgression1
 gem	RUTHLESS	GemProgression1
 gem	ADDED_FIRE_DAMAGE	GemProgression8
 #
@@ -47,6 +48,13 @@ active	FIREBALL	3	4	6	0	-	13	20
 active	FIREBALL	4	7	6	0	-	19	28
 active	FIREBALL	5	11	7	0	-	28	43
 active	FIREBALL	6	16	8	0	-	45	67
+#   Molten Strike: T:grantedeffectsperlevel r15128-r15133, T:grantedeffectstatsetsperlevel r14998-r15003
+active	MOLTEN_STRIKE	1	1	6	0	2650	-	-
+active	MOLTEN_STRIKE	2	2	6	0	3240	-	-
+active	MOLTEN_STRIKE	3	4	6	0	3890	-	-
+active	MOLTEN_STRIKE	4	7	6	0	4600	-	-
+active	MOLTEN_STRIKE	5	11	6	0	5370	-	-
+active	MOLTEN_STRIKE	6	16	7	0	6200	-	-
 #
 # support <GemType> <gem level> <PlayerLevelReq> <value>
 #   Ruthless: T:grantedeffectsperlevel r51130-r51135, T:grantedeffectstatsetsperlevel r50739-r50744

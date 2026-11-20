@@ -472,6 +472,11 @@ public class Monster extends Creature implements Damageable {
         return new double[]{fireResistance, coldResistance, lightningResistance};
     }
 
+    // Test hook: a fire resistance (percent) for a capture scenario.
+    public void setFireResistance(double percent) {
+        fireResistance = percent;
+    }
+
     // Share of its physical damage added as fire, cold and lightning (percent).
     public double[] getAddedElements() {
         return new double[]{addedFire, addedCold, addedLightning};

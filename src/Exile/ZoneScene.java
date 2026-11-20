@@ -244,6 +244,10 @@ public class ZoneScene extends Scene {
     private double aimX;
     private double aimY;
     private boolean blowLanded = true;
+    // Test hooks (see forceAttackRolls, didLastStrikeLand).
+    private Boolean forcedAttackRoll;
+    private boolean lastStrikeLanded;
+    private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private double bestDistance;
     private int updatesWithoutProgress;
 
@@ -360,6 +364,14 @@ public class ZoneScene extends Scene {
         // so a Fireball crosses water and stops at rock.
         effects.update(instance.getMonsters(), instance.getContainers(), player, map, this::damage,
                 hit -> player.takeHit(hit, damageRandom), this::hitContainer);
+        // Molten Strike's balls are attack hits: each monster under one rolls to be hit.
+        effects.updateBalls(instance.getMonsters(), (monster, hit) -> {
+            if (!hits(monster, Set.of(SkillTag.ATTACK))) {
+                return false;
+            }
+            damage(monster, hit);
+            return true;
+        });
         updateMovement();
         updatePickUp();
         updateTalk();
@@ -426,6 +438,8 @@ public class ZoneScene extends Scene {
         }
         // Items lie on the ground under the characters, their name labels come later on top.
         drawGroundItemPictures(canvas);
+        // Fire bursts on the ground (Molten Strike), under the characters standing in them.
+        effects.drawGround(canvas);
         // The walking point's marker; none on a monster being attacked.
         if (hasTarget && attackTarget == null) {
             canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
@@ -1560,11 +1574,31 @@ public class ZoneScene extends Scene {
     }
 
     // The skill takes effect: a strike hits the nearest monster in front, an area skill
-    // every monster in its wedge, a projectile skill fires its projectiles.
+    // every monster in its wedge, a projectile skill fires its projectiles. A strike is
+    // tested first: Molten Strike's Projectile and Area tags are for its balls, thrown from
+    // the monster its strike hit (none on a miss).
     private void release(Skill skill, SkillStats stats) {
         double angle = Math.atan2(aimY, aimX);
         Set<SkillTag> tags = skill.getTags();
-        if (tags.contains(SkillTag.PROJECTILE)) {
+        lastStrikeLanded = false;
+        lastMagmaBalls = List.of();
+        if (tags.contains(SkillTag.STRIKE)) {
+            Monster target = strikeTarget();
+            if (target != null && hits(target, tags)) {
+                lastStrikeLanded = true;
+                damage(target, stats.rollHit(damageRandom));
+                if (stats.strikeBalls > 0) {
+                    // The molten strike splashes fire on the monster it hits.
+                    effects.addBurst(target.getFeetX(), target.getFeetY(), SkillEffects.STRIKE_BURST_RADIUS);
+                    // Multiple Projectiles' extra projectiles are extra balls, as in the game.
+                    lastMagmaBalls = effects.throwBalls(target.getFeetX(), target.getFeetY(),
+                            stats.strikeBalls + stats.projectiles - 1, stats,
+                            1 - GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE / 100.0, map);
+                }
+            } else if (target == null) {
+                hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
+            }
+        } else if (tags.contains(SkillTag.PROJECTILE)) {
             double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
             for (int i = 0; i < stats.projectiles; i++) {
                 double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
@@ -1586,19 +1620,7 @@ public class ZoneScene extends Scene {
             }
             hitBarrelsInFront(radius, aimX, aimY, stats.rollHit(damageRandom), false);
         } else {
-            Monster target = null;
-            double best = Double.MAX_VALUE;
-            double aimLength = Math.hypot(aimX, aimY);
-            for (Monster monster : instance.getMonsters()) {
-                double dx = monster.getFeetX() - player.getFeetX();
-                double dy = monster.getFeetY() - player.getFeetY();
-                double distance = Math.hypot(dx, dy);
-                boolean inFront = aimLength == 0 || distance == 0 || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
-                if (!monster.isDead() && distance <= ATTACK_REACH && inFront && distance < best) {
-                    best = distance;
-                    target = monster;
-                }
-            }
+            Monster target = strikeTarget();
             if (target != null && hits(target, tags)) {
                 damage(target, stats.rollHit(damageRandom));
             } else if (target == null) {
@@ -1607,11 +1629,67 @@ public class ZoneScene extends Scene {
         }
     }
 
+    // The living monster nearest the player within reach in front of the aim, or null.
+    private Monster strikeTarget() {
+        Monster target = null;
+        double best = Double.MAX_VALUE;
+        double aimLength = Math.hypot(aimX, aimY);
+        for (Monster monster : instance.getMonsters()) {
+            double dx = monster.getFeetX() - player.getFeetX();
+            double dy = monster.getFeetY() - player.getFeetY();
+            double distance = Math.hypot(dx, dy);
+            boolean inFront = aimLength == 0 || distance == 0 || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
+            if (!monster.isDead() && distance <= ATTACK_REACH && inFront && distance < best) {
+                best = distance;
+                target = monster;
+            }
+        }
+        return target;
+    }
+
     // Attacks can be evaded (the monster's evasion against the player's accuracy); spells always hit.
+    // A capture scenario may force the roll (forceAttackRolls).
     private boolean hits(Monster monster, Set<SkillTag> tags) {
-        return !tags.contains(SkillTag.ATTACK)
-                || Defences.rolls(Defences.chanceToHit(player.getStats().get(Stat.ACCURACY), monster.getEvasion()),
-                        damageRandom);
+        if (!tags.contains(SkillTag.ATTACK)) {
+            return true;
+        }
+        if (forcedAttackRoll != null) {
+            return forcedAttackRoll;
+        }
+        return Defences.rolls(Defences.chanceToHit(player.getStats().get(Stat.ACCURACY), monster.getEvasion()),
+                damageRandom);
+    }
+
+    // Test hook: every attack roll of the player hits (true), misses (false), or is rolled (null).
+    public void forceAttackRolls(Boolean hit) {
+        forcedAttackRoll = hit;
+    }
+
+    // Test hooks: whether the last skill use's strike hit a monster, and Molten Strike's last
+    // thrown balls (where each landed, the monsters it hurt and each hit).
+    public boolean didLastStrikeLand() {
+        return lastStrikeLanded;
+    }
+
+    public List<SkillEffects.MagmaBall> getLastMagmaBalls() {
+        return lastMagmaBalls;
+    }
+
+    public int countMagmaBallsInFlight() {
+        return effects.countBalls();
+    }
+
+    public int countFireBursts() {
+        return effects.countBursts();
+    }
+
+    // Test hook: seeds the skill effects' random source (Molten Strike's landing points).
+    public void seedSkillEffects(long seed) {
+        effects.seed(seed);
+    }
+
+    public int countProjectilesInFlight() {
+        return effects.countProjectiles();
     }
 
     // Deals damage to a monster; a kill fills the flasks (by the monster's rarity) and may drop an item.

@@ -48,6 +48,10 @@ public class ActiveSkill implements Skill {
             result.minPhysical = min * multiplier;
             result.maxPhysical = max * multiplier;
             result.usesPerSecond = speed * (1 + type.getAttackSpeedChange(level) / 100) * stats.get(Stat.ATTACK_SPEED) / 100;
+            if (type == GemType.MOLTEN_STRIKE) {
+                result.physicalToFire = GemType.MOLTEN_STRIKE_FIRE_CONVERSION;
+                result.strikeBalls = GemType.MOLTEN_STRIKE_BALLS;
+            }
         } else {
             double multiplier = stats.multiplier(Stat.SPELL_DAMAGE, Stat.FIRE_DAMAGE, Stat.ELEMENTAL_DAMAGE);
             result.minFire = type.getMinDamage(level) * multiplier;

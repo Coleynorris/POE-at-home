@@ -13,6 +13,10 @@ public class SkillStats {
     public int projectiles = 1;
     // Multiplier of the area's size (1 = normal); radius grows with its square root.
     public double areaMultiplier = 1;
+    // Percent of the physical damage dealt as fire instead (Molten Strike: 60).
+    public double physicalToFire;
+    // Balls of magma a strike throws from the monster it hits (Molten Strike: 4).
+    public int strikeBalls;
     // This use is a Ruthless Support blow (its damage already raised).
     public boolean ruthlessBlow;
 
@@ -28,10 +32,31 @@ public class SkillStats {
                 + minFire + random.nextDouble() * (maxFire - minFire);
     }
 
-    // One damage roll of a hit, by type (so monster resistances apply to its fire part).
+    // One damage roll of a hit, by type (so monster resistances apply to its fire part). The
+    // share of the physical roll the skill converts becomes fire here, after the supports: as
+    // in PoE, "gain as extra fire" (Added Fire Damage) counts the physical damage before it
+    // is converted.
     public Damage rollHit(java.util.Random random) {
-        return new Damage(minPhysical + random.nextDouble() * (maxPhysical - minPhysical),
-                minFire + random.nextDouble() * (maxFire - minFire), 0, 0);
+        double physical = minPhysical + random.nextDouble() * (maxPhysical - minPhysical);
+        double converted = physical * physicalToFire / 100;
+        return new Damage(physical - converted, minFire + random.nextDouble() * (maxFire - minFire) + converted, 0, 0);
+    }
+
+    // A copy whose damage is multiplied by `factor` (Molten Strike's balls hit softer than its strike).
+    public SkillStats withDamageTimes(double factor) {
+        SkillStats copy = new SkillStats();
+        copy.manaCost = manaCost;
+        copy.minPhysical = minPhysical * factor;
+        copy.maxPhysical = maxPhysical * factor;
+        copy.minFire = minFire * factor;
+        copy.maxFire = maxFire * factor;
+        copy.usesPerSecond = usesPerSecond;
+        copy.projectiles = projectiles;
+        copy.areaMultiplier = areaMultiplier;
+        copy.physicalToFire = physicalToFire;
+        copy.strikeBalls = strikeBalls;
+        copy.ruthlessBlow = ruthlessBlow;
+        return copy;
     }
 
     // Average damage of a hit, for display.

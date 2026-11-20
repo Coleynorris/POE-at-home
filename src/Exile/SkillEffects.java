@@ -12,8 +12,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
-// (Fireball), and short-lived area flashes (Ground Slam). Placeholder looks (glowing balls,
-// a fading wedge) until the game's effects are extracted.
+// (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), and
+// short-lived area flashes (Ground Slam, the magma bursts). Placeholder looks (glowing balls,
+// a fading wedge or disc) until the game's effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
     private static final double PROJECTILE_SPEED = 13;
@@ -36,10 +37,99 @@ public class SkillEffects {
     private record Flash(double x, double y, double radius, double angle, double halfAngle, int[] left) {
     }
 
+    // A filled fire burst on the ground (a ball of magma landing, the strike's hit).
+    private record Burst(double x, double y, double radius, int[] left) {
+    }
+
+    // Molten Strike's balls of magma. Not in the game's tables (reference F7); from the wiki
+    // (https://pathofexile.fandom.com/wiki/Molten_Strike, unverified against the data): they
+    // land at random over a 270 degree arc, 5 to 20 units from the struck enemy (uniform in
+    // angle and distance), and explode with a radius of 9 units, so the struck enemy can be
+    // hit by its own balls. Units to pixels as the melee reach (Player.PIXELS_PER_UNIT).
+    public static final double BALL_MIN_DISTANCE = 5 * Player.PIXELS_PER_UNIT;
+    public static final double BALL_MAX_DISTANCE = 20 * Player.PIXELS_PER_UNIT;
+    public static final double BALL_RADIUS = 9 * Player.PIXELS_PER_UNIT;
+    public static final double BALL_ARC_DEGREES = 270;
+    // Flight time, about 0.4 s (unverified).
+    public static final int BALL_FLIGHT_UPDATES = 24;
+    // How high the arc goes, and the steps along the way checked for walls.
+    private static final double BALL_ARC_HEIGHT = 90;
+    private static final double BALL_STEP = 4;
+    // A ball is drawn about 60 px across: a dark molten core with a bright rim, and a trail.
+    private static final int MAGMA_SIZE = 56;
+    private static final int MAGMA_GLOW_SIZE = 76;
+    private static final double[] TRAIL_STEPS = {0.05, 0.1, 0.15};
+    private static final Color MAGMA_GLOW = new Color(255, 100, 10, 90);
+    private static final Color[] MAGMA_COLOURS = {new Color(110, 15, 0), new Color(200, 50, 5),
+            new Color(255, 150, 30), new Color(255, 230, 140)};
+    private static final float[] MAGMA_STOPS = {0f, 0.45f, 0.8f, 1f};
+    // The strike's fire splash on the monster it hits.
+    public static final double STRIKE_BURST_RADIUS = 60;
+    private static final int BURST_UPDATES = 14;
+
+    // One ball of magma: where it leaves and lands, the hit it deals, and (filled in when it
+    // lands) the monsters it hurt and each hit, for the capture scenarios.
+    public static final class MagmaBall {
+        private final double fromX;
+        private final double fromY;
+        private final double toX;
+        private final double toY;
+        private final double radius;
+        private final SkillStats stats;
+        private int updatesLeft = BALL_FLIGHT_UPDATES;
+        private final List<Monster> hurt = new ArrayList<>();
+        private final List<Damage> hits = new ArrayList<>();
+
+        MagmaBall(double fromX, double fromY, double toX, double toY, double radius, SkillStats stats) {
+            this.fromX = fromX;
+            this.fromY = fromY;
+            this.toX = toX;
+            this.toY = toY;
+            this.radius = radius;
+            this.stats = stats;
+        }
+
+        public double getLandX() {
+            return toX;
+        }
+
+        public double getLandY() {
+            return toY;
+        }
+
+        public double getRadius() {
+            return radius;
+        }
+
+        // Its hit's numbers: the strike's, times the balls' damage factor.
+        public SkillStats getStats() {
+            return stats;
+        }
+
+        public boolean hasLanded() {
+            return updatesLeft <= 0;
+        }
+
+        public List<Monster> getHurt() {
+            return hurt;
+        }
+
+        public List<Damage> getHits() {
+            return hits;
+        }
+
+        // Share of the flight done (0 at the strike, 1 on landing).
+        private double progress() {
+            return 1 - (double) updatesLeft / BALL_FLIGHT_UPDATES;
+        }
+    }
+
     // Fired and ended projectiles join or leave at the end of the zone's update (applyChanges),
     // so a hit that fires another one (a split, a summon) can't break the loop in update.
     private final ChangeList<Projectile> projectiles = new ChangeList<>();
     private final List<Flash> flashes = new ArrayList<>();
+    private final List<MagmaBall> balls = new ArrayList<>();
+    private final List<Burst> bursts = new ArrayList<>();
     private final Random random = new Random();
     // Projectiles ended by rock, a cliff or the map's edge since the zone began.
     private int stoppedByTerrain;
@@ -75,6 +165,106 @@ public class SkillEffects {
 
     public void addFlash(double x, double y, double radius, double angle, double halfAngle) {
         flashes.add(new Flash(x, y, radius, angle, halfAngle, new int[]{FLASH_UPDATES}));
+    }
+
+    // A filled fire burst on the ground, fading over 14 updates.
+    public void addBurst(double x, double y, double radius) {
+        bursts.add(new Burst(x, y, radius, new int[]{BURST_UPDATES}));
+    }
+
+    // Molten Strike: throws `count` balls from the struck monster's feet. Each lands at its
+    // own random point of a 270 degree arc (one random facing for the throw), at a random
+    // distance between the inner and outer landing radius. As in the game, a bigger area
+    // widens the outer landing radius and each burst by the square root of the area
+    // multiplier; the inner radius stays. A ball whose way crosses rock or the map's edge
+    // (CollisionRules, TERRAIN layer) lands at the last open point before it. Each ball hits
+    // with the strike's numbers times `damageFactor`.
+    public List<MagmaBall> throwBalls(double x, double y, int count, SkillStats stats, double damageFactor, ZoneMap map) {
+        List<MagmaBall> thrown = new ArrayList<>();
+        double facing = random.nextDouble() * Math.PI * 2;
+        double halfArc = Math.toRadians(BALL_ARC_DEGREES) / 2;
+        double scale = Math.sqrt(stats.areaMultiplier);
+        double radius = BALL_RADIUS * scale;
+        double outer = BALL_MAX_DISTANCE * scale;
+        SkillStats ballStats = stats.withDamageTimes(damageFactor);
+        for (int i = 0; i < count; i++) {
+            double angle = facing + (random.nextDouble() * 2 - 1) * halfArc;
+            double distance = BALL_MIN_DISTANCE + random.nextDouble() * (outer - BALL_MIN_DISTANCE);
+            double[] land = lastOpenPoint(map, x, y, Math.cos(angle), Math.sin(angle), distance);
+            thrown.add(new MagmaBall(x, y, land[0], land[1], radius, ballStats));
+        }
+        balls.addAll(thrown);
+        return thrown;
+    }
+
+    // The outer landing radius for an area multiplier.
+    public static double outerLandingRadius(double areaMultiplier) {
+        return BALL_MAX_DISTANCE * Math.sqrt(areaMultiplier);
+    }
+
+    // The point `distance` away along a direction, or the last point before terrain stops it.
+    private static double[] lastOpenPoint(ZoneMap map, double x, double y, double dx, double dy, double distance) {
+        double[] open = {x, y};
+        for (double along = BALL_STEP; along < distance + BALL_STEP; along += BALL_STEP) {
+            double step = Math.min(along, distance);
+            double px = x + dx * step;
+            double py = y + dy * step;
+            if (CollisionRules.blocksAt(CollisionRules.Layer.TERRAIN, map, px, py)) {
+                break;
+            }
+            open[0] = px;
+            open[1] = py;
+        }
+        return open;
+    }
+
+    // Moves the balls; one landing hurts each living monster within its radius once (through
+    // hitMonster, which rolls the hit chance and says whether it hit) and leaves a fire
+    // flash. Balls never hurt the player.
+    public void updateBalls(List<Monster> monsters, java.util.function.BiPredicate<Monster, Damage> hitMonster) {
+        for (int i = bursts.size() - 1; i >= 0; i--) {
+            if (--bursts.get(i).left()[0] <= 0) {
+                bursts.remove(i);
+            }
+        }
+        for (int i = balls.size() - 1; i >= 0; i--) {
+            MagmaBall ball = balls.get(i);
+            if (--ball.updatesLeft > 0) {
+                continue;
+            }
+            balls.remove(i);
+            addBurst(ball.toX, ball.toY, ball.radius);
+            for (Monster monster : monsters) {
+                if (monster.isDead() || Math.hypot(monster.getFeetX() - ball.toX, monster.getFeetY() - ball.toY) > ball.radius) {
+                    continue;
+                }
+                Damage hit = ball.stats.rollHit(random);
+                if (hitMonster.test(monster, hit)) {
+                    ball.hurt.add(monster);
+                    ball.hits.add(hit);
+                }
+            }
+        }
+    }
+
+    public int countBalls() {
+        return balls.size();
+    }
+
+    public int countBursts() {
+        return bursts.size();
+    }
+
+    // Test hook: the random source of the landing points and rolls starts over from a seed,
+    // so a capture scenario's run can be repeated.
+    public void seed(long seed) {
+        random.setSeed(seed);
+    }
+
+    // Where a ball is drawn at a share of its flight: along the line, lifted by the arc.
+    private static double[] ballAt(MagmaBall ball, double t) {
+        return new double[]{ball.fromX + (ball.toX - ball.fromX) * t,
+                ball.fromY + (ball.toY - ball.fromY) * t - BALL_ARC_HEIGHT * 4 * t * (1 - t)};
     }
 
     // Moves projectiles. One reaching a tile that stops projectiles (CollisionRules: rock,
@@ -139,12 +329,50 @@ public class SkillEffects {
             canvas.drawArc((int) (f.x() - f.radius()), (int) (f.y() - f.radius()), size, size, start,
                     (int) Math.round(Math.toDegrees(2 * f.halfAngle())), new Color(230, 190, 120, alpha));
         }
+        // A ball of magma rises and falls on its way (a parabola over the straight line),
+        // with a short fading trail behind it.
+        for (MagmaBall ball : balls) {
+            drawBall(canvas, ball);
+        }
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
             canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
             canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
         }
+    }
+
+    // What lies on the ground, drawn before the creatures so they stand in it: the fire
+    // bursts, bright in the middle, orange, then a red edge fading out; the whole burst fades
+    // as it ends.
+    public void drawGround(Canvas canvas) {
+        for (Burst b : bursts) {
+            int alpha = 220 * b.left()[0] / BURST_UPDATES;
+            float r = (float) b.radius();
+            Paint paint = new RadialGradientPaint((float) b.x(), (float) b.y(), r, new float[]{0f, 0.35f, 0.75f, 1f},
+                    new Color[]{new Color(255, 235, 150, alpha), new Color(255, 140, 20, alpha),
+                            new Color(200, 40, 0, alpha * 2 / 3), new Color(120, 10, 0, 0)});
+            int size = Math.round(r * 2);
+            canvas.drawCircle((int) (b.x() - r), (int) (b.y() - r), size, paint);
+        }
+    }
+
+    // A ball with its trail: the trail's glows at earlier points of the flight, then the
+    // ball's glow and its body, a dark molten core with a bright rim.
+    private static void drawBall(Canvas canvas, MagmaBall ball) {
+        double t = ball.progress();
+        for (int i = TRAIL_STEPS.length - 1; i >= 0; i--) {
+            double[] at = ballAt(ball, Math.max(0, t - TRAIL_STEPS[i]));
+            int size = (int) (MAGMA_SIZE * (0.8 - 0.15 * i));
+            canvas.drawCircle((int) at[0] - size / 2, (int) at[1] - size / 2, size,
+                    new Color(255, 110 - 20 * i, 10, 110 - 30 * i));
+        }
+        double[] at = ballAt(ball, t);
+        int x = (int) at[0];
+        int y = (int) at[1];
+        canvas.drawCircle(x - MAGMA_GLOW_SIZE / 2, y - MAGMA_GLOW_SIZE / 2, MAGMA_GLOW_SIZE, MAGMA_GLOW);
+        canvas.drawCircle(x - MAGMA_SIZE / 2, y - MAGMA_SIZE / 2, MAGMA_SIZE,
+                new RadialGradientPaint(x, y, MAGMA_SIZE / 2f, MAGMA_STOPS, MAGMA_COLOURS));
     }
 
     // One step of 13 px, tested at its middle and its end so a thin wall corner isn't

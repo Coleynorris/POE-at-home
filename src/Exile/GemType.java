@@ -17,6 +17,11 @@ public enum GemType {
             tags(SkillTag.ATTACK, SkillTag.MELEE, SkillTag.AREA, SkillTag.SLAM), 6, 132.3, -10, 0, 0, 0),
     FIREBALL("Fireball", SocketColour.BLUE, "fireball", tags(SkillTag.SPELL, SkillTag.PROJECTILE, SkillTag.FIRE),
             5, 0, 0, 0.75, 9, 14),
+    // The Marauder's first quest gem (T:activeskills r453 molten_strike; T:grantedeffects r3765,
+    // T:grantedeffectsperlevel r15128 mana 6, attack speed 0; T:grantedeffectstatsetsperlevel
+    // r14998 DamageEffectiveness 2650 = 126.5%). Its strike throws balls of magma (ZoneScene).
+    MOLTEN_STRIKE("Molten Strike", SocketColour.RED, "molten_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.STRIKE, SkillTag.PROJECTILE, SkillTag.AREA, SkillTag.FIRE), 6, 126.5, 0, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -44,6 +49,15 @@ public enum GemType {
     public static final int RUTHLESS_EVERY = 3;
     public static final int RUTHLESS_AILMENT_DAMAGE = 70;
     public static final int RUTHLESS_STUN_MILLIS = 800;
+
+    // Molten Strike's constant stats (T:grantedeffectstatsets r3773 MoltenStrike):
+    // skill_physical_damage_%_to_convert_to_fire = 60, base_number_of_projectiles = 4.
+    public static final int MOLTEN_STRIKE_FIRE_CONVERSION = 60;
+    public static final int MOLTEN_STRIKE_BALLS = 4;
+    // Its balls deal 50% less damage than the strike: not in the tables (StatSet2 of
+    // T:grantedeffects r3765 is empty); the wiki's 3.7.0 change
+    // (https://pathofexile.fandom.com/wiki/Molten_Strike), unverified.
+    public static final int MOLTEN_STRIKE_BALL_LESS_DAMAGE = 50;
 
     private final String displayName;
     private final SocketColour colour;
@@ -134,8 +148,14 @@ public enum GemType {
             return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", String.format("Cast Time: %.2f sec", castTime),
                     "Deals " + getMinDamage(level) + " to " + getMaxDamage(level) + " Fire Damage");
         }
-        return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
-                String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level)),
+        String damageLine = String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level));
+        if (this == MOLTEN_STRIKE) {
+            // The game's stat texts are not dumped: the wording follows poewiki (unverified).
+            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+                    MOLTEN_STRIKE_FIRE_CONVERSION + "% of Physical Damage Converted to Fire Damage",
+                    "Fires " + MOLTEN_STRIKE_BALLS + " Projectiles");
+        }
+        return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
                 (int) -getAttackSpeedChange(level) + "% less Attack Speed");
     }
 
