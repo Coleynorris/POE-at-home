@@ -1,0 +1,20 @@
+{
+  "animation": "idle_sword",
+  "frameWidth": 206,
+  "frameHeight": 284,
+  "frameCount": 15,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 103,
+  "anchorY": 210,
+  "updatesPerFrame": 6,
+  "looping": true
+}

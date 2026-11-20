@@ -1,0 +1,212 @@
+[
+  {
+    "Id": "MonsterDamageReductionImprovement",
+    "Value": 670,
+    "Divisor": 100
+  },
+  {
+    "Id": "MonsterAccuracyBase",
+    "Value": 13,
+    "Divisor": 1
+  },
+  {
+    "Id": "MonsterAccuracyIncremental",
+    "Value": 38,
+    "Divisor": 1
+  },
+  {
+    "Id": "MonsterAccuracyImprovement",
+    "Value": 300,
+    "Divisor": 100
+  },
+  {
+    "Id": "MonsterEvasionBase",
+    "Value": 50,
+    "Divisor": 1
+  },
+  {
+    "Id": "MonsterEvasionIncremental",
+    "Value": 16,
+    "Divisor": 1
+  },
+  {
+    "Id": "MonsterEvasionIncrementalDexterity",
+    "Value": 16,
+    "Divisor": 1
+  },
+  {
+    "Id": "MonsterEvasionImprovement",
+    "Value": 212,
+    "Divisor": 100
+  },
+  {
+    "Id": "EnergyShieldRatioOfLife",
+    "Value": 40,
+    "Divisor": 1
+  },
+  {
+    "Id": "OldLeechModsEffectiveness",
+    "Value": 20,
+    "Divisor": 1
+  },
+  {
+    "Id": "AscendancyRespecCost",
+    "Value": 5,
+    "Divisor": 1
+  },
+  {
+    "Id": "SkillDamageBaseEffectiveness",
+    "Value": 3885209,
+    "Divisor": 1000000
+  },
+  {
+    "Id": "SkillDamageIncrementalEffectiveness",
+    "Value": 360246,
+    "Divisor": 1000000
+  },
+  {
+    "Id": "MaxHideoutDoodads",
+    "Value": 750,
+    "Divisor": 1
+  },
+  {
+    "Id": "PassiveTreeJewelDistanceMultiplier",
+    "Value": 120,
+    "Divisor": 100
+  },
+  {
+    "Id": "PartyQuantityBonusPerAdditionalPlayer",
+    "Value": 23,
+    "Divisor": 100
+  },
+  {
+    "Id": "PartyQuantityBonusPerAdditionalPlayerHardMode",
+    "Value": 53,
+    "Divisor": 100
+  },
+  {
+    "Id": "PartyRarityBonusPerAdditionalPlayer",
+    "Value": 0,
+    "Divisor": 100
+  },
+  {
+    "Id": "PartyRarityBonusPerAdditionalPlayerHardMode",
+    "Value": 0,
+    "Divisor": 100
+  },
+  {
+    "Id": "MercenaryPartyScalingValue",
+    "Value": 50,
+    "Divisor": 1
+  },
+  {
+    "Id": "SellPriceMultiplier",
+    "Value": 11,
+    "Divisor": 100
+  },
+  {
+    "Id": "UnidentifiedMagicMultiplier",
+    "Value": 125,
+    "Divisor": 100
+  },
+  {
+    "Id": "UnidentifiedRareMultiplier",
+    "Value": 250,
+    "Divisor": 100
+  },
+  {
+    "Id": "IdentifiedMagicMultiplier",
+    "Value": 100,
+    "Divisor": 100
+  },
+  {
+    "Id": "IdentifiedRareMultiplier",
+    "Value": 150,
+    "Divisor": 100
+  },
+  {
+    "Id": "PartyNormalMonsterLifePerAdditionalPlayer",
+    "Value": 50,
+    "Divisor": 1
+  },
+  {
+    "Id": "PartyMagicMonsterLifePerAdditionalPlayer",
+    "Value": 60,
+    "Divisor": 1
+  },
+  {
+    "Id": "PartyRareMonsterLifePerAdditionalPlayer",
+    "Value": 80,
+    "Divisor": 1
+  },
+  {
+    "Id": "PartyUniqueMonsterLifePerAdditionalPlayer",
+    "Value": 100,
+    "Divisor": 1
+  },
+  {
+    "Id": "AtlasPassiveRespecCost",
+    "Value": 2000,
+    "Divisor": 1
+  },
+  {
+    "Id": "GemGoldCostMultiplier",
+    "Value": 200,
+    "Divisor": 1
+  },
+  {
+    "Id": "ExceptionalGemGoldCostMultiplier",
+    "Value": 300,
+    "Divisor": 1
+  },
+  {
+    "Id": "AwakenedGemGoldCostMultiplier",
+    "Value": 400,
+    "Divisor": 1
+  },
+  {
+    "Id": "OverMaxLevelGemGoldCostMultiplier",
+    "Value": 150,
+    "Divisor": 1
+  },
+  {
+    "Id": "GoldPlusPercentPerInfluence",
+    "Value": 50,
+    "Divisor": 1
+  },
+  {
+    "Id": "GoldPlusPercentPerCorruption",
+    "Value": 50,
+    "Divisor": 1
+  },
+  {
+    "Id": "GoldPlusPercentPerQuality",
+    "Value": 2,
+    "Divisor": 1
+  },
+  {
+    "Id": "GoldPlusPercentPerAffix",
+    "Value": 10,
+    "Divisor": 1
+  },
+  {
+    "Id": "UniqueBaseGoldCost",
+    "Value": 2000,
+    "Divisor": 1
+  },
+  {
+    "Id": "NumAtlasPointsFromUniqueMaps",
+    "Value": 10,
+    "Divisor": 1
+  },
+  {
+    "Id": "PactEmpowermentsDefaultDurationMs",
+    "Value": 15000,
+    "Divisor": 1
+  },
+  {
+    "Id": "BaseMaximumActivePactAfflictions",
+    "Value": 5,
+    "Divisor": 1
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "animation": "run1",
+  "frameWidth": 116,
+  "frameHeight": 182,
+  "frameCount": 8,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 58,
+  "anchorY": 139,
+  "updatesPerFrame": 6,
+  "looping": true
+}

@@ -1,0 +1,61 @@
+[
+  {
+    "StartingArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "EndingArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_5_1"
+    },
+    "AnimationType": {
+      "TableName": "AreaTransitionAnimationTypes",
+      "Id": "Entry"
+    },
+    "AnimationMarauder": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensStr"
+    },
+    "AnimationRanger": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensDex"
+    },
+    "AnimationWitch": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensInt"
+    },
+    "AnimationDualist": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensStrDex"
+    },
+    "AnimationTemplar": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensStrInt"
+    },
+    "AnimationShadow": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensDexInt"
+    },
+    "AnimationScion": {
+      "TableName": "AreaTransitionAnimations",
+      "Id": "SlavePensStrDexInt"
+    },
+    "Animation": {
+      "TableName": "MiscAnimated",
+      "Id": "AreaTransitionEnterSlavePens"
+    },
+    "MiscObjectGround": {
+      "TableName": "MiscObjects",
+      "Ids": [
+        "SlavePensIntroGround"
+      ]
+    },
+    "unknown_0": 120,
+    "BossObject": {
+      "TableName": "MiscObjects",
+      "Ids": [
+        "BloodWingIntro"
+      ]
+    }
+  }
+]

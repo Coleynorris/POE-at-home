@@ -1,0 +1,1262 @@
+[
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Act11/MavenMapDeviceAlteration"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveMavenMapDeviceAlteration"
+    },
+    "unknown_0": null,
+    "unknown_1": 225,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Act11/TangleMapDeviceAlteration"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveTangleMapDeviceAlteration"
+    },
+    "unknown_0": null,
+    "unknown_1": 351,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Act11/CleansingFireMapDeviceAlteration"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveCleansingFireMapDeviceAlteration"
+    },
+    "unknown_0": null,
+    "unknown_1": 352,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Maven/MavenMapAtlas1"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveMavenMapAtlas1"
+    },
+    "unknown_0": null,
+    "unknown_1": 979,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionMavenMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Maven/MavenMapAtlas2"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveMavenMapAtlas2"
+    },
+    "unknown_0": null,
+    "unknown_1": 980,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionMavenMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Maven/MavenMapAtlas3"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveMavenMapAtlas3"
+    },
+    "unknown_0": null,
+    "unknown_1": 981,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionMavenMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Maven/MavenMapAtlas4"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveMavenMapAtlas4"
+    },
+    "unknown_0": null,
+    "unknown_1": 982,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionMavenMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Hellscape/BloodCrucible"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HellscapeLeagueItemHeld"
+    },
+    "unknown_0": null,
+    "unknown_1": 1156,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionBloodCrucible"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Hellscape/DreamFurnace"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HellscapeUpgradeItemHeld"
+    },
+    "unknown_0": null,
+    "unknown_1": 1157,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionDreamFurnace"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Hellscape/VisceraCauldron"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HellscapeUpgradeItem2Held"
+    },
+    "unknown_0": null,
+    "unknown_1": 1160,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionVisceraCauldron"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Primordial/QuestTangleKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveTangleKey1"
+    },
+    "unknown_0": null,
+    "unknown_1": 207,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionTangleMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Primordial/QuestTangleBossKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveTangleKey2"
+    },
+    "unknown_0": null,
+    "unknown_1": 212,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionTangleBossMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Primordial/QuestCleansingFireKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveCleansingFireKey1"
+    },
+    "unknown_0": null,
+    "unknown_1": 323,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionCleansingFireMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/Primordial/QuestCleansingFireBossKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveCleansingFireKey2"
+    },
+    "unknown_0": null,
+    "unknown_1": 328,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionCleansingFireBossMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/AtlasMemory/QuestFearKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveFearBossQuestKey"
+    },
+    "unknown_0": null,
+    "unknown_1": 702,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionFearBossMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/AtlasMemory/QuestBenevolenceKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveBenevolenceBossQuestKey"
+    },
+    "unknown_0": null,
+    "unknown_1": 703,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionBenevolenceBossMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/MapFragments/AtlasMemory/QuestIgnoranceKey"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveIgnoranceBossQuestKey"
+    },
+    "unknown_0": null,
+    "unknown_1": 704,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": true,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionIgnoranceBossMap"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookElder"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookElder"
+    },
+    "unknown_0": null,
+    "unknown_1": 662,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction4AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookMaven"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookMaven"
+    },
+    "unknown_0": null,
+    "unknown_1": 663,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction2AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookTangle"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookTangle"
+    },
+    "unknown_0": null,
+    "unknown_1": 664,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction2AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookCleansingFire"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookCleansingFire"
+    },
+    "unknown_0": null,
+    "unknown_1": 665,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction2AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookInfiniteHunger"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookInfiniteHunger"
+    },
+    "unknown_0": null,
+    "unknown_1": 675,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionAtlasPassivePointAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookBlackStar"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookBlackStar"
+    },
+    "unknown_0": null,
+    "unknown_1": 676,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionAtlasPassivePointAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookFirstMemoryBoss"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookFirstMemoryBoss"
+    },
+    "unknown_0": null,
+    "unknown_1": 1736,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction2AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookSecondMemoryBoss"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookSecondMemoryBoss"
+    },
+    "unknown_0": null,
+    "unknown_1": 1737,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction2AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBookThirdMemoryBoss"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveSkillBookThirdMemoryBoss"
+    },
+    "unknown_0": null,
+    "unknown_1": 1738,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemDescriptionAtlasSkillBook"
+    },
+    "Description": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunction2AtlasPassivePointsAnd2RespecPoints"
+    },
+    "Script": "skill_book",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Sentinel/Controller"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "SentinelHaveController"
+    },
+    "unknown_0": {
+      "TableName": "QuestFlags",
+      "Id": "SentinelUsedController"
+    },
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionSentinelController"
+    },
+    "Description": null,
+    "Script": "sentinel_controller",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Sanctum/SanctumKeyQuest"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "SanctumIntroNewHaveQuestTexts"
+    },
+    "unknown_0": null,
+    "unknown_1": 416,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionSanctumQuestKey"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Act5/VaultKeyLeft"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "ReliquaryVaultKeyLeftHeld"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionReliquaryVaultKey"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Act5/VaultKeyRight"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "ReliquaryVaultKeyRightHeld"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "ItemFunctionReliquaryVaultKey"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart1"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart1"
+    },
+    "unknown_0": null,
+    "unknown_1": 1601,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart2"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart2"
+    },
+    "unknown_0": null,
+    "unknown_1": 1602,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart3"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart3"
+    },
+    "unknown_0": null,
+    "unknown_1": 1603,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart4"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart4"
+    },
+    "unknown_0": null,
+    "unknown_1": 1604,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart5"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart5"
+    },
+    "unknown_0": null,
+    "unknown_1": 1605,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart6"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart6"
+    },
+    "unknown_0": null,
+    "unknown_1": 1606,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart7"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart7"
+    },
+    "unknown_0": null,
+    "unknown_1": 1607,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart8"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart8"
+    },
+    "unknown_0": null,
+    "unknown_1": 1608,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart9"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart9"
+    },
+    "unknown_0": null,
+    "unknown_1": 1609,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Chayula/BodyPart10"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveChayulaBodyPart10"
+    },
+    "unknown_0": null,
+    "unknown_1": 1610,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterUpgradePiece1"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterUpgradeItem1"
+    },
+    "unknown_0": null,
+    "unknown_1": 1824,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterUpgradeItemDescription"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterUpgradePiece2"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterUpgradeItem2"
+    },
+    "unknown_0": null,
+    "unknown_1": 1825,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterUpgradeItemDescription"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterUpgradePiece3"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterUpgradeItem3"
+    },
+    "unknown_0": null,
+    "unknown_1": 1826,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterUpgradeItemDescription"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterUpgradePiece4"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterUpgradeItem4"
+    },
+    "unknown_0": null,
+    "unknown_1": 1827,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterUpgradeItemDescription"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterUpgradePiece5"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterUpgradeItem5"
+    },
+    "unknown_0": null,
+    "unknown_1": 1828,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterUpgradeItemDescription"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/AllFlameLanternDeepwater"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterAllflame"
+    },
+    "unknown_0": null,
+    "unknown_1": 1859,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": null,
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/BossAllflameDeepwater"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterBossAllflame"
+    },
+    "unknown_0": null,
+    "unknown_1": 1885,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterVelkaAllflameDescription"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterQuestDucat1"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterQuestDucat1"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterQuestDucat"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterQuestDucat2"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterQuestDucat2"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterQuestDucat"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterQuestDucat3"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterQuestDucat3"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterQuestDucat"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterQuestDucat4"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterQuestDucat4"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterQuestDucat"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterQuestDucat5"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterQuestDucat5"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterQuestDucat"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  },
+  {
+    "Item": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/QuestItems/Deepwater/DeepwaterQuestDucat6"
+    },
+    "TriggeredQuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "HaveDeepwaterQuestDucat6"
+    },
+    "unknown_0": null,
+    "unknown_1": 1990,
+    "unknown_2": [],
+    "unknown_3": false,
+    "unknown_4": false,
+    "HelpText": {
+      "TableName": "ClientStrings",
+      "Id": "DeepwaterQuestDucat"
+    },
+    "Description": null,
+    "Script": "",
+    "unknown_5": null,
+    "unknown_6": null,
+    "unknown_7": 1990
+  }
+]

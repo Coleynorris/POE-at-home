@@ -1,0 +1,648 @@
+[
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single2"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single3"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single4"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single5"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single6"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single7"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single8"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single9"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single10"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single11"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Single12"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main2"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main3"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main4"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main5"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main6"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main7_"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main8"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main9"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main10"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main11"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Main12"
+    },
+    "unknown_0": 1,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Guardian1"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Guardian2"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Guardian3"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Guardian4"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_Boss"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      4,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_MapGuardian1"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_MapGuardian2"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_MapGuardian3"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_MapGuardian4"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      1,
+      1
+    ]
+  },
+  {
+    "Area": {
+      "TableName": "WorldAreas",
+      "Id": "Synthesis_MapBoss"
+    },
+    "unknown_0": 0,
+    "Tags": {
+      "TableName": "Tags",
+      "Ids": [
+        "synthesised_monster",
+        "synthesised_monster2"
+      ]
+    },
+    "unknown_1": true,
+    "unknown_2": [
+      4,
+      1
+    ]
+  }
+]

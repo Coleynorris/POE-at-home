@@ -1,0 +1,20 @@
+{
+  "animation": "attack1_unarmed",
+  "frameWidth": 140,
+  "frameHeight": 220,
+  "frameCount": 9,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 70,
+  "anchorY": 169,
+  "updatesPerFrame": 6,
+  "looping": false
+}

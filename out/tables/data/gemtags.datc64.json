@@ -1,0 +1,614 @@
+[
+  {
+    "Id": "fire",
+    "Tag": "Fire",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_fire_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_fire_gem_quality_+"
+    },
+    "Stat3": {
+      "TableName": "Stats",
+      "Id": "fire_spell_skill_gem_level_+"
+    },
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "virtual_fire_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "cold",
+    "Tag": "Cold",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_cold_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_cold_gem_quality_+"
+    },
+    "Stat3": {
+      "TableName": "Stats",
+      "Id": "cold_spell_skill_gem_level_+"
+    },
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "virtual_cold_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "lightning",
+    "Tag": "Lightning",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_lightning_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_lightning_gem_quality_+"
+    },
+    "Stat3": {
+      "TableName": "Stats",
+      "Id": "lightning_spell_skill_gem_level_+"
+    },
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "virtual_lightning_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "chaos",
+    "Tag": "Chaos",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_chaos_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_chaos_gem_quality_+"
+    },
+    "Stat3": {
+      "TableName": "Stats",
+      "Id": "chaos_spell_skill_gem_level_+"
+    },
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "virtual_chaos_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "spell",
+    "Tag": "Spell",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_spell_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "projectile",
+    "Tag": "Projectile",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_projectile_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_projectile_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "bow",
+    "Tag": "Bow",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_bow_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_bow_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "melee",
+    "Tag": "Melee",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_melee_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_melee_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "melee_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "minion",
+    "Tag": "Minion",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_minion_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_minion_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "strength",
+    "Tag": "",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_strength_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_strength_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "strength_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "dexterity",
+    "Tag": "",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_dexterity_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_dexterity_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "dexterity_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "intelligence",
+    "Tag": "",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_intelligence_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_intelligence_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "intelligence_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "aura",
+    "Tag": "Aura",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_aura_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_aura_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "aura_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "attack",
+    "Tag": "Attack",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "area",
+    "Tag": "AoE",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_area_of_effect_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_area_of_effect_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "duration",
+    "Tag": "Duration",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_duration_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "support",
+    "Tag": "Support",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_support_gem_level_+"
+    },
+    "Stat2": {
+      "TableName": "Stats",
+      "Id": "local_socketed_support_gem_quality_+"
+    },
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "curse",
+    "Tag": "Curse",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_curse_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "curse_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "chaining",
+    "Tag": "Chaining",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "totem",
+    "Tag": "Totem",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "totem_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "trap",
+    "Tag": "Trap",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_trap_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "mine",
+    "Tag": "Mine",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "movement",
+    "Tag": "Movement",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_movement_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "movement_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "cast",
+    "Tag": "Cast",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "vaal",
+    "Tag": "Vaal",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_vaal_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "vaal_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "grants_active_skill",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "trigger",
+    "Tag": "Trigger",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "warcry",
+    "Tag": "Warcry",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_warcry_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "golem",
+    "Tag": "Golem",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_golem_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "low_max_level",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "channelling",
+    "Tag": "Channelling",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "herald",
+    "Tag": "Herald",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_herald_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "herald_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "brand",
+    "Tag": "Brand",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "physical",
+    "Tag": "Physical",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_physical_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": {
+      "TableName": "Stats",
+      "Id": "physical_spell_skill_gem_level_+"
+    },
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "virtual_physical_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "guard",
+    "Tag": "Guard",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "travel",
+    "Tag": "Travel",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "strike",
+    "Tag": "Strike",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "blink",
+    "Tag": "Blink",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "nova",
+    "Tag": "Nova",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "banner",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "slam",
+    "Tag": "Slam",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "stance",
+    "Tag": "Stance",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "hex",
+    "Tag": "Hex",
+    "Stat1": {
+      "TableName": "Stats",
+      "Id": "local_socketed_hex_gem_level_+"
+    },
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "mark",
+    "Tag": "Mark",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "orb",
+    "Tag": "Orb",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "random_element",
+    "Tag": "Prismatic",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "arcane",
+    "Tag": "Arcane",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "critical",
+    "Tag": "Critical",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "exceptional",
+    "Tag": "Exceptional",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "link",
+    "Tag": "Link",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": {
+      "TableName": "Stats",
+      "Id": "link_skill_gem_level_+"
+    }
+  },
+  {
+    "Id": "blessing",
+    "Tag": "Blessing",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "awakened",
+    "Tag": "",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "retaliation",
+    "Tag": "Retaliation",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  },
+  {
+    "Id": "pact",
+    "Tag": "Pact",
+    "Stat1": null,
+    "Stat2": null,
+    "Stat3": null,
+    "Stat4": null
+  }
+]

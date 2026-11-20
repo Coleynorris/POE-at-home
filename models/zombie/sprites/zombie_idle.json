@@ -1,0 +1,20 @@
+{
+  "animation": "idle",
+  "frameWidth": 74,
+  "frameHeight": 152,
+  "frameCount": 14,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 37,
+  "anchorY": 124,
+  "updatesPerFrame": 6,
+  "looping": true
+}

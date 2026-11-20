@@ -1,0 +1,1050 @@
+[
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife1"
+    },
+    "Name": "Small Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 70,
+    "ManaPerUse": 0,
+    "RecoveryTime": 30,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 30,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife2"
+    },
+    "Name": "Medium Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 150,
+    "ManaPerUse": 0,
+    "RecoveryTime": 35,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife3"
+    },
+    "Name": "Large Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 250,
+    "ManaPerUse": 0,
+    "RecoveryTime": 35,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife4"
+    },
+    "Name": "Greater Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 360,
+    "ManaPerUse": 0,
+    "RecoveryTime": 35,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife5"
+    },
+    "Name": "Grand Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 640,
+    "ManaPerUse": 0,
+    "RecoveryTime": 30,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 30,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife6"
+    },
+    "Name": "Giant Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 830,
+    "ManaPerUse": 0,
+    "RecoveryTime": 40,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife7"
+    },
+    "Name": "Colossal Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 1000,
+    "ManaPerUse": 0,
+    "RecoveryTime": 35,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife8"
+    },
+    "Name": "Sacred Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 1200,
+    "ManaPerUse": 0,
+    "RecoveryTime": 30,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 30,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife9"
+    },
+    "Name": "Hallowed Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 1990,
+    "ManaPerUse": 0,
+    "RecoveryTime": 40,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife10"
+    },
+    "Name": "Sanctified Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 1460,
+    "ManaPerUse": 0,
+    "RecoveryTime": 15,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 15,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife11"
+    },
+    "Name": "Divine Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 2400,
+    "ManaPerUse": 0,
+    "RecoveryTime": 35,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife12"
+    },
+    "Name": "Eternal Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 2080,
+    "ManaPerUse": 0,
+    "RecoveryTime": 20,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 20,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife1Royale"
+    },
+    "Name": "Small Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 70,
+    "ManaPerUse": 0,
+    "RecoveryTime": 40,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife2Royale"
+    },
+    "Name": "Medium Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 130,
+    "ManaPerUse": 0,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskLife3Royale"
+    },
+    "Name": "Large Life Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "LIFE"
+    },
+    "LifePerUse": 200,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 60,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana1"
+    },
+    "Name": "Small Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 50,
+    "RecoveryTime": 30,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 30,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana2"
+    },
+    "Name": "Medium Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 70,
+    "RecoveryTime": 35,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana3"
+    },
+    "Name": "Large Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 90,
+    "RecoveryTime": 40,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana4"
+    },
+    "Name": "Greater Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 120,
+    "RecoveryTime": 40,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana5"
+    },
+    "Name": "Grand Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 170,
+    "RecoveryTime": 45,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 45,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana6"
+    },
+    "Name": "Giant Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 250,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana7"
+    },
+    "Name": "Colossal Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 350,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana8"
+    },
+    "Name": "Sacred Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 480,
+    "RecoveryTime": 55,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana9"
+    },
+    "Name": "Hallowed Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 700,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 60,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana10"
+    },
+    "Name": "Sanctified Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 1100,
+    "RecoveryTime": 65,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 65,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana11"
+    },
+    "Name": "Divine Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 1400,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskMana12"
+    },
+    "Name": "Eternal Mana Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "MANA"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 1800,
+    "RecoveryTime": 70,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 70,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskHybrid1"
+    },
+    "Name": "Small Hybrid Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "HYBRID"
+    },
+    "LifePerUse": 100,
+    "ManaPerUse": 70,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskHybrid2"
+    },
+    "Name": "Medium Hybrid Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "HYBRID"
+    },
+    "LifePerUse": 230,
+    "ManaPerUse": 100,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskHybrid3"
+    },
+    "Name": "Large Hybrid Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "HYBRID"
+    },
+    "LifePerUse": 510,
+    "ManaPerUse": 140,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskHybrid4"
+    },
+    "Name": "Colossal Hybrid Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "HYBRID"
+    },
+    "LifePerUse": 690,
+    "ManaPerUse": 200,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskHybrid5"
+    },
+    "Name": "Sacred Hybrid Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "HYBRID"
+    },
+    "LifePerUse": 1440,
+    "ManaPerUse": 400,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskHybrid6"
+    },
+    "Name": "Hallowed Hybrid Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "HYBRID"
+    },
+    "LifePerUse": 1740,
+    "ManaPerUse": 480,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": null,
+    "BuffStatValues": [],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility1"
+    },
+    "Name": "Diamond Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_critical_strike_chance"
+    },
+    "BuffStatValues": [
+      100
+    ],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": [
+      100
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility2"
+    },
+    "Name": "Ruby Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_resist_fire"
+    },
+    "BuffStatValues": [
+      40,
+      5
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      40,
+      5
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility3"
+    },
+    "Name": "Sapphire Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_resist_cold"
+    },
+    "BuffStatValues": [
+      40,
+      5
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      40,
+      5
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility4"
+    },
+    "Name": "Topaz Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_resist_lightning"
+    },
+    "BuffStatValues": [
+      40,
+      5
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      40,
+      5
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility5"
+    },
+    "Name": "Granite Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_ironskin"
+    },
+    "BuffStatValues": [
+      1500
+    ],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": [
+      1500
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility6"
+    },
+    "Name": "Quicksilver Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_sprint"
+    },
+    "BuffStatValues": [
+      40
+    ],
+    "RecoveryTime2": 20,
+    "BuffStatValues2": [
+      40
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility7"
+    },
+    "Name": "Amethyst Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 65,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_resist_chaos"
+    },
+    "BuffStatValues": [
+      35
+    ],
+    "RecoveryTime2": 45,
+    "BuffStatValues2": [
+      35
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility8"
+    },
+    "Name": "Quartz Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_phase"
+    },
+    "BuffStatValues": [
+      1,
+      10
+    ],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": [
+      1,
+      10
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility9"
+    },
+    "Name": "Jade Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_evasion"
+    },
+    "BuffStatValues": [
+      1500
+    ],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": [
+      1500
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility10"
+    },
+    "Name": "Basalt Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_stone"
+    },
+    "BuffStatValues": [
+      20
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      20
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility11"
+    },
+    "Name": "Aquamarine Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_aquamarine"
+    },
+    "BuffStatValues": [
+      -60
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      -60
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility12"
+    },
+    "Name": "Stibnite Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_smoke"
+    },
+    "BuffStatValues": [
+      20
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      20
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility13"
+    },
+    "Name": "Sulphur Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 80,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_consecrate"
+    },
+    "BuffStatValues": [
+      40
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      40
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility14"
+    },
+    "Name": "Silver Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 60,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_haste"
+    },
+    "BuffStatValues": [],
+    "RecoveryTime2": 40,
+    "BuffStatValues2": []
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility15"
+    },
+    "Name": "Bismuth Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 85,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_prismatic"
+    },
+    "BuffStatValues": [
+      35
+    ],
+    "RecoveryTime2": 55,
+    "BuffStatValues2": [
+      35
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility16"
+    },
+    "Name": "Gold Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 50,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_rarity"
+    },
+    "BuffStatValues": [
+      30
+    ],
+    "RecoveryTime2": 35,
+    "BuffStatValues2": [
+      30
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility17"
+    },
+    "Name": "Corundum Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 75,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_stun_protection"
+    },
+    "BuffStatValues": [
+      30
+    ],
+    "RecoveryTime2": 50,
+    "BuffStatValues2": [
+      30
+    ]
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Flasks/FlaskUtility18"
+    },
+    "Name": "Iron Flask",
+    "Type": {
+      "TableName": "FlaskType",
+      "Id": "UTILITY"
+    },
+    "LifePerUse": 0,
+    "ManaPerUse": 0,
+    "RecoveryTime": 40,
+    "BuffDefinitionsKey": {
+      "TableName": "BuffDefinitions",
+      "Id": "flask_utility_ward"
+    },
+    "BuffStatValues": [
+      200
+    ],
+    "RecoveryTime2": 25,
+    "BuffStatValues2": [
+      200
+    ]
+  }
+]

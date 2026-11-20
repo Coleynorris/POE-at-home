@@ -1,0 +1,688 @@
+[
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr1"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr2"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr3"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr4"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr5"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr6"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr7"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr8"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr9"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr10"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr11"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr12"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr13"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr14"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr15"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr16"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr17"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrE1"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrE2"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrE3"
+    },
+    "Block": 29
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex1"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex2"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex3"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex4"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex5"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex6"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex7"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex8"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex9"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex10"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex11"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex12"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex13"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex14"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex15"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex16"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexE1"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexE2"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexE3"
+    },
+    "Block": 28
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt1"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt2"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt3"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt4"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt5"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt6"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt7"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt8"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt9"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt10"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt11"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt12"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt13"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt14"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt15"
+    },
+    "Block": 23
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt16"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldIntE1"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldIntE2"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldIntE3"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex1"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex2"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex3"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex4"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex5"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex6"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex7"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex8"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex9"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex10"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex11"
+    },
+    "Block": 27
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex12"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex13"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt1"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt2"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt3"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt4"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt5"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt6"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt7"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt8"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt9"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt10"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt11"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt12"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt13"
+    },
+    "Block": 22
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt1"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt2"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt3"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt4"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt5"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt6"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt7"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt8"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt9"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt10"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt11"
+    },
+    "Block": 25
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt12"
+    },
+    "Block": 26
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt13"
+    },
+    "Block": 24
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDemigods"
+    },
+    "Block": 20
+  }
+]

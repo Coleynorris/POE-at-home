@@ -1,0 +1,3388 @@
+[
+  {
+    "Id": "StrDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntDefault",
+    "Description": "",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "DefaultCharacters"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrAct2Race",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexAct2Race",
+    "Description": "Ranger",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntAct2Race",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntAct2Race",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexAct2Race",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntAct2Race",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntAct2Race",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 12,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act2TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_2_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrAct3Race",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexAct3Race",
+    "Description": "Ranger",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntAct3Race",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntAct3Race",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexAct3Race",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntAct3Race",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntAct3Race",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 22,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act3TownStart"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_3_town"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrAct4Race",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexRangedAct4Race",
+    "Description": "Ranger (Bow)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexMeleeAct4Race",
+    "Description": "Ranger (Melee)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntAct4Race",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntAct4Race",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexAct4Race",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntCasterAct4Race",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntMeleeAct4Race",
+    "Description": "Templar (Melee)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Nothing"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntAct4Race",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 32,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "Act4TownStart"
+    },
+    "HubArea": null,
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "Act1Complete",
+        "Act2CompleteEramir",
+        "Act3Complete"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrBLAMTRace",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexBLAMTRace",
+    "Description": "Ranger",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntBLAMTRace",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntBLAMTRace",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexBLAMTRace",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntBLAMTRace",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntBLAMTRace",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "BLAMTRace"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_1_1"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntConsoleDemo",
+    "Description": "Command (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "attack_and_minion_damage_2214",
+        "life1407",
+        "player_and_minion_notable2240",
+        "attack_and_minion_damage_2213",
+        "life1161",
+        "life1209",
+        "intelligence904",
+        "mace_damage80",
+        "minion_life2254",
+        "life182",
+        "life1210",
+        "minion_life1124",
+        "life187",
+        "mace_damage_and_attack_speed68",
+        "skull_cracking71",
+        "intelligence885",
+        "player_and_minion_notable2236",
+        "mace_damage1038",
+        "strength824",
+        "damage_and_minion_damage2226",
+        "intelligence917",
+        "damage_and_minion_damage2227",
+        "intelligence1995",
+        "strength784",
+        "life_resistances1899",
+        "mace_damage_and_attack_speed66",
+        "resolute_technique1138",
+        "minion_damage1152",
+        "accuracy_minion_accuracy_and_resists2234",
+        "elemental_damage722",
+        "additional_minions1150",
+        "fitness1186",
+        "bone_smasher81",
+        "damage_and_minion_damage2228",
+        "discipline_and_training1194",
+        "minion_damage769",
+        "player_and_minion_notable2237",
+        "strength780",
+        "mace_damage1037",
+        "spellcaster_notable1873",
+        "life_resistances_notable1900",
+        "fitness1212",
+        "strength806",
+        "life1405",
+        "strength791",
+        "elemental_damage_mana_regen1893",
+        "intelligence912"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_5_1"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Claim the powers of your enemies and lead an army to victory.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrInt2ConsoleDemo",
+    "Description": "Stormcaller (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Strike down your enemies with a wide range of lightning skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrInt2ConsoleDemoKitava",
+    "Description": "Stormcaller (45)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 45,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_5_4b"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3KitavaKey"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Strike down your enemies with a wide range of lightning skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntConsoleDemo",
+    "Description": "Blademaster (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Cut your foes to ribbons with physical spells and attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexInt2ConsoleDemo",
+    "Description": "Chaos Weaver (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Call forth the powers of the void with a wide range of chaos skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexInt2ConsoleDemoKitava",
+    "Description": "Chaos Weaver (45)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 45,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_5_4b"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3KitavaKey"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Call forth the powers of the void with a wide range of chaos skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrConsoleDemo",
+    "Description": "Sunderer (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "life189",
+        "life186",
+        "armour87",
+        "life185",
+        "life204",
+        "troll's_blood203",
+        "life600",
+        "heart_of_the_gladiator825",
+        "life599",
+        "strong_arm118",
+        "weapon_damage1883",
+        "two_handed_weapon_damage603",
+        "butchery641",
+        "two_handed_weapon_damage12",
+        "attack_speed1889",
+        "strength822",
+        "life_resistances1898",
+        "life_resistances_notable1900",
+        "life_resistances1899",
+        "strength806",
+        "mace_damage1038",
+        "mace_damage_and_attack_speed66",
+        "mace_damage_and_attack_speed68",
+        "bone_smasher81",
+        "strength787",
+        "strength781",
+        "life_and_armour1902",
+        "life_armour_flask_life_notable1903",
+        "life_and_armour1901",
+        "strength775",
+        "strength793",
+        "life1169",
+        "bloodless156",
+        "life1221",
+        "life1195",
+        "strength820",
+        "strength778",
+        "strength817",
+        "strength1007",
+        "strength1004",
+        "strength1983",
+        "life1196",
+        "golem's_blood1088",
+        "life1213",
+        "two_hand_damage1861",
+        "two_handed_attack_speed649",
+        "executioner648"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Make your foes tremble before your might with a wide range of physical attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrConsoleDemoAct8",
+    "Description": "Earth Churner (60)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 60,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_8_5"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3EndOfAct8"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Break the earth beneath the feet of your foes with a range of physical attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntConsoleDemo",
+    "Description": "Winter Witch (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Shatter your adversaries with a range of cold skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntConsoleDemoBrineKing",
+    "Description": "Winter Witch (51)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 51,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "intelligence902",
+        "spell_critical_chance375",
+        "life_energy_shield1677",
+        "life700",
+        "intelligence953",
+        "elemental_damage1644",
+        "intelligence895",
+        "intelligence916",
+        "agility965",
+        "cast_speed417",
+        "cold_damage358",
+        "energy_shield1634",
+        "heart_of_ice359",
+        "intelligence905",
+        "nimbleness412",
+        "life703",
+        "savant901",
+        "cast_speed416",
+        "life1409",
+        "spell_critical_chance943",
+        "fitness1160",
+        "life_es_notable1769",
+        "energy_shield1636_",
+        "intelligence929",
+        "intelligence101",
+        "intelligence964",
+        "strength702",
+        "elemental_damage2136",
+        "life1220",
+        "divine_toughness1167",
+        "cold_damage357",
+        "spell_power1227",
+        "fitness617",
+        "spell_critical_strike_chance1706",
+        "life_mana_notable1638",
+        "dexterity836",
+        "deep_wisdom900",
+        "spell_damage740",
+        "life1219",
+        "mental_acuity1046",
+        "cold_damage360",
+        "intelligence930",
+        "intelligence887",
+        "life_energy_shield1676",
+        "cold_damage352",
+        "elemental_damage2137",
+        "elemental_damage_notable2138",
+        "intelligence934",
+        "spell_critical_chance374",
+        "frost_walker351",
+        "life_mana1639",
+        "critical_strike_notable1641",
+        "life_es1766",
+        "energy_shield1637",
+        "energy_shield1631",
+        "spell_damage721",
+        "elemental_damage1230",
+        "energy_shield1632",
+        "spell_critical_strike_chance1705",
+        "life_es1768",
+        "life_energy_shield1675",
+        "doom_cast1045",
+        "life_es1767"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_6_15"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3StartOfAct7"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Shatter your adversaries with a range of cold skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntConsoleDemoAct8",
+    "Description": "Cryomancer (60)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 60,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_8_5"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3EndOfAct8"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Lock your enemies in place with a range of cold skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "Int2ConsoleDemo",
+    "Description": "Necromancer (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Master death with a range of necromancy skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexConsoleDemo",
+    "Description": "Combatant (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "twin_terrors1030",
+        "golem's_blood1088",
+        "dual_wield_damage1859",
+        "dexterity839",
+        "dexterity968",
+        "physical_attack_damage1845",
+        "dual_wield_critical_strike_chance1034",
+        "dexterity835",
+        "dexterity840",
+        "iron_reflexes1137",
+        "dual_damage_speed1815",
+        "ambidexterity623",
+        "dexterity987",
+        "armour_and_evasion1454",
+        "life127",
+        "melee_evasion_notable2031",
+        "thick_skin1157",
+        "leather_and_steel1458",
+        "dual_wield_damage622",
+        "dual_wield_damage621",
+        "dual_wield_critical_strike_chance1035",
+        "dervish1028",
+        "life129",
+        "life1156",
+        "life_leech2054",
+        "life1196",
+        "dexterity844",
+        "dexterity858",
+        "life1213",
+        "dual_damage_speed1816",
+        "might819",
+        "life1120",
+        "armour_evasion_life1850",
+        "mana_leech2046",
+        "life_leech_notable2056",
+        "attack_speed1270",
+        "physical_attack_damage_life1843",
+        "life_armour_evasion_notable1853",
+        "agility833",
+        "armour_and_evasion1453",
+        "dual_wield_damage688",
+        "armour_evasion_life1852",
+        "melee_damage125",
+        "melee_evasion2037",
+        "melee_evasion2028",
+        "strength1983",
+        "life1167",
+        "armour_evasion_life1851"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Go toe-to-toe with your enemies using a range of attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexConsoleDemoBrineKing",
+    "Description": "Gladiator (51)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 51,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "twin_terrors1030",
+        "strength820",
+        "golem's_blood1088",
+        "dual_damage_block1818",
+        "dual_wield_damage1859",
+        "dexterity839",
+        "life1195",
+        "dexterity968",
+        "physical_attack_damage1845",
+        "dual_wield_critical_strike_chance1034",
+        "bloodless156",
+        "dexterity835",
+        "strength817",
+        "dexterity840",
+        "iron_reflexes1137",
+        "dual_damage_speed1815",
+        "strength778",
+        "ambidexterity623",
+        "dexterity987",
+        "armour_and_evasion1454",
+        "life127",
+        "melee_evasion_notable2031",
+        "thick_skin1157",
+        "leather_and_steel1458",
+        "dual_wield_damage622",
+        "dual_wield_damage621",
+        "strength1007",
+        "dual_wield_critical_strike_chance1035",
+        "dervish1028",
+        "life129",
+        "life1156",
+        "life_leech2054",
+        "life1196",
+        "dexterity844",
+        "dexterity858",
+        "life1213",
+        "dual_damage_speed1816",
+        "might819",
+        "strength1004",
+        "life1120",
+        "sword_damage1069",
+        "armour_evasion_life1850",
+        "mana_leech2046",
+        "life_leech_notable2056",
+        "attack_speed1270",
+        "physical_attack_damage_life1843",
+        "life1169",
+        "life_armour_evasion_notable1853",
+        "agility833",
+        "armour_and_evasion1453",
+        "dual_wield_damage688",
+        "armour_evasion_life1852",
+        "melee_damage125",
+        "melee_evasion2037",
+        "melee_evasion2028",
+        "strength1983",
+        "dual_damage_block1817",
+        "sword_damage_speed_evasion_notable1932",
+        "life1167",
+        "armour_evasion_life1851",
+        "sword_attack_speed1930",
+        "sword_attack_speed1931",
+        "life1221"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_6_15"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3StartOfAct7"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Conquer your foes with this master of melee attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexConsoleDemo",
+    "Description": "Marksman (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "accuracy581",
+        "dexterity865",
+        "projectile_damage1626_",
+        "bow_damage_and_speed500",
+        "bow_damage507",
+        "bow_damage508",
+        "weapon_artistry620",
+        "life1412",
+        "dexterity862",
+        "thick_skin1157",
+        "alchemist532",
+        "dexterity864",
+        "dexterity873",
+        "bow_damage_and_speed501",
+        "mana1478",
+        "life1415",
+        "life1156",
+        "life_life_leech1629",
+        "dexterity858",
+        "attack_damage_notable2120",
+        "dexterity861",
+        "life1120",
+        "life1216",
+        "dexterity866",
+        "melee_damage2123",
+        "bow_damage506",
+        "bow_damage505",
+        "life1413",
+        "projectile_damage1485",
+        "projectile_damage592",
+        "dexterity870",
+        "bow_damage_and_speed498",
+        "attack_speed568",
+        "dexterity867",
+        "stun_recovery544",
+        "mana_leech2051",
+        "dexterity860",
+        "perfect_aim591",
+        "mana_leech2050",
+        "deadly_draw680",
+        "acrobatics1136",
+        "mana1479",
+        "life1167",
+        "projectile_damage593",
+        "dexterity969",
+        "mana_leech_notable2052",
+        "avoid_stun553",
+        "greater_impact638"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Dispose of your enemies from afar with a range of bow skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexConsoleDemoAct8",
+    "Description": "Toxic Archer (61)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 61,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "accuracy581",
+        "golem's_blood1088",
+        "dexterity865",
+        "projectile_damage1626_",
+        "bow_damage_and_speed500",
+        "dexterity839",
+        "dexterity989",
+        "bow_damage507",
+        "bow_damage508",
+        "weapon_artistry620",
+        "dexterity855",
+        "life_leech2055",
+        "life1412",
+        "attack_speed1489",
+        "link_generic1192",
+        "dexterity862",
+        "life1116",
+        "bow_damage_and_speed502",
+        "phase_acrobatics1184",
+        "dexterity987",
+        "thick_skin1157",
+        "link_generic1190",
+        "dexterity868",
+        "alchemist532",
+        "dexterity875",
+        "dexterity864",
+        "dexterity873",
+        "dexterity877",
+        "bow_damage_and_speed501",
+        "evasion_resists_notable1691",
+        "life1118",
+        "mana1478",
+        "life1415",
+        "life1156",
+        "life_life_leech1629",
+        "life_leech2054",
+        "life1196",
+        "dexterity858",
+        "life1119",
+        "life1213",
+        "attack_damage_notable2120",
+        "bow_damage_and_speed496",
+        "dexterity861",
+        "life1120",
+        "life1216",
+        "dexterity866",
+        "mana_leech2046",
+        "evasion1090",
+        "melee_damage2123",
+        "bow_damage506",
+        "attack_speed1487",
+        "life_leech_notable2056",
+        "bow_damage505",
+        "life1413",
+        "heavy_draw493",
+        "bow_damage_and_speed498",
+        "attack_speed568",
+        "life1115",
+        "dexterity867",
+        "stun_recovery544",
+        "mana_leech2051",
+        "dexterity860",
+        "perfect_aim591",
+        "mana_leech2050",
+        "deadly_draw680",
+        "life1117",
+        "acrobatics1136",
+        "bow_damage_and_speed499",
+        "strength1983",
+        "link_generic1193",
+        "mana1479",
+        "life1167",
+        "dexterity856",
+        "evasion1692",
+        "attack_speed1488",
+        "mana_leech_notable2052",
+        "avoid_stun553",
+        "greater_impact638"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_8_5"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3EndOfAct8"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Outmaneuver your enemies and slay them from a safe distance with a range of bow skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntMapDemo",
+    "Description": "High-level Scion (80)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 80,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "3_3_8_4"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleMapDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Explore the endgame with this high-level Scion",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntMapDemo",
+    "Description": "High-level Shadow (83)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 83,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_11_lab"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "EpilogueAtlasDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Explore the endgame with this high-level Shadow",
+    "Ascendancy": {
+      "TableName": "Ascendancy",
+      "Id": "Trickster"
+    }
+  },
+  {
+    "Id": "StrIntSkillDemo",
+    "Description": "Totem Caller (50)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 50,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_1"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Let your totems do the work for you!",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrInt2ConsoleDemo",
+    "Description": "Stormcaller (41)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 41,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_5_1"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "DaressosDreamDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Strike down your enemies with a wide range of lightning skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrInt2ConsoleDemoKitava",
+    "Description": "Stormcaller (45)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 45,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_5_4b"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3KitavaKey"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Strike down your enemies with a wide range of lightning skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCDexInt2ConsoleDemo",
+    "Description": "Abberath Assassin (85)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 85,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_11_lab"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "EpilogueAtlasDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Explore the endgame with this high-level Shadow",
+    "Ascendancy": {
+      "TableName": "Ascendancy",
+      "Id": "Assassin"
+    }
+  },
+  {
+    "Id": "PCDexInt2ConsoleDemoKitava",
+    "Description": "Chaos Weaver (45)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 45,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_5_4b"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3KitavaKey"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Call forth the powers of the void with a wide range of chaos skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrConsoleDemo",
+    "Description": "Sunderer (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Make your foes tremble before your might with a wide range of physical attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrConsoleDemoAct8",
+    "Description": "Earth Churner (61)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 61,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_8_5"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3EndOfAct8"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Break the earth beneath the feet of your foes with a range of physical attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCIntConsoleDemo",
+    "Description": "Winter Witch (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Shatter your adversaries with a range of cold skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCIntConsoleDemoBrineKing",
+    "Description": "Winter Witch (50)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 50,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "intelligence902",
+        "spell_critical_chance375",
+        "life_energy_shield1677",
+        "life700",
+        "intelligence953",
+        "elemental_damage1644",
+        "intelligence895",
+        "intelligence916",
+        "agility965",
+        "cast_speed417",
+        "cold_damage358",
+        "energy_shield1634",
+        "heart_of_ice359",
+        "intelligence905",
+        "nimbleness412",
+        "life703",
+        "savant901",
+        "cast_speed416",
+        "life1409",
+        "spell_critical_chance943",
+        "fitness1160",
+        "life_es_notable1769",
+        "energy_shield1636_",
+        "intelligence929",
+        "intelligence101",
+        "intelligence964",
+        "strength702",
+        "elemental_damage2136",
+        "life1220",
+        "divine_toughness1167",
+        "cold_damage357",
+        "spell_power1227",
+        "fitness617",
+        "spell_critical_strike_chance1706",
+        "life_mana_notable1638",
+        "dexterity836",
+        "deep_wisdom900",
+        "spell_damage740",
+        "life1219",
+        "mental_acuity1046",
+        "cold_damage360",
+        "intelligence930",
+        "intelligence887",
+        "life_energy_shield1676",
+        "cold_damage352",
+        "elemental_damage2137",
+        "elemental_damage_notable2138",
+        "intelligence934",
+        "spell_critical_chance374",
+        "frost_walker351",
+        "life_mana1639",
+        "critical_strike_notable1641",
+        "life_es1766",
+        "energy_shield1637",
+        "energy_shield1631",
+        "spell_damage721",
+        "elemental_damage1230",
+        "energy_shield1632",
+        "spell_critical_strike_chance1705",
+        "life_es1768",
+        "life_energy_shield1675",
+        "doom_cast1045",
+        "life_es1767"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_6_15"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3StartOfAct7"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Shatter your adversaries with a range of cold skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCIntConsoleDemoAct8",
+    "Description": "Cryomancer (60)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 60,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_8_13"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3EndOfAct8"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Lock your enemies in place with a range of cold skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCInt2ConsoleDemo",
+    "Description": "Necromancer (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Master death with a range of necromancy skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrDexConsoleDemo",
+    "Description": "Combatant (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "twin_terrors1030",
+        "golem's_blood1088",
+        "dual_wield_damage1859",
+        "dexterity839",
+        "dexterity968",
+        "physical_attack_damage1845",
+        "dual_wield_critical_strike_chance1034",
+        "dexterity835",
+        "dexterity840",
+        "iron_reflexes1137",
+        "dual_damage_speed1815",
+        "ambidexterity623",
+        "dexterity987",
+        "armour_and_evasion1454",
+        "life127",
+        "melee_evasion_notable2031",
+        "thick_skin1157",
+        "leather_and_steel1458",
+        "dual_wield_damage622",
+        "dual_wield_damage621",
+        "dual_wield_critical_strike_chance1035",
+        "dervish1028",
+        "life129",
+        "life1156",
+        "life_leech2054",
+        "life1196",
+        "dexterity844",
+        "dexterity858",
+        "life1213",
+        "dual_damage_speed1816",
+        "might819",
+        "life1120",
+        "armour_evasion_life1850",
+        "mana_leech2046",
+        "life_leech_notable2056",
+        "attack_speed1270",
+        "physical_attack_damage_life1843",
+        "life_armour_evasion_notable1853",
+        "agility833",
+        "armour_and_evasion1453",
+        "dual_wield_damage688",
+        "armour_evasion_life1852",
+        "melee_damage125",
+        "melee_evasion2037",
+        "melee_evasion2028",
+        "strength1983",
+        "life1167",
+        "armour_evasion_life1851"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Go toe-to-toe with your enemies using a range of attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrDexConsoleDemoBrineKing",
+    "Description": "Gladiator (50)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 50,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "twin_terrors1030",
+        "strength820",
+        "golem's_blood1088",
+        "dual_damage_block1818",
+        "dual_wield_damage1859",
+        "dexterity839",
+        "life1195",
+        "dexterity968",
+        "physical_attack_damage1845",
+        "dual_wield_critical_strike_chance1034",
+        "bloodless156",
+        "dexterity835",
+        "strength817",
+        "dexterity840",
+        "iron_reflexes1137",
+        "dual_damage_speed1815",
+        "strength778",
+        "ambidexterity623",
+        "dexterity987",
+        "armour_and_evasion1454",
+        "life127",
+        "melee_evasion_notable2031",
+        "thick_skin1157",
+        "leather_and_steel1458",
+        "dual_wield_damage622",
+        "dual_wield_damage621",
+        "strength1007",
+        "dual_wield_critical_strike_chance1035",
+        "dervish1028",
+        "life129",
+        "life1156",
+        "life_leech2054",
+        "life1196",
+        "dexterity844",
+        "dexterity858",
+        "life1213",
+        "dual_damage_speed1816",
+        "might819",
+        "strength1004",
+        "life1120",
+        "sword_damage1069",
+        "armour_evasion_life1850",
+        "mana_leech2046",
+        "life_leech_notable2056",
+        "attack_speed1270",
+        "physical_attack_damage_life1843",
+        "life1169",
+        "life_armour_evasion_notable1853",
+        "agility833",
+        "armour_and_evasion1453",
+        "dual_wield_damage688",
+        "armour_evasion_life1852",
+        "melee_damage125",
+        "melee_evasion2037",
+        "melee_evasion2028",
+        "strength1983",
+        "dual_damage_block1817",
+        "sword_damage_speed_evasion_notable1932",
+        "life1167",
+        "armour_evasion_life1851",
+        "sword_attack_speed1930",
+        "sword_attack_speed1931",
+        "life1221"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_6_15"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3StartOfAct7"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Conquer your foes with this master of melee attacks.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCDexConsoleDemo",
+    "Description": "Marksman (40)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 40,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "accuracy581",
+        "dexterity865",
+        "projectile_damage1626_",
+        "bow_damage_and_speed500",
+        "bow_damage507",
+        "bow_damage508",
+        "weapon_artistry620",
+        "life1412",
+        "dexterity862",
+        "thick_skin1157",
+        "alchemist532",
+        "dexterity864",
+        "dexterity873",
+        "bow_damage_and_speed501",
+        "mana1478",
+        "life1415",
+        "life1156",
+        "life_life_leech1629",
+        "dexterity858",
+        "attack_damage_notable2120",
+        "dexterity861",
+        "life1120",
+        "life1216",
+        "dexterity866",
+        "melee_damage2123",
+        "bow_damage506",
+        "bow_damage505",
+        "life1413",
+        "projectile_damage1485",
+        "projectile_damage592",
+        "dexterity870",
+        "bow_damage_and_speed498",
+        "attack_speed568",
+        "dexterity867",
+        "stun_recovery544",
+        "mana_leech2051",
+        "dexterity860",
+        "perfect_aim591",
+        "mana_leech2050",
+        "deadly_draw680",
+        "acrobatics1136",
+        "mana1479",
+        "life1167",
+        "projectile_damage593",
+        "dexterity969",
+        "mana_leech_notable2052",
+        "avoid_stun553",
+        "greater_impact638"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_7"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Dispose of your enemies from afar with a range of bow skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCDexConsoleDemoAct8",
+    "Description": "Sharpshooter (60)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 60,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "accuracy581",
+        "golem's_blood1088",
+        "dexterity865",
+        "projectile_damage1626_",
+        "bow_damage_and_speed500",
+        "dexterity839",
+        "dexterity989",
+        "bow_damage507",
+        "bow_damage508",
+        "weapon_artistry620",
+        "dexterity855",
+        "life_leech2055",
+        "life1412",
+        "attack_speed1489",
+        "link_generic1192",
+        "dexterity862",
+        "life1116",
+        "bow_damage_and_speed502",
+        "phase_acrobatics1184",
+        "dexterity987",
+        "thick_skin1157",
+        "link_generic1190",
+        "dexterity868",
+        "alchemist532",
+        "dexterity875",
+        "dexterity864",
+        "dexterity873",
+        "dexterity877",
+        "bow_damage_and_speed501",
+        "evasion_resists_notable1691",
+        "life1118",
+        "mana1478",
+        "life1415",
+        "life1156",
+        "life_life_leech1629",
+        "life_leech2054",
+        "life1196",
+        "dexterity858",
+        "life1119",
+        "life1213",
+        "attack_damage_notable2120",
+        "bow_damage_and_speed496",
+        "dexterity861",
+        "life1120",
+        "life1216",
+        "dexterity866",
+        "mana_leech2046",
+        "evasion1090",
+        "melee_damage2123",
+        "bow_damage506",
+        "attack_speed1487",
+        "life_leech_notable2056",
+        "bow_damage505",
+        "life1413",
+        "heavy_draw493",
+        "bow_damage_and_speed498",
+        "attack_speed568",
+        "life1115",
+        "dexterity867",
+        "stun_recovery544",
+        "mana_leech2051",
+        "dexterity860",
+        "perfect_aim591",
+        "mana_leech2050",
+        "deadly_draw680",
+        "life1117",
+        "acrobatics1136",
+        "bow_damage_and_speed499",
+        "strength1983",
+        "link_generic1193",
+        "mana1479",
+        "life1167",
+        "dexterity856",
+        "evasion1692",
+        "attack_speed1488",
+        "mana_leech_notable2052",
+        "avoid_stun553",
+        "greater_impact638"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_8_13"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "E3EndOfAct8"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Outmaneuver your enemies and slay them from a safe distance with a range of bow skills.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "PCStrIntSkillDemo",
+    "Description": "Totem Caller (50)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 50,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_1"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleAscent"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Let your totems do the work for you!",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntDemoArakaali",
+    "Description": "Cremator (54)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 54,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "life1407",
+        "life700",
+        "intelligence918",
+        "intelligence891",
+        "intelligence905",
+        "life703",
+        "intelligence879",
+        "savant901",
+        "dexterity869",
+        "life1164",
+        "life193",
+        "strength797",
+        "spell_damage725",
+        "intelligence885",
+        "mana397",
+        "life_es_notable1769",
+        "life1406",
+        "intelligence964",
+        "strength702",
+        "life_mana_notable1730",
+        "elemental_damage2136",
+        "life1220",
+        "spell_damage723",
+        "spell_power1227",
+        "fitness617",
+        "life_mana_notable1638",
+        "dexterity836",
+        "deep_wisdom900",
+        "strength828",
+        "spell_damage740",
+        "intelligence884",
+        "physical_and_elemental_damage_2215",
+        "elemental_damage722",
+        "mental_acuity1046",
+        "spell_damage724",
+        "intelligence887",
+        "damage_and_energy_shield_2204",
+        "elemental_equilibrium1177",
+        "mana388",
+        "elemental_damage2137",
+        "discipline_and_training1194",
+        "life195",
+        "elemental_damage_notable2138",
+        "physical_and_elemental_damage_2219",
+        "elemental_damage_notable1727",
+        "elemental_damage1229",
+        "strength997",
+        "intelligence883",
+        "elemental_damage1725",
+        "life_mana1639",
+        "spellcaster_notable1873",
+        "spell_elemental_damage_notable1877",
+        "life_es1766",
+        "life_notable1697",
+        "elemental_damage1726",
+        "spell_damage721",
+        "elemental_damage1230",
+        "physical_and_elemental_damage_2216",
+        "intelligence882",
+        "physical_and_elemental_damage_2217",
+        "life_es1768",
+        "life180",
+        "damage_and_energy_shield_2205",
+        "life_es1767",
+        "elemental_damage_mana_regen1893",
+        "shaper1540",
+        "elemental_damage1228",
+        "life181",
+        "life184"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_7_12_1"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ArakaaliDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Burn your enemies to the bone with a mix of fire and lightning spells.",
+    "Ascendancy": null
+  },
+  {
+    "Id": "AscendancyTest",
+    "Description": "Hello",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 80,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "AscendancyNecromancer11",
+        "AscendancyNecromancer6",
+        "AscendancyNecromancer5",
+        "spell_damage740",
+        "AscendancyNecromancer12",
+        "AscendancyNecromancer4",
+        "AscendancyNecromancer10",
+        "energy_shield1631",
+        "spell_damage721",
+        "energy_shield1632"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "1_4_1"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "ConsoleMapDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": {
+      "TableName": "Ascendancy",
+      "Id": "Necromancer"
+    }
+  },
+  {
+    "Id": "PCStrAtlasWarDemo",
+    "Description": "Juggernaut (85)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 85,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_11_lab"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "EpilogueAtlasDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Explore the Atlas of Worlds!",
+    "Ascendancy": {
+      "TableName": "Ascendancy",
+      "Id": "Juggernaut"
+    }
+  },
+  {
+    "Id": "PCDexAtlasWarDemo",
+    "Description": "Deadeye (85)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 85,
+    "PassiveSkillsKeys": {
+      "TableName": "PassiveSkills",
+      "Ids": [
+        "evasion_and_life1486",
+        "golem's_blood1088",
+        "dexterity865",
+        "projectile_damage1626_",
+        "evasion685",
+        "dexterity839",
+        "intelligence953",
+        "critical_strike_multiplier411",
+        "intelligence916",
+        "AscendancyDeadeye5",
+        "agility965",
+        "evasion732",
+        "weapon_artistry620",
+        "dexterity991",
+        "bow_damage_and_critical_strike_chance494",
+        "dexterity855",
+        "life_leech2055",
+        "life1412",
+        "critical_strike_chance624",
+        "life703",
+        "critical_strike_chance1020",
+        "projectile_damage1233",
+        "link_generic1192",
+        "dexterity862",
+        "bow_critical_multiplier678",
+        "life1116",
+        "bow_damage_and_speed502",
+        "dexterity857",
+        "bow_critical_strike_chance675",
+        "phase_acrobatics1184",
+        "critical_strike_multiplier765",
+        "dexterity987",
+        "life127",
+        "thick_skin1157",
+        "link_generic1190",
+        "dexterity868",
+        "alchemist532",
+        "dexterity875",
+        "dexterity864",
+        "projectile_pierce_notable1687",
+        "life1220",
+        "dexterity877",
+        "spell_power1227",
+        "fitness617",
+        "life1118",
+        "life1415",
+        "life129",
+        "AscendancyDeadeye6",
+        "life1156",
+        "life_life_leech1629",
+        "life_leech2054",
+        "assassination1239",
+        "AscendancyDeadeye7",
+        "life1196",
+        "projectile_damage1860",
+        "bow_critical_multiplier679",
+        "projectile_damage_pierce1685",
+        "life1119",
+        "attack_damage_notable2120",
+        "stun_recovery543",
+        "bow_damage_and_speed496",
+        "dexterity861",
+        "intelligence892",
+        "bow_damage_and_critical_strike_chance495",
+        "life1120",
+        "critical_strike_chance1019",
+        "mental_acuity1046",
+        "life1216",
+        "projectile_damage1131",
+        "dexterity866",
+        "mana_leech2046",
+        "melee_damage2123",
+        "bow_damage506",
+        "life_leech_notable2056",
+        "evasion731",
+        "life1413",
+        "heartpierce676",
+        "bow_attack_speed670",
+        "intelligence915",
+        "dexterity870",
+        "heavy_draw493",
+        "bow_damage_and_speed498",
+        "AscendancyDeadeye10",
+        "AscendancyDeadeye8",
+        "life1115",
+        "dexterity867",
+        "throatseeker764",
+        "stun_recovery544",
+        "life_armour_evasion_notable1853",
+        "agility833",
+        "king_of_the_hill529",
+        "dexterity860",
+        "perfect_aim591",
+        "projectile_damage1130",
+        "life1117",
+        "finesse993",
+        "acrobatics1136",
+        "bow_damage_and_speed499",
+        "AscendancyDeadeye11",
+        "strength1983",
+        "link_generic1193",
+        "bow_attack_speed671",
+        "intelligence962",
+        "life1167",
+        "critical_strike_chance625",
+        "dexterity856",
+        "fury_bolts1132",
+        "evasion733",
+        "dexterity985",
+        "dexterity969",
+        "dexterity874",
+        "avoid_stun553",
+        "greater_impact638",
+        "heartseeker626"
+      ]
+    },
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_11_lab"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "EpilogueAtlasDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Explore the Atlas of Worlds!",
+    "Ascendancy": {
+      "TableName": "Ascendancy",
+      "Id": "Deadeye"
+    }
+  },
+  {
+    "Id": "PCIntAtlasWarDemo",
+    "Description": "Necromancer (85)",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 85,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ConsoleDemo"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "2_11_lab"
+    },
+    "CharacterStartQuestStateKeys": {
+      "TableName": "CharacterStartQuestState",
+      "Ids": [
+        "EpilogueAtlasDemo"
+      ]
+    },
+    "unknown_0": false,
+    "InfoText": "Explore the Atlas of Worlds!",
+    "Ascendancy": {
+      "TableName": "Ascendancy",
+      "Id": "Necromancer"
+    }
+  },
+  {
+    "Id": "StrExileRoyale",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexExileRoyale",
+    "Description": "Ranger",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntExileRoyale",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntExileRoyale",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexExileRoyale",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntExileRoyale",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntExileRoyale",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "ExileRoyale"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "ExileRoyale"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrEndlessDelve",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexEndlessDelve",
+    "Description": "Ranger",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntEndlessDelve",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntEndlessDelve",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexEndlessDelve",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntEndlessDelve",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntEndlessDelve",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessDelve"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "Delve_Endless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrEndlessHeist",
+    "Description": "Marauder",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Str/Str"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexEndlessHeist",
+    "Description": "Ranger",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Dex/Dex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "IntEndlessHeist",
+    "Description": "Witch",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/Int/Int"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "DexIntEndlessHeist",
+    "Description": "Shadow",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/DexInt/DexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexEndlessHeist",
+    "Description": "Duelist",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDex/StrDex"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrIntEndlessHeist",
+    "Description": "Templar",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrInt/StrInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  },
+  {
+    "Id": "StrDexIntEndlessHeist",
+    "Description": "Scion",
+    "CharactersKey": {
+      "TableName": "Characters",
+      "Id": "Metadata/Characters/StrDexInt/StrDexInt"
+    },
+    "Level": 1,
+    "PassiveSkillsKeys": [],
+    "CharacterStartStateSetKey": {
+      "TableName": "CharacterStartStateSet",
+      "Id": "EndlessHeist"
+    },
+    "HubArea": {
+      "TableName": "WorldAreas",
+      "Id": "HeistHubEndless"
+    },
+    "CharacterStartQuestStateKeys": [],
+    "unknown_0": false,
+    "InfoText": "",
+    "Ascendancy": null
+  }
+]

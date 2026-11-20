@@ -1,0 +1,8 @@
+newmtl mastoldc
+Kd 1 1 1
+map_Kd mastold_colour_dxt1.png
+map_d mastold_colour_dxt1.png
+newmtl plankwalloldc
+Kd 1 1 1
+map_Kd plankwallold_colour.png
+map_d plankwallold_colour.png

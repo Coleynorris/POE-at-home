@@ -1,0 +1,20 @@
+{
+  "animation": "death",
+  "frameWidth": 224,
+  "frameHeight": 258,
+  "frameCount": 14,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 112,
+  "anchorY": 175,
+  "updatesPerFrame": 6,
+  "looping": false
+}

@@ -1,0 +1,12 @@
+newmtl rusty_metalc
+Kd 1 1 1
+map_Kd rusty_metal_colour_dxt1.png
+map_d rusty_metal_colour_dxt1.png
+newmtl plankflooroldc
+Kd 1 1 1
+map_Kd plankfloorold_colour.png
+map_d plankfloorold_colour.png
+newmtl ropeoldc
+Kd 1 1 1
+map_Kd ropeold_colour_dxt1.png
+map_d ropeold_colour_dxt1.png

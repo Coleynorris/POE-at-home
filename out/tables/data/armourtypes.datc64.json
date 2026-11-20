@@ -1,0 +1,8179 @@
+[
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr1"
+    },
+    "ArmourMin": 9,
+    "ArmourMax": 12,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr2"
+    },
+    "ArmourMin": 36,
+    "ArmourMax": 47,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr3"
+    },
+    "ArmourMin": 53,
+    "ArmourMax": 66,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr4"
+    },
+    "ArmourMin": 94,
+    "ArmourMax": 113,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr5"
+    },
+    "ArmourMin": 151,
+    "ArmourMax": 173,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr6"
+    },
+    "ArmourMin": 237,
+    "ArmourMax": 260,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr7"
+    },
+    "ArmourMin": 188,
+    "ArmourMax": 216,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr8"
+    },
+    "ArmourMin": 177,
+    "ArmourMax": 209,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr9"
+    },
+    "ArmourMin": 230,
+    "ArmourMax": 265,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr10"
+    },
+    "ArmourMin": 290,
+    "ArmourMax": 324,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr11"
+    },
+    "ArmourMin": 397,
+    "ArmourMax": 437,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr12"
+    },
+    "ArmourMin": 293,
+    "ArmourMax": 337,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr13"
+    },
+    "ArmourMin": 261,
+    "ArmourMax": 308,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr14"
+    },
+    "ArmourMin": 357,
+    "ArmourMax": 411,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr15"
+    },
+    "ArmourMin": 412,
+    "ArmourMax": 474,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr16"
+    },
+    "ArmourMin": 522,
+    "ArmourMax": 601,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStr17"
+    },
+    "ArmourMin": 467,
+    "ArmourMax": 537,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrE1"
+    },
+    "ArmourMin": 87,
+    "ArmourMax": 100,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrE2"
+    },
+    "ArmourMin": 144,
+    "ArmourMax": 165,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrE3"
+    },
+    "ArmourMin": 220,
+    "ArmourMax": 253,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 14,
+    "EvasionMax": 20,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 51,
+    "EvasionMax": 66,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 123,
+    "EvasionMax": 154,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 116,
+    "EvasionMax": 139,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 169,
+    "EvasionMax": 194,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 225,
+    "EvasionMax": 259,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 220,
+    "EvasionMax": 259,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 311,
+    "EvasionMax": 349,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 227,
+    "EvasionMax": 272,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 287,
+    "EvasionMax": 330,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 354,
+    "EvasionMax": 407,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 327,
+    "EvasionMax": 385,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 477,
+    "EvasionMax": 549,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 330,
+    "EvasionMax": 379,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex15"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 385,
+    "EvasionMax": 442,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDex16"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 440,
+    "EvasionMax": 506,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexE1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 75,
+    "EvasionMax": 86,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexE2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 123,
+    "EvasionMax": 142,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexE3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 206,
+    "EvasionMax": 237,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 6,
+    "EnergyShieldMax": 8,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 11,
+    "EnergyShieldMax": 14,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 15,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 21,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 35,
+    "EnergyShieldMax": 40,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 32,
+    "EnergyShieldMax": 38,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 35,
+    "EnergyShieldMax": 40,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 38,
+    "EnergyShieldMax": 45,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 42,
+    "EnergyShieldMax": 48,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 54,
+    "EnergyShieldMax": 62,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 47,
+    "EnergyShieldMax": 55,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 49,
+    "EnergyShieldMax": 55,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 56,
+    "EnergyShieldMax": 64,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt15"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 58,
+    "EnergyShieldMax": 66,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldInt16"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 67,
+    "EnergyShieldMax": 77,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldIntE1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 16,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldIntE2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldIntE3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 39,
+    "EnergyShieldMax": 45,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex1"
+    },
+    "ArmourMin": 13,
+    "ArmourMax": 18,
+    "EvasionMin": 13,
+    "EvasionMax": 18,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex2"
+    },
+    "ArmourMin": 29,
+    "ArmourMax": 37,
+    "EvasionMin": 29,
+    "EvasionMax": 37,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex3"
+    },
+    "ArmourMin": 46,
+    "ArmourMax": 58,
+    "EvasionMin": 46,
+    "EvasionMax": 58,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex4"
+    },
+    "ArmourMin": 87,
+    "ArmourMax": 100,
+    "EvasionMin": 87,
+    "EvasionMax": 100,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex5"
+    },
+    "ArmourMin": 75,
+    "ArmourMax": 86,
+    "EvasionMin": 75,
+    "EvasionMax": 86,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex6"
+    },
+    "ArmourMin": 88,
+    "ArmourMax": 99,
+    "EvasionMin": 88,
+    "EvasionMax": 99,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex7"
+    },
+    "ArmourMin": 102,
+    "ArmourMax": 120,
+    "EvasionMin": 102,
+    "EvasionMax": 120,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex8"
+    },
+    "ArmourMin": 155,
+    "ArmourMax": 178,
+    "EvasionMin": 155,
+    "EvasionMax": 178,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex9"
+    },
+    "ArmourMin": 122,
+    "ArmourMax": 140,
+    "EvasionMin": 122,
+    "EvasionMax": 140,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex10"
+    },
+    "ArmourMin": 131,
+    "ArmourMax": 146,
+    "EvasionMin": 131,
+    "EvasionMax": 146,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex11"
+    },
+    "ArmourMin": 154,
+    "ArmourMax": 177,
+    "EvasionMin": 154,
+    "EvasionMax": 177,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex12"
+    },
+    "ArmourMin": 209,
+    "ArmourMax": 240,
+    "EvasionMin": 209,
+    "EvasionMax": 240,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrDex13"
+    },
+    "ArmourMin": 148,
+    "ArmourMax": 170,
+    "EvasionMin": 148,
+    "EvasionMax": 170,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt1"
+    },
+    "ArmourMin": 18,
+    "ArmourMax": 25,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 5,
+    "EnergyShieldMax": 7,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt2"
+    },
+    "ArmourMin": 43,
+    "ArmourMax": 56,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 11,
+    "EnergyShieldMax": 14,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt3"
+    },
+    "ArmourMin": 65,
+    "ArmourMax": 81,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 15,
+    "EnergyShieldMax": 18,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt4"
+    },
+    "ArmourMin": 62,
+    "ArmourMax": 73,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 13,
+    "EnergyShieldMax": 16,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt5"
+    },
+    "ArmourMin": 77,
+    "ArmourMax": 89,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 16,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt6"
+    },
+    "ArmourMin": 127,
+    "ArmourMax": 142,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 27,
+    "EnergyShieldMax": 30,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt7"
+    },
+    "ArmourMin": 146,
+    "ArmourMax": 167,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 30,
+    "EnergyShieldMax": 35,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt8"
+    },
+    "ArmourMin": 113,
+    "ArmourMax": 133,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 23,
+    "EnergyShieldMax": 27,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt9"
+    },
+    "ArmourMin": 124,
+    "ArmourMax": 142,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt10"
+    },
+    "ArmourMin": 186,
+    "ArmourMax": 208,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 38,
+    "EnergyShieldMax": 43,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt11"
+    },
+    "ArmourMin": 215,
+    "ArmourMax": 247,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 44,
+    "EnergyShieldMax": 50,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt12"
+    },
+    "ArmourMin": 147,
+    "ArmourMax": 169,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 30,
+    "EnergyShieldMax": 34,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldStrInt13"
+    },
+    "ArmourMin": 156,
+    "ArmourMax": 179,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 32,
+    "EnergyShieldMax": 37,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 13,
+    "EvasionMax": 18,
+    "EnergyShieldMin": 4,
+    "EnergyShieldMax": 6,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 46,
+    "EvasionMax": 60,
+    "EnergyShieldMin": 11,
+    "EnergyShieldMax": 15,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 56,
+    "EvasionMax": 70,
+    "EnergyShieldMin": 13,
+    "EnergyShieldMax": 16,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 62,
+    "EvasionMax": 73,
+    "EnergyShieldMin": 13,
+    "EnergyShieldMax": 16,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 120,
+    "EvasionMax": 135,
+    "EnergyShieldMin": 26,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 142,
+    "EvasionMax": 163,
+    "EnergyShieldMin": 30,
+    "EnergyShieldMax": 34,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 122,
+    "EvasionMax": 144,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 30,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 111,
+    "EvasionMax": 131,
+    "EnergyShieldMin": 23,
+    "EnergyShieldMax": 27,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 195,
+    "EvasionMax": 218,
+    "EnergyShieldMin": 40,
+    "EnergyShieldMax": 45,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 209,
+    "EvasionMax": 240,
+    "EnergyShieldMin": 43,
+    "EnergyShieldMax": 49,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 181,
+    "EvasionMax": 209,
+    "EnergyShieldMin": 37,
+    "EnergyShieldMax": 43,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 151,
+    "EvasionMax": 174,
+    "EnergyShieldMin": 31,
+    "EnergyShieldMax": 35,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDexInt13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 242,
+    "EvasionMax": 278,
+    "EnergyShieldMin": 49,
+    "EnergyShieldMax": 57,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Shields/ShieldDemigods"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr1"
+    },
+    "ArmourMin": 9,
+    "ArmourMax": 13,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr2"
+    },
+    "ArmourMin": 38,
+    "ArmourMax": 50,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr3"
+    },
+    "ArmourMin": 92,
+    "ArmourMax": 115,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr4"
+    },
+    "ArmourMin": 130,
+    "ArmourMax": 150,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr5"
+    },
+    "ArmourMin": 174,
+    "ArmourMax": 195,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr6"
+    },
+    "ArmourMin": 198,
+    "ArmourMax": 233,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr7"
+    },
+    "ArmourMin": 237,
+    "ArmourMax": 272,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr8"
+    },
+    "ArmourMin": 276,
+    "ArmourMax": 325,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr9"
+    },
+    "ArmourMin": 346,
+    "ArmourMax": 381,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr10"
+    },
+    "ArmourMin": 377,
+    "ArmourMax": 434,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr11"
+    },
+    "ArmourMin": 373,
+    "ArmourMax": 429,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr12"
+    },
+    "ArmourMin": 431,
+    "ArmourMax": 496,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr13"
+    },
+    "ArmourMin": 501,
+    "ArmourMax": 576,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStr14"
+    },
+    "ArmourMin": 582,
+    "ArmourMax": 669,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 19,
+    "EvasionMax": 27,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 53,
+    "EvasionMax": 69,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 101,
+    "EvasionMax": 127,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 150,
+    "EvasionMax": 172,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 203,
+    "EvasionMax": 227,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 232,
+    "EvasionMax": 266,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 276,
+    "EvasionMax": 325,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 346,
+    "EvasionMax": 381,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 369,
+    "EvasionMax": 425,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 380,
+    "EvasionMax": 437,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 431,
+    "EvasionMax": 496,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 501,
+    "EvasionMax": 576,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDex13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 582,
+    "EvasionMax": 669,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 7,
+    "EnergyShieldMax": 10,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 12,
+    "EnergyShieldMax": 15,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 20,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 28,
+    "EnergyShieldMax": 33,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 36,
+    "EnergyShieldMax": 40,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 48,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 49,
+    "EnergyShieldMax": 55,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 55,
+    "EnergyShieldMax": 64,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 60,
+    "EnergyShieldMax": 68,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 73,
+    "EnergyShieldMax": 84,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 80,
+    "EnergyShieldMax": 92,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 87,
+    "EnergyShieldMax": 100,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 101,
+    "EnergyShieldMax": 116,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetInt14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 117,
+    "EnergyShieldMax": 134,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex1"
+    },
+    "ArmourMin": 13,
+    "ArmourMax": 18,
+    "EvasionMin": 13,
+    "EvasionMax": 18,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex2"
+    },
+    "ArmourMin": 37,
+    "ArmourMax": 48,
+    "EvasionMin": 37,
+    "EvasionMax": 48,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex3"
+    },
+    "ArmourMin": 64,
+    "ArmourMax": 80,
+    "EvasionMin": 64,
+    "EvasionMax": 80,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex4"
+    },
+    "ArmourMin": 90,
+    "ArmourMax": 97,
+    "EvasionMin": 90,
+    "EvasionMax": 97,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex5"
+    },
+    "ArmourMin": 98,
+    "ArmourMax": 116,
+    "EvasionMin": 98,
+    "EvasionMax": 116,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex6"
+    },
+    "ArmourMin": 117,
+    "ArmourMax": 134,
+    "EvasionMin": 117,
+    "EvasionMax": 134,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex7"
+    },
+    "ArmourMin": 138,
+    "ArmourMax": 155,
+    "EvasionMin": 138,
+    "EvasionMax": 155,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex8"
+    },
+    "ArmourMin": 160,
+    "ArmourMax": 189,
+    "EvasionMin": 160,
+    "EvasionMax": 189,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex9"
+    },
+    "ArmourMin": 229,
+    "ArmourMax": 263,
+    "EvasionMin": 159,
+    "EvasionMax": 183,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex10"
+    },
+    "ArmourMin": 162,
+    "ArmourMax": 187,
+    "EvasionMin": 233,
+    "EvasionMax": 268,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex11"
+    },
+    "ArmourMin": 268,
+    "ArmourMax": 308,
+    "EvasionMin": 268,
+    "EvasionMax": 308,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex12"
+    },
+    "ArmourMin": 308,
+    "ArmourMax": 355,
+    "EvasionMin": 308,
+    "EvasionMax": 355,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDex13"
+    },
+    "ArmourMin": 355,
+    "ArmourMax": 409,
+    "EvasionMin": 355,
+    "EvasionMax": 409,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDexRitual1"
+    },
+    "ArmourMin": 42,
+    "ArmourMax": 49,
+    "EvasionMin": 42,
+    "EvasionMax": 49,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDexRitual2"
+    },
+    "ArmourMin": 122,
+    "ArmourMax": 140,
+    "EvasionMin": 122,
+    "EvasionMax": 140,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrDexRitual3"
+    },
+    "ArmourMin": 185,
+    "ArmourMax": 212,
+    "EvasionMin": 185,
+    "EvasionMax": 212,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt1"
+    },
+    "ArmourMin": 16,
+    "ArmourMax": 22,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 5,
+    "EnergyShieldMax": 7,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt2"
+    },
+    "ArmourMin": 34,
+    "ArmourMax": 45,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 8,
+    "EnergyShieldMax": 11,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt3"
+    },
+    "ArmourMin": 61,
+    "ArmourMax": 76,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 14,
+    "EnergyShieldMax": 17,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt4"
+    },
+    "ArmourMin": 85,
+    "ArmourMax": 95,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 18,
+    "EnergyShieldMax": 20,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt5"
+    },
+    "ArmourMin": 101,
+    "ArmourMax": 119,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 21,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt6"
+    },
+    "ArmourMin": 119,
+    "ArmourMax": 137,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt7"
+    },
+    "ArmourMin": 143,
+    "ArmourMax": 161,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 29,
+    "EnergyShieldMax": 33,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt8"
+    },
+    "ArmourMin": 160,
+    "ArmourMax": 189,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 33,
+    "EnergyShieldMax": 39,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt9"
+    },
+    "ArmourMin": 224,
+    "ArmourMax": 258,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 32,
+    "EnergyShieldMax": 37,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt10"
+    },
+    "ArmourMin": 161,
+    "ArmourMax": 185,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 51,
+    "EnergyShieldMax": 58,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt11"
+    },
+    "ArmourMin": 268,
+    "ArmourMax": 308,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 54,
+    "EnergyShieldMax": 62,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt12"
+    },
+    "ArmourMin": 308,
+    "ArmourMax": 355,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 62,
+    "EnergyShieldMax": 71,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrInt13"
+    },
+    "ArmourMin": 355,
+    "ArmourMax": 409,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 71,
+    "EnergyShieldMax": 82,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrIntRitual1"
+    },
+    "ArmourMin": 42,
+    "ArmourMax": 49,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 10,
+    "EnergyShieldMax": 12,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrIntRitual2"
+    },
+    "ArmourMin": 122,
+    "ArmourMax": 140,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetStrIntRitual3"
+    },
+    "ArmourMin": 185,
+    "ArmourMax": 212,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 38,
+    "EnergyShieldMax": 43,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 13,
+    "EvasionMax": 18,
+    "EnergyShieldMin": 4,
+    "EnergyShieldMax": 6,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 29,
+    "EvasionMax": 38,
+    "EnergyShieldMin": 7,
+    "EnergyShieldMax": 10,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 48,
+    "EvasionMax": 60,
+    "EnergyShieldMin": 11,
+    "EnergyShieldMax": 14,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 77,
+    "EvasionMax": 88,
+    "EnergyShieldMin": 17,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 96,
+    "EvasionMax": 103,
+    "EnergyShieldMin": 20,
+    "EnergyShieldMax": 22,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 104,
+    "EvasionMax": 119,
+    "EnergyShieldMin": 22,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 122,
+    "EvasionMax": 137,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 141,
+    "EvasionMax": 158,
+    "EnergyShieldMin": 29,
+    "EnergyShieldMax": 32,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 157,
+    "EvasionMax": 185,
+    "EnergyShieldMin": 32,
+    "EnergyShieldMax": 38,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 207,
+    "EvasionMax": 239,
+    "EnergyShieldMin": 37,
+    "EnergyShieldMax": 43,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 190,
+    "EvasionMax": 219,
+    "EnergyShieldMin": 47,
+    "EnergyShieldMax": 54,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 268,
+    "EvasionMax": 308,
+    "EnergyShieldMin": 54,
+    "EnergyShieldMax": 62,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 308,
+    "EvasionMax": 355,
+    "EnergyShieldMin": 62,
+    "EnergyShieldMax": 71,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexInt14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 355,
+    "EvasionMax": 409,
+    "EnergyShieldMin": 71,
+    "EnergyShieldMax": 82,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexIntRitual1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 42,
+    "EvasionMax": 49,
+    "EnergyShieldMin": 10,
+    "EnergyShieldMax": 12,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexIntRitual2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 122,
+    "EvasionMax": 140,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDexIntRitual3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 185,
+    "EvasionMax": 212,
+    "EnergyShieldMin": 38,
+    "EnergyShieldMax": 43,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetWreath1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetDemigods1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetAtlas1"
+    },
+    "ArmourMin": 197,
+    "ArmourMax": 227,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 40,
+    "EnergyShieldMax": 46,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetExpedition1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 41,
+    "WardMax": 47,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetExpedition2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 97,
+    "WardMax": 112,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Helmets/HelmetExpedition3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 164,
+    "WardMax": 189,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr1"
+    },
+    "ArmourMin": 19,
+    "ArmourMax": 27,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr2"
+    },
+    "ArmourMin": 68,
+    "ArmourMax": 89,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr3"
+    },
+    "ArmourMin": 176,
+    "ArmourMax": 221,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr4"
+    },
+    "ArmourMin": 216,
+    "ArmourMax": 248,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr5"
+    },
+    "ArmourMin": 284,
+    "ArmourMax": 319,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr6"
+    },
+    "ArmourMin": 324,
+    "ArmourMax": 389,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr7"
+    },
+    "ArmourMin": 353,
+    "ArmourMax": 417,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr8"
+    },
+    "ArmourMin": 373,
+    "ArmourMax": 429,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr9"
+    },
+    "ArmourMin": 412,
+    "ArmourMax": 474,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr10"
+    },
+    "ArmourMin": 451,
+    "ArmourMax": 506,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr11"
+    },
+    "ArmourMin": 491,
+    "ArmourMax": 589,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr12"
+    },
+    "ArmourMin": 530,
+    "ArmourMax": 625,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr13"
+    },
+    "ArmourMin": 559,
+    "ArmourMax": 643,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr14"
+    },
+    "ArmourMin": 601,
+    "ArmourMax": 691,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr15"
+    },
+    "ArmourMin": 711,
+    "ArmourMax": 782,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr16"
+    },
+    "ArmourMin": 738,
+    "ArmourMax": 848,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr17"
+    },
+    "ArmourMin": 776,
+    "ArmourMax": 892,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr18"
+    },
+    "ArmourMin": 877,
+    "ArmourMax": 1009,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr19"
+    },
+    "ArmourMin": 1018,
+    "ArmourMax": 1171,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStr20"
+    },
+    "ArmourMin": 1183,
+    "ArmourMax": 1360,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrTemp"
+    },
+    "ArmourMin": 23,
+    "ArmourMax": 23,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 29,
+    "EvasionMax": 41,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 98,
+    "EvasionMax": 127,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 176,
+    "EvasionMax": 221,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 255,
+    "EvasionMax": 306,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 284,
+    "EvasionMax": 327,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 324,
+    "EvasionMax": 382,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 353,
+    "EvasionMax": 396,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 373,
+    "EvasionMax": 429,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 412,
+    "EvasionMax": 495,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 451,
+    "EvasionMax": 519,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 491,
+    "EvasionMax": 579,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 530,
+    "EvasionMax": 594,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 559,
+    "EvasionMax": 643,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 601,
+    "EvasionMax": 721,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex15"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 704,
+    "EvasionMax": 810,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex16"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 854,
+    "EvasionMax": 982,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex17"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 737,
+    "EvasionMax": 811,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex18"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 894,
+    "EvasionMax": 1028,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex19"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 1037,
+    "EvasionMax": 1193,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDex20"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 1205,
+    "EvasionMax": 1386,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 14,
+    "EnergyShieldMax": 20,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 30,
+    "EnergyShieldMax": 38,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 43,
+    "EnergyShieldMax": 53,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 56,
+    "EnergyShieldMax": 64,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 62,
+    "EnergyShieldMax": 69,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 69,
+    "EnergyShieldMax": 80,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 75,
+    "EnergyShieldMax": 88,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 79,
+    "EnergyShieldMax": 90,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 86,
+    "EnergyShieldMax": 104,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 94,
+    "EnergyShieldMax": 105,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 101,
+    "EnergyShieldMax": 117,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 109,
+    "EnergyShieldMax": 129,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 115,
+    "EnergyShieldMax": 132,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 123,
+    "EnergyShieldMax": 147,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt15"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 137,
+    "EnergyShieldMax": 151,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt16"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 157,
+    "EnergyShieldMax": 181,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt17"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 171,
+    "EnergyShieldMax": 197,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt18"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 196,
+    "EnergyShieldMax": 225,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt19"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 227,
+    "EnergyShieldMax": 260,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyInt20"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 262,
+    "EnergyShieldMax": 302,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex1"
+    },
+    "ArmourMin": 27,
+    "ArmourMax": 38,
+    "EvasionMin": 27,
+    "EvasionMax": 38,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex2"
+    },
+    "ArmourMin": 48,
+    "ArmourMax": 63,
+    "EvasionMin": 48,
+    "EvasionMax": 63,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex3"
+    },
+    "ArmourMin": 97,
+    "ArmourMax": 121,
+    "EvasionMin": 97,
+    "EvasionMax": 121,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex4"
+    },
+    "ArmourMin": 119,
+    "ArmourMax": 142,
+    "EvasionMin": 119,
+    "EvasionMax": 142,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex5"
+    },
+    "ArmourMin": 156,
+    "ArmourMax": 180,
+    "EvasionMin": 156,
+    "EvasionMax": 180,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex6"
+    },
+    "ArmourMin": 178,
+    "ArmourMax": 210,
+    "EvasionMin": 178,
+    "EvasionMax": 210,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex7"
+    },
+    "ArmourMin": 194,
+    "ArmourMax": 223,
+    "EvasionMin": 194,
+    "EvasionMax": 223,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex8"
+    },
+    "ArmourMin": 210,
+    "ArmourMax": 236,
+    "EvasionMin": 210,
+    "EvasionMax": 236,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex9"
+    },
+    "ArmourMin": 232,
+    "ArmourMax": 278,
+    "EvasionMin": 232,
+    "EvasionMax": 278,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex10"
+    },
+    "ArmourMin": 254,
+    "ArmourMax": 292,
+    "EvasionMin": 254,
+    "EvasionMax": 292,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex11"
+    },
+    "ArmourMin": 275,
+    "ArmourMax": 325,
+    "EvasionMin": 275,
+    "EvasionMax": 325,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex12"
+    },
+    "ArmourMin": 297,
+    "ArmourMax": 341,
+    "EvasionMin": 297,
+    "EvasionMax": 341,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex13"
+    },
+    "ArmourMin": 313,
+    "ArmourMax": 351,
+    "EvasionMin": 313,
+    "EvasionMax": 351,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex14"
+    },
+    "ArmourMin": 376,
+    "ArmourMax": 451,
+    "EvasionMin": 376,
+    "EvasionMax": 451,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex15"
+    },
+    "ArmourMin": 470,
+    "ArmourMax": 541,
+    "EvasionMin": 373,
+    "EvasionMax": 429,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex16"
+    },
+    "ArmourMin": 415,
+    "ArmourMax": 465,
+    "EvasionMin": 415,
+    "EvasionMax": 465,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex17"
+    },
+    "ArmourMin": 380,
+    "ArmourMax": 437,
+    "EvasionMin": 477,
+    "EvasionMax": 549,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex18"
+    },
+    "ArmourMin": 545,
+    "ArmourMax": 627,
+    "EvasionMin": 545,
+    "EvasionMax": 627,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex19"
+    },
+    "ArmourMin": 627,
+    "ArmourMax": 721,
+    "EvasionMin": 627,
+    "EvasionMax": 721,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDex20"
+    },
+    "ArmourMin": 723,
+    "ArmourMax": 831,
+    "EvasionMin": 723,
+    "EvasionMax": 831,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt1"
+    },
+    "ArmourMin": 27,
+    "ArmourMax": 38,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 9,
+    "EnergyShieldMax": 13,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt2"
+    },
+    "ArmourMin": 48,
+    "ArmourMax": 63,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 13,
+    "EnergyShieldMax": 17,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt3"
+    },
+    "ArmourMin": 97,
+    "ArmourMax": 121,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 22,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt4"
+    },
+    "ArmourMin": 119,
+    "ArmourMax": 140,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 27,
+    "EnergyShieldMax": 31,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt5"
+    },
+    "ArmourMin": 156,
+    "ArmourMax": 180,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 34,
+    "EnergyShieldMax": 39,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt6"
+    },
+    "ArmourMin": 178,
+    "ArmourMax": 199,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 38,
+    "EnergyShieldMax": 43,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt7"
+    },
+    "ArmourMin": 194,
+    "ArmourMax": 233,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 49,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt8"
+    },
+    "ArmourMin": 216,
+    "ArmourMax": 248,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 45,
+    "EnergyShieldMax": 52,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt9"
+    },
+    "ArmourMin": 237,
+    "ArmourMax": 266,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 50,
+    "EnergyShieldMax": 55,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt10"
+    },
+    "ArmourMin": 259,
+    "ArmourMax": 298,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 54,
+    "EnergyShieldMax": 62,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt11"
+    },
+    "ArmourMin": 281,
+    "ArmourMax": 314,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 58,
+    "EnergyShieldMax": 65,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt12"
+    },
+    "ArmourMin": 302,
+    "ArmourMax": 363,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 62,
+    "EnergyShieldMax": 74,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt13"
+    },
+    "ArmourMin": 325,
+    "ArmourMax": 374,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 66,
+    "EnergyShieldMax": 76,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt14"
+    },
+    "ArmourMin": 387,
+    "ArmourMax": 445,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 79,
+    "EnergyShieldMax": 91,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt15"
+    },
+    "ArmourMin": 377,
+    "ArmourMax": 433,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 92,
+    "EnergyShieldMax": 105,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt16"
+    },
+    "ArmourMin": 443,
+    "ArmourMax": 496,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 76,
+    "EnergyShieldMax": 85,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt17"
+    },
+    "ArmourMin": 401,
+    "ArmourMax": 461,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 96,
+    "EnergyShieldMax": 110,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt18"
+    },
+    "ArmourMin": 545,
+    "ArmourMax": 627,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 110,
+    "EnergyShieldMax": 127,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt19"
+    },
+    "ArmourMin": 627,
+    "ArmourMax": 721,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 126,
+    "EnergyShieldMax": 145,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrInt20"
+    },
+    "ArmourMin": 723,
+    "ArmourMax": 831,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 145,
+    "EnergyShieldMax": 167,
+    "IncreasedMovementSpeed": -5,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 27,
+    "EvasionMax": 38,
+    "EnergyShieldMin": 9,
+    "EnergyShieldMax": 13,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 54,
+    "EvasionMax": 70,
+    "EnergyShieldMin": 14,
+    "EnergyShieldMax": 18,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 102,
+    "EvasionMax": 128,
+    "EnergyShieldMin": 24,
+    "EnergyShieldMax": 29,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 124,
+    "EvasionMax": 146,
+    "EnergyShieldMin": 28,
+    "EnergyShieldMax": 33,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 156,
+    "EvasionMax": 180,
+    "EnergyShieldMin": 34,
+    "EnergyShieldMax": 39,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 178,
+    "EvasionMax": 205,
+    "EnergyShieldMin": 38,
+    "EnergyShieldMax": 44,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 194,
+    "EvasionMax": 233,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 49,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 221,
+    "EvasionMax": 248,
+    "EnergyShieldMin": 46,
+    "EnergyShieldMax": 52,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 243,
+    "EvasionMax": 287,
+    "EnergyShieldMin": 51,
+    "EnergyShieldMax": 60,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 264,
+    "EvasionMax": 304,
+    "EnergyShieldMin": 55,
+    "EnergyShieldMax": 63,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 286,
+    "EvasionMax": 329,
+    "EnergyShieldMin": 59,
+    "EnergyShieldMax": 68,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt12"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 308,
+    "EvasionMax": 369,
+    "EnergyShieldMin": 63,
+    "EnergyShieldMax": 76,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt13"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 330,
+    "EvasionMax": 370,
+    "EnergyShieldMin": 67,
+    "EnergyShieldMax": 76,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt14"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 387,
+    "EvasionMax": 434,
+    "EnergyShieldMin": 79,
+    "EnergyShieldMax": 89,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt15"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 436,
+    "EvasionMax": 501,
+    "EnergyShieldMin": 73,
+    "EnergyShieldMax": 84,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt16"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 427,
+    "EvasionMax": 491,
+    "EnergyShieldMin": 93,
+    "EnergyShieldMax": 107,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt17"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 353,
+    "EvasionMax": 388,
+    "EnergyShieldMin": 103,
+    "EnergyShieldMax": 113,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt18"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 545,
+    "EvasionMax": 627,
+    "EnergyShieldMin": 110,
+    "EnergyShieldMax": 127,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt19"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 627,
+    "EvasionMax": 721,
+    "EnergyShieldMin": 126,
+    "EnergyShieldMax": 145,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDexInt20"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 723,
+    "EvasionMax": 831,
+    "EnergyShieldMin": 145,
+    "EnergyShieldMax": 167,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDexInt1"
+    },
+    "ArmourMin": 329,
+    "ArmourMax": 378,
+    "EvasionMin": 329,
+    "EvasionMax": 378,
+    "EnergyShieldMin": 67,
+    "EnergyShieldMax": 77,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyDemigods1"
+    },
+    "ArmourMin": 75,
+    "ArmourMax": 86,
+    "EvasionMin": 75,
+    "EvasionMax": 86,
+    "EnergyShieldMin": 17,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/BodyArmours/BodyStrDexInt2"
+    },
+    "ArmourMin": 217,
+    "ArmourMax": 250,
+    "EvasionMin": 217,
+    "EvasionMax": 250,
+    "EnergyShieldMin": 44,
+    "EnergyShieldMax": 51,
+    "IncreasedMovementSpeed": -3,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr1"
+    },
+    "ArmourMin": 6,
+    "ArmourMax": 9,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr2"
+    },
+    "ArmourMin": 32,
+    "ArmourMax": 42,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr3"
+    },
+    "ArmourMin": 77,
+    "ArmourMax": 96,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr4"
+    },
+    "ArmourMin": 109,
+    "ArmourMax": 120,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr5"
+    },
+    "ArmourMin": 122,
+    "ArmourMax": 144,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr6"
+    },
+    "ArmourMin": 151,
+    "ArmourMax": 174,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr7"
+    },
+    "ArmourMin": 177,
+    "ArmourMax": 209,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr8"
+    },
+    "ArmourMin": 220,
+    "ArmourMax": 253,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr9"
+    },
+    "ArmourMin": 241,
+    "ArmourMax": 278,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr10"
+    },
+    "ArmourMin": 307,
+    "ArmourMax": 353,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStr11"
+    },
+    "ArmourMin": 359,
+    "ArmourMax": 413,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrRitual1"
+    },
+    "ArmourMin": 68,
+    "ArmourMax": 78,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrRitual2"
+    },
+    "ArmourMin": 164,
+    "ArmourMax": 189,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrRitual3"
+    },
+    "ArmourMin": 236,
+    "ArmourMax": 271,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrTemp"
+    },
+    "ArmourMin": 8,
+    "ArmourMax": 8,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 13,
+    "EvasionMax": 18,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 42,
+    "EvasionMax": 54,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 74,
+    "EvasionMax": 92,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 113,
+    "EvasionMax": 126,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 129,
+    "EvasionMax": 148,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 145,
+    "EvasionMax": 171,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 180,
+    "EvasionMax": 216,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 220,
+    "EvasionMax": 253,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 246,
+    "EvasionMax": 283,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 307,
+    "EvasionMax": 353,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDex11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 359,
+    "EvasionMax": 413,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexRitual1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 68,
+    "EvasionMax": 78,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexRitual2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 164,
+    "EvasionMax": 189,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexRitual3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 236,
+    "EvasionMax": 271,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 5,
+    "EnergyShieldMax": 7,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 8,
+    "EnergyShieldMax": 11,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 17,
+    "EnergyShieldMax": 21,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 23,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 26,
+    "EnergyShieldMax": 30,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 30,
+    "EnergyShieldMax": 35,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 36,
+    "EnergyShieldMax": 42,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 47,
+    "EnergyShieldMax": 55,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 51,
+    "EnergyShieldMax": 59,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 62,
+    "EnergyShieldMax": 71,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 72,
+    "EnergyShieldMax": 83,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsIntRitual1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 15,
+    "EnergyShieldMax": 18,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsIntRitual2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 34,
+    "EnergyShieldMax": 39,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsIntRitual3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 50,
+    "EnergyShieldMax": 57,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex1"
+    },
+    "ArmourMin": 12,
+    "ArmourMax": 17,
+    "EvasionMin": 12,
+    "EvasionMax": 17,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex2"
+    },
+    "ArmourMin": 34,
+    "ArmourMax": 44,
+    "EvasionMin": 34,
+    "EvasionMax": 44,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex3"
+    },
+    "ArmourMin": 55,
+    "ArmourMax": 63,
+    "EvasionMin": 55,
+    "EvasionMax": 63,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex4"
+    },
+    "ArmourMin": 65,
+    "ArmourMax": 75,
+    "EvasionMin": 65,
+    "EvasionMax": 75,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex5"
+    },
+    "ArmourMin": 76,
+    "ArmourMax": 90,
+    "EvasionMin": 76,
+    "EvasionMax": 90,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex6"
+    },
+    "ArmourMin": 92,
+    "ArmourMax": 103,
+    "EvasionMin": 92,
+    "EvasionMax": 103,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex7"
+    },
+    "ArmourMin": 106,
+    "ArmourMax": 122,
+    "EvasionMin": 106,
+    "EvasionMax": 122,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex8"
+    },
+    "ArmourMin": 121,
+    "ArmourMax": 139,
+    "EvasionMin": 121,
+    "EvasionMax": 139,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex9"
+    },
+    "ArmourMin": 176,
+    "ArmourMax": 203,
+    "EvasionMin": 176,
+    "EvasionMax": 203,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrDex10"
+    },
+    "ArmourMin": 205,
+    "ArmourMax": 236,
+    "EvasionMin": 205,
+    "EvasionMax": 236,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt1"
+    },
+    "ArmourMin": 11,
+    "ArmourMax": 15,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 3,
+    "EnergyShieldMax": 5,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt2"
+    },
+    "ArmourMin": 25,
+    "ArmourMax": 32,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 6,
+    "EnergyShieldMax": 8,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt3"
+    },
+    "ArmourMin": 51,
+    "ArmourMax": 64,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 11,
+    "EnergyShieldMax": 14,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt4"
+    },
+    "ArmourMin": 65,
+    "ArmourMax": 71,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 14,
+    "EnergyShieldMax": 15,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt5"
+    },
+    "ArmourMin": 73,
+    "ArmourMax": 87,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 15,
+    "EnergyShieldMax": 18,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt6"
+    },
+    "ArmourMin": 88,
+    "ArmourMax": 99,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 18,
+    "EnergyShieldMax": 20,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt7"
+    },
+    "ArmourMin": 104,
+    "ArmourMax": 120,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 21,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt8"
+    },
+    "ArmourMin": 121,
+    "ArmourMax": 139,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt9"
+    },
+    "ArmourMin": 176,
+    "ArmourMax": 203,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 35,
+    "EnergyShieldMax": 41,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsStrInt10"
+    },
+    "ArmourMin": 205,
+    "ArmourMax": 236,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 47,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 12,
+    "EvasionMax": 17,
+    "EnergyShieldMin": 4,
+    "EnergyShieldMax": 5,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 30,
+    "EvasionMax": 39,
+    "EnergyShieldMin": 7,
+    "EnergyShieldMax": 9,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 50,
+    "EvasionMax": 57,
+    "EnergyShieldMin": 11,
+    "EnergyShieldMax": 12,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 62,
+    "EvasionMax": 71,
+    "EnergyShieldMin": 13,
+    "EnergyShieldMax": 15,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 74,
+    "EvasionMax": 85,
+    "EnergyShieldMin": 16,
+    "EnergyShieldMax": 18,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 85,
+    "EvasionMax": 95,
+    "EnergyShieldMin": 18,
+    "EnergyShieldMax": 20,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 99,
+    "EvasionMax": 117,
+    "EnergyShieldMin": 20,
+    "EnergyShieldMax": 24,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 121,
+    "EvasionMax": 139,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 185,
+    "EvasionMax": 213,
+    "EnergyShieldMin": 18,
+    "EnergyShieldMax": 21,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 176,
+    "EvasionMax": 203,
+    "EnergyShieldMin": 35,
+    "EnergyShieldMax": 41,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDexInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 205,
+    "EvasionMax": 236,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 47,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDemigods1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsDescent1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsAtlas1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 126,
+    "EvasionMax": 145,
+    "EnergyShieldMin": 26,
+    "EnergyShieldMax": 30,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsAtlas2"
+    },
+    "ArmourMin": 126,
+    "ArmourMax": 145,
+    "EvasionMin": 126,
+    "EvasionMax": 145,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsAtlas3"
+    },
+    "ArmourMin": 126,
+    "ArmourMax": 145,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 26,
+    "EnergyShieldMax": 30,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsAtlas4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 112,
+    "EvasionMax": 129,
+    "EnergyShieldMin": 32,
+    "EnergyShieldMax": 37,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsExpedition1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 24,
+    "WardMax": 28,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsExpedition2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 62,
+    "WardMax": 71,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Boots/BootsExpedition3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 102,
+    "WardMax": 117,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr1"
+    },
+    "ArmourMin": 6,
+    "ArmourMax": 9,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr2"
+    },
+    "ArmourMin": 39,
+    "ArmourMax": 50,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr3"
+    },
+    "ArmourMin": 77,
+    "ArmourMax": 96,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr4"
+    },
+    "ArmourMin": 116,
+    "ArmourMax": 127,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr5"
+    },
+    "ArmourMin": 129,
+    "ArmourMax": 154,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr6"
+    },
+    "ArmourMin": 154,
+    "ArmourMax": 173,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr7"
+    },
+    "ArmourMin": 174,
+    "ArmourMax": 200,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr8"
+    },
+    "ArmourMin": 232,
+    "ArmourMax": 266,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr9"
+    },
+    "ArmourMin": 242,
+    "ArmourMax": 278,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr10"
+    },
+    "ArmourMin": 307,
+    "ArmourMax": 353,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStr11"
+    },
+    "ArmourMin": 359,
+    "ArmourMax": 413,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrRitual1"
+    },
+    "ArmourMin": 35,
+    "ArmourMax": 41,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrRitual2"
+    },
+    "ArmourMin": 132,
+    "ArmourMax": 152,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrRitual3"
+    },
+    "ArmourMin": 236,
+    "ArmourMax": 271,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 13,
+    "EvasionMax": 18,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 32,
+    "EvasionMax": 42,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 71,
+    "EvasionMax": 88,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 109,
+    "EvasionMax": 122,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 125,
+    "EvasionMax": 148,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 148,
+    "EvasionMax": 163,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 177,
+    "EvasionMax": 212,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 231,
+    "EvasionMax": 265,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 242,
+    "EvasionMax": 278,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 307,
+    "EvasionMax": 353,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDex11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 359,
+    "EvasionMax": 413,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexRitual1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 35,
+    "EvasionMax": 41,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexRitual2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 132,
+    "EvasionMax": 152,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexRitual3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 236,
+    "EvasionMax": 271,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 5,
+    "EnergyShieldMax": 7,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 10,
+    "EnergyShieldMax": 13,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 18,
+    "EnergyShieldMax": 23,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 28,
+    "EnergyShieldMax": 33,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 32,
+    "EnergyShieldMax": 37,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 37,
+    "EnergyShieldMax": 44,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 45,
+    "EnergyShieldMax": 52,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 49,
+    "EnergyShieldMax": 57,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 62,
+    "EnergyShieldMax": 71,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesInt11"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 72,
+    "EnergyShieldMax": 83,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesIntRitual1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 9,
+    "EnergyShieldMax": 10,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesIntRitual2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 28,
+    "EnergyShieldMax": 32,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesIntRitual3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 47,
+    "EnergyShieldMax": 54,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex1"
+    },
+    "ArmourMin": 9,
+    "ArmourMax": 12,
+    "EvasionMin": 9,
+    "EvasionMax": 12,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex2"
+    },
+    "ArmourMin": 28,
+    "ArmourMax": 37,
+    "EvasionMin": 28,
+    "EvasionMax": 37,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex3"
+    },
+    "ArmourMin": 50,
+    "ArmourMax": 62,
+    "EvasionMin": 50,
+    "EvasionMax": 62,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex4"
+    },
+    "ArmourMin": 65,
+    "ArmourMax": 75,
+    "EvasionMin": 65,
+    "EvasionMax": 75,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex5"
+    },
+    "ArmourMin": 78,
+    "ArmourMax": 87,
+    "EvasionMin": 78,
+    "EvasionMax": 87,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex6"
+    },
+    "ArmourMin": 88,
+    "ArmourMax": 104,
+    "EvasionMin": 88,
+    "EvasionMax": 104,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex7"
+    },
+    "ArmourMin": 106,
+    "ArmourMax": 122,
+    "EvasionMin": 106,
+    "EvasionMax": 122,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex8"
+    },
+    "ArmourMin": 121,
+    "ArmourMax": 139,
+    "EvasionMin": 121,
+    "EvasionMax": 139,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex9"
+    },
+    "ArmourMin": 176,
+    "ArmourMax": 203,
+    "EvasionMin": 176,
+    "EvasionMax": 203,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrDex10"
+    },
+    "ArmourMin": 205,
+    "ArmourMax": 236,
+    "EvasionMin": 205,
+    "EvasionMax": 236,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt1"
+    },
+    "ArmourMin": 14,
+    "ArmourMax": 20,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 4,
+    "EnergyShieldMax": 6,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt2"
+    },
+    "ArmourMin": 35,
+    "ArmourMax": 46,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 8,
+    "EnergyShieldMax": 10,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt3"
+    },
+    "ArmourMin": 58,
+    "ArmourMax": 67,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 12,
+    "EnergyShieldMax": 14,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt4"
+    },
+    "ArmourMin": 67,
+    "ArmourMax": 77,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 14,
+    "EnergyShieldMax": 16,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt5"
+    },
+    "ArmourMin": 78,
+    "ArmourMax": 92,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 16,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt6"
+    },
+    "ArmourMin": 92,
+    "ArmourMax": 103,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 19,
+    "EnergyShieldMax": 21,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt7"
+    },
+    "ArmourMin": 103,
+    "ArmourMax": 121,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 21,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt8"
+    },
+    "ArmourMin": 121,
+    "ArmourMax": 139,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt9"
+    },
+    "ArmourMin": 176,
+    "ArmourMax": 203,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 35,
+    "EnergyShieldMax": 41,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesStrInt10"
+    },
+    "ArmourMin": 205,
+    "ArmourMax": 236,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 47,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 11,
+    "EvasionMax": 15,
+    "EnergyShieldMin": 3,
+    "EnergyShieldMax": 5,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 30,
+    "EvasionMax": 39,
+    "EnergyShieldMin": 7,
+    "EnergyShieldMax": 9,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 57,
+    "EvasionMax": 65,
+    "EnergyShieldMin": 12,
+    "EnergyShieldMax": 14,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt4"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 65,
+    "EvasionMax": 77,
+    "EnergyShieldMin": 14,
+    "EnergyShieldMax": 16,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt5"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 81,
+    "EvasionMax": 91,
+    "EnergyShieldMin": 17,
+    "EnergyShieldMax": 19,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt6"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 90,
+    "EvasionMax": 101,
+    "EnergyShieldMin": 19,
+    "EnergyShieldMax": 21,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt7"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 104,
+    "EvasionMax": 123,
+    "EnergyShieldMin": 21,
+    "EnergyShieldMax": 25,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt8"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 121,
+    "EvasionMax": 139,
+    "EnergyShieldMin": 25,
+    "EnergyShieldMax": 28,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt9"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 176,
+    "EvasionMax": 203,
+    "EnergyShieldMin": 35,
+    "EnergyShieldMax": 41,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDexInt10"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 205,
+    "EvasionMax": 236,
+    "EnergyShieldMin": 41,
+    "EnergyShieldMax": 47,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesDemigods1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesAtlasStr"
+    },
+    "ArmourMin": 220,
+    "ArmourMax": 253,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesAtlasDex"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 220,
+    "EvasionMax": 253,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesAtlasInt"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 45,
+    "EnergyShieldMax": 52,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesAtlasStrInt"
+    },
+    "ArmourMin": 108,
+    "ArmourMax": 124,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 29,
+    "EnergyShieldMax": 33,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 0,
+    "WardMax": 0,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesExpedition1"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 24,
+    "WardMax": 28,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesExpedition2"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 62,
+    "WardMax": 71,
+    "unknown_0": 0,
+    "unknown_1": 0
+  },
+  {
+    "BaseItemTypesKey": {
+      "TableName": "BaseItemTypes",
+      "Id": "Metadata/Items/Armours/Gloves/GlovesExpedition3"
+    },
+    "ArmourMin": 0,
+    "ArmourMax": 0,
+    "EvasionMin": 0,
+    "EvasionMax": 0,
+    "EnergyShieldMin": 0,
+    "EnergyShieldMax": 0,
+    "IncreasedMovementSpeed": 0,
+    "WardMin": 102,
+    "WardMax": 117,
+    "unknown_0": 0,
+    "unknown_1": 0
+  }
+]

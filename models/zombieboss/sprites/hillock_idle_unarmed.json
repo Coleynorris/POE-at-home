@@ -1,0 +1,20 @@
+{
+  "animation": "idle_unarmed",
+  "frameWidth": 126,
+  "frameHeight": 226,
+  "frameCount": 22,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 63,
+  "anchorY": 179,
+  "updatesPerFrame": 6,
+  "looping": true
+}

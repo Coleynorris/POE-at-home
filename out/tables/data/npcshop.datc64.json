@@ -1,0 +1,535 @@
+[
+  {
+    "Id": "A1_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A2_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A3_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A4_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A5_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A6_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A7_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A8_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A9_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A10_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Epilogue_Weapons",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A1_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A2_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A3_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A4_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A5_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A6_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A7_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A8_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A9_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A10_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Epilogue_Magic",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "NoRandomItems",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Siosa",
+    "unknown_0": 0,
+    "TabColours": {
+      "TableName": "Colours",
+      "Ids": [
+        "RedGems",
+        "RedGems",
+        "GreenGems",
+        "GreenGems",
+        "BlueGems",
+        "BlueGems",
+        "BlueGems",
+        "WhiteGems"
+      ]
+    }
+  },
+  {
+    "Id": "LillyRoth",
+    "unknown_0": 0,
+    "TabColours": {
+      "TableName": "Colours",
+      "Ids": [
+        "RedGems",
+        "RedGems",
+        "GreenGems",
+        "GreenGems",
+        "BlueGems",
+        "BlueGems",
+        "BlueGems",
+        "WhiteGems"
+      ]
+    }
+  },
+  {
+    "Id": "Cadiro",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "CadiroHigh",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "CadiroMedium",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "CadiroLow",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Einhar",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Kirac",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Whakano",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "EndlessDelve",
+    "unknown_0": 0,
+    "TabColours": {
+      "TableName": "Colours",
+      "Ids": [
+        "DefaultTabColour",
+        "RedGems",
+        "RedGems",
+        "GreenGems",
+        "GreenGems",
+        "BlueGems",
+        "BlueGems",
+        "WhiteGems"
+      ]
+    }
+  },
+  {
+    "Id": "ExpeditionHaggler",
+    "unknown_0": 1,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionGambler",
+    "unknown_0": 3,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionDealer",
+    "unknown_0": 2,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionSaga",
+    "unknown_0": 4,
+    "TabColours": []
+  },
+  {
+    "Id": "EndlessHeistContracts",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A1_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A2_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A3_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A4_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A5_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A6_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A7_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A8_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A9_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A10_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Epilogue_Weapons_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A1_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A2_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A3_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A4_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A5_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A6_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A7_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A8_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A9_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A10_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Epilogue_Magic_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Siosa_HardMode",
+    "unknown_0": 0,
+    "TabColours": {
+      "TableName": "Colours",
+      "Ids": [
+        "RedGems",
+        "GreenGems",
+        "BlueGems"
+      ]
+    }
+  },
+  {
+    "Id": "Kirac_HardMode",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionHaggler_HardMode",
+    "unknown_0": 1,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionGambler_HardMode",
+    "unknown_0": 3,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionDealer_HardMode",
+    "unknown_0": 2,
+    "TabColours": []
+  },
+  {
+    "Id": "ExpeditionSaga_HardMode",
+    "unknown_0": 4,
+    "TabColours": []
+  },
+  {
+    "Id": "A1_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A2_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A3_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A4_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A5_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A6_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A7_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A8_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A9_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A10_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Epilogue_Weapons_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A1_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A2_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A3_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A4_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A5_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A6_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A7_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A8_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A9_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "A10_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Epilogue_Magic_HardMode_Gold",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Azmeri_Warden",
+    "unknown_0": 7,
+    "TabColours": []
+  },
+  {
+    "Id": "Azmeri_VoodooShaman",
+    "unknown_0": 6,
+    "TabColours": []
+  },
+  {
+    "Id": "Azmeri_Primalist",
+    "unknown_0": 8,
+    "TabColours": []
+  },
+  {
+    "Id": "Azmeri_UniqueDealer",
+    "unknown_0": 9,
+    "TabColours": []
+  },
+  {
+    "Id": "Azmeri_UniqueDealerMaps",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Necropolis_GraveKeeper",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "MTXCart_SnakeOilVendor",
+    "unknown_0": 0,
+    "TabColours": []
+  },
+  {
+    "Id": "Village_Gamble",
+    "unknown_0": 10,
+    "TabColours": []
+  },
+  {
+    "Id": "CrueltySupporterPack_Gamble",
+    "unknown_0": 10,
+    "TabColours": []
+  },
+  {
+    "Id": "VaalUniqueDealer",
+    "unknown_0": 0,
+    "TabColours": []
+  }
+]

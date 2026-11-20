@@ -1,0 +1,98 @@
+[
+  {
+    "Id": "HeistTemplarDoubleFile",
+    "unknown_0": 0,
+    "unknown_1": 13,
+    "unknown_2": 13,
+    "unknown_3": 2,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistTemplarPhalanx",
+    "unknown_0": 1,
+    "unknown_1": 10,
+    "unknown_2": 10,
+    "unknown_3": 0,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistTemplarDoorCircle",
+    "unknown_0": 2,
+    "unknown_1": 30,
+    "unknown_2": 30,
+    "unknown_3": 180,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistScienceDoubleFile",
+    "unknown_0": 0,
+    "unknown_1": 13,
+    "unknown_2": 13,
+    "unknown_3": 2,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistThugCrew",
+    "unknown_0": 0,
+    "unknown_1": 15,
+    "unknown_2": 12,
+    "unknown_3": 2,
+    "unknown_4": 8
+  },
+  {
+    "Id": "HeistRobotLine",
+    "unknown_0": 1,
+    "unknown_1": 5,
+    "unknown_2": 3,
+    "unknown_3": 0,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistRobotPair",
+    "unknown_0": 0,
+    "unknown_1": 10,
+    "unknown_2": 10,
+    "unknown_3": 2,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistRobotSolo",
+    "unknown_0": 0,
+    "unknown_1": 0,
+    "unknown_2": 0,
+    "unknown_3": 1,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistScienceUndeadPhalanx",
+    "unknown_0": 1,
+    "unknown_1": 10,
+    "unknown_2": 10,
+    "unknown_3": 0,
+    "unknown_4": 0
+  },
+  {
+    "Id": "HeistScienceUndeadLine",
+    "unknown_0": 0,
+    "unknown_1": 0,
+    "unknown_2": 15,
+    "unknown_3": 1,
+    "unknown_4": 0
+  },
+  {
+    "Id": "KaruiShoresAtlasPatrol",
+    "unknown_0": 0,
+    "unknown_1": 23,
+    "unknown_2": 13,
+    "unknown_3": 2,
+    "unknown_4": 3
+  },
+  {
+    "Id": "TunnelsMapLightBot",
+    "unknown_0": 0,
+    "unknown_1": 20,
+    "unknown_2": 20,
+    "unknown_3": 1,
+    "unknown_4": 0
+  }
+]

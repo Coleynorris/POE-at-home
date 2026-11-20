@@ -1,0 +1,359 @@
+[
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife1",
+    "MaxCharges": 21,
+    "PerCharge": 7,
+    "MaxCharges2": 21,
+    "PerCharge2": 7
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife2",
+    "MaxCharges": 28,
+    "PerCharge": 8,
+    "MaxCharges2": 28,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife3",
+    "MaxCharges": 30,
+    "PerCharge": 9,
+    "MaxCharges2": 30,
+    "PerCharge2": 9
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife4",
+    "MaxCharges": 32,
+    "PerCharge": 10,
+    "MaxCharges2": 32,
+    "PerCharge2": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife5",
+    "MaxCharges": 25,
+    "PerCharge": 10,
+    "MaxCharges2": 25,
+    "PerCharge2": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife6",
+    "MaxCharges": 30,
+    "PerCharge": 10,
+    "MaxCharges2": 30,
+    "PerCharge2": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife7",
+    "MaxCharges": 32,
+    "PerCharge": 10,
+    "MaxCharges2": 32,
+    "PerCharge2": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife8",
+    "MaxCharges": 25,
+    "PerCharge": 10,
+    "MaxCharges2": 25,
+    "PerCharge2": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife9",
+    "MaxCharges": 30,
+    "PerCharge": 10,
+    "MaxCharges2": 30,
+    "PerCharge2": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife10",
+    "MaxCharges": 30,
+    "PerCharge": 15,
+    "MaxCharges2": 30,
+    "PerCharge2": 15
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife11",
+    "MaxCharges": 45,
+    "PerCharge": 15,
+    "MaxCharges2": 45,
+    "PerCharge2": 15
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife12",
+    "MaxCharges": 45,
+    "PerCharge": 15,
+    "MaxCharges2": 45,
+    "PerCharge2": 15
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife1Royale",
+    "MaxCharges": 21,
+    "PerCharge": 7,
+    "MaxCharges2": 21,
+    "PerCharge2": 7
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife2Royale",
+    "MaxCharges": 28,
+    "PerCharge": 8,
+    "MaxCharges2": 28,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskLife3Royale",
+    "MaxCharges": 30,
+    "PerCharge": 9,
+    "MaxCharges2": 30,
+    "PerCharge2": 9
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana1",
+    "MaxCharges": 24,
+    "PerCharge": 6,
+    "MaxCharges2": 24,
+    "PerCharge2": 6
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana2",
+    "MaxCharges": 30,
+    "PerCharge": 7,
+    "MaxCharges2": 30,
+    "PerCharge2": 7
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana3",
+    "MaxCharges": 35,
+    "PerCharge": 8,
+    "MaxCharges2": 35,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana4",
+    "MaxCharges": 36,
+    "PerCharge": 9,
+    "MaxCharges2": 36,
+    "PerCharge2": 9
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana5",
+    "MaxCharges": 30,
+    "PerCharge": 7,
+    "MaxCharges2": 30,
+    "PerCharge2": 7
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana6",
+    "MaxCharges": 36,
+    "PerCharge": 8,
+    "MaxCharges2": 36,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana7",
+    "MaxCharges": 38,
+    "PerCharge": 8,
+    "MaxCharges2": 38,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana8",
+    "MaxCharges": 35,
+    "PerCharge": 7,
+    "MaxCharges2": 35,
+    "PerCharge2": 7
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana9",
+    "MaxCharges": 30,
+    "PerCharge": 6,
+    "MaxCharges2": 30,
+    "PerCharge2": 6
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana10",
+    "MaxCharges": 35,
+    "PerCharge": 7,
+    "MaxCharges2": 35,
+    "PerCharge2": 7
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana11",
+    "MaxCharges": 42,
+    "PerCharge": 8,
+    "MaxCharges2": 42,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskMana12",
+    "MaxCharges": 42,
+    "PerCharge": 8,
+    "MaxCharges2": 42,
+    "PerCharge2": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskHybrid1",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskHybrid2",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskHybrid3",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskHybrid4",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskHybrid5",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskHybrid6",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility1",
+    "MaxCharges": 40,
+    "PerCharge": 20,
+    "MaxCharges2": 40,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility2",
+    "MaxCharges": 50,
+    "PerCharge": 20,
+    "MaxCharges2": 50,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility3",
+    "MaxCharges": 50,
+    "PerCharge": 20,
+    "MaxCharges2": 50,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility4",
+    "MaxCharges": 50,
+    "PerCharge": 20,
+    "MaxCharges2": 50,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility5",
+    "MaxCharges": 60,
+    "PerCharge": 30,
+    "MaxCharges2": 60,
+    "PerCharge2": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility6",
+    "MaxCharges": 60,
+    "PerCharge": 30,
+    "MaxCharges2": 60,
+    "PerCharge2": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility7",
+    "MaxCharges": 65,
+    "PerCharge": 35,
+    "MaxCharges2": 65,
+    "PerCharge2": 35
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility8",
+    "MaxCharges": 60,
+    "PerCharge": 30,
+    "MaxCharges2": 60,
+    "PerCharge2": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility9",
+    "MaxCharges": 60,
+    "PerCharge": 30,
+    "MaxCharges2": 60,
+    "PerCharge2": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility10",
+    "MaxCharges": 60,
+    "PerCharge": 40,
+    "MaxCharges2": 60,
+    "PerCharge2": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility11",
+    "MaxCharges": 50,
+    "PerCharge": 20,
+    "MaxCharges2": 50,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility12",
+    "MaxCharges": 60,
+    "PerCharge": 40,
+    "MaxCharges2": 60,
+    "PerCharge2": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility13",
+    "MaxCharges": 60,
+    "PerCharge": 40,
+    "MaxCharges2": 60,
+    "PerCharge2": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility14",
+    "MaxCharges": 60,
+    "PerCharge": 40,
+    "MaxCharges2": 60,
+    "PerCharge2": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility15",
+    "MaxCharges": 40,
+    "PerCharge": 15,
+    "MaxCharges2": 40,
+    "PerCharge2": 15
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility16",
+    "MaxCharges": 80,
+    "PerCharge": 60,
+    "MaxCharges2": 80,
+    "PerCharge2": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility17",
+    "MaxCharges": 50,
+    "PerCharge": 20,
+    "MaxCharges2": 50,
+    "PerCharge2": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Flasks/FlaskUtility18",
+    "MaxCharges": 60,
+    "PerCharge": 40,
+    "MaxCharges2": 60,
+    "PerCharge2": 40
+  }
+]

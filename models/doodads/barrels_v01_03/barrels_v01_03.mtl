@@ -1,0 +1,4 @@
+newmtl barrelc
+Kd 1 1 1
+map_Kd barrel_colour_dxt1.png
+map_d barrel_colour_dxt1.png

@@ -1,0 +1,1 @@
+{"version":3,"is_abstract":false,"extends":[],"structs":[{"name":"AttachedAnimatedObject","entries":[{"key":"attached_object","value":"<lock> Metadata/Terrain/Doodads/Beach/karuistoneeffect.ao"}]}],"client_structs":[{"name":"FixedMesh","entries":[{"key":"fixed_mesh","value":"Art/Models/Terrain/Beach/StoryGlyphs/beach_karuistone2_skull.fmt"}]},{"name":"Lights","entries":[]}]}

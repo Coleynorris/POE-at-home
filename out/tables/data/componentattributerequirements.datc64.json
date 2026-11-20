@@ -1,0 +1,5174 @@
+[
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr1",
+    "ReqStr": 11,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr2",
+    "ReqStr": 20,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr3",
+    "ReqStr": 33,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr4",
+    "ReqStr": 47,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr5",
+    "ReqStr": 62,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr6",
+    "ReqStr": 76,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr7",
+    "ReqStr": 87,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr8",
+    "ReqStr": 96,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr9",
+    "ReqStr": 105,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr10",
+    "ReqStr": 114,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr11",
+    "ReqStr": 123,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr12",
+    "ReqStr": 132,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr13",
+    "ReqStr": 139,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr14",
+    "ReqStr": 159,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr15",
+    "ReqStr": 159,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr16",
+    "ReqStr": 159,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStr17",
+    "ReqStr": 159,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrE1",
+    "ReqStr": 76,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrE2",
+    "ReqStr": 121,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrE3",
+    "ReqStr": 159,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex1",
+    "ReqStr": 0,
+    "ReqDex": 13,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex2",
+    "ReqStr": 0,
+    "ReqDex": 26,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex3",
+    "ReqStr": 0,
+    "ReqDex": 44,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex4",
+    "ReqStr": 0,
+    "ReqDex": 60,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex5",
+    "ReqStr": 0,
+    "ReqDex": 74,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex6",
+    "ReqStr": 0,
+    "ReqDex": 85,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex7",
+    "ReqStr": 0,
+    "ReqDex": 94,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex8",
+    "ReqStr": 0,
+    "ReqDex": 103,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex9",
+    "ReqStr": 0,
+    "ReqDex": 112,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex10",
+    "ReqStr": 0,
+    "ReqDex": 121,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex11",
+    "ReqStr": 0,
+    "ReqDex": 130,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex12",
+    "ReqStr": 0,
+    "ReqDex": 137,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex13",
+    "ReqStr": 0,
+    "ReqDex": 154,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex14",
+    "ReqStr": 0,
+    "ReqDex": 159,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex15",
+    "ReqStr": 0,
+    "ReqDex": 159,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDex16",
+    "ReqStr": 0,
+    "ReqDex": 159,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexE1",
+    "ReqStr": 0,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexE2",
+    "ReqStr": 0,
+    "ReqDex": 121,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexE3",
+    "ReqStr": 0,
+    "ReqDex": 159,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 15
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 29
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 42
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt4",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt5",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 71
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt6",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 83
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt7",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 92
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt8",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt9",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 110
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt10",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 119
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt11",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 128
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt12",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 134
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt13",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 141
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt14",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 159
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt15",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 159
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldInt16",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 159
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldIntE1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 76
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldIntE2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 121
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldIntE3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 159
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex1",
+    "ReqStr": 11,
+    "ReqDex": 11,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex2",
+    "ReqStr": 19,
+    "ReqDex": 19,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex3",
+    "ReqStr": 29,
+    "ReqDex": 29,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex4",
+    "ReqStr": 37,
+    "ReqDex": 37,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex5",
+    "ReqStr": 44,
+    "ReqDex": 44,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex6",
+    "ReqStr": 52,
+    "ReqDex": 52,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex7",
+    "ReqStr": 59,
+    "ReqDex": 59,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex8",
+    "ReqStr": 64,
+    "ReqDex": 64,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex9",
+    "ReqStr": 70,
+    "ReqDex": 70,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex10",
+    "ReqStr": 74,
+    "ReqDex": 74,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex11",
+    "ReqStr": 85,
+    "ReqDex": 85,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex12",
+    "ReqStr": 85,
+    "ReqDex": 85,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrDex13",
+    "ReqStr": 85,
+    "ReqDex": 85,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt1",
+    "ReqStr": 13,
+    "ReqDex": 0,
+    "ReqInt": 13
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt2",
+    "ReqStr": 20,
+    "ReqDex": 0,
+    "ReqInt": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt3",
+    "ReqStr": 29,
+    "ReqDex": 0,
+    "ReqInt": 29
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt4",
+    "ReqStr": 37,
+    "ReqDex": 0,
+    "ReqInt": 37
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt5",
+    "ReqStr": 46,
+    "ReqDex": 0,
+    "ReqInt": 46
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt6",
+    "ReqStr": 53,
+    "ReqDex": 0,
+    "ReqInt": 53
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt7",
+    "ReqStr": 60,
+    "ReqDex": 0,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt8",
+    "ReqStr": 65,
+    "ReqDex": 0,
+    "ReqInt": 65
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt9",
+    "ReqStr": 71,
+    "ReqDex": 0,
+    "ReqInt": 71
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt10",
+    "ReqStr": 76,
+    "ReqDex": 0,
+    "ReqInt": 76
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt11",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt12",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldStrInt13",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt1",
+    "ReqStr": 0,
+    "ReqDex": 11,
+    "ReqInt": 11
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt2",
+    "ReqStr": 0,
+    "ReqDex": 19,
+    "ReqInt": 19
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt3",
+    "ReqStr": 0,
+    "ReqDex": 29,
+    "ReqInt": 29
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt4",
+    "ReqStr": 0,
+    "ReqDex": 37,
+    "ReqInt": 37
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt5",
+    "ReqStr": 0,
+    "ReqDex": 44,
+    "ReqInt": 44
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt6",
+    "ReqStr": 0,
+    "ReqDex": 52,
+    "ReqInt": 52
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt7",
+    "ReqStr": 0,
+    "ReqDex": 59,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt8",
+    "ReqStr": 0,
+    "ReqDex": 64,
+    "ReqInt": 64
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt9",
+    "ReqStr": 0,
+    "ReqDex": 70,
+    "ReqInt": 70
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt10",
+    "ReqStr": 0,
+    "ReqDex": 74,
+    "ReqInt": 74
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt11",
+    "ReqStr": 0,
+    "ReqDex": 85,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt12",
+    "ReqStr": 0,
+    "ReqDex": 85,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDexInt13",
+    "ReqStr": 0,
+    "ReqDex": 85,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Shields/ShieldDemigods",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr1",
+    "ReqStr": 9,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr2",
+    "ReqStr": 21,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr3",
+    "ReqStr": 42,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr4",
+    "ReqStr": 58,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr5",
+    "ReqStr": 75,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr6",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr7",
+    "ReqStr": 101,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr8",
+    "ReqStr": 114,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr9",
+    "ReqStr": 138,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr10",
+    "ReqStr": 148,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr11",
+    "ReqStr": 138,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr12",
+    "ReqStr": 170,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr13",
+    "ReqStr": 194,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStr14",
+    "ReqStr": 224,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex1",
+    "ReqStr": 0,
+    "ReqDex": 13,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex2",
+    "ReqStr": 0,
+    "ReqDex": 27,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex3",
+    "ReqStr": 0,
+    "ReqDex": 46,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex4",
+    "ReqStr": 0,
+    "ReqDex": 66,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex5",
+    "ReqStr": 0,
+    "ReqDex": 87,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex6",
+    "ReqStr": 0,
+    "ReqDex": 99,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex7",
+    "ReqStr": 0,
+    "ReqDex": 114,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex8",
+    "ReqStr": 0,
+    "ReqDex": 138,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex9",
+    "ReqStr": 0,
+    "ReqDex": 138,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex10",
+    "ReqStr": 0,
+    "ReqDex": 150,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex11",
+    "ReqStr": 0,
+    "ReqDex": 170,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex12",
+    "ReqStr": 0,
+    "ReqDex": 194,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDex13",
+    "ReqStr": 0,
+    "ReqDex": 224,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 13
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 23
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt4",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 58
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt5",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 73
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt6",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 83
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt7",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt8",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 112
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt9",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 122
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt10",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 138
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt11",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 154
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt12",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 170
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt13",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 194
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetInt14",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 224
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex1",
+    "ReqStr": 8,
+    "ReqDex": 8,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex2",
+    "ReqStr": 18,
+    "ReqDex": 18,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex3",
+    "ReqStr": 28,
+    "ReqDex": 28,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex4",
+    "ReqStr": 38,
+    "ReqDex": 38,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex5",
+    "ReqStr": 42,
+    "ReqDex": 42,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex6",
+    "ReqStr": 49,
+    "ReqDex": 49,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex7",
+    "ReqStr": 57,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex8",
+    "ReqStr": 64,
+    "ReqDex": 64,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex9",
+    "ReqStr": 85,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex10",
+    "ReqStr": 62,
+    "ReqDex": 85,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex11",
+    "ReqStr": 101,
+    "ReqDex": 101,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex12",
+    "ReqStr": 116,
+    "ReqDex": 116,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDex13",
+    "ReqStr": 132,
+    "ReqDex": 132,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDexRitual1",
+    "ReqStr": 20,
+    "ReqDex": 20,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDexRitual2",
+    "ReqStr": 51,
+    "ReqDex": 51,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrDexRitual3",
+    "ReqStr": 79,
+    "ReqDex": 79,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt1",
+    "ReqStr": 9,
+    "ReqDex": 0,
+    "ReqInt": 9
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt2",
+    "ReqStr": 16,
+    "ReqDex": 0,
+    "ReqInt": 16
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt3",
+    "ReqStr": 27,
+    "ReqDex": 0,
+    "ReqInt": 27
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt4",
+    "ReqStr": 36,
+    "ReqDex": 0,
+    "ReqInt": 36
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt5",
+    "ReqStr": 42,
+    "ReqDex": 0,
+    "ReqInt": 42
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt6",
+    "ReqStr": 50,
+    "ReqDex": 0,
+    "ReqInt": 50
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt7",
+    "ReqStr": 59,
+    "ReqDex": 0,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt8",
+    "ReqStr": 64,
+    "ReqDex": 0,
+    "ReqInt": 64
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt9",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt10",
+    "ReqStr": 62,
+    "ReqDex": 0,
+    "ReqInt": 91
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt11",
+    "ReqStr": 101,
+    "ReqDex": 0,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt12",
+    "ReqStr": 116,
+    "ReqDex": 0,
+    "ReqInt": 116
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrInt13",
+    "ReqStr": 132,
+    "ReqDex": 0,
+    "ReqInt": 132
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrIntRitual1",
+    "ReqStr": 20,
+    "ReqDex": 0,
+    "ReqInt": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrIntRitual2",
+    "ReqStr": 51,
+    "ReqDex": 0,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetStrIntRitual3",
+    "ReqStr": 79,
+    "ReqDex": 0,
+    "ReqInt": 79
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt1",
+    "ReqStr": 0,
+    "ReqDex": 8,
+    "ReqInt": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt2",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 14
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt3",
+    "ReqStr": 0,
+    "ReqDex": 21,
+    "ReqInt": 21
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt4",
+    "ReqStr": 0,
+    "ReqDex": 33,
+    "ReqInt": 33
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt5",
+    "ReqStr": 0,
+    "ReqDex": 40,
+    "ReqInt": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt6",
+    "ReqStr": 0,
+    "ReqDex": 44,
+    "ReqInt": 44
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt7",
+    "ReqStr": 0,
+    "ReqDex": 51,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt8",
+    "ReqStr": 0,
+    "ReqDex": 58,
+    "ReqInt": 58
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt9",
+    "ReqStr": 0,
+    "ReqDex": 64,
+    "ReqInt": 64
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt10",
+    "ReqStr": 0,
+    "ReqDex": 79,
+    "ReqInt": 72
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt11",
+    "ReqStr": 0,
+    "ReqDex": 73,
+    "ReqInt": 88
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt12",
+    "ReqStr": 0,
+    "ReqDex": 101,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt13",
+    "ReqStr": 0,
+    "ReqDex": 116,
+    "ReqInt": 116
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexInt14",
+    "ReqStr": 0,
+    "ReqDex": 132,
+    "ReqInt": 132
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexIntRitual1",
+    "ReqStr": 0,
+    "ReqDex": 20,
+    "ReqInt": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexIntRitual2",
+    "ReqStr": 0,
+    "ReqDex": 51,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDexIntRitual3",
+    "ReqStr": 0,
+    "ReqDex": 79,
+    "ReqInt": 79
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetWreath1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetDemigods1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetAtlas1",
+    "ReqStr": 76,
+    "ReqDex": 0,
+    "ReqInt": 76
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetExpedition1",
+    "ReqStr": 30,
+    "ReqDex": 30,
+    "ReqInt": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetExpedition2",
+    "ReqStr": 55,
+    "ReqDex": 55,
+    "ReqInt": 55
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Helmets/HelmetExpedition3",
+    "ReqStr": 66,
+    "ReqDex": 66,
+    "ReqInt": 66
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr1",
+    "ReqStr": 12,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr2",
+    "ReqStr": 25,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr3",
+    "ReqStr": 53,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr4",
+    "ReqStr": 63,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr5",
+    "ReqStr": 81,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr6",
+    "ReqStr": 91,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr7",
+    "ReqStr": 99,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr8",
+    "ReqStr": 104,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr9",
+    "ReqStr": 114,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr10",
+    "ReqStr": 124,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr11",
+    "ReqStr": 134,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr12",
+    "ReqStr": 145,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr13",
+    "ReqStr": 152,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr14",
+    "ReqStr": 160,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr15",
+    "ReqStr": 180,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr16",
+    "ReqStr": 177,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr17",
+    "ReqStr": 191,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr18",
+    "ReqStr": 222,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr19",
+    "ReqStr": 254,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStr20",
+    "ReqStr": 293,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrTemp",
+    "ReqStr": 14,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex1",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex2",
+    "ReqStr": 0,
+    "ReqDex": 32,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex3",
+    "ReqStr": 0,
+    "ReqDex": 53,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex4",
+    "ReqStr": 0,
+    "ReqDex": 73,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex5",
+    "ReqStr": 0,
+    "ReqDex": 81,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex6",
+    "ReqStr": 0,
+    "ReqDex": 91,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex7",
+    "ReqStr": 0,
+    "ReqDex": 99,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex8",
+    "ReqStr": 0,
+    "ReqDex": 104,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex9",
+    "ReqStr": 0,
+    "ReqDex": 114,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex10",
+    "ReqStr": 0,
+    "ReqDex": 124,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex11",
+    "ReqStr": 0,
+    "ReqDex": 134,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex12",
+    "ReqStr": 0,
+    "ReqDex": 145,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex13",
+    "ReqStr": 0,
+    "ReqDex": 152,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex14",
+    "ReqStr": 0,
+    "ReqDex": 160,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex15",
+    "ReqStr": 0,
+    "ReqDex": 170,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex16",
+    "ReqStr": 0,
+    "ReqDex": 197,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex17",
+    "ReqStr": 0,
+    "ReqDex": 183,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex18",
+    "ReqStr": 0,
+    "ReqDex": 222,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex19",
+    "ReqStr": 0,
+    "ReqDex": 254,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDex20",
+    "ReqStr": 0,
+    "ReqDex": 293,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 17
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 37
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 55
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt4",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 73
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt5",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 81
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt6",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 91
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt7",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 99
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt8",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 104
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt9",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 114
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt10",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 124
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt11",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 134
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt12",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 145
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt13",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 152
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt14",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 160
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt15",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 180
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt16",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 187
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt17",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 194
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt18",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 222
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt19",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 254
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyInt20",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 293
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex1",
+    "ReqStr": 10,
+    "ReqDex": 10,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex2",
+    "ReqStr": 16,
+    "ReqDex": 16,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex3",
+    "ReqStr": 28,
+    "ReqDex": 28,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex4",
+    "ReqStr": 34,
+    "ReqDex": 34,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex5",
+    "ReqStr": 43,
+    "ReqDex": 43,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex6",
+    "ReqStr": 48,
+    "ReqDex": 48,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex7",
+    "ReqStr": 53,
+    "ReqDex": 53,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex8",
+    "ReqStr": 57,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex9",
+    "ReqStr": 62,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex10",
+    "ReqStr": 68,
+    "ReqDex": 68,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex11",
+    "ReqStr": 73,
+    "ReqDex": 73,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex12",
+    "ReqStr": 79,
+    "ReqDex": 79,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex13",
+    "ReqStr": 83,
+    "ReqDex": 83,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex14",
+    "ReqStr": 96,
+    "ReqDex": 96,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex15",
+    "ReqStr": 115,
+    "ReqDex": 94,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex16",
+    "ReqStr": 103,
+    "ReqDex": 103,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex17",
+    "ReqStr": 95,
+    "ReqDex": 116,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex18",
+    "ReqStr": 133,
+    "ReqDex": 133,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex19",
+    "ReqStr": 151,
+    "ReqDex": 151,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDex20",
+    "ReqStr": 173,
+    "ReqDex": 173,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt1",
+    "ReqStr": 10,
+    "ReqDex": 0,
+    "ReqInt": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt2",
+    "ReqStr": 16,
+    "ReqDex": 0,
+    "ReqInt": 16
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt3",
+    "ReqStr": 28,
+    "ReqDex": 0,
+    "ReqInt": 28
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt4",
+    "ReqStr": 34,
+    "ReqDex": 0,
+    "ReqInt": 34
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt5",
+    "ReqStr": 43,
+    "ReqDex": 0,
+    "ReqInt": 43
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt6",
+    "ReqStr": 48,
+    "ReqDex": 0,
+    "ReqInt": 48
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt7",
+    "ReqStr": 53,
+    "ReqDex": 0,
+    "ReqInt": 53
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt8",
+    "ReqStr": 59,
+    "ReqDex": 0,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt9",
+    "ReqStr": 64,
+    "ReqDex": 0,
+    "ReqInt": 64
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt10",
+    "ReqStr": 69,
+    "ReqDex": 0,
+    "ReqInt": 69
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt11",
+    "ReqStr": 75,
+    "ReqDex": 0,
+    "ReqInt": 75
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt12",
+    "ReqStr": 80,
+    "ReqDex": 0,
+    "ReqInt": 80
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt13",
+    "ReqStr": 84,
+    "ReqDex": 0,
+    "ReqInt": 84
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt14",
+    "ReqStr": 96,
+    "ReqDex": 0,
+    "ReqInt": 96
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt15",
+    "ReqStr": 90,
+    "ReqDex": 0,
+    "ReqInt": 105
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt16",
+    "ReqStr": 109,
+    "ReqDex": 0,
+    "ReqInt": 94
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt17",
+    "ReqStr": 99,
+    "ReqDex": 0,
+    "ReqInt": 115
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt18",
+    "ReqStr": 133,
+    "ReqDex": 0,
+    "ReqInt": 133
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt19",
+    "ReqStr": 151,
+    "ReqDex": 0,
+    "ReqInt": 151
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrInt20",
+    "ReqStr": 173,
+    "ReqDex": 0,
+    "ReqInt": 173
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt1",
+    "ReqStr": 0,
+    "ReqDex": 10,
+    "ReqInt": 10
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt2",
+    "ReqStr": 0,
+    "ReqDex": 17,
+    "ReqInt": 17
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt3",
+    "ReqStr": 0,
+    "ReqDex": 30,
+    "ReqInt": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt4",
+    "ReqStr": 0,
+    "ReqDex": 35,
+    "ReqInt": 35
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt5",
+    "ReqStr": 0,
+    "ReqDex": 43,
+    "ReqInt": 43
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt6",
+    "ReqStr": 0,
+    "ReqDex": 48,
+    "ReqInt": 48
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt7",
+    "ReqStr": 0,
+    "ReqDex": 53,
+    "ReqInt": 53
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt8",
+    "ReqStr": 0,
+    "ReqDex": 60,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt9",
+    "ReqStr": 0,
+    "ReqDex": 65,
+    "ReqInt": 65
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt10",
+    "ReqStr": 0,
+    "ReqDex": 71,
+    "ReqInt": 71
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt11",
+    "ReqStr": 0,
+    "ReqDex": 76,
+    "ReqInt": 76
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt12",
+    "ReqStr": 0,
+    "ReqDex": 82,
+    "ReqInt": 82
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt13",
+    "ReqStr": 0,
+    "ReqDex": 86,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt14",
+    "ReqStr": 0,
+    "ReqDex": 96,
+    "ReqInt": 96
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt15",
+    "ReqStr": 0,
+    "ReqDex": 107,
+    "ReqInt": 90
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt16",
+    "ReqStr": 0,
+    "ReqDex": 103,
+    "ReqInt": 109
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt17",
+    "ReqStr": 0,
+    "ReqDex": 88,
+    "ReqInt": 122
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt18",
+    "ReqStr": 0,
+    "ReqDex": 133,
+    "ReqInt": 133
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt19",
+    "ReqStr": 0,
+    "ReqDex": 151,
+    "ReqInt": 151
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDexInt20",
+    "ReqStr": 0,
+    "ReqDex": 173,
+    "ReqInt": 173
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDexInt1",
+    "ReqStr": 66,
+    "ReqDex": 66,
+    "ReqInt": 66
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyDemigods1",
+    "ReqStr": 8,
+    "ReqDex": 8,
+    "ReqInt": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/BodyArmours/BodyStrDexInt2",
+    "ReqStr": 60,
+    "ReqDex": 60,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr1",
+    "ReqStr": 8,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr2",
+    "ReqStr": 21,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr3",
+    "ReqStr": 44,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr4",
+    "ReqStr": 61,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr5",
+    "ReqStr": 67,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr6",
+    "ReqStr": 82,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr7",
+    "ReqStr": 95,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr8",
+    "ReqStr": 117,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr9",
+    "ReqStr": 120,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr10",
+    "ReqStr": 153,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStr11",
+    "ReqStr": 177,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrRitual1",
+    "ReqStr": 39,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrRitual2",
+    "ReqStr": 89,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrRitual3",
+    "ReqStr": 124,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrTemp",
+    "ReqStr": 9,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex1",
+    "ReqStr": 0,
+    "ReqDex": 11,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex2",
+    "ReqStr": 0,
+    "ReqDex": 26,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex3",
+    "ReqStr": 0,
+    "ReqDex": 42,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex4",
+    "ReqStr": 0,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex5",
+    "ReqStr": 0,
+    "ReqDex": 70,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex6",
+    "ReqStr": 0,
+    "ReqDex": 79,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex7",
+    "ReqStr": 0,
+    "ReqDex": 97,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex8",
+    "ReqStr": 0,
+    "ReqDex": 117,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex9",
+    "ReqStr": 0,
+    "ReqDex": 120,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex10",
+    "ReqStr": 0,
+    "ReqDex": 153,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDex11",
+    "ReqStr": 0,
+    "ReqDex": 177,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexRitual1",
+    "ReqStr": 0,
+    "ReqDex": 39,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexRitual2",
+    "ReqStr": 0,
+    "ReqDex": 89,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexRitual3",
+    "ReqStr": 0,
+    "ReqDex": 124,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 11
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 21
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 42
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt4",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt5",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 69
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt6",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 79
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt7",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 94
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt8",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 119
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt9",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 123
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt10",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 153
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsInt11",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 177
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsIntRitual1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 39
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsIntRitual2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 89
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsIntRitual3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 124
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex1",
+    "ReqStr": 9,
+    "ReqDex": 9,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex2",
+    "ReqStr": 19,
+    "ReqDex": 19,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex3",
+    "ReqStr": 30,
+    "ReqDex": 30,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex4",
+    "ReqStr": 35,
+    "ReqDex": 35,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex5",
+    "ReqStr": 40,
+    "ReqDex": 40,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex6",
+    "ReqStr": 48,
+    "ReqDex": 48,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex7",
+    "ReqStr": 56,
+    "ReqDex": 56,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex8",
+    "ReqStr": 62,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex9",
+    "ReqStr": 85,
+    "ReqDex": 85,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrDex10",
+    "ReqStr": 98,
+    "ReqDex": 98,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt1",
+    "ReqStr": 8,
+    "ReqDex": 0,
+    "ReqInt": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt2",
+    "ReqStr": 15,
+    "ReqDex": 0,
+    "ReqInt": 15
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt3",
+    "ReqStr": 28,
+    "ReqDex": 0,
+    "ReqInt": 28
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt4",
+    "ReqStr": 35,
+    "ReqDex": 0,
+    "ReqInt": 35
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt5",
+    "ReqStr": 39,
+    "ReqDex": 0,
+    "ReqInt": 39
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt6",
+    "ReqStr": 47,
+    "ReqDex": 0,
+    "ReqInt": 47
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt7",
+    "ReqStr": 54,
+    "ReqDex": 0,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt8",
+    "ReqStr": 62,
+    "ReqDex": 0,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt9",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsStrInt10",
+    "ReqStr": 98,
+    "ReqDex": 0,
+    "ReqInt": 98
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt1",
+    "ReqStr": 0,
+    "ReqDex": 9,
+    "ReqInt": 9
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt2",
+    "ReqStr": 0,
+    "ReqDex": 18,
+    "ReqInt": 18
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt3",
+    "ReqStr": 0,
+    "ReqDex": 27,
+    "ReqInt": 27
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt4",
+    "ReqStr": 0,
+    "ReqDex": 34,
+    "ReqInt": 34
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt5",
+    "ReqStr": 0,
+    "ReqDex": 40,
+    "ReqInt": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt6",
+    "ReqStr": 0,
+    "ReqDex": 45,
+    "ReqInt": 45
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt7",
+    "ReqStr": 0,
+    "ReqDex": 52,
+    "ReqInt": 52
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt8",
+    "ReqStr": 0,
+    "ReqDex": 62,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt9",
+    "ReqStr": 0,
+    "ReqDex": 82,
+    "ReqInt": 42
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt10",
+    "ReqStr": 0,
+    "ReqDex": 85,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDexInt11",
+    "ReqStr": 0,
+    "ReqDex": 98,
+    "ReqInt": 98
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDemigods1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsDescent1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsAtlas1",
+    "ReqStr": 0,
+    "ReqDex": 62,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsAtlas2",
+    "ReqStr": 62,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsAtlas3",
+    "ReqStr": 62,
+    "ReqDex": 0,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsAtlas4",
+    "ReqStr": 0,
+    "ReqDex": 56,
+    "ReqInt": 76
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsExpedition1",
+    "ReqStr": 20,
+    "ReqDex": 20,
+    "ReqInt": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsExpedition2",
+    "ReqStr": 37,
+    "ReqDex": 37,
+    "ReqInt": 37
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Boots/BootsExpedition3",
+    "ReqStr": 46,
+    "ReqDex": 46,
+    "ReqInt": 46
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr1",
+    "ReqStr": 6,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr2",
+    "ReqStr": 20,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr3",
+    "ReqStr": 36,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr4",
+    "ReqStr": 52,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr5",
+    "ReqStr": 58,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr6",
+    "ReqStr": 68,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr7",
+    "ReqStr": 77,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr8",
+    "ReqStr": 100,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr9",
+    "ReqStr": 98,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr10",
+    "ReqStr": 125,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStr11",
+    "ReqStr": 144,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrRitual1",
+    "ReqStr": 18,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrRitual2",
+    "ReqStr": 59,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrRitual3",
+    "ReqStr": 101,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex1",
+    "ReqStr": 0,
+    "ReqDex": 9,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex2",
+    "ReqStr": 0,
+    "ReqDex": 17,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex3",
+    "ReqStr": 0,
+    "ReqDex": 33,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex4",
+    "ReqStr": 0,
+    "ReqDex": 50,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex5",
+    "ReqStr": 0,
+    "ReqDex": 56,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex6",
+    "ReqStr": 0,
+    "ReqDex": 66,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex7",
+    "ReqStr": 0,
+    "ReqDex": 78,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex8",
+    "ReqStr": 0,
+    "ReqDex": 97,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex9",
+    "ReqStr": 0,
+    "ReqDex": 95,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex10",
+    "ReqStr": 0,
+    "ReqDex": 125,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDex11",
+    "ReqStr": 0,
+    "ReqDex": 144,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexRitual1",
+    "ReqStr": 0,
+    "ReqDex": 18,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexRitual2",
+    "ReqStr": 0,
+    "ReqDex": 59,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexRitual3",
+    "ReqStr": 0,
+    "ReqDex": 101,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 9
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 21
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 39
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt4",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt5",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt6",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 68
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt7",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 79
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt8",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 95
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt9",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 97
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt10",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 125
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesInt11",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 144
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesIntRitual1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 18
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesIntRitual2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesIntRitual3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex1",
+    "ReqStr": 5,
+    "ReqDex": 5,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex2",
+    "ReqStr": 14,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex3",
+    "ReqStr": 22,
+    "ReqDex": 22,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex4",
+    "ReqStr": 29,
+    "ReqDex": 29,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex5",
+    "ReqStr": 34,
+    "ReqDex": 34,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex6",
+    "ReqStr": 38,
+    "ReqDex": 38,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex7",
+    "ReqStr": 45,
+    "ReqDex": 45,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex8",
+    "ReqStr": 51,
+    "ReqDex": 51,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex9",
+    "ReqStr": 70,
+    "ReqDex": 70,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrDex10",
+    "ReqStr": 80,
+    "ReqDex": 80,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt1",
+    "ReqStr": 8,
+    "ReqDex": 0,
+    "ReqInt": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt2",
+    "ReqStr": 16,
+    "ReqDex": 0,
+    "ReqInt": 16
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt3",
+    "ReqStr": 26,
+    "ReqDex": 0,
+    "ReqInt": 26
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt4",
+    "ReqStr": 29,
+    "ReqDex": 0,
+    "ReqInt": 29
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt5",
+    "ReqStr": 34,
+    "ReqDex": 0,
+    "ReqInt": 34
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt6",
+    "ReqStr": 40,
+    "ReqDex": 0,
+    "ReqInt": 40
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt7",
+    "ReqStr": 44,
+    "ReqDex": 0,
+    "ReqInt": 44
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt8",
+    "ReqStr": 51,
+    "ReqDex": 0,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt9",
+    "ReqStr": 70,
+    "ReqDex": 0,
+    "ReqInt": 70
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesStrInt10",
+    "ReqStr": 80,
+    "ReqDex": 0,
+    "ReqInt": 80
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt1",
+    "ReqStr": 0,
+    "ReqDex": 6,
+    "ReqInt": 6
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt2",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 14
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt3",
+    "ReqStr": 0,
+    "ReqDex": 25,
+    "ReqInt": 25
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt4",
+    "ReqStr": 0,
+    "ReqDex": 29,
+    "ReqInt": 29
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt5",
+    "ReqStr": 0,
+    "ReqDex": 35,
+    "ReqInt": 35
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt6",
+    "ReqStr": 0,
+    "ReqDex": 39,
+    "ReqInt": 39
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt7",
+    "ReqStr": 0,
+    "ReqDex": 45,
+    "ReqInt": 45
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt8",
+    "ReqStr": 0,
+    "ReqDex": 51,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt9",
+    "ReqStr": 0,
+    "ReqDex": 70,
+    "ReqInt": 70
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDexInt10",
+    "ReqStr": 0,
+    "ReqDex": 80,
+    "ReqInt": 80
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesDemigods1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesAtlasStr",
+    "ReqStr": 95,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesAtlasDex",
+    "ReqStr": 0,
+    "ReqDex": 95,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesAtlasInt",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 95
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesAtlasStrInt",
+    "ReqStr": 46,
+    "ReqDex": 0,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesExpedition1",
+    "ReqStr": 16,
+    "ReqDex": 16,
+    "ReqInt": 16
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesExpedition2",
+    "ReqStr": 31,
+    "ReqDex": 31,
+    "ReqInt": 31
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Armours/Gloves/GlovesExpedition3",
+    "ReqStr": 38,
+    "ReqDex": 38,
+    "ReqInt": 38
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordDev",
+    "ReqStr": 8,
+    "ReqDex": 8,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapon/Bows/Bow0",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand0",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 14
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 29
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 47
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand4",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 65
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand5",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 83
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand6",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 119
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandM1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 118
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand7",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 116
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand8",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand9",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 146
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand10",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 158
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand11",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 200
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandM2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 184
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand12",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 179
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand13",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 188
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand14",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 212
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand15",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 212
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand16",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 245
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandM3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 237
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandE1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandE2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 168
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandE3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 237
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandK1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 47
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandK2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandK3",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 188
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandMinion1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 81
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandMinion2",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 183
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/WandAtlas1",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 242
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1Royale",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 14
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger1",
+    "ReqStr": 0,
+    "ReqDex": 9,
+    "ReqInt": 6
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger2",
+    "ReqStr": 0,
+    "ReqDex": 16,
+    "ReqInt": 11
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger3",
+    "ReqStr": 0,
+    "ReqDex": 18,
+    "ReqInt": 26
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger4",
+    "ReqStr": 0,
+    "ReqDex": 30,
+    "ReqInt": 30
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger5",
+    "ReqStr": 0,
+    "ReqDex": 31,
+    "ReqInt": 45
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger6",
+    "ReqStr": 0,
+    "ReqDex": 28,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger7",
+    "ReqStr": 0,
+    "ReqDex": 42,
+    "ReqInt": 60
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger8",
+    "ReqStr": 0,
+    "ReqDex": 36,
+    "ReqInt": 78
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/DaggerM1",
+    "ReqStr": 0,
+    "ReqDex": 55,
+    "ReqInt": 77
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger9",
+    "ReqStr": 0,
+    "ReqDex": 64,
+    "ReqInt": 44
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger10",
+    "ReqStr": 0,
+    "ReqDex": 55,
+    "ReqInt": 79
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger11",
+    "ReqStr": 0,
+    "ReqDex": 72,
+    "ReqInt": 72
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger12",
+    "ReqStr": 0,
+    "ReqDex": 63,
+    "ReqInt": 90
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger13",
+    "ReqStr": 0,
+    "ReqDex": 51,
+    "ReqInt": 110
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger14",
+    "ReqStr": 0,
+    "ReqDex": 71,
+    "ReqInt": 102
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger15",
+    "ReqStr": 0,
+    "ReqDex": 58,
+    "ReqInt": 123
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/DaggerM2",
+    "ReqStr": 0,
+    "ReqDex": 83,
+    "ReqInt": 99
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger16",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 78
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger17",
+    "ReqStr": 0,
+    "ReqDex": 81,
+    "ReqInt": 117
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger18",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger19",
+    "ReqStr": 0,
+    "ReqDex": 95,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger20",
+    "ReqStr": 0,
+    "ReqDex": 76,
+    "ReqInt": 149
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger21",
+    "ReqStr": 0,
+    "ReqDex": 95,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger22",
+    "ReqStr": 0,
+    "ReqDex": 76,
+    "ReqInt": 149
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/DaggerM3",
+    "ReqStr": 0,
+    "ReqDex": 121,
+    "ReqInt": 121
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/DaggerE1",
+    "ReqStr": 0,
+    "ReqDex": 54,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/DaggerE2",
+    "ReqStr": 0,
+    "ReqDex": 86,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/DaggerE3",
+    "ReqStr": 0,
+    "ReqDex": 121,
+    "ReqInt": 121
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/RuneDaggerE1",
+    "ReqStr": 0,
+    "ReqDex": 54,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/RuneDaggerE2",
+    "ReqStr": 0,
+    "ReqDex": 86,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/RuneDaggerE3",
+    "ReqStr": 0,
+    "ReqDex": 121,
+    "ReqInt": 121
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw1",
+    "ReqStr": 0,
+    "ReqDex": 11,
+    "ReqInt": 11
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw2",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw3",
+    "ReqStr": 0,
+    "ReqDex": 25,
+    "ReqInt": 25
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw4",
+    "ReqStr": 0,
+    "ReqDex": 39,
+    "ReqInt": 27
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw5",
+    "ReqStr": 0,
+    "ReqDex": 41,
+    "ReqInt": 41
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw6",
+    "ReqStr": 0,
+    "ReqDex": 39,
+    "ReqInt": 56
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw7",
+    "ReqStr": 0,
+    "ReqDex": 64,
+    "ReqInt": 44
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw8",
+    "ReqStr": 0,
+    "ReqDex": 61,
+    "ReqInt": 61
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/ClawM1",
+    "ReqStr": 0,
+    "ReqDex": 67,
+    "ReqInt": 67
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw9",
+    "ReqStr": 0,
+    "ReqDex": 53,
+    "ReqInt": 77
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw10",
+    "ReqStr": 0,
+    "ReqDex": 70,
+    "ReqInt": 70
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw11",
+    "ReqStr": 0,
+    "ReqDex": 88,
+    "ReqInt": 61
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw12",
+    "ReqStr": 0,
+    "ReqDex": 80,
+    "ReqInt": 80
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw13",
+    "ReqStr": 0,
+    "ReqDex": 69,
+    "ReqInt": 100
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw14",
+    "ReqStr": 0,
+    "ReqDex": 105,
+    "ReqInt": 73
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw15",
+    "ReqStr": 0,
+    "ReqDex": 94,
+    "ReqInt": 94
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/ClawM2",
+    "ReqStr": 0,
+    "ReqDex": 103,
+    "ReqInt": 103
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw16",
+    "ReqStr": 0,
+    "ReqDex": 81,
+    "ReqInt": 117
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw17",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw18",
+    "ReqStr": 0,
+    "ReqDex": 131,
+    "ReqInt": 95
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw19",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw20",
+    "ReqStr": 0,
+    "ReqDex": 95,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw21",
+    "ReqStr": 0,
+    "ReqDex": 131,
+    "ReqInt": 95
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/Claw22",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/ClawM3",
+    "ReqStr": 0,
+    "ReqDex": 121,
+    "ReqInt": 121
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/ClawE1",
+    "ReqStr": 0,
+    "ReqDex": 54,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/ClawE2",
+    "ReqStr": 0,
+    "ReqDex": 86,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Claws/ClawE3",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe1",
+    "ReqStr": 12,
+    "ReqDex": 6,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe2",
+    "ReqStr": 21,
+    "ReqDex": 10,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe3",
+    "ReqStr": 28,
+    "ReqDex": 19,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe4",
+    "ReqStr": 48,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe5",
+    "ReqStr": 54,
+    "ReqDex": 25,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe6",
+    "ReqStr": 58,
+    "ReqDex": 33,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe7",
+    "ReqStr": 80,
+    "ReqDex": 23,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe8",
+    "ReqStr": 85,
+    "ReqDex": 37,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxeM1",
+    "ReqStr": 93,
+    "ReqDex": 43,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe9",
+    "ReqStr": 86,
+    "ReqDex": 40,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe10",
+    "ReqStr": 81,
+    "ReqDex": 56,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe11",
+    "ReqStr": 112,
+    "ReqDex": 32,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe12",
+    "ReqStr": 106,
+    "ReqDex": 49,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe13",
+    "ReqStr": 105,
+    "ReqDex": 60,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe14",
+    "ReqStr": 134,
+    "ReqDex": 39,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe15",
+    "ReqStr": 134,
+    "ReqDex": 59,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxeM2",
+    "ReqStr": 143,
+    "ReqDex": 66,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe16",
+    "ReqStr": 132,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe17",
+    "ReqStr": 119,
+    "ReqDex": 82,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe18",
+    "ReqStr": 167,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe19",
+    "ReqStr": 149,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe20",
+    "ReqStr": 140,
+    "ReqDex": 86,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe21",
+    "ReqStr": 167,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe22",
+    "ReqStr": 158,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxeM3",
+    "ReqStr": 163,
+    "ReqDex": 82,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxeE1",
+    "ReqStr": 78,
+    "ReqDex": 34,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxeE2",
+    "ReqStr": 124,
+    "ReqDex": 54,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxeE3",
+    "ReqStr": 163,
+    "ReqDex": 84,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordC",
+    "ReqStr": 9,
+    "ReqDex": 9,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordDemigods1",
+    "ReqStr": 8,
+    "ReqDex": 8,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword1",
+    "ReqStr": 8,
+    "ReqDex": 8,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword2",
+    "ReqStr": 14,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword3",
+    "ReqStr": 18,
+    "ReqDex": 26,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword4",
+    "ReqStr": 30,
+    "ReqDex": 30,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword5",
+    "ReqStr": 41,
+    "ReqDex": 35,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword6",
+    "ReqStr": 44,
+    "ReqDex": 44,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword7",
+    "ReqStr": 46,
+    "ReqDex": 55,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword8",
+    "ReqStr": 57,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordM1",
+    "ReqStr": 64,
+    "ReqDex": 64,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword9",
+    "ReqStr": 62,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword10",
+    "ReqStr": 55,
+    "ReqDex": 79,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword11",
+    "ReqStr": 72,
+    "ReqDex": 72,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword12",
+    "ReqStr": 83,
+    "ReqDex": 70,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword13",
+    "ReqStr": 81,
+    "ReqDex": 81,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword14",
+    "ReqStr": 78,
+    "ReqDex": 94,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword15",
+    "ReqStr": 91,
+    "ReqDex": 91,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordM2",
+    "ReqStr": 99,
+    "ReqDex": 99,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword16",
+    "ReqStr": 96,
+    "ReqDex": 96,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword17",
+    "ReqStr": 81,
+    "ReqDex": 117,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword18",
+    "ReqStr": 113,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword19",
+    "ReqStr": 122,
+    "ReqDex": 104,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword20",
+    "ReqStr": 113,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword21",
+    "ReqStr": 104,
+    "ReqDex": 122,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword22",
+    "ReqStr": 113,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordM3",
+    "ReqStr": 119,
+    "ReqDex": 119,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordE1",
+    "ReqStr": 54,
+    "ReqDex": 54,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordE2",
+    "ReqStr": 94,
+    "ReqDex": 94,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordE3",
+    "ReqStr": 121,
+    "ReqDex": 121,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordD1",
+    "ReqStr": 113,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier0",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier1",
+    "ReqStr": 0,
+    "ReqDex": 20,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier2",
+    "ReqStr": 0,
+    "ReqDex": 32,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier3",
+    "ReqStr": 0,
+    "ReqDex": 47,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier4",
+    "ReqStr": 0,
+    "ReqDex": 62,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier5",
+    "ReqStr": 0,
+    "ReqDex": 77,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier6",
+    "ReqStr": 0,
+    "ReqDex": 89,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier7",
+    "ReqStr": 0,
+    "ReqDex": 101,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier8",
+    "ReqStr": 0,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/RapierM1",
+    "ReqStr": 0,
+    "ReqDex": 124,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier9",
+    "ReqStr": 0,
+    "ReqDex": 122,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier10",
+    "ReqStr": 0,
+    "ReqDex": 131,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier11",
+    "ReqStr": 0,
+    "ReqDex": 140,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier12",
+    "ReqStr": 0,
+    "ReqDex": 149,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier13",
+    "ReqStr": 0,
+    "ReqDex": 158,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier14",
+    "ReqStr": 0,
+    "ReqDex": 167,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier15",
+    "ReqStr": 0,
+    "ReqDex": 176,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/RapierM2",
+    "ReqStr": 0,
+    "ReqDex": 190,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier16",
+    "ReqStr": 0,
+    "ReqDex": 185,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier17",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier18",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier19",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier20",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier21",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier22",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/RapierM3",
+    "ReqStr": 0,
+    "ReqDex": 220,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace1",
+    "ReqStr": 14,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace2",
+    "ReqStr": 26,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace3",
+    "ReqStr": 41,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace4",
+    "ReqStr": 56,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace5",
+    "ReqStr": 71,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace6",
+    "ReqStr": 83,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace7",
+    "ReqStr": 95,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace8",
+    "ReqStr": 107,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMaceM1",
+    "ReqStr": 118,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace9",
+    "ReqStr": 116,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace10",
+    "ReqStr": 125,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace11",
+    "ReqStr": 134,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace12",
+    "ReqStr": 143,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace13",
+    "ReqStr": 152,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace14",
+    "ReqStr": 161,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace15",
+    "ReqStr": 170,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMaceM2",
+    "ReqStr": 184,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace16",
+    "ReqStr": 179,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace17",
+    "ReqStr": 185,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace18",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace19",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace20",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace21",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace22",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMaceM3",
+    "ReqStr": 220,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMaceE1",
+    "ReqStr": 101,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMaceE2",
+    "ReqStr": 161,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMaceE3",
+    "ReqStr": 218,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre1",
+    "ReqStr": 8,
+    "ReqDex": 0,
+    "ReqInt": 8
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre2",
+    "ReqStr": 14,
+    "ReqDex": 0,
+    "ReqInt": 14
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre3",
+    "ReqStr": 22,
+    "ReqDex": 0,
+    "ReqInt": 22
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre4",
+    "ReqStr": 25,
+    "ReqDex": 0,
+    "ReqInt": 35
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre5",
+    "ReqStr": 38,
+    "ReqDex": 0,
+    "ReqInt": 38
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre6",
+    "ReqStr": 44,
+    "ReqDex": 0,
+    "ReqInt": 44
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre7",
+    "ReqStr": 51,
+    "ReqDex": 0,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre8",
+    "ReqStr": 52,
+    "ReqDex": 0,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/SceptreM1",
+    "ReqStr": 66,
+    "ReqDex": 0,
+    "ReqInt": 66
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre9",
+    "ReqStr": 62,
+    "ReqDex": 0,
+    "ReqInt": 62
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre10",
+    "ReqStr": 67,
+    "ReqDex": 0,
+    "ReqInt": 67
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre11",
+    "ReqStr": 59,
+    "ReqDex": 0,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre12",
+    "ReqStr": 77,
+    "ReqDex": 0,
+    "ReqInt": 77
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre13",
+    "ReqStr": 81,
+    "ReqDex": 0,
+    "ReqInt": 81
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre14",
+    "ReqStr": 86,
+    "ReqDex": 0,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre15",
+    "ReqStr": 83,
+    "ReqDex": 0,
+    "ReqInt": 99
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/SceptreM2",
+    "ReqStr": 98,
+    "ReqDex": 0,
+    "ReqInt": 98
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre16",
+    "ReqStr": 96,
+    "ReqDex": 0,
+    "ReqInt": 96
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre17",
+    "ReqStr": 99,
+    "ReqDex": 0,
+    "ReqInt": 99
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre18",
+    "ReqStr": 95,
+    "ReqDex": 0,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre19",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre20",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre21",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre22",
+    "ReqStr": 104,
+    "ReqDex": 0,
+    "ReqInt": 122
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/SceptreM3",
+    "ReqStr": 121,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/SceptreE1",
+    "ReqStr": 44,
+    "ReqDex": 0,
+    "ReqInt": 64
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/SceptreE2",
+    "ReqStr": 71,
+    "ReqDex": 0,
+    "ReqInt": 102
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/SceptreE3",
+    "ReqStr": 95,
+    "ReqDex": 0,
+    "ReqInt": 131
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow2",
+    "ReqStr": 0,
+    "ReqDex": 26,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow3",
+    "ReqStr": 0,
+    "ReqDex": 38,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow4",
+    "ReqStr": 0,
+    "ReqDex": 53,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow5",
+    "ReqStr": 0,
+    "ReqDex": 65,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow6",
+    "ReqStr": 0,
+    "ReqDex": 80,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow7",
+    "ReqStr": 0,
+    "ReqDex": 95,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow8",
+    "ReqStr": 0,
+    "ReqDex": 107,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/BowM1",
+    "ReqStr": 0,
+    "ReqDex": 124,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow9",
+    "ReqStr": 0,
+    "ReqDex": 116,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow10",
+    "ReqStr": 0,
+    "ReqDex": 125,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow11",
+    "ReqStr": 0,
+    "ReqDex": 134,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow12",
+    "ReqStr": 0,
+    "ReqDex": 143,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow13",
+    "ReqStr": 0,
+    "ReqDex": 152,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow14",
+    "ReqStr": 0,
+    "ReqDex": 161,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow15",
+    "ReqStr": 0,
+    "ReqDex": 170,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/BowM2",
+    "ReqStr": 0,
+    "ReqDex": 190,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow16",
+    "ReqStr": 0,
+    "ReqDex": 179,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow17",
+    "ReqStr": 0,
+    "ReqDex": 185,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow18",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow19",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow20",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow21",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow22",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/BowM3",
+    "ReqStr": 0,
+    "ReqDex": 222,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/BowE1",
+    "ReqStr": 0,
+    "ReqDex": 101,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/BowE2",
+    "ReqStr": 0,
+    "ReqDex": 161,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/BowE3",
+    "ReqStr": 0,
+    "ReqDex": 212,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1Royale",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff1",
+    "ReqStr": 12,
+    "ReqDex": 0,
+    "ReqInt": 12
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff2",
+    "ReqStr": 20,
+    "ReqDex": 0,
+    "ReqInt": 20
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff3",
+    "ReqStr": 35,
+    "ReqDex": 0,
+    "ReqInt": 35
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff4",
+    "ReqStr": 27,
+    "ReqDex": 0,
+    "ReqInt": 27
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff5",
+    "ReqStr": 43,
+    "ReqDex": 0,
+    "ReqInt": 43
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff6",
+    "ReqStr": 51,
+    "ReqDex": 0,
+    "ReqInt": 51
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff7",
+    "ReqStr": 59,
+    "ReqDex": 0,
+    "ReqInt": 59
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/StaffM1",
+    "ReqStr": 66,
+    "ReqDex": 0,
+    "ReqInt": 66
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff8",
+    "ReqStr": 65,
+    "ReqDex": 0,
+    "ReqInt": 65
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff9",
+    "ReqStr": 78,
+    "ReqDex": 0,
+    "ReqInt": 78
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff10",
+    "ReqStr": 72,
+    "ReqDex": 0,
+    "ReqInt": 72
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff11",
+    "ReqStr": 85,
+    "ReqDex": 0,
+    "ReqInt": 85
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff12",
+    "ReqStr": 89,
+    "ReqDex": 0,
+    "ReqInt": 89
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff13",
+    "ReqStr": 94,
+    "ReqDex": 0,
+    "ReqInt": 94
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/StaffM2",
+    "ReqStr": 101,
+    "ReqDex": 0,
+    "ReqInt": 101
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff14",
+    "ReqStr": 99,
+    "ReqDex": 0,
+    "ReqInt": 99
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff15",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff16",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff17",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff18",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff19",
+    "ReqStr": 113,
+    "ReqDex": 0,
+    "ReqInt": 113
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/StaffM3",
+    "ReqStr": 117,
+    "ReqDex": 0,
+    "ReqInt": 117
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/StaffE1",
+    "ReqStr": 54,
+    "ReqDex": 0,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/StaffE2",
+    "ReqStr": 86,
+    "ReqDex": 0,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/StaffE3",
+    "ReqStr": 117,
+    "ReqDex": 0,
+    "ReqInt": 117
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/WarstaffE1",
+    "ReqStr": 54,
+    "ReqDex": 0,
+    "ReqInt": 54
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/WarstaffE2",
+    "ReqStr": 86,
+    "ReqDex": 0,
+    "ReqInt": 86
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Staves/WarstaffE3",
+    "ReqStr": 117,
+    "ReqDex": 0,
+    "ReqInt": 117
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe1",
+    "ReqStr": 17,
+    "ReqDex": 8,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe2",
+    "ReqStr": 31,
+    "ReqDex": 9,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe3",
+    "ReqStr": 36,
+    "ReqDex": 17,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe4",
+    "ReqStr": 44,
+    "ReqDex": 25,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe5",
+    "ReqStr": 62,
+    "ReqDex": 27,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe6",
+    "ReqStr": 64,
+    "ReqDex": 37,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe7",
+    "ReqStr": 80,
+    "ReqDex": 37,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe8",
+    "ReqStr": 100,
+    "ReqDex": 29,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxeM1",
+    "ReqStr": 89,
+    "ReqDex": 43,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe9",
+    "ReqStr": 97,
+    "ReqDex": 45,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe10",
+    "ReqStr": 99,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe11",
+    "ReqStr": 122,
+    "ReqDex": 53,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe12",
+    "ReqStr": 113,
+    "ReqDex": 65,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe13",
+    "ReqStr": 128,
+    "ReqDex": 60,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxeM2",
+    "ReqStr": 140,
+    "ReqDex": 67,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe14",
+    "ReqStr": 151,
+    "ReqDex": 43,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe15",
+    "ReqStr": 149,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe16",
+    "ReqStr": 140,
+    "ReqDex": 86,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe17",
+    "ReqStr": 158,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe18",
+    "ReqStr": 140,
+    "ReqDex": 86,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe19",
+    "ReqStr": 149,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxeM3",
+    "ReqStr": 156,
+    "ReqDex": 84,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxeE1",
+    "ReqStr": 73,
+    "ReqDex": 34,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxeE2",
+    "ReqStr": 117,
+    "ReqDex": 54,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxeE3",
+    "ReqStr": 139,
+    "ReqDex": 65,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword1",
+    "ReqStr": 11,
+    "ReqDex": 11,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword2",
+    "ReqStr": 20,
+    "ReqDex": 17,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword3",
+    "ReqStr": 21,
+    "ReqDex": 30,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword4",
+    "ReqStr": 33,
+    "ReqDex": 33,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword5",
+    "ReqStr": 45,
+    "ReqDex": 38,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword6",
+    "ReqStr": 45,
+    "ReqDex": 54,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword7",
+    "ReqStr": 57,
+    "ReqDex": 57,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordM1",
+    "ReqStr": 62,
+    "ReqDex": 73,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword8",
+    "ReqStr": 69,
+    "ReqDex": 58,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword9",
+    "ReqStr": 57,
+    "ReqDex": 83,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword10",
+    "ReqStr": 77,
+    "ReqDex": 77,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword11",
+    "ReqStr": 91,
+    "ReqDex": 76,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword12",
+    "ReqStr": 80,
+    "ReqDex": 96,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword13",
+    "ReqStr": 93,
+    "ReqDex": 93,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordM2",
+    "ReqStr": 96,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword14",
+    "ReqStr": 106,
+    "ReqDex": 89,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword15",
+    "ReqStr": 82,
+    "ReqDex": 119,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword16",
+    "ReqStr": 113,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword17",
+    "ReqStr": 122,
+    "ReqDex": 104,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword18",
+    "ReqStr": 104,
+    "ReqDex": 122,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword19",
+    "ReqStr": 113,
+    "ReqDex": 113,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordM3",
+    "ReqStr": 119,
+    "ReqDex": 131,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordE1",
+    "ReqStr": 54,
+    "ReqDex": 54,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordE2",
+    "ReqStr": 86,
+    "ReqDex": 86,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordE3",
+    "ReqStr": 130,
+    "ReqDex": 130,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace0",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace1",
+    "ReqStr": 20,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace2",
+    "ReqStr": 35,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace3",
+    "ReqStr": 47,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace4",
+    "ReqStr": 62,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace5",
+    "ReqStr": 77,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace6",
+    "ReqStr": 92,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace7",
+    "ReqStr": 107,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMaceM1",
+    "ReqStr": 118,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace8",
+    "ReqStr": 119,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace9",
+    "ReqStr": 131,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace10",
+    "ReqStr": 143,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace11",
+    "ReqStr": 155,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace12",
+    "ReqStr": 164,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace13",
+    "ReqStr": 173,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMaceM2",
+    "ReqStr": 187,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace14",
+    "ReqStr": 182,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace15",
+    "ReqStr": 188,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace16",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace17",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace18",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace19",
+    "ReqStr": 212,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMaceM3",
+    "ReqStr": 220,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMaceE1",
+    "ReqStr": 101,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMaceE2",
+    "ReqStr": 161,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMaceE3",
+    "ReqStr": 220,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapon/FishingRods/FishingRod1",
+    "ReqStr": 8,
+    "ReqDex": 8,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/Daggers/EtherealBlade1",
+    "ReqStr": 0,
+    "ReqDex": 9,
+    "ReqInt": 6
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/StormBladeOneHand",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/StormBladeTwoHand",
+    "ReqStr": 0,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/test/1hdaggereffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/test/1haxeeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/test/1hswordeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/OneHandWeapons/test/1hwandeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/2hmauleffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/2hstaffeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/2hswordeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/2haxeeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/1hmaceeffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/1hclaweffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/tests/2hboweffect",
+    "ReqStr": 2,
+    "ReqDex": 0,
+    "ReqInt": 0
+  },
+  {
+    "BaseItemTypesKey": "Metadata/Items/Weapons/TwoHandWeapons/Bows/EtherealBow1",
+    "ReqStr": 0,
+    "ReqDex": 14,
+    "ReqInt": 0
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "animation": "attack1_sword",
+  "frameWidth": 266,
+  "frameHeight": 382,
+  "frameCount": 11,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 133,
+  "anchorY": 286,
+  "updatesPerFrame": 6,
+  "looping": false
+}

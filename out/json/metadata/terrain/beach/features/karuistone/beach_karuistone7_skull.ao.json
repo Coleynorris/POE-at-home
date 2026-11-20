@@ -1,0 +1,1 @@
+{"version":3,"is_abstract":false,"extends":[],"structs":[],"client_structs":[{"name":"FixedMesh","entries":[{"key":"fixed_mesh","value":"Art/Models/Terrain/Beach/StoryGlyphs/beach_karuistone7_skull.fmt"}]},{"name":"Lights","entries":[]}]}

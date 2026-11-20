@@ -1,0 +1,4 @@
+newmtl fishc
+Kd 1 1 1
+map_Kd fish_colour.png
+map_d fish_colour.png

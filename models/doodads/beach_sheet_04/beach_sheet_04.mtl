@@ -1,0 +1,12 @@
+newmtl bridgestonec
+Kd 1 1 1
+map_Kd bridgestone_colour_bc1.png
+map_d bridgestone_colour_bc1.png
+newmtl campclothc
+Kd 1 1 1
+map_Kd campcloth_colour_dxt1.png
+map_d campcloth_colour_dxt1.png
+newmtl woodc
+Kd 1 1 1
+map_Kd wood_colour_dxt1.png
+map_d wood_colour_dxt1.png

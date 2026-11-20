@@ -1,0 +1,4 @@
+newmtl rhoaquest_shell2c
+Kd 1 1 1
+map_Kd rhoaquest_shell2_colour_dxt1.png
+map_d rhoaquest_shell2_colour_dxt1.png

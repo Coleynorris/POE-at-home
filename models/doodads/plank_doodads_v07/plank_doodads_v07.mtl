@@ -1,0 +1,8 @@
+newmtl plankflooroldc
+Kd 1 1 1
+map_Kd plankfloorold_colour.png
+map_d plankfloorold_colour.png
+newmtl ropec
+Kd 1 1 1
+map_Kd rope_colour_dxt1.png
+map_d rope_colour_dxt1.png

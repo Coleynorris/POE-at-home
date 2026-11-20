@@ -1,0 +1,20 @@
+{
+  "animation": "run_unarmed",
+  "frameWidth": 150,
+  "frameHeight": 248,
+  "frameCount": 14,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 75,
+  "anchorY": 192,
+  "updatesPerFrame": 6,
+  "looping": true
+}

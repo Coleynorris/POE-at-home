@@ -1,0 +1,13 @@
+[
+  {
+    "unknown_0": 0,
+    "unknown_1": [],
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Ids": [
+        "NEVER_SET"
+      ]
+    },
+    "unknown_2": 0
+  }
+]

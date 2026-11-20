@@ -1,0 +1,1129 @@
+[
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q7-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q7"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q6-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q8-UsedRewardBook"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q8"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q9-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q9"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q1-QuestRewardTaken"
+    },
+    "unknown_0": 0,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_movement_velocity_+%"
+      ]
+    },
+    "StatValues": [
+      8
+    ],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q1"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [
+      8
+    ],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q2-QuestRewardTaken"
+    },
+    "unknown_0": 0,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%"
+      ]
+    },
+    "StatValues": [
+      15
+    ],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q2"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [
+      15
+    ],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q3-QuestRewardTaken"
+    },
+    "unknown_0": 0,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_maximum_life"
+      ]
+    },
+    "StatValues": [
+      40
+    ],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q3"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [
+      40
+    ],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q5-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q5"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q7-QuestRewardTaken"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q7"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q11-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q11"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q9-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q9"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a4q6-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a4q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q3-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q3"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q7-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q7"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a6q3-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q3"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a6q6-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a6q4-UsedRewardBook"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q4"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a6q7-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q7"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a7q1-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q1"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a7q9-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q9"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a7q6-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a8q6-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a8q4-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q4"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a8q7-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q7"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a9q5-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q5"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a9q2-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q2"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a9q4-UsedRewardBook"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q4"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a10q4-UsedRewardBook"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q4"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a10q6-UsedRewardBook"
+    },
+    "unknown_0": 1,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a10q3-UsedRewardBook"
+    },
+    "unknown_0": 2,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q3"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "Descent2Reward1"
+    },
+    "unknown_0": 2,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "Descent2Reward2"
+    },
+    "unknown_0": 2,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "Descent2Reward3"
+    },
+    "unknown_0": 2,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "Descent2Reward4"
+    },
+    "unknown_0": 2,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "LabyrinthComplete1"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 2,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "LabyrinthComplete2"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 2,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "LabyrinthComplete3"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 2,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "LabyrinthCompleteMaps"
+    },
+    "unknown_0": 0,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 2,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q6-CompletedBoss"
+    },
+    "unknown_0": 0,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%",
+        "base_chaos_damage_resistance_%"
+      ]
+    },
+    "StatValues": [
+      -30,
+      -30
+    ],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q6"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken1"
+    },
+    "unknown_2": 0,
+    "StatValuesHardmode": [
+      -30,
+      -30
+    ],
+    "ClientStringHardmode": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken1"
+    },
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndGameAvailable"
+    },
+    "unknown_0": 0,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%",
+        "base_chaos_damage_resistance_%"
+      ]
+    },
+    "StatValues": [
+      -30,
+      -30
+    ],
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q3"
+    },
+    "unknown_1": 0,
+    "ClientStringsKey": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken2"
+    },
+    "unknown_2": 0,
+    "StatValuesHardmode": [
+      -30,
+      -30
+    ],
+    "ClientStringHardmode": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken2"
+    },
+    "unknown_3": false
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewardsStart"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards1"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards2"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards3"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards4"
+    },
+    "unknown_0": 3,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%",
+        "base_chaos_damage_resistance_%"
+      ]
+    },
+    "StatValues": [
+      -30,
+      -30
+    ],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken1"
+    },
+    "unknown_2": 3,
+    "StatValuesHardmode": [
+      -30,
+      -30
+    ],
+    "ClientStringHardmode": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken1"
+    },
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards5"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards6"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessDelvePassiveRewards7"
+    },
+    "unknown_0": 3,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%",
+        "base_chaos_damage_resistance_%"
+      ]
+    },
+    "StatValues": [
+      -30,
+      -30
+    ],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken2"
+    },
+    "unknown_2": 3,
+    "StatValuesHardmode": [
+      -30,
+      -30
+    ],
+    "ClientStringHardmode": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken2"
+    },
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewardsStart"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 0,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards1"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 2,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards2"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards3"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards4"
+    },
+    "unknown_0": 3,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%",
+        "base_chaos_damage_resistance_%"
+      ]
+    },
+    "StatValues": [
+      -30,
+      -30
+    ],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken1"
+    },
+    "unknown_2": 3,
+    "StatValuesHardmode": [
+      -30,
+      -30
+    ],
+    "ClientStringHardmode": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken1"
+    },
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards5"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards6"
+    },
+    "unknown_0": 3,
+    "StatsKeys": [],
+    "StatValues": [],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": null,
+    "unknown_2": 3,
+    "StatValuesHardmode": [],
+    "ClientStringHardmode": null,
+    "unknown_3": true
+  },
+  {
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "EndlessHeistPassiveRewards7"
+    },
+    "unknown_0": 3,
+    "StatsKeys": {
+      "TableName": "Stats",
+      "Ids": [
+        "base_resist_all_elements_%",
+        "base_chaos_damage_resistance_%"
+      ]
+    },
+    "StatValues": [
+      -30,
+      -30
+    ],
+    "QuestKey": null,
+    "unknown_1": 0,
+    "ClientStringsKey": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken2"
+    },
+    "unknown_2": 3,
+    "StatValuesHardmode": [
+      -30,
+      -30
+    ],
+    "ClientStringHardmode": {
+      "TableName": "ClientStrings",
+      "Id": "KitavaWeaken2"
+    },
+    "unknown_3": true
+  }
+]

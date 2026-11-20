@@ -1,0 +1,5 @@
+# Over GitHub's 100 MB limit; regenerate with the PoE data tool
+out/all_files.txt
+out/tables/data/mods.datc64.json
+__pycache__/
+*.pyc

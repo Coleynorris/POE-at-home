@@ -1,0 +1,20 @@
+newmtl woodplainoldc
+Kd 1 1 1
+map_Kd woodplainold_colour_dxt1.png
+map_d woodplainold_colour_dxt1.png
+newmtl shipwood1c
+Kd 1 1 1
+map_Kd shipwood1_colour_bc1.png
+map_d shipwood1_colour_bc1.png
+newmtl plankflooroldc
+Kd 1 1 1
+map_Kd plankfloorold_colour.png
+map_d plankfloorold_colour.png
+newmtl ropec
+Kd 1 1 1
+map_Kd rope_colour_dxt1.png
+map_d rope_colour_dxt1.png
+newmtl shipwood2c
+Kd 1 1 1
+map_Kd shipwood2_colour_dxt1.png
+map_d shipwood2_colour_dxt1.png

@@ -1,0 +1,20 @@
+{
+  "animation": "run_sword",
+  "frameWidth": 234,
+  "frameHeight": 310,
+  "frameCount": 14,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 117,
+  "anchorY": 223,
+  "updatesPerFrame": 6,
+  "looping": true
+}

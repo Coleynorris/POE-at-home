@@ -1,0 +1,20 @@
+{
+  "animation": "walk1",
+  "frameWidth": 104,
+  "frameHeight": 174,
+  "frameCount": 14,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 52,
+  "anchorY": 136,
+  "updatesPerFrame": 6,
+  "looping": true
+}

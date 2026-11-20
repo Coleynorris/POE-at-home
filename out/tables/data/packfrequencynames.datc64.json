@@ -1,0 +1,34 @@
+[
+  {
+    "Id": "Rare",
+    "Frequency": 0.0,
+    "Text": {
+      "TableName": "ClientStrings",
+      "Id": "NecropolisPackFrequencyRare"
+    }
+  },
+  {
+    "Id": "Uncommon",
+    "Frequency": 0.4000000059604645,
+    "Text": {
+      "TableName": "ClientStrings",
+      "Id": "NecropolisPackFrequencyUncommon"
+    }
+  },
+  {
+    "Id": "Common",
+    "Frequency": 0.7200000286102295,
+    "Text": {
+      "TableName": "ClientStrings",
+      "Id": "NecropolisPackFrequencyCommon"
+    }
+  },
+  {
+    "Id": "VeryCommon",
+    "Frequency": 1.3799999952316284,
+    "Text": {
+      "TableName": "ClientStrings",
+      "Id": "NecropolisPackFrequencyVeryCommon"
+    }
+  }
+]

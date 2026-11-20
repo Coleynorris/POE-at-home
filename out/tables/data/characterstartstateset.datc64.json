@@ -1,0 +1,44 @@
+[
+  {
+    "Id": "DefaultCharacters"
+  },
+  {
+    "Id": "PVPPreCons"
+  },
+  {
+    "Id": "Act2TownStart"
+  },
+  {
+    "Id": "Act3TownStart"
+  },
+  {
+    "Id": "Act4TownStart"
+  },
+  {
+    "Id": "EternalLaboratoryStart"
+  },
+  {
+    "Id": "Nothing"
+  },
+  {
+    "Id": "BLAMTRace"
+  },
+  {
+    "Id": "ConsoleDemo"
+  },
+  {
+    "Id": "ExileRoyale"
+  },
+  {
+    "Id": "EndlessDelve"
+  },
+  {
+    "Id": "EndlessHeist"
+  },
+  {
+    "Id": "_MOBILE1"
+  },
+  {
+    "Id": "_MOBILE2"
+  }
+]

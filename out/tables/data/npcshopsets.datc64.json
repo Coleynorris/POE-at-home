@@ -1,0 +1,835 @@
+[
+  {
+    "Id": "A1_Weapons",
+    "unknown_0": 0,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A1_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A1_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A1_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A2_Weapons",
+    "unknown_0": 3,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A2_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A2_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A2_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A3_Weapons",
+    "unknown_0": 5,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A3_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A3_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A3_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A4_Weapons",
+    "unknown_0": 7,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A4_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A4_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A4_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A5_Weapons",
+    "unknown_0": 9,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A5_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A5_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A5_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A6_Weapons",
+    "unknown_0": 11,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A6_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A6_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A6_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A7_Weapons",
+    "unknown_0": 13,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A7_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A7_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A7_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A8_Weapons",
+    "unknown_0": 15,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A8_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A8_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A8_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A9_Weapons",
+    "unknown_0": 17,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A9_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A9_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A9_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A10_Weapons",
+    "unknown_0": 19,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A10_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A10_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A10_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Epilogue_Weapons",
+    "unknown_0": 21,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Epilogue_Weapons"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Epilogue_Weapons_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Epilogue_Weapons_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A1_Magic",
+    "unknown_0": 1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A1_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A1_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A1_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A2_Magic",
+    "unknown_0": 2,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A2_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A2_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A2_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A3_Magic",
+    "unknown_0": 4,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A3_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A3_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A3_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A4_Magic",
+    "unknown_0": 6,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A4_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A4_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A4_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A5_Magic",
+    "unknown_0": 8,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A5_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A5_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A5_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A6_Magic",
+    "unknown_0": 10,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A6_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A6_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A6_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A7_Magic",
+    "unknown_0": 12,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A7_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A7_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A7_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A8_Magic",
+    "unknown_0": 14,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A8_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A8_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A8_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A9_Magic",
+    "unknown_0": 16,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A9_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A9_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A9_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A10_Magic",
+    "unknown_0": 18,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "A10_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "A10_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "A10_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Epilogue_Magic",
+    "unknown_0": 20,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Epilogue_Magic"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Epilogue_Magic_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Epilogue_Magic_HardMode_Gold"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Cadiro",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Cadiro"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Cadiro"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Cadiro"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "CadiroHigh",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "CadiroHigh"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "CadiroHigh"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "CadiroHigh"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "CadiroMedium",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "CadiroMedium"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "CadiroMedium"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "CadiroMedium"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "CadiroLow",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "CadiroLow"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "CadiroLow"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "CadiroLow"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Einhar",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Einhar"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Einhar"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Einhar"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "EndlessDelve",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "EndlessDelve"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "EndlessDelve"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "EndlessDelve"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "EndlessHeistContracts",
+    "unknown_0": 23,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "EndlessHeistContracts"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "EndlessHeistContracts"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "EndlessHeistContracts"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "ExpeditionDealer",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionDealer"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionDealer_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionDealer_HardMode"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "ExpeditionGambler",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionGambler"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionGambler_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionGambler_HardMode"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "ExpeditionHaggler",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionHaggler"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionHaggler_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionHaggler_HardMode"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "ExpeditionSaga",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionSaga"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionSaga_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "ExpeditionSaga_HardMode"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Kirac",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Kirac"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Kirac_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Kirac_HardMode"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Siosa",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Siosa"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Siosa_HardMode"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Siosa_HardMode"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Whakano",
+    "unknown_0": 22,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Whakano"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Whakano"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Whakano"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A6_LillyRoth",
+    "unknown_0": 29,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "LillyRoth"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "NoRandomItems"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "NoRandomItems"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "A10_LillyRoth",
+    "unknown_0": 33,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "LillyRoth"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "NoRandomItems"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "NoRandomItems"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Epilogue_LillyRoth",
+    "unknown_0": 34,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "LillyRoth"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "NoRandomItems"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "NoRandomItems"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Azmeri_Warden",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_Warden"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_Warden"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_Warden"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Azmeri_VoodooShaman",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_VoodooShaman"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_VoodooShaman"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_VoodooShaman"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Azmeri_Primalist",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_Primalist"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_Primalist"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_Primalist"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Azmeri_UniqueDealer",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_UniqueDealer"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_UniqueDealer"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_UniqueDealer"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Azmeri_UniqueDealerMaps",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_UniqueDealerMaps"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_UniqueDealer"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Azmeri_UniqueDealer"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "VaalUniqueDealer",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "VaalUniqueDealer"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "VaalUniqueDealer"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "VaalUniqueDealer"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Necropolis_GraveKeeper",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Necropolis_GraveKeeper"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Necropolis_GraveKeeper"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Necropolis_GraveKeeper"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "MTXCart_SnakeOilVendor",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "MTXCart_SnakeOilVendor"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "MTXCart_SnakeOilVendor"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "MTXCart_SnakeOilVendor"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "Village_Gamble",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "Village_Gamble"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "Village_Gamble"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "Village_Gamble"
+    },
+    "unknown_1": -1
+  },
+  {
+    "Id": "CrueltySupporterPack_Gamble",
+    "unknown_0": -1,
+    "Shop": {
+      "TableName": "NPCShop",
+      "Id": "CrueltySupporterPack_Gamble"
+    },
+    "ShopRuthless": {
+      "TableName": "NPCShop",
+      "Id": "CrueltySupporterPack_Gamble"
+    },
+    "ShopRuthlessGold": {
+      "TableName": "NPCShop",
+      "Id": "CrueltySupporterPack_Gamble"
+    },
+    "unknown_1": -1
+  }
+]

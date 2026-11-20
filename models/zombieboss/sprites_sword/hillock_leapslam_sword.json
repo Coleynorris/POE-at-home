@@ -1,0 +1,20 @@
+{
+  "animation": "leapslam_sword",
+  "frameWidth": 330,
+  "frameHeight": 584,
+  "frameCount": 16,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 165,
+  "anchorY": 462,
+  "updatesPerFrame": 6,
+  "looping": false
+}

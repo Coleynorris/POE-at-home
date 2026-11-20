@@ -1,0 +1,14 @@
+OneHandMace1 Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/OneHandMace1.dds
+OneHandSword1 Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/OneHandSword1.dds
+TwoHandMace1 Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace1.dds
+ShieldStr1 Art/2DItems/Armours/Shields/ShieldStr1.dds
+HelmetStr1 Art/2DItems/Armours/Helmets/HelmetStr1.dds
+BodyStr1A Art/2DItems/Armours/BodyArmours/BodyStr1A.dds
+GlovesStr1 Art/2DItems/Armours/Gloves/GlovesStr1.dds
+BootsStr1 Art/2DItems/Armours/Boots/BootsStr1.dds
+Belt1 Art/2DItems/Belts/Belt1.dds
+Amulet2 Art/2DItems/Amulets/Amulet2.dds
+Ring1 Art/2DItems/Rings/Ring1.dds
+FlaskLife1New Art/2DItems/Flasks/lifeflask1.dds
+FlaskMana1New Art/2DItems/Flasks/manaflask1.dds
+CurrencyIdentification Art/2DItems/Currency/CurrencyIdentification.dds

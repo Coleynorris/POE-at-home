@@ -1,0 +1,20 @@
+{
+  "animation": "flinch_unarmed",
+  "frameWidth": 134,
+  "frameHeight": 232,
+  "frameCount": 8,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 67,
+  "anchorY": 183,
+  "updatesPerFrame": 6,
+  "looping": false
+}

@@ -1,0 +1,402 @@
+[
+  {
+    "Level": 1,
+    "Life": 33
+  },
+  {
+    "Level": 2,
+    "Life": 34
+  },
+  {
+    "Level": 3,
+    "Life": 35
+  },
+  {
+    "Level": 4,
+    "Life": 36
+  },
+  {
+    "Level": 5,
+    "Life": 37
+  },
+  {
+    "Level": 6,
+    "Life": 38
+  },
+  {
+    "Level": 7,
+    "Life": 39
+  },
+  {
+    "Level": 8,
+    "Life": 40
+  },
+  {
+    "Level": 9,
+    "Life": 41
+  },
+  {
+    "Level": 10,
+    "Life": 42
+  },
+  {
+    "Level": 11,
+    "Life": 43
+  },
+  {
+    "Level": 12,
+    "Life": 44
+  },
+  {
+    "Level": 13,
+    "Life": 45
+  },
+  {
+    "Level": 14,
+    "Life": 46
+  },
+  {
+    "Level": 15,
+    "Life": 47
+  },
+  {
+    "Level": 16,
+    "Life": 48
+  },
+  {
+    "Level": 17,
+    "Life": 49
+  },
+  {
+    "Level": 18,
+    "Life": 50
+  },
+  {
+    "Level": 19,
+    "Life": 51
+  },
+  {
+    "Level": 20,
+    "Life": 52
+  },
+  {
+    "Level": 21,
+    "Life": 53
+  },
+  {
+    "Level": 22,
+    "Life": 54
+  },
+  {
+    "Level": 23,
+    "Life": 55
+  },
+  {
+    "Level": 24,
+    "Life": 56
+  },
+  {
+    "Level": 25,
+    "Life": 57
+  },
+  {
+    "Level": 26,
+    "Life": 58
+  },
+  {
+    "Level": 27,
+    "Life": 59
+  },
+  {
+    "Level": 28,
+    "Life": 60
+  },
+  {
+    "Level": 29,
+    "Life": 61
+  },
+  {
+    "Level": 30,
+    "Life": 62
+  },
+  {
+    "Level": 31,
+    "Life": 63
+  },
+  {
+    "Level": 32,
+    "Life": 64
+  },
+  {
+    "Level": 33,
+    "Life": 65
+  },
+  {
+    "Level": 34,
+    "Life": 66
+  },
+  {
+    "Level": 35,
+    "Life": 67
+  },
+  {
+    "Level": 36,
+    "Life": 68
+  },
+  {
+    "Level": 37,
+    "Life": 69
+  },
+  {
+    "Level": 38,
+    "Life": 70
+  },
+  {
+    "Level": 39,
+    "Life": 71
+  },
+  {
+    "Level": 40,
+    "Life": 72
+  },
+  {
+    "Level": 41,
+    "Life": 73
+  },
+  {
+    "Level": 42,
+    "Life": 74
+  },
+  {
+    "Level": 43,
+    "Life": 75
+  },
+  {
+    "Level": 44,
+    "Life": 76
+  },
+  {
+    "Level": 45,
+    "Life": 77
+  },
+  {
+    "Level": 46,
+    "Life": 78
+  },
+  {
+    "Level": 47,
+    "Life": 79
+  },
+  {
+    "Level": 48,
+    "Life": 80
+  },
+  {
+    "Level": 49,
+    "Life": 81
+  },
+  {
+    "Level": 50,
+    "Life": 82
+  },
+  {
+    "Level": 51,
+    "Life": 83
+  },
+  {
+    "Level": 52,
+    "Life": 84
+  },
+  {
+    "Level": 53,
+    "Life": 85
+  },
+  {
+    "Level": 54,
+    "Life": 86
+  },
+  {
+    "Level": 55,
+    "Life": 87
+  },
+  {
+    "Level": 56,
+    "Life": 88
+  },
+  {
+    "Level": 57,
+    "Life": 89
+  },
+  {
+    "Level": 58,
+    "Life": 90
+  },
+  {
+    "Level": 59,
+    "Life": 91
+  },
+  {
+    "Level": 60,
+    "Life": 92
+  },
+  {
+    "Level": 61,
+    "Life": 93
+  },
+  {
+    "Level": 62,
+    "Life": 94
+  },
+  {
+    "Level": 63,
+    "Life": 95
+  },
+  {
+    "Level": 64,
+    "Life": 96
+  },
+  {
+    "Level": 65,
+    "Life": 97
+  },
+  {
+    "Level": 66,
+    "Life": 98
+  },
+  {
+    "Level": 67,
+    "Life": 99
+  },
+  {
+    "Level": 68,
+    "Life": 100
+  },
+  {
+    "Level": 69,
+    "Life": 100
+  },
+  {
+    "Level": 70,
+    "Life": 100
+  },
+  {
+    "Level": 71,
+    "Life": 100
+  },
+  {
+    "Level": 72,
+    "Life": 100
+  },
+  {
+    "Level": 73,
+    "Life": 100
+  },
+  {
+    "Level": 74,
+    "Life": 100
+  },
+  {
+    "Level": 75,
+    "Life": 100
+  },
+  {
+    "Level": 76,
+    "Life": 100
+  },
+  {
+    "Level": 77,
+    "Life": 100
+  },
+  {
+    "Level": 78,
+    "Life": 100
+  },
+  {
+    "Level": 79,
+    "Life": 100
+  },
+  {
+    "Level": 80,
+    "Life": 100
+  },
+  {
+    "Level": 81,
+    "Life": 100
+  },
+  {
+    "Level": 82,
+    "Life": 100
+  },
+  {
+    "Level": 83,
+    "Life": 100
+  },
+  {
+    "Level": 84,
+    "Life": 100
+  },
+  {
+    "Level": 85,
+    "Life": 100
+  },
+  {
+    "Level": 86,
+    "Life": 100
+  },
+  {
+    "Level": 87,
+    "Life": 100
+  },
+  {
+    "Level": 88,
+    "Life": 100
+  },
+  {
+    "Level": 89,
+    "Life": 100
+  },
+  {
+    "Level": 90,
+    "Life": 100
+  },
+  {
+    "Level": 91,
+    "Life": 100
+  },
+  {
+    "Level": 92,
+    "Life": 100
+  },
+  {
+    "Level": 93,
+    "Life": 100
+  },
+  {
+    "Level": 94,
+    "Life": 100
+  },
+  {
+    "Level": 95,
+    "Life": 100
+  },
+  {
+    "Level": 96,
+    "Life": 100
+  },
+  {
+    "Level": 97,
+    "Life": 100
+  },
+  {
+    "Level": 98,
+    "Life": 100
+  },
+  {
+    "Level": 99,
+    "Life": 100
+  },
+  {
+    "Level": 100,
+    "Life": 100
+  }
+]

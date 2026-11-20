@@ -1,0 +1,20 @@
+{
+  "animation": "extract",
+  "frameWidth": 194,
+  "frameHeight": 276,
+  "frameCount": 19,
+  "rows": [
+    "DOWN",
+    "DOWN_LEFT",
+    "LEFT",
+    "UP_LEFT",
+    "UP",
+    "UP_RIGHT",
+    "RIGHT",
+    "DOWN_RIGHT"
+  ],
+  "anchorX": 97,
+  "anchorY": 205,
+  "updatesPerFrame": 6,
+  "looping": false
+}

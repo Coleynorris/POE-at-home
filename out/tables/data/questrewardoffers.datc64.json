@@ -1,0 +1,2720 @@
+[
+  {
+    "Id": "a1q1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q1"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q1-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q5-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q5b",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q5-QuestReward2Taken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": true,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q4"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q4-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q4b",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q4"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q4-QuestReward2Taken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": true,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q8",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q8"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q7",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q7"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q2-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q2b",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q2-NessaRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q6"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q3"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a1q3-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a1q9",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a1q9"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a2q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q5"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a2q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q6"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q6-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a2q10",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q10"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q10-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a2q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q4"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a2q4-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a2q9b_tencent",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q9"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "TencentTutorial-a2q9b_tencent-RewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": true,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": true,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a2q7",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a2q7"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q1"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q1-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q11",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q11"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q4"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q4-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q5"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q8",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q8"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q8-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q12",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q12"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q12-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q13",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q13"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a3q13-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a3q9",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a3q9"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "d2c1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "d2c1"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "SiosaChatPainting"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "d2c2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "d2c2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "SiosaChatDoryani"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a4q1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a4q1"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a4q3q4-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a4q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a4q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a4q2-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a4q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a4q6"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a4q6b_tencent",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a4q6"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "TencentTutorial-a4q6b_tencent-RewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": true,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": true,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "bandit_respec",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "bandit_respec"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a5q1b",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q1b"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q1-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a5q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q2-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a5q3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a5q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q4"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q4-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a5q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a5q5-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a5q7",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a5q7"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a6q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a6q2-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a6q3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a6q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q4"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a6q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a6q5-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a6q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q6"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a6q7",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a6q7"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a7q2-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a7q5-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q6"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q8",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q8"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a7q8-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q8_offer",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q8"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a7q9",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a7q9"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a8q1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q1"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a8q1-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a8q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q4"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a8q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a8q5-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a8q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q6"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a8q7",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a8q7"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a9q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a9q3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q3"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a9q3-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a9q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q4"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a9q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q5"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a9q5_offer",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a9q5"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a10q1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q1"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a10q1-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a10q2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q2"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a10q2-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a10q3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a10q4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q4"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a10q5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q5"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "a10q5-QuestRewardTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "a10q6",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "a10q6"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "atlas",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "kirac_atlas"
+    },
+    "QuestFlag": null,
+    "unknown_0": 216,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_tutorial",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_tutorial"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_karst2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_karst2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_karst3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_karst3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_tibbs2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_tibbs2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_tullina2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_tullina2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_faustus2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_faustus2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_kurai4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_kurai4"
+    },
+    "QuestFlag": null,
+    "unknown_0": 871,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_karst1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_karst1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 942,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_karst2_2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_karst2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 943,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_karst3_2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_karst3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 944,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_tibbs1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_tibbs1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 945,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_tibbs2_2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_tibbs2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 946,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_huck1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_huck1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 947,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_huck2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_huck2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 948,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_vinderi1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_vinderi1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 949,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_vinderi2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_vinderi2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 950,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_gianna1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_gianna1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 951,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_gianna2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_gianna2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 952,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_tullina1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_tullina1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 953,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_tullina2_2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_tullina2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 954,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_niles1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_niles1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 955,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_niles2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_niles2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 956,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_nenet1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_nenet1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 957,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_nenet2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_nenet2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 958,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_isla1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_isla1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 959,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_isla2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_isla2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 960,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_isla3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_isla3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 961,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_adiyah1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_adiyah1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 962,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_adiyah2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_adiyah2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 963,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_adiyah3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_adiyah3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 964,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_whakano1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_whakano1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 965,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_whakano2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_whakano2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 966,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_whakano3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_whakano3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 967,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_faustus1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_faustus1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 968,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_faustus2_2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_faustus2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 969,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_faustus3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_faustus3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 970,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_kurai1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_kurai1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 971,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_kurai2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_kurai2"
+    },
+    "QuestFlag": null,
+    "unknown_0": 972,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "heist_quest_kurai3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "heist_quest_kurai3"
+    },
+    "QuestFlag": null,
+    "unknown_0": 973,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "hellscape_tutorial1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "hellscape_tutorial1"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "voidstones",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "voidstones"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeVoidstones"
+    },
+    "unknown_1": true,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "maven",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "maven_boss"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "uberelder",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "uberelder"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "tangle",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "tangle"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "cleansing_fire",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "cleansing_fire"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "tangle_infinite_hunger",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "tangle"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "cleansing_fire_black_star",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "cleansing_fire"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "memory_boss1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "ThreadsOfTheOriginator"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "memory_boss2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "ThreadsOfTheOriginator"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "memory_boss3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "ThreadsOfTheOriginator"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "memory_astrolabe",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "ThreadsOfTheOriginator"
+    },
+    "QuestFlag": null,
+    "unknown_0": 714,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "sanctum_free_relic",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "sanctum_intro"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1032,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageMiningTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_tutorial"
+    },
+    "QuestFlag": null,
+    "unknown_0": 717,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageShippingTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_shipping"
+    },
+    "QuestFlag": null,
+    "unknown_0": 732,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageSmeltingTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_smelting"
+    },
+    "QuestFlag": null,
+    "unknown_0": 876,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageFarmingTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_farming"
+    },
+    "QuestFlag": null,
+    "unknown_0": 878,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageDisenchantingTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_disenchanting"
+    },
+    "QuestFlag": null,
+    "unknown_0": 368,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageMapRunningTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_mapping"
+    },
+    "QuestFlag": null,
+    "unknown_0": 345,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "VillageRecruitmentTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "settlers_tutorial"
+    },
+    "QuestFlag": null,
+    "unknown_0": 733,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterTutorialReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterTutorial"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "DeepwaterNPCQuestItemTaken"
+    },
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItem"
+    },
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterCraftingTutorial1",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterFairgravesAllflameQuest"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1863,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterCraftingTutorial2",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterFairgravesAllflameQuest"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1864,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterCraftingTutorial3",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterFairgravesAllflameQuest"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1865,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterCraftingTutorial4",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterFairgravesAllflameQuest"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "DeepwaterTutorialRingTaken"
+    },
+    "unknown_0": 1870,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterCraftingTutorial5",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterFairgravesAllflameQuest"
+    },
+    "QuestFlag": {
+      "TableName": "QuestFlags",
+      "Id": "DeepwaterTutorialOrbTaken"
+    },
+    "unknown_0": 1871,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterTutorialPityReward",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterTutorial"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1880,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": false,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterVelkaAllflame",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterVelkaQuest"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterVoyageRewardFallback",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterTutorial"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": null,
+    "unknown_1": false,
+    "unknown_2": true,
+    "RewardWindowTitle": null,
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  },
+  {
+    "Id": "DeepwaterCursedDucat",
+    "QuestKey": {
+      "TableName": "Quest",
+      "Id": "DeepwaterVelkaQuest"
+    },
+    "QuestFlag": null,
+    "unknown_0": 1990,
+    "RewardWindowTake": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTakeNPCItems"
+    },
+    "unknown_1": true,
+    "unknown_2": true,
+    "RewardWindowTitle": {
+      "TableName": "ClientStrings",
+      "Id": "QuestRewardsWindowTitleOfferNPC"
+    },
+    "unknown_3": false,
+    "unknown_4": false,
+    "unknown_5": false,
+    "unknown_6": false,
+    "unknown_7": null
+  }
+]
