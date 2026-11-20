@@ -573,8 +573,20 @@ public class Player extends Creature implements Damageable {
         return false;
     }
 
+    // Entering a town: full life and mana, and every equipped flask full of charges (W:Town,
+    // W:Flask; full life and mana on entry is the project's rule, unverified in the game).
+    public void refillInTown() {
+        life = getMaximumLife();
+        mana = getMaximumMana();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            Item item = equipment.get(slot);
+            if (item != null && item.getKind() == Item.Kind.FLASK) {
+                item.setCharges(item.getBase().getMaxCharges());
+            }
+        }
+    }
+
     // Every equipped flask gains charges (on killing a monster), parts of a charge included.
-    // TODO: entering a town refills every flask (no town yet).
     public void gainFlaskCharges(double amount) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             Item item = equipment.get(slot);

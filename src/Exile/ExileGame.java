@@ -18,7 +18,7 @@ public class ExileGame extends Game {
     private static final int TEXT_SIZE = 28;
 
     private static final String FIRST_AREA = "1_1_1";
-    // The plain map that stands in for areas not built yet (Lioneye's Watch for now).
+    // The plain map for tests; an area that names it in the area file says so when entered.
     private static final String TEST_MAP = "test_room";
     // The loading screen shows at least half a second (spec 026), longer if the zone needs it.
     public static final int LOADING_MIN_UPDATES = 30;
@@ -47,6 +47,10 @@ public class ExileGame extends Game {
     // frame or the copy to the window), for capture scenarios that compare frame times.
     private long frameStart;
     private long lastFrameNanos;
+    private long lastGcMillis;
+    private long scenarioStart;
+    private long drawStart;
+    private static final long SLOW_FRAME_NANOS = 50_000_000;
 
     @Override
     public void initialize() {
@@ -55,6 +59,13 @@ public class ExileGame extends Game {
         mouse = new MouseController();
         addMouseController(mouse);
         act1 = AreaGraph.load("areas/act1.areas");
+        // The loading pictures of the areas that can be entered are read now: read when an
+        // exit is taken, the picture held that frame for about 100 ms.
+        for (AreaDefinition area : act1.getAreas()) {
+            if (area.hasMap()) {
+                loadingPicture(area);
+            }
+        }
         minimap = new Minimap();
         player = new Player(CharacterClass.MARAUDER, 0, 0);
         if (FrameCapture.isEnabled()) {
@@ -99,10 +110,12 @@ public class ExileGame extends Game {
         if (travel != null) {
             enter(travel, false, zone.getArea().getId());
         }
+        scenarioStart = System.nanoTime();
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
             captureScenario.update(this, updatesInZone);
         }
+        drawStart = System.nanoTime();
     }
 
     // In a capture run, a scenario made of several (CaptureScenario.takeStop) goes on to
@@ -175,6 +188,24 @@ public class ExileGame extends Game {
             canvas.drawString(place.x - canvas.getTextWidth(fps), place.y, fps, Color.WHITE);
         }
         lastFrameNanos = System.nanoTime() - frameStart;
+        // A frame over the limit: where its time went, and the garbage collector's share.
+        long gcMillis = gcMillis();
+        if (zone != null && lastFrameNanos > SLOW_FRAME_NANOS) {
+            System.out.printf(java.util.Locale.ROOT, "Slow frame %.1f ms (game update %.1f, scenario %.1f, draw %.1f):"
+                            + " %s, gc %d ms%n", lastFrameNanos / 1e6, (scenarioStart - frameStart) / 1e6,
+                    (drawStart - scenarioStart) / 1e6, (System.nanoTime() - drawStart) / 1e6, zone.describeStages(),
+                    gcMillis - lastGcMillis);
+        }
+        lastGcMillis = gcMillis;
+    }
+
+    private static long gcMillis() {
+        long total = 0;
+        for (java.lang.management.GarbageCollectorMXBean collector
+                : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+            total += Math.max(0, collector.getCollectionTime());
+        }
+        return total;
     }
 
     // Milliseconds the previous frame spent in update and draw.

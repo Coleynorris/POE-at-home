@@ -39,6 +39,8 @@ public class SceneManager {
             }
         }, "scene-loader");
         loader.setDaemon(true);
+        // Below the frame loop's priority (which it would inherit): the loading screen keeps its pace.
+        loader.setPriority(Thread.NORM_PRIORITY);
         loader.start();
     }
 

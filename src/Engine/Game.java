@@ -24,6 +24,9 @@ public abstract class Game {
     }
 
     private void run() {
+        // The frame loop goes before the background work (loading, painting ahead) and other
+        // programs: a thread taken off the processor for a while makes a frame that hitches.
+        Thread.currentThread().setPriority(Thread.MAX_PRIORITY);
         gameTime = new GameTime();
         while (playing) {
             update();

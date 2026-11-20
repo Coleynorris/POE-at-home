@@ -169,8 +169,10 @@ public class ZoneScene extends Scene {
     private Terrain terrain;
     private ZoneObjects objects;
     private Player player;
-    private final Hud hud = new Hud();
-    private final DeathPanel deathPanel = new DeathPanel();
+    // Made in load, under the loading screen: they read and scale their pictures, which held
+    // the frame that takes an exit for about 100 ms when they were made with the zone.
+    private Hud hud;
+    private DeathPanel deathPanel;
     // The player was dead at the last update (to catch the moment of death).
     private boolean wasDead;
     private final Minimap minimap;
@@ -228,6 +230,8 @@ public class ZoneScene extends Scene {
     private boolean swungAtTarget;
     // Plain swings started (Space, a click on a monster, Shift + click), for capture scenarios.
     private int swingCount;
+    // Skill and attack uses refused because the zone is a town, for capture scenarios.
+    private int refusedInTown;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
@@ -283,6 +287,8 @@ public class ZoneScene extends Scene {
 
     @Override
     public void load() {
+        hud = new Hud();
+        deathPanel = new DeathPanel();
         instance = cache.enter(area);
         map = instance.getMap();
         terrain = Terrain.load(map);
@@ -317,6 +323,17 @@ public class ZoneScene extends Scene {
         player.placeAt(instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
         player.refreshSkills();
+        if (area.isTown()) {
+            // Every visit to a town refills life, mana and the flasks; a town never resets
+            // (InstanceCache) and has no monsters (AreaInstance).
+            player.refillInTown();
+            System.out.println("Entered the town " + area.getName() + ": life, mana and flasks full, "
+                    + instance.countLivingMonsters() + " monsters, the instance never expires");
+        }
+        String music = map.getSettings().getProperty("music");
+        if (music != null && !music.isBlank()) {
+            System.out.println("Music of " + area.getName() + ": " + music.trim() + " (not played: no sound yet)");
+        }
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
@@ -343,8 +360,32 @@ public class ZoneScene extends Scene {
         cache.leave(instance);
     }
 
+    // How long the last frame spent in each stage, so a slow frame can be told apart
+    // (ExileGame prints them for a frame over its limit).
+    private static final String[] STAGES = {"update", "movement", "explored", "terrain", "world", "minimap", "hud"};
+    private final long[] stageNanos = new long[STAGES.length];
+    private long stageStart;
+
+    private void endStage(int stage) {
+        long now = System.nanoTime();
+        stageNanos[stage] = now - stageStart;
+        stageStart = now;
+    }
+
+    // The stages of the last frame, in milliseconds, e.g. "update 0.4, terrain 1.2, ...".
+    public String describeStages() {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < STAGES.length; i++) {
+            text.append(i == 0 ? "" : ", ").append(STAGES[i]).append(' ')
+                    .append(String.format(java.util.Locale.ROOT, "%.1f", stageNanos[i] / 1e6));
+        }
+        return text.toString();
+    }
+
     @Override
     public void update() {
+        java.util.Arrays.fill(stageNanos, 0);
+        stageStart = System.nanoTime();
         boolean treePressed = gamePad.isPassiveTreePressed();
         if (treePressed && !treeWasPressed) {
             treeScreen.toggle();
@@ -390,7 +431,9 @@ public class ZoneScene extends Scene {
             hitMonster(monster, hit, stats);
             return true;
         });
+        endStage(0);
         updateMovement();
+        endStage(1);
         updatePickUp();
         updateTalk();
         updateContainerTarget();
@@ -420,12 +463,15 @@ public class ZoneScene extends Scene {
         // After every flag this update may have set: the tracker sees them this frame.
         questTracker.update(1 / UPDATES_PER_SECOND);
         camera.centerOn(player.getFeetX(), player.getFeetY());
-        // The ground around the player is explored, whether the minimap shows or not.
-        instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
         // Monsters, projectiles and ground items added or removed during this update join or
         // leave now, once, after every loop over them is done.
         instance.applyChanges();
         effects.applyChanges();
+        stageNanos[0] += System.nanoTime() - stageStart;
+        stageStart = System.nanoTime();
+        // The ground around the player is explored, whether the minimap shows or not.
+        instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
+        endStage(2);
     }
 
     @Override
@@ -435,8 +481,10 @@ public class ZoneScene extends Scene {
             treeScreen.draw(canvas, mouse.getX(), mouse.getY());
             return;
         }
+        stageStart = System.nanoTime();
         camera.apply(canvas);
         terrain.draw(canvas, camera);
+        endStage(3);
         // Objects lying on the ground first; standing ones are sorted with the characters.
         for (Decoration decoration : objects.visibleTo(camera)) {
             if (decoration.isFlat()) {
@@ -518,7 +566,9 @@ public class ZoneScene extends Scene {
             // The world goes dark behind the death panel; the HUD stays bright.
             deathPanel.drawDarkening(canvas);
         }
+        endStage(4);
         drawHud(canvas);
+        endStage(6);
     }
 
     // Once a second: a living Hillock within SEEN_HILLOCK_RANGE of the player sets
@@ -1469,11 +1519,16 @@ public class ZoneScene extends Scene {
     // Space: a plain swing toward the cursor (no gem, no mana). Skill bar keys (Q W E R T by
     // default, see SkillBar): the skill in that slot, held to repeat, if there is mana.
     // The animation plays at the skill's speed; part-way through, the skill takes effect.
+    // In a town neither is used (W:Town): the press is only counted (refusedInTown).
     private void updateAttack() {
         boolean attackPressed = gamePad.isAttackPressed();
         if (attackPressed && !attackWasPressed && player.canAct()) {
-            aim();
-            swing();
+            if (area.isTown()) {
+                refusedInTown++;
+            } else {
+                aim();
+                swing();
+            }
         }
         attackWasPressed = attackPressed;
         // No skill while the key binding screen waits for a key.
@@ -1539,7 +1594,9 @@ public class ZoneScene extends Scene {
             if (Math.hypot(dx, dy) <= player.getReach()) {
                 hasTarget = false;
                 route = null;
-                if (player.canAct()) {
+                if (player.canAct() && area.isTown()) {
+                    refusedInTown++;
+                } else if (player.canAct()) {
                     aimX = dx;
                     aimY = dy;
                     player.face(Facing.fromVector(dx, dy));
@@ -1558,7 +1615,9 @@ public class ZoneScene extends Scene {
             hasTarget = false;
             route = null;
             pickingUp = null;
-            if (player.canAct() && inventoryPanel.getHeld() == null) {
+            if (player.canAct() && inventoryPanel.getHeld() == null && area.isTown()) {
+                refusedInTown++;
+            } else if (player.canAct() && inventoryPanel.getHeld() == null) {
                 aimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
                 aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
                 player.face(Facing.fromVector(aimX, aimY));
@@ -1570,6 +1629,16 @@ public class ZoneScene extends Scene {
     // Plain swings started since the zone was made (capture scenarios count them).
     public int getSwingCount() {
         return swingCount;
+    }
+
+    // Updates in which a skill or attack was asked for in a town and refused (capture scenarios).
+    public int getRefusedInTown() {
+        return refusedInTown;
+    }
+
+    // Skill effects now in the zone (capture scenarios count them).
+    public SkillEffects getEffects() {
+        return effects;
     }
 
     // The monster a left click is attacking, or null (capture scenarios).
@@ -1586,6 +1655,11 @@ public class ZoneScene extends Scene {
             Skill skill = bar.skillIn(slot, player.getSkills());
             if (skill == null) {
                 continue;
+            }
+            // No skill can be used in a town: nothing is cast and no mana is spent.
+            if (area.isTown()) {
+                refusedInTown++;
+                return;
             }
             // A skill that needs a shield (Shield Crush) is not used without one: no mana is
             // spent, and the line in the middle of the screen says why.
@@ -2010,6 +2084,7 @@ public class ZoneScene extends Scene {
     private void drawHud(Canvas canvas) {
         // The minimap first: the windows are drawn over it.
         minimap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing());
+        endStage(5);
         // The gems' "+" entries sit at the right edge (left of the inventory while it is open).
         hud.setGemEntryRight(inventoryPanel.isOpen() ? inventoryPanel.getLeft() : Config.GAME_WIDTH);
         canvas.setFontSize(TEXT_SIZE);

@@ -90,6 +90,8 @@ public class Hillock extends Monster {
                 }
             }, LOADER_NAME);
             loader.setDaemon(true);
+            // Below the frame loop's priority, which the thread would inherit from it.
+            loader.setPriority(Thread.NORM_PRIORITY);
             loader.start();
         }
         if (form == Form.UNARMED && canAct() && isChasing() && getLife() <= getMaximumLife() * EXTRACT_AT_LIFE) {

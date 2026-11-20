@@ -53,6 +53,8 @@ public class Terrain {
     private static final ExecutorService PAINTER = Executors.newSingleThreadExecutor(job -> {
         Thread thread = new Thread(job, "terrain-painter");
         thread.setDaemon(true);
+        // Below the frame loop's priority, which the thread would inherit from it.
+        thread.setPriority(Thread.NORM_PRIORITY);
         return thread;
     });
     // Test switch: paints missing pieces on the calling thread, as before the painter
