@@ -55,7 +55,14 @@ public enum ItemBase {
     MULTIPLE_PROJECTILES_GEM(GemType.MULTIPLE_PROJECTILES),
     INCREASED_AREA_OF_EFFECT_GEM(GemType.INCREASED_AREA_OF_EFFECT),
     // T:baseitemtypes Metadata/Items/Gems/SupportGemRuthless, picture Art/2DItems/Gems/Support/Ruthless.dds.
-    RUTHLESS_GEM(GemType.RUTHLESS);
+    RUTHLESS_GEM(GemType.RUTHLESS),
+    // Mercy Mission's support gems (T:questrewards r550-552): T:baseitemtypes r1976
+    // SupportGemChanceToBleed (Art/2DItems/Gems/Support/ChanceToBleed.dds), r1988 SupportGemOnslaught
+    // = Momentum Support (MomentumSupportGem.dds), r2000 SupportGemSpiritStrike = Ancestral Call
+    // Support (MirageStrike.dds), pictures from T:itemvisualidentity r10098, r10109, r10114.
+    CHANCE_TO_BLEED_GEM(GemType.CHANCE_TO_BLEED),
+    MOMENTUM_GEM(GemType.MOMENTUM),
+    ANCESTRAL_CALL_GEM(GemType.ANCESTRAL_CALL);
 
     private final String displayName;
     private final Item.Kind kind;

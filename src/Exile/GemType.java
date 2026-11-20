@@ -44,7 +44,38 @@ public enum GemType {
     // of this game. Cost multiplier 120 (T:grantedeffectsperlevel r51130). Its value: the
     // ruthless blow's damage, +70% final (T:grantedeffectstatsetsperlevel r50739,
     // support_ruthless_big_hit_damage_+%_final).
-    RUTHLESS("Ruthless Support", SocketColour.RED, "ruthless", 120, tags(SkillTag.STRIKE, SkillTag.SLAM), 70);
+    RUTHLESS("Ruthless Support", SocketColour.RED, "ruthless", 120, tags(SkillTag.STRIKE, SkillTag.SLAM), 70),
+    // The second reward of Mercy Mission (T:questrewards r550-552). Chance to Bleed: T:grantedeffects
+    // r6972 SupportChanceToBleed, Attribute STRENGTH, allowed types Attack; its value is
+    // support_chance_to_bleed_bleeding_damage_+%_final (more bleeding damage).
+    CHANCE_TO_BLEED("Chance to Bleed Support", SocketColour.RED, "chance_to_bleed", 120, tags(SkillTag.ATTACK),
+            tags(SkillTag.ATTACK), 10),
+    // Momentum: T:grantedeffects r8770 SupportMomentum, DEXTERITY, allowed types Attack (excluded
+    // Triggered: no triggered skill here). Value: attack speed per stack; second value: max
+    // stacks; third: the channelling stack time (read, unused).
+    MOMENTUM("Momentum Support", SocketColour.GREEN, "momentum", 110, tags(SkillTag.ATTACK), tags(SkillTag.ATTACK), 15),
+    // Ancestral Call: T:grantedeffects r9351 SupportAncestralCall, STRENGTH, allowed types
+    // MeleeSingleTarget (our Strike tag: T:activeskills gives it to heavy_strike r189 and
+    // molten_strike r453, not to ground_slam r6 or shield_crush r1747). Value:
+    // support_spirit_strike_damage_+%_final (negative: less damage). Its tags as the gem shows them.
+    ANCESTRAL_CALL("Ancestral Call Support", SocketColour.RED, "ancestral_call", 130, tags(SkillTag.STRIKE),
+            tags(SkillTag.MELEE, SkillTag.STRIKE), -19);
+
+    // Chance to Bleed's constant chance to cause bleeding with attack hits (T:grantedeffectstatsets
+    // r6976 bleed_on_hit_with_attacks_% = 25).
+    public static final int BLEED_CHANCE = 25;
+    // Momentum's constants (T:grantedeffectstatsets r8758): each stack lasts this long
+    // (support_momentum_base_buff_duration_ms), and a stack that ends gives this much increased
+    // movement speed (support_momentum_movement_speed_+%_per_stack_removed), for the same time
+    // (that time is not in the rows: unverified reading, reference F6).
+    public static final int MOMENTUM_DURATION_MILLIS = 1500;
+    public static final int MOMENTUM_MOVEMENT_PER_STACK = 15;
+    // Ancestral Call's extra strikes (T:grantedeffectstatsets r9335 melee_attack_number_of_spirit_strikes
+    // = 2). Where its extra targets may stand is not in the tables (reference F7, unverified): the
+    // spec's numbers, from the player's feet.
+    public static final int SPIRIT_STRIKES = 2;
+    public static final double SPIRIT_STRIKE_RANGE = 250;
+    public static final double SPIRIT_STRIKE_MIN_DISTANCE = 60;
 
     // Ruthless Support's other level 1 numbers. Every this many uses is a ruthless blow
     // (T:grantedeffectstatsets r8757 support_ruthless_big_hit_max_count = 3); a ruthless blow
@@ -78,6 +109,8 @@ public enum GemType {
     private final String picture;
     private final boolean support;
     private final Set<SkillTag> tags;
+    // The tags the gem's tooltip shows (a support: when they differ from the tags it supports).
+    private final Set<SkillTag> shownTags;
     private final int manaCost;
     private final double effectiveness;
     private final double attackSpeedChange;
@@ -94,6 +127,7 @@ public enum GemType {
         this.picture = picture;
         this.support = false;
         this.tags = tags;
+        this.shownTags = tags;
         this.manaCost = manaCost;
         this.effectiveness = effectiveness;
         this.attackSpeedChange = attackSpeedChange;
@@ -105,11 +139,17 @@ public enum GemType {
     }
 
     GemType(String displayName, SocketColour colour, String picture, int costMultiplier, Set<SkillTag> supports, double value) {
+        this(displayName, colour, picture, costMultiplier, supports, supports, value);
+    }
+
+    GemType(String displayName, SocketColour colour, String picture, int costMultiplier, Set<SkillTag> supports,
+            Set<SkillTag> shownTags, double value) {
         this.displayName = displayName;
         this.colour = colour;
         this.picture = picture;
         this.support = true;
         this.tags = supports;
+        this.shownTags = shownTags;
         this.manaCost = 0;
         this.effectiveness = 0;
         this.attackSpeedChange = 0;
@@ -155,6 +195,23 @@ public enum GemType {
                         "Every " + ordinal(RUTHLESS_EVERY) + " use of Supported Skills is a Ruthless Blow",
                         "Ruthless Blows deal " + value + "% more Melee Damage",
                         "Ruthless Blows deal " + ruthlessAilmentDamage(level) + "% more Damage with Ailments");
+            }
+            // The game's stat texts are not dumped: wording close to poewiki's (unverified).
+            String cost = "Cost & Reservation Multiplier: " + costMultiplier + "%";
+            if (this == CHANCE_TO_BLEED) {
+                return List.of(levelLine, cost, "Supported Skills have " + BLEED_CHANCE + "% chance to cause Bleeding on Hit",
+                        "Supported Skills deal " + value + "% more Bleeding Damage");
+            }
+            if (this == MOMENTUM) {
+                return List.of(levelLine, cost,
+                        "Supported Skills gain a Momentum stack on use, up to " + momentumMaxStacks(level) + " stacks",
+                        value + "% increased Attack Speed per Momentum stack",
+                        "Each stack lasts " + MOMENTUM_DURATION_MILLIS / 1000.0 + " seconds",
+                        MOMENTUM_MOVEMENT_PER_STACK + "% increased Movement Speed per stack removed");
+            }
+            if (this == ANCESTRAL_CALL) {
+                return List.of(levelLine, cost, "Supported Skills strike " + SPIRIT_STRIKES + " additional enemies",
+                        "Supported Skills deal " + -value + "% less Damage");
             }
             return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
         }
@@ -239,6 +296,24 @@ public enum GemType {
         return row == null || !support ? value : row.value();
     }
 
+    // A support's second and third number at that level (Momentum: its max stacks and its
+    // channelling stack time), 0 when the file has none.
+    public double getSecondValue(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 0 : row.secondValue();
+    }
+
+    public double getThirdValue(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 0 : row.thirdValue();
+    }
+
+    // Momentum's most stacks at a level (3 at levels 1 to 6; 3 when the file has no row).
+    public int momentumMaxStacks(int level) {
+        int stacks = (int) getSecondValue(level);
+        return stacks > 0 ? stacks : 3;
+    }
+
     // Ruthless Blows' more damage with ailments: the same number as its more melee damage in
     // the table at every level (T:grantedeffectstatsetsperlevel r50739-r50744).
     public int ruthlessAilmentDamage(int level) {
@@ -253,7 +328,7 @@ public enum GemType {
 
     public String tagLine() {
         StringBuilder line = new StringBuilder();
-        for (SkillTag tag : tags) {
+        for (SkillTag tag : shownTags) {
             if (line.length() > 0) {
                 line.append(", ");
             }

@@ -250,6 +250,12 @@ public class ZoneScene extends Scene {
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
     private boolean lastUseNeededShield;
+    // Test hooks (see forceBleedRolls, getLastStruck, hitOnce).
+    private Boolean forcedBleedRoll;
+    private boolean lastHitBled;
+    private java.util.List<Struck> lastStruck = List.of();
+    // A bleeding monster near the screen lets a drop of blood fall about once in this many updates.
+    private static final int DRIP_EVERY = 5;
     private double bestDistance;
     private int updatesWithoutProgress;
 
@@ -367,19 +373,19 @@ public class ZoneScene extends Scene {
         effects.update(instance.getMonsters(), instance.getContainers(), player, map, this::damage,
                 hit -> player.takeHit(hit, damageRandom), this::hitContainer);
         // Molten Strike's balls are attack hits: each monster under one rolls to be hit.
-        effects.updateBalls(instance.getMonsters(), (monster, hit) -> {
+        effects.updateBalls(instance.getMonsters(), (monster, hit, stats) -> {
             if (!hits(monster, Set.of(SkillTag.ATTACK))) {
                 return false;
             }
-            damage(monster, hit);
+            hitMonster(monster, hit, stats);
             return true;
         });
         // Shield Crush's waves too: each hit rolls on its own, also for a monster in two waves.
-        effects.updateWaves(instance.getMonsters(), (monster, hit) -> {
+        effects.updateWaves(instance.getMonsters(), (monster, hit, stats) -> {
             if (!hits(monster, Set.of(SkillTag.ATTACK))) {
                 return false;
             }
-            damage(monster, hit);
+            hitMonster(monster, hit, stats);
             return true;
         });
         updateMovement();
@@ -402,6 +408,9 @@ public class ZoneScene extends Scene {
                 monster.update();
             }
         }
+        // After the monsters have moved: a bleeding one that moved this update bleeds more.
+        updateBleeding();
+        effects.updateMarks();
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
         checkQuestSightings();
@@ -466,6 +475,7 @@ public class ZoneScene extends Scene {
         drawQueue.draw(canvas);
         effects.draw(canvas, camera);
         drawLifeBars(canvas);
+        effects.drawNumbers(canvas);
         // The NPCs' names over their heads, the one under the mouse brighter. A label the
         // talk window covers is left out: through the window's see-through body it would read
         // as part of the window's text.
@@ -1608,9 +1618,17 @@ public class ZoneScene extends Scene {
                     stats.rollHit(damageRandom), false);
         } else if (tags.contains(SkillTag.STRIKE)) {
             Monster target = strikeTarget();
+            lastStruck = new java.util.ArrayList<>();
             if (target != null && hits(target, tags)) {
                 lastStrikeLanded = true;
-                damage(target, stats.rollHit(damageRandom));
+                Damage hit = stats.rollHit(damageRandom);
+                hitMonster(target, hit, stats);
+                lastStruck.add(new Struck(target, hit, false));
+                if (stats.spiritStrikes > 0) {
+                    // Ancestral Call: the same swing strikes other monsters at once.
+                    effects.addStrikeMark(target.getFeetX(), target.getFeetY(), false);
+                    spiritStrikes(target, stats, tags);
+                }
                 if (stats.strikeBalls > 0) {
                     // The molten strike splashes fire on the monster it hits.
                     effects.addBurst(target.getFeetX(), target.getFeetY(), SkillEffects.STRIKE_BURST_RADIUS);
@@ -1639,18 +1657,130 @@ public class ZoneScene extends Scene {
                 double dy = monster.getFeetY() - player.getFeetY();
                 double off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle)));
                 if (Math.hypot(dx, dy) <= radius && off <= half && hits(monster, tags)) {
-                    damage(monster, stats.rollHit(damageRandom));
+                    hitMonster(monster, stats.rollHit(damageRandom), stats);
                 }
             }
             hitBarrelsInFront(radius, aimX, aimY, stats.rollHit(damageRandom), false);
         } else {
             Monster target = strikeTarget();
             if (target != null && hits(target, tags)) {
-                damage(target, stats.rollHit(damageRandom));
+                hitMonster(target, stats.rollHit(damageRandom), stats);
             } else if (target == null) {
                 hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
         }
+    }
+
+    // Ancestral Call's extra strikes: the nearest other living monsters at least
+    // SPIRIT_STRIKE_MIN_DISTANCE and at most SPIRIT_STRIKE_RANGE from the player (any side),
+    // as many as the skill's spirit strikes. Each rolls its own hit chance and damage, with
+    // the skill's numbers (its less damage included); no extra mana or time.
+    private void spiritStrikes(Monster main, SkillStats stats, Set<SkillTag> tags) {
+        java.util.List<Monster> near = new java.util.ArrayList<>();
+        for (Monster monster : instance.getMonsters()) {
+            double distance = distanceToPlayer(monster);
+            if (monster != main && !monster.isDead() && distance >= GemType.SPIRIT_STRIKE_MIN_DISTANCE
+                    && distance <= GemType.SPIRIT_STRIKE_RANGE) {
+                near.add(monster);
+            }
+        }
+        near.sort(java.util.Comparator.comparingDouble(this::distanceToPlayer));
+        for (Monster monster : near.subList(0, Math.min(stats.spiritStrikes, near.size()))) {
+            effects.addStrikeMark(monster.getFeetX(), monster.getFeetY(), true);
+            if (hits(monster, tags)) {
+                Damage hit = stats.rollHit(damageRandom);
+                hitMonster(monster, hit, stats);
+                lastStruck.add(new Struck(monster, hit, true));
+            } else {
+                lastStruck.add(new Struck(monster, null, true));
+            }
+        }
+    }
+
+    private double distanceToPlayer(Monster monster) {
+        return Math.hypot(monster.getFeetX() - player.getFeetX(), monster.getFeetY() - player.getFeetY());
+    }
+
+    // A hit of a skill on a monster: its damage, then (Chance to Bleed) the roll to make it
+    // bleed, once per hit, for a hit with physical damage. The bleed deals 70% of the hit's
+    // physical part per second, times the skill's bleeding multipliers (Monster.bleed).
+    private void hitMonster(Monster monster, Damage hit, SkillStats stats) {
+        damage(monster, hit);
+        lastHitBled = false;
+        if (stats.bleedChance <= 0 || hit.physical() <= 0 || monster.isDead()) {
+            return;
+        }
+        boolean bleeds = forcedBleedRoll != null ? forcedBleedRoll : damageRandom.nextDouble() * 100 < stats.bleedChance;
+        if (bleeds) {
+            lastHitBled = true;
+            monster.bleed(Monster.BLEED_SHARE_PER_SECOND * hit.physical() * stats.bleedMultiplier);
+        }
+    }
+
+    // Every bleeding monster loses life; a bleed can kill (a kill as any other). Its damage
+    // shows as a floating number once a second; drops of blood fall from it.
+    private void updateBleeding() {
+        for (Monster monster : instance.getMonsters()) {
+            if (monster.isBleeding()) {
+                boolean wasAlive = !monster.isDead();
+                monster.updateBleed();
+                if (wasAlive && monster.isDead()) {
+                    rewardKill(monster);
+                }
+                if (monster.isBleeding() && isNearScreen(monster) && damageRandom.nextInt(DRIP_EVERY) == 0) {
+                    effects.addDrip(monster.getFeetX() + damageRandom.nextInt(25) - 12,
+                            monster.getFeetY() - 25 - damageRandom.nextInt(45), monster.getFeetY());
+                }
+            }
+            double shown = monster.takeBleedNumber();
+            if (shown > 0 && isNearScreen(monster)) {
+                effects.addNumber(monster.getFeetX(), monster.getFeetY() - monster.getHeadHeight() - 30,
+                        String.valueOf(Math.max(1, Math.round(shown))));
+            }
+        }
+    }
+
+    // Test hooks: every bleed roll of the player's hits succeeds (true), fails (false), or is
+    // rolled (null); the random source of hits and rolls starts over from a seed; one hit of a
+    // skill's numbers on a monster, through the same path as a use (no hit chance roll), true
+    // if its bleed roll succeeded.
+    public void forceBleedRolls(Boolean bleed) {
+        forcedBleedRoll = bleed;
+    }
+
+    public void seedDamageRandom(long seed) {
+        damageRandom.setSeed(seed);
+    }
+
+    public boolean hitOnce(Monster monster, SkillStats stats) {
+        hitMonster(monster, stats.rollHit(damageRandom), stats);
+        return lastHitBled;
+    }
+
+    // Test hook: the monsters the last strike use struck (the main target first, then
+    // Ancestral Call's extra ones; a missed extra strike has no hit).
+    public java.util.List<Struck> getLastStruck() {
+        return lastStruck;
+    }
+
+    public int countStrikeMarks() {
+        return effects.countStrikeMarks();
+    }
+
+    public int countSpiritMarks() {
+        return effects.countSpiritMarks();
+    }
+
+    public int countBloodDrips() {
+        return effects.countDrips();
+    }
+
+    public int countDamageNumbers() {
+        return effects.countNumbers();
+    }
+
+    // One monster struck by a strike use, and its hit (null: the hit missed).
+    public record Struck(Monster monster, Damage hit, boolean spirit) {
     }
 
     // The living monster nearest the player within reach in front of the aim, or null.
@@ -1746,22 +1876,28 @@ public class ZoneScene extends Scene {
         boolean wasAlive = !monster.isDead();
         monster.takeHit(hit, damageRandom);
         if (wasAlive && monster.isDead()) {
-            if (monster instanceof Hillock) {
-                questFlags.set(KILLED_HILLOCK);
-                System.out.println("Quest flag set: " + KILLED_HILLOCK);
-            }
-            player.gainFlaskCharges(FlaskCharges.forKill(monster));
-            player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));
-            // A boss always drops a few items, spread around where it fell.
-            // TODO: magic and rare monsters should drop more and better items (their rarity's
-            // item quantity / rarity bonus, Mods MonsterMagic3-4 / MonsterRare3-4).
-            int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < monster.getDropChance() ? 1 : 0;
-            for (int i = 0; i < drops; i++) {
-                double angle = Math.PI * 2 * i / Math.max(1, drops);
-                double spread = drops > 1 ? 50 : 0;
-                instance.addGroundItem(new GroundItem(itemGenerator.random(),
-                        monster.getFeetX() + Math.cos(angle) * spread, monster.getFeetY() + Math.sin(angle) * spread * 0.6));
-            }
+            rewardKill(monster);
+        }
+    }
+
+    // What a kill gives, by a hit or by bleeding: the quest flag of a boss, flask charges,
+    // experience and maybe an item.
+    private void rewardKill(Monster monster) {
+        if (monster instanceof Hillock) {
+            questFlags.set(KILLED_HILLOCK);
+            System.out.println("Quest flag set: " + KILLED_HILLOCK);
+        }
+        player.gainFlaskCharges(FlaskCharges.forKill(monster));
+        player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));
+        // A boss always drops a few items, spread around where it fell.
+        // TODO: magic and rare monsters should drop more and better items (their rarity's
+        // item quantity / rarity bonus, Mods MonsterMagic3-4 / MonsterRare3-4).
+        int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < monster.getDropChance() ? 1 : 0;
+        for (int i = 0; i < drops; i++) {
+            double angle = Math.PI * 2 * i / Math.max(1, drops);
+            double spread = drops > 1 ? 50 : 0;
+            instance.addGroundItem(new GroundItem(itemGenerator.random(),
+                    monster.getFeetX() + Math.cos(angle) * spread, monster.getFeetY() + Math.sin(angle) * spread * 0.6));
         }
     }
 
@@ -1888,8 +2024,9 @@ public class ZoneScene extends Scene {
         // The key help sits at the bottom middle, between the HUD's two frames, so the top
         // strip is free for the boss bar (at the top edge, as in the game) and the objective
         // banner. Like the area name it hides while the inventory is open (it would run under
-        // it), and while the talk window is open.
-        if (!inventoryPanel.isOpen() && !talkPanel.isOpen()) {
+        // it), and while the talk window is open. It also hides while the mouse is on a skill
+        // slot: a skill's tooltip (with its support lines) reaches down over it.
+        if (!inventoryPanel.isOpen() && !talkPanel.isOpen() && hud.skillSlotAt(mouse.getX(), mouse.getY()) < 0) {
             drawHelp(canvas);
         }
         // The level-up lines go under the objective banner and the boss bar while they show.
@@ -2041,6 +2178,9 @@ public class ZoneScene extends Scene {
         for (Monster monster : instance.getMonsters()) {
             if (isNearScreen(monster) && showsLifeBar(monster, hovered, boss)) {
                 hud.drawMiniLifeBar(canvas, monster);
+            }
+            if (isNearScreen(monster) && monster.isBleeding()) {
+                hud.drawBleedMark(canvas, monster);
             }
         }
     }

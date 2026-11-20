@@ -23,6 +23,19 @@ public class SkillStats {
     // units further (active_skill_base_radius_+).
     public boolean shieldWaves;
     public int extraRadiusUnits;
+    // Chance (percent) that a hit causes bleeding (Chance to Bleed: 25), and what the bleed's
+    // damage is multiplied by (Chance to Bleed's more bleeding damage, a Ruthless blow's more
+    // damage with ailments).
+    public double bleedChance;
+    public double bleedMultiplier = 1;
+    // Ancestral Call: other monsters the strike also hits at once.
+    public int spiritStrikes;
+    // Ancestral Call's damage change (percent, negative: less), for the tooltip.
+    public double spiritStrikeDamage;
+    // Momentum: the stacks the player held when this use's speed was worked out, and the
+    // increased attack speed per stack (0: no Momentum).
+    public int momentumStacks;
+    public double momentumSpeedPerStack;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -62,6 +75,12 @@ public class SkillStats {
         copy.ruthlessBlow = ruthlessBlow;
         copy.shieldWaves = shieldWaves;
         copy.extraRadiusUnits = extraRadiusUnits;
+        copy.bleedChance = bleedChance;
+        copy.bleedMultiplier = bleedMultiplier;
+        copy.spiritStrikes = spiritStrikes;
+        copy.spiritStrikeDamage = spiritStrikeDamage;
+        copy.momentumStacks = momentumStacks;
+        copy.momentumSpeedPerStack = momentumSpeedPerStack;
         return copy;
     }
 

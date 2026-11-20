@@ -10,8 +10,8 @@ import java.util.List;
 // - giveTesting: the old kit for trying things out (a key in game, and most capture
 //   scenarios): the club with Heavy Strike linked to Added Fire Damage, three flasks, a body
 //   armour with linked sockets of each colour, a Splintered Tower Shield and some gems in the
-//   bag (Molten Strike and Shield Crush among them, until the quest reward window offers them:
-//   ItemGenerator.gem(GemType.MOLTEN_STRIKE), ItemGenerator.gem(GemType.SHIELD_CRUSH)).
+//   bag (Molten Strike, Shield Crush and Mercy Mission's Chance to Bleed, Momentum and Ancestral
+//   Call supports among them, until the quest reward window offers them: ItemGenerator.gem(type)).
 public final class StartingKit {
     // CurrencyItems row 2 (CurrencyIdentification) stacks to 40; a new character carries 3 (poewiki).
     private static final int STARTING_SCROLLS = 3;
@@ -74,7 +74,7 @@ public final class StartingKit {
         bag.add(new Item(ItemBase.SPLINTERED_TOWER_SHIELD));
         for (GemType gem : List.of(GemType.GROUND_SLAM, GemType.FIREBALL, GemType.MULTIPLE_PROJECTILES,
                 GemType.FASTER_ATTACKS, GemType.INCREASED_AREA_OF_EFFECT, GemType.MOLTEN_STRIKE,
-                GemType.SHIELD_CRUSH)) {
+                GemType.SHIELD_CRUSH, GemType.CHANCE_TO_BLEED, GemType.MOMENTUM, GemType.ANCESTRAL_CALL)) {
             bag.add(ItemGenerator.gem(gem));
         }
         player.refreshSkills();

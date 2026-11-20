@@ -25,6 +25,9 @@ public abstract class SupportedSkill implements Skill {
             case MULTIPLE_PROJECTILES -> new MultipleProjectiles(skill, supportGem);
             case INCREASED_AREA_OF_EFFECT -> new IncreasedAreaOfEffect(skill, supportGem);
             case RUTHLESS -> new Ruthless(skill, supportGem);
+            case CHANCE_TO_BLEED -> new ChanceToBleed(skill, supportGem);
+            case MOMENTUM -> new Momentum(skill, supportGem);
+            case ANCESTRAL_CALL -> new AncestralCall(skill, supportGem);
             default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
@@ -48,12 +51,17 @@ public abstract class SupportedSkill implements Skill {
     public final SkillStats computeStats(Player player) {
         SkillStats stats = inner.computeStats(player);
         stats.manaCost = stats.manaCost * support.getCostMultiplier() / 100;
-        change(stats);
+        change(stats, player);
         return stats;
     }
 
     // What this support does to the numbers.
     protected abstract void change(SkillStats stats);
+
+    // The same, for a support whose change depends on the player's state (Momentum's stacks).
+    protected void change(SkillStats stats, Player player) {
+        change(stats);
+    }
 
     // The support's value at its gem's level.
     protected double value() {
@@ -151,9 +159,73 @@ public abstract class SupportedSkill implements Skill {
             stats.maxPhysical *= more;
             stats.minFire *= more;
             stats.maxFire *= more;
+            // Its more damage with ailments: the bleeding a blow causes (Chance to Bleed).
+            stats.bleedMultiplier *= 1 + GemType.RUTHLESS.ruthlessAilmentDamage(level()) / 100.0;
             System.out.println("Ruthless: blow on use " + player.getRuthlessUses() + " of " + getType().getDisplayName()
                     + " (" + (int) value() + "% more damage, " + GemType.RUTHLESS.ruthlessAilmentDamage(level())
-                    + "% more ailment damage, stun " + GemType.RUTHLESS_STUN_MILLIS + " ms; no bleeding yet)");
+                    + "% more bleeding damage, stun " + GemType.RUTHLESS_STUN_MILLIS + " ms)");
+        }
+    }
+
+    // Hits may cause bleeding (25%), and the bleeding deals more damage.
+    private static class ChanceToBleed extends SupportedSkill {
+        ChanceToBleed(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            stats.bleedChance += GemType.BLEED_CHANCE;
+            stats.bleedMultiplier *= 1 + value() / 100;
+        }
+    }
+
+    // Each use gives the player a Momentum stack; the stacks held raise this skill's attack
+    // speed ("increased": added to the player's attack speed modifiers, then the gem's less
+    // attack speed applies on top). The player keeps the stacks (the skills are built again
+    // from the gems every update).
+    private static class Momentum extends SupportedSkill {
+        Momentum(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+        }
+
+        @Override
+        protected void change(SkillStats stats, Player player) {
+            int stacks = player.getMomentumStacks();
+            // 1 + the player's increased attack speed / 100 (no "more" attack speed stat here).
+            double increased = player.getStats().multiplier(Stat.ATTACK_SPEED);
+            stats.usesPerSecond *= (increased + value() * stacks / 100) / increased;
+            stats.momentumStacks = stacks;
+            stats.momentumSpeedPerStack = value();
+        }
+
+        @Override
+        protected void used(Player player, SkillStats stats) {
+            player.gainMomentumStack(GemType.MOMENTUM.momentumMaxStacks(level()),
+                    GemType.MOMENTUM_DURATION_MILLIS * Player.getUpdatesPerSecond() / 1000);
+        }
+    }
+
+    // The strike also hits other monsters at once (ZoneScene picks them); every hit of the
+    // skill deals less damage.
+    private static class AncestralCall extends SupportedSkill {
+        AncestralCall(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            double less = 1 + value() / 100;
+            stats.minPhysical *= less;
+            stats.maxPhysical *= less;
+            stats.minFire *= less;
+            stats.maxFire *= less;
+            stats.spiritStrikes += GemType.SPIRIT_STRIKES;
+            stats.spiritStrikeDamage = value();
         }
     }
 

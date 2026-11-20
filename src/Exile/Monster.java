@@ -78,6 +78,23 @@ public class Monster extends Creature implements Damageable {
     private double shield;
     private int shieldDelayUpdates;
     private int updatesSinceHit;
+    // Bleeding (Chance to Bleed). The numbers are not in the tables (reference F5: gameconstants
+    // and stats hold none; T:buffdefinitions "bleeding" / "bleeding_moving" only say the damage is
+    // higher while moving): poewiki's base values (https://www.poewiki.net/wiki/Bleeding),
+    // unverified. Per second 70% of the hit's physical damage, for 5 s; +200% (x3) while the
+    // target moves. Only the strongest bleed counts: a weaker one is ignored.
+    public static final double BLEED_SHARE_PER_SECOND = 0.70;
+    public static final double BLEED_SECONDS = 5;
+    public static final double BLEED_MOVING_MULTIPLIER = 3;
+    // The floating number of the bleed's damage: summed, shown at most once a second.
+    private static final int BLEED_NUMBER_UPDATES = 60;
+    private double bleedPerSecond;
+    private int bleedUpdatesLeft;
+    private boolean movingNow;
+    private double lastX;
+    private double lastY;
+    private double bleedToShow;
+    private int bleedShowIn;
     private final double spawnX;
     private final double spawnY;
 
@@ -262,6 +279,89 @@ public class Monster extends Creature implements Damageable {
         } else if (canBeStunned() && Defences.rolls(Defences.stunChance(amount, maximumLife), random)) {
             setState(State.FLINCH);
         }
+    }
+
+    // Starts bleeding at this much damage per second (standing still) for BLEED_SECONDS, unless a
+    // bleed at least as strong is running (no stacking: the strongest stays). True if it took.
+    public boolean bleed(double perSecond) {
+        if (isDead() || perSecond <= 0 || (isBleeding() && perSecond <= bleedPerSecond)) {
+            return false;
+        }
+        bleedPerSecond = perSecond;
+        bleedUpdatesLeft = (int) Math.round(BLEED_SECONDS * UPDATES_PER_SECOND);
+        lastX = getFeetX();
+        lastY = getFeetY();
+        return true;
+    }
+
+    // One update of bleeding, after the monster has moved: it moved if its feet changed place
+    // since the last update. The damage ignores armour and resistances and never stuns; energy
+    // shield goes first, as for a hit. Returns the life (and shield) lost.
+    public double updateBleed() {
+        if (!isBleeding()) {
+            bleedUpdatesLeft = 0;
+            return 0;
+        }
+        fillLife();
+        movingNow = getFeetX() != lastX || getFeetY() != lastY;
+        lastX = getFeetX();
+        lastY = getFeetY();
+        double amount = getBleedDamagePerSecond() / UPDATES_PER_SECOND;
+        updatesSinceHit = 0;
+        double absorbed = Math.min(shield, amount);
+        shield -= absorbed;
+        life -= amount - absorbed;
+        bleedToShow += amount;
+        bleedUpdatesLeft--;
+        if (life <= 0) {
+            life = 0;
+            die();
+            bleedUpdatesLeft = 0;
+        }
+        return amount;
+    }
+
+    // The bleed damage gathered for the floating number, once a second (or when the bleed
+    // ends); 0 while it is still gathering.
+    public double takeBleedNumber() {
+        if (bleedToShow <= 0) {
+            return 0;
+        }
+        if (++bleedShowIn < BLEED_NUMBER_UPDATES && isBleeding()) {
+            return 0;
+        }
+        double shown = bleedToShow;
+        bleedToShow = 0;
+        bleedShowIn = 0;
+        return shown;
+    }
+
+    // A dead monster no longer bleeds.
+    public boolean isBleeding() {
+        return bleedUpdatesLeft > 0 && !isDead();
+    }
+
+    // Test hooks: the bleed's damage per second now (x3 while moving), standing still, the
+    // seconds left, and whether the monster moved in the last update.
+    public double getBleedDamagePerSecond() {
+        return isBleeding() ? bleedPerSecond * (movingNow ? BLEED_MOVING_MULTIPLIER : 1) : 0;
+    }
+
+    public double getBleedBasePerSecond() {
+        return isBleeding() ? bleedPerSecond : 0;
+    }
+
+    public double getBleedSecondsLeft() {
+        return isBleeding() ? bleedUpdatesLeft / UPDATES_PER_SECOND : 0;
+    }
+
+    public boolean isMovingNow() {
+        return movingNow;
+    }
+
+    // Test hook: an armour rating for a capture scenario.
+    public void setArmour(double armour) {
+        this.armour = armour;
     }
 
     // False while a hit must not interrupt what it is doing (Hillock pulling his sword out).

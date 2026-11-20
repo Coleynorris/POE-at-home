@@ -204,6 +204,150 @@ public class SkillEffects {
         }
     }
 
+    // A hit of a skill on a monster, with the skill's numbers (its chance to cause bleeding);
+    // true if it hit (the hit chance is rolled by the receiver).
+    public interface SkillHit {
+        boolean hit(Monster monster, Damage damage, SkillStats stats);
+    }
+
+    // A strike's mark over the monster it hit: Ancestral Call's strikes show where they land,
+    // the extra (spirit) ones as a pale copy of the main one.
+    private record StrikeMark(double x, double y, boolean spirit, int[] left) {
+    }
+
+    // A drop of blood falling from a bleeding monster.
+    private record Drip(double x, double[] y, double groundY, int[] left) {
+    }
+
+    // A floating damage number rising over a monster (bleeding).
+    private record DamageNumber(double x, double y, String text, int[] left) {
+    }
+
+    private static final int STRIKE_MARK_UPDATES = 16;
+    // The mark sits on the monster's body, this high above its feet.
+    private static final int STRIKE_MARK_HEIGHT = 45;
+    private static final int STRIKE_MARK_SIZE = 70;
+    private static final Color STRIKE_GLOW = new Color(255, 210, 140);
+    private static final Color STRIKE_CORE = new Color(255, 250, 230);
+    // Ancestral Call's spirit strikes: a pale, cold copy of the same mark.
+    private static final Color SPIRIT_GLOW = new Color(150, 215, 255);
+    private static final Color SPIRIT_CORE = new Color(230, 245, 255);
+    private static final int DRIP_UPDATES = 30;
+    private static final double DRIP_SPEED = 2.2;
+    private static final int DRIP_SIZE = 7;
+    private static final Color BLOOD = new Color(150, 0, 0);
+    private static final Color BLOOD_LIGHT = new Color(205, 25, 25);
+    private static final int NUMBER_UPDATES = 50;
+    private static final double NUMBER_RISE = 45;
+    private static final int NUMBER_SIZE = 22;
+    // Physical damage's colour for the numbers (the off-white of PoE's physical damage).
+    private static final Color PHYSICAL_TEXT = new Color(235, 230, 215);
+
+    private final List<StrikeMark> strikeMarks = new ArrayList<>();
+    private final List<Drip> drips = new ArrayList<>();
+    private final List<DamageNumber> numbers = new ArrayList<>();
+
+    // A strike's mark over a monster's body (spirit: Ancestral Call's extra strikes).
+    public void addStrikeMark(double feetX, double feetY, boolean spirit) {
+        strikeMarks.add(new StrikeMark(feetX, feetY - STRIKE_MARK_HEIGHT, spirit, new int[]{STRIKE_MARK_UPDATES}));
+    }
+
+    // A drop of blood falling from a point of a monster's body to its feet.
+    public void addDrip(double x, double y, double groundY) {
+        drips.add(new Drip(x, new double[]{y}, groundY, new int[]{DRIP_UPDATES}));
+    }
+
+    // A damage number rising from over a monster's head.
+    public void addNumber(double x, double y, String text) {
+        numbers.add(new DamageNumber(x, y, text, new int[]{NUMBER_UPDATES}));
+    }
+
+    public int countStrikeMarks() {
+        return strikeMarks.size();
+    }
+
+    public int countSpiritMarks() {
+        int count = 0;
+        for (StrikeMark mark : strikeMarks) {
+            count += mark.spirit() ? 1 : 0;
+        }
+        return count;
+    }
+
+    public int countDrips() {
+        return drips.size();
+    }
+
+    public int countNumbers() {
+        return numbers.size();
+    }
+
+    // The marks, drips and numbers age one update.
+    public void updateMarks() {
+        for (int i = strikeMarks.size() - 1; i >= 0; i--) {
+            if (--strikeMarks.get(i).left()[0] <= 0) {
+                strikeMarks.remove(i);
+            }
+        }
+        for (int i = drips.size() - 1; i >= 0; i--) {
+            Drip drip = drips.get(i);
+            drip.y()[0] = Math.min(drip.groundY(), drip.y()[0] + DRIP_SPEED);
+            if (--drip.left()[0] <= 0) {
+                drips.remove(i);
+            }
+        }
+        for (int i = numbers.size() - 1; i >= 0; i--) {
+            if (--numbers.get(i).left()[0] <= 0) {
+                numbers.remove(i);
+            }
+        }
+    }
+
+    // Drawn over the creatures (world coordinates): the strike marks, the drops of blood.
+    private void drawMarks(Canvas canvas) {
+        for (StrikeMark mark : strikeMarks) {
+            double share = (double) mark.left()[0] / STRIKE_MARK_UPDATES;
+            int alpha = (int) ((mark.spirit() ? 170 : 230) * share);
+            Color glow = mark.spirit() ? SPIRIT_GLOW : STRIKE_GLOW;
+            Color core = mark.spirit() ? SPIRIT_CORE : STRIKE_CORE;
+            int size = (int) (STRIKE_MARK_SIZE * (1.15 - 0.3 * share));
+            int x = (int) mark.x();
+            int y = (int) mark.y();
+            canvas.drawCircle(x - size / 2, y - size / 2, size, withAlpha(glow, alpha / 3));
+            // A downward blow: one long slash, a shorter one across it.
+            canvas.drawLine(x - size / 2, y - size / 3, x + size / 2, y + size / 3, 9f, withAlpha(glow, alpha));
+            canvas.drawLine(x - size / 2, y - size / 3, x + size / 2, y + size / 3, 3f, withAlpha(core, alpha));
+            canvas.drawLine(x - size / 3, y + size / 4, x + size / 3, y - size / 4, 6f, withAlpha(glow, alpha * 2 / 3));
+        }
+        for (Drip drip : drips) {
+            int alpha = Math.min(255, 255 * drip.left()[0] / (DRIP_UPDATES / 2));
+            int x = (int) drip.x();
+            int y = (int) drip.y()[0];
+            canvas.drawLine(x, y - DRIP_SIZE, x, y, 3f, withAlpha(BLOOD_LIGHT, alpha));
+            canvas.drawCircle(x - DRIP_SIZE / 2, y - DRIP_SIZE / 2, DRIP_SIZE, withAlpha(BLOOD, alpha));
+        }
+    }
+
+    // The floating numbers (world coordinates), over everything else of the world.
+    public void drawNumbers(Canvas canvas) {
+        if (numbers.isEmpty()) {
+            return;
+        }
+        canvas.setFontSize(NUMBER_SIZE);
+        for (DamageNumber number : numbers) {
+            double share = 1 - (double) number.left()[0] / NUMBER_UPDATES;
+            int alpha = Math.min(255, 255 * number.left()[0] / (NUMBER_UPDATES / 3));
+            int x = (int) number.x() - canvas.getTextWidth(number.text()) / 2;
+            int y = (int) (number.y() - NUMBER_RISE * share);
+            canvas.drawString(x + 2, y + 2, number.text(), new Color(0, 0, 0, alpha));
+            canvas.drawString(x, y, number.text(), withAlpha(PHYSICAL_TEXT, alpha));
+        }
+    }
+
+    private static Color withAlpha(Color colour, int alpha) {
+        return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), Math.max(0, Math.min(255, alpha)));
+    }
+
     // Fired and ended projectiles join or leave at the end of the zone's update (applyChanges),
     // so a hit that fires another one (a split, a summon) can't break the loop in update.
     private final ChangeList<Projectile> projectiles = new ChangeList<>();
@@ -295,7 +439,7 @@ public class SkillEffects {
     // A wave whose time has come hurts each living monster in its band once (through
     // hitMonster, which rolls the hit chance and says whether it hit). Waves never hurt the
     // player. Drawn ones fade and are gone.
-    public void updateWaves(List<Monster> monsters, java.util.function.BiPredicate<Monster, Damage> hitMonster) {
+    public void updateWaves(List<Monster> monsters, SkillHit hitMonster) {
         for (int i = waves.size() - 1; i >= 0; i--) {
             Wave wave = waves.get(i);
             if (wave.delay > 0) {
@@ -309,7 +453,7 @@ public class SkillEffects {
                         continue;
                     }
                     Damage hit = wave.stats.rollHit(random);
-                    if (hitMonster.test(monster, hit)) {
+                    if (hitMonster.hit(monster, hit, wave.stats)) {
                         wave.hurt.add(monster);
                         wave.hits.add(hit);
                     }
@@ -359,7 +503,7 @@ public class SkillEffects {
     // Moves the balls; one landing hurts each living monster within its radius once (through
     // hitMonster, which rolls the hit chance and says whether it hit) and leaves a fire
     // flash. Balls never hurt the player.
-    public void updateBalls(List<Monster> monsters, java.util.function.BiPredicate<Monster, Damage> hitMonster) {
+    public void updateBalls(List<Monster> monsters, SkillHit hitMonster) {
         for (int i = bursts.size() - 1; i >= 0; i--) {
             if (--bursts.get(i).left()[0] <= 0) {
                 bursts.remove(i);
@@ -377,7 +521,7 @@ public class SkillEffects {
                     continue;
                 }
                 Damage hit = ball.stats.rollHit(random);
-                if (hitMonster.test(monster, hit)) {
+                if (hitMonster.hit(monster, hit, ball.stats)) {
                     ball.hurt.add(monster);
                     ball.hits.add(hit);
                 }
@@ -478,6 +622,7 @@ public class SkillEffects {
             canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
             canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
         }
+        drawMarks(canvas);
     }
 
     // What lies on the ground, drawn before the creatures so they stand in it: the fire

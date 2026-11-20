@@ -209,6 +209,18 @@ public final class ItemTooltip {
             int next = GemType.RUTHLESS_EVERY - player.getRuthlessUses() % GemType.RUTHLESS_EVERY;
             mods.add("Ruthless Blow in " + next + (next == 1 ? " use" : " uses"));
         }
+        if (stats.bleedChance > 0) {
+            mods.add(String.format(java.util.Locale.ROOT, "%.0f%% chance to cause Bleeding on Hit, %.0f%% more Bleeding Damage",
+                    stats.bleedChance, (stats.bleedMultiplier - 1) * 100));
+        }
+        if (stats.momentumSpeedPerStack > 0) {
+            mods.add(String.format(java.util.Locale.ROOT, "%.0f%% increased Attack Speed per Momentum stack (%d now)",
+                    stats.momentumSpeedPerStack, stats.momentumStacks));
+        }
+        if (stats.spiritStrikes > 0) {
+            mods.add(String.format(java.util.Locale.ROOT, "Strikes %d additional enemies, %.0f%% less Damage",
+                    stats.spiritStrikes, -stats.spiritStrikeDamage));
+        }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
         drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, mouseX, mouseY, true);
     }

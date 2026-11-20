@@ -156,6 +156,10 @@ public class Hud {
     // the 18 px plate (as much above it as below) and leave the frame's bottom ornament clear.
     private static final int BUFF_NUMBER_BASELINE = 22;
     private static final Color BUFF_BACK = new Color(0, 0, 0, 200);
+    // The bleed mark over a bleeding monster's life bar.
+    private static final Color BLEED_DARK = new Color(70, 0, 0);
+    private static final Color BLEED_RED = new Color(165, 10, 10);
+    private static final Color BLEED_SHINE = new Color(255, 120, 120, 200);
     private final BufferedImage buffFrame = load("Buff", 1);
     private final BufferedImage debuffFrame = load("Debuff", 1);
     private final BufferedImage buffNumber = load("BuffNumber", 1);
@@ -276,6 +280,12 @@ public class Hud {
             canvas.drawImage(picture, x + buffInset, y + buffInset);
         }
         canvas.drawImage(buff.isHarmful() ? debuffFrame : buffFrame, x, y);
+        // A buff with stacks (Momentum) shows their count in its top right corner, as in PoE.
+        if (buff.getStacks() > 0) {
+            String stacks = String.valueOf(buff.getStacks());
+            drawText(canvas, x + frameWidth - buffInset - canvas.getTextWidth(stacks) - 2,
+                    y + buffInset + canvas.getTextAscent(), stacks, Color.WHITE);
+        }
         canvas.drawImage(buffNumber, x + (frameWidth - buffNumber.getWidth()) / 2, numberTop);
         String seconds = String.valueOf(buff.getSecondsShown(Player.getUpdatesPerSecond()));
         drawText(canvas, x + (frameWidth - canvas.getTextWidth(seconds)) / 2, numberTop + BUFF_NUMBER_BASELINE,
@@ -381,6 +391,38 @@ public class Hud {
         if (filled > 0) {
             canvas.drawImage(miniFill, miniFillColour, box.x + miniInsideX, box.y + miniInsideY, filled, miniInsideHeight);
         }
+    }
+
+    // A bleeding monster's mark: a dark red drop of blood just left of its small life bar
+    // (the game's look is not in the tables: an allowed difference). World pixels.
+    public void drawBleedMark(Canvas canvas, Monster monster) {
+        Rectangle box = bleedMarkBox(monster);
+        int round = box.width;
+        int roundTop = box.y + box.height - round;
+        int middle = box.x + round / 2;
+        // A drop: circles getting smaller toward the pointed top, dark edge first, then the red
+        // inside, then a small shine.
+        double[] shares = {0.78, 0.58, 0.4, 0.24};
+        for (int pass = 0; pass < 2; pass++) {
+            int inset = pass == 0 ? 0 : 3;
+            Color colour = pass == 0 ? BLEED_DARK : BLEED_RED;
+            for (int i = 0; i < shares.length; i++) {
+                int size = Math.max(2, (int) Math.round(round * shares[i]) - 2 * inset);
+                int centreY = roundTop + round / 2 - (int) Math.round((roundTop + round / 2 - box.y - size / 2.0)
+                        * (i + 1) / shares.length);
+                canvas.drawCircle(middle - size / 2, centreY - size / 2, size, colour);
+            }
+            canvas.drawCircle(box.x + inset, roundTop + inset, round - 2 * inset, colour);
+        }
+        canvas.drawCircle(box.x + round / 4, roundTop + round / 4, round / 4, BLEED_SHINE);
+    }
+
+    // Where a monster's bleed mark is, in world pixels (left of its small bar frame).
+    public Rectangle bleedMarkBox(Monster monster) {
+        Rectangle bar = miniLifeBarBox(monster);
+        int width = 20;
+        int height = 30;
+        return new Rectangle(bar.x - width - 4, bar.y + bar.height / 2 - height / 2 - 2, width, height);
     }
 
     // Where a monster's small bar frame is now, in world pixels.

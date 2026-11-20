@@ -9,6 +9,13 @@ experience	GemProgression1	3	378
 experience	GemProgression1	4	1932
 experience	GemProgression1	5	8599
 experience	GemProgression1	6	34646
+#   T:itemexperienceperlevel rows 20-25 (GemProgression4)
+experience	GemProgression4	1	0
+experience	GemProgression4	2	841
+experience	GemProgression4	3	3940
+experience	GemProgression4	4	11373
+experience	GemProgression4	5	34268
+experience	GemProgression4	6	83993
 experience	GemProgression8	1	0
 experience	GemProgression8	2	3231
 experience	GemProgression8	3	12800
@@ -24,6 +31,11 @@ gem	MOLTEN_STRIKE	GemProgression1
 gem	SHIELD_CRUSH	GemProgression1
 gem	RUTHLESS	GemProgression1
 gem	ADDED_FIRE_DAMAGE	GemProgression8
+#   T:skillgems r329 (SupportGemChanceToBleed), r341 (SupportGemOnslaught = Momentum),
+#   r351 (SupportGemSpiritStrike = Ancestral Call)
+gem	CHANCE_TO_BLEED	GemProgression1
+gem	MOMENTUM	GemProgression1
+gem	ANCESTRAL_CALL	GemProgression4
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -87,3 +99,30 @@ support	ADDED_FIRE_DAMAGE	3	13	26
 support	ADDED_FIRE_DAMAGE	4	17	27
 support	ADDED_FIRE_DAMAGE	5	21	28
 support	ADDED_FIRE_DAMAGE	6	25	28
+#   Chance to Bleed: T:grantedeffectsperlevel r48564-r48569, T:grantedeffectstatsetsperlevel r48314-r48319
+#   (support_chance_to_bleed_bleeding_damage_+%_final)
+support	CHANCE_TO_BLEED	1	1	10
+support	CHANCE_TO_BLEED	2	2	11
+support	CHANCE_TO_BLEED	3	4	12
+support	CHANCE_TO_BLEED	4	7	13
+support	CHANCE_TO_BLEED	5	11	14
+support	CHANCE_TO_BLEED	6	16	15
+#   Momentum has two more fields: support <GemType> <gem level> <PlayerLevelReq> <attack speed
+#   +% per stack> <max stacks> <stack while channelling, ms (read, unused: no channelled skill)>
+#   Momentum: T:grantedeffectsperlevel r51170-r51175, T:grantedeffectstatsetsperlevel r50779-r50784
+#   (support_momentum_attack_speed_+%_per_stack, support_momentum_max_stacks,
+#   support_momentum_stack_while_channelling_base_ms)
+support	MOMENTUM	1	1	15	3	700
+support	MOMENTUM	2	2	15	3	690
+support	MOMENTUM	3	4	15	3	680
+support	MOMENTUM	4	7	15	3	670
+support	MOMENTUM	5	11	16	3	660
+support	MOMENTUM	6	16	16	3	650
+#   Ancestral Call: T:grantedeffectsperlevel r53084-r53089, T:grantedeffectstatsetsperlevel r52671-r52676
+#   (support_spirit_strike_damage_+%_final)
+support	ANCESTRAL_CALL	1	4	-19
+support	ANCESTRAL_CALL	2	6	-18
+support	ANCESTRAL_CALL	3	9	-17
+support	ANCESTRAL_CALL	4	12	-16
+support	ANCESTRAL_CALL	5	16	-15
+support	ANCESTRAL_CALL	6	20	-14

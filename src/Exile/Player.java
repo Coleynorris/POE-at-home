@@ -104,6 +104,64 @@ public class Player extends Creature implements Damageable {
         return lastUseRuthless;
     }
 
+    // Momentum Support: one more stack (up to `maxStacks`). The stacks are one buff: each use
+    // renews its time for every stack held, so they end together `updates` after the last use
+    // (the tables give the 1500 ms, not whether each stack keeps its own end: reference F6,
+    // unverified; this reading lets a 0.8 s swing reach the 3 stacks). The buff's icon shows them.
+    public void gainMomentumStack(int maxStacks, int updates) {
+        momentumStacks = Math.min(maxStacks, momentumStacks + 1);
+        momentumUpdatesLeft = updates;
+        if (momentumBuff == null) {
+            momentumBuff = new Buff(MOMENTUM_NAME, MOMENTUM_PICTURE, false, updates);
+            addBuff(momentumBuff);
+        }
+        momentumBuff.setUpdatesLeft(updates);
+        momentumBuff.setStacks(momentumStacks);
+    }
+
+    public int getMomentumStacks() {
+        return momentumStacks;
+    }
+
+    // Test hooks: the updates until the stacks end, and the movement speed bonus running
+    // after they ended (percent, 0 when none) with its updates left.
+    public int getMomentumUpdatesLeft() {
+        return momentumUpdatesLeft;
+    }
+
+    public int getMomentumSpeedBonus() {
+        return momentumSpeedBuff == null ? 0 : momentumSpeedBonus;
+    }
+
+    public int getMomentumSpeedUpdatesLeft() {
+        return momentumSpeedBuff == null ? 0 : momentumSpeedBuff.getUpdatesLeft();
+    }
+
+    // The stacks' time runs out: they all end, and the player gains increased movement speed
+    // per stack removed (support_momentum_movement_speed_+%_per_stack_removed = 15) for the same
+    // 1500 ms (the bonus's time is not in the rows: unverified reading).
+    private void updateMomentum() {
+        if (momentumStacks == 0 || --momentumUpdatesLeft > 0) {
+            return;
+        }
+        removeBuff(momentumBuff);
+        removeBuff(momentumSpeedBuff);
+        momentumSpeedBonus = GemType.MOMENTUM_MOVEMENT_PER_STACK * momentumStacks;
+        momentumSpeedBuff = new Buff(MOMENTUM_SPEED_NAME, MOMENTUM_SPEED_PICTURE, false,
+                GemType.MOMENTUM_DURATION_MILLIS * UPDATES_PER_SECOND / 1000)
+                .with(Stat.MOVEMENT_SPEED, Modifier.Type.INCREASED, momentumSpeedBonus);
+        momentumSpeedBuff.setStacks(momentumStacks);
+        addBuff(momentumSpeedBuff);
+        momentumStacks = 0;
+        momentumBuff = null;
+    }
+
+    private void removeBuff(Buff buff) {
+        if (buff != null && buffs.remove(buff)) {
+            stats.removeSource(buff.getSource());
+        }
+    }
+
     public java.util.List<Skill> getSkills() {
         return skills;
     }
@@ -130,6 +188,19 @@ public class Player extends Creature implements Damageable {
     private Item ruthlessGem;
     private int ruthlessUses;
     private boolean lastUseRuthless;
+    // Momentum Support: the stacks held and the updates until they end, the movement speed
+    // bonus after they ended; the two buffs that show them at the top left.
+    private static final String MOMENTUM_NAME = "Momentum";
+    private static final String MOMENTUM_SPEED_NAME = "Momentum Movement Speed";
+    // The gem's support icon (T:grantedeffects r8770 SupportIcon GenericSupportEffectGreen.dds), and
+    // the gem's own picture for the movement speed after the stacks end.
+    private static final String MOMENTUM_PICTURE = "poe/skills/momentum.png";
+    private static final String MOMENTUM_SPEED_PICTURE = "poe/gems/momentum.png";
+    private int momentumStacks;
+    private int momentumUpdatesLeft;
+    private int momentumSpeedBonus;
+    private Buff momentumBuff;
+    private Buff momentumSpeedBuff;
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
@@ -273,6 +344,7 @@ public class Player extends Creature implements Damageable {
         }
         recover();
         updateBuffs();
+        updateMomentum();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
                 + getMaximumLife() * stats.get(Stat.LIFE_REGENERATION_PERCENT) / 100) * perUpdate);
@@ -485,6 +557,10 @@ public class Player extends Creature implements Damageable {
             stats.removeSource(buff.getSource());
         }
         buffs.clear();
+        momentumStacks = 0;
+        momentumUpdatesLeft = 0;
+        momentumBuff = null;
+        momentumSpeedBuff = null;
     }
 
     // True while this flask is still giving back life or mana.

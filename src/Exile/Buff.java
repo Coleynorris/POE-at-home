@@ -17,6 +17,8 @@ public class Buff {
     private final String source;
     private final List<Modifier> modifiers = new ArrayList<>();
     private int updatesLeft;
+    // Stacks shown on the icon (Momentum); 0 for a buff without stacks.
+    private int stacks;
 
     // picture: a resource path (e.g. "poe/items/quicksilver_flask.png"), or null for an empty frame.
     public Buff(String name, String picture, boolean harmful, int updates) {
@@ -58,6 +60,19 @@ public class Buff {
 
     public int getUpdatesLeft() {
         return updatesLeft;
+    }
+
+    // For a buff whose owner keeps its time itself (Momentum: each stack ends on its own).
+    void setUpdatesLeft(int updates) {
+        updatesLeft = Math.max(1, updates);
+    }
+
+    public int getStacks() {
+        return stacks;
+    }
+
+    void setStacks(int stacks) {
+        this.stacks = stacks;
     }
 
     String getSource() {

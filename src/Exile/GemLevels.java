@@ -14,10 +14,11 @@ public final class GemLevels {
 
     // One level of a gem. Fields a gem doesn't use are 0 (effectiveness: attacks only,
     // damage: spells and Shield Crush, value: supports only, the shield's added damage per 15
-    // armour and the extra radius: Shield Crush only).
+    // armour and the extra radius: Shield Crush only; a second and third value: supports with
+    // more than one number per level, Momentum).
     public record Row(int level, int playerLevel, int manaCost, double attackSpeedChange, double effectiveness,
                       int minDamage, int maxDamage, double value, int minPerArmour, int maxPerArmour,
-                      int extraRadius) {
+                      int extraRadius, double secondValue, double thirdValue) {
     }
 
     private static final Map<String, List<Long>> EXPERIENCE = new HashMap<>();
@@ -85,12 +86,16 @@ public final class GemLevels {
                     boolean shield = f.length == 12;
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
                             Double.parseDouble(f[5]), effectiveness, number(f[7]), number(f[8]), 0,
-                            shield ? number(f[9]) : 0, shield ? number(f[10]) : 0, shield ? number(f[11]) : 0), f[1]);
+                            shield ? number(f[9]) : 0, shield ? number(f[10]) : 0, shield ? number(f[11]) : 0, 0, 0),
+                            f[1]);
                 }
                 case "support" -> {
-                    check(f.length == 5, line);
+                    // 5 fields, or 7 with a second and third value (Momentum).
+                    check(f.length == 5 || f.length == 7, line);
+                    boolean more = f.length == 7;
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), 0, 0, 0, 0, 0,
-                            Double.parseDouble(f[4]), 0, 0, 0), f[1]);
+                            Double.parseDouble(f[4]), 0, 0, 0, more ? Double.parseDouble(f[5]) : 0,
+                            more ? Double.parseDouble(f[6]) : 0), f[1]);
                 }
                 default -> check(false, line);
             }
