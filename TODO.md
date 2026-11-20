@@ -503,7 +503,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show Tarkleigh's list ("Introduction", …, "Purchase Items", "Sell Items",
     "Goodbye") and the "Introduction" text (T:npctextaudio r20) wrapped in the speech panel.
   - Needs: D01.
-- [ ] D03 Act 1 dialogue data and the flags that show or hide each option
+- [x] D03 Act 1 dialogue data and the flags that show or hide each option (agent loop, 2026-11-20)
   - Game: an option appears when its flags fit and usually sets a flag when read (for example
     `TarkleighIntroduced`), which unlocks other NPCs' gossip about him.
   - Values: T:npctalk r0–22 Nessa, r23–57 Tarkleigh, r58–79 Bestel, r164–172 Captain Fairgraves, r173–176
