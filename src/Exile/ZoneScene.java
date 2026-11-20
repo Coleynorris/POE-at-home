@@ -46,8 +46,6 @@ public class ZoneScene extends Scene {
     private static final int BOSS_DROPS = 4;
     // A boss's life bar shows while it is alive and the player is this close.
     private static final double BOSS_BAR_RANGE = 1400;
-    // Charges every equipped flask gains when a monster is killed.
-    private static final int FLASK_CHARGES_PER_KILL = 3;
     private static final double PICK_UP_REACH = 70;
     private static final int LABEL_SIZE = 22;
     private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
@@ -621,14 +619,14 @@ public class ZoneScene extends Scene {
                 || damageRandom.nextDouble() < monster.chanceToBeHit(player.getStats().get(Stat.ACCURACY));
     }
 
-    // Deals damage to a monster; a kill fills the flasks a little and may drop an item.
+    // Deals damage to a monster; a kill fills the flasks (by the monster's rarity) and may drop an item.
     // Called during the update (a hit can come from inside the projectile loop), so the
     // dropped items join the ground at the end of the update.
     private void damage(Monster monster, Damage hit) {
         boolean wasAlive = !monster.isDead();
         monster.takeHit(hit);
         if (wasAlive && monster.isDead()) {
-            player.gainFlaskCharges(FLASK_CHARGES_PER_KILL);
+            player.gainFlaskCharges(FlaskCharges.forKill(monster));
             player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));
             // A boss always drops a few items, spread around where it fell.
             // TODO: magic and rare monsters should drop more and better items (their rarity's
@@ -773,14 +771,22 @@ public class ZoneScene extends Scene {
         }
         inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
+        // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
+        int tooltipBottom = mouse.getY();
         if (hovered == null && inventoryPanel.getHeld() == null && !inventoryPanel.contains(mouse.getX(), mouse.getY())
                 && !characterPanel.contains(mouse.getX(), mouse.getY())
                 && !keyBindingPanel.contains(mouse.getX(), mouse.getY())) {
             GroundItem onGround = labelAt(mouse.getX(), mouse.getY());
             hovered = onGround == null ? null : onGround.item();
+            // As in PoE, a flask in the HUD shows its tooltip above the flask slots.
+            EquipmentSlot flaskSlot = hovered == null ? hud.flaskSlotAt(mouse.getX(), mouse.getY()) : null;
+            if (flaskSlot != null) {
+                hovered = player.getEquipment().get(flaskSlot);
+                tooltipBottom = hud.flaskArchTop();
+            }
         }
         if (hovered != null) {
-            ItemTooltip.draw(canvas, hovered, mouse.getX(), mouse.getY());
+            ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom);
         }
     }
 

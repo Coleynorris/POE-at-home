@@ -18,9 +18,20 @@ public enum ItemBase {
     CORAL_AMULET("Coral Amulet", Item.Kind.AMULET, 1, 1, "coral_amulet"),
     IRON_RING("Iron Ring", Item.Kind.RING, 1, 1, "iron_ring"),
     // Flasks: life and mana recovered, recovery time (seconds), charges held and used
-    // per drink (the game's Flasks and ComponentCharges tables).
+    // per drink: the game's Flasks table (LifePerUse, ManaPerUse, RecoveryTime in tenths of a
+    // second) and ComponentCharges (MaxCharges, PerCharge), rows 0-2 and 15-17.
+    // Pictures (BaseItemTypes ItemVisualIdentity -> ItemVisualIdentity DDSFile): lifeflask1-3.dds,
+    // manaflask1-3.dds, sprint.dds, each cut into <name>.png, <name>_liquid.png, <name>_empty.png
+    // (_empty = sheet x 0-80, _liquid = x 156-236, <name> = liquid with the empty bottle on top).
     SMALL_LIFE_FLASK("Small Life Flask", "small_life_flask", 70, 0, 3.0, 21, 7),
+    MEDIUM_LIFE_FLASK("Medium Life Flask", "medium_life_flask", 150, 0, 3.5, 28, 8),
+    LARGE_LIFE_FLASK("Large Life Flask", "large_life_flask", 250, 0, 3.5, 30, 9),
     SMALL_MANA_FLASK("Small Mana Flask", "small_mana_flask", 0, 50, 3.0, 24, 6),
+    MEDIUM_MANA_FLASK("Medium Mana Flask", "medium_mana_flask", 0, 70, 3.5, 30, 7),
+    LARGE_MANA_FLASK("Large Mana Flask", "large_mana_flask", 0, 90, 4.0, 35, 8),
+    // Flasks table row 38: no life or mana, buff flask_utility_sprint with value 40 (% increased
+    // movement speed) for RecoveryTime 60 = 6.0 s; ComponentCharges 60 held, 30 per drink.
+    QUICKSILVER_FLASK("Quicksilver Flask", "quicksilver_flask", 6.0, 60, 30, 40),
     SCROLL_OF_WISDOM("Scroll of Wisdom", Item.Kind.OTHER, 1, 1, "scroll_of_wisdom"),
     // Gems (1 x 1).
     HEAVY_STRIKE_GEM(GemType.HEAVY_STRIKE),
@@ -41,6 +52,8 @@ public enum ItemBase {
     private final double recoverySeconds;
     private final int maxCharges;
     private final int chargesPerUse;
+    // Utility flasks: % increased movement speed while the flask works (Quicksilver: 40).
+    private final int movementSpeedPercent;
     private final int minDamage;
     private final int maxDamage;
     private final int attackTimeMillis;
@@ -65,6 +78,7 @@ public enum ItemBase {
         this.recoverySeconds = 0;
         this.maxCharges = 0;
         this.chargesPerUse = 0;
+        this.movementSpeedPercent = 0;
         this.minDamage = minDamage;
         this.maxDamage = maxDamage;
         this.attackTimeMillis = attackTimeMillis;
@@ -85,6 +99,7 @@ public enum ItemBase {
         this.recoverySeconds = 0;
         this.maxCharges = 0;
         this.chargesPerUse = 0;
+        this.movementSpeedPercent = 0;
         this.minDamage = 0;
         this.maxDamage = 0;
         this.attackTimeMillis = 0;
@@ -93,9 +108,21 @@ public enum ItemBase {
         this.gem = gem;
     }
 
-    // A flask base (1 x 2 cells).
+    // A life or mana flask base (1 x 2 cells).
     ItemBase(String displayName, String picture, int lifePerUse, int manaPerUse, double recoverySeconds,
              int maxCharges, int chargesPerUse) {
+        this(displayName, picture, lifePerUse, manaPerUse, recoverySeconds, maxCharges, chargesPerUse, 0);
+    }
+
+    // A utility flask base (1 x 2 cells): no life or mana, an effect for its duration.
+    ItemBase(String displayName, String picture, double durationSeconds, int maxCharges, int chargesPerUse,
+             int movementSpeedPercent) {
+        this(displayName, picture, 0, 0, durationSeconds, maxCharges, chargesPerUse, movementSpeedPercent);
+    }
+
+    private ItemBase(String displayName, String picture, int lifePerUse, int manaPerUse, double recoverySeconds,
+                     int maxCharges, int chargesPerUse, int movementSpeedPercent) {
+        this.movementSpeedPercent = movementSpeedPercent;
         this.displayName = displayName;
         this.kind = Item.Kind.FLASK;
         this.width = 1;
@@ -175,6 +202,15 @@ public enum ItemBase {
 
     public int getChargesPerUse() {
         return chargesPerUse;
+    }
+
+    public int getMovementSpeedPercent() {
+        return movementSpeedPercent;
+    }
+
+    // A flask without life or mana (Quicksilver): its time is how long its effect lasts.
+    public boolean isUtilityFlask() {
+        return kind == Item.Kind.FLASK && lifePerUse == 0 && manaPerUse == 0;
     }
 
     public String getDisplayName() {

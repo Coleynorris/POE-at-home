@@ -268,13 +268,16 @@ public class Player extends Creature {
     }
 
     // Drinks the flask in a flask slot (if it has enough charges and is not already
-    // working): its life and mana come back over its recovery time.
+    // working): its life and mana come back over its recovery time. A utility flask
+    // (Quicksilver) gives none: it only works for its duration.
     public boolean useFlask(EquipmentSlot slot) {
         Item flask = equipment.get(slot);
         if (flask == null || isDead() || isRecovering(flask) || !flask.useCharges()) {
             return false;
         }
         ItemBase base = flask.getBase();
+        // TODO B09: a Quicksilver Flask adds getMovementSpeedPercent() increased movement
+        // speed while it works (and its buff icon).
         int updates = Math.max(1, (int) Math.round(base.getRecoverySeconds() * UPDATES_PER_SECOND));
         recoveries.add(new Recovery(flask, (double) base.getLifePerUse() / updates,
                 (double) base.getManaPerUse() / updates, updates));
@@ -291,8 +294,9 @@ public class Player extends Creature {
         return false;
     }
 
-    // Every equipped flask gains charges (on killing a monster).
-    public void gainFlaskCharges(int amount) {
+    // Every equipped flask gains charges (on killing a monster), parts of a charge included.
+    // TODO: entering a town refills every flask (no town yet).
+    public void gainFlaskCharges(double amount) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             Item item = equipment.get(slot);
             if (item != null && item.getKind() == Item.Kind.FLASK) {

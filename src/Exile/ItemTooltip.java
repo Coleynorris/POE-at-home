@@ -44,20 +44,31 @@ public final class ItemTooltip {
             lines.add("Physical Damage: " + base.getMinDamage() + "-" + base.getMaxDamage());
             lines.add(String.format("Attacks per Second: %.2f", base.getAttacksPerSecond()));
         }
+        // The blue lines under the separator: a utility flask's effect, then the modifiers.
+        List<String> mods = new java.util.ArrayList<>();
         if (item.getKind() == Item.Kind.FLASK) {
-            String seconds = String.format("%.2f", base.getRecoverySeconds());
+            String seconds = String.format(java.util.Locale.ROOT, "%.2f", base.getRecoverySeconds());
             if (base.getLifePerUse() > 0) {
                 lines.add("Recovers " + base.getLifePerUse() + " Life over " + seconds + " Seconds");
             }
             if (base.getManaPerUse() > 0) {
                 lines.add("Recovers " + base.getManaPerUse() + " Mana over " + seconds + " Seconds");
             }
+            if (base.isUtilityFlask()) {
+                lines.add("Lasts " + seconds + " Seconds");
+            }
             lines.add("Consumes " + base.getChargesPerUse() + " of " + base.getMaxCharges() + " Charges on use");
+            // Whole charges only: parts of a charge are kept but not shown.
             lines.add("Currently has " + item.getCharges() + " Charges");
+            if (base.getMovementSpeedPercent() > 0) {
+                mods.add(base.getMovementSpeedPercent() + "% increased Movement Speed");
+            }
         }
         for (Item.Affix affix : item.getAffixes()) {
-            lines.add(affix.text());
+            mods.add(affix.text());
         }
+        int properties = lines.size() - 1;
+        lines.addAll(mods);
         canvas.setFontSize(NAME_SIZE);
         int width = canvas.getTextWidth(item.getName());
         if (twoLines) {
@@ -69,9 +80,8 @@ public final class ItemTooltip {
         }
         width = Math.max(width + 2 * PADDING + header[0].getWidth(), 320);
         int headerHeight = header[0].getHeight();
-        int properties = lines.size() - 1 - item.getAffixes().size();
         int bodyHeight = PADDING + LINE * (1 + properties)
-                + (item.getAffixes().isEmpty() ? 0 : 14 + LINE * item.getAffixes().size()) + PADDING / 2;
+                + (mods.isEmpty() ? 0 : 14 + LINE * mods.size()) + PADDING / 2;
         int height = headerHeight + bodyHeight;
 
         int x = Math.max(4, Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4));
@@ -102,14 +112,14 @@ public final class ItemTooltip {
             lineY += LINE;
             centred(canvas, lines.get(i), x, width, lineY, Color.WHITE);
         }
-        if (!item.getAffixes().isEmpty()) {
+        if (!mods.isEmpty()) {
             BufferedImage separator = SEPARATORS.get(item.getRarity());
             int sepWidth = Math.min(separator.getWidth(), width - 20);
             canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
             lineY += 14;
-            for (Item.Affix affix : item.getAffixes()) {
+            for (String mod : mods) {
                 lineY += LINE;
-                centred(canvas, affix.text(), x, width, lineY, MOD);
+                centred(canvas, mod, x, width, lineY, MOD);
             }
         }
     }

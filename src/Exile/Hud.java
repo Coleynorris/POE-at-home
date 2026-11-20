@@ -421,6 +421,36 @@ public class Hud {
         return new BufferedImage[]{ImageLoader.scaled(normal, width, height), ImageLoader.scaled(hover, width, height)};
     }
 
+    // The flask slot (FLASK_1 to FLASK_5) whose arch is under the point, or null.
+    public EquipmentSlot flaskSlotAt(int x, int y) {
+        int top = frameTop + (int) Math.round(FLASK_TOP * SCALE);
+        int bottom = frameTop + (int) Math.round(FLASK_BOTTOM * SCALE);
+        for (int i = 0; i < FLASK_SLOTS.length; i++) {
+            int centreX = (int) Math.round(FLASK_CENTRE_X[i] * SCALE);
+            if (Math.abs(x - centreX) <= FLASK_GLOW_WIDTH / 2 && y >= top && y <= bottom) {
+                return FLASK_SLOTS[i];
+            }
+        }
+        return null;
+    }
+
+    // The top of the flask arches on the screen: a flask's tooltip sits above it.
+    public int flaskArchTop() {
+        return frameTop + (int) Math.round(FLASK_TOP * SCALE);
+    }
+
+    // The middle of a flask slot's arch on the screen (to point the mouse at it).
+    public Point flaskSlotCentre(EquipmentSlot slot) {
+        for (int i = 0; i < FLASK_SLOTS.length; i++) {
+            if (FLASK_SLOTS[i] == slot) {
+                int top = frameTop + (int) Math.round(FLASK_TOP * SCALE);
+                int bottom = frameTop + (int) Math.round(FLASK_BOTTOM * SCALE);
+                return new Point((int) Math.round(FLASK_CENTRE_X[i] * SCALE), (top + bottom) / 2);
+            }
+        }
+        throw new IllegalArgumentException(slot + " is not a flask slot");
+    }
+
     // The flasks in the five arches of the left frame: the liquid up to the flask's charges,
     // the glass bottle over it, a glow while it is working, and the key that drinks it.
     private void drawFlasks(Canvas canvas, Player player) {

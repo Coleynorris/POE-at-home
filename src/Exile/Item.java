@@ -46,8 +46,8 @@ public class Item {
     private final Rarity rarity;
     private final String name;
     private final List<Affix> affixes;
-    // Flasks only: charges left (a new flask is full).
-    private int charges;
+    // Flasks only: charges left, with parts of a charge (a new flask is full).
+    private double charges;
     // Sockets in order (as laid out on the item) and whether each is linked to the next.
     private final List<Socket> sockets = new ArrayList<>();
     private boolean[] linkedToNext = new boolean[0];
@@ -126,13 +126,24 @@ public class Item {
         return groups;
     }
 
+    // The whole charges shown (tooltip, liquid level): parts of a charge are kept but not shown.
     public int getCharges() {
+        return (int) Math.floor(charges);
+    }
+
+    // The charges with their parts (a magic kill gives 3.5).
+    public double getExactCharges() {
         return charges;
     }
 
     // Flasks: gains charges, up to the most the flask holds.
-    public void addCharges(int amount) {
+    public void addCharges(double amount) {
         charges = Math.min(base.getMaxCharges(), charges + amount);
+    }
+
+    // Flasks: sets the charges (between none and the most the flask holds).
+    public void setCharges(double amount) {
+        charges = Math.max(0, Math.min(base.getMaxCharges(), amount));
     }
 
     // Flasks: spends the charges of one drink; false (nothing spent) if there are too few.
