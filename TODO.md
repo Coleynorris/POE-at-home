@@ -525,7 +525,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     the inventory; `notes.txt` logs "second take refused = true" and the quest text "Quest Complete…"
     (T:queststates r0).
   - Needs: D03.
-- [ ] D05 Stackable currency and how it is used
+- [x] D05 Stackable currency and how it is used (agent loop, 2026-11-19)
   - Game: currency stacks in one cell with its count; Shift + click splits; right click then left click on
     an item applies it; shards join into the full item.
   - Values: T:currencyitems: Scroll of Wisdom r2 (stack 40), Portal Scroll r17 (40), Orb of Transmutation
