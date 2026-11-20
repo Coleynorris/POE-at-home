@@ -619,7 +619,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
 
 ### Phase E — Items
 
-- [ ] E01 All Act 1 item bases with their real numbers
+- [x] E01 All Act 1 item bases with their real numbers (agent loop, 2026-11-20)
   - Game: every base has its own damage, speed, critical chance, armour, evasion, energy shield, implicit
     modifier and requirements; armour rolls between a minimum and a maximum.
   - Values: every base with `DropLevel` 1–13 (T:baseitemtypes; counted 2026-11-19: 14 helmets, 13 each of
