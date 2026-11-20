@@ -426,7 +426,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show the exile with his text panel, then the corpse standing over him, then a
     gem label "Heavy Strike" on the ground after the kill.
   - Needs: D02 (speech panel).
-- [ ] C05 Chests and barrels, and the Large Chest with the first support gem
+- [x] C05 Chests and barrels, and the Large Chest with the first support gem (agent loop, 2026-11-20)
   - Game: clicking a chest opens it (once) and drops its items; barrels and boulders break. Half way along
     the beach a Large Chest holds the class's first support gem (W:The_Twilight_Strand_(Act_1)).
   - Values: T:chests r0–12 "Barrel", r20–25 "Boulder", r26–34 "Cairn", r86–90 "Urn"; the Twilight Strand barrel
