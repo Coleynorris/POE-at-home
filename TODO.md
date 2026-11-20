@@ -249,7 +249,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: the walking scenario logs average, p95 and the slowest frame; a screenshot taken while
     walking shows no black hole in the ground.
   - Needs: nothing.
-- [ ] A04 Collision layers: walls, creatures, projectiles
+- [x] A04 Collision layers: walls, creatures, projectiles (agent loop, test branch, 2026-11-19)
   - Game: projectiles fly over water and low debris, stop at cliffs and walls, hit the first enemy they
     touch, and pass through allies; creatures block each other.
   - Values: three layers (terrain, creature, projectile) with a rule table; today every solid thing blocks
