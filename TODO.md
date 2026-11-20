@@ -438,7 +438,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     before and after a hit; `notes.txt` logs "chest opened twice = no second drop" and Heavy Strike's mana
     cost with Ruthless linked (7 × 1.2 = 8.4, shown as 8; the rounding rule is **UNVERIFIED**).
   - Needs: A01.
-- [ ] C06 Quest states and the journal, with "Enemy at the Gate"
+- [x] C06 Quest states and the journal, with "Enemy at the Gate" (agent loop, 2026-11-20)
   - Game: quests are sets of flags; the journal shows the text of the first state whose flags fit
     (T:queststates: `FlagsPresent`, `FlagsMissing`, `Text`, `Message`).
   - Values: quest `a1q1` (T:quest r0), states T:queststates r0–4 in that order: flag `a1q1-SeenHillock` →
