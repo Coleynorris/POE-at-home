@@ -20,4 +20,12 @@ public interface CaptureScenario {
     default InstanceCache makeInstanceCache() {
         return null;
     }
+
+    // True for scenarios written for the old starting kit (club with Heavy Strike and Added
+    // Fire Damage, three flasks, Plate Vest, five gems): the game gives them
+    // StartingKit.giveTesting instead of the real kit, and no weapon on the ground.
+    // Scenarios of the real start answer false.
+    default boolean startsWithTestingKit() {
+        return true;
+    }
 }

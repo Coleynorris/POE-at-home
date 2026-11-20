@@ -2,23 +2,66 @@ package Exile;
 
 import java.util.List;
 
-// What a new character starts with: the Marauder's Driftwood Club with Heavy Strike linked
-// to Added Fire Damage, flasks, a body armour with linked sockets of each colour, and some
-// gems in the bag to try sockets, links and supports.
+// What a character has at the start of a game.
+// - give: the real start of a PoE 1 character: 3 Scrolls of Wisdom, a Small Life Flask in
+//   flask slots 1 and 2, a Small Mana Flask in slot 5, no weapon and no gem.
+// - groundWeapon: the class weapon, lying on the beach next to where the character wakes
+//   (Characters row 0 StartWeapons = Driftwood Club), with two linked red sockets.
+// - giveTesting: the old kit for trying things out (a key in game, and most capture
+//   scenarios): the club with Heavy Strike linked to Added Fire Damage, three flasks, a body
+//   armour with linked sockets of each colour and some gems in the bag.
 public final class StartingKit {
+    // CurrencyItems row 2 (CurrencyIdentification) stacks to 40; a new character carries 3 (poewiki).
+    private static final int STARTING_SCROLLS = 3;
+    // The club lies this far from the spawn point when that spot is open ground; otherwise
+    // the first open spot on a ring around it (all within 300 px of the spawn).
+    private static final double[] GROUND_DISTANCES = {110, 160, 220, 280};
+    private static final double ITEM_RADIUS = 16;
 
     private StartingKit() {
     }
 
     public static void give(Player player) {
+        Equipment equipment = player.getEquipment();
+        equipment.equip(EquipmentSlot.FLASK_1, new Item(ItemBase.SMALL_LIFE_FLASK));
+        equipment.equip(EquipmentSlot.FLASK_2, new Item(ItemBase.SMALL_LIFE_FLASK));
+        equipment.equip(EquipmentSlot.FLASK_5, new Item(ItemBase.SMALL_MANA_FLASK));
+        player.getInventory().add(new Item(ItemBase.SCROLL_OF_WISDOM, STARTING_SCROLLS));
+        player.refreshSkills();
+    }
+
+    // The Driftwood Club on open ground near the spawn point of the map, sockets empty.
+    public static GroundItem groundWeapon(ZoneMap map, Ground ground) {
+        Item club = new Item(ItemBase.DRIFTWOOD_CLUB);
+        club.setSockets(List.of(SocketColour.RED, SocketColour.RED), new boolean[]{true, false});
+        double spawnX = map.getSpawnX();
+        double spawnY = map.getSpawnY();
+        // Down and to the right first (in front of the waking character), then around.
+        for (double distance : GROUND_DISTANCES) {
+            for (int step = 0; step < 16; step++) {
+                double angle = Math.PI / 4 + step * Math.PI / 8;
+                double x = spawnX + Math.cos(angle) * distance;
+                double y = spawnY + Math.sin(angle) * distance;
+                if (ground.canStandAt(x, y, ITEM_RADIUS)) {
+                    return new GroundItem(club, x, y);
+                }
+            }
+        }
+        return new GroundItem(club, spawnX + GROUND_DISTANCES[0], spawnY);
+    }
+
+    // Adds the testing items on top of what the player has. Each piece of gear goes into its
+    // slot when the slot is empty, otherwise into the bag (a second press doesn't replace the
+    // club in the hand, it puts a second one in the bag).
+    public static void giveTesting(Player player) {
         Item club = new Item(ItemBase.DRIFTWOOD_CLUB);
         club.setSockets(List.of(SocketColour.RED, SocketColour.RED), new boolean[]{true, false});
         club.getSockets().get(0).setGem(ItemGenerator.gem(GemType.HEAVY_STRIKE));
         club.getSockets().get(1).setGem(ItemGenerator.gem(GemType.ADDED_FIRE_DAMAGE));
-        player.getEquipment().equip(EquipmentSlot.MAIN_HAND, club);
-        player.getEquipment().equip(EquipmentSlot.FLASK_1, new Item(ItemBase.SMALL_LIFE_FLASK));
-        player.getEquipment().equip(EquipmentSlot.FLASK_2, new Item(ItemBase.SMALL_LIFE_FLASK));
-        player.getEquipment().equip(EquipmentSlot.FLASK_3, new Item(ItemBase.SMALL_MANA_FLASK));
+        equipOrBag(player, EquipmentSlot.MAIN_HAND, club);
+        equipOrBag(player, EquipmentSlot.FLASK_1, new Item(ItemBase.SMALL_LIFE_FLASK));
+        equipOrBag(player, EquipmentSlot.FLASK_2, new Item(ItemBase.SMALL_LIFE_FLASK));
+        equipOrBag(player, EquipmentSlot.FLASK_3, new Item(ItemBase.SMALL_MANA_FLASK));
 
         Item vest = new Item(ItemBase.PLATE_VEST);
         vest.setSockets(List.of(SocketColour.RED, SocketColour.GREEN, SocketColour.BLUE, SocketColour.BLUE),
@@ -30,5 +73,13 @@ public final class StartingKit {
             bag.add(ItemGenerator.gem(gem));
         }
         player.refreshSkills();
+    }
+
+    private static void equipOrBag(Player player, EquipmentSlot slot, Item item) {
+        if (player.getEquipment().get(slot) == null) {
+            player.getEquipment().equip(slot, item);
+        } else {
+            player.getInventory().add(item);
+        }
     }
 }

@@ -46,9 +46,6 @@ public class ExileGame extends Game {
         act1 = AreaGraph.load("areas/act1.areas");
         minimap = new Minimap();
         player = new Player(CharacterClass.MARAUDER, 0, 0);
-        StartingKit.give(player);
-        // The key binding screen calls this again when a skill key changes.
-        gamePad.watchSkillKeys(player.getSkillBar().getKeys());
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
             captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
@@ -57,7 +54,17 @@ public class ExileGame extends Game {
                 instances = own;
             }
         }
-        enter(FIRST_AREA);
+        // Scenarios written for the old kit (an equipped club with gems, a vest) start with
+        // the testing kit instead of the real one, and no weapon on the ground.
+        boolean testingStart = captureScenario != null && captureScenario.startsWithTestingKit();
+        if (testingStart) {
+            StartingKit.giveTesting(player);
+        } else {
+            StartingKit.give(player);
+        }
+        // The key binding screen calls this again when a skill key changes.
+        gamePad.watchSkillKeys(player.getSkillBar().getKeys());
+        enter(FIRST_AREA, !testingStart);
     }
 
     @Override
@@ -146,9 +153,24 @@ public class ExileGame extends Game {
     // Goes to an area through the loading screen. The instance cache decides whether
     // the player finds the area as it was left or a fresh one.
     private void enter(String areaId) {
+        enter(areaId, false);
+    }
+
+    // newGame: the zone is the first one of a new game, and gets the start's ground items
+    // (its instance takes them only once, see AreaInstance.placeStartingItems).
+    private void enter(String areaId, boolean newGame) {
         AreaDefinition area = act1.get(areaId);
-        scenes.changeTo(new ZoneScene(act1, area, instances, gamePad, mouse, player, minimap),
-                new LoadingScene("Travelling to " + area.getName()));
+        ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, minimap);
+        if (newGame) {
+            zone.placeStartingItems();
+        }
+        scenes.changeTo(zone, new LoadingScene("Travelling to " + area.getName()));
+    }
+
+    // Builds the zone of an area again as if a new game started in it (for capture
+    // scenarios: a kept instance must not get a second starting weapon).
+    public void travelToAsNewGame(String areaId) {
+        enter(areaId, true);
     }
 
     // Keys that switch something on or off act once per press, not on every update.

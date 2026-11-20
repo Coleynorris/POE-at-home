@@ -48,6 +48,7 @@ public class AreaInstance {
     private double playerX;
     private double playerY;
     private long leftAt = -1;
+    private boolean startingItemsPlaced;
 
     public AreaInstance(AreaDefinition area, long seed) {
         this.area = area;
@@ -263,6 +264,18 @@ public class AreaInstance {
 
     public void removeGroundItemNow(GroundItem item) {
         groundItems.removeNow(item);
+    }
+
+    // Puts the start of a new game's ground items (the class weapon) in this instance, once:
+    // a zone built again on the same instance finds them already there or picked up.
+    // False if they were placed before.
+    public boolean placeStartingItems(java.util.function.Supplier<GroundItem> weapon) {
+        if (startingItemsPlaced) {
+            return false;
+        }
+        startingItemsPlaced = true;
+        groundItems.addNow(weapon.get());
+        return true;
     }
 
     // Does the monster and ground item changes asked during the update (end of ZoneScene.update).

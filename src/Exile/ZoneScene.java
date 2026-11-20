@@ -52,7 +52,11 @@ public class ZoneScene extends Scene {
     private static final int BOSS_DROPS = 4;
     // A boss's life bar shows while it is alive and the player is this close.
     private static final double BOSS_BAR_RANGE = 1400;
-    private static final double PICK_UP_REACH = 70;
+    // The player walks up next to a clicked item before picking it up.
+    private static final double PICK_UP_REACH = 30;
+    // An item's picture lies this far below its spot, so the name label (which ends 4 px
+    // above the spot) doesn't cover it.
+    private static final int GROUND_PICTURE_DROP = 12;
     private static final int LABEL_SIZE = 22;
     private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
     // Updates without getting closer to a clicked point before the player gives up.
@@ -98,6 +102,8 @@ public class ZoneScene extends Scene {
     private boolean hurtWasPressed;
     private boolean inventoryWasPressed;
     private boolean testItemWasPressed;
+    private boolean testingKitWasPressed;
+    private boolean placeStartingItems;
     private final boolean[] flaskWasPressed = new boolean[5];
     private static final EquipmentSlot[] FLASK_SLOTS = {EquipmentSlot.FLASK_1, EquipmentSlot.FLASK_2,
             EquipmentSlot.FLASK_3, EquipmentSlot.FLASK_4, EquipmentSlot.FLASK_5};
@@ -157,6 +163,12 @@ public class ZoneScene extends Scene {
         this.mouse = mouse;
     }
 
+    // This zone is the first area of a new game: its instance gets the class weapon on the
+    // ground next to the spawn (StartingKit.groundWeapon), unless it already had it.
+    public void placeStartingItems() {
+        placeStartingItems = true;
+    }
+
     @Override
     public void load() {
         instance = cache.enter(area);
@@ -165,6 +177,9 @@ public class ZoneScene extends Scene {
         objects = ZoneObjects.load(map);
         ground = new Ground(terrain, objects);
         pathFinder = PathFinder.load(map, ground);
+        if (placeStartingItems) {
+            instance.placeStartingItems(() -> StartingKit.groundWeapon(map, ground));
+        }
         camera.setWorldSize(map.getWorldWidth(), map.getWorldHeight());
 
         player.placeAt(instance.getPlayerX(), instance.getPlayerY());
@@ -260,6 +275,8 @@ public class ZoneScene extends Scene {
                 drawQueue.add(decoration);
             }
         }
+        // Items lie on the ground under the characters, their name labels come later on top.
+        drawGroundItemPictures(canvas);
         // The walking point's marker; none on a monster being attacked.
         if (hasTarget && attackTarget == null) {
             canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
@@ -467,6 +484,11 @@ public class ZoneScene extends Scene {
             player.getInventory().add(itemGenerator.random());
         }
         testItemWasPressed = testItemPressed;
+        boolean testingKitPressed = gamePad.isTestingKitPressed();
+        if (testingKitPressed && !testingKitWasPressed) {
+            StartingKit.giveTesting(player);
+        }
+        testingKitWasPressed = testingKitPressed;
         for (int i = 0; i < FLASK_SLOTS.length; i++) {
             boolean flaskPressed = gamePad.isFlaskPressed(i);
             if (flaskPressed && !flaskWasPressed[i]) {
@@ -898,7 +920,7 @@ public class ZoneScene extends Scene {
             // Three lines that end left of the minimap; a fourth would run into the name plate
             // of the monster under the mouse.
             drawText(canvas, HELP_X, 40, "Left click (hold): move, or attack the monster clicked    Shift: attack in place    Space: attack    H: hurt (test)");
-            drawText(canvas, HELP_X, 80, skillKeyNames() + ": skills    1-5: flasks    C: character    I: inventory    P: passive tree    M: minimap    T: test item");
+            drawText(canvas, HELP_X, 80, skillKeyNames() + ": skills    1-5: flasks    C: character    I: inventory    P: passive tree    M: minimap    T / J: test item / kit");
             drawText(canvas, HELP_X, 120, "N: +1 level (test)    F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
         }
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
@@ -1018,6 +1040,21 @@ public class ZoneScene extends Scene {
             }
         }
         return found;
+    }
+
+    // The item's own picture lying on its spot, just below its name label (world pixels: the
+    // camera is applied). Only items near the screen.
+    private void drawGroundItemPictures(Canvas canvas) {
+        for (GroundItem item : instance.getGroundItems()) {
+            int sx = camera.toScreenX(item.x());
+            int sy = camera.toScreenY(item.y());
+            if (sx < -100 || sx > Config.GAME_WIDTH + 100 || sy < -100 || sy > Config.GAME_HEIGHT + 100) {
+                continue;
+            }
+            java.awt.image.BufferedImage picture = ItemArt.onGround(item.item().getBase());
+            canvas.drawImage(picture, (int) Math.round(item.x()) - picture.getWidth() / 2,
+                    (int) Math.round(item.y()) + GROUND_PICTURE_DROP - picture.getHeight() / 2);
+        }
     }
 
     // Item names on the ground, in a dark box with the colour of their rarity, as in PoE.

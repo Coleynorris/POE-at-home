@@ -10,6 +10,9 @@ import java.util.EnumMap;
 public final class ItemArt {
     private static final double SCALE = InventoryPanel.INVENTORY_SCALE;
     private static final EnumMap<ItemBase, BufferedImage> PICTURES = new EnumMap<>(ItemBase.class);
+    private static final EnumMap<ItemBase, BufferedImage> GROUND_PICTURES = new EnumMap<>(ItemBase.class);
+    // Long side of an item's picture on the ground (world pixels).
+    private static final double GROUND_SIZE = 80;
 
     private ItemArt() {
     }
@@ -20,6 +23,32 @@ public final class ItemArt {
             BufferedImage image = ImageLoader.load(path + ".png");
             return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * SCALE),
                     (int) Math.round(image.getHeight() * SCALE));
+        });
+    }
+
+    // The same picture lying on the ground, under the item's name label: a tall one (a club,
+    // a sword) turned to lie flat, and the whole shrunk so its long side is GROUND_SIZE.
+    public static synchronized BufferedImage onGround(ItemBase base) {
+        return GROUND_PICTURES.computeIfAbsent(base, b -> {
+            BufferedImage picture = of(b);
+            boolean tall = picture.getHeight() > picture.getWidth();
+            int longSide = Math.max(picture.getWidth(), picture.getHeight());
+            int width = (int) Math.max(1, Math.round((tall ? picture.getHeight() : picture.getWidth()) * GROUND_SIZE / longSide));
+            int height = (int) Math.max(1, Math.round((tall ? picture.getWidth() : picture.getHeight()) * GROUND_SIZE / longSide));
+            BufferedImage lying = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D graphics = lying.createGraphics();
+            graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                    java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            if (tall) {
+                // A quarter turn: the top of the picture (the club's head) points right.
+                graphics.translate(width, 0);
+                graphics.rotate(Math.PI / 2);
+                graphics.drawImage(picture, 0, 0, height, width, null);
+            } else {
+                graphics.drawImage(picture, 0, 0, width, height, null);
+            }
+            graphics.dispose();
+            return lying;
         });
     }
 }
