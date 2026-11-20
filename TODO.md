@@ -483,7 +483,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
 
 ### Phase D — Town systems (each can be shown by a scenario that opens the panel)
 
-- [ ] D01 UI kit: panel, button, scroll list, text block, hit-testing
+- [x] D01 UI kit: panel, button, scroll list, text block, hit-testing (agent loop, 2026-11-20)
   - Game: every later window uses the same parts: stone panel, gold-edged title, generic button with normal,
     hover and pressed looks.
   - Values: UI:`ButtonGenericNormal/Hover/Pressed` Left 31×57, Middle 31×57, Right 30×57;
