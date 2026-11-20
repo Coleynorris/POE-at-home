@@ -460,7 +460,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     after Hillock is first seen, then "Enter town for your reward" after his death; the minimap is not
     covered.
   - Needs: C06.
-- [ ] C08 Zone exits: walk into the next zone, arrive at the matching entrance
+- [x] C08 Zone exits: walk into the next zone, arrive at the matching entrance (agent loop, 2026-11-20)
   - Game: an exit shows the next area's name when hovered; clicking it walks there and loads the next area;
     the player arrives at the door that leads back. The gate from The Twilight Strand to the town is closed
     until Hillock is dead, and the Strand cannot be entered again from the town.
