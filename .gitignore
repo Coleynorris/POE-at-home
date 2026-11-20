@@ -36,3 +36,6 @@ docs/ARCHITECTURE.md
 tools/agent-loop/runs/
 tools/agent-loop/queue/
 tools/agent-loop/state.json
+
+# Stray folders made by Windows paths written with backslashes in Bash
+/Projects*/

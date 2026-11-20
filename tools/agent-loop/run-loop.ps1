@@ -24,7 +24,12 @@
 #   ... -AntigravityMode gemini-cli     use the gemini CLI instead
 #   ... -DeepSeekModel <id>              DeepSeek model (default deepseek-flash, which takes images)
 #   ... -NoDeepSeek                     review with Antigravity and Copilot only
-#   ... -NoAntigravity                  review with Copilot and DeepSeek only
+#   ... -NoAntigravity                  review without Antigravity
+#   ... -NoClaudeReview                 review without the Claude reviewer (a Sonnet session)
+#   ... -ReviewerModel sonnet           the Claude reviewer's model
+#   ... -SkipBrokenReviewers            unattended runs: Copilot or DeepSeek out of usage is left out of the
+#                                     votes for the rest of the run; a reviewer that errors twice is left
+#                                     out of that feature (Claude out of usage still stops: run-forever.ps1 waits)
 #   ... -NoPlanner                    stop when the specs run out instead of writing new ones
 #   ... -PlannerModel opus            write specs with Opus instead of Sonnet
 #   ... -FreshAttempts                each attempt in a new Claude session (default: an attempt
@@ -49,6 +54,9 @@ param(
     [string]$DeepSeekModel = 'deepseek-flash',   # the DeepSeek model that takes images
     [switch]$NoDeepSeek,
     [switch]$NoAntigravity,   # review without Antigravity (e.g. while it is out of quota)
+    [switch]$NoClaudeReview,  # review without the Claude reviewer
+    [switch]$SkipBrokenReviewers,   # a reviewer out of usage (Copilot, DeepSeek) is left out instead of stopping the loop
+    [string]$ReviewerModel = 'sonnet',   # the Claude reviewer's model: cheaper than the implementer's
     [switch]$NoPlanner,
     [switch]$Push,
     [string]$BaseBranch = 'main',
@@ -464,6 +472,26 @@ function Invoke-CopilotReview($request) {
     Invoke-Native 'copilot' $cliArgs (Join-Path $request.attemptDir 'copilot.log')
 }
 
+function Invoke-Review($reviewer, $request, $verdictPath) {
+    switch ($reviewer) {
+        'antigravity' { Invoke-AntigravityReview $request $verdictPath }
+        'copilot' { Invoke-CopilotReview $request }
+        'claude' { Invoke-ClaudeReview $request }
+        'deepseek' { Invoke-DeepSeekReview $request }
+    }
+}
+
+# The Claude reviewer: a Sonnet session (Claude usage, not credits) that judges the spec on the
+# screenshots and the content against the real game. Read-only tools and lookup.py; it writes only
+# its verdict, and the loop's tree check throws the review away if it changes anything else.
+function Invoke-ClaudeReview($request) {
+    $tools = @('Read', 'Glob', 'Grep', 'Write', 'WebFetch', 'WebSearch') + @($implementerTools | Where-Object { $_ -match 'lookup\.py' })
+    $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.", '--model', $ReviewerModel,
+        '--permission-mode', 'acceptEdits', '--allowedTools', ($tools -join ','),
+        '--disallowedTools', ((@('Edit', 'NotebookEdit') + $deniedTools) -join ','))
+    Invoke-Native 'claude' $cliArgs (Join-Path $request.attemptDir 'claude.log')
+}
+
 # On automatic model selection Copilot can't name its model in the verdict ("Auto mode"),
 # but its log says which one it picked: "Copilot Fusion selected GPT-5.6 Luna because ...".
 # The name goes into the verdict file too, so the run's record shows it.
@@ -539,7 +567,7 @@ if (-not $NoAntigravity -and $AntigravityMode -eq 'agy' -and -not (Get-Agy)) { t
 if (-not $NoAntigravity -and $AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
     throw 'gemini not found on PATH'
 }
-$reviewers = @(if (-not $NoAntigravity) { 'antigravity' }) + @('copilot')
+$reviewers = @(if (-not $NoAntigravity) { 'antigravity' }) + @(if (-not $NoClaudeReview) { 'claude' }) + @('copilot')
 if (-not $NoDeepSeek) {
     if (-not $env:DEEPSEEK_API_KEY) {
         Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek (both other reviewers must pass).' -ForegroundColor Yellow
@@ -868,7 +896,10 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 NOTES_TEXT = (Read-TextOr $request.notes '(no notes.txt: the capture logged nothing)')
                 PREVIOUS_REVIEW = $previousSection; DIFF_SECTION = $diffSection
                 SCRATCH_FILES = $scratchList
-                DATA_CHECK = $(if ($reviewer -eq 'copilot') {
+                PREVIOUS_OWN = $(if ($reviewer -eq 'claude' -and ($own = Find-PreviousVerdict 'claude' $runDir $attempt $otherRunDir)) {
+                    "## Your verdict on the previous attempt`nClaude has changed the code since. Check each bug and unmet criterion below first (fixed or not); a criterion you found met whose screenshots and code this attempt doesn't change stays met.`n`n$fence" + "json`n$(Read-TextOr $own '{}')`n$fence"
+                } else { '' })
+                DATA_CHECK = $(if ($reviewer -in 'copilot', 'claude') {
                     'Look rows up in the extracted tables listed in GAME_DATA.md (read-only) with `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]` (e.g. `lookup.py mods Id==MonsterRare2`). Don''t use `--dump`: it writes files.'
                 } else {
                     'Don''t run any: in this session they are refused, and a refused command ends your review without a verdict. Copilot checks the numbers in the game data; for a number you can see on screen, compare it with the value the reference file gives.'
@@ -877,16 +908,31 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             if ($resuming -and (Test-Path $verdictPath)) {
                 Write-Host "$reviewer reviewed this attempt before the stop: its verdict is kept"
             } else {
-                switch ($reviewer) {
-                    'antigravity' { Invoke-AntigravityReview $request $verdictPath }
-                    'copilot' { Invoke-CopilotReview $request }
-                    'deepseek' { Invoke-DeepSeekReview $request }
-                }
+                Invoke-Review $reviewer $request $verdictPath
             }
             $reviewLog = Join-Path $attemptDir "$reviewer.log"
             # No verdict is never a judgement of the code: the tool ran out of usage or broke.
             # Either way the loop stops (Claude's next attempt couldn't pass a vote with a
             # missing reviewer) and the next run carries on with the missing reviews.
+            if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and -not (Test-OutOfQuota $reviewLog)) {
+                Write-Host "$reviewer wrote no verdict (an error): it runs once more" -ForegroundColor Yellow
+                Copy-Item $reviewLog "$reviewLog.first-try" -ErrorAction SilentlyContinue
+                Invoke-Review $reviewer $request $verdictPath
+            }
+            # Unattended: a reviewer out of usage (Copilot, DeepSeek) is left out of the votes for the rest
+            # of the run, and one that errored twice is left out of this feature. Claude out of usage still
+            # stops the loop (its usage resets; run-forever.ps1 waits and starts the loop again).
+            if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and $reviewers.Count -gt 1 -and
+                -not ($reviewer -eq 'claude' -and (Test-OutOfQuota $reviewLog))) {
+                $outOfUsage = Test-OutOfQuota $reviewLog
+                $reviewers = @($reviewers | Where-Object { $_ -ne $reviewer })
+                if ($outOfUsage) { $allReviewers = @($allReviewers | Where-Object { $_ -ne $reviewer }) }
+                $what = $(if ($outOfUsage) { 'is out of usage: left out of the votes for the rest of this run' } else { 'wrote no verdict twice: left out of this feature''s votes' })
+                Write-Step "$reviewer $what (now judged by $($reviewers -join ', '))"
+                Add-Content -Path (Join-Path $runsDir 'skipped-reviewers.txt') -Encoding UTF8 -Value "$(Get-Date -Format 's') $($spec.id) attempt ${attempt}: $reviewer $what. Log: $reviewLog"
+                Send-Notice "Agent loop: $reviewer left out" $what
+                continue
+            }
             if (-not (Test-Path $verdictPath)) {
                 $why = $(if (Test-OutOfQuota $reviewLog) { 'is out of usage' } else { 'stopped without writing a verdict (an error: see the end of its log)' })
                 Stop-OutOfQuota $reviewer $reviewLog ([pscustomobject]@{

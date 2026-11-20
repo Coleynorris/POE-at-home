@@ -67,6 +67,10 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
   tool, call them directly instead (it refuses a nested `powershell`):
   `tools/agent-loop/build.ps1` and
   `tools/agent-loop/capture.ps1 -Scenario <name> -OutDir {{SCRATCH}}`.
+- In Bash, write Windows paths with forward slashes (`C:/Projects/...`): Bash drops
+  backslashes, and the files land in a stray folder at the root of the repo. Save every
+  capture, log and note under `{{SCRATCH}}` (subfolders are fine), never anywhere else:
+  the reviewers only look there.
 
 ## Don't
 - Don't commit, branch, push, or run any other git command that changes something. The
