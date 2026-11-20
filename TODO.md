@@ -344,7 +344,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     that hits during the extract do no damage (about 1 s), and his life back at 100 % after it; the boss
     bar screenshots before, during and after the sword show the bar refilling to full.
   - Needs: B01.
-- [ ] B08 Flask charges by monster rarity and the Act 1 flask list
+- [x] B08 Flask charges by monster rarity and the Act 1 flask list (agent loop, test branch, 2026-11-19)
   - Game: a kill gives every flask 1 charge for a normal monster, 3.5 for a magic one, 6 for a rare one and
     11 for a unique one (W:Flask); parts of a charge are kept but not shown. Entering a town refills all
     flasks (W:Town).
