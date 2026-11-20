@@ -1,6 +1,7 @@
 # Keeps the agent loop running unattended (e.g. overnight).
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-forever.ps1
-#   - runs run-loop.ps1 with -NoAntigravity -Push -SkipBrokenReviewers (plus any -LoopArgs given);
+#   - runs run-loop.ps1 with -NoAntigravity -Push -SkipBrokenReviewers (plus any -LoopArgs given, on the
+#     first round only: e.g. -LoopArgs '-Retry','020-x' from -Command);
 #   - when the loop stops because Claude is out of usage (exit code 3), it waits and starts it again:
 #     the loop carries on from runs/resume.json, so nothing is redone. It tries again every
 #     -WaitMinutes (default 20) until Claude's limit has reset;
@@ -22,7 +23,7 @@ while ($true) {
     $log = Join-Path $runsDir ("forever-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".log")
     Write-Host "== run-forever: round $round at $(Get-Date -Format 'HH:mm'), log $log" -ForegroundColor Cyan
     $loopCall = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $loopDir 'run-loop.ps1'),
-        '-NoAntigravity', '-Push', '-SkipBrokenReviewers') + $LoopArgs
+        '-NoAntigravity', '-Push', '-SkipBrokenReviewers') + $(if ($round -eq 1) { $LoopArgs } else { @() })   # e.g. -Retry: first round only
     & powershell @loopCall 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log
     $code = $LASTEXITCODE
     if ($code -eq 3) {
