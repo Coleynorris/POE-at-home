@@ -704,7 +704,7 @@ target and the same use with one fitting support linked.
   - Matches when: screenshots show the "+" entry for Heavy Strike and its tooltip at level 2; `notes.txt`
     logs gem experience after 700 player experience (70) and the level 1 and 2 values of the gem.
   - Needs: nothing.
-- [ ] F02 Molten Strike (first quest gem)
+- [x] F02 Molten Strike (first quest gem) (agent loop, 2026-11-20)
   - Values: T:skillgems r242, effect `MoltenStrike` T:grantedeffects r3765, level 1 row
     T:grantedeffectsperlevel r15128: level 1, 6 mana. Strikes, then fires balls of magma that land around
     the target; part of the physical damage becomes fire.
