@@ -27,6 +27,12 @@
   bug. When the spec itself disagrees with the real game, or is ambiguous, write it in
   `spec_issues` (a human fixes specs; the implementer can't). Judge an ambiguous point by
   the reference.
+- **Numbers within rounding, timings within noise.** A value that rounds to the expected one
+  meets it (5.838 for "<= 5.8"). Frame times swing by a few ms between runs: a timing over
+  its limit by less than about 10 % (0.5 ms on a 5 ms limit, 1.5 ms on 16.7 ms) is noise, not
+  a fail, and a criterion comparing with a build before this feature is judged from this
+  build's own numbers and the code (no new work every frame), never failed for a missing
+  baseline. A clear slowdown (a frame time several times higher, stutters) is a real bug.
 - **Bugs are things the implementer can fix.** Each one says what is wrong, where (file:line,
   or the screenshot and area), and why, compared with the spec, the reference or the real
   game. Improvements that aren't defects go in `fixes`.

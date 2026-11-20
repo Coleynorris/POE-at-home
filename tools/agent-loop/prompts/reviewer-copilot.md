@@ -33,6 +33,18 @@ around a change and the game tables you check.
 - {{SCRATCH_FILES}}
 - Where the real game's data is on this PC: `tools/agent-loop/GAME_DATA.md`
 
+## Budget: at most 12 tool calls
+Everything you open is sent again on each of your later steps, so this review has a budget:
+**at most 12 tool calls** (file reads, searches, shell commands, `lookup.py`) before you write
+the verdict, and **at most 6** when "Your review of the previous attempt" is below. Spend them
+only on what the inputs at the end of this file can't tell you: the code around a changed
+hunk when the diff alone doesn't show whether it is right (call sites, who owns the state),
+and the game-table rows behind the numbers. Read a file once, in one go (the part you need,
+not page by page), and search before you read. Don't open the inputs copied below, a
+screenshot unless a criterion can only be seen there, or files the change doesn't touch.
+When the budget is spent, judge with what you have: a point you couldn't check within it is
+judged from the diff and the notes, not failed only because you stopped looking.
+
 ## Steps
 0. **If "Your review of the previous attempt" is below**, start there: it says what to
    check again and what you can keep.

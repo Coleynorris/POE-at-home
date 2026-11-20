@@ -30,8 +30,14 @@ Pick the **one** next unchecked TODO item that:
    short, plain English, no AI names; `todo_item` = the exact text after `- [ ] ` at the
    start of the TODO line, enough to be unique; `reference`; `scenarios`; `min_fidelity`),
    then Goal, Scope, Out of scope, Acceptance criteria (numbered AC1…, each checkable from
-   a screenshot or a logged value), Capture scenarios (what each one sets up and shoots),
+   a screenshot or a logged value of this build alone), Capture scenarios (what each one sets up and shoots),
    and Allowed differences.
+   **Speed criteria** are absolute and measured in the same capture, never "no more than
+   X ms slower than before the feature" (a capture of this build can't measure the old one):
+   e.g. "the average frame time over 300 updates stays under 16.7 ms" or "no frame over
+   50 ms while the panel opens". Timing varies by a few ms from run to run, so give a limit
+   with room, not one a 0.1 ms swing can break. "Earlier scenarios still run" means they end
+   without an exception, not that their timings match.
 2. `{{REFS_DIR}}/<NNN>-<short-name>.md` with how PoE 1 does it: facts and numbers with a
    source each (game data table/row first, poewiki.net second), what to look for in reference pictures, and search
    queries for finding gameplay screenshots. Mark anything you couldn't verify as
