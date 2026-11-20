@@ -271,7 +271,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     (rounded from 23.76 × 2.48 and × 4.90), the hit range and the attack time, and the same monster built at
     level 5 logs 42 × 1.08 = 45 life. Screenshots of the name plate show the same life totals.
   - Needs: nothing.
-- [ ] B02 One damage path for the player and monsters: hit chance, armour, stun
+- [x] B02 One damage path for the player and monsters: hit chance, armour, stun (agent loop, test branch, 2026-11-19)
   - Game: rule R2. Attacks can miss; armour lowers physical hits; a hit stuns by its share of the target's
     life. Spells always hit.
   - Values: a `Damageable` interface used by `Player` and `Monster`; formulas of R2; monster accuracy and
