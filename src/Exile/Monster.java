@@ -334,6 +334,16 @@ public class Monster extends Creature {
         }
     }
 
+    // An act boss heals when the player dies (Mods BossHealOnPlayerDeath, row 4167, stat
+    // heal_aura_owner_%_max_life_on_death; the table gives no amount, the wiki says to
+    // full). Its energy shield, if any, comes back too. Nothing else about it changes.
+    public void healOnPlayerDeath() {
+        refillLife();
+        if (!isDead()) {
+            shield = maximumShield;
+        }
+    }
+
     public double getMaximumLife() {
         return maximumLife;
     }

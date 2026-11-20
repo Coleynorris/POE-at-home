@@ -1,6 +1,7 @@
 package Exile;
 
 import Engine.Cooldown;
+import Engine.Facing;
 
 import java.util.List;
 
@@ -63,8 +64,8 @@ public class Player extends Creature {
 
     // A hit stuns (flinch, stops moving) only if it takes at least this share of maximum life.
     private static final double STUN_SHARE = 0.2;
-    // How long the body lies on the ground before the player comes back.
-    private static final int RESPAWN_UPDATES = 3 * UPDATES_PER_SECOND;
+    // The character has no name of its own yet (no character creation screen).
+    private static final String NAME = "Exile";
     private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
 
     private final CharacterClass characterClass;
@@ -84,7 +85,6 @@ public class Player extends Creature {
     private final Cooldown levelUpMessage = new Cooldown();
     private double life;
     private double mana;
-    private int deadFor;
 
     public Player(CharacterClass characterClass, double feetX, double feetY) {
         super(feetX, feetY, characterClass.getSheets());
@@ -166,7 +166,6 @@ public class Player extends Creature {
         super.update();
         levelUpMessage.tick();
         if (isDead()) {
-            deadFor++;
             return;
         }
         recover();
@@ -198,18 +197,28 @@ public class Player extends Creature {
         life = Math.max(0, life - amount);
         if (life == 0) {
             die();
-            deadFor = 0;
         } else if (amount >= getMaximumLife() * STUN_SHARE) {
             flinch();
         }
     }
 
-    // True once the player has lain dead long enough to come back.
-    public boolean isReadyToRespawn() {
-        return isDead() && deadFor >= RESPAWN_UPDATES;
+    // The extracted death animation facing straight down never falls (its row in
+    // marauder_death.png stays upright to the last frame; the seven other directions end
+    // lying flat), so a death facing down plays the down-left one: the body lies down.
+    @Override
+    public void die() {
+        if (!isDead() && getFacing() == Facing.DOWN) {
+            face(Facing.DOWN_LEFT);
+        }
+        super.die();
     }
 
-    // Comes back to life at (x, y) with full life and mana.
+    public String getName() {
+        return NAME;
+    }
+
+    // Comes back to life at (x, y) with full life and mana. Flask charges and experience
+    // stay as they are (no experience is lost on death in Acts 1 to 5).
     public void respawn(double x, double y) {
         placeAt(x, y);
         revive();

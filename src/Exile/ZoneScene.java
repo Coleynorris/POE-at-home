@@ -83,6 +83,9 @@ public class ZoneScene extends Scene {
     private ZoneObjects objects;
     private Player player;
     private final Hud hud = new Hud();
+    private final DeathPanel deathPanel = new DeathPanel();
+    // The player was dead at the last update (to catch the moment of death).
+    private boolean wasDead;
     private final Minimap minimap;
     private boolean menuWasPressed;
     private boolean hurtWasPressed;
@@ -196,10 +199,7 @@ public class ZoneScene extends Scene {
         } else {
             updateKeys();
         }
-        if (player.isReadyToRespawn()) {
-            player.respawn(map.getSpawnX(), map.getSpawnY());
-            hasTarget = false;
-        }
+        catchDeath();
         player.refreshSkills();
         updateAttack();
         effects.update(instance.getMonsters(), terrain, this::damage);
@@ -213,6 +213,8 @@ public class ZoneScene extends Scene {
                 monster.update();
             }
         }
+        // Again after the monsters' blows, so a boss heals before he thinks next.
+        catchDeath();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         // The ground around the player is explored, whether the minimap shows or not.
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
@@ -258,7 +260,67 @@ public class ZoneScene extends Scene {
         }
         camera.reset(canvas);
         drawGroundItems(canvas);
+        if (player.isDead()) {
+            // The world goes dark behind the death panel; the HUD stays bright.
+            deathPanel.drawDarkening(canvas);
+        }
         drawHud(canvas);
+    }
+
+    // As in PoE the player stays dead until a button of the death panel is used: no
+    // automatic respawn. This only notices the moment of death.
+    private void catchDeath() {
+        if (player.isDead() && !wasDead) {
+            onPlayerDeath();
+        }
+        wasDead = player.isDead();
+    }
+
+    // The moment the player dies: every living act boss of the zone heals to full (Hillock
+    // keeps his sword if he has it), and the player stops wherever it was going.
+    private void onPlayerDeath() {
+        for (Monster monster : instance.getMonsters()) {
+            if (monster.isUnique() && !monster.isDead()) {
+                monster.healOnPlayerDeath();
+            }
+        }
+        hasTarget = false;
+        pickingUp = null;
+        route = null;
+    }
+
+    // "Resurrect at Checkpoint": back at the checkpoint with full life and mana; flasks keep
+    // their charges, no experience is lost (Acts 1 to 5), the monsters stay where they are.
+    // The checkpoint is where the player came into the zone (the map's spawn tile).
+    // TODO: the boss door (Hillock's) becomes a checkpoint once it exists.
+    public void resurrectAtCheckpoint() {
+        if (!player.isDead()) {
+            return;
+        }
+        player.respawn(map.getSpawnX(), map.getSpawnY());
+        wasDead = false;
+        hasTarget = false;
+        route = null;
+        camera.centerOn(player.getFeetX(), player.getFeetY());
+        // A jump across the zone, like a loading screen: the ground there is painted now.
+        terrain.prepareAround(player.getFeetX(), player.getFeetY());
+        instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
+    }
+
+    public DeathPanel getDeathPanel() {
+        return deathPanel;
+    }
+
+    // While the player is dead a new left click goes to the death panel only: it never
+    // moves the player or attacks (the click is kept until the button is released).
+    private void clickWhileDead(int x, int y) {
+        clickTaken = true;
+        hasTarget = false;
+        switch (deathPanel.buttonAt(x, y)) {
+            case TOWN -> deathPanel.ignoreTownClick();
+            case CHECKPOINT -> resurrectAtCheckpoint();
+            default -> { }
+        }
     }
 
     public AreaInstance getInstance() {
@@ -375,7 +437,9 @@ public class ZoneScene extends Scene {
         boolean left = mouse.isLeftPressed();
         int mx = mouse.getX();
         int my = mouse.getY();
-        if (left && !leftWasPressed) {
+        if (left && !leftWasPressed && player.isDead()) {
+            clickWhileDead(mx, my);
+        } else if (left && !leftWasPressed) {
             long now = System.currentTimeMillis();
             // The key binding screen is drawn on top of the other windows: it goes first.
             clickTaken = keyBindingPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now)
@@ -688,6 +752,9 @@ public class ZoneScene extends Scene {
         int plateTop = 0;
         Monster boss = bossWithBar();
         if (boss != null) {
+            // In its usual place. While the player is dead the death panel, drawn later, hides
+            // its middle: in PoE nothing sits behind that panel, the clash comes from this
+            // project's bar height (Hud.BOSS_BAR_TOP), not from the game.
             plateTop = hud.drawBossBar(canvas, boss) + PLATE_UNDER_BOSS_BAR;
         }
         // The hovered monster's name plate goes under the boss bar while that shows.
@@ -698,8 +765,7 @@ public class ZoneScene extends Scene {
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
-            canvas.setFontSize(TITLE_SIZE);
-            drawText(canvas, Config.GAME_WIDTH / 2 - 180, Config.GAME_HEIGHT / 2 - 160, "You have died");
+            deathPanel.draw(canvas, player.getName(), mouse.getX(), mouse.getY(), mouse.isLeftPressed());
         }
         if (map.isExit(player.getFeetX(), player.getFeetY())) {
             canvas.setFontSize(TITLE_SIZE);

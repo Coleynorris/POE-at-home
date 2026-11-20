@@ -11,6 +11,8 @@ public class RenderingEngine {
 
     private BufferedImage bufferedImage;
     private Graphics2D bufferGraphics;
+    // One for the screen picture, kept: it holds the pixel array and its worker threads.
+    private ScreenDarkener darkener;
 
     public RenderingEngine() {
         initializeScreen();
@@ -57,6 +59,7 @@ public class RenderingEngine {
     private void initializeBuffer() {
         bufferedImage = ImageLoader.createCompatibleImage(
                 Config.GAME_WIDTH, Config.GAME_HEIGHT, Transparency.OPAQUE);
+        darkener = new ScreenDarkener(bufferedImage);
     }
 
     public void start() {
@@ -69,7 +72,7 @@ public class RenderingEngine {
         bufferGraphics.setRenderingHints(buildRenderingHints());
         bufferGraphics.setPaint(Color.BLACK);
         bufferGraphics.fillRect(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight());
-        return new Canvas(bufferGraphics);
+        return new Canvas(bufferGraphics, darkener);
     }
 
     private RenderingHints buildRenderingHints() {

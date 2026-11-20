@@ -1,12 +1,41 @@
 package Engine;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 
 public class Canvas {
     private Graphics2D graphics;
+    // Darkens the picture drawn on, when known (the game's screen), for darken().
+    private final ScreenDarkener darkener;
 
     public Canvas(Graphics2D graphics) {
+        this(graphics, (ScreenDarkener) null);
+    }
+
+    // A canvas on a picture that darken() may scale in place (a new darkener each time:
+    // for a spare picture; the screen's canvas shares RenderingEngine's).
+    public Canvas(Graphics2D graphics, BufferedImage image) {
+        this(graphics, new ScreenDarkener(image));
+    }
+
+    Canvas(Graphics2D graphics, ScreenDarkener darkener) {
         this.graphics = graphics;
+        this.darkener = darkener;
+    }
+
+    // Darkens everything drawn so far, as a black layer of that strength (0 to 1) would.
+    // Measured on the 1920x1080 screen (death_probe runs of spec 012): a see-through fill
+    // or picture over it goes through Java2D's slow blending (8-55 ms), a LookupOp takes
+    // 9-24 ms and a RescaleOp over 130 ms. Scaling the pixels in place on the processor's
+    // cores (ScreenDarkener) is far cheaper. Without a picture of plain RGB pixels it falls
+    // back to the see-through fill.
+    public void darken(double strength) {
+        if (darkener == null || !darkener.canDarken()) {
+            graphics.setPaint(new Color(0, 0, 0, (int) Math.round(255 * strength)));
+            graphics.fillRect(0, 0, Config.GAME_WIDTH, Config.GAME_HEIGHT);
+            return;
+        }
+        darkener.darken(strength);
     }
 
     public void drawRectangle(int x, int y, int width, int height, Paint paint) {
