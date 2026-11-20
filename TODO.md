@@ -415,7 +415,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: the first screenshot of a new game shows the inventory with one stack "3" of scrolls,
     flasks in slots 1, 2 and 5 only, empty weapon slot, and the club's label on the ground within 300 px.
   - Needs: D05.
-- [ ] C04 The Dying Exile and the Hungry Corpse
+- [x] C04 The Dying Exile and the Hungry Corpse (agent loop, 2026-11-20)
   - Game: next to the start lies the Dying Exile (T:npcs r6). Clicking him plays his line: with no weapon
     T:npctalk r174 (text T:npctextaudio r156), with a weapon r175 (text r154), then r176 (text r155) which
     is cut short when a Hungry Corpse rises next to him and kills him. That zombie drops the class skill gem
