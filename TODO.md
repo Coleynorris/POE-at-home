@@ -191,7 +191,7 @@ flags than the gems: league content, left out (base game only, user 2026-11-19).
 | OD5 | Character sprites | the text says "Decided 2026-11-16: try PoE's own monsters and animations" and it works (Drowned, Hillock, Marauder) | record it as a decision; every `[ART]` item below assumes it |
 | OD6 | Object art from the game's models | works for props (driftwood, barrel) | record it as a decision |
 | OD7 | Visual style | in practice: own rendered sprites on a painted ground (D15) | close it that way |
-| OD8 | Save format for character data | open; the real game saves on its servers, so it does not settle this | one UTF-8 text file per character in the user's home folder (`key=value` lines, items and gems one per line), written when entering a town and on exit. Item S01 waits for this |
+| OD8 | Save format for character data | **decided 2026-11-20 (user): a very basic JSON file** | one basic JSON file per character in the user's home folder, written when entering the town and on exit |
 
 ### New open decisions (found while checking the plan against the real Act 1)
 
@@ -220,23 +220,24 @@ flags than the gems: league content, left out (base game only, user 2026-11-19).
 
 ---
 
-## Priority order (the planner follows it; decided by the user 2026-11-19)
+## Priority order (the planner follows it; scope set by the user 2026-11-20)
 
-Content first, polish later. The planner takes the first unchecked item of this list that doesn't wait for
-the user. If that item **Needs** something not done yet, the needed item comes first, wherever it is in
-the steps (e.g. C03 needs D05, F02 needs A04, F03 needs E01): the content is never left waiting for the
-polish phase. Only when nothing here can be started does the planner go back to the steps below, top to
-bottom.
+**Current scope: The Twilight Strand and Lioneye's Watch only** (user, 2026-11-20). Everything for the
+later zones is paused, not dropped: The Coast to Merveil's Lair (Z02-Z16 and their `Mxx`, `Bxx`, `Qxx`
+items), the Siren's Cadence gems (F14, F15) and T01 (one screenshot covers the town). The planner never
+picks a paused item, and stops (writes no spec) when nothing below is left.
 
-1. The opening as in the game: C03, C04, C05, C06, C07, C08.
-2. The first gems: F01, F02, F03, F05.
-3. What the town needs: D01, D02, D03, D04, M01.
-4. The zones in play order. For each zone: its `Zxx-MAP` (only once `Zxx-CAP` is done, i.e. the user's
-   screenshots are in `C:\Projects\poe-extract\captures\<area id>\`), then that zone's other items
-   (`Z01-NPC`, its `Mxx [ART]` and `Mxx`, its `Bxx` and `Qxx`), as listed under the zone in Phase Z. A
-   zone's `[ART]` and monster items may be done before its capture.
-5. Then the rest (polish and systems: A, the rest of B, C09, D05–D12, E, the rest of F, G, S), top to
-   bottom.
+The planner takes the first unchecked item of this list that doesn't wait for the user. If that item
+**Needs** something not done yet, the needed item comes first, wherever it is in the steps, unless it is
+paused.
+
+1. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
+2. The Strand: C01, C02, C09.
+3. Town systems: D06, D07, D08, D09, D10, D11, D12.
+4. Items: E02, E03, E04, E05, E06.
+5. Gems from the act's quests and Nessa's shop: F04, F06, F07, F08, F09, F10, F11, F12, F13, F16, F17.
+6. Screens: G01, G02, G03, G04, G05, G06.
+7. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
 
 ## Steps (to do)
 
@@ -853,7 +854,9 @@ Rules for every item of this phase:
 - `Bxx`: a unique monster or act boss; as `Mxx`, plus the boss bar where the game shows one.
 
 **Lioneye's Watch**
-- [ ] Z01-CAP [USER] Capture Lioneye's Watch (`1_1_town`)
+- [x] Z01-CAP [USER] Capture Lioneye's Watch (`1_1_town`) (2026-11-20: one full-map overlay screenshot,
+  2560x1440, `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`; Nessa, Bestel, Tarkleigh, the
+  waypoint and the exits are marked on it)
 - [ ] Z01-MAP Build Lioneye's Watch
   - Game: the town. No monsters; skills and damage are off; life, mana and flasks are refilled on entry
     (W:Town); it never resets (D13). Stash, waypoint, noticeboard. Arriving from the Strand sets
@@ -1184,7 +1187,7 @@ Rules for every item of this phase:
 
 ### Phase S — Saving, sound, last checks
 
-- [ ] S01 Save and load the character [BLOCKED: OD8]
+- [ ] S01 Save and load the character (one basic JSON file per character, OD8)
   - Game: everything about the character is kept between sessions: class, name, level, experience, passive
     tree, items with sockets and gems (level and experience), flasks, stash, quest flags, waypoints.
     Zone instances are not kept. A character that logs in appears in the town.
