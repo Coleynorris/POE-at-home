@@ -57,6 +57,23 @@ public class SpriteSheet {
         return topRows[index];
     }
 
+    // The leftmost and rightmost columns of a frame (from its left edge) with a pixel at least
+    // this opaque, as {left, right}, or null if the frame is empty. Not kept: measure once.
+    public int[] getOpaqueSides(int column, int row, int minimumAlpha) {
+        Rectangle bounds = getFrameBounds(column, row);
+        int left = frameWidth;
+        int right = -1;
+        for (int y = 0; y < frameHeight; y++) {
+            for (int x = 0; x < frameWidth; x++) {
+                if (image.getRGB(bounds.x + x, bounds.y + y) >>> 24 >= minimumAlpha) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                }
+            }
+        }
+        return right < 0 ? null : new int[]{left, right};
+    }
+
     public Rectangle getFrameBounds(int column, int row) {
         if (column < 0 || column >= getColumns() || row < 0 || row >= getRows()) {
             throw new IndexOutOfBoundsException("No frame at column " + column + ", row " + row

@@ -56,6 +56,12 @@ public class Animation {
         finished = false;
     }
 
+    // Starts the animation from this frame instead of the first (e.g. so several characters
+    // playing the same loop don't move in step).
+    public void startAt(int frame) {
+        setCurrentFrame(Math.floorMod(frame, frameCount), 0, false);
+    }
+
     // A non-looping animation (attack, death) stops on its last frame.
     public void setLooping(boolean looping) {
         this.looping = looping;

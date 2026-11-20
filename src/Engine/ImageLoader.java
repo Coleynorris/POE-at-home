@@ -1,10 +1,14 @@
 package Engine;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Iterator;
 
 public class ImageLoader {
 
@@ -20,6 +24,33 @@ public class ImageLoader {
                 throw new RuntimeException("Unsupported image format: " + path);
             }
             return toCompatibleImage(image);
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to load image: " + path, e);
+        }
+    }
+
+    // Loads only one rectangle of an image from the resources folder (e.g. one row of a very
+    // long sprite sheet), so the rest is never held in memory.
+    public static BufferedImage loadRegion(String path, Rectangle region) {
+        try (InputStream stream = ImageLoader.class.getClassLoader().getResourceAsStream(path)) {
+            if (stream == null) {
+                throw new RuntimeException("Image not found in resources: " + path);
+            }
+            try (ImageInputStream input = ImageIO.createImageInputStream(stream)) {
+                Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+                if (!readers.hasNext()) {
+                    throw new RuntimeException("Unsupported image format: " + path);
+                }
+                ImageReader reader = readers.next();
+                try {
+                    reader.setInput(input, true, true);
+                    ImageReadParam settings = reader.getDefaultReadParam();
+                    settings.setSourceRegion(region);
+                    return toCompatibleImage(reader.read(0, settings));
+                } finally {
+                    reader.dispose();
+                }
+            }
         } catch (IOException e) {
             throw new RuntimeException("Unable to load image: " + path, e);
         }

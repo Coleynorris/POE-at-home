@@ -153,7 +153,7 @@ public class ActorSprite {
         return frameCount;
     }
 
-    private static Properties loadSettings(String path) {
+    static Properties loadSettings(String path) {
         try (InputStream stream = ActorSprite.class.getClassLoader().getResourceAsStream(path)) {
             if (stream == null) {
                 throw new RuntimeException("Sprite settings not found in resources: " + path);
@@ -166,7 +166,7 @@ public class ActorSprite {
         }
     }
 
-    private static int number(Properties settings, String key) {
+    static int number(Properties settings, String key) {
         String value = settings.getProperty(key);
         if (value == null) {
             throw new RuntimeException("Missing sprite setting: " + key);

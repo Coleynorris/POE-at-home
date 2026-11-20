@@ -10,15 +10,20 @@ import java.awt.image.BufferedImage;
 
 // A standing NPC (town people, the Dying Exile): it never moves or fights; a left click on it
 // walks the player up to it and opens the talk window (NpcTalkPanel). Its id is the game's
-// (T:npcs Id, e.g. Metadata/NPC/Act1/Tarkleigh). There is no NPC art yet: it is drawn with
-// the Marauder's idle animation, its name in a white label over its head, brighter while the
-// mouse is over it (as the game's name labels). A lying NPC (the Dying Exile) is that figure
-// turned a quarter round; once dead it stays there, darker, with no label and no clicks.
+// (T:npcs Id, e.g. Metadata/NPC/Act1/Tarkleigh). An NPC with its own sheet (NpcSprite: Nessa,
+// Tarkleigh, Bestel, from the game's models) plays its idle loop facing the camera; the others
+// are drawn with the Marauder's idle animation as a placeholder. Its name is in a white label
+// over its head, brighter while the mouse is over it (as the game's name labels). A lying NPC
+// (the Dying Exile) is the placeholder turned a quarter round; once dead it stays there,
+// darker, with no label and no clicks.
 public class Npc extends StaticActor {
     // The placeholder look: the Marauder standing.
     private static final String SHEET = "poe/marauder/marauder_idle_unarmed";
+    // Town NPCs stand facing the camera.
+    private static final Facing FACING = Facing.DOWN;
     // A click this close to the feet counts as a click on the NPC, as does one on its body
-    // (HALF_WIDTH either side, from the feet up to its head) or on its name label.
+    // (from the feet up to its head, as wide as the drawn figure reaches either side; the
+    // placeholder HALF_WIDTH either side) or on its name label.
     public static final double CLICK_RADIUS = 45;
     private static final double HALF_WIDTH = 34;
     private static final int LABEL_SIZE = UiText.TEXT_SIZE;
@@ -53,7 +58,9 @@ public class Npc extends StaticActor {
     private final double feetY;
     private final boolean lying;
     private boolean dead;
+    // The placeholder (null once the NPC's own sheet is loaded), or its own idle loop.
     private ActorSprite sprite;
+    private NpcSprite ownSprite;
     // The lying picture, drawn once, and where its corner goes from the feet.
     private BufferedImage lyingPicture;
     private BufferedImage deadPicture;
@@ -63,6 +70,9 @@ public class Npc extends StaticActor {
     private BufferedImage label;
     private BufferedImage labelHovered;
     private int headHeight = 110;
+    // How far the body reaches left and right of the feet (the click area's sides).
+    private double reachLeft = HALF_WIDTH;
+    private double reachRight = HALF_WIDTH;
 
     public Npc(String id, double feetX, double feetY) {
         this(id, feetX, feetY, false);
@@ -78,11 +88,24 @@ public class Npc extends StaticActor {
         moveTo((int) Math.round(feetX), (int) Math.round(feetY));
     }
 
-    // Loads its picture (tinted, see PLACEHOLDER_TINT), and draws its name label.
+    // Loads its picture: its own sheet if it has one (a standing NPC), else the tinted
+    // placeholder (see PLACEHOLDER_TINT); then draws its name label. Slow the first time a
+    // sheet is read: call it while loading (the zone loads its NPCs on the loading thread).
     public void load() {
-        sprite = new ActorSprite(SHEET, PLACEHOLDER_TINT);
-        sprite.setFacing(Facing.DOWN);
-        headHeight = sprite.getTallestHeadHeight();
+        String own = NpcSprite.pathFor(id);
+        if (!lying && NpcSprite.exists(own)) {
+            ownSprite = new NpcSprite(own, FACING);
+            headHeight = ownSprite.getTallestHeadHeight();
+            reachLeft = ownSprite.getReachLeft();
+            reachRight = ownSprite.getReachRight();
+            // Each NPC starts somewhere else in its loop (picked from its id, so always the
+            // same place), so the town's people don't all breathe in step.
+            ownSprite.startAt(Math.floorMod(id.hashCode(), ownSprite.getFrameCount()));
+        } else {
+            sprite = new ActorSprite(SHEET, PLACEHOLDER_TINT);
+            sprite.setFacing(FACING);
+            headHeight = sprite.getTallestHeadHeight();
+        }
         if (lying) {
             drawLyingPictures();
         }
@@ -163,8 +186,34 @@ public class Npc extends StaticActor {
         return feetY;
     }
 
+    // True if it is drawn with the Marauder placeholder (no sheet of its own, or lying).
+    public boolean usesPlaceholder() {
+        return ownSprite == null;
+    }
+
+    // Its own idle loop, or null for the placeholder.
+    public NpcSprite getOwnSprite() {
+        return ownSprite;
+    }
+
+    // How far its click area reaches left and right of the feet, in pixels.
+    public double getReachLeft() {
+        return reachLeft;
+    }
+
+    public double getReachRight() {
+        return reachRight;
+    }
+
+    // Feet to the top of its head (the tallest frame), in pixels.
+    public int getHeadHeight() {
+        return headHeight;
+    }
+
     public void update() {
-        if (sprite != null) {
+        if (ownSprite != null) {
+            ownSprite.update();
+        } else if (sprite != null) {
             sprite.update();
         }
     }
@@ -181,7 +230,8 @@ public class Npc extends StaticActor {
             if (Math.abs(worldX - feetX) <= LYING_HALF_LENGTH && Math.abs(worldY - feetY) <= LYING_HALF_THICKNESS) {
                 return true;
             }
-        } else if (Math.abs(worldX - feetX) <= HALF_WIDTH && worldY <= feetY && worldY >= feetY - headHeight) {
+        } else if (worldX >= feetX - reachLeft && worldX <= feetX + reachRight && worldY <= feetY
+                && worldY >= feetY - headHeight) {
             return true;
         }
         return label != null && labelBounds().contains(worldX, worldY);
@@ -206,6 +256,8 @@ public class Npc extends StaticActor {
         if (lyingPicture != null) {
             canvas.drawImage(dead ? deadPicture : lyingPicture, (int) Math.round(feetX) + lyingOffsetX,
                     (int) Math.round(feetY) + lyingOffsetY);
+        } else if (ownSprite != null) {
+            ownSprite.draw(canvas, (int) Math.round(feetX), (int) Math.round(feetY));
         } else if (sprite != null) {
             sprite.draw(canvas, (int) Math.round(feetX), (int) Math.round(feetY));
         }

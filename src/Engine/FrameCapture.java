@@ -58,6 +58,18 @@ public final class FrameCapture {
         }
     }
 
+    // Saves a picture a scenario drew itself (not the screen) as <folder>/<name>.png.
+    public static void save(String name, BufferedImage image) {
+        if (!isEnabled()) {
+            return;
+        }
+        try {
+            ImageIO.write(image, "png", new File(folder(), name + ".png"));
+        } catch (IOException e) {
+            System.err.println("Unable to save capture " + name + ": " + e.getMessage());
+        }
+    }
+
     static void afterDraw(BufferedImage image) {
         frame++;
         for (String name : pending) {
