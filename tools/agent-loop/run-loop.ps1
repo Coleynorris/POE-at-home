@@ -296,8 +296,10 @@ function New-Prompt($template, $values, $outPath) {
 # process, so there the scripts are called directly (`tools/agent-loop/build.ps1`).
 $implementerTools = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch',
     'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1:*)',
-    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1:*)')
-foreach ($script in 'build.ps1', 'capture.ps1') {
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1:*)',
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/remove-files.ps1:*)')
+# remove-files.ps1 is the only way to delete: repo files only, never .git, tools/agent-loop or poe-extract.
+foreach ($script in 'build.ps1', 'capture.ps1', 'remove-files.ps1') {
     foreach ($form in "tools/agent-loop/$script", "./tools/agent-loop/$script", "& tools/agent-loop/$script", "& ./tools/agent-loop/$script") {
         $implementerTools += "PowerShell(${form}:*)"
     }

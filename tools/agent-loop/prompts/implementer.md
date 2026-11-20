@@ -67,6 +67,10 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
   tool, call them directly instead (it refuses a nested `powershell`):
   `tools/agent-loop/build.ps1` and
   `tools/agent-loop/capture.ps1 -Scenario <name> -OutDir {{SCRATCH}}`.
+- Delete a file of the repo you no longer need (a picture you cut but don't use, a class you
+  replaced): `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/remove-files.ps1 <file> [...]`
+  (with the PowerShell tool: `tools/agent-loop/remove-files.ps1 <file>`). It is the only way to delete;
+  `rm` and `Remove-Item` are refused, and it never touches `.git`, `tools/agent-loop` or `poe-extract`.
 - In Bash, write Windows paths with forward slashes (`C:/Projects/...`): Bash drops
   backslashes, and the files land in a stray folder at the root of the repo. Save every
   capture, log and note under `{{SCRATCH}}` (subfolders are fine), never anywhere else:
