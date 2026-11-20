@@ -43,7 +43,7 @@ public class SceneManager {
     }
 
     public void update() {
-        if (next != null && !loader.isAlive()) {
+        if (next != null && !loader.isAlive() && current.isFinished()) {
             finishLoading();
         }
         if (current != null) {

@@ -8,6 +8,7 @@ import java.util.List;
 
 // Every area of an act and how they connect, read from a data file with one area per line:
 // id;name;level;town;waypoint;connected ids (comma separated);map ("-" when there is none)
+// and, optionally, the loading picture
 public class AreaGraph {
     private static final int FIELD_COUNT = 7;
     private static final String NO_MAP = "-";
@@ -21,7 +22,7 @@ public class AreaGraph {
                 continue;
             }
             String[] fields = line.split(";", -1);
-            if (fields.length != FIELD_COUNT) {
+            if (fields.length != FIELD_COUNT && fields.length != FIELD_COUNT + 1) {
                 throw new RuntimeException("Bad area line in " + path + ": " + line);
             }
             List<String> connections = fields[5].isEmpty()
@@ -29,7 +30,8 @@ public class AreaGraph {
             String mapName = fields[6].equals(NO_MAP) ? null : fields[6];
             graph.areas.put(fields[0], new AreaDefinition(fields[0], fields[1],
                     Integer.parseInt(fields[2]), Boolean.parseBoolean(fields[3]),
-                    Boolean.parseBoolean(fields[4]), connections, mapName));
+                    Boolean.parseBoolean(fields[4]), connections, mapName,
+                    fields.length > FIELD_COUNT && !fields[FIELD_COUNT].equals(NO_MAP) ? fields[FIELD_COUNT] : null));
         }
         return graph;
     }

@@ -13,6 +13,11 @@ public abstract class Scene {
 
     public abstract void draw(Canvas canvas);
 
+    // A loading screen may ask to stay a little longer once the next scene is ready.
+    public boolean isFinished() {
+        return true;
+    }
+
     // Called once when the scene is replaced by another one.
     public void unload() {
     }

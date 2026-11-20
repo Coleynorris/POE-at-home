@@ -90,6 +90,203 @@ public class ZoneMap {
         if (spawnTile == null) {
             throw new RuntimeException("Map " + name + " has no player spawn (P)");
         }
+        findExits();
+    }
+
+    // One zone exit: a group of touching E tiles and where it leads. The map's settings say,
+    // for the groups from left to right ("exits": target area ids separated by commas), and
+    // per target area: "exitLock.<id>" (a quest flag the exit needs), "exitNoReturn.<id>=true"
+    // (the area can't be entered again from here) and "exitOpenLine.<id>" (said when it opens).
+    public static final class Exit {
+        private final List<Point> tiles;
+        private final double centreX;
+        private final double centreY;
+        private final String target;
+        private final String lock;
+        private final boolean noReturn;
+        private final String openLine;
+
+        private Exit(List<Point> tiles, double centreX, double centreY, String target, String lock,
+                     boolean noReturn, String openLine) {
+            this.tiles = List.copyOf(tiles);
+            this.centreX = centreX;
+            this.centreY = centreY;
+            this.target = target;
+            this.lock = lock;
+            this.noReturn = noReturn;
+            this.openLine = openLine;
+        }
+
+        // Tiles (column, row).
+        public List<Point> getTiles() {
+            return tiles;
+        }
+
+        public double getCentreX() {
+            return centreX;
+        }
+
+        public double getCentreY() {
+            return centreY;
+        }
+
+        // The area id it leads to, or null when the settings don't say.
+        public String getTarget() {
+            return target;
+        }
+
+        // The quest flag needed to use it, or null.
+        public String getLock() {
+            return lock;
+        }
+
+        public boolean isNoReturn() {
+            return noReturn;
+        }
+
+        // A line shown when the lock opens, or null.
+        public String getOpenLine() {
+            return openLine;
+        }
+    }
+
+    private final List<Exit> exits = new ArrayList<>();
+
+    // Groups the E tiles (touching, diagonals too) and gives each group its target.
+    private void findExits() {
+        boolean[][] seen = new boolean[rows][columns];
+        List<List<Point>> groups = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                if (tiles[row][column] != EXIT || seen[row][column]) {
+                    continue;
+                }
+                List<Point> group = new ArrayList<>();
+                java.util.ArrayDeque<Point> open = new java.util.ArrayDeque<>();
+                open.add(new Point(column, row));
+                seen[row][column] = true;
+                while (!open.isEmpty()) {
+                    Point tile = open.poll();
+                    group.add(tile);
+                    for (int dy = -1; dy <= 1; dy++) {
+                        for (int dx = -1; dx <= 1; dx++) {
+                            int c = tile.x + dx;
+                            int r = tile.y + dy;
+                            if (tileAtCell(c, r) == EXIT && !seen[r][c]) {
+                                seen[r][c] = true;
+                                open.add(new Point(c, r));
+                            }
+                        }
+                    }
+                }
+                groups.add(group);
+            }
+        }
+        // From left to right, as the settings list them.
+        groups.sort(java.util.Comparator.comparingDouble(ZoneMap::middleColumn));
+        String[] targets = settings.getProperty("exits", "").trim().split(",");
+        for (int i = 0; i < groups.size(); i++) {
+            List<Point> group = groups.get(i);
+            double sumX = 0;
+            double sumY = 0;
+            for (Point tile : group) {
+                sumX += centerX(tile);
+                sumY += centerY(tile);
+            }
+            String target = i < targets.length && !targets[i].isBlank() ? targets[i].trim() : null;
+            String lock = target == null ? null : blankToNull(settings.getProperty("exitLock." + target));
+            boolean noReturn = target != null
+                    && Boolean.parseBoolean(settings.getProperty("exitNoReturn." + target, "false").trim());
+            String openLine = target == null ? null : blankToNull(settings.getProperty("exitOpenLine." + target));
+            exits.add(new Exit(group, sumX / group.size(), sumY / group.size(), target, lock, noReturn, openLine));
+        }
+    }
+
+    private static double middleColumn(List<Point> group) {
+        double sum = 0;
+        for (Point tile : group) {
+            sum += tile.x;
+        }
+        return sum / group.size();
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    // The zone's exits, from left to right.
+    public List<Exit> getExits() {
+        return java.util.Collections.unmodifiableList(exits);
+    }
+
+    // The exit whose tile is at a world point, or null.
+    public Exit exitAtPoint(double worldX, double worldY) {
+        if (!isExit(worldX, worldY)) {
+            return null;
+        }
+        Point cell = new Point((int) Math.floor(worldX / tileSize), (int) Math.floor(worldY / tileSize));
+        for (Exit exit : exits) {
+            if (exit.tiles.contains(cell)) {
+                return exit;
+            }
+        }
+        return null;
+    }
+
+    // The exit with a tile within `reach` world pixels of a point (on it: 0), the nearest, or null.
+    public Exit exitNear(double worldX, double worldY, double reach) {
+        Exit best = null;
+        double bestDistance = reach;
+        for (Exit exit : exits) {
+            double distance = distanceTo(exit, worldX, worldY);
+            if (distance <= bestDistance) {
+                bestDistance = distance;
+                best = exit;
+            }
+        }
+        return best;
+    }
+
+    // Distance from a world point to the nearest edge of an exit's tiles (0 inside one).
+    public double distanceTo(Exit exit, double worldX, double worldY) {
+        double best = Double.MAX_VALUE;
+        for (Point tile : exit.tiles) {
+            double left = tile.x * tileSize;
+            double top = tile.y * tileSize;
+            double dx = Math.max(Math.max(left - worldX, 0), worldX - (left + tileSize));
+            double dy = Math.max(Math.max(top - worldY, 0), worldY - (top + tileSize));
+            best = Math.min(best, Math.hypot(dx, dy));
+        }
+        return best;
+    }
+
+    // The middle of the exit's tile nearest a world point.
+    public double[] nearestTileCentre(Exit exit, double worldX, double worldY) {
+        Point nearest = exit.tiles.get(0);
+        for (Point tile : exit.tiles) {
+            if (Math.hypot(centerX(tile) - worldX, centerY(tile) - worldY)
+                    < Math.hypot(centerX(nearest) - worldX, centerY(nearest) - worldY)) {
+                nearest = tile;
+            }
+        }
+        return new double[]{centerX(nearest), centerY(nearest)};
+    }
+
+    // Where a player coming from that area arrives: the settings' "entrance.<area id>"
+    // ("P" for the spawn, or "column,row"); the spawn when there is none.
+    public double[] entranceFrom(String areaId) {
+        String value = areaId == null ? null : blankToNull(settings.getProperty("entrance." + areaId));
+        if (value == null || value.equals(String.valueOf(SPAWN))) {
+            return new double[]{getSpawnX(), getSpawnY()};
+        }
+        String[] parts = value.split(",");
+        Point tile = new Point(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()));
+        return new double[]{centerX(tile), centerY(tile)};
+    }
+
+    // True if the map lists an entrance for players coming from that area.
+    public boolean hasEntranceFrom(String areaId) {
+        return blankToNull(settings.getProperty("entrance." + areaId)) != null;
     }
 
     public boolean isWalkable(double worldX, double worldY) {

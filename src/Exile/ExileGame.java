@@ -4,16 +4,25 @@ import Engine.Canvas;
 import Engine.Config;
 import Engine.FrameCapture;
 import Engine.Game;
+import Engine.ImageLoader;
 import Engine.LoadingScene;
 import Engine.MouseController;
 import Engine.SceneManager;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 
 public class ExileGame extends Game {
     private static final int TEXT_SIZE = 28;
 
     private static final String FIRST_AREA = "1_1_1";
+    // The plain map that stands in for areas not built yet (Lioneye's Watch for now).
+    private static final String TEST_MAP = "test_room";
+    // The loading screen shows at least half a second (spec 026), longer if the zone needs it.
+    public static final int LOADING_MIN_UPDATES = 30;
+
+    private final java.util.Map<String, BufferedImage> loadingPictures = new java.util.HashMap<>();
+    private LoadingScene loading;
 
     private final SceneManager scenes = new SceneManager();
     private InstanceCache instances = new InstanceCache();
@@ -82,6 +91,12 @@ public class ExileGame extends Game {
         quitWasPressed = quitPressed;
         updateToggles();
         scenes.update();
+        // A zone exit the player reached: on to the area behind it, at its entrance back.
+        ZoneScene zone = getCurrentZone();
+        String travel = zone == null ? null : zone.takeTravelRequest();
+        if (travel != null) {
+            enter(travel, false, zone.getArea().getId());
+        }
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
             captureScenario.update(this, updatesInZone);
@@ -164,12 +179,47 @@ public class ExileGame extends Game {
     // newGame: the zone is the first one of a new game, and gets the start's ground items
     // (its instance takes them only once, see AreaInstance.placeStartingItems).
     private void enter(String areaId, boolean newGame) {
+        enter(areaId, newGame, null);
+    }
+
+    // from: the area whose exit the player took (he arrives at the entrance back to it), or
+    // null to find him where he left the area (or at its spawn).
+    private void enter(String areaId, boolean newGame, String from) {
         AreaDefinition area = act1.get(areaId);
         ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, minimap);
         if (newGame) {
             zone.placeStartingItems();
         }
-        scenes.changeTo(zone, new LoadingScene("Travelling to " + area.getName()));
+        if (from != null) {
+            zone.arriveFrom(from);
+            System.out.println("Travelling from " + from + " to " + areaId + " (" + area.getName() + ")");
+        }
+        if (TEST_MAP.equals(area.getMapName())) {
+            System.out.println(area.getName() + " uses the test map " + TEST_MAP + " until its real map (Z01-MAP) is built");
+        }
+        loading = new LoadingScene("Travelling to " + area.getName(), loadingPicture(area),
+                area.getLoadingPicture(), LOADING_MIN_UPDATES);
+        scenes.changeTo(zone, loading);
+    }
+
+    // The area's loading picture (resources/poe/ui/loading), read once, or null for a black screen.
+    private BufferedImage loadingPicture(AreaDefinition area) {
+        String name = area.getLoadingPicture();
+        if (name == null) {
+            return null;
+        }
+        return loadingPictures.computeIfAbsent(name, key -> ImageLoader.load("poe/ui/loading/" + key + ".png"));
+    }
+
+    // The last loading screen shown (capture scenarios: its picture and how long it showed).
+    public LoadingScene getLastLoadingScreen() {
+        return loading;
+    }
+
+    // The area being played, or null while loading.
+    public String getCurrentAreaId() {
+        ZoneScene zone = getCurrentZone();
+        return zone == null ? null : zone.getArea().getId();
     }
 
     // Builds the zone of an area again as if a new game started in it (for capture

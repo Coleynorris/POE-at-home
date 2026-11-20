@@ -82,13 +82,24 @@ public class ZoneScene extends Scene {
     private static final int HELP_LINE = 34;
     private static final int HELP_LAST_BASELINE = 1040;
     private static final String HELP_GAP = "    ";
-    // The "Exit to ..." line while the player stands on a zone exit: centred in the bottom
-    // middle, above the key help, so it never crosses the objective banner (rows 170-277) or a
-    // hovered monster's name plate under it.
-    private static final int EXIT_PROMPT_BASELINE = 950;
-    // From the exit line's baseline down to the key help's first baseline (the whole key list
-    // held on F1 is taller, and the exit line moves up with it).
-    private static final int EXIT_PROMPT_ABOVE_HELP = 56;
+    // Zone exits (spec 026): the mouse on an exit's tiles, or this close to them, points at
+    // it and shows the area behind it in a label next to the cursor (ground label style).
+    public static final double EXIT_HOVER_REACH = 40;
+    private static final int EXIT_LABEL_SIZE = 28;
+    private static final Color EXIT_LABEL_EDGE = new Color(170, 160, 140);
+    // The label's corner from the cursor: right of it and above, clear of the pointer.
+    private static final int EXIT_LABEL_FROM_CURSOR = 22;
+    // A click on a closed exit says why for 2 s in the middle of the screen (above the
+    // player's head); a lock opening shows its line at the top middle for 4 s, above the
+    // objective banner (BANNER_TOP).
+    public static final int CLOSED_LINE_UPDATES = 120;
+    public static final int OPEN_LINE_UPDATES = 240;
+    private static final int CLOSED_LINE_BASELINE = 380;
+    private static final int OPEN_LINE_BASELINE = 135;
+    private static final int OPEN_LINE_SIZE = 36;
+    public static final String GATE_CLOSED = "The gate is closed";
+    public static final String NO_RETURN = "You cannot go back there";
+    public static final String NOT_BUILT = "(not built yet)";
     // Room between the objective banner and a hovered monster's name plate under it.
     private static final int PLATE_UNDER_BANNER = 12;
     // The FPS counter while the inventory is open: left of the panel, under the help text,
@@ -129,6 +140,20 @@ public class ZoneScene extends Scene {
     public static final String KILLED_HILLOCK = "a1q1-KilledHillock";
 
     private Rectangle lastExitPromptBox;
+    private String lastExitLabel;
+    // The exit a click is walking the player to (it travels on reaching one of its tiles), or null.
+    private ZoneMap.Exit exitTarget;
+    // The area to travel to, asked by reaching an exit, for the game to take (takeTravelRequest).
+    private String travelRequest;
+    // The area the player comes from through an exit (he arrives at its entrance), or null.
+    private String arrivalFrom;
+    // Whether each exit was open at the last update (to catch a lock opening).
+    private boolean[] exitWasOpen = new boolean[0];
+    // The closed exit's line and the opened lock's line, with the updates they still show.
+    private String closedLine;
+    private int closedLineLeft;
+    private String openLine;
+    private int openLineLeft;
     private List<String> lastHelpLines = List.of();
     private final AreaGraph graph;
     private final AreaDefinition area;
@@ -261,6 +286,20 @@ public class ZoneScene extends Scene {
         pathFinder.setContainers(instance.getContainers());
         camera.setWorldSize(map.getWorldWidth(), map.getWorldHeight());
 
+        // Through an exit, the player arrives at the entrance that leads back where he came
+        // from (the spawn when the map lists none), on open ground.
+        if (arrivalFrom != null) {
+            double[] entrance = map.entranceFrom(arrivalFrom);
+            double[] spot = openGroundNear(entrance[0], entrance[1]);
+            instance.rememberPlayer(spot[0], spot[1]);
+            System.out.println("Arrived in " + area.getName() + " from " + arrivalFrom + " at (" + Math.round(spot[0])
+                    + ", " + Math.round(spot[1]) + ")" + (map.hasEntranceFrom(arrivalFrom) ? "" : " (the spawn: no entrance listed)"));
+        }
+        List<ZoneMap.Exit> exits = map.getExits();
+        exitWasOpen = new boolean[exits.size()];
+        for (int i = 0; i < exits.size(); i++) {
+            exitWasOpen[i] = isLockOpen(exits.get(i));
+        }
         player.placeAt(instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
         player.refreshSkills();
@@ -325,6 +364,7 @@ public class ZoneScene extends Scene {
         updatePickUp();
         updateTalk();
         updateContainerTarget();
+        updateExitTarget();
         // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
         instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient());
         player.update();
@@ -343,6 +383,7 @@ public class ZoneScene extends Scene {
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
         checkQuestSightings();
+        updateExitLocks();
         // After every flag this update may have set: the tracker sees them this frame.
         questTracker.update(1 / UPDATES_PER_SECOND);
         camera.centerOn(player.getFeetX(), player.getFeetY());
@@ -466,6 +507,155 @@ public class ZoneScene extends Scene {
 
     public QuestFlags getQuestFlags() {
         return questFlags;
+    }
+
+    // The player comes from that area through an exit: he arrives at its entrance (call before load).
+    public void arriveFrom(String areaId) {
+        arrivalFrom = areaId;
+    }
+
+    // The area an exit sent the player to, once (the game travels there), or null.
+    public String takeTravelRequest() {
+        String request = travelRequest;
+        travelRequest = null;
+        return request;
+    }
+
+    public AreaDefinition getArea() {
+        return area;
+    }
+
+    // The exit under a screen point (on its tiles or within EXIT_HOVER_REACH of them), or
+    // null; none over a window.
+    public ZoneMap.Exit exitAt(int screenX, int screenY) {
+        if (isOverWindow(screenX, screenY)) {
+            return null;
+        }
+        return map.exitNear(camera.toWorldX(screenX), camera.toWorldY(screenY), EXIT_HOVER_REACH);
+    }
+
+    // The exit's label: the name of the area behind it (from the area file), and "(not built
+    // yet)" when that area has no map.
+    public String exitLabel(ZoneMap.Exit exit) {
+        String target = exit.getTarget();
+        if (target == null || !graph.contains(target)) {
+            return NOT_BUILT;
+        }
+        AreaDefinition behind = graph.get(target);
+        return behind.hasMap() ? behind.getName() : behind.getName() + " " + NOT_BUILT;
+    }
+
+    // Why an exit can't be used now ("no map", "no return", "locked: <flag>"), or null when open.
+    public String exitClosedReason(ZoneMap.Exit exit) {
+        String target = exit.getTarget();
+        if (target == null || !graph.contains(target) || !graph.get(target).hasMap()) {
+            return "no map";
+        }
+        if (exit.isNoReturn()) {
+            return "no return";
+        }
+        if (!isLockOpen(exit)) {
+            return "locked: " + exit.getLock();
+        }
+        return null;
+    }
+
+    // "true", or "false (why)", for the notes.
+    public String describeExitOpen(ZoneMap.Exit exit) {
+        String closed = exitClosedReason(exit);
+        return closed == null ? "true" : "false (" + closed + ")";
+    }
+
+    private boolean isLockOpen(ZoneMap.Exit exit) {
+        return exit.getLock() == null || questFlags.has(exit.getLock());
+    }
+
+    // The line a click on a closed exit shows.
+    private static String closedLineFor(String reason) {
+        if (reason.startsWith("locked")) {
+            return GATE_CLOSED;
+        }
+        return reason.equals("no return") ? NO_RETURN : NOT_BUILT;
+    }
+
+    // A click on an exit: an open one walks the player to its tile nearest the click; a closed
+    // one leaves him where he is and says why.
+    private void clickExit(ZoneMap.Exit exit, int screenX, int screenY) {
+        String closed = exitClosedReason(exit);
+        if (closed != null) {
+            hasTarget = false;
+            route = null;
+            player.stop();
+            closedLine = closedLineFor(closed);
+            closedLineLeft = CLOSED_LINE_UPDATES;
+            System.out.println("Exit to " + exitLabel(exit) + " closed (" + closed + "): \"" + closedLine + "\"");
+            return;
+        }
+        exitTarget = exit;
+        double[] tile = map.nearestTileCentre(exit, camera.toWorldX(screenX), camera.toWorldY(screenY));
+        walkTo(tile[0], tile[1]);
+        route = null;
+    }
+
+    // Walking to a clicked exit: on one of its tiles, the game is asked to travel. Standing
+    // on an exit without having clicked it loads nothing. A walk that ended short forgets it.
+    private void updateExitTarget() {
+        if (exitTarget == null) {
+            return;
+        }
+        if (player.isDead() || exitClosedReason(exitTarget) != null) {
+            exitTarget = null;
+            return;
+        }
+        if (map.exitAtPoint(player.getFeetX(), player.getFeetY()) == exitTarget) {
+            travelRequest = exitTarget.getTarget();
+            exitTarget = null;
+            hasTarget = false;
+            route = null;
+            player.stop();
+        } else if (!hasTarget) {
+            exitTarget = null;
+        }
+    }
+
+    // A lock opening (Hillock's death opens the Strand's gate) shows its line, and the timers.
+    private void updateExitLocks() {
+        List<ZoneMap.Exit> exits = map.getExits();
+        for (int i = 0; i < exits.size(); i++) {
+            boolean open = isLockOpen(exits.get(i));
+            if (open && !exitWasOpen[i] && exits.get(i).getOpenLine() != null) {
+                openLine = exits.get(i).getOpenLine();
+                openLineLeft = OPEN_LINE_UPDATES;
+                System.out.println("Exit to " + exitLabel(exits.get(i)) + " opened: \"" + openLine
+                        + "\" (W:Hillock, unverified: not in T:npctextaudio)");
+            }
+            exitWasOpen[i] = open;
+        }
+        if (closedLineLeft > 0 && --closedLineLeft == 0) {
+            closedLine = null;
+        }
+        if (openLineLeft > 0 && --openLineLeft == 0) {
+            openLine = null;
+        }
+    }
+
+    // The exit a click is walking to, or null (capture scenarios).
+    public ZoneMap.Exit getExitTarget() {
+        return exitTarget;
+    }
+
+    // The exit label last drawn, or null (capture scenarios).
+    public String getLastExitLabel() {
+        return lastExitLabel;
+    }
+
+    // The closed-exit line and the opened lock's line now shown, or null.
+    public String getClosedLine() {
+        return closedLine;
+    }
+
+    public String getOpenLine() {
+        return openLine;
     }
 
     public QuestJournalPanel getJournalPanel() {
@@ -1099,6 +1289,7 @@ public class ZoneScene extends Scene {
             // or a chest.
             talkTarget = null;
             containerTarget = null;
+            exitTarget = null;
             long now = System.currentTimeMillis();
             // The windows are asked from the top one down (the NPC talk window, the UI kit's
             // test panel, then the key binding screen); a click anywhere on an open window is
@@ -1164,6 +1355,13 @@ public class ZoneScene extends Scene {
                 containerTarget = container;
                 walkTo(container.getFootX(), container.getFootY());
                 route = null;
+            }
+            // A click on a zone exit walks to it (open) or says why not (closed); the press is
+            // spent on it either way, so holding the button doesn't walk on.
+            ZoneMap.Exit exit = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null : exitAt(mx, my);
+            if (exit != null) {
+                clickTaken = true;
+                clickExit(exit, mx, my);
             }
         } else if (!left) {
             clickTaken = false;
@@ -1555,9 +1753,8 @@ public class ZoneScene extends Scene {
         // strip is free for the boss bar (at the top edge, as in the game) and the objective
         // banner. Like the area name it hides while the inventory is open (it would run under
         // it), and while the talk window is open.
-        int helpTop = EXIT_PROMPT_BASELINE + EXIT_PROMPT_ABOVE_HELP;
         if (!inventoryPanel.isOpen() && !talkPanel.isOpen()) {
-            helpTop = drawHelp(canvas);
+            drawHelp(canvas);
         }
         // The level-up lines go under the objective banner and the boss bar while they show.
         Monster boss = bossWithBar();
@@ -1596,19 +1793,8 @@ public class ZoneScene extends Scene {
         if (player.isDead()) {
             deathPanel.draw(canvas, player.getName(), mouse.getX(), mouse.getY(), mouse.isLeftPressed());
         }
-        lastExitPromptBox = null;
-        if (map.isExit(player.getFeetX(), player.getFeetY())) {
-            canvas.setFontSize(TITLE_SIZE);
-            String exit = "Exit to " + exitName() + " (not built yet)";
-            int width = canvas.getTextWidth(exit);
-            int x = (Config.GAME_WIDTH - width) / 2;
-            int baseline = Math.min(EXIT_PROMPT_BASELINE, helpTop - EXIT_PROMPT_ABOVE_HELP);
-            drawText(canvas, x, baseline, exit);
-            // The glyphs' box: the font's ascent above the baseline, its descent and the
-            // shadow (2 px) under it.
-            lastExitPromptBox = new Rectangle(x, baseline - canvas.getTextAscent(), width + 2,
-                    canvas.getTextAscent() + canvas.getTextDescent() + 2);
-        }
+        drawExitLines(canvas);
+        drawExitLabel(canvas);
         inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
         // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
@@ -1684,8 +1870,8 @@ public class ZoneScene extends Scene {
         return questTracker;
     }
 
-    // The "Exit to ..." line's box as last drawn (null: the player is not on an exit), and the
-    // key help lines last drawn, for capture scenarios.
+    // The exit label's box as last drawn (null: the mouse is not on an exit), and the key help
+    // lines last drawn, for capture scenarios.
     public Rectangle getLastExitPromptBox() {
         return lastExitPromptBox;
     }
@@ -1812,9 +1998,84 @@ public class ZoneScene extends Scene {
         return names.toString();
     }
 
-    private String exitName() {
-        List<AreaDefinition> exits = graph.getConnections(area);
-        return exits.isEmpty() ? "the next area" : exits.get(0).getName();
+    // The name of the area behind the exit under the mouse, in a small dark box next to the
+    // cursor (like the ground items' labels), kept on the screen.
+    private void drawExitLabel(Canvas canvas) {
+        lastExitPromptBox = null;
+        lastExitLabel = null;
+        if (inventoryPanel.getHeld() != null) {
+            return;
+        }
+        ZoneMap.Exit exit = exitAt(mouse.getX(), mouse.getY());
+        if (exit == null) {
+            return;
+        }
+        String text = exitLabel(exit);
+        canvas.setFontSize(EXIT_LABEL_SIZE);
+        int width = canvas.getTextWidth(text) + 20;
+        int height = canvas.getTextAscent() + canvas.getTextDescent() + 10;
+        // Above right of the cursor; else the first other corner clear of the lines at the top
+        // (the opened lock's line, the closed exit's line, the objective banner).
+        List<Rectangle> avoid = new java.util.ArrayList<>();
+        if (bossWithBar() != null) {
+            avoid.add(new Rectangle(0, 0, Config.GAME_WIDTH, hud.bossBarBottom()));
+        }
+        if (openLine != null) {
+            avoid.add(new Rectangle(0, OPEN_LINE_BASELINE - OPEN_LINE_SIZE, Config.GAME_WIDTH, OPEN_LINE_SIZE + 12));
+        }
+        if (closedLine != null) {
+            avoid.add(new Rectangle(0, CLOSED_LINE_BASELINE - TITLE_SIZE, Config.GAME_WIDTH, TITLE_SIZE + 12));
+        }
+        if (questTracker.getBanner() != null) {
+            avoid.add(new Rectangle((Config.GAME_WIDTH - hud.bannerWidth()) / 2, BANNER_TOP, hud.bannerWidth(),
+                    hud.bannerHeight()));
+        }
+        int gap = EXIT_LABEL_FROM_CURSOR;
+        int[][] corners = {{gap, -gap - height}, {gap, gap}, {-gap - width, -gap - height}, {-gap - width, gap}};
+        Rectangle box = null;
+        for (int[] corner : corners) {
+            int x = Math.max(4, Math.min(Config.GAME_WIDTH - width - 4, mouse.getX() + corner[0]));
+            int y = Math.max(4, Math.min(Config.GAME_HEIGHT - height - 4, mouse.getY() + corner[1]));
+            Rectangle place = new Rectangle(x, y, width, height);
+            boolean clear = true;
+            for (Rectangle other : avoid) {
+                clear &= !other.intersects(place);
+            }
+            if (box == null || clear) {
+                box = place;
+            }
+            if (clear) {
+                break;
+            }
+        }
+        // No corner is clear (the cursor is among the top lines): just under them, at the cursor's side.
+        boolean moved = true;
+        while (moved) {
+            moved = false;
+            for (Rectangle other : avoid) {
+                if (other.intersects(box)) {
+                    box.y = other.y + other.height + 4;
+                    moved = true;
+                }
+            }
+        }
+        canvas.drawRectangle(box, LABEL_BACK);
+        canvas.drawRectangleOutline(box.x, box.y, box.width, box.height, 1, EXIT_LABEL_EDGE);
+        canvas.drawString(box.x + 10, box.y + 5 + canvas.getTextAscent(), text, Color.WHITE);
+        lastExitPromptBox = box;
+        lastExitLabel = text;
+    }
+
+    // The closed exit's line in the middle of the screen, the opened lock's line at the top middle.
+    private void drawExitLines(Canvas canvas) {
+        if (closedLine != null) {
+            canvas.setFontSize(TITLE_SIZE);
+            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(closedLine)) / 2, CLOSED_LINE_BASELINE, closedLine);
+        }
+        if (openLine != null) {
+            canvas.setFontSize(OPEN_LINE_SIZE);
+            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(openLine)) / 2, OPEN_LINE_BASELINE, openLine);
+        }
     }
 
     // White text with a dark copy behind it, readable on any ground.

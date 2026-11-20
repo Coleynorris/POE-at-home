@@ -70,6 +70,9 @@ public final class CaptureScenarios {
         SCENARIOS.put("quest_journal_panel", CaptureScenarios::questJournalThenOlder);
         SCENARIOS.put("quest_tracker_hillock", QuestTrackerHillock::new);
         SCENARIOS.put("quest_tracker_many", QuestTrackerMany::new);
+        SCENARIOS.put("zone_exit_gate", ZoneExitGate::new);
+        SCENARIOS.put("zone_exit_hover", ZoneExitHover::new);
+        SCENARIOS.put("zone_exit_travel", ZoneExitTravel::new);
     }
 
     private CaptureScenarios() {
@@ -10399,6 +10402,9 @@ public final class CaptureScenarios {
                 player.stop();
                 player.placeAt(map.getExitX(), map.getExitY());
                 paintGroundAround(zone, player);
+                // Since spec 026 the exit's name shows next to the cursor while it points at the exit.
+                game.getMouse().placeAt(zone.getCamera().toScreenX(map.getExitX()),
+                        zone.getCamera().toScreenY(map.getExitY()));
                 note("exit check: player put on the zone exit at " + Math.round(map.getExitX()) + ","
                         + Math.round(map.getExitY()) + ", on an exit tile = " + map.isExit(player.getFeetX(),
                         player.getFeetY()));
@@ -10412,7 +10418,7 @@ public final class CaptureScenarios {
                 java.awt.Rectangle exit = zone.getLastExitPromptBox();
                 java.awt.Rectangle banner = new java.awt.Rectangle(960 - zone.getHud().bannerWidth() / 2,
                         ZoneScene.BANNER_TOP, zone.getHud().bannerWidth(), zone.getHud().bannerHeight());
-                note("exit check quest_tracker_9_exit: exit text box " + (exit == null ? "none"
+                note("exit check quest_tracker_9_exit: exit label \"" + zone.getLastExitLabel() + "\", box " + (exit == null ? "none"
                         : "x " + exit.x + "-" + (exit.x + exit.width - 1) + ", rows " + exit.y + "-"
                         + (exit.y + exit.height - 1)) + "; banner box x " + banner.x + "-"
                         + (banner.x + banner.width - 1) + ", rows " + banner.y + "-" + (banner.y + banner.height - 1)
@@ -10421,6 +10427,7 @@ public final class CaptureScenarios {
             });
             then(1, () -> {
                 player.placeAt(exitFromX, exitFromY);
+                game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
                 note("exit check: player back where Hillock fell, on an exit tile = "
                         + zone.getInstance().getMap().isExit(player.getFeetX(), player.getFeetY()));
             });
@@ -10661,6 +10668,470 @@ public final class CaptureScenarios {
                         + (box.y + box.height - 1) + " (above 760 = " + (box.y + box.height - 1 <= Hud.TRACKER_LOWEST)
                         + "); shadow included");
                 FrameCapture.request("quest_tracker_5");
+            });
+        }
+    }
+
+    // Spec 026: zone exits. Steps run on every update, the loading screen's too (zone is null
+    // then), so a shot can be taken during the transition. The other monsters of the Strand
+    // are taken out and Hillock doesn't notice the player, so nothing walks into the shots.
+    private abstract static class ExitScript implements CaptureScenario {
+        protected static final java.awt.Point MOUSE_AWAY = new java.awt.Point(1600, 620);
+        private static final int WAIT_LIMIT = 1200;
+        protected ExileGame game;
+        protected ZoneScene zone;
+        protected Player player;
+        protected Hillock hillock;
+        protected ZoneMap.Exit exit;
+        // The instance cache's clock (milliseconds), moved by hand for the expiry check.
+        protected long clock = 1_000_000;
+        private final InstanceCache cache = new InstanceCache(() -> clock);
+        private final java.util.List<Runnable> actions = new java.util.ArrayList<>();
+        private final java.util.List<Integer> waits = new java.util.ArrayList<>();
+        private final java.util.List<java.util.function.BooleanSupplier> conditions = new java.util.ArrayList<>();
+        private boolean started;
+        private int index;
+        private int waitLeft;
+        private int waited;
+        // Frame times while the mouse hovers or clicks an exit (AC7: none over 50 ms).
+        protected boolean timingHover;
+        protected final java.util.List<Double> hoverFrames = new java.util.ArrayList<>();
+
+        @Override
+        public boolean startsWithTestingKit() {
+            return false;
+        }
+
+        @Override
+        public InstanceCache makeInstanceCache() {
+            return cache;
+        }
+
+        protected abstract String name();
+
+        protected abstract void script();
+
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            zone = game.getCurrentZone();
+            if (!started) {
+                if (zone == null || updatesInZone < 30) {
+                    return;
+                }
+                started = true;
+                this.game = game;
+                player = game.getPlayer();
+                FrameCapture.allowFrames(9000);
+                zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
+                for (Monster monster : zone.getInstance().getMonsters()) {
+                    if (monster instanceof Hillock found) {
+                        hillock = found;
+                        found.noticeRange = 0;
+                    }
+                }
+                exit = zone.getInstance().getMap().getExits().get(0);
+                game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
+                note("exits of " + zone.getArea().getId() + ": " + describeExits(zone));
+                script();
+            }
+            if (timingHover) {
+                hoverFrames.add(game.getLastFrameMillis());
+            }
+            if (waitLeft > 0) {
+                waitLeft--;
+                return;
+            }
+            if (index >= actions.size()) {
+                game.stop();
+                return;
+            }
+            java.util.function.BooleanSupplier condition = conditions.get(index);
+            if (condition != null && !condition.getAsBoolean()) {
+                if (++waited < WAIT_LIMIT) {
+                    return;
+                }
+                note("waited " + WAIT_LIMIT + " updates for step " + index + ", running it anyway  <-- WRONG");
+            }
+            waited = 0;
+            waitLeft = waits.get(index) - 1;
+            actions.get(index++).run();
+        }
+
+        protected void then(int wait, Runnable step) {
+            thenWhen(null, wait, step);
+        }
+
+        protected void thenWhen(java.util.function.BooleanSupplier condition, int wait, Runnable step) {
+            actions.add(step);
+            waits.add(wait);
+            conditions.add(condition);
+        }
+
+        protected void note(String text) {
+            FrameCapture.note(name() + ": " + text);
+        }
+
+        protected static String describeExits(ZoneScene zone) {
+            ZoneMap map = zone.getInstance().getMap();
+            StringBuilder text = new StringBuilder();
+            for (ZoneMap.Exit each : map.getExits()) {
+                text.append(text.length() == 0 ? "" : "; ").append(each.getTiles().size()).append(" tiles around (")
+                        .append(Math.round(each.getCentreX())).append(", ").append(Math.round(each.getCentreY()))
+                        .append(") -> ").append(each.getTarget()).append(" \"").append(zone.exitLabel(each))
+                        .append("\", lock ").append(each.getLock()).append(", no return ").append(each.isNoReturn())
+                        .append(", open = ").append(zone.describeExitOpen(each));
+            }
+            return text.toString();
+        }
+
+        // Puts the player, stopped, on open ground about that far from the exit's nearest tile.
+        protected void standFromExit(double distance) {
+            ZoneMap map = zone.getInstance().getMap();
+            for (double extra = 0; extra < 400; extra += 10) {
+                for (int degrees = 0; degrees < 360; degrees += 10) {
+                    double angle = Math.toRadians(180 + degrees);
+                    double x = exit.getCentreX() + Math.cos(angle) * (distance + extra);
+                    double y = exit.getCentreY() + Math.sin(angle) * (distance + extra);
+                    double away = map.distanceTo(exit, x, y);
+                    if (zone.isOpenGround(x, y) && Math.abs(away - distance) <= 20) {
+                        player.placeAt(x, y);
+                        player.stop();
+                        paintGroundAround(zone, player);
+                        note(String.format(java.util.Locale.ROOT, "player put at (%.0f, %.0f), %.0f px from the exit's"
+                                + " nearest tile", x, y, away));
+                        return;
+                    }
+                }
+            }
+            throw new IllegalStateException("No open ground " + distance + " px from the exit");
+        }
+
+        // The mouse on a world point (the camera centred on the player first, as the zone does).
+        protected void pointAtWorld(double x, double y) {
+            zone.getCamera().centerOn(player.getFeetX(), player.getFeetY());
+            game.getMouse().placeAt(zone.getCamera().toScreenX(x), zone.getCamera().toScreenY(y));
+        }
+
+        protected void pointAtExit(ZoneMap.Exit which) {
+            pointAtWorld(which.getCentreX(), which.getCentreY());
+        }
+
+        protected String exitDistance() {
+            return String.format(java.util.Locale.ROOT, "%.1f",
+                    zone.getInstance().getMap().distanceTo(exit, player.getFeetX(), player.getFeetY()));
+        }
+
+        protected String feet() {
+            return Math.round(player.getFeetX()) + "," + Math.round(player.getFeetY());
+        }
+
+        // Kills Hillock through the player's hit path (it sets a1q1-KilledHillock).
+        protected void killHillock() {
+            zone.strike(hillock, Damage.physical(1e7));
+        }
+
+        protected void noteLabel(String label) {
+            String text = zone.getLastExitLabel();
+            note(label + ": exit label = " + (text == null ? "(none)" : text) + ", label box "
+                    + (zone.getLastExitPromptBox() == null ? "none" : zone.getLastExitPromptBox().toString()
+                    .replace("java.awt.Rectangle", "")) + ", mouse " + game.getMouse().getX() + ","
+                    + game.getMouse().getY());
+        }
+
+        protected void noteHoverFrames() {
+            note(frameTimeSummary("AC7 frames while hovering or clicking an exit", hoverFrames));
+            note(frameLimits("AC7 hover/click", hoverFrames));
+        }
+    }
+
+    // AC2, AC5: the Strand's gate with Hillock alive, then after his death.
+    private static class ZoneExitGate extends ExitScript {
+        private double beforeX;
+        private double beforeY;
+        private String distanceBefore;
+
+        @Override
+        protected String name() {
+            return "zone_exit_gate";
+        }
+
+        @Override
+        protected void script() {
+            then(1, () -> {
+                note("Hillock alive = " + !hillock.isDead() + ", flag " + ZoneScene.KILLED_HILLOCK + " = "
+                        + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK));
+                standFromExit(300);
+            });
+            then(5, () -> {
+                timingHover = true;
+                pointAtExit(exit);
+            });
+            then(1, () -> {
+                noteLabel("AC2 hover");
+                note("AC2 exit open = " + zone.describeExitOpen(exit));
+                note("gate locked while Hillock alive = " + String.valueOf(zone.exitClosedReason(exit)).startsWith("locked"));
+                FrameCapture.request("zone_exit_gate_label");
+            });
+            then(2, () -> {
+                beforeX = player.getFeetX();
+                beforeY = player.getFeetY();
+                note("AC5 click on the closed exit: area " + game.getCurrentAreaId() + ", feet " + feet());
+                game.getMouse().setLeftPressed(true);
+            });
+            then(3, () -> game.getMouse().setLeftPressed(false));
+            then(30, () -> {
+            });
+            then(1, () -> {
+                double moved = Math.hypot(player.getFeetX() - beforeX, player.getFeetY() - beforeY);
+                note(String.format(java.util.Locale.ROOT, "AC5 33 updates after the click: moved = %b (%.1f px), feet %s,"
+                        + " area %s (unchanged = %b), walking = %b, line \"%s\" (shown %d updates = 2 s)", moved > 0.5,
+                        moved, feet(), game.getCurrentAreaId(), "1_1_1".equals(game.getCurrentAreaId()),
+                        zone.getWalkTarget() != null, zone.getClosedLine(), ZoneScene.CLOSED_LINE_UPDATES));
+                FrameCapture.request("zone_exit_gate");
+            });
+            thenWhen(() -> zone.getClosedLine() == null, 1, () -> note("the closed-gate line is gone again"));
+            then(1, () -> {
+                timingHover = false;
+                game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
+                killHillock();
+            });
+            then(40, () -> note("AC5 Hillock killed: dead = " + hillock.isDead() + ", flag "
+                    + ZoneScene.KILLED_HILLOCK + " = " + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK)
+                    + "; gate locked = " + String.valueOf(zone.exitClosedReason(exit)).startsWith("locked")
+                    + ", exit open = " + zone.describeExitOpen(exit) + ", gatekeeper's line \"" + zone.getOpenLine()
+                    + "\" (shown " + ZoneScene.OPEN_LINE_UPDATES + " updates = 4 s)"));
+            then(2, () -> {
+                note("AC5 41 updates after the kill the line still shows: \"" + zone.getOpenLine() + "\"");
+                FrameCapture.request("zone_exit_gate_open");
+            });
+            then(2, () -> {
+                timingHover = true;
+                pointAtExit(exit);
+            });
+            then(1, () -> {
+                distanceBefore = exitDistance();
+                note("AC5 click on the open exit: distance to the exit before = " + distanceBefore + " px, area "
+                        + game.getCurrentAreaId());
+                game.getMouse().setLeftPressed(true);
+            });
+            then(3, () -> game.getMouse().setLeftPressed(false));
+            then(25, () -> {
+            });
+            then(1, () -> {
+                timingHover = false;
+                if (zone == null) {
+                    note("AC5 the player already reached the exit (loading)");
+                    return;
+                }
+                note("AC5 28 updates after the click: distance to the exit after = " + exitDistance()
+                        + " px (before " + distanceBefore + "), walking to the exit = " + (zone.getExitTarget() == exit)
+                        + ", line \"" + zone.getOpenLine() + "\" left");
+                noteHoverFrames();
+            });
+        }
+    }
+
+    // AC1: the exit's label with Hillock dead, and none once the mouse leaves it.
+    private static class ZoneExitHover extends ExitScript {
+        @Override
+        protected String name() {
+            return "zone_exit_hover";
+        }
+
+        @Override
+        protected void script() {
+            then(1, this::killHillock);
+            // After the gatekeeper's line and the quest banner are over (zone_exit_gate shows them).
+            thenWhen(() -> zone.getOpenLine() == null && zone.getQuestTracker().getBanner() == null
+                    && zone.getQuestTracker().getQueued() == 0, 1, () -> {
+                note("Hillock dead = " + hillock.isDead() + ", flag " + ZoneScene.KILLED_HILLOCK + " = "
+                        + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK) + "; the gatekeeper's line and the quest"
+                        + " banner are over");
+                standFromExit(300);
+            });
+            then(5, () -> {
+                timingHover = true;
+                pointAtExit(exit);
+            });
+            then(1, () -> {
+                noteLabel("AC1 hover");
+                note("AC1 exit open = " + zone.describeExitOpen(exit));
+                FrameCapture.request("zone_exit_hover");
+            });
+            then(2, () -> game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y));
+            then(2, () -> {
+                timingHover = false;
+                noteLabel("AC1 mouse moved off the exit");
+                FrameCapture.request("zone_exit_hover_off");
+                noteHoverFrames();
+            });
+        }
+    }
+
+    // AC3, AC4, AC6, AC7: through the open gate to the test map standing in for the town, its
+    // two closed exits, then the Strand again through the instance cache.
+    private static class ZoneExitTravel extends ExitScript {
+        private AreaInstance strand;
+        private java.util.List<MonsterPack> packsBefore;
+        private boolean hillockDeadBefore;
+        private boolean loadingShot;
+        private int loadingUpdatesSeen;
+        private final java.util.List<Double> afterArrival = new java.util.ArrayList<>();
+        private boolean measuring;
+        private ZoneMap.Exit leftExit;
+        private ZoneMap.Exit rightExit;
+        private double beforeX;
+        private double beforeY;
+
+        @Override
+        protected String name() {
+            return "zone_exit_travel";
+        }
+
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            super.update(game, updatesInZone);
+            if (measuring) {
+                afterArrival.add(game.getLastFrameMillis());
+            }
+            // The loading screen as it shows: one shot 10 updates in, and its updates counted.
+            if (game != null && this.game != null && game.getCurrentZone() == null && strand != null) {
+                Engine.LoadingScene loading = game.getLastLoadingScreen();
+                loadingUpdatesSeen = Math.max(loadingUpdatesSeen, loading.getUpdates());
+                if (!loadingShot && loading.getUpdates() == 10) {
+                    loadingShot = true;
+                    FrameCapture.request("zone_exit_loading");
+                }
+            }
+        }
+
+        @Override
+        protected void script() {
+            then(1, this::killHillock);
+            then(1, () -> {
+                strand = zone.getInstance();
+                packsBefore = new java.util.ArrayList<>(strand.getPacks());
+                hillockDeadBefore = hillock.isDead();
+                standFromExit(300);
+            });
+            then(5, () -> {
+                timingHover = true;
+                pointAtExit(exit);
+            });
+            then(1, () -> {
+                noteLabel("hover before the click");
+                note("AC3 area before = " + game.getCurrentAreaId() + ", exit open = " + zone.describeExitOpen(exit)
+                        + ", distance to the exit " + exitDistance() + " px");
+                game.getMouse().setLeftPressed(true);
+            });
+            then(3, () -> game.getMouse().setLeftPressed(false));
+            thenWhen(() -> zone == null, 1, () -> {
+                timingHover = false;
+                note("AC3 the player reached the exit tile: the loading screen shows (standing on it without a"
+                        + " click loads nothing: the zone only travels for a clicked exit)");
+                game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
+            });
+            thenWhen(() -> zone != null, 30, () -> {
+                Engine.LoadingScene loading = game.getLastLoadingScreen();
+                note("AC3 area after = " + game.getCurrentAreaId() + " (" + zone.getArea().getName() + ")");
+                note("AC3 loading picture = " + (loading.getPictureName() == null ? "none" : loading.getPictureName()
+                        + " (resources/poe/ui/loading/" + loading.getPictureName() + ".png, T:worldareas r4 LoadingScreens"
+                        + " LionEyesWatch.dds)") + ", loading screen shown " + loadingUpdatesSeen + " updates (>= "
+                        + ExileGame.LOADING_MIN_UPDATES + " = " + (loadingUpdatesSeen >= ExileGame.LOADING_MIN_UPDATES)
+                        + "), shot zone_exit_loading taken at update 10 = " + loadingShot);
+                note("exits of " + zone.getArea().getId() + ": " + describeExits(zone));
+            });
+            then(301, () -> {
+                ZoneMap map = zone.getInstance().getMap();
+                double[] entrance = map.entranceFrom("1_1_1");
+                Engine.Camera camera = zone.getCamera();
+                note(String.format(java.util.Locale.ROOT, "AC4 feet (%.0f, %.0f); the map's entrance from 1_1_1 is"
+                                + " (%.0f, %.0f) (entrance.1_1_1=P, the spawn), %.0f px away; walkable = %b (tile '%c', open"
+                                + " ground %b); on screen at (%d, %d), camera at (%d, %d) on a %d x %d world (centred on him,"
+                                + " held at the map's edges)", player.getFeetX(), player.getFeetY(), entrance[0], entrance[1],
+                        Math.hypot(player.getFeetX() - entrance[0], player.getFeetY() - entrance[1]),
+                        map.isWalkable(player.getFeetX(), player.getFeetY()) && zone.isOpenGround(player.getFeetX(),
+                                player.getFeetY()), map.tileAt(player.getFeetX(), player.getFeetY()),
+                        zone.isOpenGround(player.getFeetX(), player.getFeetY()), camera.toScreenX(player.getFeetX()),
+                        camera.toScreenY(player.getFeetY()), camera.getX(), camera.getY(), map.getWorldWidth(),
+                        map.getWorldHeight()));
+                FrameCapture.request("zone_exit_arrived");
+                measuring = true;
+            });
+            then(1, () -> {
+                measuring = false;
+                // The first is the frame before measuring started.
+                java.util.List<Double> frames = afterArrival.subList(1, afterArrival.size());
+                note(frameTimeSummary("AC7 300 updates after arrival", frames));
+                note(frameLimits("AC7 after arrival", frames));
+                java.util.List<ZoneMap.Exit> exits = zone.getInstance().getMap().getExits();
+                leftExit = exits.get(0);
+                rightExit = exits.get(exits.size() - 1);
+                timingHover = true;
+                pointAtExit(leftExit);
+            });
+            then(1, () -> {
+                noteLabel("AC6 left exit hover");
+                beforeX = player.getFeetX();
+                beforeY = player.getFeetY();
+                game.getMouse().setLeftPressed(true);
+            });
+            then(3, () -> game.getMouse().setLeftPressed(false));
+            then(20, () -> {
+            });
+            then(1, () -> {
+                note(String.format(java.util.Locale.ROOT, "AC6 left exit (to %s): line \"%s\", moved %.1f px, area %s;"
+                                + " no return = %b", leftExit.getTarget(), zone.getClosedLine(),
+                        Math.hypot(player.getFeetX() - beforeX, player.getFeetY() - beforeY), game.getCurrentAreaId(),
+                        "no return".equals(zone.exitClosedReason(leftExit))));
+                FrameCapture.request("zone_exit_town_left");
+            });
+            then(2, () -> pointAtExit(rightExit));
+            then(1, () -> {
+                noteLabel("AC6 right exit hover");
+                beforeX = player.getFeetX();
+                beforeY = player.getFeetY();
+                game.getMouse().setLeftPressed(true);
+            });
+            then(3, () -> game.getMouse().setLeftPressed(false));
+            then(20, () -> {
+            });
+            then(1, () -> {
+                note(String.format(java.util.Locale.ROOT, "AC6 right exit (to %s): line \"%s\", moved %.1f px, area %s"
+                                + " (stays 1_1_town = %b)", rightExit.getTarget(), zone.getClosedLine(),
+                        Math.hypot(player.getFeetX() - beforeX, player.getFeetY() - beforeY), game.getCurrentAreaId(),
+                        "1_1_town".equals(game.getCurrentAreaId())));
+                FrameCapture.request("zone_exit_town_right");
+                timingHover = false;
+                noteHoverFrames();
+            });
+            then(1, () -> {
+                game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
+                game.travelTo("1_1_1");
+            });
+            thenWhen(() -> zone != null && "1_1_1".equals(game.getCurrentAreaId()), 1, () -> {
+                AreaInstance now = zone.getInstance();
+                boolean hillockDead = false;
+                for (Monster monster : now.getMonsters()) {
+                    if (monster instanceof Hillock found) {
+                        hillockDead = found.isDead();
+                    }
+                }
+                note("AC6 travelTo(\"1_1_1\") within 10 minutes: same instance = " + (now == strand) + ", same pack list = "
+                        + now.getPacks().equals(packsBefore) + " (" + now.getPacks().size() + " packs), Hillock dead = "
+                        + hillockDead + " (before: " + hillockDeadBefore + ")");
+            });
+            then(1, () -> game.travelTo("1_1_town"));
+            thenWhen(() -> zone != null && "1_1_town".equals(game.getCurrentAreaId()), 1, () -> {
+                clock += InstanceCache.EXPIRY_MILLIS + 60_000;
+                note("back in the town; the cache's clock moved on 11 minutes");
+                game.travelTo("1_1_1");
+            });
+            thenWhen(() -> zone != null && "1_1_1".equals(game.getCurrentAreaId()), 1, () -> {
+                AreaInstance now = zone.getInstance();
+                note("AC6 travelTo(\"1_1_1\") 11 minutes after leaving: same instance = " + (now == strand)
+                        + ", Hillock dead in the new one = " + (now.getMonsters().stream()
+                        .anyMatch(monster -> monster instanceof Hillock && monster.isDead())));
             });
         }
     }

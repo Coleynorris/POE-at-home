@@ -12,9 +12,16 @@ public class AreaDefinition {
     private final boolean waypoint;
     private final List<String> connections;
     private final String mapName;
+    // The loading screen's picture (T:worldareas LoadingScreens), or null.
+    private final String loadingPicture;
 
     public AreaDefinition(String id, String name, int level, boolean town, boolean waypoint,
                           List<String> connections, String mapName) {
+        this(id, name, level, town, waypoint, connections, mapName, null);
+    }
+
+    public AreaDefinition(String id, String name, int level, boolean town, boolean waypoint,
+                          List<String> connections, String mapName, String loadingPicture) {
         this.id = id;
         this.name = name;
         this.level = level;
@@ -22,6 +29,12 @@ public class AreaDefinition {
         this.waypoint = waypoint;
         this.connections = List.copyOf(connections);
         this.mapName = mapName;
+        this.loadingPicture = loadingPicture;
+    }
+
+    // Name of the loading picture in resources/poe/ui/loading, without extension, or null.
+    public String getLoadingPicture() {
+        return loadingPicture;
     }
 
     public String getId() {

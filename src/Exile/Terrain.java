@@ -141,15 +141,25 @@ public class Terrain {
 
     private Terrain(ZoneMap map) {
         Properties settings = map.getSettings();
-        scaleX = GameFiles.decimal(settings, "terrainScaleX");
-        scaleY = GameFiles.decimal(settings, "terrainScaleY");
         worldWidth = map.getWorldWidth();
         worldHeight = map.getWorldHeight();
 
-        BufferedImage picture = read("maps/" + map.getName() + "_terrain.png");
-        terrainWidth = picture.getWidth();
-        terrainHeight = picture.getHeight();
-        terrain = picture.getRGB(0, 0, terrainWidth, terrainHeight, null, 0, terrainWidth);
+        String picturePath = "maps/" + map.getName() + "_terrain.png";
+        if (GameFiles.exists(picturePath)) {
+            scaleX = GameFiles.decimal(settings, "terrainScaleX");
+            scaleY = GameFiles.decimal(settings, "terrainScaleY");
+            BufferedImage picture = read(picturePath);
+            terrainWidth = picture.getWidth();
+            terrainHeight = picture.getHeight();
+            terrain = picture.getRGB(0, 0, terrainWidth, terrainHeight, null, 0, terrainWidth);
+        } else {
+            // A plain test map has no terrain picture: one pixel per tile, made from its tiles.
+            scaleX = map.getTileSize();
+            scaleY = map.getTileSize();
+            terrainWidth = map.getColumns();
+            terrainHeight = map.getRows();
+            terrain = fromTiles(map);
+        }
 
         String set = "poe/terrain/" + settings.getProperty("groundSet", "beach") + "_";
         sand = texture(set + "sand.png");
@@ -159,6 +169,31 @@ public class Terrain {
         Color tint = map.getAmbient();
         ambient = tint == null ? null : new double[]{
                 tint.getRed(), tint.getGreen(), tint.getBlue(), tint.getAlpha() / 255.0};
+    }
+
+    // The terrain picture's pixels for a map without one: walkable tiles are dry sand, rock
+    // tiles rock (its lighter top inside), water tiles shallow water. The blue channel is the
+    // distance to the edge in DISTANCE_UNIT steps, as in the real pictures.
+    private static int[] fromTiles(ZoneMap map) {
+        int columns = map.getColumns();
+        int rows = map.getRows();
+        int[] pixels = new int[columns * rows];
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                char tile = map.tileAtCell(column, row);
+                int distance = (int) (DISTANCE_UNIT * 6);
+                int colour;
+                if (tile == ZoneMap.ROCK) {
+                    colour = (255 << 8) | distance;
+                } else if (tile == ZoneMap.WATER) {
+                    colour = (int) (DISTANCE_UNIT * 2);
+                } else {
+                    colour = (255 << 16) | distance;
+                }
+                pixels[row * columns + column] = colour;
+            }
+        }
+        return pixels;
     }
 
     // Draws the ground the camera sees. Call it after camera.apply(canvas).
