@@ -309,7 +309,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: a screenshot shows three Drowned: untouched (no bar), half life (bar half full), hovered
     (bar + the name plate at the top). The bar uses the game art.
   - Needs: nothing.
-- [ ] B06 Death screen and resurrection
+- [x] B06 Death screen and resurrection (agent loop, test branch, 2026-11-19)
   - Game: on death the screen darkens and a panel offers "Resurrect at Checkpoint" and "Resurrect in Town";
     no experience is lost in Acts 1 to 5 (W:Experience, section Death). A checkpoint is the last zone
     entrance or boss door passed. Act bosses heal to full when the player dies (`BossHealOnPlayerDeath`,
