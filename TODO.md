@@ -309,7 +309,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: `notes.txt` logs the seven classes' values next to the table values with "equal = true",
     and the Marauder's unarmed and Driftwood Club damage ranges and attack times.
   - Needs: nothing.
-- [ ] B04 Attack by clicking: move into reach, then attack; Shift attacks in place
+- [x] B04 Attack by clicking: move into reach, then attack; Shift attacks in place (agent loop, 2026-11-19)
   - Game: a left click on a monster walks the character into the skill's reach and then uses the skill bound
     to that button; holding the button keeps attacking the same monster while the cursor stays on it or
     moves away with the button held ("name lock"); holding Shift attacks toward the cursor without moving.
