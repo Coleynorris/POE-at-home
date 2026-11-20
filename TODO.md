@@ -493,7 +493,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     scrolling list of 30 lines and a wrapped paragraph; `notes.txt` logs which control each of five
     simulated clicks hit.
   - Needs: nothing.
-- [ ] D02 NPC talk: name plate, option list and speech text
+- [x] D02 NPC talk: name plate, option list and speech text (agent loop, 2026-11-20)
   - Game: clicking an NPC walks to them and opens a list of options under their name; quest options are
     marked and come first; an option shows the NPC's text in a panel; "Goodbye" or Escape closes it.
   - Values: UI:`NPCMenuBar` 395×70 (one option row), `NPCMenuBarWide` 641×70, `NPCSpeechBar` 750×70,
