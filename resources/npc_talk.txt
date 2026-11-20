@@ -17,10 +17,12 @@ option | Metadata/NPC/Act1/Tarkleigh | Brutus | Quests | TarkleighBrutusQuest # 
 option | Metadata/NPC/Act1/Tarkleigh | Lioneye's Watch | Gossip | TarkleighOnTown # T:npctalk r29
 option | Metadata/NPC/Act1/Tarkleigh | Purchase Items | BuyItems | - # T:npctalk r56
 option | Metadata/NPC/Act1/Tarkleigh | Sell Items | SellItems | - # T:npctalk r57
-option | Metadata/NPC/Act1/WoundedExile | Introduction | Gossip | WoundedExileBeachWeapon # T:npctalk r175 (its title there is the hidden "_have_weapon1_"; the spec names the option Introduction)
+# The Dying Exile has no option list: his rows (T:npctalk r174 "_no_weapon_", r175
+# "_have_weapon1_") have hidden titles, and DyingExileScene opens their texts at once.
 
 text | TarkleighHillockReward | Fine work with Hillock. Where'd you learn to fight like that? No, forget I asked. We exiles have no history. Dominus took it from us when he had his Blackguards dump us in the water out there.\n\nHere, got something for you. Should help you kill a few more of those undead bastards. No, don't bother thanking me. The way I figure it, the longer we fighters live, the longer everyone lives. # T:npctextaudio r20
 text | TarkleighIntroduction | Fine work with Hillock. Where'd you learn to fight like that? No, forget I asked. We exiles have no history. Dominus took it from us when he had his Blackguards dump us in the water out there. # T:npctextaudio r21
 text | TarkleighBrutusQuest | There's a fine line between man and monster. Brutus, the Warden of Axiom Prison... he crossed that line long ago. A big lad, and as you know from Hillock, big lads are slow. Hit and run, that's the way to cut them down to size. Unless there's thaumaturgy involved. Then forget the 'hitting' bit. Just run. # T:npctextaudio r22
 text | TarkleighOnTown | Founded by Marceus Lioneye as a supply station for his campaigns against the Karui. In its day, Lioneye's Watch could be defended by just a small garrison of well-armed legionnaires.\n\nWhat have I got? A handful of starving criminals with driftwood clubs and rusted hatchets. # T:npctextaudio r24
-text | WoundedExileBeachWeapon | You and I, we're the only ones that made it to shore... Alive, anyway.\n\nLooks like you found something you can defend yourself with. Good, this place is crawling with criminals. There's smoke rising just east of here. Could be worth checking if there's- # T:npctextaudio r154
+text | WoundedExileBeachWeapon | You and I, we're the only ones that made it to shore... Alive, anyway.\n\nLooks like you found something you can defend yourself with. Good, this place is crawling with criminals. There's smoke rising just east of here. Could be worth checking if there's- # T:npctextaudio r154 (T:npctalk r175)
+text | WoundedExileBeachNoWeapon | You and I, we're the only ones that made it to shore... Alive, anyway.\n\nThis place is crawling with criminals. Find something you can defend yourself with. # T:npctextaudio r156 (T:npctalk r174)

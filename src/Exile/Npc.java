@@ -12,7 +12,8 @@ import java.awt.image.BufferedImage;
 // walks the player up to it and opens the talk window (NpcTalkPanel). Its id is the game's
 // (T:npcs Id, e.g. Metadata/NPC/Act1/Tarkleigh). There is no NPC art yet: it is drawn with
 // the Marauder's idle animation, its name in a white label over its head, brighter while the
-// mouse is over it (as the game's name labels).
+// mouse is over it (as the game's name labels). A lying NPC (the Dying Exile) is that figure
+// turned a quarter round; once dead it stays there, darker, with no label and no clicks.
 public class Npc extends StaticActor {
     // The placeholder look: the Marauder standing.
     private static final String SHEET = "poe/marauder/marauder_idle_unarmed";
@@ -35,21 +36,45 @@ public class Npc extends StaticActor {
     private static final Color LABEL_BACK_HOVER = new Color(40, 40, 48, 200);
     private static final Color LABEL_RIM_HOVER = new Color(255, 255, 255, 200);
 
+    // A lying NPC (the Dying Exile): the placeholder turned a quarter round, its head to the
+    // left; its label hangs this far above its feet, and a click within LYING_HALF_LENGTH
+    // either side and LYING_HALF_THICKNESS above or below the feet is on it.
+    private static final int LYING_LABEL_HEIGHT = 56;
+    private static final double LYING_HALF_LENGTH = 60;
+    private static final double LYING_HALF_THICKNESS = 34;
+    // A dead NPC is drawn darker (a corpse on the sand).
+    private static final Color DEAD_SHADE = new Color(0, 0, 0, 110);
+    private static final Color BLOOD = new Color(110, 10, 8, 190);
+    private static final Color BLOOD_DARK = new Color(70, 4, 4, 220);
+
     private final String id;
     private final String name;
     private final double feetX;
     private final double feetY;
+    private final boolean lying;
+    private boolean dead;
     private ActorSprite sprite;
+    // The lying picture, drawn once, and where its corner goes from the feet.
+    private BufferedImage lyingPicture;
+    private BufferedImage deadPicture;
+    private int lyingOffsetX;
+    private int lyingOffsetY;
     // The label in both looks, drawn once.
     private BufferedImage label;
     private BufferedImage labelHovered;
     private int headHeight = 110;
 
     public Npc(String id, double feetX, double feetY) {
+        this(id, feetX, feetY, false);
+    }
+
+    // lying: drawn lying on the ground instead of standing.
+    public Npc(String id, double feetX, double feetY, boolean lying) {
         this.id = id;
         this.name = NpcTalk.get().nameOf(id);
         this.feetX = feetX;
         this.feetY = feetY;
+        this.lying = lying;
         moveTo((int) Math.round(feetX), (int) Math.round(feetY));
     }
 
@@ -58,8 +83,68 @@ public class Npc extends StaticActor {
         sprite = new ActorSprite(SHEET, PLACEHOLDER_TINT);
         sprite.setFacing(Facing.DOWN);
         headHeight = sprite.getTallestHeadHeight();
+        if (lying) {
+            drawLyingPictures();
+        }
         label = drawLabel(false);
         labelHovered = drawLabel(true);
+    }
+
+    // The standing figure's first frame turned a quarter round (counter-clockwise: the head
+    // goes left), so the body lies along the ground centred on the feet point.
+    private void drawLyingPictures() {
+        int width = sprite.getFrameWidth();
+        int height = sprite.getFrameHeight();
+        BufferedImage standing = ImageLoader.createCompatibleImage(width, height, Transparency.TRANSLUCENT);
+        Graphics2D graphics = standing.createGraphics();
+        sprite.draw(new Canvas(graphics), sprite.getAnchorX(), sprite.getAnchorY());
+        graphics.dispose();
+        lyingPicture = ImageLoader.createCompatibleImage(height, width, Transparency.TRANSLUCENT);
+        graphics = lyingPicture.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        // (x, y) of the standing picture goes to (y, width - x).
+        graphics.translate(0, width);
+        graphics.rotate(-Math.PI / 2);
+        graphics.drawImage(standing, 0, 0, null);
+        graphics.dispose();
+        deadPicture = ImageLoader.toCompatibleImage(lyingPicture);
+        graphics = deadPicture.createGraphics();
+        graphics.setComposite(AlphaComposite.SrcAtop);
+        graphics.setColor(DEAD_SHADE);
+        graphics.fillRect(0, 0, deadPicture.getWidth(), deadPicture.getHeight());
+        // A blood stain on his chest, where the corpse bit him (about a third of the way from
+        // the head to the feet).
+        graphics.setComposite(AlphaComposite.SrcOver);
+        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        int chestX = sprite.getAnchorY() - headHeight * 2 / 3;
+        int chestY = width - sprite.getAnchorX();
+        graphics.setColor(BLOOD);
+        graphics.fillOval(chestX - 20, chestY - 10, 40, 20);
+        graphics.setColor(BLOOD_DARK);
+        graphics.fillOval(chestX - 10, chestY - 5, 22, 11);
+        graphics.dispose();
+        // The body's middle (half way from the feet to the head) on the feet point.
+        lyingOffsetX = -(sprite.getAnchorY() - headHeight / 2);
+        lyingOffsetY = -(width - sprite.getAnchorX());
+    }
+
+    public boolean isLying() {
+        return lying;
+    }
+
+    // The NPC is killed (the Dying Exile): it lies on, darker, with no label, and can no
+    // longer be clicked.
+    public void die() {
+        dead = true;
+    }
+
+    public boolean isDead() {
+        return dead;
+    }
+
+    // False once dead: a click or the mouse over it finds nothing.
+    public boolean isClickable() {
+        return !dead;
     }
 
     public String getId() {
@@ -86,10 +171,17 @@ public class Npc extends StaticActor {
 
     // True if a world point is on the NPC: near its feet, on its body or on its label.
     public boolean isUnder(double worldX, double worldY) {
+        if (dead) {
+            return false;
+        }
         if (Math.hypot(worldX - feetX, worldY - feetY) <= CLICK_RADIUS) {
             return true;
         }
-        if (Math.abs(worldX - feetX) <= HALF_WIDTH && worldY <= feetY && worldY >= feetY - headHeight) {
+        if (lying) {
+            if (Math.abs(worldX - feetX) <= LYING_HALF_LENGTH && Math.abs(worldY - feetY) <= LYING_HALF_THICKNESS) {
+                return true;
+            }
+        } else if (Math.abs(worldX - feetX) <= HALF_WIDTH && worldY <= feetY && worldY >= feetY - headHeight) {
             return true;
         }
         return label != null && labelBounds().contains(worldX, worldY);
@@ -99,7 +191,8 @@ public class Npc extends StaticActor {
     public Rectangle labelBounds() {
         int width = label == null ? 0 : label.getWidth();
         int height = label == null ? 0 : label.getHeight();
-        return new Rectangle((int) Math.round(feetX) - width / 2, (int) Math.round(feetY) - headHeight - LABEL_GAP - height,
+        int above = lying ? LYING_LABEL_HEIGHT : headHeight;
+        return new Rectangle((int) Math.round(feetX) - width / 2, (int) Math.round(feetY) - above - LABEL_GAP - height,
                 width, height);
     }
 
@@ -110,15 +203,18 @@ public class Npc extends StaticActor {
 
     @Override
     public void draw(Canvas canvas) {
-        if (sprite != null) {
+        if (lyingPicture != null) {
+            canvas.drawImage(dead ? deadPicture : lyingPicture, (int) Math.round(feetX) + lyingOffsetX,
+                    (int) Math.round(feetY) + lyingOffsetY);
+        } else if (sprite != null) {
             sprite.draw(canvas, (int) Math.round(feetX), (int) Math.round(feetY));
         }
     }
 
     // The name over its head (world pixels: the camera is applied), after every actor so no
-    // one covers it.
+    // one covers it. A dead NPC has none.
     public void drawLabel(Canvas canvas, boolean hovered) {
-        if (label == null) {
+        if (label == null || dead) {
             return;
         }
         Rectangle box = labelBounds();

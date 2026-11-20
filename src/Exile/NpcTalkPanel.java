@@ -63,6 +63,13 @@ public class NpcTalkPanel {
     // The speech: lines shown at most before it scrolls (a shorter text shows all its lines,
     // so the window is only as tall as its text), room round the text.
     private static final int SPEECH_LINES = 8;
+    // A scripted speech opened with no list (the Dying Exile's) is short and cut off at its
+    // end, so all of it shows at once, up to this many lines.
+    private static final int ALONE_SPEECH_LINES = 12;
+    // ... and hangs higher (nearer the top edge, as the game's window does), so its bottom
+    // stays above the name label of the NPC lying just below the player: the Dying Exile's
+    // 10-line weapon speech ends at y = 572, his label starts at about 587.
+    public static final int ALONE_TOP = 64;
     private static final int SPEECH_SIDE = 18;
     public static final String NOT_YET = "Not yet";
 
@@ -92,6 +99,16 @@ public class NpcTalkPanel {
         npc = talker;
         list = lists.computeIfAbsent(talker.getId(), key -> new OptionList(this, talker));
         list.show();
+    }
+
+    // Opens a speech at once, with no option list (the Dying Exile's scripted talks): the
+    // title on its bar, the text, and only the Goodbye row (no list to continue to).
+    public void openSpeech(Npc talker, String title, String text) {
+        closePanels();
+        npc = talker;
+        speech = speeches.computeIfAbsent(talker.getId() + "|alone|" + title + "|" + text,
+                key -> new Speech(this, title, text, false));
+        speech.show();
     }
 
     public void close() {
@@ -178,7 +195,7 @@ public class NpcTalkPanel {
         String speechText = text;
         list.close();
         speech = speeches.computeIfAbsent(npc.getId() + "|" + option.title(),
-                key -> new Speech(this, option.title(), speechText));
+                key -> new Speech(this, option.title(), speechText, true));
         speech.show();
     }
 
@@ -186,7 +203,11 @@ public class NpcTalkPanel {
     private void backToList() {
         speech.close();
         speech = null;
-        list.show();
+        if (list != null) {
+            list.show();
+        } else {
+            close();
+        }
     }
 
     // The option list: the title bar with the name, then one menu bar per option and Goodbye
@@ -431,21 +452,30 @@ public class NpcTalkPanel {
         private final MenuRow goodbyeRow;
         private final BufferedImage frame;
 
-        private Speech(NpcTalkPanel window, String title, String text) {
-            super(speechBar.getWidth(), heightFor(text), CENTRE_X - speechBar.getWidth() / 2, TOP);
+        // withContinue: false for a speech opened with no list (only Goodbye under the text).
+        private Speech(NpcTalkPanel window, String title, String text, boolean withContinue) {
+            super(speechBar.getWidth(), heightFor(text, withContinue), CENTRE_X - speechBar.getWidth() / 2,
+                    withContinue ? TOP : ALONE_TOP);
             this.title = title;
             this.text = text;
             int listTop = speechBar.getHeight() + BODY_PAD;
-            lines = add(new UiList(this, SPEECH_SIDE, listTop, getWidth() - 2 * SPEECH_SIDE, visibleLines(text),
-                    entries(text), false));
+            // The scrollbar only when the text doesn't fit (the game's window has none then).
+            lines = add(new UiList(this, SPEECH_SIDE, listTop, getWidth() - 2 * SPEECH_SIDE,
+                    visibleLines(text, withContinue), entries(text), false, true));
             int rowsTop = listTop + lines.bounds().height + BODY_PAD;
             int rowLeft = (getWidth() - bar.getWidth()) / 2;
             BufferedImage[] looks = {bar, barBright};
-            continueRow = add(new MenuRow(this, rowLeft, rowsTop, looks,
-                    new NpcTalk.Option("Continue", NpcTalk.Category.Goodbye, null, 0), window::backToList));
-            goodbyeRow = add(new MenuRow(this, rowLeft, rowsTop + bar.getHeight() + ROW_GAP, looks,
+            int goodbyeTop = rowsTop;
+            if (withContinue) {
+                continueRow = add(new MenuRow(this, rowLeft, rowsTop, looks,
+                        new NpcTalk.Option("Continue", NpcTalk.Category.Goodbye, null, 0), window::backToList));
+                goodbyeTop += bar.getHeight() + ROW_GAP;
+            } else {
+                continueRow = null;
+            }
+            goodbyeRow = add(new MenuRow(this, rowLeft, goodbyeTop, looks,
                     new NpcTalk.Option("Goodbye", NpcTalk.Category.Goodbye, null, 1), window::close));
-            frame = drawFrame(listTop, lines.bounds().height, rowsTop + bar.getHeight() + ROW_GAP / 2);
+            frame = drawFrame(listTop, lines.bounds().height, withContinue ? goodbyeTop - ROW_GAP / 2 : -1);
         }
 
         // Always from the first line, as the game starts every text it shows at its top.
@@ -468,6 +498,7 @@ public class NpcTalkPanel {
             return lines;
         }
 
+        // The Continue row, or null in a speech opened with no list.
         public MenuRow getContinueButton() {
             return continueRow;
         }
@@ -496,7 +527,7 @@ public class NpcTalkPanel {
         }
 
         // The body, the text's backing, the title bar with the title and the divider between
-        // the two rows.
+        // the two rows (dividerY < 0: one row, no divider).
         private BufferedImage drawFrame(int textTop, int textHeight, int dividerY) {
             BufferedImage picture = ImageLoader.createCompatibleImage(getWidth(), getHeight(), Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(picture);
@@ -507,7 +538,9 @@ public class NpcTalkPanel {
             graphics.setComposite(AlphaComposite.SrcOver);
             canvas.drawImage(speechBar, 0, 0);
             drawCentred(canvas, graphics, title, getWidth(), speechBar.getHeight(), UiText.GOLD);
-            canvas.drawImage(divider, (getWidth() - divider.getWidth()) / 2, dividerY - divider.getHeight() / 2);
+            if (dividerY >= 0) {
+                canvas.drawImage(divider, (getWidth() - divider.getWidth()) / 2, dividerY - divider.getHeight() / 2);
+            }
             graphics.dispose();
             UiPanel.countPicture();
             return picture;
@@ -537,13 +570,15 @@ public class NpcTalkPanel {
         }
 
         // Every line of a short text; a long one scrolls.
-        private static int visibleLines(String text) {
-            return Math.min(SPEECH_LINES, lineCount(text));
+        private static int visibleLines(String text, boolean withContinue) {
+            return Math.min(withContinue ? SPEECH_LINES : ALONE_SPEECH_LINES, lineCount(text));
         }
 
-        private static int heightFor(String text) {
-            return speechBar.getHeight() + BODY_PAD + UiList.heightFor(visibleLines(text)) + BODY_PAD
-                    + 2 * bar.getHeight() + ROW_GAP + BODY_PAD;
+        // One row (Goodbye) without Continue, else two.
+        private static int heightFor(String text, boolean withContinue) {
+            int rows = withContinue ? 2 : 1;
+            return speechBar.getHeight() + BODY_PAD + UiList.heightFor(visibleLines(text, withContinue)) + BODY_PAD
+                    + rows * bar.getHeight() + (rows - 1) * ROW_GAP + BODY_PAD;
         }
     }
 

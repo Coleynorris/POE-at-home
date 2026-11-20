@@ -13,6 +13,9 @@ public final class ItemArt {
     private static final EnumMap<ItemBase, BufferedImage> GROUND_PICTURES = new EnumMap<>(ItemBase.class);
     // Long side of an item's picture on the ground (world pixels).
     private static final double GROUND_SIZE = 80;
+    // A gem is a small stone on the ground, far smaller than a character (its inventory
+    // picture at full size read as a big icon lying on the sand).
+    private static final double GEM_GROUND_SIZE = 34;
 
     private ItemArt() {
     }
@@ -33,8 +36,9 @@ public final class ItemArt {
             BufferedImage picture = of(b);
             boolean tall = picture.getHeight() > picture.getWidth();
             int longSide = Math.max(picture.getWidth(), picture.getHeight());
-            int width = (int) Math.max(1, Math.round((tall ? picture.getHeight() : picture.getWidth()) * GROUND_SIZE / longSide));
-            int height = (int) Math.max(1, Math.round((tall ? picture.getWidth() : picture.getHeight()) * GROUND_SIZE / longSide));
+            double size = b.getGem() != null ? GEM_GROUND_SIZE : GROUND_SIZE;
+            int width = (int) Math.max(1, Math.round((tall ? picture.getHeight() : picture.getWidth()) * size / longSide));
+            int height = (int) Math.max(1, Math.round((tall ? picture.getWidth() : picture.getHeight()) * size / longSide));
             BufferedImage lying = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
             java.awt.Graphics2D graphics = lying.createGraphics();
             graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,

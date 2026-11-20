@@ -259,6 +259,8 @@ public class ZoneScene extends Scene {
         updateMovement();
         updatePickUp();
         updateTalk();
+        // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
+        instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient());
         player.update();
         for (Npc npc : npcs) {
             npc.update();
@@ -489,8 +491,8 @@ public class ZoneScene extends Scene {
         return Math.hypot(npc.getFeetX() - player.getFeetX(), npc.getFeetY() - player.getFeetY());
     }
 
-    // The map settings' NPCs ("npcs": id@dx,dy;... from the spawn, world pixels), each moved
-    // to the nearest open ground around its spot.
+    // The map settings' NPCs ("npcs": id@dx,dy[@lying];... from the spawn, world pixels), each
+    // moved to the nearest open ground around its spot; "@lying" draws it lying down.
     private void placeNpcs() {
         npcs.clear();
         String list = map.getSettings().getProperty("npcs", "").trim();
@@ -502,11 +504,29 @@ public class ZoneScene extends Scene {
             String[] offset = parts[1].split(",");
             double x = map.getSpawnX() + Double.parseDouble(offset[0].trim());
             double y = map.getSpawnY() + Double.parseDouble(offset[1].trim());
+            boolean lying = parts.length > 2 && parts[2].trim().equals("lying");
             double[] spot = openGroundNear(x, y);
-            Npc npc = new Npc(parts[0].trim(), spot[0], spot[1]);
+            Npc npc = new Npc(parts[0].trim(), spot[0], spot[1], lying);
             npc.load();
+            if (instance.getExileScene().isExile(npc)) {
+                instance.getExileScene().attach(npc);
+            }
             npcs.add(npc);
         }
+    }
+
+    // The Dying Exile of this zone, or null.
+    public Npc exileNpc() {
+        for (Npc npc : npcs) {
+            if (instance.getExileScene().isExile(npc)) {
+                return npc;
+            }
+        }
+        return null;
+    }
+
+    public DyingExileScene getExileScene() {
+        return instance.getExileScene();
     }
 
     // The open ground nearest a point (rings of growing size), or the point itself.
@@ -525,19 +545,31 @@ public class ZoneScene extends Scene {
         return new double[]{x, y};
     }
 
-    // Opens an NPC's talk window, the player stopped where it stands.
+    // Opens an NPC's talk window, the player stopped where it stands. The Dying Exile has no
+    // option list: his scene opens the speech for the player's hands at once.
     private void startTalk(Npc npc) {
         talkTarget = null;
         hasTarget = false;
         route = null;
         player.stop();
-        talkPanel.open(npc);
+        if (!npc.isClickable()) {
+            return;
+        }
+        if (instance.getExileScene().isExile(npc)) {
+            instance.getExileScene().talk(npc, player, talkPanel);
+        } else {
+            talkPanel.open(npc);
+        }
     }
 
     // Walking to a clicked NPC: the window opens once the player is in talk range; a walk
     // that ended (given up, or another click) forgets the NPC. An open window closes when the
     // player is too far from its NPC.
     private void updateTalk() {
+        if (talkTarget != null && !talkTarget.isClickable()) {
+            // He died on the way (the Dying Exile).
+            talkTarget = null;
+        }
         if (talkTarget != null) {
             if (distanceTo(talkTarget) <= TALK_RANGE) {
                 startTalk(talkTarget);

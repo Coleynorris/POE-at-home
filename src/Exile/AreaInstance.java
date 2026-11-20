@@ -49,11 +49,15 @@ public class AreaInstance {
     private double playerY;
     private long leftAt = -1;
     private boolean startingItemsPlaced;
+    // The Dying Exile's scene (only zones whose map places him use it), kept with the
+    // instance so a kept copy remembers how far it went.
+    private final DyingExileScene exileScene;
 
     public AreaInstance(AreaDefinition area, long seed) {
         this.area = area;
         this.map = ZoneMap.load(area.getMapName());
         explored = new ExploredArea(map);
+        exileScene = new DyingExileScene(area.getLevel(), seed + 1);
         playerX = map.getSpawnX();
         playerY = map.getSpawnY();
         if (!area.isTown()) {
@@ -286,6 +290,10 @@ public class AreaInstance {
 
     public ExploredArea getExplored() {
         return explored;
+    }
+
+    public DyingExileScene getExileScene() {
+        return exileScene;
     }
 
     public int countLivingMonsters() {

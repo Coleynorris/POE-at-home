@@ -165,6 +165,12 @@ public final class MonsterStats {
         return level.armour() * kind.armour() / 100;
     }
 
+    // Evasion the same way (MonsterTypes Evasion). Used by the Hungry Corpse (ZombieTutorial:
+    // 0, so 0); the Drowned keeps its own value (Monster.evasion).
+    public double evasion() {
+        return level.evasion() * kind.evasion() / 100;
+    }
+
     // How much faster than a normal monster it attacks (1 = as fast).
     public double attackSpeed() {
         return 1 + rarityRules().attackSpeed() / 100;

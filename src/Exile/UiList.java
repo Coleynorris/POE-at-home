@@ -54,6 +54,7 @@ public class UiList extends UiControl {
     private boolean draggingThumb;
     // Where on the thumb it was grabbed (pixels from its top).
     private int grabY;
+    private boolean barShown = true;
 
     // entries: each is wrapped to the list's text width (one entry may take several lines).
     public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries) {
@@ -63,6 +64,13 @@ public class UiList extends UiControl {
     // inset: the lines sit in the kit's dark inset; without it, only the lines and the
     // scrollbar are drawn. An empty entry is kept as a blank line (a paragraph break).
     public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries, boolean inset) {
+        this(panel, x, y, width, visibleLines, entries, inset, false);
+    }
+
+    // barOnlyWhenNeeded: no scrollbar at all when every line shows (an NPC's short speech,
+    // as the game's dialogue window has none then); the text keeps the same width.
+    public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries, boolean inset,
+                  boolean barOnlyWhenNeeded) {
         super(panel, x, y, width, heightFor(visibleLines));
         loadPieces();
         visible = visibleLines;
@@ -75,8 +83,14 @@ public class UiList extends UiControl {
                 lines.addAll(wrapped);
             }
         }
+        barShown = !barOnlyWhenNeeded || lines.size() > visible;
         frame = drawFrame();
         thumb = drawThumb();
+    }
+
+    // False when the list has no scrollbar (see barOnlyWhenNeeded).
+    public boolean isBarShown() {
+        return barShown;
     }
 
     // The list's height for that many lines shown (its padding included).
@@ -208,7 +222,9 @@ public class UiList extends UiControl {
         int left = screenX();
         int top = screenY();
         canvas.drawImage(frame, left, top);
-        canvas.drawImage(thumb, barX(), thumbY());
+        if (barShown) {
+            canvas.drawImage(thumb, barX(), thumbY());
+        }
         canvas.setFontSize(UiText.TEXT_SIZE);
         for (int row = 0; row < visible && first + row < lines.size(); row++) {
             UiText.drawShadowed(canvas, lines.get(first + row), left + TEXT_LEFT,
@@ -261,7 +277,7 @@ public class UiList extends UiControl {
     }
 
     private Part partAt(int pointX, int pointY) {
-        if (pointX < barX()) {
+        if (!barShown || pointX < barX()) {
             return Part.TEXT;
         }
         if (upArrowBounds().contains(pointX, pointY)) {
@@ -283,6 +299,11 @@ public class UiList extends UiControl {
         int bar = barWidth();
         if (inset) {
             UiPanel.drawInset(canvas, 0, 0, width - bar, height);
+        }
+        if (!barShown) {
+            graphics.dispose();
+            UiPanel.countPicture();
+            return picture;
         }
         canvas.drawImage(up, width - bar, 0);
         int trackEnd = height - down.getHeight();
