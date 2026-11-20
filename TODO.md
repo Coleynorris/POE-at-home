@@ -449,7 +449,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: `notes.txt` logs the flag set and the shown text after: seeing Hillock (within 1400 px),
     killing him; the texts equal the table rows word for word.
   - Needs: nothing.
-- [ ] C07 Quest tracker on the HUD
+- [x] C07 Quest tracker on the HUD (agent loop, 2026-11-20)
   - Game: the right side of the screen, under the minimap, lists each active quest: its name and the short
     objective (the state's `Message`), and flashes when it changes; a banner in the middle of the screen
     shows the new objective for a few seconds.
