@@ -2,6 +2,7 @@ package Exile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 // One item: its base type (kind, size, picture), rarity, name and the modifiers it
 // gives when equipped (each with the line shown in the tooltip).
@@ -59,6 +60,13 @@ public class Item {
     // a tenth of what the player earns).
     private int gemLevel = 1;
     private double gemExperience;
+    // Armour pieces: armour, evasion and energy shield, each rolled once when the item is made,
+    // anywhere between its base's minimum and maximum (ArmourTypes; a Plate Vest 19 to 27), as in
+    // the game. 0 when the base has none. Currency orbs don't change them.
+    private final int armour;
+    private final int evasion;
+    private final int energyShield;
+    private static final Random DEFENCE_ROLLS = new Random();
 
     public Item(ItemBase base, Rarity rarity, String name, List<Affix> affixes) {
         this.base = base;
@@ -66,6 +74,15 @@ public class Item {
         this.name = name;
         this.affixes = new ArrayList<>(affixes);
         this.charges = base.getMaxCharges();
+        BaseData data = base.getData();
+        this.armour = data == null ? 0 : roll(data.armourMin(), data.armourMax());
+        this.evasion = data == null ? 0 : roll(data.evasionMin(), data.evasionMax());
+        this.energyShield = data == null ? 0 : roll(data.energyShieldMin(), data.energyShieldMax());
+    }
+
+    // A whole number from min to max, each as likely.
+    private static int roll(int min, int max) {
+        return max <= min ? min : min + DEFENCE_ROLLS.nextInt(max - min + 1);
     }
 
     // A normal (white) item of this base.
@@ -138,9 +155,31 @@ public class Item {
         return affixes;
     }
 
-    // The modifiers to add to the player's stats while equipped, tagged with a source.
+    public int getArmour() {
+        return armour;
+    }
+
+    public int getEvasion() {
+        return evasion;
+    }
+
+    public int getEnergyShield() {
+        return energyShield;
+    }
+
+    // The modifiers to add to the player's stats while equipped, tagged with a source: the
+    // item's own armour, evasion and energy shield, then its affixes.
     public List<Modifier> modifiersFrom(String source) {
         List<Modifier> list = new ArrayList<>();
+        if (armour > 0) {
+            list.add(Modifier.flat(Stat.ARMOUR, armour, source));
+        }
+        if (evasion > 0) {
+            list.add(Modifier.flat(Stat.EVASION, evasion, source));
+        }
+        if (energyShield > 0) {
+            list.add(Modifier.flat(Stat.MAXIMUM_ENERGY_SHIELD, energyShield, source));
+        }
         for (Affix affix : affixes) {
             Modifier m = affix.modifier();
             list.add(new Modifier(m.stat(), m.type(), m.value(), source));

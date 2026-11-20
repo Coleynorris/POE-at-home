@@ -1,0 +1,172 @@
+# Act 1 gear bases of PoE 1: every base of the item classes below with DropLevel 1 to 13
+# (talismans left out of the amulets). Written by tools/export_item_bases.py from the tables dumped
+# by poe_data_tools; do not edit by hand. Fields are separated by tabs; "-" is an empty list.
+#
+# base <Id> <Name> <class> <Width> <Height> <DropLevel> <implicit mods> <tags> <visual identity>
+#      <DamageMin> <DamageMax> <Speed ms> <Critical /100 %> <RangeMax>
+#      <ArmourMin> <ArmourMax> <EvasionMin> <EvasionMax> <EnergyShieldMin> <EnergyShieldMax>
+#      <IncreasedMovementSpeed> <Block> <ReqStr> <ReqDex> <ReqInt> <source rows>
+#   Id, Name, class (ItemClassesKey), Width, Height, DropLevel, implicit mods (Implicit_ModsKeys, T:mods Ids),
+#     tags (TagsKeys, T:tags Ids), visual identity (ItemVisualIdentity): T:baseitemtypes
+#   DamageMin, DamageMax, Speed, Critical, RangeMax: T:weapontypes (0 for anything not a weapon)
+#   ArmourMin .. IncreasedMovementSpeed: T:armourtypes (0 when the base has no row)
+#   Block: T:shieldtypes
+#   ReqStr, ReqDex, ReqInt: T:componentattributerequirements
+#   source rows: baseitemtypes row, then the weapontypes, armourtypes, shieldtypes and
+#     componentattributerequirements rows ("-" when the base has none)
+#
+# Bases per class: One Hand Sword 6, Thrusting One Hand Sword 3, One Hand Axe 3, One Hand Mace 3, Dagger 3, Rune Dagger 1, Claw 3, Sceptre 3, Wand 5, Bow 5, Staff 2, Warstaff 1, Two Hand Sword 5, Two Hand Axe 3, Two Hand Mace 3, Body Armour 13, Helmet 14, Gloves 13, Boots 13, Shield 13, Belt 8, Ring 12, Amulet 8, Quiver 10
+# Total: 153
+base	Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordC	Charan's Sword	One Hand Sword	2	3	2	AccuracyPercentImplicitSword1	not_for_sale	OneHandSwordC	5	11	690	500	11	0	0	0	0	0	0	0	0	9	9	0	r505,r117,-,-,r600
+base	Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordDemigods1	Golden Blade	One Hand Sword	2	3	1	AllAttributesImplicitDemigodOneHandSword1	not_for_sale,demigods	UniqueOneHandSwordDemigods1	3	23	909	500	11	0	0	0	0	0	0	0	0	8	8	0	r506,r118,-,-,r601
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword1	Rusted Sword	One Hand Sword	1	3	1	AccuracyPercentImplicitSword1	-	OneHandSword1	4	9	645	500	11	0	0	0	0	0	0	0	0	8	8	0	r507,r119,-,-,r602
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword2	Copper Sword	One Hand Sword	1	3	5	IncreasedAccuracySwordImplicit1	-	OneHandSword2	6	14	667	500	11	0	0	0	0	0	0	0	0	14	14	0	r508,r120,-,-,r603
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword3	Sabre	One Hand Sword	1	3	10	AccuracyPercentImplicitSword1	-	OneHandSword3	5	22	645	500	11	0	0	0	0	0	0	0	0	18	26	0	r509,r121,-,-,r604
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/StormBladeOneHand	Energy Blade	One Hand Sword	2	3	1	StormBladeImplicitLocalLightningDamage_1	not_for_sale	StormBladeOneHand	0	0	588	700	11	0	0	0	0	0	0	0	0	0	0	0	r4279,r363,-,-,r848
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier1	Rusted Spike	Thrusting One Hand Sword	1	4	3	CriticalMultiplierImplicitSword1	rapier	Rapier1	5	11	645	550	14	0	0	0	0	0	0	0	0	0	20	0	r536,r148,-,-,r632
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier2	Whalebone Rapier	Thrusting One Hand Sword	1	4	7	CriticalMultiplierImplicitSword1	rapier	Rapier2	4	17	625	550	14	0	0	0	0	0	0	0	0	0	32	0	r537,r149,-,-,r633
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier3	Battered Foil	Thrusting One Hand Sword	1	4	12	CriticalMultiplierImplicitSword1	rapier	Rapier3	11	20	667	600	14	0	0	0	0	0	0	0	0	0	47	0	r538,r150,-,-,r634
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe1	Rusted Hatchet	One Hand Axe	1	3	2	-	-	OneHandAxe1	6	11	667	500	11	0	0	0	0	0	0	0	0	12	6	0	r477,r89,-,-,r572
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe2	Jade Hatchet	One Hand Axe	2	3	6	-	-	OneHandAxe2	10	15	690	500	11	0	0	0	0	0	0	0	0	21	10	0	r478,r90,-,-,r573
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe3	Boarding Axe	One Hand Axe	2	3	11	-	-	OneHandAxe3	11	21	667	500	11	0	0	0	0	0	0	0	0	28	19	0	r479,r91,-,-,r574
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace1	Driftwood Club	One Hand Mace	1	3	1	StunThresholdReductionImplicitMace1	-	OneHandMace1	6	8	690	500	11	0	0	0	0	0	0	0	0	14	0	0	r561,r173,-,-,r657
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace2	Tribal Club	One Hand Mace	1	3	5	StunThresholdReductionImplicitMace1	-	OneHandMace2	8	13	714	500	11	0	0	0	0	0	0	0	0	26	0	0	r562,r174,-,-,r658
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace3	Spiked Club	One Hand Mace	1	3	10	StunThresholdReductionImplicitMace1	-	OneHandMace3	13	16	690	500	11	0	0	0	0	0	0	0	0	41	0	0	r563,r175,-,-,r659
+base	Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger1	Glass Shank	Dagger	1	3	1	CriticalStrikeChanceImplicitDaggerNew1	-	Dagger1	6	10	667	800	10	0	0	0	0	0	0	0	0	0	9	6	r418,r30,-,-,r513
+base	Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger2	Skinning Knife	Dagger	1	3	5	CriticalStrikeChanceImplicitDaggerNew1	-	Dagger2	4	17	690	800	10	0	0	0	0	0	0	0	0	0	16	11	r419,r31,-,-,r514
+base	Metadata/Items/Weapons/OneHandWeapons/Daggers/EtherealBlade1	Ethereal Blade	Dagger	1	3	1	-	not_for_sale	EtherealBladeHeld_	4	8	667	800	10	0	0	0	0	0	0	0	0	0	9	6	r3950,r362,-,-,r847
+base	Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger3	Carving Knife	Rune Dagger	1	3	10	CriticalStrikeChanceImplicitDaggerNew1	-	Dagger3	3	26	690	850	10	0	0	0	0	0	0	0	0	0	18	26	r420,r32,-,-,r515
+base	Metadata/Items/Weapons/OneHandWeapons/Claws/Claw1	Nailed Fist	Claw	2	2	3	LifeGainPerTargetImplicit2Claw1	-	Claw1	4	11	625	730	11	0	0	0	0	0	0	0	0	0	11	11	r449,r61,-,-,r544
+base	Metadata/Items/Weapons/OneHandWeapons/Claws/Claw2	Sharktooth Claw	Claw	2	2	7	LifeGainPerTargetImplicit2Claw2	-	Claw2	6	17	667	800	11	0	0	0	0	0	0	0	0	0	14	20	r450,r62,-,-,r545
+base	Metadata/Items/Weapons/OneHandWeapons/Claws/Claw3	Awl	Claw	2	2	12	LifeGainPerTargetImplicit2Claw3	-	Claw3	7	23	645	750	11	0	0	0	0	0	0	0	0	0	25	25	r451,r63,-,-,r546
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre1	Driftwood Sceptre	Sceptre	1	3	1	ElementalDamagePercentImplicitSceptreNew1	sceptre	Sceptre1	8	11	833	700	11	0	0	0	0	0	0	0	0	8	0	8	r589,r201,-,-,r685
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre2	Darkwood Sceptre	Sceptre	2	3	5	ElementalDamagePercentImplicitSceptreNew2	sceptre	Sceptre2	11	17	833	700	11	0	0	0	0	0	0	0	0	14	0	14	r590,r202,-,-,r686
+base	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre3	Bronze Sceptre	Sceptre	2	3	10	ElementalDamagePercentImplicitSceptreNew3	sceptre	Sceptre3	15	29	909	700	11	0	0	0	0	0	0	0	0	22	0	22	r591,r203,-,-,r687
+base	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1	Driftwood Wand	Wand	1	3	1	SpellDamageOnWeaponImplicitWand1	wand_can_roll_caster_modifiers	Wand1	5	9	667	830	120	0	0	0	0	0	0	0	0	0	0	14	r389,r1,-,-,r484
+base	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand2	Goat's Horn	Wand	1	3	6	AddedFireDamageSpellsAndAttacksImplicit1	wand_can_roll_caster_modifiers	Wand2	7	13	714	800	120	0	0	0	0	0	0	0	0	0	0	29	r390,r2,-,-,r485
+base	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand3	Carved Wand	Wand	1	3	12	SpellDamageOnWeaponImplicitWand3	wand_can_roll_caster_modifiers	Wand3	9	16	625	800	120	0	0	0	0	0	0	0	0	0	0	47	r391,r3,-,-,r486
+base	Metadata/Items/Weapons/OneHandWeapons/Wands/WandK1	Somatic Wand	Wand	1	3	12	KineticWandImplicit	-	Wand3	9	18	625	850	120	0	0	0	0	0	0	0	0	0	0	47	r411,r23,-,-,r506
+base	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1Royale	Driftwood Wand	Wand	1	3	1	SpellDamageOnWeaponImplicitWand1	-	Wand1	4	8	690	830	120	0	0	0	0	0	0	0	0	0	0	14	r417,r29,-,-,r512
+base	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1	Crude Bow	Bow	2	3	1	-	-	Bow1	5	13	714	500	120	0	0	0	0	0	0	0	0	0	14	0	r617,r229,-,-,r713
+base	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow2	Short Bow	Bow	2	3	5	-	-	Bow2	6	16	667	500	120	0	0	0	0	0	0	0	0	0	26	0	r618,r230,-,-,r714
+base	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow3	Long Bow	Bow	2	4	9	-	-	Bow3	8	33	769	600	120	0	0	0	0	0	0	0	0	0	38	0	r619,r231,-,-,r715
+base	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1Royale	Crude Bow	Bow	2	3	1	-	-	Bow1	4	10	741	500	120	0	0	0	0	0	0	0	0	0	14	0	r645,r257,-,-,r741
+base	Metadata/Items/Weapons/TwoHandWeapons/Bows/EtherealBow1	Ethereal Bow	Bow	2	3	1	-	not_for_sale	Bow6	5	9	667	600	120	0	0	0	0	0	0	0	0	0	14	0	r5117,r365,-,-,r861
+base	Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff1	Gnarled Branch	Staff	1	4	4	StaffSpellBlockPercentImplicitStaff__1	small_staff	Staff1	9	19	769	750	13	0	0	0	0	0	0	0	0	12	0	12	r646,r258,-,-,r742
+base	Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff2	Primitive Staff	Staff	2	4	9	StaffSpellBlockPercentImplicitStaff__1	-	Staff2	10	31	769	800	13	0	0	0	0	0	0	0	0	20	0	20	r647,r259,-,-,r743
+base	Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff4	Iron Staff	Warstaff	2	4	13	StaffBlockPercentImplicitStaff1	warstaff	Staff4	14	42	769	760	13	0	0	0	0	0	0	0	0	27	0	27	r649,r261,-,-,r745
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordDev	Keyblade	Two Hand Sword	2	4	1	-	not_for_sale	TwoHandSword1Keyblade	1	1	833	500	13	0	0	0	0	0	0	0	0	8	8	0	r388,r0,-,-,r481
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword1	Corroded Blade	Two Hand Sword	1	4	3	AccuracyPercentImplicitSword1	-	TwoHandSword1	8	16	690	500	13	0	0	0	0	0	0	0	0	11	11	0	r699,r311,-,-,r795
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword2	Longsword	Two Hand Sword	2	4	8	IncreasedAccuracy2hSwordImplicit1	-	TwoHandSword2	11	26	714	500	13	0	0	0	0	0	0	0	0	20	17	0	r700,r312,-,-,r796
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword3	Bastard Sword	Two Hand Sword	2	4	12	AccuracyPercentImplicit2HSword1	-	TwoHandSword3	17	29	690	500	13	0	0	0	0	0	0	0	0	21	30	0	r701,r313,-,-,r797
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/StormBladeTwoHand	Energy Blade	Two Hand Sword	2	4	1	StormBladeImplicitLocalLightningDamage_1	not_for_sale	StormBladeTwoHand_	0	0	625	700	13	0	0	0	0	0	0	0	0	0	0	0	r4280,r364,-,-,r849
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe1	Stone Axe	Two Hand Axe	2	4	4	-	-	TwoHandAxe1	12	20	769	500	13	0	0	0	0	0	0	0	0	17	8	0	r674,r286,-,-,r770
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe2	Jade Chopper	Two Hand Axe	2	4	9	-	-	TwoHandAxe2	19	30	800	500	13	0	0	0	0	0	0	0	0	31	9	0	r675,r287,-,-,r771
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe3	Woodsplitter	Two Hand Axe	2	4	13	-	-	TwoHandAxe3	19	39	769	500	13	0	0	0	0	0	0	0	0	36	17	0	r676,r288,-,-,r772
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace1	Driftwood Maul	Two Hand Mace	2	4	3	StunDurationImplicitMace1	-	TwoHandMace1	10	16	769	500	13	0	0	0	0	0	0	0	0	20	0	0	r724,r336,-,-,r821
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace2	Tribal Maul	Two Hand Mace	2	4	8	StunDurationImplicitMace1	-	TwoHandMace2	17	25	800	500	13	0	0	0	0	0	0	0	0	35	0	0	r725,r337,-,-,r822
+base	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace3	Mallet	Two Hand Mace	2	4	12	StunDurationImplicitMace1	-	TwoHandMace3	16	33	769	500	13	0	0	0	0	0	0	0	0	47	0	0	r726,r338,-,-,r823
+base	Metadata/Items/Armours/BodyArmours/BodyStr1	Plate Vest	Body Armour	2	3	1	-	str_armour	BodyStr1A	0	0	0	0	0	19	27	0	0	0	0	-3	0	12	0	0	r1109,-,r194,-,r194
+base	Metadata/Items/Armours/BodyArmours/BodyStr2	Chestplate	Body Armour	2	3	6	-	str_armour	BodyStr2A	0	0	0	0	0	68	89	0	0	0	0	-5	0	25	0	0	r1110,-,r195,-,r195
+base	Metadata/Items/Armours/BodyArmours/BodyStrTemp	Kaom's Plate	Body Armour	2	3	1	-	str_armour,not_for_sale	BodyStr6A	0	0	0	0	0	23	23	0	0	0	0	0	0	14	0	0	r1129,-,r214,-,r214
+base	Metadata/Items/Armours/BodyArmours/BodyDex1	Shabby Jerkin	Body Armour	2	3	2	-	dex_armour	BodyDex1A	0	0	0	0	0	0	0	29	41	0	0	-3	0	0	14	0	r1130,-,r215,-,r215
+base	Metadata/Items/Armours/BodyArmours/BodyDex2	Strapped Leather	Body Armour	2	3	9	-	dex_armour	BodyDex3A	0	0	0	0	0	0	0	98	127	0	0	-3	0	0	32	0	r1131,-,r216,-,r216
+base	Metadata/Items/Armours/BodyArmours/BodyInt1	Simple Robe	Body Armour	2	3	3	-	int_armour	BodyInt1A	0	0	0	0	0	0	0	0	0	14	20	-3	0	0	0	17	r1150,-,r235,-,r235
+base	Metadata/Items/Armours/BodyArmours/BodyInt2	Silken Vest	Body Armour	2	3	11	-	int_armour	BodyInt2A	0	0	0	0	0	0	0	0	0	30	38	-3	0	0	0	37	r1151,-,r236,-,r236
+base	Metadata/Items/Armours/BodyArmours/BodyStrDex1	Scale Vest	Body Armour	2	3	4	-	str_dex_armour	BodyStrDex1A	0	0	0	0	0	27	38	27	38	0	0	-3	0	10	10	0	r1170,-,r255,-,r255
+base	Metadata/Items/Armours/BodyArmours/BodyStrDex2	Light Brigandine	Body Armour	2	3	8	-	str_dex_armour	BodyStrDex2A	0	0	0	0	0	48	63	48	63	0	0	-3	0	16	16	0	r1171,-,r256,-,r256
+base	Metadata/Items/Armours/BodyArmours/BodyStrInt1	Chainmail Vest	Body Armour	2	3	4	-	str_int_armour	BodyStrInt1A_	0	0	0	0	0	27	38	0	0	9	13	-5	0	10	0	10	r1190,-,r275,-,r275
+base	Metadata/Items/Armours/BodyArmours/BodyStrInt2	Chainmail Tunic	Body Armour	2	3	8	-	str_int_armour	BodyStrInt2A	0	0	0	0	0	48	63	0	0	13	17	-5	0	16	0	16	r1191,-,r276,-,r276
+base	Metadata/Items/Armours/BodyArmours/BodyDexInt1	Padded Vest	Body Armour	2	3	4	-	dex_int_armour	BodyDexInt1A	0	0	0	0	0	0	0	27	38	9	13	-3	0	0	10	10	r1210,-,r295,-,r295
+base	Metadata/Items/Armours/BodyArmours/BodyDexInt2	Oiled Vest	Body Armour	2	3	9	-	dex_int_armour	BodyDexInt2A	0	0	0	0	0	0	0	54	70	14	18	-3	0	0	17	17	r1211,-,r296,-,r296
+base	Metadata/Items/Armours/Helmets/HelmetStr1	Iron Hat	Helmet	2	2	1	-	str_armour	HelmetStr1	0	0	0	0	0	9	13	0	0	0	0	0	0	9	0	0	r1013,-,r98,-,r98
+base	Metadata/Items/Armours/Helmets/HelmetStr2	Cone Helmet	Helmet	2	2	7	-	str_armour	HelmetStr2	0	0	0	0	0	38	50	0	0	0	0	0	0	21	0	0	r1014,-,r99,-,r99
+base	Metadata/Items/Armours/Helmets/HelmetDex1	Leather Cap	Helmet	2	2	3	-	dex_armour	HelmetDex1	0	0	0	0	0	0	0	19	27	0	0	0	0	0	13	0	r1027,-,r112,-,r112
+base	Metadata/Items/Armours/Helmets/HelmetDex2	Tricorne	Helmet	2	2	10	-	dex_armour	HelmetDex2	0	0	0	0	0	0	0	53	69	0	0	0	0	0	27	0	r1028,-,r113,-,r113
+base	Metadata/Items/Armours/Helmets/HelmetInt1	Vine Circlet	Helmet	2	2	3	-	int_armour	HelmetInt1	0	0	0	0	0	0	0	0	0	7	10	0	0	0	0	13	r1040,-,r125,-,r125
+base	Metadata/Items/Armours/Helmets/HelmetInt2	Iron Circlet	Helmet	2	2	8	-	int_armour	HelmetInt2	0	0	0	0	0	0	0	0	0	12	15	0	0	0	0	23	r1041,-,r126,-,r126
+base	Metadata/Items/Armours/Helmets/HelmetStrDex1	Battered Helm	Helmet	2	2	4	-	str_dex_armour	HelmetStrDex1	0	0	0	0	0	13	18	13	18	0	0	0	0	8	8	0	r1054,-,r139,-,r139
+base	Metadata/Items/Armours/Helmets/HelmetStrDex2	Sallet	Helmet	2	2	13	-	str_dex_armour	HelmetStrDex2	0	0	0	0	0	37	48	37	48	0	0	0	0	18	18	0	r1055,-,r140,-,r140
+base	Metadata/Items/Armours/Helmets/HelmetStrInt1	Rusted Coif	Helmet	2	2	5	-	str_int_armour	HelmetStrInt1	0	0	0	0	0	16	22	0	0	5	7	0	0	9	0	9	r1070,-,r155,-,r155
+base	Metadata/Items/Armours/Helmets/HelmetStrInt2	Soldier Helmet	Helmet	2	2	12	-	str_int_armour	HelmetStrInt2	0	0	0	0	0	34	45	0	0	8	11	0	0	16	0	16	r1071,-,r156,-,r156
+base	Metadata/Items/Armours/Helmets/HelmetDexInt1	Scare Mask	Helmet	2	2	4	-	dex_int_armour	HelmetDexInt1	0	0	0	0	0	0	0	13	18	4	6	0	0	0	8	8	r1086,-,r171,-,r171
+base	Metadata/Items/Armours/Helmets/HelmetDexInt2	Plague Mask	Helmet	2	2	10	-	dex_int_armour	HelmetDexInt2	0	0	0	0	0	0	0	29	38	7	10	0	0	0	14	14	r1087,-,r172,-,r172
+base	Metadata/Items/Armours/Helmets/HelmetWreath1	Golden Wreath	Helmet	2	2	12	AllAttributesImplicitWreath1	not_for_sale,demigods	HelmetWreath1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1103,-,r188,-,r188
+base	Metadata/Items/Armours/Helmets/HelmetDemigods1	Golden Visage	Helmet	2	2	12	AllResistancesImplictHelmetDemigods1	not_for_sale,demigods	HelmetDemigods1_	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1104,-,r189,-,r189
+base	Metadata/Items/Armours/Gloves/GlovesStr1	Iron Gauntlets	Gloves	2	2	1	-	str_armour	GlovesStr1	0	0	0	0	0	6	9	0	0	0	0	0	0	6	0	0	r1316,-,r401,-,r401
+base	Metadata/Items/Armours/Gloves/GlovesStr2	Plated Gauntlets	Gloves	2	2	11	-	str_armour	GlovesStr2	0	0	0	0	0	39	50	0	0	0	0	0	0	20	0	0	r1317,-,r402,-,r402
+base	Metadata/Items/Armours/Gloves/GlovesStrRitual1	Preserving Gauntlets	Gloves	2	2	10	ChanceToBlockAndDamageTakenFromBlockedHitsImplicitR4	str_armour,not_for_sale	GlovesStrR1	0	0	0	0	0	35	41	0	0	0	0	0	0	18	0	0	r1327,-,r412,-,r412
+base	Metadata/Items/Armours/Gloves/GlovesDex1	Rawhide Gloves	Gloves	2	2	3	-	dex_armour	GlovesDex1	0	0	0	0	0	0	0	13	18	0	0	0	0	0	9	0	r1330,-,r415,-,r415
+base	Metadata/Items/Armours/Gloves/GlovesDex2	Goathide Gloves	Gloves	2	2	9	-	dex_armour	GlovesDex2	0	0	0	0	0	0	0	32	42	0	0	0	0	0	17	0	r1331,-,r416,-,r416
+base	Metadata/Items/Armours/Gloves/GlovesDexRitual1	Tinker Gloves	Gloves	2	2	10	TrapSkillEffectDurationTrapCooldownPenaltyImplicitR1	dex_armour,not_for_sale	GlovesDexR1	0	0	0	0	0	0	0	35	41	0	0	0	0	0	18	0	r1341,-,r426,-,r426
+base	Metadata/Items/Armours/Gloves/GlovesInt1	Wool Gloves	Gloves	2	2	3	-	int_armour	GlovesInt1	0	0	0	0	0	0	0	0	0	5	7	0	0	0	0	9	r1344,-,r429,-,r429
+base	Metadata/Items/Armours/Gloves/GlovesInt2	Velvet Gloves	Gloves	2	2	12	-	int_armour	GlovesInt2	0	0	0	0	0	0	0	0	0	10	13	0	0	0	0	21	r1345,-,r430,-,r430
+base	Metadata/Items/Armours/Gloves/GlovesIntRitual1	Leyline Gloves	Gloves	2	2	10	GainManaOnManaPaidManaCost1	int_armour,not_for_sale	GlovesIntR1	0	0	0	0	0	0	0	0	0	9	10	0	0	0	0	18	r1355,-,r440,-,r440
+base	Metadata/Items/Armours/Gloves/GlovesStrDex1	Fishscale Gauntlets	Gloves	2	2	4	-	str_dex_armour	GlovesStrDex1	0	0	0	0	0	9	12	9	12	0	0	0	0	5	5	0	r1358,-,r443,-,r443
+base	Metadata/Items/Armours/Gloves/GlovesStrInt1	Chain Gloves	Gloves	2	2	7	-	str_int_armour	GlovesStrInt1	0	0	0	0	0	14	20	0	0	4	6	0	0	8	0	8	r1368,-,r453,-,r453
+base	Metadata/Items/Armours/Gloves/GlovesDexInt1	Wrapped Mitts	Gloves	2	2	5	-	dex_int_armour	GlovesDexInt1	0	0	0	0	0	0	0	11	15	3	5	0	0	0	6	6	r1378,-,r463,-,r463
+base	Metadata/Items/Armours/Gloves/GlovesDemigods1	Golden Bracers	Gloves	2	2	12	IncreasedLifeImplicitGlovesDemigods1	not_for_sale,demigods	GlovesDemigods1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1388,-,r473,-,r473
+base	Metadata/Items/Armours/Boots/BootsStr1	Iron Greaves	Boots	2	2	1	-	str_armour	BootsStr1	0	0	0	0	0	6	9	0	0	0	0	0	0	8	0	0	r1233,-,r318,-,r318
+base	Metadata/Items/Armours/Boots/BootsStr2	Steel Greaves	Boots	2	2	9	-	str_armour	BootsStr2	0	0	0	0	0	32	42	0	0	0	0	0	0	21	0	0	r1234,-,r319,-,r319
+base	Metadata/Items/Armours/Boots/BootsStrTemp	Kaom's Greaves	Boots	2	2	1	-	str_armour,not_for_sale	BootsStr5	0	0	0	0	0	8	8	0	0	0	0	0	0	9	0	0	r1247,-,r332,-,r332
+base	Metadata/Items/Armours/Boots/BootsDex1	Rawhide Boots	Boots	2	2	3	-	dex_armour	BootsDex1	0	0	0	0	0	0	0	13	18	0	0	0	0	0	11	0	r1248,-,r333,-,r333
+base	Metadata/Items/Armours/Boots/BootsDex2	Goathide Boots	Boots	2	2	12	-	dex_armour	BootsDex2	0	0	0	0	0	0	0	42	54	0	0	0	0	0	26	0	r1249,-,r334,-,r334
+base	Metadata/Items/Armours/Boots/BootsInt1	Wool Shoes	Boots	2	2	3	-	int_armour	BootsInt1	0	0	0	0	0	0	0	0	0	5	7	0	0	0	0	11	r1262,-,r347,-,r347
+base	Metadata/Items/Armours/Boots/BootsInt2	Velvet Slippers	Boots	2	2	9	-	int_armour	BootsInt2	0	0	0	0	0	0	0	0	0	8	11	0	0	0	0	21	r1263,-,r348,-,r348
+base	Metadata/Items/Armours/Boots/BootsStrDex1	Leatherscale Boots	Boots	2	2	6	-	str_dex_armour	BootsStrDex1	0	0	0	0	0	12	17	12	17	0	0	0	0	9	9	0	r1276,-,r361,-,r361
+base	Metadata/Items/Armours/Boots/BootsStrInt1	Chain Boots	Boots	2	2	5	-	str_int_armour	BootsStrInt1	0	0	0	0	0	11	15	0	0	3	5	0	0	8	0	8	r1286,-,r371,-,r371
+base	Metadata/Items/Armours/Boots/BootsStrInt2	Ringmail Boots	Boots	2	2	13	-	str_int_armour	BootsStrInt2	0	0	0	0	0	25	32	0	0	6	8	0	0	15	0	15	r1287,-,r372,-,r372
+base	Metadata/Items/Armours/Boots/BootsDexInt1	Wrapped Boots	Boots	2	2	6	-	dex_int_armour	BootsDexInt1	0	0	0	0	0	0	0	12	17	4	5	0	0	0	9	9	r1296,-,r381,-,r381
+base	Metadata/Items/Armours/Boots/BootsDemigods1	Golden Caligae	Boots	2	2	12	AllResistancesImplictBootsDemigods1	not_for_sale,demigods	BootsDemigods1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1307,-,r392,-,r392
+base	Metadata/Items/Armours/Boots/BootsDescent1	Avian Slippers	Boots	2	2	1	MovementVelocityDescent2Boots1	not_for_sale	BootsInt1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1308,-,r393,-,r393
+base	Metadata/Items/Armours/Shields/ShieldStr1	Splintered Tower Shield	Shield	2	4	1	-	str_armour,str_shield	ShieldStr1	0	0	0	0	0	9	12	0	0	0	0	-3	24	11	0	0	r915,-,r0,r0,r0
+base	Metadata/Items/Armours/Shields/ShieldStr2	Corroded Tower Shield	Shield	2	4	5	IncreasedLifeImplicitShield1	str_armour,str_shield	ShieldStr2	0	0	0	0	0	36	47	0	0	0	0	-3	23	20	0	0	r916,-,r1,r1,r1
+base	Metadata/Items/Armours/Shields/ShieldStr3	Rawhide Tower Shield	Shield	2	4	11	IncreasedLifeImplicitShield1	str_armour,str_shield	ShieldStr3	0	0	0	0	0	53	66	0	0	0	0	-3	26	33	0	0	r917,-,r2,r2,r2
+base	Metadata/Items/Armours/Shields/ShieldDex1	Goathide Buckler	Shield	2	2	2	MovementVelocityImplicitShield1	dex_armour,dex_shield	ShieldDex1	0	0	0	0	0	0	0	14	20	0	0	-3	25	0	13	0	r935,-,r20,r20,r20
+base	Metadata/Items/Armours/Shields/ShieldDex2	Pine Buckler	Shield	2	2	8	MovementVelocityImplicitShield1	dex_armour,dex_shield	ShieldDex2	0	0	0	0	0	0	0	51	66	0	0	-3	26	0	26	0	r936,-,r21,r21,r21
+base	Metadata/Items/Armours/Shields/ShieldInt1	Twig Spirit Shield	Shield	2	2	3	SpellDamageImplicitShield2	int_armour,focus	ShieldInt1	0	0	0	0	0	0	0	0	0	6	8	-3	22	0	0	15	r954,-,r39,r39,r39
+base	Metadata/Items/Armours/Shields/ShieldInt2	Yew Spirit Shield	Shield	2	2	9	SpellDamageImplicitShield1	int_armour,focus	ShieldInt2	0	0	0	0	0	0	0	0	0	11	14	-3	24	0	0	29	r955,-,r40,r40,r40
+base	Metadata/Items/Armours/Shields/ShieldStrDex1	Rotted Round Shield	Shield	2	3	5	BlockRecoveryImplicitShield1	str_dex_armour,str_dex_shield	ShieldStrDex1	0	0	0	0	0	13	18	13	18	0	0	-3	24	11	11	0	r973,-,r58,r58,r58
+base	Metadata/Items/Armours/Shields/ShieldStrDex2	Fir Round Shield	Shield	2	3	12	BlockRecoveryImplicitShield3	str_dex_armour,str_dex_shield	ShieldStrDex2	0	0	0	0	0	29	37	29	37	0	0	-3	24	19	19	0	r974,-,r59,r59,r59
+base	Metadata/Items/Armours/Shields/ShieldStrInt1	Plank Kite Shield	Shield	2	3	7	AllResistancesImplicitShield1	str_int_armour,str_int_shield	ShieldStrInt1	0	0	0	0	0	18	25	0	0	5	7	-3	22	13	0	13	r986,-,r71,r71,r71
+base	Metadata/Items/Armours/Shields/ShieldStrInt2	Linden Kite Shield	Shield	2	3	13	AllResistancesImplicitShield1	str_int_armour,str_int_shield	ShieldStrInt2	0	0	0	0	0	43	56	0	0	11	14	-3	24	20	0	20	r987,-,r72,r72,r72
+base	Metadata/Items/Armours/Shields/ShieldDexInt1	Spiked Bundle	Shield	2	2	5	ChanceToDodgeImplicitShield1	dex_int_armour,dex_int_shield	ShieldDexInt1	0	0	0	0	0	0	0	13	18	4	6	-3	24	0	11	11	r999,-,r84,r84,r84
+base	Metadata/Items/Armours/Shields/ShieldDexInt2	Driftwood Spiked Shield	Shield	2	2	12	ChanceToDodgeImplicitShield1	dex_int_armour,dex_int_shield	ShieldDexInt2	0	0	0	0	0	0	0	46	60	11	15	-3	24	0	19	19	r1000,-,r85,r85,r85
+base	Metadata/Items/Belts/Belt1	Rustic Sash	Belt	2	1	2	IncreasedPhysicalDamagePercentImplicitBelt1	-	Belt1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r898,-,-,-,-
+base	Metadata/Items/Belts/Belt2	Chain Belt	Belt	2	1	2	IncreasedEnergyShieldImplicitBelt1	-	Belt2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r899,-,-,-,-
+base	Metadata/Items/Belts/Belt3	Leather Belt	Belt	2	1	10	IncreasedLifeImplicitBelt1	-	Belt3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r900,-,-,-,-
+base	Metadata/Items/Belts/Belt4	Heavy Belt	Belt	2	1	10	StrengthImplicitBelt1	-	Belt5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r901,-,-,-,-
+base	Metadata/Items/Belts/BeltDemigods1	Golden Obi	Belt	2	1	12	ItemFoundRarityIncreaseImplicitDemigodsBelt1	not_for_sale,demigods	BeltDemigods1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r909,-,-,-,-
+base	Metadata/Items/Belts/BeltRoyale1	Leather Belt	Belt	2	1	2	IncreasedLifeImplicitBeltRoyale1	not_for_sale	Belt3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r912,-,-,-,-
+base	Metadata/Items/Belts/BeltRoyale2	Heavy Belt	Belt	2	1	2	StrengthImplicitBeltRoyale1	not_for_sale	Belt5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r913,-,-,-,-
+base	Metadata/Items/Belts/BeltRoyale3	Cloth Belt	Belt	2	1	2	StunRecoveryImplicitBeltRoyale1	not_for_sale	Belt4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r914,-,-,-,-
+base	Metadata/Items/Rings/RingDemigods1	Golden Hoop	Ring	1	1	12	AllAttributesImplicitDemigodRing1	not_for_sale,demigods	RingDemigods1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r750,-,-,-,-
+base	Metadata/Items/Rings/Ring1	Iron Ring	Ring	1	1	2	AddedPhysicalDamageImplicitRing1	-	Ring1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r751,-,-,-,-
+base	Metadata/Items/Rings/Ring2	Coral Ring	Ring	1	1	4	IncreasedLifeImplicitRing1	-	Ring2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r752,-,-,-,-
+base	Metadata/Items/Rings/Ring3	Paua Ring	Ring	1	1	5	IncreasedManaImplicitRing1	-	Ring3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r753,-,-,-,-
+base	Metadata/Items/Rings/Ring5	Topaz Ring	Ring	1	1	12	LightningResistImplicitRing1	-	Ring5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r755,-,-,-,-
+base	Metadata/Items/Rings/Ring6	Sapphire Ring	Ring	1	1	8	ColdResistImplicitRing1	-	Ring6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r756,-,-,-,-
+base	Metadata/Items/Rings/MirrorRing	Ring	Ring	1	1	1	-	not_for_sale	MirrorRing	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r793,-,-,-,-
+base	Metadata/Items/Rings/BreachRing	Breach Ring	Ring	1	1	1	ItemStatsDoubledInBreachImplicit	not_for_sale	BreachRing	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r794,-,-,-,-
+base	Metadata/Items/Rings/RingRoyale1	Opal Ring	Ring	1	1	2	ElementalDamagePercentImplicitRingRoyale	not_for_sale	RingAtlas2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r795,-,-,-,-
+base	Metadata/Items/Rings/RingRoyale2	Prismatic Ring	Ring	1	1	2	AllResistancesImplicitRoyaleRing1	not_for_sale	Ring8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r796,-,-,-,-
+base	Metadata/Items/Rings/RingRoyale3	Diamond Ring	Ring	1	1	2	CriticalStrikeChanceImplicitRingRoyale1_	not_for_sale	Ring11	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r797,-,-,-,-
+base	Metadata/Items/Rings/RingRoyale4	Paua Ring	Ring	1	1	2	IncreasedManaImplicitRing1	not_for_sale	Ring3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r798,-,-,-,-
+base	Metadata/Items/Amulets/Amulet1	Paua Amulet	Amulet	1	1	3	ManaRegenerationImplicitAmulet1	-	Amulet1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r799,-,-,-,-
+base	Metadata/Items/Amulets/Amulet2	Coral Amulet	Amulet	1	1	3	LifeRegenerationImplicitAmulet1	-	Amulet2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r800,-,-,-,-
+base	Metadata/Items/Amulets/Amulet3	Amber Amulet	Amulet	1	1	7	StrengthImplicitAmulet1	-	Amulet3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r801,-,-,-,-
+base	Metadata/Items/Amulets/Amulet4	Jade Amulet	Amulet	1	1	7	DexterityImplicitAmulet1	-	Amulet4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r802,-,-,-,-
+base	Metadata/Items/Amulets/Amulet5	Lapis Amulet	Amulet	1	1	7	IntelligenceImplicitAmulet1	-	Amulet5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r803,-,-,-,-
+base	Metadata/Items/Amulets/Amulet13	Pearlescent Amulet	Amulet	1	1	10	AllResistancesImplicitAmulet1	not_for_sale	Amulet13	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r811,-,-,-,-
+base	Metadata/Items/Amulet/AmuletVictor1	Jet Amulet	Amulet	1	1	1	AllResistancesImplicitVictorAmulet	not_for_sale,demigods	AmuletVictor1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r815,-,-,-,-
+base	Metadata/Items/Amulets/AmuletRoyale1	Onyx Amulet	Amulet	1	1	3	AllAttributesImplicitAmuletRoyale1	not_for_sale	Amulet7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r819,-,-,-,-
+base	Metadata/Items/Quivers/Quiver1	Cured Quiver	Quiver	2	3	2	AddedFireDamageImplicitQuiver1	-	Quiver1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1447,-,-,-,-
+base	Metadata/Items/Quivers/Quiver2	Rugged Quiver	Quiver	2	3	2	AddedColdDamageImplicitQuiver1	-	Quiver2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1448,-,-,-,-
+base	Metadata/Items/Quivers/Quiver3	Conductive Quiver	Quiver	2	3	2	AddedLightningDamageImplicitQuiver1	-	Quiver3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1449,-,-,-,-
+base	Metadata/Items/Quivers/Quiver4	Heavy Quiver	Quiver	2	3	7	AddedPhysicalDamageImplicitQuiver1	-	Quiver4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1450,-,-,-,-
+base	Metadata/Items/Quivers/Quiver6	Serrated Arrow Quiver	Quiver	2	3	5	AddedPhysicalDamageImplicitQuiver6_	trade_market_legacy_item	Quiver6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1452,-,-,-,-
+base	Metadata/Items/Quivers/Quiver7	Two-Point Arrow Quiver	Quiver	2	3	5	IncreasedAccuracyPercentImplicitQuiver7	trade_market_legacy_item	Quiver7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1453,-,-,-,-
+base	Metadata/Items/Quivers/Quiver8	Sharktooth Arrow Quiver	Quiver	2	3	10	LifeGainPerTargetImplicitQuiver8	trade_market_legacy_item	Quiver8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1454,-,-,-,-
+base	Metadata/Items/Quivers/QuiverNew1	Serrated Arrow Quiver	Quiver	2	3	4	AddedPhysicalDamageImplicitQuiver1New	-	QuiverNew1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1461,-,-,-,-
+base	Metadata/Items/Quivers/QuiverNew2	Fire Arrow Quiver	Quiver	2	3	9	AddedFireDamageImplicitQuiver2New	-	QuiverNew2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1462,-,-,-,-
+base	Metadata/Items/Quivers/QuiverDescent	Serrated Arrow Quiver	Quiver	2	3	1	AddedPhysicalDamageImplicitQuiverDescent	not_for_sale	Quiver6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	r1474,-,-,-,-

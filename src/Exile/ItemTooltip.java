@@ -58,6 +58,34 @@ public final class ItemTooltip {
             return;
         }
         boolean twoLines = item.getRarity() == Rarity.RARE;
+        Lines text = linesOf(item, playerLevel);
+        Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
+        drawBox(canvas, item.getRarity(), item.getName(), twoLines ? item.getBase().getDisplayName() : null, colour,
+                text.properties, text.warning, text.mods, mouseX, mouseY, leftOfMouse);
+    }
+
+    // Every line of an item's box from the top (not for currency): name (and base for a rare),
+    // the kind, the properties, a requirement not met, then the blue lines.
+    public static List<String> textOf(Item item, int playerLevel) {
+        Lines text = linesOf(item, playerLevel);
+        List<String> all = new java.util.ArrayList<>();
+        all.add(item.getName());
+        if (item.getRarity() == Rarity.RARE) {
+            all.add(item.getBase().getDisplayName());
+        }
+        all.addAll(text.properties);
+        if (text.warning != null) {
+            all.add(text.warning);
+        }
+        all.addAll(text.mods);
+        return all;
+    }
+
+    // The white lines (the first one, the kind, is drawn grey), a red line or null, the blue lines.
+    private record Lines(List<String> properties, String warning, List<String> mods) {
+    }
+
+    private static Lines linesOf(Item item, int playerLevel) {
         List<String> lines = new java.util.ArrayList<>();
         ItemBase base = item.getBase();
         lines.add(base.getGem() != null ? base.getGem().tagLine() : kindName(item.getKind()));
@@ -76,12 +104,12 @@ public final class ItemTooltip {
                 }
             }
         }
-        if (base.getAttacksPerSecond() > 0) {
-            lines.add("Physical Damage: " + base.getMinDamage() + "-" + base.getMaxDamage());
-            lines.add(String.format("Attacks per Second: %.2f", base.getAttacksPerSecond()));
-        }
         // The blue lines under the separator: a utility flask's effect, then the modifiers.
         List<String> mods = new java.util.ArrayList<>();
+        BaseData data = base.getData();
+        if (data != null) {
+            gearLines(item, data, lines, mods);
+        }
         if (item.getKind() == Item.Kind.FLASK) {
             String seconds = String.format(java.util.Locale.ROOT, "%.2f", base.getRecoverySeconds());
             if (base.getLifePerUse() > 0) {
@@ -103,9 +131,49 @@ public final class ItemTooltip {
         for (Item.Affix affix : item.getAffixes()) {
             mods.add(affix.text());
         }
-        Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
-        drawBox(canvas, item.getRarity(), item.getName(), twoLines ? item.getBase().getDisplayName() : null, colour,
-                lines, warning, mods, mouseX, mouseY, leftOfMouse);
+        return new Lines(lines, warning, mods);
+    }
+
+    // Gear, in the game's order (numbers from item_bases.txt through BaseData): a weapon's
+    // damage, critical chance, attacks per second and range; a shield's chance to block; the
+    // item's rolled armour, evasion and energy shield; then the requirements. The movement
+    // speed of a base (IncreasedMovementSpeed) goes with the blue lines.
+    private static void gearLines(Item item, BaseData data, List<String> lines, List<String> mods) {
+        if (data.isWeapon()) {
+            lines.add("Physical Damage: " + data.damageMin() + "-" + data.damageMax());
+            lines.add(String.format(java.util.Locale.ROOT, "Critical Strike Chance: %.2f%%", data.critical() / 100.0));
+            lines.add(String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", 1000.0 / data.speed()));
+            lines.add("Weapon Range: " + data.rangeMax());
+        }
+        if (data.block() > 0) {
+            lines.add("Chance to Block: " + data.block() + "%");
+        }
+        if (item.getArmour() > 0) {
+            lines.add("Armour: " + item.getArmour());
+        }
+        if (item.getEvasion() > 0) {
+            lines.add("Evasion Rating: " + item.getEvasion());
+        }
+        if (item.getEnergyShield() > 0) {
+            lines.add("Energy Shield: " + item.getEnergyShield());
+        }
+        // The level is the base's DropLevel: the dumped tables have no other level column.
+        StringBuilder requires = new StringBuilder("Requires Level " + data.dropLevel());
+        if (data.reqStr() > 0) {
+            requires.append(", ").append(data.reqStr()).append(" Str");
+        }
+        if (data.reqDex() > 0) {
+            requires.append(", ").append(data.reqDex()).append(" Dex");
+        }
+        if (data.reqInt() > 0) {
+            requires.append(", ").append(data.reqInt()).append(" Int");
+        }
+        lines.add(requires.toString());
+        if (data.movementSpeed() < 0) {
+            mods.add(-data.movementSpeed() + "% reduced Movement Speed");
+        } else if (data.movementSpeed() > 0) {
+            mods.add(data.movementSpeed() + "% increased Movement Speed");
+        }
     }
 
     // A skill of the skill bar, as its gem's tooltip but with the numbers of the skill as it

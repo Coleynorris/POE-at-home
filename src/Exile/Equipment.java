@@ -40,6 +40,10 @@ public class Equipment {
         Item old = unequip(slot);
         items.put(slot, item);
         stats.addAll(item.modifiersFrom(source(slot)));
+        if (item.getArmour() > 0 || item.getEvasion() > 0 || item.getEnergyShield() > 0) {
+            System.out.println("Equipment: " + item.getName() + " in " + slot + " gives its rolled armour "
+                    + item.getArmour() + ", evasion " + item.getEvasion() + ", energy shield " + item.getEnergyShield());
+        }
         return old;
     }
 

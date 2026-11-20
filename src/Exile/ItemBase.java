@@ -1,22 +1,21 @@
 package Exile;
 
-// Item base types, with the name, size (cells) and picture of the real game
-// (BaseItemTypes + ItemVisualIdentity tables). More bases get added here.
+// Item base types that the game can make and draw. Gear bases take their name, size and
+// numbers (damage, speed, armour, block, requirements) from resources/item_bases.txt
+// (BaseData, by BaseItemTypes Id); the picture is ours (ItemVisualIdentity art).
+// The other Act 1 bases of that file exist as data only.
 public enum ItemBase {
-    // Weapons: physical damage, milliseconds per attack, critical chance (hundredths of a
-    // percent) and reach, as the game's WeaponTypes table has them (Damage, Speed, Critical,
-    // RangeMax): rows 173 (Driftwood Club), 119 (Rusted Sword), 336 (Driftwood Maul).
-    DRIFTWOOD_CLUB("Driftwood Club", Item.Kind.ONE_HAND_WEAPON, 1, 3, "driftwood_club", 6, 8, 690, 500, 11),
-    RUSTED_SWORD("Rusted Sword", Item.Kind.ONE_HAND_WEAPON, 1, 3, "rusted_sword", 4, 9, 645, 500, 11),
-    DRIFTWOOD_MAUL("Driftwood Maul", Item.Kind.TWO_HAND_WEAPON, 2, 4, "driftwood_maul", 10, 16, 769, 500, 13),
-    SPLINTERED_TOWER_SHIELD("Splintered Tower Shield", Item.Kind.SHIELD, 2, 4, "splintered_tower_shield"),
-    IRON_HAT("Iron Hat", Item.Kind.HELMET, 2, 2, "iron_hat"),
-    PLATE_VEST("Plate Vest", Item.Kind.BODY_ARMOUR, 2, 3, "plate_vest"),
-    IRON_GAUNTLETS("Iron Gauntlets", Item.Kind.GLOVES, 2, 2, "iron_gauntlets"),
-    IRON_GREAVES("Iron Greaves", Item.Kind.BOOTS, 2, 2, "iron_greaves"),
-    RUSTIC_SASH("Rustic Sash", Item.Kind.BELT, 2, 1, "rustic_sash"),
-    CORAL_AMULET("Coral Amulet", Item.Kind.AMULET, 1, 1, "coral_amulet"),
-    IRON_RING("Iron Ring", Item.Kind.RING, 1, 1, "iron_ring"),
+    DRIFTWOOD_CLUB("Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace1", Item.Kind.ONE_HAND_WEAPON, "driftwood_club"),
+    RUSTED_SWORD("Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword1", Item.Kind.ONE_HAND_WEAPON, "rusted_sword"),
+    DRIFTWOOD_MAUL("Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace1", Item.Kind.TWO_HAND_WEAPON, "driftwood_maul"),
+    SPLINTERED_TOWER_SHIELD("Metadata/Items/Armours/Shields/ShieldStr1", Item.Kind.SHIELD, "splintered_tower_shield"),
+    IRON_HAT("Metadata/Items/Armours/Helmets/HelmetStr1", Item.Kind.HELMET, "iron_hat"),
+    PLATE_VEST("Metadata/Items/Armours/BodyArmours/BodyStr1", Item.Kind.BODY_ARMOUR, "plate_vest"),
+    IRON_GAUNTLETS("Metadata/Items/Armours/Gloves/GlovesStr1", Item.Kind.GLOVES, "iron_gauntlets"),
+    IRON_GREAVES("Metadata/Items/Armours/Boots/BootsStr1", Item.Kind.BOOTS, "iron_greaves"),
+    RUSTIC_SASH("Metadata/Items/Belts/Belt1", Item.Kind.BELT, "rustic_sash"),
+    CORAL_AMULET("Metadata/Items/Amulets/Amulet2", Item.Kind.AMULET, "coral_amulet"),
+    IRON_RING("Metadata/Items/Rings/Ring1", Item.Kind.RING, "iron_ring"),
     // Flasks: life and mana recovered, recovery time (seconds), charges held and used
     // per drink: the game's Flasks table (LifePerUse, ManaPerUse, RecoveryTime in tenths of a
     // second) and ComponentCharges (MaxCharges, PerCharge), rows 0-2 and 15-17.
@@ -68,17 +67,10 @@ public enum ItemBase {
     private final int chargesPerUse;
     // Utility flasks: % increased movement speed while the flask works (Quicksilver: 40).
     private final int movementSpeedPercent;
-    private final int minDamage;
-    private final int maxDamage;
-    private final int attackTimeMillis;
-    private final int criticalChance;
-    private final int reach;
     private final GemType gem;
     private final Currency currency;
-
-    ItemBase(String displayName, Item.Kind kind, int width, int height, String picture) {
-        this(displayName, kind, width, height, picture, 0, 0, 0, 0, 0);
-    }
+    // Gear: the BaseItemTypes Id of its line in item_bases.txt; null for anything else.
+    private final String baseId;
 
     // A currency base: its row of resources/currency.txt.
     ItemBase(String currencyId) {
@@ -94,21 +86,18 @@ public enum ItemBase {
         this.maxCharges = 0;
         this.chargesPerUse = 0;
         this.movementSpeedPercent = 0;
-        this.minDamage = 0;
-        this.maxDamage = 0;
-        this.attackTimeMillis = 0;
-        this.criticalChance = 0;
-        this.reach = 0;
         this.gem = null;
+        this.baseId = null;
     }
 
-    // A weapon base.
-    ItemBase(String displayName, Item.Kind kind, int width, int height, String picture,
-             int minDamage, int maxDamage, int attackTimeMillis, int criticalChance, int reach) {
-        this.displayName = displayName;
+    // A gear base: name and size from its line of item_bases.txt.
+    ItemBase(String baseId, Item.Kind kind, String picture) {
+        BaseData data = BaseData.get(baseId);
+        this.baseId = baseId;
+        this.displayName = data.name();
         this.kind = kind;
-        this.width = width;
-        this.height = height;
+        this.width = data.width();
+        this.height = data.height();
         this.picture = picture;
         this.lifePerUse = 0;
         this.manaPerUse = 0;
@@ -116,11 +105,6 @@ public enum ItemBase {
         this.maxCharges = 0;
         this.chargesPerUse = 0;
         this.movementSpeedPercent = 0;
-        this.minDamage = minDamage;
-        this.maxDamage = maxDamage;
-        this.attackTimeMillis = attackTimeMillis;
-        this.criticalChance = criticalChance;
-        this.reach = reach;
         this.gem = null;
         this.currency = null;
     }
@@ -138,13 +122,9 @@ public enum ItemBase {
         this.maxCharges = 0;
         this.chargesPerUse = 0;
         this.movementSpeedPercent = 0;
-        this.minDamage = 0;
-        this.maxDamage = 0;
-        this.attackTimeMillis = 0;
-        this.criticalChance = 0;
-        this.reach = 0;
         this.gem = gem;
         this.currency = null;
+        this.baseId = null;
     }
 
     // A life or mana flask base (1 x 2 cells).
@@ -172,13 +152,15 @@ public enum ItemBase {
         this.recoverySeconds = recoverySeconds;
         this.maxCharges = maxCharges;
         this.chargesPerUse = chargesPerUse;
-        this.minDamage = 0;
-        this.maxDamage = 0;
-        this.attackTimeMillis = 0;
-        this.criticalChance = 0;
-        this.reach = 0;
         this.gem = null;
         this.currency = null;
+        this.baseId = null;
+    }
+
+    // The numbers of a gear base (read from BaseData each time, so they follow the file),
+    // or null for flasks, gems and currency.
+    public BaseData getData() {
+        return baseId == null ? null : BaseData.get(baseId);
     }
 
     // The currency row of this base, or null if it is not currency.
@@ -208,32 +190,40 @@ public enum ItemBase {
         throw new IllegalStateException("No base for currency " + currency.becomes());
     }
 
+    // WeaponTypes DamageMin / DamageMax (0 for anything that is not a weapon).
     public int getMinDamage() {
-        return minDamage;
+        BaseData data = getData();
+        return data == null ? 0 : data.damageMin();
     }
 
     public int getMaxDamage() {
-        return maxDamage;
+        BaseData data = getData();
+        return data == null ? 0 : data.damageMax();
     }
 
-    // Milliseconds from the start of one attack to the next; 0 for anything that is not a weapon.
+    // Milliseconds from the start of one attack to the next (WeaponTypes Speed); 0 for
+    // anything that is not a weapon.
     public int getAttackTimeMillis() {
-        return attackTimeMillis;
+        BaseData data = getData();
+        return data == null ? 0 : data.speed();
     }
 
     // 0 for anything that is not a weapon.
     public double getAttacksPerSecond() {
-        return attackTimeMillis > 0 ? 1000.0 / attackTimeMillis : 0;
+        int attackTime = getAttackTimeMillis();
+        return attackTime > 0 ? 1000.0 / attackTime : 0;
     }
 
     // Critical strike chance in percent (WeaponTypes Critical 500 = 5.00 %).
     public double getCriticalChance() {
-        return criticalChance / 100.0;
+        BaseData data = getData();
+        return data == null ? 0 : data.critical() / 100.0;
     }
 
     // WeaponTypes RangeMax in game units (Player.getReach turns it into pixels).
     public int getReach() {
-        return reach;
+        BaseData data = getData();
+        return data == null ? 0 : data.rangeMax();
     }
 
     // The gem this base is, or null.
