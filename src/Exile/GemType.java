@@ -105,30 +105,82 @@ public enum GemType {
         return false;
     }
 
-    // Lines of the gem's tooltip (after the tags line).
+    // Lines of the gem's tooltip at level 1 (after the tags line).
     public List<String> describe() {
+        return describe(1);
+    }
+
+    // Lines of the gem's tooltip at that level (after the tags line).
+    public List<String> describe(int level) {
+        String levelLine = "Level: " + level;
         if (support) {
+            int value = (int) getValue(level);
             String effect = switch (this) {
-                case ADDED_FIRE_DAMAGE -> "Supported Skills gain " + (int) value + "% of Physical Damage as Extra Fire Damage";
-                case FASTER_ATTACKS -> "Supported Skills have " + (int) value + "% more Attack Speed";
-                case MULTIPLE_PROJECTILES -> "Supported Skills fire " + (int) value + " additional Projectiles, 15% less Projectile Damage";
-                case INCREASED_AREA_OF_EFFECT -> "Supported Skills have " + (int) value + "% increased Area of Effect";
+                case ADDED_FIRE_DAMAGE -> "Supported Skills gain " + value + "% of Physical Damage as Extra Fire Damage";
+                case FASTER_ATTACKS -> "Supported Skills have " + value + "% more Attack Speed";
+                case MULTIPLE_PROJECTILES -> "Supported Skills fire " + value + " additional Projectiles, 15% less Projectile Damage";
+                case INCREASED_AREA_OF_EFFECT -> "Supported Skills have " + value + "% increased Area of Effect";
                 default -> "";
             };
             if (this == RUTHLESS) {
-                return List.of("Level: 1", "Cost & Reservation Multiplier: " + costMultiplier + "%",
+                return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%",
                         "Every " + ordinal(RUTHLESS_EVERY) + " use of Supported Skills is a Ruthless Blow",
-                        "Ruthless Blows deal " + (int) value + "% more Melee Damage",
-                        "Ruthless Blows deal " + RUTHLESS_AILMENT_DAMAGE + "% more Damage with Ailments");
+                        "Ruthless Blows deal " + value + "% more Melee Damage",
+                        "Ruthless Blows deal " + ruthlessAilmentDamage(level) + "% more Damage with Ailments");
             }
-            return List.of("Level: 1", "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
+            return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
         }
         if (tags.contains(SkillTag.SPELL)) {
-            return List.of("Level: 1", "Cost: " + manaCost + " Mana", String.format("Cast Time: %.2f sec", castTime),
-                    "Deals " + minDamage + " to " + maxDamage + " Fire Damage");
+            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", String.format("Cast Time: %.2f sec", castTime),
+                    "Deals " + getMinDamage(level) + " to " + getMaxDamage(level) + " Fire Damage");
         }
-        return List.of("Level: 1", "Cost: " + manaCost + " Mana", "Attack Damage: " + effectiveness + "% of Base",
-                (int) -attackSpeedChange + "% less Attack Speed");
+        return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level)),
+                (int) -getAttackSpeedChange(level) + "% less Attack Speed");
+    }
+
+    // The numbers at a gem level: the level's row of resources/gem_levels.txt, or the level 1
+    // values above for a gem (or level) the file has no row for.
+    public int getManaCost(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null || support ? manaCost : row.manaCost();
+    }
+
+    public double getEffectiveness(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null || row.effectiveness() == 0 ? effectiveness : row.effectiveness();
+    }
+
+    public double getAttackSpeedChange(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null || support ? attackSpeedChange : row.attackSpeedChange();
+    }
+
+    public int getMinDamage(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null || row.maxDamage() == 0 ? minDamage : row.minDamage();
+    }
+
+    public int getMaxDamage(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null || row.maxDamage() == 0 ? maxDamage : row.maxDamage();
+    }
+
+    public double getValue(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null || !support ? value : row.value();
+    }
+
+    // Ruthless Blows' more damage with ailments: the same number as its more melee damage in
+    // the table at every level (T:grantedeffectstatsetsperlevel r50739-r50744).
+    public int ruthlessAilmentDamage(int level) {
+        return GemLevels.row(this, level) == null ? RUTHLESS_AILMENT_DAMAGE : (int) getValue(level);
+    }
+
+    // The player level a gem level needs (1 when the file has no row for it).
+    public int getPlayerLevelFor(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 1 : row.playerLevel();
     }
 
     public String tagLine() {

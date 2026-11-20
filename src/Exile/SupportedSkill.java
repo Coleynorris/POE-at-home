@@ -8,21 +8,24 @@ import java.util.Set;
 public abstract class SupportedSkill implements Skill {
     private final Skill inner;
     private final GemType support;
+    // The support gem item: its level picks the support's numbers.
+    private final Item supportGem;
 
-    protected SupportedSkill(Skill inner, GemType support) {
+    protected SupportedSkill(Skill inner, Item supportGem) {
         this.inner = inner;
-        this.support = support;
+        this.supportGem = supportGem;
+        this.support = supportGem.getBase().getGem();
     }
 
     // Wraps a skill with the decorator for this support gem.
-    public static Skill wrap(Skill skill, GemType support) {
-        return switch (support) {
-            case ADDED_FIRE_DAMAGE -> new AddedFireDamage(skill);
-            case FASTER_ATTACKS -> new FasterAttacks(skill);
-            case MULTIPLE_PROJECTILES -> new MultipleProjectiles(skill);
-            case INCREASED_AREA_OF_EFFECT -> new IncreasedAreaOfEffect(skill);
-            case RUTHLESS -> new Ruthless(skill);
-            default -> throw new IllegalArgumentException(support + " is not a support gem");
+    public static Skill wrap(Skill skill, Item supportGem) {
+        return switch (supportGem.getBase().getGem()) {
+            case ADDED_FIRE_DAMAGE -> new AddedFireDamage(skill, supportGem);
+            case FASTER_ATTACKS -> new FasterAttacks(skill, supportGem);
+            case MULTIPLE_PROJECTILES -> new MultipleProjectiles(skill, supportGem);
+            case INCREASED_AREA_OF_EFFECT -> new IncreasedAreaOfEffect(skill, supportGem);
+            case RUTHLESS -> new Ruthless(skill, supportGem);
+            default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
 
@@ -52,8 +55,13 @@ public abstract class SupportedSkill implements Skill {
     // What this support does to the numbers.
     protected abstract void change(SkillStats stats);
 
+    // The support's value at its gem's level.
     protected double value() {
-        return support.getValue();
+        return support.getValue(supportGem.getGemLevel());
+    }
+
+    protected int level() {
+        return supportGem.getGemLevel();
     }
 
     @Override
@@ -80,8 +88,8 @@ public abstract class SupportedSkill implements Skill {
 
     // Gain a share of physical damage as extra fire damage.
     private static class AddedFireDamage extends SupportedSkill {
-        AddedFireDamage(Skill inner) {
-            super(inner, GemType.ADDED_FIRE_DAMAGE);
+        AddedFireDamage(Skill inner, Item gem) {
+            super(inner, gem);
         }
 
         @Override
@@ -93,8 +101,8 @@ public abstract class SupportedSkill implements Skill {
 
     // More attack speed.
     private static class FasterAttacks extends SupportedSkill {
-        FasterAttacks(Skill inner) {
-            super(inner, GemType.FASTER_ATTACKS);
+        FasterAttacks(Skill inner, Item gem) {
+            super(inner, gem);
         }
 
         @Override
@@ -107,8 +115,8 @@ public abstract class SupportedSkill implements Skill {
     private static class MultipleProjectiles extends SupportedSkill {
         private static final double LESS_DAMAGE = 0.85;
 
-        MultipleProjectiles(Skill inner) {
-            super(inner, GemType.MULTIPLE_PROJECTILES);
+        MultipleProjectiles(Skill inner, Item gem) {
+            super(inner, gem);
         }
 
         @Override
@@ -124,8 +132,8 @@ public abstract class SupportedSkill implements Skill {
     // Every third use is a ruthless blow: more damage (the player counts the uses, since the
     // skills are built again from the gems every update).
     private static class Ruthless extends SupportedSkill {
-        Ruthless(Skill inner) {
-            super(inner, GemType.RUTHLESS);
+        Ruthless(Skill inner, Item gem) {
+            super(inner, gem);
         }
 
         @Override
@@ -144,15 +152,15 @@ public abstract class SupportedSkill implements Skill {
             stats.minFire *= more;
             stats.maxFire *= more;
             System.out.println("Ruthless: blow on use " + player.getRuthlessUses() + " of " + getType().getDisplayName()
-                    + " (" + (int) value() + "% more damage, " + GemType.RUTHLESS_AILMENT_DAMAGE
+                    + " (" + (int) value() + "% more damage, " + GemType.RUTHLESS.ruthlessAilmentDamage(level())
                     + "% more ailment damage, stun " + GemType.RUTHLESS_STUN_MILLIS + " ms; no bleeding yet)");
         }
     }
 
     // A bigger area.
     private static class IncreasedAreaOfEffect extends SupportedSkill {
-        IncreasedAreaOfEffect(Skill inner) {
-            super(inner, GemType.INCREASED_AREA_OF_EFFECT);
+        IncreasedAreaOfEffect(Skill inner, Item gem) {
+            super(inner, gem);
         }
 
         @Override

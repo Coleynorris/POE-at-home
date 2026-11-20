@@ -1302,6 +1302,12 @@ public class ZoneScene extends Scene {
                 treeScreen.toggle();
                 clickTaken = true;
             }
+            // A gem's "+" at the right edge: the gem levels up and the click never walks.
+            Item gemToLevel = clickTaken ? null : hud.gemButtonAt(player, mx, my);
+            if (gemToLevel != null) {
+                player.levelUpGem(gemToLevel);
+                clickTaken = true;
+            }
             if (!clickTaken && inventoryPanel.getHeld() != null) {
                 dropHeldItem();
                 clickTaken = true;
@@ -1733,6 +1739,8 @@ public class ZoneScene extends Scene {
     private void drawHud(Canvas canvas) {
         // The minimap first: the windows are drawn over it.
         minimap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing());
+        // The gems' "+" entries sit at the right edge (left of the inventory while it is open).
+        hud.setGemEntryRight(inventoryPanel.isOpen() ? inventoryPanel.getLeft() : Config.GAME_WIDTH);
         canvas.setFontSize(TEXT_SIZE);
         if (!inventoryPanel.isOpen()) {
             int right = Config.GAME_WIDTH - Minimap.MARGIN;
@@ -1743,9 +1751,12 @@ public class ZoneScene extends Scene {
             String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
             drawText(canvas, right - canvas.getTextWidth(info), nameY + LINE_GAP, info);
             // The quest tracker under those lines and the FPS counter; like them it hides
-            // while the inventory covers the right of the screen.
-            hud.drawQuestTracker(canvas, questTracker, QUEST_TRACKER_TOP);
+            // while the inventory covers the right of the screen. While gem entries show it
+            // moves left of their column, so every quest stays whole beside them.
+            hud.drawQuestTracker(canvas, questTracker, QUEST_TRACKER_TOP, hud.trackerRight(player));
         }
+        // The entries after the tracker: opaque art over the HUD, as in the game.
+        hud.drawGemLevelUps(canvas, player, mouse.getX(), mouse.getY());
         // The top left corner belongs to the buff icons, as in PoE.
         hud.drawBuffs(canvas, player);
         canvas.setFontSize(TEXT_SIZE);
@@ -1809,8 +1820,14 @@ public class ZoneScene extends Scene {
                 tooltipBottom = hud.flaskArchTop();
             }
         }
-        if (hovered != null) {
-            ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom);
+        // A gem's "+" at the right edge: the gem's own tooltip, left of its entry, as in the game.
+        Rectangle gemEntry = hovered == null && inventoryPanel.getHeld() == null
+                ? hud.gemEntryUnderButton(player, mouse.getX(), mouse.getY()) : null;
+        if (gemEntry != null) {
+            Item gem = hud.gemButtonAt(player, mouse.getX(), mouse.getY());
+            ItemTooltip.draw(canvas, gem, gemEntry.x, gemEntry.y + gemEntry.height + 12, player.getLevel(), true);
+        } else if (hovered != null) {
+            ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom, player.getLevel());
         } else if (inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
             // A skill of the skill bar: its tooltip with the cost a use takes now.
             int slot = hud.skillSlotAt(mouse.getX(), mouse.getY());

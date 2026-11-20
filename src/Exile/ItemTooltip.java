@@ -21,6 +21,8 @@ public final class ItemTooltip {
     private static final Color BACK = new Color(0, 0, 0, 225);
     private static final Color GREY = new Color(127, 127, 127);
     private static final Color MOD = new Color(136, 136, 255);
+    // A requirement the character doesn't meet is red in the game's tooltips.
+    private static final Color REQUIREMENT_NOT_MET = new Color(210, 0, 0);
     // Gem names are this teal in the game.
     public static final Color GEM = new Color(27, 162, 155);
     // Currency names are this beige in the game.
@@ -43,8 +45,14 @@ public final class ItemTooltip {
     private ItemTooltip() {
     }
 
-    // Draws the box for the item near (mouseX, mouseY), kept inside the screen.
-    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY) {
+    // Draws the box for the item near (mouseX, mouseY), kept inside the screen. The player's
+    // level tells whether a gem's next level is in reach (a red line when it is not).
+    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, int playerLevel) {
+        draw(canvas, item, mouseX, mouseY, playerLevel, false);
+    }
+
+    // leftOfMouse: the box ends left of the point (a gem's level-up entry at the right edge).
+    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, int playerLevel, boolean leftOfMouse) {
         if (item.getBase().isCurrency()) {
             drawCurrency(canvas, item, mouseX, mouseY);
             return;
@@ -53,8 +61,20 @@ public final class ItemTooltip {
         List<String> lines = new java.util.ArrayList<>();
         ItemBase base = item.getBase();
         lines.add(base.getGem() != null ? base.getGem().tagLine() : kindName(item.getKind()));
+        String warning = null;
         if (base.getGem() != null) {
-            lines.addAll(base.getGem().describe());
+            lines.addAll(base.getGem().describe(item.getGemLevel()));
+            // Under "Level: N": the experience toward the next level, while there is one.
+            if (!item.isGemAtLastLevel()) {
+                lines.add(2, String.format(java.util.Locale.ROOT, "Experience: %,d / %,d",
+                        (long) Math.floor(item.getGemExperience()), item.nextGemLevelExperience()));
+                // Red once the gem has the experience but the character is too low for the
+                // next level (that is when the "+" is held back).
+                if (item.getGemExperience() >= item.nextGemLevelExperience()
+                        && playerLevel < item.nextGemLevelPlayerLevel()) {
+                    warning = "Requires Level " + item.nextGemLevelPlayerLevel();
+                }
+            }
         }
         if (base.getAttacksPerSecond() > 0) {
             lines.add("Physical Damage: " + base.getMinDamage() + "-" + base.getMaxDamage());
@@ -85,7 +105,7 @@ public final class ItemTooltip {
         }
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getName(), twoLines ? item.getBase().getDisplayName() : null, colour,
-                lines, mods, mouseX, mouseY, false);
+                lines, warning, mods, mouseX, mouseY, leftOfMouse);
     }
 
     // A skill of the skill bar, as its gem's tooltip but with the numbers of the skill as it
@@ -95,7 +115,7 @@ public final class ItemTooltip {
         SkillStats stats = skill.computeStats(player);
         List<String> lines = new java.util.ArrayList<>();
         lines.add(type.tagLine());
-        lines.add("Level: 1");
+        lines.add("Level: " + skill.getGem().getGemLevel());
         lines.add("Cost: " + stats.shownManaCost() + " Mana");
         if (type.getTags().contains(SkillTag.SPELL)) {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getCastTime()));
@@ -114,17 +134,21 @@ public final class ItemTooltip {
             mods.add("Ruthless Blow in " + next + (next == 1 ? " use" : " uses"));
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
-        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, mods, mouseX, mouseY, true);
+        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, null, mods, mouseX, mouseY, true);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
-    // the other lines in white, then the modifiers in blue under a separator.
+    // the other lines in white, a requirement not met in red (warning, or null), then the
+    // modifiers in blue under a separator.
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
-                                List<String> properties, List<String> mods, int mouseX, int mouseY,
+                                List<String> properties, String warning, List<String> mods, int mouseX, int mouseY,
                                 boolean leftOfMouse) {
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
+        if (warning != null) {
+            lines.add(warning);
+        }
         int propertyCount = lines.size() - 1;
         lines.addAll(mods);
         canvas.setFontSize(NAME_SIZE);
@@ -167,7 +191,8 @@ public final class ItemTooltip {
         centred(canvas, lines.get(0), x, width, lineY, GREY);
         for (int i = 1; i <= propertyCount; i++) {
             lineY += LINE;
-            centred(canvas, lines.get(i), x, width, lineY, Color.WHITE);
+            boolean red = warning != null && i == propertyCount;
+            centred(canvas, lines.get(i), x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
         }
         if (!mods.isEmpty()) {
             BufferedImage separator = SEPARATORS.get(rarity);

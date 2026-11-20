@@ -1,0 +1,67 @@
+# Gem levels 1 to 6, copied from PoE 1's tables (levels 7 and up are left out). Fields are
+# separated by tabs; "-" is an empty field.
+#
+# experience <ItemExperienceType> <gem level> <total experience to reach it>
+#   T:itemexperienceperlevel rows 0-5 (GemProgression1) and 40-45 (GemProgression8)
+experience	GemProgression1	1	0
+experience	GemProgression1	2	70
+experience	GemProgression1	3	378
+experience	GemProgression1	4	1932
+experience	GemProgression1	5	8599
+experience	GemProgression1	6	34646
+experience	GemProgression8	1	0
+experience	GemProgression8	2	3231
+experience	GemProgression8	3	12800
+experience	GemProgression8	4	40989
+experience	GemProgression8	5	100135
+experience	GemProgression8	6	211327
+#
+# gem <GemType> <ItemExperienceType>   (T:skillgems ItemExperienceType)
+gem	HEAVY_STRIKE	GemProgression1
+gem	GROUND_SLAM	GemProgression1
+gem	FIREBALL	GemProgression1
+gem	RUTHLESS	GemProgression1
+gem	ADDED_FIRE_DAMAGE	GemProgression8
+#
+# active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
+#        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
+#        <minimum damage> <maximum damage> (spells: BaseResolvedValues)
+#   Heavy Strike: T:grantedeffectsperlevel r13218-r13223, T:grantedeffectstatsetsperlevel r13094-r13099
+active	HEAVY_STRIKE	1	1	7	-15	12430	-	-
+active	HEAVY_STRIKE	2	2	7	-15	13410	-	-
+active	HEAVY_STRIKE	3	4	7	-15	14490	-	-
+active	HEAVY_STRIKE	4	7	7	-15	15650	-	-
+active	HEAVY_STRIKE	5	11	7	-15	16930	-	-
+active	HEAVY_STRIKE	6	16	8	-15	18310	-	-
+#   Ground Slam: T:grantedeffectsperlevel r55846-r55851, T:grantedeffectstatsetsperlevel r55308-r55313
+active	GROUND_SLAM	1	1	6	-10	3230	-	-
+active	GROUND_SLAM	2	2	6	-10	3880	-	-
+active	GROUND_SLAM	3	4	6	-10	4580	-	-
+active	GROUND_SLAM	4	7	7	-10	5350	-	-
+active	GROUND_SLAM	5	11	7	-10	6180	-	-
+active	GROUND_SLAM	6	16	7	-10	7100	-	-
+#   Fireball: T:grantedeffectsperlevel r0-r5, T:grantedeffectstatsetsperlevel r0-r5 (BaseResolvedValues)
+active	FIREBALL	1	1	5	0	-	9	14
+active	FIREBALL	2	2	5	0	-	10	16
+active	FIREBALL	3	4	6	0	-	13	20
+active	FIREBALL	4	7	6	0	-	19	28
+active	FIREBALL	5	11	7	0	-	28	43
+active	FIREBALL	6	16	8	0	-	45	67
+#
+# support <GemType> <gem level> <PlayerLevelReq> <value>
+#   Ruthless: T:grantedeffectsperlevel r51130-r51135, T:grantedeffectstatsetsperlevel r50739-r50744
+#   (support_ruthless_big_hit_damage_+%_final; the ailment stat has the same values)
+support	RUTHLESS	1	1	70
+support	RUTHLESS	2	2	71
+support	RUTHLESS	3	4	73
+support	RUTHLESS	4	7	74
+support	RUTHLESS	5	11	76
+support	RUTHLESS	6	16	77
+#   Added Fire Damage: T:grantedeffectsperlevel r4818-r4823, T:grantedeffectstatsetsperlevel r4697-r4702
+#   (physical_damage_%_to_add_as_fire)
+support	ADDED_FIRE_DAMAGE	1	8	25
+support	ADDED_FIRE_DAMAGE	2	10	25
+support	ADDED_FIRE_DAMAGE	3	13	26
+support	ADDED_FIRE_DAMAGE	4	17	27
+support	ADDED_FIRE_DAMAGE	5	21	28
+support	ADDED_FIRE_DAMAGE	6	25	28

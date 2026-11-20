@@ -47,7 +47,7 @@ public class Player extends Creature implements Damageable {
                     for (Item.Socket other : group) {
                         Item support = other.getGem();
                         if (support != null && support.getBase().getGem().supports(skill.getTags())) {
-                            skill = SupportedSkill.wrap(skill, support.getBase().getGem());
+                            skill = SupportedSkill.wrap(skill, support);
                         }
                     }
                     skills.add(skill);
@@ -115,6 +115,9 @@ public class Player extends Creature implements Damageable {
     // The character has no name of its own yet (no character creation screen).
     private static final String NAME = "Exile";
     private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
+    // Share of the player's experience each socketed gem gets (poewiki Skill_gem; not in the
+    // game's tables: unverified).
+    public static final double GEM_EXPERIENCE_SHARE = 0.1;
 
     private final CharacterClass characterClass;
     private final Stats stats = new Stats();
@@ -170,7 +173,11 @@ public class Player extends Creature implements Damageable {
     // Adds experience (from a kill); every level reached gives a passive skill point and,
     // as in PoE 1, fills life and mana.
     public void gainExperience(double amount) {
-        if (level >= Experience.MAXIMUM_LEVEL || amount <= 0) {
+        if (amount <= 0) {
+            return;
+        }
+        giveGemsExperience(amount * GEM_EXPERIENCE_SHARE);
+        if (level >= Experience.MAXIMUM_LEVEL) {
             return;
         }
         experience += Math.round(amount);
@@ -184,6 +191,46 @@ public class Player extends Creature implements Damageable {
             life = getMaximumLife();
             mana = getMaximumMana();
             levelUpMessage.start(LEVEL_UP_MESSAGE_UPDATES);
+        }
+    }
+
+    // Every gem in a socket of an equipped item (supports too) gets its share of a gain;
+    // gems in the bag or on the ground get nothing.
+    private void giveGemsExperience(double amount) {
+        for (Item gem : socketedGems()) {
+            gem.addGemExperience(amount);
+        }
+    }
+
+    // The gems in the sockets of the equipped items, in slot and socket order.
+    public java.util.List<Item> socketedGems() {
+        java.util.List<Item> gems = new java.util.ArrayList<>();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            Item item = equipment.get(slot);
+            if (item == null) {
+                continue;
+            }
+            for (Item.Socket socket : item.getSockets()) {
+                if (socket.getGem() != null) {
+                    gems.add(socket.getGem());
+                }
+            }
+        }
+        return gems;
+    }
+
+    // The socketed gems that can level up now (their "+" shows at the right of the screen).
+    public java.util.List<Item> gemsToLevelUp() {
+        java.util.List<Item> gems = socketedGems();
+        gems.removeIf(gem -> !gem.canGemLevelUp(level));
+        return gems;
+    }
+
+    // The click on a gem's "+": the gem goes up one level and the skills follow its numbers.
+    public void levelUpGem(Item gem) {
+        if (gem.canGemLevelUp(level)) {
+            gem.levelUpGem();
+            refreshSkills();
         }
     }
 

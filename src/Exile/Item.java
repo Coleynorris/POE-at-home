@@ -55,6 +55,10 @@ public class Item {
     // Sockets in order (as laid out on the item) and whether each is linked to the next.
     private final List<Socket> sockets = new ArrayList<>();
     private boolean[] linkedToNext = new boolean[0];
+    // Gems only: the gem's level and its total experience (with parts of a point: a gem gets
+    // a tenth of what the player earns).
+    private int gemLevel = 1;
+    private double gemExperience;
 
     public Item(ItemBase base, Rarity rarity, String name, List<Affix> affixes) {
         this.base = base;
@@ -204,6 +208,56 @@ public class Item {
         }
         charges -= base.getChargesPerUse();
         return true;
+    }
+
+    public int getGemLevel() {
+        return gemLevel;
+    }
+
+    public double getGemExperience() {
+        return gemExperience;
+    }
+
+    // True for a gem that can reach no higher level (the end of its table in gem_levels.txt).
+    public boolean isGemAtLastLevel() {
+        return base.getGem() == null || gemLevel >= GemLevels.lastLevel(base.getGem());
+    }
+
+    // The total experience the gem's next level needs (-1 at its last level).
+    public long nextGemLevelExperience() {
+        return isGemAtLastLevel() ? -1 : GemLevels.experienceFor(base.getGem(), gemLevel + 1);
+    }
+
+    // The player level the gem's next level needs (0 at its last level).
+    public int nextGemLevelPlayerLevel() {
+        return isGemAtLastLevel() ? 0 : base.getGem().getPlayerLevelFor(gemLevel + 1);
+    }
+
+    // Experience for a gem: none once it is at its last level. What goes past the next
+    // level's total is kept (it counts toward the level after).
+    public void addGemExperience(double amount) {
+        if (amount > 0 && !isGemAtLastLevel()) {
+            gemExperience += amount;
+        }
+    }
+
+    // True if the gem has its next level's experience and the player is high enough for it.
+    public boolean canGemLevelUp(int playerLevel) {
+        return !isGemAtLastLevel() && gemExperience >= nextGemLevelExperience()
+                && playerLevel >= nextGemLevelPlayerLevel();
+    }
+
+    // The click on the gem's "+": one level up, the experience kept.
+    public void levelUpGem() {
+        if (!isGemAtLastLevel()) {
+            gemLevel++;
+        }
+    }
+
+    // Testing: puts a gem at a level with an experience total.
+    public void setGemLevelAndExperience(int level, double experience) {
+        gemLevel = level;
+        gemExperience = experience;
     }
 
     public Kind getKind() {

@@ -1,0 +1,110 @@
+package Exile;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+// The numbers of each gem level, from PoE 1's tables (resources/gem_levels.txt): the total
+// experience a gem needs for each level, the player level a gem level needs, and the skill's
+// numbers at that level. A gem without rows in the file stays at level 1.
+public final class GemLevels {
+    private static final String FILE = "gem_levels.txt";
+
+    // One level of a gem. Fields a gem doesn't use are 0 (effectiveness: attacks only,
+    // damage: spells only, value: supports only).
+    public record Row(int level, int playerLevel, int manaCost, double attackSpeedChange, double effectiveness,
+                      int minDamage, int maxDamage, double value) {
+    }
+
+    private static final Map<String, List<Long>> EXPERIENCE = new HashMap<>();
+    private static final EnumMap<GemType, String> EXPERIENCE_TYPE = new EnumMap<>(GemType.class);
+    private static final EnumMap<GemType, List<Row>> ROWS = new EnumMap<>(GemType.class);
+
+    static {
+        load();
+    }
+
+    private GemLevels() {
+    }
+
+    // The gem's row for that level, or null when the file has none.
+    public static Row row(GemType type, int level) {
+        List<Row> rows = ROWS.get(type);
+        return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
+    }
+
+    // The highest level the gem can reach here (1 for a gem without rows).
+    public static int lastLevel(GemType type) {
+        List<Row> rows = ROWS.get(type);
+        List<Long> totals = experienceTable(type);
+        return rows == null || totals.isEmpty() ? 1 : Math.min(rows.size(), totals.size());
+    }
+
+    // The total experience a gem of this type needs to be at that level.
+    public static long experienceFor(GemType type, int level) {
+        return experienceTable(type).get(level - 1);
+    }
+
+    // The gem's experience type (T:skillgems ItemExperienceType), or null.
+    public static String experienceType(GemType type) {
+        return EXPERIENCE_TYPE.get(type);
+    }
+
+    // Total experience per level of an experience type, level 1 first (empty if unknown).
+    public static List<Long> experienceTable(String experienceType) {
+        return EXPERIENCE.getOrDefault(experienceType, List.of());
+    }
+
+    public static List<Long> experienceTable(GemType type) {
+        return experienceTable(EXPERIENCE_TYPE.get(type));
+    }
+
+    private static void load() {
+        for (String line : GameFiles.readLines(FILE)) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            String[] f = line.split("\t");
+            switch (f[0]) {
+                case "experience" -> {
+                    List<Long> totals = EXPERIENCE.computeIfAbsent(f[1], k -> new ArrayList<>());
+                    check(totals.size() + 1 == Integer.parseInt(f[2]), line);
+                    totals.add(Long.parseLong(f[3]));
+                }
+                case "gem" -> EXPERIENCE_TYPE.put(GemType.valueOf(f[1]), f[2]);
+                case "active" -> {
+                    check(f.length == 9, line);
+                    // The table's effectiveness is how far above the base damage the skill goes
+                    // (Ground Slam's 3230 is the 132.3% it deals): 100% plus the value / 100.
+                    double effectiveness = f[6].equals("-") ? 0 : 100 + Integer.parseInt(f[6]) / 100.0;
+                    add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
+                            Double.parseDouble(f[5]), effectiveness, number(f[7]), number(f[8]), 0), f[1]);
+                }
+                case "support" -> {
+                    check(f.length == 5, line);
+                    add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), 0, 0, 0, 0, 0,
+                            Double.parseDouble(f[4])), f[1]);
+                }
+                default -> check(false, line);
+            }
+        }
+    }
+
+    private static void add(String line, Row row, String gem) {
+        List<Row> rows = ROWS.computeIfAbsent(GemType.valueOf(gem), k -> new ArrayList<>());
+        check(rows.size() + 1 == row.level(), line);
+        rows.add(row);
+    }
+
+    private static int number(String field) {
+        return field.equals("-") ? 0 : Integer.parseInt(field);
+    }
+
+    private static void check(boolean good, String line) {
+        if (!good) {
+            throw new IllegalStateException("Bad line in " + FILE + ": " + line);
+        }
+    }
+}

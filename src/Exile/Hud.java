@@ -67,7 +67,28 @@ public class Hud {
     private static final int POINTS_SLOT_X = 447;
     private static final int POINTS_SLOT_Y = 214;
     private static final int POINTS_SLOT_WIDTH = 68;
-    private final BufferedImage[] pointsButton = pointsButton();
+    private final BufferedImage[] pointsButton = gemLevelupButton((int) Math.round(POINTS_SLOT_WIDTH * SCALE));
+
+    // A gem that can level up gets an entry at the right edge, as in the game: the game's
+    // GemLevelupBackground (60 x 100 in the 1080p atlas) with the gem's picture in its upper
+    // part and the "+" button (GemLevelupButtonNormal / Hover, 46 x 45) in its lower part, all at
+    // their atlas size. Entries stack upward from GEM_ENTRY_BOTTOM; position unverified (spec 027).
+    private static final int GEM_ENTRY_CENTRE_X = 1850;
+    // A 3 px seam keeps each entry a piece of its own; the column starts at y 770 (about the
+    // spec's 760) so four entries still end at y 361, clear of the FPS line (baseline y 354).
+    private static final int GEM_ENTRY_BOTTOM = 770;
+    // While entries show, the quest tracker's right edge moves this far left of the column.
+    private static final int TRACKER_BESIDE_GEM_ENTRIES = 12;
+    private static final int GEM_ENTRY_GAP = 3;
+    private static final int GEM_PICTURE_SIZE = 40;
+    // Where the gem's picture and the button sit inside the background (from its top).
+    private static final int GEM_PICTURE_TOP = 6;
+    private static final int GEM_BUTTON_BOTTOM_INSET = 4;
+    private final BufferedImage gemEntryBackground = ImageLoader.load(ART + "GemLevelupBackground.png");
+    private final BufferedImage[] gemButton = gemLevelupButton(0);
+    private final java.util.EnumMap<GemType, BufferedImage> gemPictures = new java.util.EnumMap<>(GemType.class);
+    // The right edge of the free screen: the entries move left of the inventory while it is open.
+    private int gemEntryRight = Config.GAME_WIDTH;
 
     // The act boss life bar at the top of the screen: the game's frame, ornament and fill.
     private final BufferedImage bossMiddle = load("ActBossFrameMiddle", 1);
@@ -197,6 +218,11 @@ public class Hud {
             }
         }
         warmUpBuffIcons();
+        // The gem pictures of the level-up entries too, so the first entry doesn't stutter.
+        for (GemType type : GemType.values()) {
+            gemPictures.put(type, ImageLoader.scaled(ImageLoader.load("poe/gems/" + type.getPicture() + ".png"),
+                    GEM_PICTURE_SIZE, GEM_PICTURE_SIZE));
+        }
     }
 
     // Makes a buff picture ready to draw (loaded and cut to the frame's middle). ZoneScene
@@ -621,12 +647,16 @@ public class Hud {
     // would reach below TRACKER_LOWEST (the flasks and the chat are under it) are left out.
     // Returns the box drawn (null if nothing).
     public Rectangle drawQuestTracker(Canvas canvas, QuestTracker tracker, int top) {
+        return drawQuestTracker(canvas, tracker, top, Config.GAME_WIDTH - Minimap.MARGIN);
+    }
+
+    // The same with the text right-aligned on another edge (left of the gem entries).
+    public Rectangle drawQuestTracker(Canvas canvas, QuestTracker tracker, int top, int right) {
         lastTrackerBox = null;
         trackerEntries.clear();
         if (!tracker.isVisible() || tracker.getLines().isEmpty()) {
             return null;
         }
-        int right = Config.GAME_WIDTH - Minimap.MARGIN;
         int y = top;
         int left = right;
         int bottom = top;
@@ -784,12 +814,89 @@ public class Hud {
         return new Rectangle(centreX - size / 2, centreY - pointsButton[0].getHeight() / 2, size, pointsButton[0].getHeight());
     }
 
-    private static BufferedImage[] pointsButton() {
+    // The game's "+" button, normal and hovered, at a width (0: the atlas size). The passive
+    // points button and the gem entries both use it.
+    private static BufferedImage[] gemLevelupButton(int width) {
         BufferedImage normal = ImageLoader.load(ART + "GemLevelupButtonNormal.png");
         BufferedImage hover = ImageLoader.load(ART + "GemLevelupButtonHover.png");
-        int width = (int) Math.round(POINTS_SLOT_WIDTH * SCALE);
+        if (width == 0) {
+            return new BufferedImage[]{normal, hover};
+        }
         int height = (int) Math.round(normal.getHeight() * (double) width / normal.getWidth());
         return new BufferedImage[]{ImageLoader.scaled(normal, width, height), ImageLoader.scaled(hover, width, height)};
+    }
+
+    // The gem entries, one per gem that can level up, from the bottom one upward; a hovered
+    // button lights up and names the gem.
+    // ZoneScene draws them after the quest tracker (opaque art over the HUD, as in the game),
+    // and moves the tracker left of them (trackerRight) so no quest is covered or left out.
+    public void drawGemLevelUps(Canvas canvas, Player player, int mouseX, int mouseY) {
+        java.util.List<Item> gems = player.gemsToLevelUp();
+        for (int i = 0; i < gems.size(); i++) {
+            Item gem = gems.get(i);
+            Rectangle entry = gemEntryBox(i);
+            canvas.drawImage(gemEntryBackground, entry.x, entry.y);
+            BufferedImage picture = gemPictures.get(gem.getBase().getGem());
+            canvas.drawImage(picture, entry.x + (entry.width - GEM_PICTURE_SIZE) / 2, entry.y + GEM_PICTURE_TOP);
+            Rectangle button = gemButtonBox(i);
+            // Hovered: the game's lit button (the gem's own tooltip shows beside it, ZoneScene).
+            canvas.drawImage(gemButton[button.contains(mouseX, mouseY) ? 1 : 0], button.x, button.y);
+        }
+    }
+
+    // The screen box of the i-th gem entry (0 is the lowest): one column, as in the game,
+    // each entry right on top of the one under it.
+    public Rectangle gemEntryBox(int index) {
+        int width = gemEntryBackground.getWidth();
+        int height = gemEntryBackground.getHeight();
+        int bottom = GEM_ENTRY_BOTTOM - index * (height + GEM_ENTRY_GAP);
+        int centreX = gemEntryRight - (Config.GAME_WIDTH - GEM_ENTRY_CENTRE_X);
+        return new Rectangle(centreX - width / 2, bottom - height, width, height);
+    }
+
+    // The quest tracker's right edge: at the minimap's edge, or left of the gem entries while
+    // any shows (the two share the right of the screen).
+    public int trackerRight(Player player) {
+        if (player.gemsToLevelUp().isEmpty()) {
+            return Config.GAME_WIDTH - Minimap.MARGIN;
+        }
+        return gemEntryBox(0).x - TRACKER_BESIDE_GEM_ENTRIES;
+    }
+
+    // Where the free screen ends on the right (the inventory's left edge while it is open).
+    public void setGemEntryRight(int right) {
+        gemEntryRight = right;
+    }
+
+    // The screen box of the i-th gem entry's "+" button.
+    public Rectangle gemButtonBox(int index) {
+        Rectangle entry = gemEntryBox(index);
+        int width = gemButton[0].getWidth();
+        int height = gemButton[0].getHeight();
+        return new Rectangle(entry.x + (entry.width - width) / 2, entry.y + entry.height - GEM_BUTTON_BOTTOM_INSET - height,
+                width, height);
+    }
+
+    // The entry whose "+" button is under the point, or null.
+    public Rectangle gemEntryUnderButton(Player player, int x, int y) {
+        int count = player.gemsToLevelUp().size();
+        for (int i = 0; i < count; i++) {
+            if (gemButtonBox(i).contains(x, y)) {
+                return gemEntryBox(i);
+            }
+        }
+        return null;
+    }
+
+    // The gem whose "+" button is under the point, or null.
+    public Item gemButtonAt(Player player, int x, int y) {
+        java.util.List<Item> gems = player.gemsToLevelUp();
+        for (int i = 0; i < gems.size(); i++) {
+            if (gemButtonBox(i).contains(x, y)) {
+                return gems.get(i);
+            }
+        }
+        return null;
     }
 
     // The flask slot (FLASK_1 to FLASK_5) whose arch is under the point, or null.

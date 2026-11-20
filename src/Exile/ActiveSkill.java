@@ -32,24 +32,26 @@ public class ActiveSkill implements Skill {
     @Override
     public SkillStats computeStats(Player player) {
         GemType type = getType();
+        // The numbers of the gem's level (gem_levels.txt).
+        int level = gem.getGemLevel();
         Stats stats = player.getStats();
         SkillStats result = new SkillStats();
-        result.manaCost = type.getManaCost();
+        result.manaCost = type.getManaCost(level);
         if (type.getTags().contains(SkillTag.ATTACK)) {
             // The weapon's attack, or the class's bare hands (Characters table).
             double min = player.getAttackMinDamage();
             double max = player.getAttackMaxDamage();
             double speed = player.getAttacksPerSecond();
-            double multiplier = type.getEffectiveness() / 100 * (type.getTags().contains(SkillTag.MELEE)
+            double multiplier = type.getEffectiveness(level) / 100 * (type.getTags().contains(SkillTag.MELEE)
                     ? stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE)
                     : stats.multiplier(Stat.PHYSICAL_DAMAGE));
             result.minPhysical = min * multiplier;
             result.maxPhysical = max * multiplier;
-            result.usesPerSecond = speed * (1 + type.getAttackSpeedChange() / 100) * stats.get(Stat.ATTACK_SPEED) / 100;
+            result.usesPerSecond = speed * (1 + type.getAttackSpeedChange(level) / 100) * stats.get(Stat.ATTACK_SPEED) / 100;
         } else {
             double multiplier = stats.multiplier(Stat.SPELL_DAMAGE, Stat.FIRE_DAMAGE, Stat.ELEMENTAL_DAMAGE);
-            result.minFire = type.getMinDamage() * multiplier;
-            result.maxFire = type.getMaxDamage() * multiplier;
+            result.minFire = type.getMinDamage(level) * multiplier;
+            result.maxFire = type.getMaxDamage(level) * multiplier;
             result.usesPerSecond = 1 / type.getCastTime() * stats.get(Stat.CAST_SPEED) / 100;
         }
         return result;
