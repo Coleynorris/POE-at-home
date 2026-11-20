@@ -320,7 +320,7 @@ public class ZoneScene extends Scene {
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
         journalPanel = new QuestJournalPanel(questFlags);
-        talkPanel = new NpcTalkPanel();
+        talkPanel = new NpcTalkPanel(questFlags, player.getCharacterClass());
         // Every area entered sets its "Visited-" flag (Visited-1_town for Lioneye's Watch).
         questFlags.visited(area.getId());
         placeNpcs();

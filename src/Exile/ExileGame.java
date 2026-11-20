@@ -11,6 +11,8 @@ import Engine.SceneManager;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ExileGame extends Game {
     private static final int TEXT_SIZE = 28;
@@ -133,6 +135,16 @@ public class ExileGame extends Game {
     // The character's quest flags (test hook: scenarios set and clear them).
     public QuestFlags getQuestFlags() {
         return instances.getQuestFlags();
+    }
+
+    // Test hook: the titles of the options of an NPC the character's flags show now, in the
+    // list's order, without opening the talk window.
+    public List<String> visibleOptionTitles(String npcId) {
+        List<String> titles = new ArrayList<>();
+        for (NpcTalk.Option option : NpcTalk.get().optionsOf(npcId, getQuestFlags())) {
+            titles.add(option.title());
+        }
+        return titles;
     }
 
     public Minimap getMinimap() {

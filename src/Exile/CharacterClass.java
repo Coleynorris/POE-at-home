@@ -7,13 +7,13 @@ import java.util.Map;
 // from the game's Characters table (resources/character_classes.txt).
 // Only the Marauder has sprites so far; the others borrow them until theirs are rendered.
 public enum CharacterClass {
-    MARAUDER("Marauder"),
-    RANGER("Ranger"),
-    WITCH("Witch"),
-    DUELIST("Duelist"),
-    TEMPLAR("Templar"),
-    SHADOW("Shadow"),
-    SCION("Scion");
+    MARAUDER("Marauder", "Metadata/Characters/Str/Str"),
+    RANGER("Ranger", "Metadata/Characters/Dex/Dex"),
+    WITCH("Witch", "Metadata/Characters/Int/Int"),
+    DUELIST("Duelist", "Metadata/Characters/StrDex/StrDex"),
+    TEMPLAR("Templar", "Metadata/Characters/StrInt/StrInt"),
+    SHADOW("Shadow", "Metadata/Characters/DexInt/DexInt"),
+    SCION("Scion", "Metadata/Characters/StrDexInt/StrDexInt");
 
     // One row of the Characters table.
     public record Row(int life, int mana, int strength, int dexterity, int intelligence,
@@ -26,13 +26,20 @@ public enum CharacterClass {
             "poe/marauder/marauder_flinch_unarmed", "poe/marauder/marauder_death"};
 
     private final String displayName;
+    // T:characters Id (r0-6): the class a text of T:npctextaudio is for (its Characters).
+    private final String charactersId;
 
-    CharacterClass(String displayName) {
+    CharacterClass(String displayName, String charactersId) {
         this.displayName = displayName;
+        this.charactersId = charactersId;
     }
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public String getCharactersId() {
+        return charactersId;
     }
 
     // This class's row of the table.

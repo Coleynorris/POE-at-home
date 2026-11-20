@@ -19,6 +19,8 @@ import java.util.Map;
 // title on NPCSpeechBar, the text on the NPCTextFade backing in a scrolling list (always from
 // its first line), then the "Continue" (back to the list) and "Goodbye" (closes) rows at the
 // window's bottom. "Goodbye", Escape, walking away or opening the inventory close everything.
+// The list holds only the options the character's quest flags show (NpcTalk.optionsOf), and
+// follows them while open; picking an option sets the flags it sets when read.
 // Both parts are frameless panels of the UI kit, so a click on them is theirs (it never walks
 // the player). The game's pictures are drawn at PICTURE_SCALE and every picture is made once
 // (per NPC for the list, per option for a speech).
@@ -85,11 +87,18 @@ public class NpcTalkPanel {
     private Npc npc;
     private OptionList list;
     private Speech speech;
-    // Every list and speech made, kept for the next time (no picture made twice).
+    // Every list and speech made, kept for the next time (no picture made twice). A list is
+    // kept per NPC and set of options shown.
     private final Map<String, OptionList> lists = new HashMap<>();
     private final Map<String, Speech> speeches = new HashMap<>();
+    // The character's flags, which decide the options shown and which reading sets, and the
+    // class whose texts are said.
+    private final QuestFlags flags;
+    private final CharacterClass characterClass;
 
-    public NpcTalkPanel() {
+    public NpcTalkPanel(QuestFlags flags, CharacterClass characterClass) {
+        this.flags = flags;
+        this.characterClass = characterClass;
         loadPictures();
     }
 
@@ -97,8 +106,18 @@ public class NpcTalkPanel {
     public void open(Npc talker) {
         closePanels();
         npc = talker;
-        list = lists.computeIfAbsent(talker.getId(), key -> new OptionList(this, talker));
+        list = listFor(talker);
         list.show();
+    }
+
+    // The list of the options the flags show now (made the first time it is needed).
+    private OptionList listFor(Npc talker) {
+        List<NpcTalk.Option> shown = NpcTalk.get().optionsOf(talker.getId(), flags);
+        StringBuilder key = new StringBuilder(talker.getId());
+        for (NpcTalk.Option option : shown) {
+            key.append('|').append(option.row());
+        }
+        return lists.computeIfAbsent(key.toString(), k -> new OptionList(this, talker.getName(), shown));
     }
 
     // Opens a speech at once, with no option list (the Dying Exile's scripted talks): the
@@ -169,6 +188,7 @@ public class NpcTalkPanel {
     }
 
     public void update(int mouseX, int mouseY, boolean held, int wheel) {
+        refreshList();
         UiPanel panel = shown();
         if (panel != null) {
             panel.update(mouseX, mouseY, held, wheel);
@@ -182,28 +202,46 @@ public class NpcTalkPanel {
         }
     }
 
-    // A row of the list was picked.
+    // While the list shows, it follows the flags: when a flag changes what fits, the list of
+    // the options that fit now takes its place.
+    private void refreshList() {
+        OptionList showing = getList();
+        if (showing == null || getSpeech() != null) {
+            return;
+        }
+        List<NpcTalk.Option> shown = NpcTalk.get().optionsOf(npc.getId(), flags);
+        if (!shown.equals(showing.getOptions())) {
+            showing.close();
+            list = listFor(npc);
+            list.show();
+        }
+    }
+
+    // A row of the list was picked: reading it sets its flags, then its speech opens.
     private void choose(NpcTalk.Option option) {
         if (option.category() == NpcTalk.Category.Goodbye) {
             close();
             return;
         }
-        String text = option.category().isTrade() ? NOT_YET : NpcTalk.get().text(option.textKey());
+        NpcTalk.get().read(option, flags);
+        String text = option.category().isTrade() ? NOT_YET : NpcTalk.get().textFor(option.textKeys(), characterClass);
         if (text == null) {
             text = NOT_YET;
         }
         String speechText = text;
         list.close();
-        speech = speeches.computeIfAbsent(npc.getId() + "|" + option.title(),
+        speech = speeches.computeIfAbsent(npc.getId() + "|r" + option.row(),
                 key -> new Speech(this, option.title(), speechText, true));
         speech.show();
     }
 
-    // "Continue": back to the list.
+    // "Continue": back to the list, as the flags show it now (an option that hid itself when
+    // read is gone).
     private void backToList() {
         speech.close();
         speech = null;
         if (list != null) {
+            list = listFor(npc);
             list.show();
         } else {
             close();
@@ -214,18 +252,21 @@ public class NpcTalkPanel {
     // last, all on one dark window body.
     public static class OptionList extends UiPanel {
         private final String name;
+        // The NPC's options it lists (without Goodbye).
+        private final List<NpcTalk.Option> shown;
         private final List<MenuRow> rows = new ArrayList<>();
         private final BufferedImage frame;
         private final boolean wide;
 
-        private OptionList(NpcTalkPanel window, Npc npc) {
-            this(window, npc.getName(), withGoodbye(NpcTalk.get().optionsOf(npc.getId())));
+        private OptionList(NpcTalkPanel window, String name, List<NpcTalk.Option> shown) {
+            this(window, name, shown, withGoodbye(shown));
         }
 
-        private OptionList(NpcTalkPanel window, String name, List<NpcTalk.Option> options) {
+        private OptionList(NpcTalkPanel window, String name, List<NpcTalk.Option> shown, List<NpcTalk.Option> options) {
             super(barFor(options).getWidth() + 2 * BODY_PAD, heightFor(options),
                     CENTRE_X - (barFor(options).getWidth() + 2 * BODY_PAD) / 2, TOP);
             this.name = name;
+            this.shown = List.copyOf(shown);
             wide = barFor(options) == wideBar;
             BufferedImage[] looks = wide ? new BufferedImage[]{wideBar, wideBarBright} : new BufferedImage[]{bar, barBright};
             int y = looks[0].getHeight() + ROW_GAP;
@@ -249,6 +290,10 @@ public class NpcTalkPanel {
 
         public String getName() {
             return name;
+        }
+
+        public List<NpcTalk.Option> getOptions() {
+            return shown;
         }
 
         public List<MenuRow> getRows() {
@@ -308,7 +353,7 @@ public class NpcTalkPanel {
 
         private static List<NpcTalk.Option> withGoodbye(List<NpcTalk.Option> options) {
             List<NpcTalk.Option> all = new ArrayList<>(options);
-            all.add(new NpcTalk.Option("Goodbye", NpcTalk.Category.Goodbye, null, all.size()));
+            all.add(NpcTalk.Option.windowRow("Goodbye", all.size()));
             return all;
         }
 
@@ -468,13 +513,13 @@ public class NpcTalkPanel {
             int goodbyeTop = rowsTop;
             if (withContinue) {
                 continueRow = add(new MenuRow(this, rowLeft, rowsTop, looks,
-                        new NpcTalk.Option("Continue", NpcTalk.Category.Goodbye, null, 0), window::backToList));
+                        NpcTalk.Option.windowRow("Continue", 0), window::backToList));
                 goodbyeTop += bar.getHeight() + ROW_GAP;
             } else {
                 continueRow = null;
             }
             goodbyeRow = add(new MenuRow(this, rowLeft, goodbyeTop, looks,
-                    new NpcTalk.Option("Goodbye", NpcTalk.Category.Goodbye, null, 1), window::close));
+                    NpcTalk.Option.windowRow("Goodbye", 1), window::close));
             frame = drawFrame(listTop, lines.bounds().height, withContinue ? goodbyeTop - ROW_GAP / 2 : -1);
         }
 
