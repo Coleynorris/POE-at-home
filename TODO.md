@@ -717,7 +717,7 @@ target and the same use with one fitting support linked.
   - Values: T:skillgems r13, effect `GroundSlam` r9887, level row r55846: level 1, 6 mana, attack speed
     −10 % (already in the game: only check and fix the numbers).
   - Needs: nothing.
-- [ ] F05 Three attack supports: Chance to Bleed, Momentum, Ancestral Call
+- [x] F05 Three attack supports: Chance to Bleed, Momentum, Ancestral Call (agent loop, 2026-11-20)
   - Values: Chance to Bleed T:skillgems r329, effect r6972, level row r48564, cost ×120 %; Momentum r341,
     r8770, r51170, ×110 %; Ancestral Call r351, r9351, r53084, ×130 %, requires level 4. Bleeding: physical
     damage over time, more while the target moves (numbers from the stat rows).
