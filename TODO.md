@@ -694,7 +694,7 @@ for the existing gems. **Matches when** (all of them): a screenshot of the gem's
 the skill in use on Drowned, and `notes.txt` with mana cost, cooldown, damage of one use against a fixed
 target and the same use with one fitting support linked.
 
-- [ ] F01 Gem level, experience and the level-up button
+- [x] F01 Gem level, experience and the level-up button (agent loop, 2026-11-20)
   - Game: socketed gems get experience with the player and level up when the player presses the "+" button
     that appears at the right side of the screen; each gem level has its own requirement and numbers.
   - Values: T:itemexperienceperlevel for the gem's `ItemExperienceType` (T:skillgems): `GemProgression1`
