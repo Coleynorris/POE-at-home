@@ -857,7 +857,7 @@ Rules for every item of this phase:
 - [x] Z01-CAP [USER] Capture Lioneye's Watch (`1_1_town`) (2026-11-20: one full-map overlay screenshot,
   2560x1440, `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`; Nessa, Bestel, Tarkleigh, the
   waypoint and the exits are marked on it)
-- [ ] Z01-MAP Build Lioneye's Watch
+- [x] Z01-MAP Build Lioneye's Watch (agent loop, 2026-11-20)
   - Game: the town. No monsters; skills and damage are off; life, mana and flasks are refilled on entry
     (W:Town); it never resets (D13). Stash, waypoint, noticeboard. Arriving from the Strand sets
     `Visited-1_town`. Music `Act1_Encampment` (T:music r5).
