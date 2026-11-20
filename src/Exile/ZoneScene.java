@@ -105,6 +105,8 @@ public class ZoneScene extends Scene {
     // The FPS counter while the inventory is open: left of the panel, under the help text,
     // so it doesn't read as part of the help's first line.
     private static final int FPS_BESIDE_WINDOW_Y = 160;
+    // Room the "FPS 60" line takes left of its right end (28 px text, with a margin).
+    private static final int FPS_WIDTH = 110;
     // Room the zone's name and monster line take at the right edge (their longest line,
     // "Monster level: 1    Monsters left: 99", is about 440 px at 28 px).
     private static final int CORNER_INFO_WIDTH = 460;
@@ -320,7 +322,7 @@ public class ZoneScene extends Scene {
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
         journalPanel = new QuestJournalPanel(questFlags);
-        talkPanel = new NpcTalkPanel(questFlags, player.getCharacterClass());
+        talkPanel = new NpcTalkPanel(questFlags, player.getCharacterClass(), player);
         // Every area entered sets its "Visited-" flag (Visited-1_town for Lioneye's Watch).
         questFlags.visited(area.getId());
         placeNpcs();
@@ -778,7 +780,14 @@ public class ZoneScene extends Scene {
             return null;
         }
         if (inventoryPanel.isOpen()) {
-            return new Point(inventoryPanel.getLeft() - Minimap.MARGIN, FPS_BESIDE_WINDOW_Y);
+            int x = inventoryPanel.getLeft() - Minimap.MARGIN;
+            // The talk window reaching that corner (it hangs at the top middle): the line goes
+            // under it instead of over its rows.
+            Rectangle window = talkPanel.bounds();
+            if (window != null && window.x + window.width > x - FPS_WIDTH && window.y < FPS_BESIDE_WINDOW_Y) {
+                return new Point(x, window.y + window.height + LINE_GAP);
+            }
+            return new Point(x, FPS_BESIDE_WINDOW_Y);
         }
         return new Point(Config.GAME_WIDTH - Minimap.MARGIN, CORNER_LINE_Y + 2 * LINE_GAP);
     }
@@ -1150,7 +1159,8 @@ public class ZoneScene extends Scene {
                 talkTarget = null;
             }
         }
-        if (talkPanel.isOpen() && distanceTo(talkPanel.getNpc()) > TALK_CLOSE_DISTANCE) {
+        // (A reward window opened with no NPC, by the scenarios' hook, has none to walk from.)
+        if (talkPanel.isOpen() && talkPanel.getNpc() != null && distanceTo(talkPanel.getNpc()) > TALK_CLOSE_DISTANCE) {
             talkPanel.close();
         }
     }

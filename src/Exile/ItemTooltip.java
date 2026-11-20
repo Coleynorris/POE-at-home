@@ -80,6 +80,15 @@ public final class ItemTooltip {
         return all;
     }
 
+    // The height of an item's box (not currency), as drawBox makes it: a window that places
+    // the box itself (the quest reward window, under its own frame) needs it.
+    public static int heightOf(Item item, Player player) {
+        Lines text = linesOf(item, player);
+        int propertyCount = text.properties.size() + text.warnings.size() - 1;
+        return header(item.getRarity())[0].getHeight() + PADDING + LINE * (1 + propertyCount)
+                + (text.mods.isEmpty() ? 0 : 14 + LINE * text.mods.size()) + PADDING / 2;
+    }
+
     // The red lines of an item's box (requirements not met), for the capture scenarios.
     public static List<String> warningsOf(Item item, Player player) {
         return linesOf(item, player).warnings;

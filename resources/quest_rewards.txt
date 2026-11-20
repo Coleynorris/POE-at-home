@@ -1,0 +1,366 @@
+# Quest rewards (spec 033, TODO D04): the reward offers of the nine Act 1 quests and the items
+# each offers, copied from the game's tables. The game never reads the game's own files:
+# everything the reward window shows comes from here. Commands used:
+#   python -X utf8 C:/Projects/poe-extract/scripts/lookup.py questrewardoffers Id=^a1 --cols Id,QuestFlag,QuestKey
+#   python -X utf8 C:/Projects/poe-extract/scripts/lookup.py questrewards "RewardOffer=^a1q[0-9]b?$" --cols RewardOffer,Characters,Reward,RewardLevel,RewardStack --limit 400
+#   python -X utf8 C:/Projects/poe-extract/scripts/lookup.py baseitemtypes "Id=^Metadata/Items/(Gems/...|Flasks/...|QuestItems/SkillBooks/Book-a1q[6-9])$" --cols Id,Name
+# Lines, fields split by " | ", a comment after " # " naming the table and row:
+#   offer | <offer id (T:questrewardoffers Id)> | <QuestFlag: the flag set when the reward is taken, - for none> | <quest (QuestKey Id)>
+#   reward | <T:questrewards row> | <offer id (RewardOffer)> | <Characters, - for every class> | <Reward (T:baseitemtypes Id)> | <RewardLevel> | <RewardStack>
+#   name | <T:baseitemtypes Id> | <Name>
+# To keep the lines short, a class is written without its "Metadata/Characters/" prefix
+# (Str/Str is Metadata/Characters/Str/Str, the Marauder) and a base item without its
+# "Metadata/Items/" prefix (Gems/SkillGemGroundSlam is Metadata/Items/Gems/SkillGemGroundSlam).
+# Rows are in table order. Left out: T:questrewards r127-r147, the a1q2b body armours (league
+# content). Names are copied for the items the Marauder (or every class) is offered and the
+# gems the game has; another item's name is made from its id.
+# T:questrewardoffers r5, r6, r9, r11 (the Books of Skill) have no QuestFlag: their NPC rows
+# hide on a1qN-HaveRewardBook instead.
+
+offer | a1q1 | a1q1-QuestRewardTaken | a1q1 # T:questrewardoffers r0
+offer | a1q5 | a1q5-QuestRewardTaken | a1q5 # T:questrewardoffers r1
+offer | a1q5b | a1q5-QuestReward2Taken | a1q5 # T:questrewardoffers r2
+offer | a1q4 | a1q4-QuestRewardTaken | a1q4 # T:questrewardoffers r3
+offer | a1q4b | a1q4-QuestReward2Taken | a1q4 # T:questrewardoffers r4
+offer | a1q8 | - | a1q8 # T:questrewardoffers r5
+offer | a1q7 | - | a1q7 # T:questrewardoffers r6
+offer | a1q2 | a1q2-QuestRewardTaken | a1q2 # T:questrewardoffers r7
+offer | a1q2b | a1q2-NessaRewardTaken | a1q2 # T:questrewardoffers r8
+offer | a1q6 | - | a1q6 # T:questrewardoffers r9
+offer | a1q3 | a1q3-QuestRewardTaken | a1q3 # T:questrewardoffers r10
+offer | a1q9 | - | a1q9 # T:questrewardoffers r11
+
+# a1q1 Enemy at the Gate: r0-35, six per class (Marauder r13-15).
+reward | 0 | a1q1 | Int/Int | Gems/SkillGemFreezingPulse | 1 | 1 # T:questrewards r0
+reward | 1 | a1q1 | Int/Int | Gems/SkillGemMagmaOrb | 1 | 1 # T:questrewards r1
+reward | 2 | a1q1 | Int/Int | Gems/SkillGemLightningTendrils | 1 | 1 # T:questrewards r2
+reward | 3 | a1q1 | Int/Int | Gems/SkillGemRaiseZombie | 1 | 1 # T:questrewards r3
+reward | 4 | a1q1 | Int/Int | Gems/SkillGemBlight | 1 | 1 # T:questrewards r4
+reward | 5 | a1q1 | Int/Int | Gems/SkillGemKineticBolt | 1 | 1 # T:questrewards r5
+reward | 6 | a1q1 | StrInt/StrInt | Gems/SkillGemSmite | 1 | 1 # T:questrewards r6
+reward | 7 | a1q1 | StrInt/StrInt | Gems/SkillGemFrostBolt | 1 | 1 # T:questrewards r7
+reward | 8 | a1q1 | StrInt/StrInt | Gems/SkillGemMagmaOrb | 1 | 1 # T:questrewards r8
+reward | 9 | a1q1 | StrInt/StrInt | Gems/SkillGemLightningTendrils | 1 | 1 # T:questrewards r9
+reward | 10 | a1q1 | StrInt/StrInt | Gems/SkillGemMoltenStrike | 1 | 1 # T:questrewards r10
+reward | 11 | a1q1 | StrInt/StrInt | Gems/SkillGemSanctify | 1 | 1 # T:questrewards r11
+reward | 12 | a1q1 | StrInt/StrInt | Gems/SkillGemGlacialHammer | 1 | 1 # T:questrewards r12
+reward | 13 | a1q1 | Str/Str | Gems/SkillGemGroundSlam | 1 | 1 # T:questrewards r13
+reward | 14 | a1q1 | Str/Str | Gems/SkillGemMoltenStrike | 1 | 1 # T:questrewards r14
+reward | 15 | a1q1 | Str/Str | Gems/SkillGemShieldCrush | 1 | 1 # T:questrewards r15
+reward | 16 | a1q1 | StrDex/StrDex | Gems/SkillGemCleave | 1 | 1 # T:questrewards r16
+reward | 17 | a1q1 | StrDex/StrDex | Gems/SkillGemMoltenStrike | 1 | 1 # T:questrewards r17
+reward | 18 | a1q1 | StrDex/StrDex | Gems/SkillGemShrapnelShot | 1 | 1 # T:questrewards r18
+reward | 19 | a1q1 | StrDex/StrDex | Gems/SkillGemPerforate | 1 | 1 # T:questrewards r19
+reward | 20 | a1q1 | StrDex/StrDex | Gems/SkillGemSplittingSteel | 1 | 1 # T:questrewards r20
+reward | 21 | a1q1 | Dex/Dex | Gems/SkillGemSplitArrow | 1 | 1 # T:questrewards r21
+reward | 22 | a1q1 | Dex/Dex | Gems/SkillGemIceShot | 1 | 1 # T:questrewards r22
+reward | 23 | a1q1 | Dex/Dex | Gems/SkillGemFrostBlades | 1 | 1 # T:questrewards r23
+reward | 24 | a1q1 | Dex/Dex | Gems/SkillGemShrapnelShot | 1 | 1 # T:questrewards r24
+reward | 25 | a1q1 | Dex/Dex | Gems/SkillGemPoisonArrow | 1 | 1 # T:questrewards r25
+reward | 26 | a1q1 | DexInt/DexInt | Gems/SkillGemFreezingPulse | 1 | 1 # T:questrewards r26
+reward | 27 | a1q1 | DexInt/DexInt | Gems/SkillGemShrapnelTrap | 1 | 1 # T:questrewards r27
+reward | 28 | a1q1 | DexInt/DexInt | Gems/SkillGemStormblastMine | 1 | 1 # T:questrewards r28
+reward | 29 | a1q1 | DexInt/DexInt | Gems/SkillGemEtherealKnives | 1 | 1 # T:questrewards r29
+reward | 30 | a1q1 | DexInt/DexInt | Gems/SkillGemBlight | 1 | 1 # T:questrewards r30
+reward | 31 | a1q1 | DexInt/DexInt | Gems/SkillGemCobraLash | 1 | 1 # T:questrewards r31
+reward | 32 | a1q1 | StrDexInt/StrDexInt | Gems/SkillGemMoltenStrike | 1 | 1 # T:questrewards r32
+reward | 33 | a1q1 | StrDexInt/StrDexInt | Gems/SkillGemSplitArrow | 1 | 1 # T:questrewards r33
+reward | 34 | a1q1 | StrDexInt/StrDexInt | Gems/SkillGemLightningTendrils | 1 | 1 # T:questrewards r34
+reward | 35 | a1q1 | StrDexInt/StrDexInt | Gems/SkillGemSplittingSteel | 1 | 1 # T:questrewards r35
+
+# a1q4 Breaking Some Eggs: r36-69 (Marauder r47-50).
+reward | 36 | a1q4 | Int/Int | Gems/SkillGemFrostBomb | 1 | 1 # T:questrewards r36
+reward | 37 | a1q4 | Int/Int | Gems/SkillGemOrbOfStorms | 1 | 1 # T:questrewards r37
+reward | 38 | a1q4 | Int/Int | Gems/SkillGemSummonRagingSpirit | 1 | 1 # T:questrewards r38
+reward | 39 | a1q4 | Int/Int | Gems/SkillGemContagion | 1 | 1 # T:questrewards r39
+reward | 40 | a1q4 | Int/Int | Gems/SkillGemDetonateDead | 1 | 1 # T:questrewards r40
+reward | 41 | a1q4 | Int/Int | Gems/SkillGemFlameWall | 1 | 1 # T:questrewards r41
+reward | 42 | a1q4 | StrInt/StrInt | Gems/SkillGemFrostBomb | 1 | 1 # T:questrewards r42
+reward | 43 | a1q4 | StrInt/StrInt | Gems/SkillGemSummonRelic | 1 | 1 # T:questrewards r43
+reward | 44 | a1q4 | StrInt/StrInt | Gems/SkillGemFlameTotem | 1 | 1 # T:questrewards r44
+reward | 45 | a1q4 | StrInt/StrInt | Gems/SkillGemVigilantStrike | 1 | 1 # T:questrewards r45
+reward | 46 | a1q4 | StrInt/StrInt | Gems/SkillGemFlameWall | 1 | 1 # T:questrewards r46
+reward | 47 | a1q4 | Str/Str | Gems/SkillGemDecoyTotem | 1 | 1 # T:questrewards r47
+reward | 48 | a1q4 | Str/Str | Gems/SkillGemSteelskin | 1 | 1 # T:questrewards r48
+reward | 49 | a1q4 | Str/Str | Gems/SkillGemVigilantStrike | 1 | 1 # T:questrewards r49
+reward | 50 | a1q4 | Str/Str | Gems/SkillGemVengeance | 1 | 1 # T:questrewards r50
+reward | 51 | a1q4 | StrDex/StrDex | Gems/SkillGemProjectileWeakness | 1 | 1 # T:questrewards r51
+reward | 52 | a1q4 | StrDex/StrDex | Gems/SkillGemDecoyTotem | 1 | 1 # T:questrewards r52
+reward | 53 | a1q4 | StrDex/StrDex | Gems/SkillGemPuncture | 1 | 1 # T:questrewards r53
+reward | 54 | a1q4 | StrDex/StrDex | Gems/SkillGemVigilantStrike | 1 | 1 # T:questrewards r54
+reward | 55 | a1q4 | StrDex/StrDex | Gems/SkillGemWarBanner | 1 | 1 # T:questrewards r55
+reward | 56 | a1q4 | StrDex/StrDex | Gems/SkillGemBloodAndSand | 1 | 1 # T:questrewards r56
+reward | 57 | a1q4 | StrDex/StrDex | Gems/SkillGemVengeance | 1 | 1 # T:questrewards r57
+reward | 58 | a1q4 | Dex/Dex | Gems/SkillGemProjectileWeakness | 1 | 1 # T:questrewards r58
+reward | 59 | a1q4 | Dex/Dex | Gems/SkillGemBearTrap | 1 | 1 # T:questrewards r59
+reward | 60 | a1q4 | Dex/Dex | Gems/SkillGemPuncture | 1 | 1 # T:questrewards r60
+reward | 61 | a1q4 | Dex/Dex | Gems/SkillGemShrapnelBallista | 1 | 1 # T:questrewards r61
+reward | 62 | a1q4 | DexInt/DexInt | Gems/SkillGemBearTrap | 1 | 1 # T:questrewards r62
+reward | 63 | a1q4 | DexInt/DexInt | Gems/SkillGemOrbOfStorms | 1 | 1 # T:questrewards r63
+reward | 64 | a1q4 | DexInt/DexInt | Gems/SkillGemContagion | 1 | 1 # T:questrewards r64
+reward | 65 | a1q4 | DexInt/DexInt | Gems/SkillGemDetonateDead | 1 | 1 # T:questrewards r65
+reward | 66 | a1q4 | StrDexInt/StrDexInt | Gems/SkillGemFrostBomb | 1 | 1 # T:questrewards r66
+reward | 67 | a1q4 | StrDexInt/StrDexInt | Gems/SkillGemBearTrap | 1 | 1 # T:questrewards r67
+reward | 68 | a1q4 | StrDexInt/StrDexInt | Gems/SkillGemDecoyTotem | 1 | 1 # T:questrewards r68
+reward | 69 | a1q4 | StrDexInt/StrDexInt | Gems/SkillGemVigilantStrike | 1 | 1 # T:questrewards r69
+
+# a1q4b Breaking Some Eggs, second reward: r70-81 (Marauder r73).
+reward | 70 | a1q4b | Int/Int | Gems/SkillGemFrostblink | 1 | 1 # T:questrewards r70
+reward | 71 | a1q4b | StrInt/StrInt | Gems/SkillGemShieldCharge | 1 | 1 # T:questrewards r71
+reward | 72 | a1q4b | StrInt/StrInt | Gems/SkillGemFrostblink | 1 | 1 # T:questrewards r72
+reward | 73 | a1q4b | Str/Str | Gems/SkillGemShieldCharge | 1 | 1 # T:questrewards r73
+reward | 74 | a1q4b | StrDex/StrDex | Gems/SkillGemShieldCharge | 1 | 1 # T:questrewards r74
+reward | 75 | a1q4b | StrDex/StrDex | Gems/SkillGemDash | 1 | 1 # T:questrewards r75
+reward | 76 | a1q4b | Dex/Dex | Gems/SkillGemDash | 1 | 1 # T:questrewards r76
+reward | 77 | a1q4b | DexInt/DexInt | Gems/SkillGemDash | 1 | 1 # T:questrewards r77
+reward | 78 | a1q4b | DexInt/DexInt | Gems/SkillGemFrostblink | 1 | 1 # T:questrewards r78
+reward | 79 | a1q4b | StrDexInt/StrDexInt | Gems/SkillGemShieldCharge | 1 | 1 # T:questrewards r79
+reward | 80 | a1q4b | StrDexInt/StrDexInt | Gems/SkillGemDash | 1 | 1 # T:questrewards r80
+reward | 81 | a1q4b | StrDexInt/StrDexInt | Gems/SkillGemFrostblink | 1 | 1 # T:questrewards r81
+
+# a1q2b The Caged Brute, Nessa's reward: the gems, r82-126 (Marauder r95-99).
+reward | 82 | a1q2b | Int/Int | Gems/SupportGemAddedLightningDamage | 1 | 1 # T:questrewards r82
+reward | 83 | a1q2b | Int/Int | Gems/SupportGemMinionDamage | 1 | 1 # T:questrewards r83
+reward | 84 | a1q2b | Int/Int | Gems/SupportGemVoidManipulation | 1 | 1 # T:questrewards r84
+reward | 85 | a1q2b | Int/Int | Gems/SupportGemUnboundAilments | 1 | 1 # T:questrewards r85
+reward | 86 | a1q2b | Int/Int | Gems/SupportGemChanceToIgnite | 1 | 1 # T:questrewards r86
+reward | 87 | a1q2b | Int/Int | Gems/SupportGemInfernalLegion | 1 | 1 # T:questrewards r87
+reward | 88 | a1q2b | Int/Int | Gems/SupportGemEfficacy | 1 | 1 # T:questrewards r88
+reward | 89 | a1q2b | Int/Int | Gems/SupportGemDevour | 1 | 1 # T:questrewards r89
+reward | 90 | a1q2b | StrInt/StrInt | Gems/SupportGemAddedFireDamage | 1 | 1 # T:questrewards r90
+reward | 91 | a1q2b | StrInt/StrInt | Gems/SupportGemAddedLightningDamage | 1 | 1 # T:questrewards r91
+reward | 92 | a1q2b | StrInt/StrInt | Gems/SupportGemMeleeSplash | 1 | 1 # T:questrewards r92
+reward | 93 | a1q2b | StrInt/StrInt | Gems/SupportGemChanceToIgnite | 1 | 1 # T:questrewards r93
+reward | 94 | a1q2b | StrInt/StrInt | Gems/SupportGemLifetap | 1 | 1 # T:questrewards r94
+reward | 95 | a1q2b | Str/Str | Gems/SupportGemFasterAttack | 1 | 1 # T:questrewards r95
+reward | 96 | a1q2b | Str/Str | Gems/SupportGemMeleeSplash | 1 | 1 # T:questrewards r96
+reward | 97 | a1q2b | Str/Str | Gems/SupportGemAddedFireDamage | 1 | 1 # T:questrewards r97
+reward | 98 | a1q2b | Str/Str | Gems/SupportGemLifetap | 1 | 1 # T:questrewards r98
+reward | 99 | a1q2b | Str/Str | Gems/SupportGemFlamewood | 1 | 1 # T:questrewards r99
+reward | 100 | a1q2b | StrDex/StrDex | Gems/SupportGemFasterAttack | 1 | 1 # T:questrewards r100
+reward | 101 | a1q2b | StrDex/StrDex | Gems/SupportGemAddedFireDamage | 1 | 1 # T:questrewards r101
+reward | 102 | a1q2b | StrDex/StrDex | Gems/SupportGemMeleeSplash | 1 | 1 # T:questrewards r102
+reward | 103 | a1q2b | StrDex/StrDex | Gems/SupportGemLesserMultipleProjectiles | 1 | 1 # T:questrewards r103
+reward | 104 | a1q2b | StrDex/StrDex | Gems/SupportGemMaim | 1 | 1 # T:questrewards r104
+reward | 105 | a1q2b | StrDex/StrDex | Gems/SupportGemLifetap | 1 | 1 # T:questrewards r105
+reward | 106 | a1q2b | Dex/Dex | Gems/SupportGemFasterAttack | 1 | 1 # T:questrewards r106
+reward | 107 | a1q2b | Dex/Dex | Gems/SupportGemLesserMultipleProjectiles | 1 | 1 # T:questrewards r107
+reward | 108 | a1q2b | Dex/Dex | Gems/SupportGemAddedColdDamage | 1 | 1 # T:questrewards r108
+reward | 109 | a1q2b | Dex/Dex | Gems/SupportGemMeleeSplash | 1 | 1 # T:questrewards r109
+reward | 110 | a1q2b | Dex/Dex | Gems/SupportGemVoidManipulation | 1 | 1 # T:questrewards r110
+reward | 111 | a1q2b | Dex/Dex | Gems/SupportGemArrowNova | 1 | 1 # T:questrewards r111
+reward | 112 | a1q2b | Dex/Dex | Gems/SupportGemManaforgedArrows | 1 | 1 # T:questrewards r112
+reward | 113 | a1q2b | DexInt/DexInt | Gems/SupportGemFasterAttack | 1 | 1 # T:questrewards r113
+reward | 114 | a1q2b | DexInt/DexInt | Gems/SupportGemAddedColdDamage | 1 | 1 # T:questrewards r114
+reward | 115 | a1q2b | DexInt/DexInt | Gems/SupportGemAddedLightningDamage | 1 | 1 # T:questrewards r115
+reward | 116 | a1q2b | DexInt/DexInt | Gems/SupportGemLesserMultipleProjectiles | 1 | 1 # T:questrewards r116
+reward | 117 | a1q2b | DexInt/DexInt | Gems/SupportGemVoidManipulation | 1 | 1 # T:questrewards r117
+reward | 118 | a1q2b | DexInt/DexInt | Gems/SupportGemMultiTrap | 1 | 1 # T:questrewards r118
+reward | 119 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemFasterAttack | 1 | 1 # T:questrewards r119
+reward | 120 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemAddedColdDamage | 1 | 1 # T:questrewards r120
+reward | 121 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemAddedLightningDamage | 1 | 1 # T:questrewards r121
+reward | 122 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemAddedFireDamage | 1 | 1 # T:questrewards r122
+reward | 123 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemMeleeSplash | 1 | 1 # T:questrewards r123
+reward | 124 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemLesserMultipleProjectiles | 1 | 1 # T:questrewards r124
+reward | 125 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemUnboundAilments | 1 | 1 # T:questrewards r125
+reward | 126 | a1q2b | StrDexInt/StrDexInt | Gems/SupportGemLifetap | 1 | 1 # T:questrewards r126
+
+# a1q2 The Caged Brute, Tarkleigh's reward: r148-188 (Marauder r158-161).
+reward | 148 | a1q2 | Int/Int | Gems/SkillGemClarity | 1 | 1 # T:questrewards r148
+reward | 149 | a1q2 | Int/Int | Gems/SkillGemSummonSkeletons | 1 | 1 # T:questrewards r149
+reward | 150 | a1q2 | Int/Int | Gems/SkillGemLightningWarp | 1 | 1 # T:questrewards r150
+reward | 151 | a1q2 | Int/Int | Gems/SkillGemFlameDash | 1 | 1 # T:questrewards r151
+reward | 152 | a1q2 | Int/Int | Gems/SkillGemWither | 1 | 1 # T:questrewards r152
+reward | 153 | a1q2 | Int/Int | Gems/SkillGemCorpseWarp | 1 | 1 # T:questrewards r153
+reward | 154 | a1q2 | StrInt/StrInt | Gems/SkillGemFlameDash | 1 | 1 # T:questrewards r154
+reward | 155 | a1q2 | StrInt/StrInt | Gems/SkillGemClarity | 1 | 1 # T:questrewards r155
+reward | 156 | a1q2 | StrInt/StrInt | Gems/SkillGemVitality | 1 | 1 # T:questrewards r156
+reward | 157 | a1q2 | StrInt/StrInt | Gems/SkillGemLeapSlam | 1 | 1 # T:questrewards r157
+reward | 158 | a1q2 | Str/Str | Gems/SkillGemLeapSlam | 1 | 1 # T:questrewards r158
+reward | 159 | a1q2 | Str/Str | Gems/SkillGemVitality | 1 | 1 # T:questrewards r159
+reward | 160 | a1q2 | Str/Str | Gems/SkillGemEnduringCry | 1 | 1 # T:questrewards r160
+reward | 161 | a1q2 | Str/Str | Gems/SkillGemIntimidatingCry | 1 | 1 # T:questrewards r161
+reward | 162 | a1q2 | StrDex/StrDex | Gems/SkillGemBlinkArrow | 1 | 1 # T:questrewards r162
+reward | 163 | a1q2 | StrDex/StrDex | Gems/SkillGemLeapSlam | 1 | 1 # T:questrewards r163
+reward | 164 | a1q2 | StrDex/StrDex | Gems/SkillGemWhirlingBlades | 1 | 1 # T:questrewards r164
+reward | 165 | a1q2 | StrDex/StrDex | Gems/SkillGemPrecision | 1 | 1 # T:questrewards r165
+reward | 166 | a1q2 | StrDex/StrDex | Gems/SkillGemVitality | 1 | 1 # T:questrewards r166
+reward | 167 | a1q2 | StrDex/StrDex | Gems/SkillGemEnduringCry | 1 | 1 # T:questrewards r167
+reward | 168 | a1q2 | StrDex/StrDex | Gems/SkillGemIntimidatingCry | 1 | 1 # T:questrewards r168
+reward | 169 | a1q2 | Dex/Dex | Gems/SkillGemWhirlingBlades | 1 | 1 # T:questrewards r169
+reward | 170 | a1q2 | Dex/Dex | Gems/SkillGemBlinkArrow | 1 | 1 # T:questrewards r170
+reward | 171 | a1q2 | Dex/Dex | Gems/SkillGemSmokeMine | 1 | 1 # T:questrewards r171
+reward | 172 | a1q2 | Dex/Dex | Gems/SkillGemPrecision | 1 | 1 # T:questrewards r172
+reward | 173 | a1q2 | Dex/Dex | Gems/SkillGemMirrorArrow | 1 | 1 # T:questrewards r173
+reward | 174 | a1q2 | DexInt/DexInt | Gems/SkillGemClarity | 1 | 1 # T:questrewards r174
+reward | 175 | a1q2 | DexInt/DexInt | Gems/SkillGemPrecision | 1 | 1 # T:questrewards r175
+reward | 176 | a1q2 | DexInt/DexInt | Gems/SkillGemFlameDash | 1 | 1 # T:questrewards r176
+reward | 177 | a1q2 | DexInt/DexInt | Gems/SkillGemWhirlingBlades | 1 | 1 # T:questrewards r177
+reward | 178 | a1q2 | DexInt/DexInt | Gems/SkillGemSmokeMine | 1 | 1 # T:questrewards r178
+reward | 179 | a1q2 | DexInt/DexInt | Gems/SkillGemWitheringStep | 1 | 1 # T:questrewards r179
+reward | 180 | a1q2 | DexInt/DexInt | Gems/SkillGemBoneLance | 1 | 1 # T:questrewards r180
+reward | 181 | a1q2 | DexInt/DexInt | Gems/SkillGemIceSiphonTrap | 1 | 1 # T:questrewards r181
+reward | 182 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemFlameDash | 1 | 1 # T:questrewards r182
+reward | 183 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemBlinkArrow | 1 | 1 # T:questrewards r183
+reward | 184 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemLeapSlam | 1 | 1 # T:questrewards r184
+reward | 185 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemWitheringStep | 1 | 1 # T:questrewards r185
+reward | 186 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemVitality | 1 | 1 # T:questrewards r186
+reward | 187 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemPrecision | 1 | 1 # T:questrewards r187
+reward | 188 | a1q2 | StrDexInt/StrDexInt | Gems/SkillGemClarity | 1 | 1 # T:questrewards r188
+
+# a1q3 The Siren's Cadence: r189-245 (Marauder r209-215).
+reward | 189 | a1q3 | Int/Int | Gems/SkillGemIceNova | 1 | 1 # T:questrewards r189
+reward | 190 | a1q3 | Int/Int | Gems/SkillGemBlazingSalvo | 1 | 1 # T:questrewards r190
+reward | 191 | a1q3 | Int/Int | Gems/SkillGemArc | 1 | 1 # T:questrewards r191
+reward | 192 | a1q3 | Int/Int | Gems/SkillGemFleshOffering | 1 | 1 # T:questrewards r192
+reward | 193 | a1q3 | Int/Int | Gems/SkillGemEssenceDrain | 1 | 1 # T:questrewards r193
+reward | 194 | a1q3 | Int/Int | Gems/SkillGemFireBeam | 1 | 1 # T:questrewards r194
+reward | 195 | a1q3 | Int/Int | Gems/SkillGemVolatileDead | 1 | 1 # T:questrewards r195
+reward | 196 | a1q3 | Int/Int | Gems/SkillGemArcticBreath | 1 | 1 # T:questrewards r196
+reward | 197 | a1q3 | Int/Int | Gems/SkillGemManabond | 1 | 1 # T:questrewards r197
+reward | 198 | a1q3 | StrInt/StrInt | Gems/SkillGemStaticStrike | 1 | 1 # T:questrewards r198
+reward | 199 | a1q3 | StrInt/StrInt | Gems/SkillGemIceNova | 1 | 1 # T:questrewards r199
+reward | 200 | a1q3 | StrInt/StrInt | Gems/SkillGemBlazingSalvo | 1 | 1 # T:questrewards r200
+reward | 201 | a1q3 | StrInt/StrInt | Gems/SkillGemStormCall | 1 | 1 # T:questrewards r201
+reward | 202 | a1q3 | StrInt/StrInt | Gems/SkillGemSearingBond | 1 | 1 # T:questrewards r202
+reward | 203 | a1q3 | StrInt/StrInt | Gems/SkillGemFireBeam | 1 | 1 # T:questrewards r203
+reward | 204 | a1q3 | StrInt/StrInt | Gems/SkillGemStormBrand | 1 | 1 # T:questrewards r204
+reward | 205 | a1q3 | StrInt/StrInt | Gems/SkillGemStormBurst | 1 | 1 # T:questrewards r205
+reward | 206 | a1q3 | StrInt/StrInt | Gems/SkillGemWintertideBrand | 1 | 1 # T:questrewards r206
+reward | 207 | a1q3 | StrInt/StrInt | Gems/SkillGemAbsolution | 1 | 1 # T:questrewards r207
+reward | 208 | a1q3 | StrInt/StrInt | Gems/SkillGemManabond | 1 | 1 # T:questrewards r208
+reward | 209 | a1q3 | Str/Str | Gems/SkillGemInfernalBlow | 1 | 1 # T:questrewards r209
+reward | 210 | a1q3 | Str/Str | Gems/SkillGemStaticStrike | 1 | 1 # T:questrewards r210
+reward | 211 | a1q3 | Str/Str | Gems/SkillGemSweep | 1 | 1 # T:questrewards r211
+reward | 212 | a1q3 | Str/Str | Gems/SkillGemSunder | 1 | 1 # T:questrewards r212
+reward | 213 | a1q3 | Str/Str | Gems/SkillGemChainHook | 1 | 1 # T:questrewards r213
+reward | 214 | a1q3 | Str/Str | Gems/SkillGemEarthshatter | 1 | 1 # T:questrewards r214
+reward | 215 | a1q3 | Str/Str | Gems/SkillGemVolcanicFissure | 1 | 1 # T:questrewards r215
+reward | 216 | a1q3 | StrDex/StrDex | Gems/SkillGemLacerate | 1 | 1 # T:questrewards r216
+reward | 217 | a1q3 | StrDex/StrDex | Gems/SkillGemSweep | 1 | 1 # T:questrewards r217
+reward | 218 | a1q3 | StrDex/StrDex | Gems/SkillGemRainOfArrows | 1 | 1 # T:questrewards r218
+reward | 219 | a1q3 | StrDex/StrDex | Gems/SkillGemShatteringSteel | 1 | 1 # T:questrewards r219
+reward | 220 | a1q3 | StrDex/StrDex | Gems/SkillGemEarthshatter | 1 | 1 # T:questrewards r220
+reward | 221 | a1q3 | Dex/Dex | Gems/SkillGemToxicRain | 1 | 1 # T:questrewards r221
+reward | 222 | a1q3 | Dex/Dex | Gems/SkillGemRainOfArrows | 1 | 1 # T:questrewards r222
+reward | 223 | a1q3 | Dex/Dex | Gems/SkillGemLightningArrow | 1 | 1 # T:questrewards r223
+reward | 224 | a1q3 | Dex/Dex | Gems/SkillGemReave | 1 | 1 # T:questrewards r224
+reward | 225 | a1q3 | Dex/Dex | Gems/SkillGemLightningStrike | 1 | 1 # T:questrewards r225
+reward | 226 | a1q3 | Dex/Dex | Gems/SkillGemSiegeBallista | 1 | 1 # T:questrewards r226
+reward | 227 | a1q3 | Dex/Dex | Gems/SkillGemElementalHit | 1 | 1 # T:questrewards r227
+reward | 228 | a1q3 | Dex/Dex | Gems/SkillGemPoisonousConcoction | 1 | 1 # T:questrewards r228
+reward | 229 | a1q3 | DexInt/DexInt | Gems/SkillGemReave | 1 | 1 # T:questrewards r229
+reward | 230 | a1q3 | DexInt/DexInt | Gems/SkillGemVoltaxicBurst | 1 | 1 # T:questrewards r230
+reward | 231 | a1q3 | DexInt/DexInt | Gems/SkillGemFreezeMine | 1 | 1 # T:questrewards r231
+reward | 232 | a1q3 | DexInt/DexInt | Gems/SkillGemLightningTrap | 1 | 1 # T:questrewards r232
+reward | 233 | a1q3 | DexInt/DexInt | Gems/SkillGemFireTrap | 1 | 1 # T:questrewards r233
+reward | 234 | a1q3 | DexInt/DexInt | Gems/SkillGemBladeVortex | 1 | 1 # T:questrewards r234
+reward | 235 | a1q3 | DexInt/DexInt | Gems/SkillGemEssenceDrain | 1 | 1 # T:questrewards r235
+reward | 236 | a1q3 | DexInt/DexInt | Gems/SkillGemVolatileDead | 1 | 1 # T:questrewards r236
+reward | 237 | a1q3 | DexInt/DexInt | Gems/SkillGemVenomGyre | 1 | 1 # T:questrewards r237
+reward | 238 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemStaticStrike | 1 | 1 # T:questrewards r238
+reward | 239 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemRainOfArrows | 1 | 1 # T:questrewards r239
+reward | 240 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemIceNova | 1 | 1 # T:questrewards r240
+reward | 241 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemBladeVortex | 1 | 1 # T:questrewards r241
+reward | 242 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemFireBeam | 1 | 1 # T:questrewards r242
+reward | 243 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemStormBurst | 1 | 1 # T:questrewards r243
+reward | 244 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemExsanguinate | 1 | 1 # T:questrewards r244
+reward | 245 | a1q3 | StrDexInt/StrDexInt | Gems/SkillGemSpectralHelix | 1 | 1 # T:questrewards r245
+
+# a1q5 Mercy Mission: r535-537, the flasks, for every class (no Characters).
+reward | 535 | a1q5 | - | Flasks/FlaskLife2 | 4 | 1 # T:questrewards r535
+reward | 536 | a1q5 | - | Flasks/FlaskMana2 | 4 | 1 # T:questrewards r536
+reward | 537 | a1q5 | - | Flasks/FlaskUtility6 | 4 | 1 # T:questrewards r537
+
+# a1q5b Mercy Mission, second reward: r538-581 (Marauder r550-552).
+reward | 538 | a1q5b | Int/Int | Gems/SupportGemElementalProliferation | 1 | 1 # T:questrewards r538
+reward | 539 | a1q5b | Int/Int | Gems/SupportGemSpellCascade | 1 | 1 # T:questrewards r539
+reward | 540 | a1q5b | Int/Int | Gems/SupportGemStormBarrier | 1 | 1 # T:questrewards r540
+reward | 541 | a1q5b | Int/Int | Gems/SupportGemLesserPoison | 1 | 1 # T:questrewards r541
+reward | 542 | a1q5b | Int/Int | Gems/SupportGemSummonGhostOnKill | 1 | 1 # T:questrewards r542
+reward | 543 | a1q5b | StrInt/StrInt | Gems/SupportGemArcaneSurge | 1 | 1 # T:questrewards r543
+reward | 544 | a1q5b | StrInt/StrInt | Gems/SupportGemRuthless | 1 | 1 # T:questrewards r544
+reward | 545 | a1q5b | StrInt/StrInt | Gems/SupportGemChanceToBleed | 1 | 1 # T:questrewards r545
+reward | 546 | a1q5b | StrInt/StrInt | Gems/SupportGemSpellCascade | 1 | 1 # T:questrewards r546
+reward | 547 | a1q5b | StrInt/StrInt | Gems/SupportGemStormBarrier | 1 | 1 # T:questrewards r547
+reward | 548 | a1q5b | StrInt/StrInt | Gems/SupportGemSpiritStrike | 1 | 1 # T:questrewards r548
+reward | 549 | a1q5b | StrInt/StrInt | Gems/SupportGemElementalProliferation | 1 | 1 # T:questrewards r549
+reward | 550 | a1q5b | Str/Str | Gems/SupportGemChanceToBleed | 1 | 1 # T:questrewards r550
+reward | 551 | a1q5b | Str/Str | Gems/SupportGemOnslaught | 1 | 1 # T:questrewards r551
+reward | 552 | a1q5b | Str/Str | Gems/SupportGemSpiritStrike | 1 | 1 # T:questrewards r552
+reward | 553 | a1q5b | StrDex/StrDex | Gems/SupportGemRuthless | 1 | 1 # T:questrewards r553
+reward | 554 | a1q5b | StrDex/StrDex | Gems/SupportGemLesserPoison | 1 | 1 # T:questrewards r554
+reward | 555 | a1q5b | StrDex/StrDex | Gems/SupportGemPierce | 1 | 1 # T:questrewards r555
+reward | 556 | a1q5b | StrDex/StrDex | Gems/SupportGemOnslaught | 1 | 1 # T:questrewards r556
+reward | 557 | a1q5b | StrDex/StrDex | Gems/SupportGemParallelProjectiles | 1 | 1 # T:questrewards r557
+reward | 558 | a1q5b | StrDex/StrDex | Gems/SupportGemMirageArcher | 1 | 1 # T:questrewards r558
+reward | 559 | a1q5b | StrDex/StrDex | Gems/SupportGemSpiritStrike | 1 | 1 # T:questrewards r559
+reward | 560 | a1q5b | Dex/Dex | Gems/SupportGemPierce | 1 | 1 # T:questrewards r560
+reward | 561 | a1q5b | Dex/Dex | Gems/SupportGemLesserPoison | 1 | 1 # T:questrewards r561
+reward | 562 | a1q5b | Dex/Dex | Gems/SupportGemMirageArcher | 1 | 1 # T:questrewards r562
+reward | 563 | a1q5b | Dex/Dex | Gems/SupportGemParallelProjectiles | 1 | 1 # T:questrewards r563
+reward | 564 | a1q5b | DexInt/DexInt | Gems/SupportGemSwiftAssembly | 1 | 1 # T:questrewards r564
+reward | 565 | a1q5b | DexInt/DexInt | Gems/SupportGemElementalProliferation | 1 | 1 # T:questrewards r565
+reward | 566 | a1q5b | DexInt/DexInt | Gems/SupportGemPierce | 1 | 1 # T:questrewards r566
+reward | 567 | a1q5b | DexInt/DexInt | Gems/SupportGemOnslaught | 1 | 1 # T:questrewards r567
+reward | 568 | a1q5b | DexInt/DexInt | Gems/SupportGemParallelProjectiles | 1 | 1 # T:questrewards r568
+reward | 569 | a1q5b | DexInt/DexInt | Gems/SupportGemSpellCascade | 1 | 1 # T:questrewards r569
+reward | 570 | a1q5b | DexInt/DexInt | Gems/SupportGemStormBarrier | 1 | 1 # T:questrewards r570
+reward | 571 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemRuthless | 1 | 1 # T:questrewards r571
+reward | 572 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemElementalProliferation | 1 | 1 # T:questrewards r572
+reward | 573 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemArcaneSurge | 1 | 1 # T:questrewards r573
+reward | 574 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemLesserPoison | 1 | 1 # T:questrewards r574
+reward | 575 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemPierce | 1 | 1 # T:questrewards r575
+reward | 576 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemChanceToBleed | 1 | 1 # T:questrewards r576
+reward | 577 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemSpiritStrike | 1 | 1 # T:questrewards r577
+reward | 578 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemSpellCascade | 1 | 1 # T:questrewards r578
+reward | 579 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemOnslaught | 1 | 1 # T:questrewards r579
+reward | 580 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemParallelProjectiles | 1 | 1 # T:questrewards r580
+reward | 581 | a1q5b | StrDexInt/StrDexInt | Gems/SupportGemSummonGhostOnKill | 1 | 1 # T:questrewards r581
+
+# The Books of Skill (one row each, every class): a1q7 r675, a1q6 r682, a1q9 r683, a1q8 r686.
+reward | 675 | a1q7 | - | QuestItems/SkillBooks/Book-a1q7 | 1 | 1 # T:questrewards r675
+reward | 682 | a1q6 | - | QuestItems/SkillBooks/Book-a1q6 | 1 | 1 # T:questrewards r682
+reward | 683 | a1q9 | - | QuestItems/SkillBooks/Book-a1q9 | 1 | 1 # T:questrewards r683
+reward | 686 | a1q8 | - | QuestItems/SkillBooks/Book-a1q8 | 1 | 1 # T:questrewards r686
+
+# Item names (T:baseitemtypes Name).
+name | Gems/SkillGemGroundSlam | Ground Slam # T:baseitemtypes r1658
+name | Gems/SkillGemMoltenStrike | Molten Strike # T:baseitemtypes r1889
+name | Gems/SkillGemShieldCrush | Shield Crush # T:baseitemtypes r2181
+name | Gems/SkillGemHeavyStrike | Heavy Strike # T:baseitemtypes r1746
+name | Gems/SkillGemFireball | Fireball # T:baseitemtypes r1651
+name | Gems/SkillGemDecoyTotem | Decoy Totem # T:baseitemtypes r1795
+name | Gems/SkillGemSteelskin | Steelskin # T:baseitemtypes r2045
+name | Gems/SkillGemVigilantStrike | Vigilant Strike # T:baseitemtypes r1931
+name | Gems/SkillGemVengeance | Crushing Fist # T:baseitemtypes r1741
+name | Gems/SkillGemShieldCharge | Shield Charge # T:baseitemtypes r1660
+name | Gems/SkillGemLeapSlam | Leap Slam # T:baseitemtypes r1653
+name | Gems/SkillGemVitality | Vitality # T:baseitemtypes r1769
+name | Gems/SkillGemEnduringCry | Enduring Cry # T:baseitemtypes r1661
+name | Gems/SkillGemIntimidatingCry | Intimidating Cry # T:baseitemtypes r2137
+name | Gems/SkillGemInfernalBlow | Infernal Blow # T:baseitemtypes r1713
+name | Gems/SkillGemStaticStrike | Static Strike # T:baseitemtypes r1677
+name | Gems/SkillGemSweep | Holy Sweep # T:baseitemtypes r1656
+name | Gems/SkillGemSunder | Sunder # T:baseitemtypes r1963
+name | Gems/SkillGemChainHook | Chain Hook # T:baseitemtypes r2054
+name | Gems/SkillGemEarthshatter | Earthshatter # T:baseitemtypes r2141
+name | Gems/SkillGemVolcanicFissure | Volcanic Fissure # T:baseitemtypes r2364
+name | Gems/SupportGemFasterAttack | Faster Attacks Support # T:baseitemtypes r1680
+name | Gems/SupportGemMeleeSplash | Melee Splash Support # T:baseitemtypes r1819
+name | Gems/SupportGemAddedFireDamage | Added Fire Damage Support # T:baseitemtypes r1679
+name | Gems/SupportGemLifetap | Lifetap Support # T:baseitemtypes r2168
+name | Gems/SupportGemFlamewood | Flamewood Support # T:baseitemtypes r2399
+name | Gems/SupportGemLesserMultipleProjectiles | Multiple Projectiles Support # T:baseitemtypes r1682
+name | Gems/SupportGemIncreasedAreaOfEffect | Increased Area of Effect Support # T:baseitemtypes r1687
+name | Gems/SupportGemRuthless | Ruthless Support # T:baseitemtypes r1987
+name | Gems/SupportGemChanceToBleed | Chance to Bleed Support # T:baseitemtypes r1976
+name | Gems/SupportGemOnslaught | Momentum Support # T:baseitemtypes r1988
+name | Gems/SupportGemSpiritStrike | Ancestral Call Support # T:baseitemtypes r2000
+name | Flasks/FlaskLife2 | Medium Life Flask # T:baseitemtypes r1397
+name | Flasks/FlaskMana2 | Medium Mana Flask # T:baseitemtypes r1412
+name | Flasks/FlaskUtility6 | Quicksilver Flask # T:baseitemtypes r1434
+name | QuestItems/SkillBooks/Book-a1q6 | Book of Skill # T:baseitemtypes r1509
+name | QuestItems/SkillBooks/Book-a1q7 | Book of Skill # T:baseitemtypes r1510
+name | QuestItems/SkillBooks/Book-a1q8 | Book of Regrets # T:baseitemtypes r1511
+name | QuestItems/SkillBooks/Book-a1q9 | Book of Skill # T:baseitemtypes r1512

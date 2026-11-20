@@ -95,10 +95,20 @@ public class NpcTalkPanel {
     // class whose texts are said.
     private final QuestFlags flags;
     private final CharacterClass characterClass;
+    // The character whose bag a quest reward goes into (null: no reward can be taken).
+    private final Player player;
+    // The quest reward window open now (a QuestReward row picked), or null. It takes the
+    // list's place: while it shows, every click is its own.
+    private QuestRewardWindow reward;
 
     public NpcTalkPanel(QuestFlags flags, CharacterClass characterClass) {
+        this(flags, characterClass, null);
+    }
+
+    public NpcTalkPanel(QuestFlags flags, CharacterClass characterClass, Player player) {
         this.flags = flags;
         this.characterClass = characterClass;
+        this.player = player;
         loadPictures();
     }
 
@@ -142,12 +152,51 @@ public class NpcTalkPanel {
         if (speech != null) {
             speech.close();
         }
+        if (reward != null) {
+            reward.close();
+        }
         list = null;
         speech = null;
+        reward = null;
     }
 
     public boolean isOpen() {
-        return npc != null;
+        return npc != null || getReward() != null;
+    }
+
+    // The quest reward window open now, or null.
+    public QuestRewardWindow getReward() {
+        return reward != null && reward.isOpen() ? reward : null;
+    }
+
+    // Opens the reward window of an offer (T:questrewardoffers Id) with the items offered to
+    // the character's class; the list or speech showing goes. Refused, showing nothing, when
+    // the offer is unknown or already taken. Also the scenarios' way in, with no NPC.
+    public boolean openReward(String offerId) {
+        QuestRewards.Offer offer = QuestRewards.get().offer(offerId);
+        if (offer == null) {
+            System.out.println("Quest reward " + offerId + ": refused: no such offer");
+            return false;
+        }
+        if (offer.isTaken(flags)) {
+            System.out.println("Quest reward " + offerId + ": refused: already taken (" + offer.takenFlag() + " is set)");
+            return false;
+        }
+        Npc talker = npc;
+        closePanels();
+        npc = talker;
+        List<QuestRewards.Offered> items = offer.itemsFor(characterClass);
+        String title = QuestLog.get().quest(offer.getQuestId()).getName();
+        reward = new QuestRewardWindow(offer, items, title, flags, player == null ? new Inventory() : player.getInventory(),
+                player, this::close);
+        reward.show();
+        StringBuilder shown = new StringBuilder();
+        for (QuestRewards.Offered item : items) {
+            shown.append(shown.length() == 0 ? "" : ", ").append(item.name()).append(item.isBuilt() ? "" : " (not built)");
+        }
+        System.out.println("Quest reward " + offerId + ": window opened for " + characterClass.getDisplayName() + ": "
+                + shown);
+        return true;
     }
 
     public Npc getNpc() {
@@ -162,8 +211,11 @@ public class NpcTalkPanel {
         return speech != null && speech.isOpen() ? speech : null;
     }
 
-    // The panel showing now (the list or the speech), or null.
+    // The panel showing now (the reward window, the speech or the list), or null.
     private UiPanel shown() {
+        if (getReward() != null) {
+            return reward;
+        }
         if (getSpeech() != null) {
             return speech;
         }
@@ -181,9 +233,15 @@ public class NpcTalkPanel {
         return panel != null && panel.contains(x, y);
     }
 
-    // A new left press: true if the window took it (anywhere on the panel showing).
+    // A new left press: true if the window took it (anywhere on the panel showing). While the
+    // reward window is open every press is taken: one outside it does nothing (it never walks
+    // the player away from the choice); Escape or "Close" closes the window.
     public boolean press(int x, int y, long time) {
         UiPanel panel = shown();
+        if (panel != null && panel == getReward()) {
+            panel.press(x, y, time);
+            return true;
+        }
         return panel != null && panel.press(x, y, time);
     }
 
@@ -206,7 +264,7 @@ public class NpcTalkPanel {
     // the options that fit now takes its place.
     private void refreshList() {
         OptionList showing = getList();
-        if (showing == null || getSpeech() != null) {
+        if (showing == null || getSpeech() != null || getReward() != null || npc == null) {
             return;
         }
         List<NpcTalk.Option> shown = NpcTalk.get().optionsOf(npc.getId(), flags);
@@ -224,6 +282,16 @@ public class NpcTalkPanel {
             return;
         }
         NpcTalk.get().read(option, flags);
+        // A quest reward row opens its offer's reward window in the list's place.
+        if (option.category() == NpcTalk.Category.QuestReward && option.offer() != null) {
+            if (!openReward(option.offer())) {
+                // Already taken (its row would be hidden by then): back to the list as it is now.
+                list.close();
+                list = listFor(npc);
+                list.show();
+            }
+            return;
+        }
         String text = option.category().isTrade() ? NOT_YET : NpcTalk.get().textFor(option.textKeys(), characterClass);
         if (text == null) {
             text = NOT_YET;
