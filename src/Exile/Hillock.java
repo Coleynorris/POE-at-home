@@ -57,7 +57,6 @@ public class Hillock extends Monster {
         hitReach = 140;
         hitMoment = UNARMED_HITS[0];
         spacing = 62;
-        stunShare = 0.4;
         setSpeed(0.85);
     }
 
@@ -152,17 +151,17 @@ public class Hillock extends Monster {
     // While pulling the sword out he doesn't flinch, and the first second of it no hit
     // hurts him.
     @Override
-    public void takeHit(Damage damage) {
+    public void takeHit(Damage damage, java.util.Random random) {
         if (isUnhurtable()) {
             hitsIgnored++;
-        } else if (getState() == State.SPECIAL) {
-            double flinchProof = stunShare;
-            stunShare = Double.MAX_VALUE;
-            super.takeHit(damage);
-            stunShare = flinchProof;
         } else {
-            super.takeHit(damage);
+            super.takeHit(damage, random);
         }
+    }
+
+    @Override
+    protected boolean canBeStunned() {
+        return getState() != State.SPECIAL;
     }
 
     @Override

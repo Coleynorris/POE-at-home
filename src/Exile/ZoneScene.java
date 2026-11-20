@@ -419,7 +419,12 @@ public class ZoneScene extends Scene {
         menuWasPressed = menuPressed;
         boolean hurtPressed = gamePad.isFlinchPressed();
         if (hurtPressed && !hurtWasPressed) {
+            // Test key: a fifth of the life, and the flinch it showed before stun was
+            // rolled (a 20% hit can no longer stun by itself, see Defences.stunChance).
             player.takeDamage(player.getMaximumLife() * 0.2);
+            if (!player.isDead()) {
+                player.flinch();
+            }
         }
         hurtWasPressed = hurtPressed;
         boolean inventoryPressed = gamePad.isInventoryPressed();
@@ -627,7 +632,8 @@ public class ZoneScene extends Scene {
     // Attacks can be evaded (the monster's evasion against the player's accuracy); spells always hit.
     private boolean hits(Monster monster, Set<SkillTag> tags) {
         return !tags.contains(SkillTag.ATTACK)
-                || damageRandom.nextDouble() < monster.chanceToBeHit(player.getStats().get(Stat.ACCURACY));
+                || Defences.rolls(Defences.chanceToHit(player.getStats().get(Stat.ACCURACY), monster.getEvasion()),
+                        damageRandom);
     }
 
     // Deals damage to a monster; a kill fills the flasks (by the monster's rarity) and may drop an item.
@@ -635,7 +641,7 @@ public class ZoneScene extends Scene {
     // dropped items join the ground at the end of the update.
     private void damage(Monster monster, Damage hit) {
         boolean wasAlive = !monster.isDead();
-        monster.takeHit(hit);
+        monster.takeHit(hit, damageRandom);
         if (wasAlive && monster.isDead()) {
             player.gainFlaskCharges(FlaskCharges.forKill(monster));
             player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));

@@ -16,7 +16,7 @@ import java.util.Random;
 // Big hits make it flinch (which interrupts its swing); at 0 life it dies.
 // A monster can be normal, magic or rare (MonsterModifiers): magic and rare ones have
 // modifiers and the bonuses of their rarity.
-public class Monster extends Creature {
+public class Monster extends Creature implements Damageable {
     // By default a Drowned zombie of the Twilight Strand: its life, damage, attack time and
     // experience come from the game's tables for its level (MonsterStats). Other kinds
     // (Hillock) change them in their constructor.
@@ -38,12 +38,13 @@ public class Monster extends Creature {
     protected int attackTime;
     // Monsters keep this far apart from each other and from the player.
     protected double spacing = 46;
-    // A hit stuns (flinch, interrupting a swing) only if it takes this share of maximum life.
-    protected double stunShare = 0.25;
     // Experience a kill gives, before the penalty for a level far from the player's.
     protected double experience;
     // Evasion rating of a level 1 monster (DefaultMonsterStats level 1: Evasion 67).
     protected double evasion = 67;
+    // Accuracy and armour from the tables (MonsterStats; a level 1 Drowned: 14 and 0).
+    private double accuracy;
+    private double armour;
     // Chance that it drops an item when killed (a boss always drops several, see ZoneScene).
     protected double dropChance = 0.4;
     // Same as the path finder's grid, so every route it finds is wide enough.
@@ -130,6 +131,8 @@ public class Monster extends Creature {
         damageMultiplier = stats.damageFactor();
         attackTime = stats.attackTimeUpdates();
         experience = stats.experience();
+        accuracy = stats.accuracy();
+        armour = stats.armour();
     }
 
     // One update of behaviour. crowd: the other monsters, to keep apart from.
@@ -207,9 +210,16 @@ public class Monster extends Creature {
         double facingAngle = Math.toRadians(getFacing().degrees());
         boolean inFront = distance == 0
                 || (dx * Math.cos(facingAngle) + dy * Math.sin(facingAngle)) / distance > 0.2;
-        if (distance <= hitReach && inFront) {
-            player.takeHit(rollHit());
+        // A blow in reach is an attack: it may miss (the player's evasion against its
+        // accuracy). A miss does nothing at all.
+        if (distance <= hitReach && inFront && rollsToHit(player)) {
+            player.takeHit(rollHit(), random);
         }
+    }
+
+    // One roll of an attack of this monster against a target's evasion.
+    public boolean rollsToHit(Damageable target) {
+        return Defences.rolls(Defences.chanceToHit(accuracy, target.getEvasion()), random);
     }
 
     // One blow: its physical roll (in the table's range, then the rarity's damage factor, once,
@@ -226,9 +236,16 @@ public class Monster extends Creature {
         takeHit(Damage.physical(amount));
     }
 
-    // Loses life after its defences (physical damage reduction, resistances); its energy
-    // shield, if any, is lost first. A big hit makes it flinch (interrupting a swing); at 0 it dies.
+    // A hit, its stun rolled with the monster's own random source.
     public void takeHit(Damage damage) {
+        takeHit(damage, random);
+    }
+
+    // Loses life after its defences (armour, physical damage reduction, resistances); its
+    // energy shield, if any, is lost first. A hit may stun it by its share of the maximum
+    // life (Defences.stunChance): it flinches, which interrupts a swing. At 0 it dies.
+    @Override
+    public void takeHit(Damage damage, Random random) {
         fillLife();
         double amount = afterDefences(damage);
         if (isDead() || amount <= 0) {
@@ -242,24 +259,29 @@ public class Monster extends Creature {
         if (life <= 0) {
             life = 0;
             die();
-        } else if (amount >= maximumLife * stunShare) {
+        } else if (canBeStunned() && Defences.rolls(Defences.stunChance(amount, maximumLife), random)) {
             setState(State.FLINCH);
         }
     }
 
-    // What is left of a hit after its defences.
+    // False while a hit must not interrupt what it is doing (Hillock pulling his sword out).
+    protected boolean canBeStunned() {
+        return true;
+    }
+
+    // What is left of a hit after its defences: armour first, then the physical damage
+    // reduction of its modifiers (Carapaced) on the physical part; resistances on the rest.
     public double afterDefences(Damage damage) {
-        return damage.physical() * (1 - physicalReduction / 100)
+        double physical = damage.physical() * (1 - Defences.armourReduction(armour, damage.physical()));
+        return physical * (1 - physicalReduction / 100)
                 + damage.fire() * (1 - fireResistance / 100)
                 + damage.cold() * (1 - coldResistance / 100)
                 + damage.lightning() * (1 - lightningResistance / 100);
     }
 
-    // Chance (0 to 1) that an attack with this accuracy hits it, PoE 1's formula
-    // (poewiki "Accuracy"): 1.25 x accuracy / (accuracy + (evasion x 0.2) ^ 0.9), 5% to 100%.
+    // Chance (0 to 1) that an attack with this accuracy hits it (Defences.chanceToHit).
     public double chanceToBeHit(double accuracy) {
-        double chance = 1.25 * accuracy / (accuracy + Math.pow(evasion * 0.2, 0.9));
-        return Math.max(0.05, Math.min(1, chance));
+        return Defences.chanceToHit(accuracy, evasion);
     }
 
     // Makes it magic or rare (called once, when it spawns): its modifiers and the bonuses
@@ -406,8 +428,23 @@ public class Monster extends Creature {
         return maximumShield;
     }
 
+    @Override
     public double getEvasion() {
         return evasion;
+    }
+
+    @Override
+    public double getArmour() {
+        return armour;
+    }
+
+    public double getAccuracy() {
+        return accuracy;
+    }
+
+    @Override
+    public double getFullLife() {
+        return maximumLife;
     }
 
     public double getDamageMultiplier() {
@@ -470,6 +507,7 @@ public class Monster extends Creature {
         return random;
     }
 
+    @Override
     public double getLife() {
         fillLife();
         return life;

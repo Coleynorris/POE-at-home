@@ -155,6 +155,16 @@ public final class MonsterStats {
         return Math.round(hit * 10) / 10.0;
     }
 
+    // Accuracy and armour: the level's value (DefaultMonsterStats) times the type's percent
+    // (MonsterTypes Accuracy / Armour). A level 1 Drowned (ZombieStrand: 100, 0): 14 and 0.
+    public double accuracy() {
+        return level.accuracy() * kind.accuracy() / 100;
+    }
+
+    public double armour() {
+        return level.armour() * kind.armour() / 100;
+    }
+
     // How much faster than a normal monster it attacks (1 = as fast).
     public double attackSpeed() {
         return 1 + rarityRules().attackSpeed() / 100;

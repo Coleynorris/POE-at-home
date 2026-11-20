@@ -8,7 +8,7 @@ import java.util.List;
 // The player's character: a class, a level and a full set of stats, plus current life
 // and mana. Every stat of the game is there (see Stat) so the skill tree and items can
 // change any of them; the character menu only shows a few.
-public class Player extends Creature {
+public class Player extends Creature implements Damageable {
     private static final int UPDATES_PER_SECOND = 60;
     // World pixels per update at 100% movement speed.
     private static final double BASE_SPEED = 4.5;
@@ -62,8 +62,6 @@ public class Player extends Creature {
         return skillBar;
     }
 
-    // A hit stuns (flinch, stops moving) only if it takes at least this share of maximum life.
-    private static final double STUN_SHARE = 0.2;
     // The character has no name of its own yet (no character creation screen).
     private static final String NAME = "Exile";
     private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
@@ -87,6 +85,8 @@ public class Player extends Creature {
     private final Cooldown levelUpMessage = new Cooldown();
     private double life;
     private double mana;
+    // Stun rolls of the hits that come without a random source of their own.
+    private final java.util.Random stunRandom = new java.util.Random();
 
     public Player(CharacterClass characterClass, double feetX, double feetY) {
         super(feetX, feetY, characterClass.getSheets());
@@ -179,30 +179,62 @@ public class Player extends Creature {
                 mana + getMaximumMana() * stats.get(Stat.MANA_REGENERATION_PERCENT) / 100 * perUpdate);
     }
 
-    // A monster's blow: each element is reduced by the player's resistance to it
-    // (up to its maximum), then the rest is lost as life.
+    // A hit, its stun rolled with the player's own random source.
     public void takeHit(Damage damage) {
-        takeDamage(damage.physical()
+        takeHit(damage, stunRandom);
+    }
+
+    // A blow that has landed: armour lowers the physical part, each element is reduced by
+    // the player's resistance to it (up to its maximum), then the rest is lost as life.
+    @Override
+    public void takeHit(Damage damage, java.util.Random random) {
+        loseLife(afterDefences(damage), random);
+    }
+
+    // What is left of a hit after the player's armour and resistances.
+    public double afterDefences(Damage damage) {
+        return damage.physical() * (1 - Defences.armourReduction(getArmour(), damage.physical()))
                 + damage.fire() * (1 - resistance(Stat.FIRE_RESISTANCE, Stat.MAXIMUM_FIRE_RESISTANCE) / 100)
                 + damage.cold() * (1 - resistance(Stat.COLD_RESISTANCE, Stat.MAXIMUM_COLD_RESISTANCE) / 100)
-                + damage.lightning() * (1 - resistance(Stat.LIGHTNING_RESISTANCE, Stat.MAXIMUM_LIGHTNING_RESISTANCE) / 100));
+                + damage.lightning() * (1 - resistance(Stat.LIGHTNING_RESISTANCE, Stat.MAXIMUM_LIGHTNING_RESISTANCE) / 100);
     }
 
     private double resistance(Stat resistance, Stat maximum) {
         return Math.min(stats.get(resistance), stats.get(maximum));
     }
 
-    // Loses life; at 0 the player dies.
+    // Loses life (no defences); at 0 the player dies.
     public void takeDamage(double amount) {
+        loseLife(amount, stunRandom);
+    }
+
+    // A hit may stun by its share of the maximum life (Defences.stunChance): the flinch,
+    // which stops the player for a moment.
+    private void loseLife(double amount, java.util.Random random) {
         if (isDead() || amount <= 0) {
             return;
         }
         life = Math.max(0, life - amount);
         if (life == 0) {
             die();
-        } else if (amount >= getMaximumLife() * STUN_SHARE) {
+        } else if (Defences.rolls(Defences.stunChance(amount, getMaximumLife()), random)) {
             flinch();
         }
+    }
+
+    @Override
+    public double getEvasion() {
+        return stats.get(Stat.EVASION);
+    }
+
+    @Override
+    public double getArmour() {
+        return stats.get(Stat.ARMOUR);
+    }
+
+    @Override
+    public double getFullLife() {
+        return getMaximumLife();
     }
 
     // The extracted death animation facing straight down never falls (its row in
@@ -422,6 +454,7 @@ public class Player extends Creature {
         return level;
     }
 
+    @Override
     public double getLife() {
         return life;
     }
