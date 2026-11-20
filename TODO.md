@@ -357,7 +357,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     (1, 3.5, 6, 11 added), and each flask's values; a screenshot shows a Quicksilver Flask in slot 3 with
     its tooltip.
   - Needs: nothing.
-- [ ] B09 Buff icons at the top left
+- [x] B09 Buff icons at the top left (agent loop, test branch, 2026-11-19)
   - Game: every timed effect on the player (flask, guard skill, aura, curse, chill) shows an icon at the top
     left with the time left under it; harmful effects have a red frame.
   - Values: UI:`Buff` 97×95 and `Debuff` 97×95 frames at 62.5 %, first icon at about (10, 10), next ones to
