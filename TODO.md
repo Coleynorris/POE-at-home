@@ -515,7 +515,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     (new character in town; after `a1q5-ReceivedQuest`; after `a1q2-KilledBrutus`), and the Marauder's
     introduction texts equal the table's Marauder texts.
   - Needs: D02, C06.
-- [ ] D04 Quest reward window: pick one item
+- [x] D04 Quest reward window: pick one item (agent loop, 2026-11-20)
   - Game: a reward option opens a window with the offered items; hovering shows the tooltip; a click takes
     one into the inventory and closes the offer for good.
   - Values: UI:`GenericRewardBackground` 848×392, centred. `a1q1` for the Marauder: Ground Slam, Molten
