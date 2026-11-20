@@ -74,15 +74,38 @@ public class ZoneScene extends Scene {
     // whether the map shows or not, so M doesn't move them.
     private static final int CORNER_LINE_Y = Minimap.bottom() + 36;
     private static final int LINE_GAP = 36;
-    // The help lines' left edge: right of three buff icons (10 + 3 x 61 + 2 x 6 = 205) and a gap.
-    private static final int HELP_X = 220;
-    private static final int HELP_AFTER_BUFFS = 12;
+    // The key help: entries wrapped to lines no wider than HELP_WIDTH, centred between the
+    // HUD's left frame (ends near x 555) and right frame (starts near x 1360), the last line's
+    // baseline just above the experience bar. PoE shows no key list on screen, so only the
+    // main keys show (two short lines); the whole list shows while F1 is held.
+    private static final int HELP_WIDTH = 760;
+    private static final int HELP_LINE = 34;
+    private static final int HELP_LAST_BASELINE = 1040;
+    private static final String HELP_GAP = "    ";
+    // The "Exit to ..." line while the player stands on a zone exit: centred in the bottom
+    // middle, above the key help, so it never crosses the objective banner (rows 170-277) or a
+    // hovered monster's name plate under it.
+    private static final int EXIT_PROMPT_BASELINE = 950;
+    // From the exit line's baseline down to the key help's first baseline (the whole key list
+    // held on F1 is taller, and the exit line moves up with it).
+    private static final int EXIT_PROMPT_ABOVE_HELP = 56;
+    // Room between the objective banner and a hovered monster's name plate under it.
+    private static final int PLATE_UNDER_BANNER = 12;
     // The FPS counter while the inventory is open: left of the panel, under the help text,
     // so it doesn't read as part of the help's first line.
     private static final int FPS_BESIDE_WINDOW_Y = 160;
     // Room the zone's name and monster line take at the right edge (their longest line,
     // "Monster level: 1    Monsters left: 99", is about 440 px at 28 px).
     private static final int CORNER_INFO_WIDTH = 460;
+    // The quest tracker's top: under the corner lines and the FPS counter (their box ends at
+    // CORNER_LINE_Y + 2 LINE_GAP + 12), 4 px further down.
+    public static final int QUEST_TRACKER_TOP = CORNER_LINE_Y + 2 * LINE_GAP + 16;
+    // The objective banner's top, the same in every frame (spec 025: about 150; 170 keeps it
+    // under the boss bar at the top edge and under the FPS line drawn at y 160 beside an open
+    // inventory).
+    public static final int BANNER_TOP = 170;
+    // Room between the boss bar's frame and the level-up lines (its ornament hangs under it).
+    private static final int LEVEL_UP_UNDER_BOSS_BAR = 30;
     // A click on an NPC walks the player until its feet are this close, then opens the talk
     // window; walking further than CLOSE_DISTANCE away closes it (spec 021, both unverified:
     // they match how near and how far it feels in the game).
@@ -105,6 +128,8 @@ public class ZoneScene extends Scene {
     public static final String SEEN_HILLOCK = "a1q1-SeenHillock";
     public static final String KILLED_HILLOCK = "a1q1-KilledHillock";
 
+    private Rectangle lastExitPromptBox;
+    private List<String> lastHelpLines = List.of();
     private final AreaGraph graph;
     private final AreaDefinition area;
     private final InstanceCache cache;
@@ -146,6 +171,9 @@ public class ZoneScene extends Scene {
     private final QuestFlags questFlags;
     private QuestJournalPanel journalPanel;
     private boolean journalWasPressed;
+    // The quest tracker and objective banner (kept by the game session), and its switch (V).
+    private final QuestTracker questTracker;
+    private boolean questTrackerWasPressed;
     // Updates until the next look for a living Hillock near the player.
     private int questCheckIn;
     private PassiveTreeScreen treeScreen;
@@ -205,6 +233,7 @@ public class ZoneScene extends Scene {
         this.gamePad = gamePad;
         this.mouse = mouse;
         questFlags = cache.getQuestFlags();
+        questTracker = cache.getQuestTracker();
     }
 
     // This zone is the first area of a new game: its instance gets the class weapon on the
@@ -314,6 +343,8 @@ public class ZoneScene extends Scene {
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
         checkQuestSightings();
+        // After every flag this update may have set: the tracker sees them this frame.
+        questTracker.update(1 / UPDATES_PER_SECOND);
         camera.centerOn(player.getFeetX(), player.getFeetY());
         // The ground around the player is explored, whether the minimap shows or not.
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
@@ -378,11 +409,14 @@ public class ZoneScene extends Scene {
         Rectangle window = talkPanel.bounds();
         Rectangle corner = inventoryPanel.isOpen() ? null : new Rectangle(Config.GAME_WIDTH - CORNER_INFO_WIDTH,
                 Minimap.bottom(), CORNER_INFO_WIDTH, CORNER_LINE_Y + 2 * LINE_GAP + 12 - Minimap.bottom());
+        // And the quest tracker's lines (where the last frame drew them).
+        Rectangle tracker = inventoryPanel.isOpen() ? null : hud.getLastTrackerBox();
         for (Npc npc : npcs) {
             Rectangle label = npc.labelBounds();
             Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
                     label.height);
-            if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))) {
+            if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))
+                    && (tracker == null || !tracker.intersects(onScreen))) {
                 npc.drawLabel(canvas, npc == hoveredNpc);
             }
         }
@@ -997,6 +1031,11 @@ public class ZoneScene extends Scene {
             }
         }
         journalWasPressed = journalPressed;
+        boolean questTrackerPressed = gamePad.isQuestTrackerPressed();
+        if (questTrackerPressed && !questTrackerWasPressed) {
+            questTracker.toggle();
+        }
+        questTrackerWasPressed = questTrackerPressed;
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
             characterPanel.toggle();
@@ -1505,35 +1544,45 @@ public class ZoneScene extends Scene {
             canvas.setFontSize(TEXT_SIZE);
             String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
             drawText(canvas, right - canvas.getTextWidth(info), nameY + LINE_GAP, info);
+            // The quest tracker under those lines and the FPS counter; like them it hides
+            // while the inventory covers the right of the screen.
+            hud.drawQuestTracker(canvas, questTracker, QUEST_TRACKER_TOP);
         }
-        // The top left corner belongs to the buff icons, as in PoE. The help lines stay at
-        // one place right of room for three icons, so nothing moves when a buff starts or
-        // ends; a longer row hides them. Like the area name, they hide while the inventory is
-        // open (they would run under it).
-        int buffsRight = hud.drawBuffs(canvas, player);
+        // The top left corner belongs to the buff icons, as in PoE.
+        hud.drawBuffs(canvas, player);
         canvas.setFontSize(TEXT_SIZE);
-        // They hide while the talk window is open too: its top would cover their third line.
-        if (buffsRight + HELP_AFTER_BUFFS <= HELP_X && !inventoryPanel.isOpen() && !talkPanel.isOpen()) {
-            // Three lines that end left of the minimap; a full fourth would run into the name
-            // plate of the monster under the mouse (centred under them), so the fourth stays
-            // short, at the left.
-            drawText(canvas, HELP_X, 40, "Left click (hold): move, or attack the monster clicked    Shift: attack in place    Space: attack    H: hurt (test)");
-            drawText(canvas, HELP_X, 80, skillKeyNames() + ": skills    1-5: flasks    C: character    I: inventory    P: passive tree    M: minimap    T / J: test item / kit");
-            drawText(canvas, HELP_X, 120, "N: +1 level (test)    F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
-            drawText(canvas, HELP_X, 160, "U: quest journal    Y: UI test panel");
+        // The key help sits at the bottom middle, between the HUD's two frames, so the top
+        // strip is free for the boss bar (at the top edge, as in the game) and the objective
+        // banner. Like the area name it hides while the inventory is open (it would run under
+        // it), and while the talk window is open.
+        int helpTop = EXIT_PROMPT_BASELINE + EXIT_PROMPT_ABOVE_HELP;
+        if (!inventoryPanel.isOpen() && !talkPanel.isOpen()) {
+            helpTop = drawHelp(canvas);
         }
+        // The level-up lines go under the objective banner and the boss bar while they show.
+        Monster boss = bossWithBar();
+        boolean bannerShown = questTracker.getBanner() != null;
+        int levelUpBelow = bannerShown ? BANNER_TOP + hud.bannerHeight() : 0;
+        if (boss != null) {
+            levelUpBelow = Math.max(levelUpBelow, hud.bossBarBottom() + LEVEL_UP_UNDER_BOSS_BAR);
+        }
+        hud.setLevelUpBelow(levelUpBelow);
+        // The objective banner stays at one place, as in the game: over the world, under the
+        // HUD's frames and every window (the inventory too).
+        hud.drawQuestBanner(canvas, questTracker, BANNER_TOP);
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         hud.draw(canvas, player, mouse.getX(), mouse.getY());
         int plateTop = 0;
-        Monster boss = bossWithBar();
         if (boss != null) {
-            // In its usual place. While the player is dead the death panel, drawn later, hides
-            // its middle: in PoE nothing sits behind that panel, the clash comes from this
-            // project's bar height (Hud.BOSS_BAR_TOP), not from the game.
+            // At the top edge, above the banner's place (Hud.BOSS_BAR_TOP).
             plateTop = hud.drawBossBar(canvas, boss) + PLATE_UNDER_BOSS_BAR;
         }
-        // The hovered monster's name plate goes under the boss bar while that shows.
+        // The hovered monster's name plate goes under the boss bar, and under the banner while
+        // that shows: in the game the monster's bar never crosses the objective message.
+        if (bannerShown) {
+            plateTop = Math.max(plateTop, BANNER_TOP + hud.bannerHeight() + PLATE_UNDER_BANNER);
+        }
         Monster target = monsterAt(mouse.getX(), mouse.getY());
         if (target != null) {
             hud.drawNamePlate(canvas, target, plateTop);
@@ -1547,9 +1596,18 @@ public class ZoneScene extends Scene {
         if (player.isDead()) {
             deathPanel.draw(canvas, player.getName(), mouse.getX(), mouse.getY(), mouse.isLeftPressed());
         }
+        lastExitPromptBox = null;
         if (map.isExit(player.getFeetX(), player.getFeetY())) {
             canvas.setFontSize(TITLE_SIZE);
-            drawText(canvas, Config.GAME_WIDTH / 2 - 330, 220, "Exit to " + exitName() + " (not built yet)");
+            String exit = "Exit to " + exitName() + " (not built yet)";
+            int width = canvas.getTextWidth(exit);
+            int x = (Config.GAME_WIDTH - width) / 2;
+            int baseline = Math.min(EXIT_PROMPT_BASELINE, helpTop - EXIT_PROMPT_ABOVE_HELP);
+            drawText(canvas, x, baseline, exit);
+            // The glyphs' box: the font's ascent above the baseline, its descent and the
+            // shadow (2 px) under it.
+            lastExitPromptBox = new Rectangle(x, baseline - canvas.getTextAscent(), width + 2,
+                    canvas.getTextAscent() + canvas.getTextDescent() + 2);
         }
         inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
@@ -1575,6 +1633,65 @@ public class ZoneScene extends Scene {
                 ItemTooltip.drawSkill(canvas, skill, player, mouse.getX(), mouse.getY());
             }
         }
+    }
+
+    // The key help lines, centred in the bottom middle (see HELP_WIDTH). Returns the first
+    // line's baseline.
+    private int drawHelp(Canvas canvas) {
+        List<String> lines = helpLines(canvas);
+        int first = HELP_LAST_BASELINE - (lines.size() - 1) * HELP_LINE;
+        int y = first;
+        for (String line : lines) {
+            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(line)) / 2, y, line);
+            y += HELP_LINE;
+        }
+        lastHelpLines = lines;
+        return first;
+    }
+
+    // The help entries put on lines, whole entries only, at the current font size: the main
+    // keys, or every key while F1 is held.
+    private List<String> helpLines(Canvas canvas) {
+        String[] entries = gamePad.isHelpPressed() ? new String[] {
+                "Left click (hold): move, or attack the monster clicked", "Shift: attack in place",
+                "Space: attack", "H: hurt (test)", skillKeyNames() + ": skills", "1-5: flasks", "C: character",
+                "I: inventory", "P: passive tree", "M: minimap", "T / J: test item / kit", "N: +1 level (test)",
+                "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: quit",
+                "U: quest journal", "V: quest tracker", "Y: UI test panel"}
+                : new String[] {"Click: move / attack", "Space: attack", skillKeyNames() + ": skills",
+                "1-5: flasks", "F1: all keys"};
+        List<String> lines = new java.util.ArrayList<>();
+        String line = "";
+        for (String entry : entries) {
+            String longer = line.isEmpty() ? entry : line + HELP_GAP + entry;
+            if (!line.isEmpty() && canvas.getTextWidth(longer) > HELP_WIDTH) {
+                lines.add(line);
+                line = entry;
+            } else {
+                line = longer;
+            }
+        }
+        lines.add(line);
+        return lines;
+    }
+
+    // True while a boss bar shows (drawn at the top edge, above the banner), for capture scenarios.
+    public boolean isBossBarShown() {
+        return bossWithBar() != null;
+    }
+
+    public QuestTracker getQuestTracker() {
+        return questTracker;
+    }
+
+    // The "Exit to ..." line's box as last drawn (null: the player is not on an exit), and the
+    // key help lines last drawn, for capture scenarios.
+    public Rectangle getLastExitPromptBox() {
+        return lastExitPromptBox;
+    }
+
+    public List<String> getLastHelpLines() {
+        return lastHelpLines;
     }
 
     // The boss whose life bar shows at the top of the screen (alive and close), or null.

@@ -31,6 +31,11 @@ public class ExileGamePad extends GamePad {
     private final int journalKey = KeyEvent.VK_U;
     // Testing: opens the UI kit's test panel (UiKitTestPanel); on Y since U is the journal.
     private final int uiKitKey = KeyEvent.VK_Y;
+    // Hides or shows the quest tracker (QuestTracker). The key binding screen has no tracker
+    // action, and K (the spec's choice) already kills the player for tests: V is free.
+    private final int questTrackerKey = KeyEvent.VK_V;
+    // Held: the whole key list shows (only the main keys show otherwise).
+    private final int helpKey = KeyEvent.VK_F1;
     // Held: a left click attacks toward the cursor without walking ("Stand Still" in PoE).
     private final int standStillKey = KeyEvent.VK_SHIFT;
     private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
@@ -63,6 +68,8 @@ public class ExileGamePad extends GamePad {
         bindKey(testingKitKey);
         bindKey(journalKey);
         bindKey(uiKitKey);
+        bindKey(questTrackerKey);
+        bindKey(helpKey);
         bindKey(standStillKey);
         for (int key : flaskKeys) {
             bindKey(key);
@@ -109,6 +116,8 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_J -> "Testing kit (test)";
             case KeyEvent.VK_U -> "Quest Journal";
             case KeyEvent.VK_Y -> "UI kit panel (test)";
+            case KeyEvent.VK_V -> "Quest Tracker";
+            case KeyEvent.VK_F1 -> "Key help";
             case KeyEvent.VK_SPACE -> "Attack";
             case KeyEvent.VK_SHIFT -> "Stand still";
             case KeyEvent.VK_ESCAPE -> "Quit";
@@ -223,6 +232,14 @@ public class ExileGamePad extends GamePad {
 
     public boolean isUiKitPressed() {
         return isKeyPressed(uiKitKey);
+    }
+
+    public boolean isQuestTrackerPressed() {
+        return isKeyPressed(questTrackerKey);
+    }
+
+    public boolean isHelpPressed() {
+        return isKeyPressed(helpKey);
     }
 
     // Flask keys 1 to 5 (index 0 to 4).

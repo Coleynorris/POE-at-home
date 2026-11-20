@@ -75,10 +75,14 @@ public class Hud {
     private final BufferedImage bossRight = load("ActBossFrameRight", 1);
     private final BufferedImage bossFill = load("ActBossHealthBarFill", 1);
     private final BufferedImage bossOrnament = load("ActBossOrnament", 1);
-    private static final int BOSS_BAR_TOP = 230;
+    // In the top strip, as in the game (its bar at the screen's top edge): the boss's name
+    // about 40 px above the frame, the frame's lower ornament ending near y 135, above the
+    // quest banner's fixed place (from y 170, ZoneScene.BANNER_TOP).
+    private static final int BOSS_BAR_TOP = 70;
 
     // The name plate of the hovered monster: the game's frame pictures at their 1080p size
-    // (EntityFrame<Rarity>..., EntityLifeBar), under the help text at the top of the screen.
+    // (EntityFrame<Rarity>..., EntityLifeBar), at the top of the screen (lower while the boss
+    // bar or the quest banner shows, see ZoneScene.drawHud).
     private static final int PLATE_TOP = 140;
     private static final int PLATE_NAME_SIZE = 30;
     private static final int PLATE_LINE_SIZE = 22;
@@ -91,6 +95,12 @@ public class Hud {
     private final java.util.EnumMap<Rarity, BufferedImage[]> plateFrames = new java.util.EnumMap<>(Rarity.class);
     private final BufferedImage lifeBar = ImageLoader.load(ART + "EntityLifeBar.png");
     private PlateWindow plateWindow;
+    // Where the last name plate drawn started (capture scenarios).
+    private int lastPlateTop = -1;
+
+    public int getLastPlateTop() {
+        return lastPlateTop;
+    }
 
     // The small life bar over a hurt or hovered monster's head: the game's frame
     // (MiniHealthBarBackground, 108x13) with its red fill (MiniHealthBarFillEnemy, 7x13)
@@ -130,6 +140,51 @@ public class Hud {
     private final BufferedImage buffNumber = load("BuffNumber", 1);
     // The frame's see-through middle, where the effect's picture goes (measured on the frame).
     private final int buffInset = measureInset(buffFrame);
+
+    // The level-up lines' first baseline, and the room under a quest banner when one shows.
+    private static final int LEVEL_UP_Y = 260;
+    private static final int LEVEL_UP_UNDER_BANNER = 44;
+    private int levelUpBelow;
+
+    // The quest tracker (C07): positions are estimates (spec 025: under the minimap, no lower
+    // than y 760 so it keeps clear of the flasks and the chat). Text 28 px or larger (the
+    // Phase 1 rule): names at 30 px, objectives at UiText's 28 px (the width they wrap to is
+    // measured in that font).
+    // The quest name clearly larger than its objective (34 px over 28 px), as in the game where
+    // the name leads and the objective is a smaller grey line under it.
+    public static final int TRACKER_NAME_SIZE = 34;
+    public static final int TRACKER_LOWEST = 760;
+    private static final int TRACKER_NAME_LINE = 38;
+    private static final int TRACKER_MESSAGE_LINE = 30;
+    // From a line's bottom up to the text's baseline (the font's descent).
+    private static final int TRACKER_NAME_DESCENT = 6;
+    private static final int TRACKER_DESCENT = 7;
+    private static final int TRACKER_GAP = 12;
+    // The glow is a faint halo behind the start of the name, not a dot beside it: the piece at
+    // 125 % (61 x 61), its rim softened by a blur, at most this opaque, fading to nothing over
+    // the flash.
+    public static final double TRACKER_GLOW_ALPHA = 0.2;
+    public static final double TRACKER_GLOW_SCALE = 1.25;
+    private static final int TRACKER_GLOW_BLUR = 8;
+    // The halo's centre: this far right of the name's first letter.
+    private static final int TRACKER_GLOW_INTO_NAME = 14;
+    private static final Color TRACKER_NAME = new Color(240, 226, 190);
+    private static final Color TRACKER_MESSAGE = new Color(190, 188, 182);
+    public static final String GLOW_PIECE = "QuestTrackerGlow";
+    public static final String BANNER_PIECE = "QuestMessageBackgroundHalf";
+    // 49 x 49 in the atlas, scaled and softened once.
+    private final BufferedImage trackerGlow = softened(scaledPiece(GLOW_PIECE, TRACKER_GLOW_SCALE), TRACKER_GLOW_BLUR);
+    private Rectangle lastTrackerBox;
+    private final java.util.List<Rectangle> trackerEntries = new java.util.ArrayList<>();
+    private int trackerLinesDrawn;
+    // The banner: two pieces side by side (the piece is half of the plate) at the atlas's own
+    // size, 1168 x 108. At its fixed top (y 170) its right ornament ends at x 1544, left of the
+    // zone's name under the minimap (from x 1558).
+    public static final double BANNER_SCALE = 1.0;
+    public static final int BANNER_NAME_SIZE = 30;
+    private static final int BANNER_NAME_BASELINE = 47;
+    private static final int BANNER_MESSAGE_BASELINE = 83;
+    private final BufferedImage bannerPlate = makeBannerPlate();
     private final java.util.Map<String, BufferedImage> buffPictures = new java.util.HashMap<>();
     private long lastBuffDrawNanos;
 
@@ -339,6 +394,7 @@ public class Hud {
             plateWindow = measureWindow(left, middle, repeat, right);
         }
         int y = Math.max(PLATE_TOP, top);
+        lastPlateTop = y;
         canvas.setFontSize(PLATE_NAME_SIZE);
         String name = monster.getName();
         int nameWidth = canvas.getTextWidth(name);
@@ -537,16 +593,188 @@ public class Hud {
     }
 
     // "You have reached level N" in the middle of the screen for a few seconds after levelling.
+    // While a quest banner shows there, the two lines go under it (see setLevelUpBelow).
     private void drawLevelUp(Canvas canvas, Player player) {
         if (!player.isShowingLevelUp()) {
             return;
         }
+        int y = Math.max(LEVEL_UP_Y, levelUpBelow + LEVEL_UP_UNDER_BANNER);
         canvas.setFontSize(TEXT_SIZE + 8);
         String text = "You have reached level " + player.getLevel() + "!";
-        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(text)) / 2, 260, text, new Color(240, 210, 140));
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(text)) / 2, y, text, new Color(240, 210, 140));
         canvas.setFontSize(TEXT_SIZE - 4);
         String hint = "Passive skill point gained: press P to open the passive skill tree";
-        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(hint)) / 2, 300, hint, XP_TEXT);
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(hint)) / 2, y + 40, hint, XP_TEXT);
+    }
+
+    // The bottom of something drawn in the level-up lines' place (the quest banner), or 0.
+    public void setLevelUpBelow(int bottom) {
+        levelUpBelow = bottom;
+    }
+
+    // The quest tracker (QuestTracker) on the right, under the minimap's corner lines (the
+    // zone's name, monster level and FPS: in PoE too the tracker is under the area's details):
+    // per quest its name right aligned in gold-white (34 px), and under it its objective in
+    // light grey (28 px), wrapped to 360 px; 12 px between two quests. A quest just updated has
+    // the game's glow (QuestTrackerGlow, softened) as a faint halo behind the name's first
+    // letters, fading out over its flash. Quests that
+    // would reach below TRACKER_LOWEST (the flasks and the chat are under it) are left out.
+    // Returns the box drawn (null if nothing).
+    public Rectangle drawQuestTracker(Canvas canvas, QuestTracker tracker, int top) {
+        lastTrackerBox = null;
+        trackerEntries.clear();
+        if (!tracker.isVisible() || tracker.getLines().isEmpty()) {
+            return null;
+        }
+        int right = Config.GAME_WIDTH - Minimap.MARGIN;
+        int y = top;
+        int left = right;
+        int bottom = top;
+        int boxTop = top;
+        int glowBottom = top;
+        trackerLinesDrawn = 0;
+        for (QuestTracker.Line line : tracker.getLines()) {
+            int height = TRACKER_NAME_LINE + line.messageLines().size() * TRACKER_MESSAGE_LINE;
+            if (y + height > TRACKER_LOWEST) {
+                break;
+            }
+            canvas.setFontSize(TRACKER_NAME_SIZE);
+            int nameWidth = canvas.getTextWidth(line.name());
+            int nameBaseline = y + TRACKER_NAME_LINE - TRACKER_NAME_DESCENT;
+            double flash = tracker.flashLeft(line.questId());
+            if (flash > 0) {
+                // A soft patch behind the name's first letters (drawn before the text).
+                canvas.setOpacity((float) (TRACKER_GLOW_ALPHA * flash / QuestTracker.FLASH_SECONDS));
+                int glowX = right - nameWidth + TRACKER_GLOW_INTO_NAME - trackerGlow.getWidth() / 2;
+                int glowY = y + (TRACKER_NAME_LINE - trackerGlow.getHeight()) / 2;
+                canvas.drawImage(trackerGlow, glowX, glowY);
+                canvas.resetOpacity();
+                left = Math.min(left, glowX);
+                boxTop = Math.min(boxTop, glowY);
+                glowBottom = Math.max(glowBottom, glowY + trackerGlow.getHeight());
+            }
+            drawText(canvas, right - nameWidth, nameBaseline, line.name(), TRACKER_NAME);
+            int entryLeft = right - nameWidth;
+            y += TRACKER_NAME_LINE;
+            canvas.setFontSize(UiText.TEXT_SIZE);
+            for (String message : line.messageLines()) {
+                int width = canvas.getTextWidth(message);
+                drawText(canvas, right - width, y + TRACKER_MESSAGE_LINE - TRACKER_DESCENT, message, TRACKER_MESSAGE);
+                entryLeft = Math.min(entryLeft, right - width);
+                y += TRACKER_MESSAGE_LINE;
+            }
+            left = Math.min(left, entryLeft);
+            bottom = y;
+            trackerEntries.add(new Rectangle(entryLeft, bottom - height, right - entryLeft, height));
+            trackerLinesDrawn++;
+            y += TRACKER_GAP;
+        }
+        if (trackerLinesDrawn == 0) {
+            return null;
+        }
+        // The text's shadow reaches 2 px further right and down; the first quest's glow may
+        // reach a little above the top.
+        bottom = Math.max(bottom + 2, glowBottom);
+        lastTrackerBox = new Rectangle(left, boxTop, right + 2 - left, bottom - boxTop);
+        return lastTrackerBox;
+    }
+
+    // The box of the tracker last drawn (null: none), and how many quests it held.
+    public Rectangle getLastTrackerBox() {
+        return lastTrackerBox;
+    }
+
+    // Each quest's text box as last drawn (name and objective lines, without the glow).
+    public java.util.List<Rectangle> getTrackerEntries() {
+        return java.util.List.copyOf(trackerEntries);
+    }
+
+    public int getTrackerLinesDrawn() {
+        return lastTrackerBox == null ? 0 : trackerLinesDrawn;
+    }
+
+    // The banner of a new objective in the middle of the screen: the game's plate (two
+    // QuestMessageBackgroundHalf pieces, one mirrored, see BANNER_SCALE), the quest's
+    // name in gold and the objective in white, the whole fading in and out with the banner.
+    public void drawQuestBanner(Canvas canvas, QuestTracker tracker, int top) {
+        QuestTracker.Banner banner = tracker.getBanner();
+        if (banner == null) {
+            return;
+        }
+        canvas.setOpacity((float) tracker.getBannerAlpha());
+        canvas.drawImage(bannerPlate, (Config.GAME_WIDTH - bannerPlate.getWidth()) / 2, top);
+        canvas.setFontSize(BANNER_NAME_SIZE);
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(banner.name())) / 2, top + BANNER_NAME_BASELINE,
+                banner.name(), UiText.GOLD);
+        canvas.setFontSize(UiText.TEXT_SIZE);
+        drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(banner.message())) / 2,
+                top + BANNER_MESSAGE_BASELINE, banner.message(), Color.WHITE);
+        canvas.resetOpacity();
+    }
+
+    // A UI piece scaled once to a share of its atlas size.
+    private static BufferedImage scaledPiece(String name, double scale) {
+        BufferedImage piece = ImageLoader.load(ART + name + ".png");
+        return ImageLoader.scaled(piece, (int) Math.round(piece.getWidth() * scale),
+                (int) Math.round(piece.getHeight() * scale));
+    }
+
+    // The picture with room around it and its edges blurred (a box blur run three times, which
+    // is close to a Gaussian), so a hard-rimmed piece reads as a soft halo.
+    private static BufferedImage softened(BufferedImage piece, int radius) {
+        int size = radius + 1;
+        // Three passes spread it by three half kernels on each side.
+        int room = 3 * (size / 2);
+        int width = piece.getWidth() + 2 * room;
+        int height = piece.getHeight() + 2 * room;
+        // Premultiplied, so the see-through pixels blurred in don't darken the rim.
+        BufferedImage padded = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D graphics = padded.createGraphics();
+        graphics.drawImage(piece, room, room, null);
+        graphics.dispose();
+        float[] weights = new float[size * size];
+        java.util.Arrays.fill(weights, 1f / weights.length);
+        java.awt.image.ConvolveOp blur = new java.awt.image.ConvolveOp(new java.awt.image.Kernel(size, size, weights),
+                java.awt.image.ConvolveOp.EDGE_ZERO_FILL, null);
+        BufferedImage soft = padded;
+        for (int pass = 0; pass < 3; pass++) {
+            soft = blur.filter(soft, null);
+        }
+        return soft;
+    }
+
+    // The glow's size on the screen: the scaled picture drawImage gets (capture scenarios).
+    public Dimension trackerGlowSize() {
+        return new Dimension(trackerGlow.getWidth(), trackerGlow.getHeight());
+    }
+
+    public int bannerHeight() {
+        return bannerPlate.getHeight();
+    }
+
+    public int bannerWidth() {
+        return bannerPlate.getWidth();
+    }
+
+    // The lowest line of the boss bar's frame (it shows from BOSS_BAR_TOP while a boss is near).
+    public int bossBarBottom() {
+        return BOSS_BAR_TOP + bossMiddle.getHeight();
+    }
+
+    public int bossBarTop() {
+        return BOSS_BAR_TOP;
+    }
+
+    // The plate: the half piece mirrored on the left, then the piece itself (its ornament
+    // ends the right side), made once.
+    private static BufferedImage makeBannerPlate() {
+        BufferedImage half = scaledPiece(BANNER_PIECE, BANNER_SCALE);
+        BufferedImage plate = new BufferedImage(2 * half.getWidth(), half.getHeight(), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D graphics = plate.createGraphics();
+        graphics.drawImage(half, half.getWidth(), 0, -half.getWidth(), half.getHeight(), null);
+        graphics.drawImage(half, half.getWidth(), 0, null);
+        graphics.dispose();
+        return plate;
     }
 
     private Rectangle pointsButtonBox() {

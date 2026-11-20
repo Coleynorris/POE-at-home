@@ -22,6 +22,7 @@ public class InstanceCache {
     private final Random seeds = new Random();
     // The character's quest flags, kept for the game session with the areas it went through.
     private final QuestFlags questFlags = new QuestFlags();
+    private QuestTracker questTracker;
 
     public InstanceCache() {
         this(System::currentTimeMillis);
@@ -34,6 +35,15 @@ public class InstanceCache {
 
     public QuestFlags getQuestFlags() {
         return questFlags;
+    }
+
+    // The quest tracker next to the flags, made at the first zone (its first look only
+    // remembers the quests' states, so nothing set before shows as news).
+    public synchronized QuestTracker getQuestTracker() {
+        if (questTracker == null) {
+            questTracker = new QuestTracker(questFlags);
+        }
+        return questTracker;
     }
 
     // Returns the kept instance of the area, or a new one if there is none or it expired.

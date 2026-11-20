@@ -117,6 +117,15 @@ public class Canvas {
         return graphics.getFontMetrics().stringWidth(text);
     }
 
+    // Height of the current font above and below the baseline, in pixels.
+    public int getTextAscent() {
+        return graphics.getFontMetrics().getAscent();
+    }
+
+    public int getTextDescent() {
+        return graphics.getFontMetrics().getDescent();
+    }
+
     public void drawString(int x, int y, String string, Paint paint) {
         graphics.setPaint(paint);
         graphics.drawString(string, x, y);
