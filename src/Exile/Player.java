@@ -77,6 +77,8 @@ public class Player extends Creature {
     private final java.util.List<Skill> skills = new java.util.ArrayList<>();
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
+    // Timed effects running, in the order they started (their icons show in that order).
+    private final java.util.List<Buff> buffs = new java.util.ArrayList<>();
     private final PassiveAllocation passives;
     private int level = 1;
     // Total experience earned (the level follows it, see Experience).
@@ -169,6 +171,7 @@ public class Player extends Creature {
             return;
         }
         recover();
+        updateBuffs();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
                 + getMaximumLife() * stats.get(Stat.LIFE_REGENERATION_PERCENT) / 100) * perUpdate);
@@ -211,6 +214,9 @@ public class Player extends Creature {
             face(Facing.DOWN_LEFT);
         }
         super.die();
+        // The flask buff is cancelled by death (BuffDefinitions flask_utility_sprint:
+        // CancelOnDeath); no buff of this game outlives it.
+        clearBuffs();
     }
 
     public String getName() {
@@ -223,6 +229,7 @@ public class Player extends Creature {
         placeAt(x, y);
         revive();
         recoveries.clear();
+        clearBuffs();
         life = getMaximumLife();
         mana = getMaximumMana();
     }
@@ -276,12 +283,53 @@ public class Player extends Creature {
             return false;
         }
         ItemBase base = flask.getBase();
-        // TODO B09: a Quicksilver Flask adds getMovementSpeedPercent() increased movement
-        // speed while it works (and its buff icon).
         int updates = Math.max(1, (int) Math.round(base.getRecoverySeconds() * UPDATES_PER_SECOND));
         recoveries.add(new Recovery(flask, (double) base.getLifePerUse() / updates,
                 (double) base.getManaPerUse() / updates, updates));
+        // A Quicksilver Flask: its buff (flask_utility_sprint) gives increased movement speed
+        // for the flask's time, with its icon at the top left.
+        if (base.getMovementSpeedPercent() > 0) {
+            addBuff(new Buff(base.getDisplayName(), flaskBuffPicture(base), false, updates)
+                    .with(Stat.MOVEMENT_SPEED, Modifier.Type.INCREASED, base.getMovementSpeedPercent()));
+        }
         return true;
+    }
+
+    // A flask buff's icon picture: the flask's own inventory picture.
+    public static String flaskBuffPicture(ItemBase base) {
+        return "poe/items/" + base.getPicture() + ".png";
+    }
+
+    // Starts a timed effect: its stat changes apply until it ends.
+    public void addBuff(Buff buff) {
+        buffs.add(buff);
+        stats.addAll(buff.getModifiers());
+    }
+
+    public java.util.List<Buff> getBuffs() {
+        return java.util.Collections.unmodifiableList(buffs);
+    }
+
+    public static int getUpdatesPerSecond() {
+        return UPDATES_PER_SECOND;
+    }
+
+    // Each buff loses one update; an ended one takes its stat changes with it.
+    private void updateBuffs() {
+        for (int i = buffs.size() - 1; i >= 0; i--) {
+            Buff buff = buffs.get(i);
+            if (buff.tick()) {
+                stats.removeSource(buff.getSource());
+                buffs.remove(i);
+            }
+        }
+    }
+
+    private void clearBuffs() {
+        for (Buff buff : buffs) {
+            stats.removeSource(buff.getSource());
+        }
+        buffs.clear();
     }
 
     // True while this flask is still giving back life or mana.

@@ -110,6 +110,149 @@ public class Hud {
     private final int miniInsideWidth = (int) Math.round(MINI_INSIDE_WIDTH * SCALE);
     private final int miniInsideHeight = (int) Math.round(MINI_INSIDE_HEIGHT * SCALE);
 
+    // The player's timed effects at the top left, one icon each in the order they started,
+    // as in PoE: the game's Buff frame (Debuff, red, for a harmful one) at 1080p size with
+    // the effect's picture inside, and the seconds left on the game's BuffNumber plate under
+    // it. Start corner and gap are estimates (no table gives the UI layout).
+    private static final int BUFF_LEFT = 10;
+    private static final int BUFF_TOP = 10;
+    private static final int BUFF_GAP = 6;
+    // The number plate keeps the game's shape (BuffNumber 84x28 at 62.5% = 53x18), centred
+    // under the frame with its top 1 px over the frame's bottom edge, so the frame's corner
+    // wings still show. The number keeps the project's 28 px text and overhangs the plate a little.
+    private static final int BUFF_NUMBER_OVERLAP = 1;
+    // Where the 28 px digits' baseline sits under the plate's top, so they look centred on
+    // the 18 px plate (as much above it as below) and leave the frame's bottom ornament clear.
+    private static final int BUFF_NUMBER_BASELINE = 22;
+    private static final Color BUFF_BACK = new Color(0, 0, 0, 200);
+    private final BufferedImage buffFrame = load("Buff", 1);
+    private final BufferedImage debuffFrame = load("Debuff", 1);
+    private final BufferedImage buffNumber = load("BuffNumber", 1);
+    // The frame's see-through middle, where the effect's picture goes (measured on the frame).
+    private final int buffInset = measureInset(buffFrame);
+    private final java.util.Map<String, BufferedImage> buffPictures = new java.util.HashMap<>();
+    private long lastBuffDrawNanos;
+
+    {
+        // Loading and scaling a picture takes tens of milliseconds: the flask buffs' pictures
+        // are ready before the first one is drunk, so that frame does not stutter.
+        for (ItemBase base : ItemBase.values()) {
+            if (base.getMovementSpeedPercent() > 0) {
+                prepareBuffPicture(Player.flaskBuffPicture(base));
+            }
+        }
+        warmUpBuffIcons();
+    }
+
+    // Makes a buff picture ready to draw (loaded and cut to the frame's middle). ZoneScene
+    // calls it in its update for any new buff, so drawing never loads anything.
+    public void prepareBuffPicture(String path) {
+        if (path == null || buffPictures.containsKey(path)) {
+            return;
+        }
+        int width = buffFrame.getWidth() - 2 * buffInset;
+        int height = buffFrame.getHeight() - 2 * buffInset;
+        buffPictures.put(path, cover(ImageLoader.load(path), width, height));
+    }
+
+    public void prepareBuffPictures(Player player) {
+        for (Buff buff : player.getBuffs()) {
+            prepareBuffPicture(buff.getPicture());
+        }
+    }
+
+    // Draws the buff icons; returns the right edge of the row (0 when there is none).
+    public int drawBuffs(Canvas canvas, Player player) {
+        java.util.List<Buff> buffs = player.getBuffs();
+        if (buffs.isEmpty()) {
+            return 0;
+        }
+        long start = System.nanoTime();
+        canvas.setFontSize(TEXT_SIZE);
+        int x = BUFF_LEFT;
+        for (Buff buff : buffs) {
+            drawBuffIcon(canvas, buff, x, BUFF_TOP);
+            x += buffFrame.getWidth() + BUFF_GAP;
+        }
+        lastBuffDrawNanos = System.nanoTime() - start;
+        return x - BUFF_GAP;
+    }
+
+    // How long the last drawBuffs with icons took (capture scenarios check the first one).
+    double getLastBuffDrawMillis() {
+        return lastBuffDrawNanos / 1e6;
+    }
+
+    // One icon: the dark middle, the effect's picture, the frame, the plate and the seconds left.
+    private void drawBuffIcon(Canvas canvas, Buff buff, int x, int y) {
+        int frameWidth = buffFrame.getWidth();
+        int frameHeight = buffFrame.getHeight();
+        int numberTop = y + frameHeight - BUFF_NUMBER_OVERLAP;
+        canvas.drawRectangle(x + buffInset, y + buffInset, frameWidth - 2 * buffInset,
+                frameHeight - 2 * buffInset, BUFF_BACK);
+        BufferedImage picture = buff.getPicture() == null ? null : buffPictures.get(buff.getPicture());
+        if (picture != null) {
+            canvas.drawImage(picture, x + buffInset, y + buffInset);
+        }
+        canvas.drawImage(buff.isHarmful() ? debuffFrame : buffFrame, x, y);
+        canvas.drawImage(buffNumber, x + (frameWidth - buffNumber.getWidth()) / 2, numberTop);
+        String seconds = String.valueOf(buff.getSecondsShown(Player.getUpdatesPerSecond()));
+        drawText(canvas, x + (frameWidth - canvas.getTextWidth(seconds)) / 2, numberTop + BUFF_NUMBER_BASELINE,
+                seconds, Color.WHITE);
+    }
+
+    // Draws every kind of icon once on a throw-away picture, so the first real icon in play
+    // does not pay for the first run of this drawing code (it made that frame several times slower).
+    private void warmUpBuffIcons() {
+        BufferedImage scratch = new BufferedImage(buffFrame.getWidth(), buffFrame.getHeight() + 2 * TEXT_SIZE,
+                BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = scratch.createGraphics();
+        Canvas canvas = new Canvas(graphics);
+        canvas.setFontSize(TEXT_SIZE);
+        java.util.List<String> pictures = new java.util.ArrayList<>(buffPictures.keySet());
+        pictures.add(null);
+        for (String picture : pictures) {
+            for (int seconds = 1; seconds <= 10; seconds++) {
+                drawBuffIcon(canvas, new Buff("warm-up", picture, seconds % 2 == 0,
+                        seconds * Player.getUpdatesPerSecond()), 0, 0);
+            }
+        }
+        graphics.dispose();
+    }
+
+    // Where the i-th buff icon's frame is on the screen (for the capture scenarios).
+    public Rectangle buffFrameBox(int index) {
+        return new Rectangle(BUFF_LEFT + index * (buffFrame.getWidth() + BUFF_GAP), BUFF_TOP,
+                buffFrame.getWidth(), buffFrame.getHeight());
+    }
+
+    // An effect's picture covering the frame's whole middle, as the game's icon art does:
+    // scaled until both sides are filled, then the overflow cut off. A tall picture (a flask)
+    // keeps its lower part, the bottle's body, rather than the neck.
+    private static BufferedImage cover(BufferedImage image, int width, int height) {
+        double scale = Math.max((double) width / image.getWidth(), (double) height / image.getHeight());
+        int scaledWidth = Math.max(width, (int) Math.ceil(image.getWidth() * scale));
+        int scaledHeight = Math.max(height, (int) Math.ceil(image.getHeight() * scale));
+        BufferedImage scaled = ImageLoader.scaled(image, scaledWidth, scaledHeight);
+        int x = (scaledWidth - width) / 2;
+        int y = scaledHeight > height ? (int) Math.round((scaledHeight - height) * 0.7) : 0;
+        return scaled.getSubimage(x, y, width, height);
+    }
+
+    // How far in from the left the frame's see-through middle starts, on its middle row.
+    private static int measureInset(BufferedImage frame) {
+        int row = frame.getHeight() / 2;
+        int x = 0;
+        while (x < frame.getWidth() / 2 && alpha(frame, x, row) < SEE_THROUGH) {
+            x++;
+        }
+        while (x < frame.getWidth() / 2 && alpha(frame, x, row) >= SEE_THROUGH) {
+            x++;
+        }
+        // A frame without a see-through middle: about the game frame's border width.
+        return x >= frame.getWidth() / 2 ? frame.getWidth() / 7 : x;
+    }
+
     // Draws a boss's name and life bar at the top middle of the screen; returns the
     // bottom of the bar, so a name plate can go under it.
     public int drawBossBar(Canvas canvas, Monster boss) {

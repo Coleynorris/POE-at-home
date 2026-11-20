@@ -64,6 +64,9 @@ public class ZoneScene extends Scene {
     // whether the map shows or not, so M doesn't move them.
     private static final int CORNER_LINE_Y = Minimap.bottom() + 36;
     private static final int LINE_GAP = 36;
+    // The help lines' left edge: right of three buff icons (10 + 3 x 61 + 2 x 6 = 205) and a gap.
+    private static final int HELP_X = 220;
+    private static final int HELP_AFTER_BUFFS = 12;
     // The FPS counter while the inventory is open: left of the panel, under the help text,
     // so it doesn't read as part of the help's first line.
     private static final int FPS_BESIDE_WINDOW_Y = 160;
@@ -204,6 +207,8 @@ public class ZoneScene extends Scene {
         updateMovement();
         updatePickUp();
         player.update();
+        // A buff with a picture not seen yet: loaded here, never while drawing.
+        hud.prepareBuffPictures(player);
         pathFinder.startUpdate(MONSTER_SEARCHES_PER_UPDATE);
         for (Monster monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {
@@ -353,6 +358,12 @@ public class ZoneScene extends Scene {
         hasTarget = true;
         bestDistance = Double.MAX_VALUE;
         updatesWithoutProgress = 0;
+    }
+
+    // True if the player's body fits at a world point (no wall, no standing object): capture
+    // scenarios look for open ground with it.
+    public boolean isOpenGround(double x, double y) {
+        return ground.canStandAt(x, y, BODY_RADIUS);
     }
 
     public KeyBindingPanel getKeyBindingPanel() {
@@ -740,10 +751,18 @@ public class ZoneScene extends Scene {
             String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
             drawText(canvas, right - canvas.getTextWidth(info), nameY + LINE_GAP, info);
         }
-        // Three short lines, so they end left of the minimap.
-        drawText(canvas, 20, 40, "Left click (hold): move    Space: attack    " + skillKeyNames() + ": skills    1-5: flasks    C: character");
-        drawText(canvas, 20, 80, "I: inventory    P: passive tree    M: minimap    T: test item    H: hurt (test)    N: +1 level (test)");
-        drawText(canvas, 20, 120, "F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
+        // The top left corner belongs to the buff icons, as in PoE. The help lines stay at
+        // one place right of room for three icons, so nothing moves when a buff starts or
+        // ends; a longer row hides them. Like the area name, they hide while the inventory is
+        // open (they would run under it).
+        int buffsRight = hud.drawBuffs(canvas, player);
+        canvas.setFontSize(TEXT_SIZE);
+        if (buffsRight + HELP_AFTER_BUFFS <= HELP_X && !inventoryPanel.isOpen()) {
+            // Three short lines, so they end left of the minimap.
+            drawText(canvas, HELP_X, 40, "Left click (hold): move    Space: attack    " + skillKeyNames() + ": skills    1-5: flasks    C: character");
+            drawText(canvas, HELP_X, 80, "I: inventory    P: passive tree    M: minimap    T: test item    H: hurt (test)    N: +1 level (test)");
+            drawText(canvas, HELP_X, 120, "F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
+        }
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
         hud.draw(canvas, player, mouse.getX(), mouse.getY());
