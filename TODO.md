@@ -861,7 +861,7 @@ Rules for every item of this phase:
   - Matches when (besides the phase rule): `notes.txt` logs life, mana and flask charges full on entry and
     "skill use in town = refused".
   - Needs: Z01-CAP, C08.
-- [ ] M01 [ART] Town NPC sprites: Nessa, Tarkleigh, Bestel
+- [x] M01 [ART] Town NPC sprites: Nessa, Tarkleigh, Bestel (agent loop, 2026-11-20)
   - Values: T:npcs r1, r0, r2 (models under `Metadata/NPC/Act1/`); idle sheet only, 8 directions.
   - Needs: nothing.
 - [ ] Z01-NPC Nessa, Tarkleigh and Bestel stand in town and can be talked to
