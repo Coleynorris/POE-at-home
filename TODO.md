@@ -220,6 +220,24 @@ flags than the gems: league content, left out (base game only, user 2026-11-19).
 
 ---
 
+## Priority order (the planner follows it; decided by the user 2026-11-19)
+
+Content first, polish later. The planner takes the first unchecked item of this list that doesn't wait for
+the user. If that item **Needs** something not done yet, the needed item comes first, wherever it is in
+the steps (e.g. C03 needs D05, F02 needs A04, F03 needs E01): the content is never left waiting for the
+polish phase. Only when nothing here can be started does the planner go back to the steps below, top to
+bottom.
+
+1. The opening as in the game: C03, C04, C05, C06, C07, C08.
+2. The first gems: F01, F02, F03, F05.
+3. What the town needs: D01, D02, D03, D04, M01.
+4. The zones in play order. For each zone: its `Zxx-MAP` (only once `Zxx-CAP` is done, i.e. the user's
+   screenshots are in `C:\Projects\poe-extract\captures\<area id>\`), then that zone's other items
+   (`Z01-NPC`, its `Mxx [ART]` and `Mxx`, its `Bxx` and `Qxx`), as listed under the zone in Phase Z. A
+   zone's `[ART]` and monster items may be done before its capture.
+5. Then the rest (polish and systems: A, the rest of B, C09, D05–D12, E, the rest of F, G, S), top to
+   bottom.
+
 ## Steps (to do)
 
 Build order: A → B → C → D → E → F → G can all be done now (The Twilight Strand, or a panel opened by a

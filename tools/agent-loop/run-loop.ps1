@@ -30,7 +30,7 @@
 #   ... -FreshAttempts                each attempt in a new Claude session (default: an attempt
 #                                     continues the last one's session, which saves Claude usage)
 #   ... -Push                           push the test branch after each accepted feature
-#   ... -BaseBranch test                the branch the loop works on (master/main are refused)
+#   ... -BaseBranch main                the branch the loop works on (master is refused)
 #   ... -Retry 002-minimap,003-x        retry blocked features first: Claude starts from the code of
 #                                     their last attempt and the reviews it got, with fresh attempts
 #                                     (a reviewer that passed the last attempt isn't called again)
@@ -51,7 +51,7 @@ param(
     [switch]$NoAntigravity,   # review without Antigravity (e.g. while it is out of quota)
     [switch]$NoPlanner,
     [switch]$Push,
-    [string]$BaseBranch = 'test',
+    [string]$BaseBranch = 'main',
     [string[]]$Retry = @(),
     [int]$ContextWindow = 400000,
     [switch]$Unattended   # Claude runs with --dangerously-skip-permissions instead of an allowlist
@@ -302,6 +302,35 @@ foreach ($shell in 'Bash', 'PowerShell') {
 }
 $implementerTools += @('Bash(ls:*)', 'Bash(cat:*)', 'PowerShell(Get-ChildItem:*)', 'PowerShell(Get-Content:*)')
 
+# The game-art pipeline in C:\Projects\poe-extract (outside the repo): its scripts and the PoE data
+# tool. The sprite scripts start Blender themselves, so Blender needs no rule (a rule with its
+# "(x86)" path would also break the rule list). The folder is a second working directory
+# (--add-dir), so Claude can read the extracted files and write its outputs there. Deleting,
+# committing and rewriting git history stay refused ($deniedTools). A backup of the folder's
+# hand-made files is in C:\Projects\poe-extract-backup-20261119.
+$extractDir = 'C:\Projects\poe-extract'
+$extractForms = @($extractDir, ($extractDir -replace '\\', '/'))
+foreach ($shell in 'Bash', 'PowerShell') {
+    foreach ($dir in $extractForms) {
+        $sep = $(if ($dir.Contains('/')) { '/' } else { '\' })
+        # One rule per script: a rule matches whole words, so a folder prefix wouldn't cover them.
+        foreach ($py in 'python -X utf8', 'python') {
+            foreach ($script in Get-ChildItem (Join-Path $extractDir 'scripts') -Filter *.py) {
+                $implementerTools += "${shell}($py $dir${sep}scripts${sep}$($script.Name):*)"
+            }
+        }
+        $tool = "$dir${sep}tool${sep}poe_data_tools.exe"
+        $implementerTools += @("${shell}(${tool}:*)", "${shell}(& ${tool}:*)", "${shell}(& '${tool}':*)", "${shell}(`"${tool}`":*)")
+    }
+}
+$implementerTools += @('Bash(cp:*)', 'Bash(mkdir:*)', 'PowerShell(Copy-Item:*)', 'PowerShell(New-Item:*)')
+$deniedTools = @()
+foreach ($shell in 'Bash', 'PowerShell') {
+    $deniedTools += @("${shell}(rm:*)", "${shell}(rmdir:*)", "${shell}(del:*)", "${shell}(Remove-Item:*)", "${shell}(rd:*)",
+        "${shell}(git commit:*)", "${shell}(git push:*)", "${shell}(git reset:*)", "${shell}(git checkout:*)",
+        "${shell}(git switch:*)", "${shell}(git clean:*)", "${shell}(git stash:*)", "${shell}(git rebase:*)", "${shell}(git branch:*)")
+}
+
 # A new session gets a known id ($sessionId), so that when Claude runs out of usage the next
 # run can resume that same session ($resumeId) with everything it had read and done,
 # instead of starting over and doing it all again.
@@ -316,11 +345,12 @@ function Invoke-Claude($promptFile, $logFile, $sessionId = '', $resumeId = '', $
         $cliArgs = @('-p', "Read the file $promptFile and follow its instructions exactly.")
         if ($sessionId) { $cliArgs += @('--session-id', $sessionId) }
     }
-    $cliArgs += @('--model', $model)
+    $cliArgs += @('--model', $model, '--add-dir', $extractDir)
     if ($Unattended) {
         $cliArgs += '--dangerously-skip-permissions'
     } else {
-        $cliArgs += @('--permission-mode', 'acceptEdits', '--allowedTools', ($implementerTools -join ','))
+        $cliArgs += @('--permission-mode', 'acceptEdits', '--allowedTools', ($implementerTools -join ','),
+            '--disallowedTools', ($deniedTools -join ','))
     }
     Invoke-Native 'claude' $cliArgs $logFile
 }
@@ -483,7 +513,7 @@ function Update-Todo($spec) {
     $found = $false
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($lines[$i].StartsWith('- [ ] ' + $spec.todo_item)) {
-            $lines[$i] = '- [x] ' + $lines[$i].Substring(6) + " (agent loop, test branch, $(Get-Date -Format 'yyyy-MM-dd'))"
+            $lines[$i] = '- [x] ' + $lines[$i].Substring(6) + " (agent loop, $(Get-Date -Format 'yyyy-MM-dd'))"
             $found = $true
             break
         }
@@ -525,7 +555,11 @@ function Get-VoteRule($list) {
     if ($list.Count -eq 1) { return "You are the only reviewer of this feature: it is accepted if you pass it." }
     "All $($list.Count) reviewers ($($list -join ', ')) review the feature on their own, and it is accepted only if every one of them passes it."
 }
-if ($BaseBranch -in 'master', 'main') { throw "The loop never works on ${BaseBranch}: use a test branch" }
+if ($BaseBranch -eq 'master') { throw "The loop never works on ${BaseBranch}: use main" }
+# With -Push, a feature's agent/<id> branch is on the remote while it is being worked on: pushed when it
+# starts, kept there (with the WIP commit) when it's blocked, deleted when it's accepted into $BaseBranch.
+function Push-AgentBranch($name) { if ($Push) { Invoke-GitRaw push -q -f -u origin $name | Out-Null } }
+function Remove-RemoteAgentBranch($name) { if ($Push) { Invoke-GitRaw push -q origin --delete $name | Out-Null } }
 $resume = $null
 $currentBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
 if (Test-Path $resumePath) {
@@ -636,6 +670,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         Invoke-Git branch -f "$oldBranch-prev" $retryTip | Out-Null
         Invoke-Git branch -D $oldBranch | Out-Null
         Invoke-Git switch -q -c $oldBranch | Out-Null
+        Push-AgentBranch $oldBranch
         $retryConflicts = @(Copy-RetryCode $retryTip)
         $spec = Read-Spec (Join-Path $specsDir "$retryOf.md")
     } else {
@@ -671,6 +706,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             & git show-ref --verify --quiet "refs/heads/$branch"
             if ($LASTEXITCODE -eq 0) { Invoke-Git branch -D $branch | Out-Null }
             Invoke-Git switch -q -c $branch | Out-Null
+            Push-AgentBranch $branch
         }
         $firstAttempt = 1
     }
@@ -893,6 +929,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         Invoke-Git branch -q -d $branch | Out-Null
         Update-Todo $spec
         if ($Push) { Invoke-Git push -q origin $BaseBranch | Out-Null }
+        Remove-RemoteAgentBranch $branch
         Set-SpecState $spec.id 'done' "accepted on attempt $attempt"
         Write-Step "ACCEPTED: $($spec.title)"
         $featuresDone++
@@ -900,6 +937,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $message = "WIP (rejected): $($spec.title)"
         Assert-CleanMessage $message
         if (& git status --porcelain) { Invoke-Git commit -q -m $message | Out-Null }
+        Push-AgentBranch $branch
         Invoke-Git switch -q $BaseBranch | Out-Null
         Set-SpecState $spec.id 'blocked' "rejected $MaxAttempts times; work kept on branch $branch; last feedback in $runDir"
         Write-Step "BLOCKED: $($spec.title) (kept on $branch). Moving on."

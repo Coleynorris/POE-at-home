@@ -15,7 +15,10 @@ engine, `src/Engine` + `src/Exile`). Don't write or change any code.
   TODO's notes say what's missing.
 
 ## Pick
-Pick the **one** next unchecked TODO item that:
+Follow the TODO's "Priority order" section: take the first unchecked item there that meets the
+rules below, or, when that item still needs an unfinished one (its "Needs" line), that needed
+item first; only when nothing in the priority list can be started, take the first item of the
+steps, top to bottom. Pick the **one** next unchecked TODO item that:
 - doesn't need the user (not "Check on screen (user)", nothing that needs someone to play
   the real game, nothing still open under "Open decisions"). Reading the installed game's
   files with the tools in GAME_DATA.md is fine;

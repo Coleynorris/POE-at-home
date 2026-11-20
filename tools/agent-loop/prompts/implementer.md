@@ -20,6 +20,22 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
    - cut it into the game: `python -X utf8 C:/Projects/poe-extract/scripts/cut_ui_piece.py resources/poe/ui/<folder> <PieceName> [...]`
      (use the plain pieces, not the `4K/` or `Console/` copies; put new pieces in an
      existing folder such as `resources/poe/ui/hud`)
+   - any other script in `C:/Projects/poe-extract/scripts` (each prints its usage when run
+     without arguments; GAME_DATA.md lists what each does), run the same way:
+     `python -X utf8 C:/Projects/poe-extract/scripts/<script>.py ...`. The sprite scripts
+     call Blender themselves (`C:\Program Files (x86)\Steam\steamapps\common\Blenderlender.exe`).
+   - extract game textures and files: `C:/Projects/poe-extract/tool/poe_data_tools.exe -p 1
+     --steam "C:\Program Files (x86)\Steam\steamapps\common\Path of Exile" dump-art
+     C:/Projects/poe-extract/out/icons <path in the game, e.g. art/2ditems/flasks/sprint.dds>`
+     (`dump-art` writes PNGs; `cut_ui_piece.py` shows the other commands it takes).
+   - cut a piece out of an extracted PNG (and lay layers on top, or scale it):
+     `python -X utf8 C:/Projects/poe-extract/scripts/crop.py <in.png> <out.png> <x> <y> <w> <h> [--over <png> <x> <y>] [--scale <w> <h>]`
+   - `C:\Projects\poe-extract` is open to you: read anything there, and write new files
+     under its `out` folder (and only there). Never delete, move or overwrite files that are
+     already in `C:\Projects\poe-extract` (it has no git history; a lost file is lost). To put
+     a picture into the game, copy or cut it into `resources/poe/...` in the repo. Don't
+     write throwaway Python scripts to run: use the scripts above, or add a cut you need to
+     the Java code or a capture scenario.
 4. Review feedback from the last attempt: `{{FEEDBACK}}`. When it lists bugs or fixes,
    fix them before anything else: every reviewer has to pass the feature. The feedback
    comes in priority order:
