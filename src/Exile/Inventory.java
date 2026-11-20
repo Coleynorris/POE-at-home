@@ -42,16 +42,82 @@ public class Inventory {
     }
 
     // Puts the item in the first free spot (top to bottom, left to right as in PoE:
-    // column by column). False if the bag is full.
+    // column by column). Currency first fills the stacks of its kind that are not full,
+    // then starts a new stack. False if the bag is full (a stack that only partly fitted
+    // keeps the rest).
     public boolean add(Item item) {
+        if (item.getBase().isCurrency()) {
+            for (Placed placed : new ArrayList<>(items)) {
+                if (placed.item().stacksWith(item) && !placed.item().isFullStack()) {
+                    placed.item().takeFrom(item);
+                    joinFullStack(placed);
+                    if (item.getStackSize() == 0) {
+                        return true;
+                    }
+                }
+            }
+        }
         for (int column = 0; column < COLUMNS; column++) {
             for (int row = 0; row < ROWS; row++) {
                 if (place(item, column, row)) {
+                    joinFullStack(new Placed(item, column, row));
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    // Moves as many as fit from a stack (e.g. on the cursor) onto the stack in the bag;
+    // shards that make a full stack join into their item. Returns how many moved.
+    public int merge(Placed into, Item from) {
+        int moved = into.item().takeFrom(from);
+        joinFullStack(into);
+        return moved;
+    }
+
+    // A full stack of shards or fragments (CurrencyItems FullStack_BaseItemTypesKey) becomes
+    // one of its currency: added to a stack of it that is not full, else in the same cell.
+    public void joinFullStack(Placed placed) {
+        Item shards = placed.item();
+        ItemBase full = shards.getBase().getFullStackBase();
+        if (full == null || !shards.isFullStack() || !items.contains(placed)) {
+            return;
+        }
+        shards.setStackSize(0);
+        remove(shards);
+        Item made = new Item(full);
+        for (Placed other : items) {
+            if (other.item().stacksWith(made) && !other.item().isFullStack()) {
+                other.item().takeFrom(made);
+                return;
+            }
+        }
+        if (!place(made, placed.column(), placed.row())) {
+            add(made);
+        }
+    }
+
+    // How many of a currency the bag holds, over all its stacks.
+    public int count(ItemBase base) {
+        int total = 0;
+        for (Placed placed : items) {
+            if (placed.item().getBase() == base) {
+                total += placed.item().getStackSize();
+            }
+        }
+        return total;
+    }
+
+    // The sizes of the stacks of a currency, in the bag's order.
+    public List<Integer> stackSizes(ItemBase base) {
+        List<Integer> sizes = new ArrayList<>();
+        for (Placed placed : items) {
+            if (placed.item().getBase() == base) {
+                sizes.add(placed.item().getStackSize());
+            }
+        }
+        return sizes;
     }
 
     public void remove(Item item) {

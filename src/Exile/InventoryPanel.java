@@ -18,6 +18,11 @@ import java.util.List;
 // item back to the bag. Gems: click a socket of matching colour (or white) with a gem on
 // the cursor to put it in (swapping with the gem there); right click a socketed gem to
 // take it out.
+// Currency: a stack sits in one cell with its count at the top left. A stack dropped on a
+// stack of the same kind fills it (the rest stays on the cursor); Shift + click takes one
+// off a stack. Right click on an orb starts using it: the cursor shows the orb, a left click
+// on an item it can change applies it (the stack loses one), a second right click or Escape
+// stops.
 public class InventoryPanel extends Window {
     private static final String ART = "poe/ui/inventory/";
     // Layout in picture pixels (the panel is 969 wide).
@@ -49,6 +54,9 @@ public class InventoryPanel extends Window {
     private static final Color MAGIC_BACK = new Color(26, 26, 64);
     private static final Color RARE_BACK = new Color(58, 52, 20);
     private static final int TEXT_SIZE = 28;
+    // Stack counts: white with a dark shadow at the cell's top left, as in the game.
+    private static final int COUNT_SIZE = 22;
+    private static final Color COUNT_SHADOW = new Color(0, 0, 0, 220);
 
     private static final String SOCKETS = "poe/ui/sockets/ItemsSocket";
     // Socket pictures by colour, and the link pictures (across and up/down).
@@ -69,12 +77,23 @@ public class InventoryPanel extends Window {
     private int pickedColumn = -1;
     private int pickedRow = -1;
     private EquipmentSlot pickedSlot;
+    // Rolls the modifiers when an orb is used.
+    private final ItemGenerator orbs;
+    // The stack of the orb being used (it stays in the bag until applied), or null.
+    private Item using;
+    // Shift: a click on a stack takes one off it.
+    private boolean splitKeyHeld;
 
     public InventoryPanel(Inventory inventory, Equipment equipment) {
+        this(inventory, equipment, new ItemGenerator(new java.util.Random()));
+    }
+
+    public InventoryPanel(Inventory inventory, Equipment equipment, ItemGenerator orbs) {
         super((int) Math.round(WIDTH * INVENTORY_SCALE), Config.GAME_HEIGHT, (int) Math.round(TITLE_HEIGHT * INVENTORY_SCALE),
                 Config.GAME_WIDTH - (int) Math.round(WIDTH * INVENTORY_SCALE), 0, INVENTORY_SCALE, false, true);
         this.inventory = inventory;
         this.equipment = equipment;
+        this.orbs = orbs;
         for (SocketColour colour : SocketColour.values()) {
             socketPictures.put(colour, scaledPicture(ImageLoader.load(SOCKETS + colour.getArt() + ".png")));
         }
@@ -82,10 +101,15 @@ public class InventoryPanel extends Window {
         linkDown = turned(linkAcross);
     }
 
-    // A right click: takes the gem out of the socket under the cursor (onto the cursor).
+    // A right click: stops using an orb; takes the gem out of the socket under the cursor
+    // (onto the cursor); or starts using the orb under the cursor.
     public boolean rightPress(int x, int y) {
         if (!isOpen()) {
             return false;
+        }
+        if (using != null) {
+            stopUsing();
+            return true;
         }
         Item.Socket socket = socketAt(x, y);
         if (socket != null && socket.getGem() != null && held == null) {
@@ -93,7 +117,51 @@ public class InventoryPanel extends Window {
             remember(null, -1, -1, null);
             return true;
         }
+        if (held == null && isOverGrid(x, y)) {
+            Inventory.Placed placed = inventory.at(columnAt(x), rowAt(y));
+            if (placed != null && placed.item().getBase().isCurrency()) {
+                ItemBase base = placed.item().getBase();
+                if (ItemGenerator.isOrb(base)) {
+                    using = placed.item();
+                } else if (base == ItemBase.SCROLL_OF_WISDOM || base == ItemBase.PORTAL_SCROLL) {
+                    // Identifying and portals come later.
+                    System.out.println(base.getDisplayName() + ": no use yet");
+                }
+                return true;
+            }
+        }
         return contains(x, y);
+    }
+
+    // The orb stack being used (the cursor shows it), or null.
+    public Item getUsing() {
+        return using;
+    }
+
+    public boolean isUsing() {
+        return using != null;
+    }
+
+    // Stops using the orb: nothing is spent.
+    public void stopUsing() {
+        using = null;
+    }
+
+    // Shift held: a click on a stack takes one item off it.
+    public void setSplitKeyHeld(boolean held) {
+        splitKeyHeld = held;
+    }
+
+    @Override
+    public void toggle() {
+        super.toggle();
+        stopUsing();
+    }
+
+    @Override
+    public void close() {
+        super.close();
+        stopUsing();
     }
 
     // The item on the cursor, or null.
@@ -115,6 +183,10 @@ public class InventoryPanel extends Window {
         lastClickTime = time;
         lastClickX = x;
         lastClickY = y;
+        if (using != null) {
+            useOn(itemUnder(x, y));
+            return contains(x, y);
+        }
         if (held != null && held.getKind() == Item.Kind.GEM) {
             Item.Socket socket = socketAt(x, y);
             if (socket != null) {
@@ -156,18 +228,80 @@ public class InventoryPanel extends Window {
         }
     }
 
+    // The orb in use on the item clicked: applied if it can change it (the stack loses one
+    // and the orb is put away), else nothing happens and the orb stays on the cursor.
+    private void useOn(Item target) {
+        if (placedOf(using) == null) {
+            stopUsing();
+            return;
+        }
+        if (target == null || target == using || !orbs.applyOrb(using.getBase(), target)) {
+            return;
+        }
+        equipment.refresh(target);
+        using.setStackSize(using.getStackSize() - 1);
+        if (using.getStackSize() == 0) {
+            inventory.remove(using);
+        }
+        stopUsing();
+    }
+
+    // The bag's entry of an item, or null.
+    private Inventory.Placed placedOf(Item item) {
+        for (Inventory.Placed placed : inventory.getItems()) {
+            if (placed.item() == item) {
+                return placed;
+            }
+        }
+        return null;
+    }
+
+    // The equipped or bag item at a point (not a gem in a socket), or null.
+    private Item itemUnder(int x, int y) {
+        EquipmentSlot slot = slotAt(x, y);
+        if (slot != null) {
+            return equipment.get(slot);
+        }
+        if (isOverGrid(x, y)) {
+            Inventory.Placed placed = inventory.at(columnAt(x), rowAt(y));
+            return placed == null ? null : placed.item();
+        }
+        return null;
+    }
+
     private void clickGrid(int x, int y) {
         if (held == null) {
             Inventory.Placed placed = inventory.at(columnAt(x), rowAt(y));
-            if (placed != null) {
-                inventory.remove(placed.item());
-                held = placed.item();
-                remember(held, placed.column(), placed.row(), null);
+            if (placed == null) {
+                return;
             }
+            if (splitKeyHeld && placed.item().getStackSize() >= 2) {
+                // Shift + click: one comes off the stack (the game asks how many; one here).
+                placed.item().setStackSize(placed.item().getStackSize() - 1);
+                held = new Item(placed.item().getBase());
+                remember(held, -1, -1, null);
+                return;
+            }
+            inventory.remove(placed.item());
+            held = placed.item();
+            remember(held, placed.column(), placed.row(), null);
             return;
         }
         Point cell = targetCell(held, x, y);
         List<Inventory.Placed> inTheWay = inventory.overlapping(held, cell.x, cell.y);
+        // A stack dropped on a stack of the same kind fills it; what doesn't fit stays held.
+        // On a full stack nothing changes (no swap).
+        if (inTheWay.size() == 1 && inTheWay.get(0).item().stacksWith(held)) {
+            if (inTheWay.get(0).item().isFullStack()) {
+                return;
+            }
+            inventory.merge(inTheWay.get(0), held);
+            if (held.getStackSize() == 0) {
+                held = null;
+            }
+            remember(null, -1, -1, null);
+            return;
+        }
         if (!inventory.fits(held, cell.x, cell.y, inTheWay.size() == 1 ? inTheWay.get(0).item() : null)) {
             return;
         }
@@ -176,6 +310,7 @@ public class InventoryPanel extends Window {
             inventory.remove(swapped);
         }
         inventory.place(held, cell.x, cell.y);
+        inventory.joinFullStack(new Inventory.Placed(held, cell.x, cell.y));
         held = swapped;
         remember(null, -1, -1, null);
     }
@@ -253,6 +388,7 @@ public class InventoryPanel extends Window {
     }
 
     // The item on the cursor; drawn last, above everything else on the screen.
+    // An orb in use is drawn the same way, centred on the cursor (it stays in the bag until used).
     public void drawHeld(Canvas canvas, int mouseX, int mouseY) {
         if (held != null) {
             BufferedImage picture = ItemArt.of(held.getBase());
@@ -260,10 +396,15 @@ public class InventoryPanel extends Window {
             int y = mouseY - picture.getHeight() / 2;
             canvas.drawImage(picture, x, y);
             drawSockets(canvas, held, new Rectangle(x, y, picture.getWidth(), picture.getHeight()));
+            drawCount(canvas, held, x, y);
+        } else if (using != null && isOpen()) {
+            BufferedImage orb = ItemArt.of(using.getBase());
+            canvas.drawImage(orb, mouseX - orb.getWidth() / 2, mouseY - orb.getHeight() / 2);
         }
     }
 
-    // The item under the cursor (for its tooltip), or null.
+    // The item under the cursor (for its tooltip), or null. While an orb is in use the
+    // tooltips stay, to see what it would change.
     public Item itemAt(int mouseX, int mouseY) {
         if (!isOpen() || held != null) {
             return null;
@@ -272,15 +413,7 @@ public class InventoryPanel extends Window {
         if (socket != null && socket.getGem() != null) {
             return socket.getGem();
         }
-        EquipmentSlot slot = slotAt(mouseX, mouseY);
-        if (slot != null) {
-            return equipment.get(slot);
-        }
-        if (isOverGrid(mouseX, mouseY)) {
-            Inventory.Placed placed = inventory.at(columnAt(mouseX), rowAt(mouseY));
-            return placed == null ? null : placed.item();
-        }
-        return null;
+        return itemUnder(mouseX, mouseY);
     }
 
     // Where the held item would go (green: it can, red: it can't), or the cell under the cursor.
@@ -309,7 +442,8 @@ public class InventoryPanel extends Window {
         if (held != null) {
             Point cell = targetCell(held, mouseX, mouseY);
             List<Inventory.Placed> inTheWay = inventory.overlapping(held, cell.x, cell.y);
-            boolean ok = inventory.fits(held, cell.x, cell.y, inTheWay.size() == 1 ? inTheWay.get(0).item() : null);
+            boolean ok = inventory.fits(held, cell.x, cell.y, inTheWay.size() == 1 ? inTheWay.get(0).item() : null)
+                    && !(inTheWay.size() == 1 && inTheWay.get(0).item().stacksWith(held) && inTheWay.get(0).item().isFullStack());
             canvas.drawRectangle(cellX(cell.x), cellY(cell.y), cellX(cell.x + held.getWidth()) - cellX(cell.x),
                     cellY(cell.y + held.getHeight()) - cellY(cell.y), ok ? CAN_PLACE : CANNOT_PLACE);
         } else if (inventory.at(columnAt(mouseX), rowAt(mouseY)) == null) {
@@ -331,6 +465,24 @@ public class InventoryPanel extends Window {
         BufferedImage picture = ItemArt.of(item.getBase());
         canvas.drawImage(picture, x + (width - picture.getWidth()) / 2, y + (height - picture.getHeight()) / 2);
         drawSockets(canvas, item, new Rectangle(x, y, width, height));
+        drawCount(canvas, item, x, y);
+    }
+
+    // A stack of 2 or more: its count at the top left of the cell.
+    private static void drawCount(Canvas canvas, Item item, int x, int y) {
+        if (item.getStackSize() < 2) {
+            return;
+        }
+        canvas.setFontSize(COUNT_SIZE);
+        String count = String.valueOf(item.getStackSize());
+        int textX = x + 4;
+        int textY = y + COUNT_SIZE - 1;
+        // A dark outline all round, so the digits read over the item's picture too.
+        canvas.drawString(textX + 1, textY + 1, count, COUNT_SHADOW);
+        canvas.drawString(textX - 1, textY + 1, count, COUNT_SHADOW);
+        canvas.drawString(textX + 1, textY - 1, count, COUNT_SHADOW);
+        canvas.drawString(textX - 1, textY - 1, count, COUNT_SHADOW);
+        canvas.drawString(textX, textY, count, Color.WHITE);
     }
 
     // The sockets of an item drawn over it, with their links and the gems in them.
@@ -454,6 +606,29 @@ public class InventoryPanel extends Window {
         int r = (int) Math.round(row);
         return new Point(Math.max(0, Math.min(Inventory.COLUMNS - item.getWidth(), c)),
                 Math.max(0, Math.min(Inventory.ROWS - item.getHeight(), r)));
+    }
+
+    // Where the bottom of a tooltip goes for the bag item under the cursor: above the item's
+    // cells, so the tooltip doesn't hide it (or its stack count).
+    public int tooltipBottom(int mouseX, int mouseY) {
+        if (isOverGrid(mouseX, mouseY)) {
+            Inventory.Placed placed = inventory.at(columnAt(mouseX), rowAt(mouseY));
+            if (placed != null) {
+                return Math.min(mouseY, cellY(placed.row()));
+            }
+        }
+        return mouseY;
+    }
+
+    // The middle of a bag cell on the screen (for scripted clicks).
+    public Point cellCentre(int column, int row) {
+        return new Point((cellX(column) + cellX(column + 1)) / 2, (cellY(row) + cellY(row + 1)) / 2);
+    }
+
+    // The middle of an equipment slot on the screen (for scripted clicks).
+    public Point slotCentre(EquipmentSlot slot) {
+        Rectangle frame = screenFrame(slot);
+        return new Point(frame.x + frame.width / 2, frame.y + frame.height / 2);
     }
 
     private boolean isOverGrid(int x, int y) {

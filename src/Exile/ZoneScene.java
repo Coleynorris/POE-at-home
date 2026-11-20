@@ -409,6 +409,11 @@ public class ZoneScene extends Scene {
 
     // Escape closes the key binding screen if it is open (then it doesn't quit the game).
     public boolean takeEscape() {
+        // Escape stops using a currency orb first (nothing is spent).
+        if (inventoryPanel.isUsing()) {
+            inventoryPanel.stopUsing();
+            return true;
+        }
         if (keyBindingPanel.isOpen()) {
             keyBindingPanel.close();
             return true;
@@ -476,6 +481,8 @@ public class ZoneScene extends Scene {
         boolean left = mouse.isLeftPressed();
         int mx = mouse.getX();
         int my = mouse.getY();
+        // Shift + click on a stack in the bag takes one off it.
+        inventoryPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
         if (left && !leftWasPressed && player.isDead()) {
             clickWhileDead(mx, my);
         } else if (left && !leftWasPressed) {
@@ -492,6 +499,11 @@ public class ZoneScene extends Scene {
             }
             if (!clickTaken && inventoryPanel.getHeld() != null) {
                 dropHeldItem();
+                clickTaken = true;
+            }
+            // A click outside the windows while an orb is in use puts the orb away.
+            if (!clickTaken && inventoryPanel.isUsing()) {
+                inventoryPanel.stopUsing();
                 clickTaken = true;
             }
             if (!clickTaken) {
@@ -917,7 +929,7 @@ public class ZoneScene extends Scene {
         inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
         // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
-        int tooltipBottom = mouse.getY();
+        int tooltipBottom = hovered == null ? mouse.getY() : inventoryPanel.tooltipBottom(mouse.getX(), mouse.getY());
         if (hovered == null && inventoryPanel.getHeld() == null && !inventoryPanel.contains(mouse.getX(), mouse.getY())
                 && !characterPanel.contains(mouse.getX(), mouse.getY())
                 && !keyBindingPanel.contains(mouse.getX(), mouse.getY())) {
@@ -973,6 +985,10 @@ public class ZoneScene extends Scene {
 
     public Hud getHud() {
         return hud;
+    }
+
+    public InventoryPanel getInventoryPanel() {
+        return inventoryPanel;
     }
 
     // The living monster under the mouse (the front-most one), for its name plate; none

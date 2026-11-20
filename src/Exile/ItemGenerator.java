@@ -52,16 +52,19 @@ public class ItemGenerator {
     private static final double GREEN_SOCKET = 0.15;
     private static final double LINK_CHANCE = 0.4;
 
+    // The bases a random item is picked from: all but the currencies other than the Scroll of
+    // Wisdom (currency drops come later; the list stays as it was before they were added).
+    private static final List<ItemBase> DROP_BASES = dropBases();
+
     // A random item: sometimes a gem; else any base, 60% normal, 30% magic, 10% rare.
     public Item random() {
         if (random.nextDouble() < GEM_CHANCE) {
             GemType[] gems = GemType.values();
             return gem(gems[random.nextInt(gems.length)]);
         }
-        ItemBase[] bases = ItemBase.values();
         ItemBase base;
         do {
-            base = bases[random.nextInt(bases.length)];
+            base = DROP_BASES.get(random.nextInt(DROP_BASES.size()));
         } while (base.getGem() != null);
         double roll = random.nextDouble();
         Rarity rarity = !base.canHaveModifiers() ? Rarity.NORMAL
@@ -113,39 +116,144 @@ public class ItemGenerator {
             return new Item(base);
         }
         int count = rarity.getMinModifiers() + random.nextInt(rarity.getMaxModifiers() - rarity.getMinModifiers() + 1);
+        // At most 1 prefix and 1 suffix on a magic item, 3 and 3 on a rare (Rarity table
+        // MaxPrefix, MaxSuffix).
         int prefixesLeft = rarity == Rarity.MAGIC ? 1 : 3;
         int suffixesLeft = prefixesLeft;
+        List<AffixType> pool = poolFor(base);
+        List<Item.Affix> affixes = new ArrayList<>();
+        while (affixes.size() < count && !pool.isEmpty()) {
+            AffixType type = pool.remove(random.nextInt(pool.size()));
+            if (type.prefix() ? prefixesLeft == 0 : suffixesLeft == 0) {
+                continue;
+            }
+            affixes.add(roll(type));
+            if (type.prefix()) {
+                prefixesLeft--;
+            } else {
+                suffixesLeft--;
+            }
+        }
+        // Prefixes are listed first in the tooltip, as in the game.
+        affixes.sort((a, b) -> Boolean.compare(b.prefix(), a.prefix()));
+        String name = rarity == Rarity.RARE ? rareName(base) : magicName(base, affixes);
+        return new Item(base, rarity, name, affixes);
+    }
+
+    // The modifiers that can roll on a base.
+    private static List<AffixType> poolFor(ItemBase base) {
         List<AffixType> pool = new ArrayList<>();
         for (AffixType type : AFFIXES) {
             if (type.kinds() == null || type.kinds().contains(base.getKind())) {
                 pool.add(type);
             }
         }
-        List<Item.Affix> affixes = new ArrayList<>();
-        String prefixName = null;
-        String suffixName = null;
-        while (affixes.size() < count && !pool.isEmpty()) {
-            AffixType type = pool.remove(random.nextInt(pool.size()));
-            if (type.prefix() ? prefixesLeft == 0 : suffixesLeft == 0) {
-                continue;
-            }
-            int value = type.min() + random.nextInt(type.max() - type.min() + 1);
-            affixes.add(new Item.Affix(new Modifier(type.stat(), type.type(), value, "item"),
-                    String.format(type.text(), value), type.prefix()));
-            if (type.prefix()) {
-                prefixesLeft--;
-                prefixName = type.name();
+        return pool;
+    }
+
+    private Item.Affix roll(AffixType type) {
+        int value = type.min() + random.nextInt(type.max() - type.min() + 1);
+        return new Item.Affix(new Modifier(type.stat(), type.type(), value, "item"),
+                String.format(type.text(), value), type.prefix(), type.name());
+    }
+
+    // "Hale Iron Hat of the Brute": the prefix's word, the base name, the suffix's word.
+    private static String magicName(ItemBase base, List<Item.Affix> affixes) {
+        String prefix = "";
+        String suffix = "";
+        for (Item.Affix affix : affixes) {
+            if (affix.prefix()) {
+                prefix = affix.name() + " ";
             } else {
-                suffixesLeft--;
-                suffixName = type.name();
+                suffix = " " + affix.name();
             }
         }
-        // Prefixes are listed first in the tooltip, as in the game.
-        affixes.sort((a, b) -> Boolean.compare(b.prefix(), a.prefix()));
-        String name = rarity == Rarity.RARE ? rareName(base)
-                : (prefixName == null ? "" : prefixName + " ") + base.getDisplayName()
-                + (suffixName == null ? "" : " " + suffixName);
-        return new Item(base, rarity, name, affixes);
+        return prefix + base.getDisplayName() + suffix;
+    }
+
+    // Uses a currency orb on an item (CurrencyItems Description, Rarity table counts):
+    // Transmutation: normal -> magic; Augmentation: a magic item with one modifier gets one of
+    // the other kind; Alteration: a magic item's modifiers are rolled again; Alchemy: normal ->
+    // rare; Scouring: magic or rare -> normal. The item is changed in place, so it keeps its
+    // sockets, links and gems. Returns false (nothing changed) if the orb can't go on it.
+    public boolean applyOrb(ItemBase orb, Item item) {
+        if (!canApply(orb, item)) {
+            return false;
+        }
+        ItemBase base = item.getBase();
+        switch (orb) {
+            case ORB_OF_TRANSMUTATION, ORB_OF_ALTERATION -> reroll(item, Rarity.MAGIC);
+            case ORB_OF_ALCHEMY -> reroll(item, Rarity.RARE);
+            case ORB_OF_SCOURING -> item.change(Rarity.NORMAL, base.getDisplayName(), List.of());
+            case ORB_OF_AUGMENTATION -> {
+                boolean hasPrefix = item.getAffixes().get(0).prefix();
+                List<AffixType> pool = new ArrayList<>();
+                for (AffixType type : poolFor(base)) {
+                    if (type.prefix() != hasPrefix) {
+                        pool.add(type);
+                    }
+                }
+                List<Item.Affix> affixes = new ArrayList<>(item.getAffixes());
+                affixes.add(roll(pool.get(random.nextInt(pool.size()))));
+                affixes.sort((a, b) -> Boolean.compare(b.prefix(), a.prefix()));
+                item.change(Rarity.MAGIC, magicName(base, affixes), affixes);
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // True if the orb would change the item (the "left click a normal / magic item" of its directions).
+    public static boolean canApply(ItemBase orb, Item item) {
+        if (!item.getBase().canHaveModifiers()) {
+            return false;
+        }
+        Rarity rarity = item.getRarity();
+        return switch (orb) {
+            case ORB_OF_TRANSMUTATION, ORB_OF_ALCHEMY -> rarity == Rarity.NORMAL;
+            case ORB_OF_ALTERATION -> rarity == Rarity.MAGIC;
+            case ORB_OF_AUGMENTATION -> rarity == Rarity.MAGIC && item.getAffixes().size() == 1
+                    && hasOtherKind(item);
+            case ORB_OF_SCOURING -> rarity == Rarity.MAGIC || rarity == Rarity.RARE;
+            default -> false;
+        };
+    }
+
+    // True for the currencies that are used on an item (right click, then left click the item).
+    public static boolean isOrb(ItemBase base) {
+        return switch (base) {
+            case ORB_OF_TRANSMUTATION, ORB_OF_AUGMENTATION, ORB_OF_ALTERATION, ORB_OF_ALCHEMY, ORB_OF_SCOURING -> true;
+            default -> false;
+        };
+    }
+
+    // An Augmentation needs a modifier of the kind the item lacks that can roll on its base.
+    private static boolean hasOtherKind(Item item) {
+        boolean hasPrefix = item.getAffixes().get(0).prefix();
+        for (AffixType type : poolFor(item.getBase())) {
+            if (type.prefix() != hasPrefix) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // New modifiers and name for the rarity, through the same path as a random item.
+    private void reroll(Item item, Rarity rarity) {
+        Item fresh = makeWithoutSockets(item.getBase(), rarity);
+        item.change(rarity, fresh.getName(), fresh.getAffixes());
+    }
+
+    private static List<ItemBase> dropBases() {
+        List<ItemBase> bases = new ArrayList<>();
+        for (ItemBase base : ItemBase.values()) {
+            if (!base.isCurrency() || base == ItemBase.SCROLL_OF_WISDOM) {
+                bases.add(base);
+            }
+        }
+        return bases;
     }
 
     private String rareName(ItemBase base) {

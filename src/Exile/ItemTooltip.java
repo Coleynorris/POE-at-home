@@ -23,6 +23,19 @@ public final class ItemTooltip {
     private static final Color MOD = new Color(136, 136, 255);
     // Gem names are this teal in the game.
     public static final Color GEM = new Color(27, 162, 155);
+    // Currency names are this beige in the game.
+    public static final Color CURRENCY = new Color(170, 158, 130);
+    // Currency texts longer than this are wrapped onto more lines.
+    private static final int WRAP_WIDTH = 520;
+    // Currency tooltips at the game's 1080p scale: a name of about 20 px and text of about
+    // 16 px (a third of an inventory cell), the header pieces scaled down to match.
+    private static final int CURRENCY_NAME_SIZE = 20;
+    private static final int CURRENCY_TEXT_SIZE = 16;
+    private static final int CURRENCY_LINE = 22;
+    private static final int SEPARATOR_GAP = 9;
+    private static final double CURRENCY_HEADER_SCALE = 0.65;
+    private static BufferedImage[] currencyHeader;
+    private static BufferedImage currencySeparator;
 
     private static final EnumMap<Rarity, BufferedImage[]> HEADERS = new EnumMap<>(Rarity.class);
     private static final EnumMap<Rarity, BufferedImage> SEPARATORS = new EnumMap<>(Rarity.class);
@@ -32,6 +45,10 @@ public final class ItemTooltip {
 
     // Draws the box for the item near (mouseX, mouseY), kept inside the screen.
     public static void draw(Canvas canvas, Item item, int mouseX, int mouseY) {
+        if (item.getBase().isCurrency()) {
+            drawCurrency(canvas, item, mouseX, mouseY);
+            return;
+        }
         BufferedImage[] header = header(item.getRarity());
         boolean twoLines = item.getRarity() == Rarity.RARE;
         List<String> lines = new java.util.ArrayList<>();
@@ -122,6 +139,118 @@ public final class ItemTooltip {
                 centred(canvas, mod, x, width, lineY, MOD);
             }
         }
+    }
+
+    // Currency, as in the game: the currency header with the name, "Stack Size: n / max", then
+    // the description in blue and the directions in grey, each under a separator (texts from
+    // the CurrencyItems table). Long lines are wrapped.
+    private static void drawCurrency(Canvas canvas, Item item, int mouseX, int mouseY) {
+        Currency currency = item.getBase().getCurrency();
+        BufferedImage[] header = currencyHeader();
+        String label = "Stack Size: ";
+        String value = item.getStackSize() + " / " + item.getMaxStackSize();
+        canvas.setFontSize(CURRENCY_TEXT_SIZE);
+        List<String> description = wrap(canvas, currency.description());
+        List<String> directions = wrap(canvas, currency.directions());
+        int width = canvas.getTextWidth(label + value);
+        for (String line : description) {
+            width = Math.max(width, canvas.getTextWidth(line));
+        }
+        for (String line : directions) {
+            width = Math.max(width, canvas.getTextWidth(line));
+        }
+        canvas.setFontSize(CURRENCY_NAME_SIZE);
+        width = Math.max(width, canvas.getTextWidth(item.getName()) + 2 * header[0].getWidth());
+        width = Math.max(width + 2 * PADDING, 240);
+        int sections = (description.isEmpty() ? 0 : 1) + (directions.isEmpty() ? 0 : 1);
+        int bodyHeight = PADDING / 2 + CURRENCY_LINE + sections * SEPARATOR_GAP
+                + CURRENCY_LINE * (description.size() + directions.size()) + PADDING / 2;
+        int height = header[0].getHeight() + bodyHeight;
+        int x = Math.max(4, Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4));
+        int y = Math.max(4, Math.min(mouseY - height - 12, Config.GAME_HEIGHT - height - 4));
+
+        drawHeader(canvas, header, x, y, width);
+        canvas.setFontSize(CURRENCY_NAME_SIZE);
+        centred(canvas, item.getName(), x, width, y + header[0].getHeight() / 2 + 7, CURRENCY);
+        canvas.drawRectangle(x, y + header[0].getHeight(), width, bodyHeight, BACK);
+        canvas.setFontSize(CURRENCY_TEXT_SIZE);
+        int lineY = y + header[0].getHeight() + PADDING / 2 + CURRENCY_LINE - 5;
+        // "Stack Size:" in grey and the count in white, centred together.
+        int labelX = x + (width - canvas.getTextWidth(label + value)) / 2;
+        canvas.drawString(labelX, lineY, label, GREY);
+        canvas.drawString(labelX + canvas.getTextWidth(label), lineY, value, Color.WHITE);
+        lineY = section(canvas, description, x, width, lineY, MOD);
+        section(canvas, directions, x, width, lineY, GREY);
+    }
+
+    // A separator, then the lines under it; returns the last line's baseline.
+    private static int section(Canvas canvas, List<String> lines, int x, int width, int lineY, Color colour) {
+        if (lines.isEmpty()) {
+            return lineY;
+        }
+        BufferedImage separator = currencySeparator();
+        int sepWidth = Math.min(separator.getWidth(), width - 20);
+        canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 6, sepWidth, separator.getHeight());
+        lineY += SEPARATOR_GAP;
+        for (String line : lines) {
+            lineY += CURRENCY_LINE;
+            centred(canvas, line, x, width, lineY, colour);
+        }
+        return lineY;
+    }
+
+    // Words put on lines no wider than WRAP_WIDTH (in the current font); none for an empty text.
+    private static List<String> wrap(Canvas canvas, String text) {
+        List<String> lines = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (word.isEmpty()) {
+                continue;
+            }
+            String longer = line.isEmpty() ? word : line + " " + word;
+            if (!line.isEmpty() && canvas.getTextWidth(longer) > WRAP_WIDTH) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(longer);
+            }
+        }
+        if (!line.isEmpty()) {
+            lines.add(line.toString());
+        }
+        return lines;
+    }
+
+    // Header: left end, middle repeated, right end.
+    private static void drawHeader(Canvas canvas, BufferedImage[] header, int x, int y, int width) {
+        canvas.drawImage(header[0], x, y);
+        int right = x + width - header[2].getWidth();
+        for (int mx = x + header[0].getWidth(); mx < right; mx += header[1].getWidth()) {
+            int piece = Math.min(header[1].getWidth(), right - mx);
+            canvas.drawImage(header[1], new Rectangle(0, 0, piece, header[1].getHeight()), mx, y);
+        }
+        canvas.drawImage(header[2], right, y);
+        canvas.setFontSize(NAME_SIZE);
+    }
+
+    private static synchronized BufferedImage[] currencyHeader() {
+        if (currencyHeader == null) {
+            String name = ART + "ItemsHeaderCurrency";
+            currencyHeader = new BufferedImage[]{smaller(ImageLoader.load(name + "Left.png")),
+                    smaller(ImageLoader.load(name + "Middle.png")), smaller(ImageLoader.load(name + "Right.png"))};
+            currencySeparator = ImageLoader.load(ART + "ItemsSeparatorCurrency.png");
+        }
+        return currencyHeader;
+    }
+
+    private static BufferedImage smaller(BufferedImage image) {
+        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * CURRENCY_HEADER_SCALE),
+                (int) Math.round(image.getHeight() * CURRENCY_HEADER_SCALE));
+    }
+
+    private static synchronized BufferedImage currencySeparator() {
+        currencyHeader();
+        return currencySeparator;
     }
 
     private static void centred(Canvas canvas, String text, int x, int width, int y, Color colour) {

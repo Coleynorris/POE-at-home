@@ -1,0 +1,24 @@
+# Stackable currency, from PoE 1's CurrencyItems table (StackSize, Description, Directions,
+# FullStack_BaseItemTypesKey) and BaseItemTypes (Name). Pictures: ItemVisualIdentity DDSFile,
+# Art/2DItems/Currency/<file>.dds dumped to PNG, in resources/poe/items. Fields are separated by tabs;
+# "-" is an empty field.
+#
+# currency <Id> <Name> <StackSize> <picture> <becomes, when the stack is full> <Description> <Directions>
+#   CurrencyItems row 2
+currency	CurrencyIdentification	Scroll of Wisdom	40	scroll_of_wisdom	-	Identifies an item	Right click this item then left click an unidentified item to apply it.
+#   CurrencyItems row 17
+currency	CurrencyPortal	Portal Scroll	40	portal_scroll	-	Creates a portal to town	Right click on this item to use it.
+#   CurrencyItems row 9
+currency	CurrencyUpgradeToMagic	Orb of Transmutation	40	orb_of_transmutation	-	Upgrades a normal item to a magic item	Right click this item then left click a normal item to apply it.
+#   CurrencyItems row 12
+currency	CurrencyAddModToMagic	Orb of Augmentation	30	orb_of_augmentation	-	Augments a magic item with a new random modifier	Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers.
+#   CurrencyItems row 13
+currency	CurrencyRerollMagic	Orb of Alteration	20	orb_of_alteration	-	Reforges a magic item with new random modifiers	Right click this item then left click a magic item to apply it.
+#   CurrencyItems row 10
+currency	CurrencyUpgradeToRare	Orb of Alchemy	20	orb_of_alchemy	-	Upgrades a normal item to a rare item	Right click this item then left click a normal item to apply it.
+#   CurrencyItems row 14
+currency	CurrencyConvertToNormal	Orb of Scouring	30	orb_of_scouring	-	Removes all modifiers from an item	Right click this item then left click on a magic or rare item to apply it.
+#   CurrencyItems row 32 (FullStack_BaseItemTypesKey: CurrencyIdentification)
+currency	CurrencyIdentificationShard	Scroll Fragment	5	scroll_fragment	CurrencyIdentification	-	A stack of 5 fragments becomes a Scroll of Wisdom.
+#   CurrencyItems row 33 (FullStack_BaseItemTypesKey: CurrencyUpgradeToMagic)
+currency	CurrencyUpgradeToMagicShard	Transmutation Shard	20	transmutation_shard	CurrencyUpgradeToMagic	-	A stack of 20 shards becomes an Orb of Transmutation.

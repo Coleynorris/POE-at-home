@@ -32,7 +32,17 @@ public enum ItemBase {
     // Flasks table row 38: no life or mana, buff flask_utility_sprint with value 40 (% increased
     // movement speed) for RecoveryTime 60 = 6.0 s; ComponentCharges 60 held, 30 per drink.
     QUICKSILVER_FLASK("Quicksilver Flask", "quicksilver_flask", 6.0, 60, 30, 40),
-    SCROLL_OF_WISDOM("Scroll of Wisdom", Item.Kind.OTHER, 1, 1, "scroll_of_wisdom"),
+    // Currency (1 x 1, stackable): name, stack size, texts and picture come from
+    // resources/currency.txt (CurrencyItems table), found by the BaseItemTypes id.
+    SCROLL_OF_WISDOM("CurrencyIdentification"),
+    PORTAL_SCROLL("CurrencyPortal"),
+    ORB_OF_TRANSMUTATION("CurrencyUpgradeToMagic"),
+    ORB_OF_AUGMENTATION("CurrencyAddModToMagic"),
+    ORB_OF_ALTERATION("CurrencyRerollMagic"),
+    ORB_OF_ALCHEMY("CurrencyUpgradeToRare"),
+    ORB_OF_SCOURING("CurrencyConvertToNormal"),
+    SCROLL_FRAGMENT("CurrencyIdentificationShard"),
+    TRANSMUTATION_SHARD("CurrencyUpgradeToMagicShard"),
     // Gems (1 x 1).
     HEAVY_STRIKE_GEM(GemType.HEAVY_STRIKE),
     GROUND_SLAM_GEM(GemType.GROUND_SLAM),
@@ -60,9 +70,32 @@ public enum ItemBase {
     private final int criticalChance;
     private final int reach;
     private final GemType gem;
+    private final Currency currency;
 
     ItemBase(String displayName, Item.Kind kind, int width, int height, String picture) {
         this(displayName, kind, width, height, picture, 0, 0, 0, 0, 0);
+    }
+
+    // A currency base: its row of resources/currency.txt.
+    ItemBase(String currencyId) {
+        this.currency = Currency.get(currencyId);
+        this.displayName = currency.name();
+        this.kind = Item.Kind.OTHER;
+        this.width = 1;
+        this.height = 1;
+        this.picture = currency.picture();
+        this.lifePerUse = 0;
+        this.manaPerUse = 0;
+        this.recoverySeconds = 0;
+        this.maxCharges = 0;
+        this.chargesPerUse = 0;
+        this.movementSpeedPercent = 0;
+        this.minDamage = 0;
+        this.maxDamage = 0;
+        this.attackTimeMillis = 0;
+        this.criticalChance = 0;
+        this.reach = 0;
+        this.gem = null;
     }
 
     // A weapon base.
@@ -85,6 +118,7 @@ public enum ItemBase {
         this.criticalChance = criticalChance;
         this.reach = reach;
         this.gem = null;
+        this.currency = null;
     }
 
     // A gem base.
@@ -106,6 +140,7 @@ public enum ItemBase {
         this.criticalChance = 0;
         this.reach = 0;
         this.gem = gem;
+        this.currency = null;
     }
 
     // A life or mana flask base (1 x 2 cells).
@@ -139,6 +174,34 @@ public enum ItemBase {
         this.criticalChance = 0;
         this.reach = 0;
         this.gem = null;
+        this.currency = null;
+    }
+
+    // The currency row of this base, or null if it is not currency.
+    public Currency getCurrency() {
+        return currency;
+    }
+
+    public boolean isCurrency() {
+        return currency != null;
+    }
+
+    // How many of this base share one cell: the currency's stack size, else 1.
+    public int getMaxStack() {
+        return currency == null ? 1 : currency.stackSize();
+    }
+
+    // Shards and fragments: the currency a full stack turns into; else null.
+    public ItemBase getFullStackBase() {
+        if (currency == null || currency.becomes() == null) {
+            return null;
+        }
+        for (ItemBase base : values()) {
+            if (base.currency != null && base.currency.id().equals(currency.becomes())) {
+                return base;
+            }
+        }
+        throw new IllegalStateException("No base for currency " + currency.becomes());
     }
 
     public int getMinDamage() {

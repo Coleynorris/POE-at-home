@@ -51,6 +51,25 @@ public class Equipment {
         return old;
     }
 
+    // The slot the item is worn in, or null.
+    public EquipmentSlot slotOf(Item item) {
+        for (EquipmentSlot slot : items.keySet()) {
+            if (items.get(slot) == item) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    // An equipped item's modifiers changed (a currency orb): its stats are put in again.
+    public void refresh(Item item) {
+        EquipmentSlot slot = slotOf(item);
+        if (slot != null) {
+            stats.removeSource(source(slot));
+            stats.addAll(item.modifiersFrom(source(slot)));
+        }
+    }
+
     // The slot a double click sends the item to: an empty slot that takes it, else the
     // first slot that takes it (swapping); null if none can.
     public EquipmentSlot bestSlotFor(Item item) {

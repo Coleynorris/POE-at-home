@@ -38,14 +38,18 @@ public class Item {
         }
     }
 
-    // A modifier with its tooltip text, e.g. "+12 to maximum Life".
-    public record Affix(Modifier modifier, String text, boolean prefix) {
+    // A modifier with its tooltip text, e.g. "+12 to maximum Life", and the word it puts
+    // in a magic item's name ("Hale", "of the Brute").
+    public record Affix(Modifier modifier, String text, boolean prefix, String name) {
     }
 
     private final ItemBase base;
-    private final Rarity rarity;
-    private final String name;
+    // Rarity, name and modifiers change when a currency orb is used on the item.
+    private Rarity rarity;
+    private String name;
     private final List<Affix> affixes;
+    // Currency: how many share the cell (1 to the base's stack size); 1 for everything else.
+    private int stackSize = 1;
     // Flasks only: charges left, with parts of a charge (a new flask is full).
     private double charges;
     // Sockets in order (as laid out on the item) and whether each is linked to the next.
@@ -65,8 +69,55 @@ public class Item {
         this(base, Rarity.NORMAL, base.getDisplayName(), List.of());
     }
 
+    // A stack of currency.
+    public Item(ItemBase base, int stackSize) {
+        this(base);
+        setStackSize(stackSize);
+    }
+
     public ItemBase getBase() {
         return base;
+    }
+
+    public int getStackSize() {
+        return stackSize;
+    }
+
+    // The most this item's stack holds (1 for anything that is not currency).
+    public int getMaxStackSize() {
+        return base.getMaxStack();
+    }
+
+    public void setStackSize(int count) {
+        if (count < 0 || count > getMaxStackSize()) {
+            throw new IllegalArgumentException(name + ": stack of " + count + " (most " + getMaxStackSize() + ")");
+        }
+        stackSize = count;
+    }
+
+    public boolean isFullStack() {
+        return stackSize >= getMaxStackSize();
+    }
+
+    // True if the other item can join this one's stack (the same currency).
+    public boolean stacksWith(Item other) {
+        return other != this && base.isCurrency() && other.base == base;
+    }
+
+    // Moves as many as there is room for from the other stack onto this one; returns how many moved.
+    public int takeFrom(Item other) {
+        int moved = Math.min(other.stackSize, getMaxStackSize() - stackSize);
+        stackSize += moved;
+        other.stackSize -= moved;
+        return moved;
+    }
+
+    // A currency orb changed the item: its new rarity, name and modifiers (sockets stay).
+    public void change(Rarity newRarity, String newName, List<Affix> newAffixes) {
+        rarity = newRarity;
+        name = newName;
+        affixes.clear();
+        affixes.addAll(newAffixes);
     }
 
     public Rarity getRarity() {

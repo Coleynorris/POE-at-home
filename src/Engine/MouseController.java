@@ -49,6 +49,11 @@ public class MouseController implements MouseListener, MouseMotionListener, Mous
         leftPressed = pressed;
     }
 
+    // Scripted runs: holds the right button down (true) or lets it go (false).
+    public void setRightPressed(boolean pressed) {
+        rightPressed = pressed;
+    }
+
     public boolean isLeftPressed() {
         return leftPressed;
     }

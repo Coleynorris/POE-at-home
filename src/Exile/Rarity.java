@@ -5,10 +5,11 @@ import java.awt.*;
 // Item rarity: how many modifiers an item has, and the colour and tooltip header of
 // its name (PoE's own colours and pictures). Monsters use the same rarities and colours;
 // their modifier counts and bonuses are in MonsterModifiers.
+// Item modifier counts: the game's Rarity table (MinMods, MaxMods), rows 0-2.
 public enum Rarity {
     NORMAL(new Color(200, 200, 200), "White", 0, 0),
     MAGIC(new Color(136, 136, 255), "Magic", 1, 2),
-    RARE(new Color(255, 255, 119), "Rare", 3, 4);
+    RARE(new Color(255, 255, 119), "Rare", 4, 6);
 
     private final Color colour;
     private final String art;
