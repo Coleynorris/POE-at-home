@@ -42,7 +42,8 @@ hunk when the diff alone doesn't show whether it is right (call sites, who owns 
 and the game-table rows behind the numbers. Read a file once, in one go (the part you need,
 not page by page), and search before you read. Don't open the inputs copied below, a
 screenshot unless a criterion can only be seen there, or files the change doesn't touch.
-When the budget is spent, judge with what you have: a point you couldn't check within it is
+Writing the verdict file at the end is not part of the budget: always write it with your file
+tool (never only print the JSON in your answer, or the review is lost). When the budget is spent, judge with what you have: a point you couldn't check within it is
 judged from the diff and the notes, not failed only because you stopped looking.
 
 ## Steps

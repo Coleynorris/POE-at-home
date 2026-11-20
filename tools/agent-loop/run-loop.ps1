@@ -470,6 +470,43 @@ function Invoke-CopilotReview($request) {
     # Copilot's tool rounds. The prompt lists their paths, so it opens one only when it needs to.
     if ($CopilotModel) { $cliArgs += @('--model', $CopilotModel) }
     Invoke-Native 'copilot' $cliArgs (Join-Path $request.attemptDir 'copilot.log')
+    if (-not (Test-Path $request.verdict)) { Save-VerdictFromLog (Join-Path $request.attemptDir 'copilot.log') $request.verdict 'copilot' }
+}
+
+# A reviewer sometimes prints its verdict JSON in its answer instead of writing the file. The review
+# is done and paid for, so the verdict is taken from the log rather than running the review again.
+function Save-VerdictFromLog($logFile, $verdictPath, $reviewer) {
+    if (-not (Test-Path $logFile)) { return }
+    $text = (Get-Content $logFile -Raw -ErrorAction SilentlyContinue) -replace "`0", ''
+    if (-not $text) { return }
+    # The last complete JSON object with a verdict and criteria (it may lack the "reviewer" field).
+    $pos = $text.Length
+    while ($pos -gt 0 -and ($pos = $text.LastIndexOf('{', $pos - 1)) -ge 0) {
+        $end = Find-JsonEnd $text $pos
+        if ($end -gt $pos) {
+            try { $json = $text.Substring($pos, $end - $pos + 1) | ConvertFrom-Json -ErrorAction Stop } catch { $json = $null }
+            if ($json -and $json.verdict -and $null -ne $json.criteria) {
+                $json | Add-Member -NotePropertyName reviewer -NotePropertyValue $reviewer -Force
+                Write-Text $verdictPath ($json | ConvertTo-Json -Depth 8)
+                Write-Host "$reviewer printed its verdict instead of writing it: taken from its log" -ForegroundColor Yellow
+                return
+            }
+        }
+    }
+}
+
+# Index of the brace that closes the JSON object starting at $start (strings skipped), or -1.
+function Find-JsonEnd($text, $start) {
+    $depth = 0; $inString = $false; $escape = $false
+    for ($i = $start; $i -lt $text.Length; $i++) {
+        $c = $text[$i]
+        if ($inString) {
+            if ($escape) { $escape = $false } elseif ($c -eq '') { $escape = $true } elseif ($c -eq '"') { $inString = $false }
+            continue
+        }
+        if ($c -eq '"') { $inString = $true } elseif ($c -eq '{') { $depth++ } elseif ($c -eq '}') { $depth--; if ($depth -eq 0) { return $i } }
+    }
+    return -1
 }
 
 function Invoke-Review($reviewer, $request, $verdictPath) {
