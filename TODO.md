@@ -709,7 +709,7 @@ target and the same use with one fitting support linked.
     T:grantedeffectsperlevel r15128: level 1, 6 mana. Strikes, then fires balls of magma that land around
     the target; part of the physical damage becomes fire.
   - Needs: A04.
-- [ ] F03 Shield Crush (first quest gem)
+- [x] F03 Shield Crush (first quest gem) (agent loop, 2026-11-20)
   - Values: T:skillgems r687, effect `ShieldCrush` r12392, level row r72027: level 1, 7 mana. Needs a
     shield; a wave in front of the player whose damage comes from the shield's armour.
   - Needs: E01.
