@@ -558,7 +558,7 @@ function Get-VoteRule($list) {
 if ($BaseBranch -eq 'master') { throw "The loop never works on ${BaseBranch}: use main" }
 # With -Push, a feature's agent/<id> branch is on the remote while it is being worked on: pushed when it
 # starts, kept there (with the WIP commit) when it's blocked, deleted when it's accepted into $BaseBranch.
-function Push-AgentBranch($name) { if ($Push) { Invoke-GitRaw push -q -f -u origin $name | Out-Null } }
+function Push-AgentBranch($name) { if ($Push) { Invoke-GitRaw push -q -f origin $name | Out-Null } }
 function Remove-RemoteAgentBranch($name) { if ($Push) { Invoke-GitRaw push -q origin --delete $name | Out-Null } }
 $resume = $null
 $currentBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
@@ -926,7 +926,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         Invoke-Git commit -q -m $message | Out-Null
         Invoke-Git switch -q $BaseBranch | Out-Null
         Invoke-Git merge -q --ff-only $branch | Out-Null
-        Invoke-Git branch -q -d $branch | Out-Null
+        # -D: the branch is merged (fast-forward above); its remote copy may be older, which -d refuses.
+        Invoke-Git branch -q -D $branch | Out-Null
         Update-Todo $spec
         if ($Push) { Invoke-Git push -q origin $BaseBranch | Out-Null }
         Remove-RemoteAgentBranch $branch
