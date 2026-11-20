@@ -59,8 +59,11 @@ public abstract class UiPanel extends Window implements UiElement {
 
     private final String title;
     private final List<UiControl> controls = new ArrayList<>();
-    // Title bar with its title, and the stone body, drawn once.
+    // Title bar with its title, and the stone body, drawn once (null for a frameless panel).
     private final BufferedImage background;
+    // False for a panel with no stone, title bar or close button (the NPC talk window: its
+    // own pictures float over the world).
+    private final boolean framed;
     // What the last press landed on (for the logs).
     private UiElement lastHit;
 
@@ -68,7 +71,17 @@ public abstract class UiPanel extends Window implements UiElement {
     protected UiPanel(String title, int width, int height, int left, int top) {
         super(width, height, titleBarHeight(width), left, top, KIT_SCALE, true, true);
         this.title = title;
+        framed = true;
         background = drawBackground(width, height);
+    }
+
+    // A fixed panel without stone, title bar or close button: only its controls (and what the
+    // subclass draws) show. A click anywhere on its rectangle is still the panel's.
+    protected UiPanel(int width, int height, int left, int top) {
+        super(width, height, 0, left, top, KIT_SCALE, false, true);
+        this.title = "";
+        framed = false;
+        background = null;
     }
 
     // The title bar's height for a panel of that width (the picture keeps its shape).
@@ -177,11 +190,19 @@ public abstract class UiPanel extends Window implements UiElement {
         if (!isOpen()) {
             return;
         }
-        canvas.drawImage(background, left, top);
-        drawCloseButton(canvas, mouseX, mouseY);
+        if (framed) {
+            canvas.drawImage(background, left, top);
+            drawCloseButton(canvas, mouseX, mouseY);
+        }
         for (UiControl control : controls) {
             control.draw(canvas, mouseX, mouseY);
         }
+    }
+
+    // A frameless panel has no close button.
+    @Override
+    protected boolean isOverClose(int x, int y) {
+        return framed && super.isOverClose(x, y);
     }
 
     // Where InventoryPanel has it on the same bar picture. Window multiplies these by the

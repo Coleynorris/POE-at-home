@@ -1,0 +1,26 @@
+# NPC talk (spec 021, TODO D02): the NPCs, their talk options and the options' texts,
+# copied from the game's tables (lookup.py npcs / npctalk / npctextaudio). The game never
+# reads the game's own files: everything it shows comes from here.
+# Lines, fields split by " | ", a comment after " # " naming the table and row:
+#   npc | <NPC id (T:npcs Id)> | <display name (T:npcs Name)>
+#   option | <NPC id> | <title (T:npctalk DialogueOption)> | <Category> | <text key (T:npctextaudio Id), or - for none>
+#   text | <text key> | <T:npctextaudio Text, a line break written \n>
+# Options of one NPC are kept in the table's row order. No flags yet (D03): every option
+# listed here shows.
+
+npc | Metadata/NPC/Act1/Tarkleigh | Tarkleigh # T:npcs r0
+npc | Metadata/NPC/Act1/WoundedExile | Dying Exile # T:npcs r6
+
+option | Metadata/NPC/Act1/Tarkleigh | Introduction | Gossip | TarkleighIntroduction # T:npctalk r24
+option | Metadata/NPC/Act1/Tarkleigh | Hillock Reward | QuestReward | TarkleighHillockReward # T:npctalk r25 (its own row has no text; the text is the one T:npctalk r23 plays after the reward, T:npctextaudio r20)
+option | Metadata/NPC/Act1/Tarkleigh | Brutus | Quests | TarkleighBrutusQuest # T:npctalk r26
+option | Metadata/NPC/Act1/Tarkleigh | Lioneye's Watch | Gossip | TarkleighOnTown # T:npctalk r29
+option | Metadata/NPC/Act1/Tarkleigh | Purchase Items | BuyItems | - # T:npctalk r56
+option | Metadata/NPC/Act1/Tarkleigh | Sell Items | SellItems | - # T:npctalk r57
+option | Metadata/NPC/Act1/WoundedExile | Introduction | Gossip | WoundedExileBeachWeapon # T:npctalk r175 (its title there is the hidden "_have_weapon1_"; the spec names the option Introduction)
+
+text | TarkleighHillockReward | Fine work with Hillock. Where'd you learn to fight like that? No, forget I asked. We exiles have no history. Dominus took it from us when he had his Blackguards dump us in the water out there.\n\nHere, got something for you. Should help you kill a few more of those undead bastards. No, don't bother thanking me. The way I figure it, the longer we fighters live, the longer everyone lives. # T:npctextaudio r20
+text | TarkleighIntroduction | Fine work with Hillock. Where'd you learn to fight like that? No, forget I asked. We exiles have no history. Dominus took it from us when he had his Blackguards dump us in the water out there. # T:npctextaudio r21
+text | TarkleighBrutusQuest | There's a fine line between man and monster. Brutus, the Warden of Axiom Prison... he crossed that line long ago. A big lad, and as you know from Hillock, big lads are slow. Hit and run, that's the way to cut them down to size. Unless there's thaumaturgy involved. Then forget the 'hitting' bit. Just run. # T:npctextaudio r22
+text | TarkleighOnTown | Founded by Marceus Lioneye as a supply station for his campaigns against the Karui. In its day, Lioneye's Watch could be defended by just a small garrison of well-armed legionnaires.\n\nWhat have I got? A handful of starving criminals with driftwood clubs and rusted hatchets. # T:npctextaudio r24
+text | WoundedExileBeachWeapon | You and I, we're the only ones that made it to shore... Alive, anyway.\n\nLooks like you found something you can defend yourself with. Good, this place is crawling with criminals. There's smoke rising just east of here. Could be worth checking if there's- # T:npctextaudio r154

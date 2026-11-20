@@ -43,6 +43,8 @@ public class UiList extends UiControl {
 
     private final List<String> lines = new ArrayList<>();
     private final int visible;
+    // False: no dark inset behind the lines (the panel draws its own backing).
+    private final boolean inset;
     // The background, the frame and the scrollbar's arrows and track: drawn once.
     private final BufferedImage frame;
     // The thumb at its length, drawn once.
@@ -55,11 +57,23 @@ public class UiList extends UiControl {
 
     // entries: each is wrapped to the list's text width (one entry may take several lines).
     public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries) {
+        this(panel, x, y, width, visibleLines, entries, true);
+    }
+
+    // inset: the lines sit in the kit's dark inset; without it, only the lines and the
+    // scrollbar are drawn. An empty entry is kept as a blank line (a paragraph break).
+    public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries, boolean inset) {
         super(panel, x, y, width, heightFor(visibleLines));
         loadPieces();
         visible = visibleLines;
+        this.inset = inset;
         for (String entry : entries) {
-            lines.addAll(UiText.wrap(entry, textWidth()));
+            List<String> wrapped = UiText.wrap(entry, textWidth());
+            if (wrapped.isEmpty()) {
+                lines.add("");
+            } else {
+                lines.addAll(wrapped);
+            }
         }
         frame = drawFrame();
         thumb = drawThumb();
@@ -105,6 +119,11 @@ public class UiList extends UiControl {
 
     public String getLine(int number) {
         return lines.get(number - 1);
+    }
+
+    // The lines after wrapping, blank ones included.
+    public List<String> getLines() {
+        return lines;
     }
 
     public void scrollBy(int lines) {
@@ -230,8 +249,15 @@ public class UiList extends UiControl {
         return screenX() + width - barWidth();
     }
 
-    private int textWidth() {
-        return width - barWidth() - 2 * TEXT_LEFT;
+    // Room for the text of a line, in pixels.
+    public int textWidth() {
+        return textWidthFor(width);
+    }
+
+    // Room for the text of a line in a list that wide (a panel sizes itself with it).
+    public static int textWidthFor(int width) {
+        loadPieces();
+        return width - track.getWidth() - 2 * TEXT_LEFT;
     }
 
     private Part partAt(int pointX, int pointY) {
@@ -255,7 +281,9 @@ public class UiList extends UiControl {
         Graphics2D graphics = UiPanel.prepare(picture);
         Canvas canvas = new Canvas(graphics);
         int bar = barWidth();
-        UiPanel.drawInset(canvas, 0, 0, width - bar, height);
+        if (inset) {
+            UiPanel.drawInset(canvas, 0, 0, width - bar, height);
+        }
         canvas.drawImage(up, width - bar, 0);
         int trackEnd = height - down.getHeight();
         for (int at = up.getHeight(); at < trackEnd; at += track.getHeight()) {

@@ -80,6 +80,16 @@ public class ZoneScene extends Scene {
     // The FPS counter while the inventory is open: left of the panel, under the help text,
     // so it doesn't read as part of the help's first line.
     private static final int FPS_BESIDE_WINDOW_Y = 160;
+    // Room the zone's name and monster line take at the right edge (their longest line,
+    // "Monster level: 1    Monsters left: 99", is about 440 px at 28 px).
+    private static final int CORNER_INFO_WIDTH = 460;
+    // A click on an NPC walks the player until its feet are this close, then opens the talk
+    // window; walking further than CLOSE_DISTANCE away closes it (spec 021, both unverified:
+    // they match how near and how far it feels in the game).
+    public static final double TALK_RANGE = 150;
+    public static final double TALK_CLOSE_DISTANCE = 400;
+    // How far from the spot its map settings give an NPC may be moved to find open ground.
+    private static final int NPC_PLACE_SEARCH = 400;
 
     private final AreaGraph graph;
     private final AreaDefinition area;
@@ -120,6 +130,11 @@ public class ZoneScene extends Scene {
     private boolean uiKitWasPressed;
     private PassiveTreeScreen treeScreen;
     private boolean treeWasPressed;
+    // The zone's NPCs (its map settings place them), and the talk window.
+    private final List<Npc> npcs = new java.util.ArrayList<>();
+    private NpcTalkPanel talkPanel;
+    // The NPC a click is walking the player to (its window opens on arrival), or null.
+    private Npc talkTarget;
     private boolean levelUpWasPressed;
     private final ItemGenerator itemGenerator = new ItemGenerator(new java.util.Random());
     // Labels of the items on the ground, as last drawn (screen rectangles), for clicks.
@@ -192,6 +207,8 @@ public class ZoneScene extends Scene {
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
+        talkPanel = new NpcTalkPanel();
+        placeNpcs();
         // Loads and scales the tree pictures now, under the loading screen (once per game).
         treeScreen = new PassiveTreeScreen(player);
         treeScreen.prepare();
@@ -241,7 +258,11 @@ public class ZoneScene extends Scene {
         effects.update(instance.getMonsters(), player, map, this::damage, hit -> player.takeHit(hit, damageRandom));
         updateMovement();
         updatePickUp();
+        updateTalk();
         player.update();
+        for (Npc npc : npcs) {
+            npc.update();
+        }
         // A buff with a picture not seen yet: loaded here, never while drawing.
         hud.prepareBuffPictures(player);
         pathFinder.startUpdate(MONSTER_SEARCHES_PER_UPDATE);
@@ -290,10 +311,29 @@ public class ZoneScene extends Scene {
                 drawQueue.add(monster);
             }
         }
+        for (Npc npc : npcs) {
+            drawQueue.add(npc);
+        }
         drawQueue.add(player);
         drawQueue.draw(canvas);
         effects.draw(canvas, camera);
         drawLifeBars(canvas);
+        // The NPCs' names over their heads, the one under the mouse brighter. A label the
+        // talk window covers is left out: through the window's see-through body it would read
+        // as part of the window's text.
+        // The same for the zone's name, monster count and FPS lines under the minimap.
+        Npc hoveredNpc = npcAt(mouse.getX(), mouse.getY());
+        Rectangle window = talkPanel.bounds();
+        Rectangle corner = inventoryPanel.isOpen() ? null : new Rectangle(Config.GAME_WIDTH - CORNER_INFO_WIDTH,
+                Minimap.bottom(), CORNER_INFO_WIDTH, CORNER_LINE_Y + 2 * LINE_GAP + 12 - Minimap.bottom());
+        for (Npc npc : npcs) {
+            Rectangle label = npc.labelBounds();
+            Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
+                    label.height);
+            if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))) {
+                npc.drawLabel(canvas, npc == hoveredNpc);
+            }
+        }
         if (Config.DEBUG) {
             for (Decoration decoration : objects.visibleTo(camera)) {
                 decoration.drawFootprint(canvas, FOOTPRINT);
@@ -329,6 +369,8 @@ public class ZoneScene extends Scene {
         pickingUp = null;
         attackTarget = null;
         route = null;
+        talkTarget = null;
+        talkPanel.close();
     }
 
     // "Resurrect at Checkpoint": back at the checkpoint with full life and mana; flasks keep
@@ -409,8 +451,103 @@ public class ZoneScene extends Scene {
     // True if an open window covers a screen point: a click there is the window's, the
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
-        return uiKitPanel.contains(x, y) || keyBindingPanel.contains(x, y) || inventoryPanel.contains(x, y)
-                || characterPanel.contains(x, y);
+        return talkPanel.contains(x, y) || uiKitPanel.contains(x, y) || keyBindingPanel.contains(x, y)
+                || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
+    }
+
+    public NpcTalkPanel getTalkPanel() {
+        return talkPanel;
+    }
+
+    public List<Npc> getNpcs() {
+        return npcs;
+    }
+
+    // The NPC a click is walking the player to, or null.
+    public Npc getTalkTarget() {
+        return talkTarget;
+    }
+
+    // The NPC under a screen point (its feet, body or label), or null; none over a window.
+    public Npc npcAt(int screenX, int screenY) {
+        if (isOverWindow(screenX, screenY)) {
+            return null;
+        }
+        double x = camera.toWorldX(screenX);
+        double y = camera.toWorldY(screenY);
+        Npc found = null;
+        for (Npc npc : npcs) {
+            if (npc.isUnder(x, y) && (found == null || npc.getDepth() > found.getDepth())) {
+                found = npc;
+            }
+        }
+        return found;
+    }
+
+    // Distance from the player's feet to an NPC's (world pixels).
+    public double distanceTo(Npc npc) {
+        return Math.hypot(npc.getFeetX() - player.getFeetX(), npc.getFeetY() - player.getFeetY());
+    }
+
+    // The map settings' NPCs ("npcs": id@dx,dy;... from the spawn, world pixels), each moved
+    // to the nearest open ground around its spot.
+    private void placeNpcs() {
+        npcs.clear();
+        String list = map.getSettings().getProperty("npcs", "").trim();
+        if (list.isEmpty()) {
+            return;
+        }
+        for (String entry : list.split(";")) {
+            String[] parts = entry.trim().split("@");
+            String[] offset = parts[1].split(",");
+            double x = map.getSpawnX() + Double.parseDouble(offset[0].trim());
+            double y = map.getSpawnY() + Double.parseDouble(offset[1].trim());
+            double[] spot = openGroundNear(x, y);
+            Npc npc = new Npc(parts[0].trim(), spot[0], spot[1]);
+            npc.load();
+            npcs.add(npc);
+        }
+    }
+
+    // The open ground nearest a point (rings of growing size), or the point itself.
+    private double[] openGroundNear(double x, double y) {
+        for (int distance = 0; distance <= NPC_PLACE_SEARCH; distance += 16) {
+            int steps = Math.max(1, distance / 8);
+            for (int step = 0; step < steps; step++) {
+                double angle = Math.PI * 2 * step / steps;
+                double px = x + Math.cos(angle) * distance;
+                double py = y + Math.sin(angle) * distance;
+                if (ground.canStandAt(px, py, BODY_RADIUS * 2)) {
+                    return new double[]{px, py};
+                }
+            }
+        }
+        return new double[]{x, y};
+    }
+
+    // Opens an NPC's talk window, the player stopped where it stands.
+    private void startTalk(Npc npc) {
+        talkTarget = null;
+        hasTarget = false;
+        route = null;
+        player.stop();
+        talkPanel.open(npc);
+    }
+
+    // Walking to a clicked NPC: the window opens once the player is in talk range; a walk
+    // that ended (given up, or another click) forgets the NPC. An open window closes when the
+    // player is too far from its NPC.
+    private void updateTalk() {
+        if (talkTarget != null) {
+            if (distanceTo(talkTarget) <= TALK_RANGE) {
+                startTalk(talkTarget);
+            } else if (!hasTarget) {
+                talkTarget = null;
+            }
+        }
+        if (talkPanel.isOpen() && distanceTo(talkPanel.getNpc()) > TALK_CLOSE_DISTANCE) {
+            talkPanel.close();
+        }
     }
 
     // Sends the player walking to a world point, as a click there does (capture scenarios).
@@ -456,6 +593,11 @@ public class ZoneScene extends Scene {
             inventoryPanel.stopUsing();
             return true;
         }
+        // The talk window closes whole: the speech and the list in one press.
+        if (talkPanel.isOpen()) {
+            talkPanel.close();
+            return true;
+        }
         if (keyBindingPanel.isOpen()) {
             keyBindingPanel.close();
             return true;
@@ -497,6 +639,10 @@ public class ZoneScene extends Scene {
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
             characterPanel.toggle();
+            // As in the game, opening a panel closes the talk window.
+            if (characterPanel.isOpen()) {
+                talkPanel.close();
+            }
         }
         menuWasPressed = menuPressed;
         boolean hurtPressed = gamePad.isFlinchPressed();
@@ -512,6 +658,9 @@ public class ZoneScene extends Scene {
         boolean inventoryPressed = gamePad.isInventoryPressed();
         if (inventoryPressed && !inventoryWasPressed) {
             inventoryPanel.toggle();
+            if (inventoryPanel.isOpen()) {
+                talkPanel.close();
+            }
         }
         inventoryWasPressed = inventoryPressed;
         boolean testItemPressed = gamePad.isTestItemPressed();
@@ -546,11 +695,13 @@ public class ZoneScene extends Scene {
             // Every new click ends the old attack target: a window, an item label or the
             // ground takes it, or it picks a new monster below.
             attackTarget = null;
+            // ... and the walk to an NPC (unless the click is on an NPC again, below).
+            talkTarget = null;
             long now = System.currentTimeMillis();
-            // The windows are asked from the top one down (the UI kit's test panel, then the
-            // key binding screen); a click anywhere on an open window is used up by it, even
-            // on its empty stone, so it never walks the player.
-            clickTaken = uiKitPanel.press(mx, my, now) || keyBindingPanel.press(mx, my, now)
+            // The windows are asked from the top one down (the NPC talk window, the UI kit's
+            // test panel, then the key binding screen); a click anywhere on an open window is
+            // used up by it, even on its empty stone, so it never walks the player.
+            clickTaken = talkPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now) || keyBindingPanel.press(mx, my, now)
                     || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
             if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
@@ -575,6 +726,19 @@ public class ZoneScene extends Scene {
                     hasTarget = true;
                     bestDistance = Double.MAX_VALUE;
                     clickTaken = true;
+                }
+            }
+            // A click on an NPC walks up to it (or talks at once if it is near); the press is
+            // spent on it, so it never also attacks or walks past it.
+            Npc npc = clickTaken ? null : npcAt(mx, my);
+            if (npc != null) {
+                clickTaken = true;
+                if (distanceTo(npc) <= TALK_RANGE) {
+                    startTalk(npc);
+                } else {
+                    talkTarget = npc;
+                    walkTo(npc.getFeetX(), npc.getFeetY());
+                    route = null;
                 }
             }
             // A click on a monster attacks it (with Shift held the click swings in place
@@ -602,6 +766,8 @@ public class ZoneScene extends Scene {
         keyBindingPanel.drag(mx, my, left);
         // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
         uiKitPanel.update(mx, my, left, wheel);
+        // Its rows' and buttons' looks and releases, the speech's scrolling.
+        talkPanel.update(mx, my, left, wheel);
     }
 
     // The item on the cursor falls at the feet of the player.
@@ -956,7 +1122,8 @@ public class ZoneScene extends Scene {
         // open (they would run under it).
         int buffsRight = hud.drawBuffs(canvas, player);
         canvas.setFontSize(TEXT_SIZE);
-        if (buffsRight + HELP_AFTER_BUFFS <= HELP_X && !inventoryPanel.isOpen()) {
+        // They hide while the talk window is open too: its top would cover their third line.
+        if (buffsRight + HELP_AFTER_BUFFS <= HELP_X && !inventoryPanel.isOpen() && !talkPanel.isOpen()) {
             // Three lines that end left of the minimap; a full fourth would run into the name
             // plate of the monster under the mouse (centred under them), so the fourth stays
             // short, at the left.
@@ -984,6 +1151,8 @@ public class ZoneScene extends Scene {
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
         uiKitPanel.draw(canvas, mouse.getX(), mouse.getY());
+        // The talk window over the world, the HUD and the other windows.
+        talkPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
             deathPanel.draw(canvas, player.getName(), mouse.getX(), mouse.getY(), mouse.isLeftPressed());
         }
