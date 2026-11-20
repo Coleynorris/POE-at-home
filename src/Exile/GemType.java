@@ -13,8 +13,8 @@ public enum GemType {
     // cast time (seconds) and base damage.
     HEAVY_STRIKE("Heavy Strike", SocketColour.RED, "heavy_strike", tags(SkillTag.ATTACK, SkillTag.MELEE, SkillTag.STRIKE),
             7, 224.3, -15, 0, 0, 0),
-    GROUND_SLAM("Ground Slam", SocketColour.RED, "ground_slam", tags(SkillTag.ATTACK, SkillTag.MELEE, SkillTag.AREA),
-            6, 132.3, -10, 0, 0, 0),
+    GROUND_SLAM("Ground Slam", SocketColour.RED, "ground_slam",
+            tags(SkillTag.ATTACK, SkillTag.MELEE, SkillTag.AREA, SkillTag.SLAM), 6, 132.3, -10, 0, 0, 0),
     FIREBALL("Fireball", SocketColour.BLUE, "fireball", tags(SkillTag.SPELL, SkillTag.PROJECTILE, SkillTag.FIRE),
             5, 0, 0, 0.75, 9, 14),
 
@@ -26,7 +26,24 @@ public enum GemType {
     MULTIPLE_PROJECTILES("Multiple Projectiles Support", SocketColour.GREEN, "multiple_projectiles", 130,
             tags(SkillTag.PROJECTILE), 2),
     INCREASED_AREA_OF_EFFECT("Increased Area of Effect Support", SocketColour.BLUE, "increased_area_of_effect", 130,
-            tags(SkillTag.AREA), 30);
+            tags(SkillTag.AREA), 30),
+    // The Marauder's first support gem (T:characters r0 StartSupportGem -> T:skillgems r340,
+    // Strength 100%). T:grantedeffects r8769 SupportRuthless: allowed types MeleeSingleTarget
+    // (our Strike) and Slam; its excluded types (Channel, NoRuthless, Triggered) are on no skill
+    // of this game. Cost multiplier 120 (T:grantedeffectsperlevel r51130). Its value: the
+    // ruthless blow's damage, +70% final (T:grantedeffectstatsetsperlevel r50739,
+    // support_ruthless_big_hit_damage_+%_final).
+    RUTHLESS("Ruthless Support", SocketColour.RED, "ruthless", 120, tags(SkillTag.STRIKE, SkillTag.SLAM), 70);
+
+    // Ruthless Support's other level 1 numbers. Every this many uses is a ruthless blow
+    // (T:grantedeffectstatsets r8757 support_ruthless_big_hit_max_count = 3); a ruthless blow
+    // deals this much more damage with ailments (r50739
+    // support_ruthless_blow_ailment_damage_from_melee_hits_+%_final = 70) and stuns for this
+    // long (r8757 support_ruthless_big_hit_stun_base_duration_override_ms = 800). There is no
+    // bleeding yet: those two are only noted on the blow.
+    public static final int RUTHLESS_EVERY = 3;
+    public static final int RUTHLESS_AILMENT_DAMAGE = 70;
+    public static final int RUTHLESS_STUN_MILLIS = 800;
 
     private final String displayName;
     private final SocketColour colour;
@@ -98,6 +115,12 @@ public enum GemType {
                 case INCREASED_AREA_OF_EFFECT -> "Supported Skills have " + (int) value + "% increased Area of Effect";
                 default -> "";
             };
+            if (this == RUTHLESS) {
+                return List.of("Level: 1", "Cost & Reservation Multiplier: " + costMultiplier + "%",
+                        "Every " + ordinal(RUTHLESS_EVERY) + " use of Supported Skills is a Ruthless Blow",
+                        "Ruthless Blows deal " + (int) value + "% more Melee Damage",
+                        "Ruthless Blows deal " + RUTHLESS_AILMENT_DAMAGE + "% more Damage with Ailments");
+            }
             return List.of("Level: 1", "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
         }
         if (tags.contains(SkillTag.SPELL)) {
@@ -170,6 +193,10 @@ public enum GemType {
 
     public double getValue() {
         return value;
+    }
+
+    private static String ordinal(int number) {
+        return number == 2 ? "second" : number == 3 ? "third" : number + "th";
     }
 
     private static Set<SkillTag> tags(SkillTag first, SkillTag... rest) {

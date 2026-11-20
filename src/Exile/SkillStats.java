@@ -13,6 +13,14 @@ public class SkillStats {
     public int projectiles = 1;
     // Multiplier of the area's size (1 = normal); radius grows with its square root.
     public double areaMultiplier = 1;
+    // This use is a Ruthless Support blow (its damage already raised).
+    public boolean ruthlessBlow;
+
+    // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
+    // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
+    public int shownManaCost() {
+        return (int) Math.round(manaCost);
+    }
 
     // One damage roll of a hit.
     public double rollDamage(java.util.Random random) {

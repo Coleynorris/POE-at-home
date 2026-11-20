@@ -28,6 +28,9 @@ public class PathFinder {
     private int search;
     // Monster searches allowed in the current update (see takeSearch).
     private int searchesLeft;
+    // The barrels and chests of the instance the zone shows: the grid is shared by every
+    // instance of the zone, so a cell they cover is tested when searched, not stored.
+    private volatile List<Container> containers = List.of();
 
     public static PathFinder load(ZoneMap map, Ground ground) {
         return LOADED.computeIfAbsent(map.getName(), name -> new PathFinder(map, ground));
@@ -135,6 +138,11 @@ public class PathFinder {
         return true;
     }
 
+    // The containers of the instance now shown (ZoneScene.load).
+    public void setContainers(List<Container> containers) {
+        this.containers = containers;
+    }
+
     // True if a body can go from a to b in a straight line (checked on the grid).
     public boolean isClear(double ax, double ay, double bx, double by) {
         double length = Math.hypot(bx - ax, by - ay);
@@ -142,7 +150,22 @@ public class PathFinder {
         for (int i = 1; i <= steps; i++) {
             double t = (double) i / steps;
             int cell = cellOf(ax + (bx - ax) * t, ay + (by - ay) * t);
-            if (cell < 0 || !walkable[cell]) {
+            if (cell < 0 || !isOpen(cell)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // A walkable cell that no standing barrel or chest covers.
+    private boolean isOpen(int cell) {
+        if (!walkable[cell]) {
+            return false;
+        }
+        double x = (cell % columns + 0.5) * CELL;
+        double y = (cell / columns + 0.5) * CELL;
+        for (Container container : containers) {
+            if (container.blocks(x, y, BODY_RADIUS)) {
                 return false;
             }
         }
@@ -216,7 +239,7 @@ public class PathFinder {
     }
 
     private boolean isWalkable(int column, int row) {
-        return column >= 0 && row >= 0 && column < columns && row < rows && walkable[row * columns + column];
+        return column >= 0 && row >= 0 && column < columns && row < rows && isOpen(row * columns + column);
     }
 
     // The cell itself if walkable, else the closest walkable one within a few cells.
@@ -224,7 +247,7 @@ public class PathFinder {
         if (cell < 0) {
             return -1;
         }
-        if (walkable[cell]) {
+        if (isOpen(cell)) {
             return cell;
         }
         int column = cell % columns;

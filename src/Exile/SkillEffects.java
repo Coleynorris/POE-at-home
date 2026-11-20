@@ -83,6 +83,14 @@ public class SkillEffects {
     // hitMonster or hitPlayer) and is gone; its own side is passed through.
     public void update(List<Monster> monsters, Player player, ZoneMap map, BiConsumer<Monster, Damage> hitMonster,
                        Consumer<Damage> hitPlayer) {
+        update(monsters, List.of(), player, map, hitMonster, hitPlayer, (container, damage) -> { });
+    }
+
+    // The same, where the player's projectiles also break the standing barrels they touch
+    // (after the monsters: a monster met on the way takes the hit).
+    public void update(List<Monster> monsters, List<Container> containers, Player player, ZoneMap map,
+                       BiConsumer<Monster, Damage> hitMonster, Consumer<Damage> hitPlayer,
+                       BiConsumer<Container, Damage> hitContainer) {
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -101,8 +109,12 @@ public class SkillEffects {
                 continue;
             }
             Monster monster = firstMonsterOnPath(p, monsters, fromX, fromY);
+            Container barrel = monster == null ? barrelOnPath(p, containers) : null;
             if (monster != null) {
                 hitMonster.accept(monster, p.stats().rollHit(random));
+                end(p);
+            } else if (barrel != null) {
+                hitContainer.accept(barrel, p.stats().rollHit(random));
                 end(p);
             } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && !player.isDead()
                     && Math.hypot(player.getFeetX() - p.position()[0], player.getFeetY() - p.position()[1])
@@ -179,6 +191,20 @@ public class SkillEffects {
             }
         }
         return first;
+    }
+
+    // A standing barrel the player's projectile touches, or null.
+    private static Container barrelOnPath(Projectile p, List<Container> containers) {
+        if (!CollisionRules.hits(p.side(), CollisionRules.Side.MONSTER)) {
+            return null;
+        }
+        for (Container container : containers) {
+            if (container.getKind() == Container.Kind.BARREL && container.isSolid()
+                    && container.edgeDistance(p.position()[0], p.position()[1]) <= PROJECTILE_HIT / 2.0) {
+                return container;
+            }
+        }
+        return null;
     }
 
     // Gone at the end of the update (applyChanges), so the loop over them goes on safely.

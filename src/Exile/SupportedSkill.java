@@ -21,8 +21,24 @@ public abstract class SupportedSkill implements Skill {
             case FASTER_ATTACKS -> new FasterAttacks(skill);
             case MULTIPLE_PROJECTILES -> new MultipleProjectiles(skill);
             case INCREASED_AREA_OF_EFFECT -> new IncreasedAreaOfEffect(skill);
+            case RUTHLESS -> new Ruthless(skill);
             default -> throw new IllegalArgumentException(support + " is not a support gem");
         };
+    }
+
+    @Override
+    public boolean hasSupport(GemType type) {
+        return support == type || inner.hasSupport(type);
+    }
+
+    @Override
+    public final void use(Player player, SkillStats stats) {
+        inner.use(player, stats);
+        used(player, stats);
+    }
+
+    // What this support does when the skill is used (most do nothing then).
+    protected void used(Player player, SkillStats stats) {
     }
 
     @Override
@@ -102,6 +118,34 @@ public abstract class SupportedSkill implements Skill {
             stats.maxPhysical *= LESS_DAMAGE;
             stats.minFire *= LESS_DAMAGE;
             stats.maxFire *= LESS_DAMAGE;
+        }
+    }
+
+    // Every third use is a ruthless blow: more damage (the player counts the uses, since the
+    // skills are built again from the gems every update).
+    private static class Ruthless extends SupportedSkill {
+        Ruthless(Skill inner) {
+            super(inner, GemType.RUTHLESS);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+        }
+
+        @Override
+        protected void used(Player player, SkillStats stats) {
+            if (!player.countRuthlessUse(getGem())) {
+                return;
+            }
+            double more = 1 + value() / 100;
+            stats.ruthlessBlow = true;
+            stats.minPhysical *= more;
+            stats.maxPhysical *= more;
+            stats.minFire *= more;
+            stats.maxFire *= more;
+            System.out.println("Ruthless: blow on use " + player.getRuthlessUses() + " of " + getType().getDisplayName()
+                    + " (" + (int) value() + "% more damage, " + GemType.RUTHLESS_AILMENT_DAMAGE
+                    + "% more ailment damage, stun " + GemType.RUTHLESS_STUN_MILLIS + " ms; no bleeding yet)");
         }
     }
 

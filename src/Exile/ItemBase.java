@@ -50,7 +50,9 @@ public enum ItemBase {
     ADDED_FIRE_DAMAGE_GEM(GemType.ADDED_FIRE_DAMAGE),
     FASTER_ATTACKS_GEM(GemType.FASTER_ATTACKS),
     MULTIPLE_PROJECTILES_GEM(GemType.MULTIPLE_PROJECTILES),
-    INCREASED_AREA_OF_EFFECT_GEM(GemType.INCREASED_AREA_OF_EFFECT);
+    INCREASED_AREA_OF_EFFECT_GEM(GemType.INCREASED_AREA_OF_EFFECT),
+    // T:baseitemtypes Metadata/Items/Gems/SupportGemRuthless, picture Art/2DItems/Gems/Support/Ruthless.dds.
+    RUTHLESS_GEM(GemType.RUTHLESS);
 
     private final String displayName;
     private final Item.Kind kind;

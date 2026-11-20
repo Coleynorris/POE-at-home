@@ -640,7 +640,7 @@ public class Hud {
                 BufferedImage icon = skillIcons.computeIfAbsent(skill.getType(), type -> ImageLoader.scaled(
                         ImageLoader.load("poe/skills/" + type.getPicture() + ".png"), size - 6, size - 6));
                 canvas.drawImage(icon, x + 3, y + 3);
-                if (player.getMana() < Math.floor(skill.computeStats(player).manaCost)) {
+                if (player.getMana() < skill.computeStats(player).shownManaCost()) {
                     canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
                 }
             }
@@ -650,6 +650,26 @@ public class Hud {
             canvas.drawString(x + 7, y + size - 6, key, SHADOW);
             canvas.drawString(x + 6, y + size - 7, key, SKILL_KEY);
         }
+    }
+
+    // The skill bar slot under a screen point, or -1.
+    public int skillSlotAt(int x, int y) {
+        int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
+        int top = frameTop + (int) Math.round(SKILL_SLOT_Y * SCALE);
+        for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
+            int left = rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE);
+            if (x >= left && x < left + size && y >= top && y < top + size) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    // The middle of a skill bar slot on the screen (to point the mouse at it).
+    public Point skillSlotCentre(int slot) {
+        int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
+        return new Point(rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE) + size / 2,
+                frameTop + (int) Math.round(SKILL_SLOT_Y * SCALE) + size / 2);
     }
 
     // An empty skill slot as the HUD shows it (cut from the right frame picture), at a size

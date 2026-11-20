@@ -23,7 +23,23 @@ public class ZoneObjects {
 
     private static final ConcurrentHashMap<String, ZoneObjects> LOADED = new ConcurrentHashMap<>();
 
+    // Sprites whose name starts with this are barrels (Container), not decorations.
+    private static final String BARREL_PREFIX = "barrel_";
+
+    // Where a barrel stands (the ground point of its sprite) and the zone's light.
+    public record BarrelSpot(int x, int y, java.awt.Color ambient) {
+        public Container build() {
+            return Container.barrel(x, y, ambient);
+        }
+
+        // The same barrel somewhere else (capture scenarios).
+        public BarrelSpot at(int otherX, int otherY) {
+            return new BarrelSpot(otherX, otherY, ambient);
+        }
+    }
+
     private final Map<Long, List<Decoration>> cells = new HashMap<>();
+    private final List<BarrelSpot> barrelSpots = new ArrayList<>();
     private int count;
 
     public static ZoneObjects load(ZoneMap map) {
@@ -61,6 +77,11 @@ public class ZoneObjects {
             String[] sprite = sprites.get(fields[0]);
             if (sprite == null) {
                 throw new RuntimeException("Unknown object sprite in " + placements + ": " + fields[0]);
+            }
+            if (fields[0].startsWith(BARREL_PREFIX)) {
+                // Not a decoration: each instance makes its own barrel there (it can break).
+                barrelSpots.add(new BarrelSpot(Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), map.getAmbient()));
+                continue;
             }
             BufferedImage image = images.computeIfAbsent(fields[0], name -> {
                 BufferedImage picture = ImageLoader.load(set + "/" + name + ".png");
@@ -126,6 +147,11 @@ public class ZoneObjects {
 
     public int getCount() {
         return count;
+    }
+
+    // The barrels the map places (the same spots in every instance).
+    public List<BarrelSpot> getBarrelSpots() {
+        return java.util.Collections.unmodifiableList(barrelSpots);
     }
 
     private static long key(int column, int row) {

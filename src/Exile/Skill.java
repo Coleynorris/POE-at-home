@@ -18,4 +18,14 @@ public interface Skill {
 
     // Names of the supports applied, outermost first (for display).
     String describeSupports();
+
+    // True if this support gem is applied to the skill.
+    default boolean hasSupport(GemType support) {
+        return false;
+    }
+
+    // The skill is used now with these numbers (its mana spent): a support that counts uses
+    // (Ruthless) changes this use's numbers.
+    default void use(Player player, SkillStats stats) {
+    }
 }

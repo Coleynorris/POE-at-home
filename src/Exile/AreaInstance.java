@@ -49,6 +49,9 @@ public class AreaInstance {
     private double playerY;
     private long leftAt = -1;
     private boolean startingItemsPlaced;
+    // Its barrels and chests, made once when the zone is first built on this instance.
+    private final List<Container> containers = new ArrayList<>();
+    private boolean containersPlaced;
     // The Dying Exile's scene (only zones whose map places him use it), kept with the
     // instance so a kept copy remembers how far it went.
     private final DyingExileScene exileScene;
@@ -280,6 +283,29 @@ public class AreaInstance {
         startingItemsPlaced = true;
         groundItems.addNow(weapon.get());
         return true;
+    }
+
+    // Puts the instance's barrels and chests in, once: a zone built again on the same instance
+    // finds them as they were left (broken, open).
+    public void placeContainers(java.util.function.Supplier<List<Container>> make) {
+        if (containersPlaced) {
+            return;
+        }
+        containersPlaced = true;
+        containers.addAll(make.get());
+    }
+
+    // Only outside an update (a capture scenario's set-up).
+    public void addContainerNow(Container container) {
+        containers.add(container);
+    }
+
+    public void removeContainersNowIf(java.util.function.Predicate<Container> test) {
+        containers.removeIf(test);
+    }
+
+    public List<Container> getContainers() {
+        return java.util.Collections.unmodifiableList(containers);
     }
 
     // Does the monster and ground item changes asked during the update (end of ZoneScene.update).

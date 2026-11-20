@@ -55,6 +55,53 @@ public class Player extends Creature implements Damageable {
             }
         }
         skillBar.refresh(skills);
+        if (ruthlessGem != null && !hasRuthlessLinked(ruthlessGem)) {
+            resetRuthless("Ruthless Support unlinked");
+        }
+    }
+
+    private boolean hasRuthlessLinked(Item gem) {
+        for (Skill skill : skills) {
+            if (skill.getGem() == gem && skill.hasSupport(GemType.RUTHLESS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Ruthless Support's count: uses of the skill it is linked to (its active gem). Using
+    // another skill, or unlinking the support, starts it again (spec 023).
+    public void noteSkillUsed(Item gem) {
+        if (ruthlessGem != null && gem != ruthlessGem) {
+            resetRuthless("changed skill");
+        }
+    }
+
+    // One more use of the skill of this gem; true if it is a ruthless blow (every third).
+    public boolean countRuthlessUse(Item gem) {
+        if (gem != ruthlessGem) {
+            ruthlessGem = gem;
+            ruthlessUses = 0;
+        }
+        ruthlessUses++;
+        lastUseRuthless = ruthlessUses % GemType.RUTHLESS_EVERY == 0;
+        return lastUseRuthless;
+    }
+
+    private void resetRuthless(String why) {
+        System.out.println("Ruthless: counter reset from " + ruthlessUses + " to 0 (" + why + ")");
+        ruthlessGem = null;
+        ruthlessUses = 0;
+        lastUseRuthless = false;
+    }
+
+    public int getRuthlessUses() {
+        return ruthlessUses;
+    }
+
+    // True if the last use counted by Ruthless Support was a ruthless blow.
+    public boolean wasLastUseRuthless() {
+        return lastUseRuthless;
     }
 
     public java.util.List<Skill> getSkills() {
@@ -76,6 +123,10 @@ public class Player extends Creature implements Damageable {
     private final SkillBar skillBar = new SkillBar();
     // The skills given by the gems in equipped gear (rebuilt by refreshSkills).
     private final java.util.List<Skill> skills = new java.util.ArrayList<>();
+    // Ruthless Support's count of uses, and the gem of the skill counted (null: none).
+    private Item ruthlessGem;
+    private int ruthlessUses;
+    private boolean lastUseRuthless;
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).

@@ -90,6 +90,15 @@ public class ZoneScene extends Scene {
     public static final double TALK_CLOSE_DISTANCE = 400;
     // How far from the spot its map settings give an NPC may be moved to find open ground.
     private static final int NPC_PLACE_SEARCH = 400;
+    // A click on a chest walks the player until its feet are this close to the chest's edge,
+    // then opens it; its items fall within CHEST_DROP_REACH of it, in front (spec 023).
+    public static final double CHEST_OPEN_RANGE = 60;
+    public static final double CHEST_DROP_REACH = 80;
+    // A chest is placed where this much ground around it is open (its size and room to walk up).
+    private static final double CHEST_ROOM = 75;
+    // The route from the spawn to the exit is searched over at most this many path cells (the
+    // whole Strand is 606 x 400).
+    private static final int ROUTE_SEARCH_CELLS = 300000;
 
     private final AreaGraph graph;
     private final AreaDefinition area;
@@ -135,6 +144,11 @@ public class ZoneScene extends Scene {
     private NpcTalkPanel talkPanel;
     // The NPC a click is walking the player to (its window opens on arrival), or null.
     private Npc talkTarget;
+    // The barrel or chest a click is walking the player to (a barrel is attacked once in
+    // reach, a chest opened), or null.
+    private Container containerTarget;
+    // Barrels broken in this zone, for capture scenarios.
+    private int barrelsBroken;
     private boolean levelUpWasPressed;
     private final ItemGenerator itemGenerator = new ItemGenerator(new java.util.Random());
     // Labels of the items on the ground, as last drawn (screen rectangles), for clicks.
@@ -198,6 +212,12 @@ public class ZoneScene extends Scene {
         if (placeStartingItems) {
             instance.placeStartingItems(() -> StartingKit.groundWeapon(map, ground));
         }
+        // The route a new instance's chest is placed on ignores containers (another instance's
+        // may still be on the shared grid).
+        pathFinder.setContainers(List.of());
+        instance.placeContainers(this::makeContainers);
+        ground.setContainers(instance.getContainers());
+        pathFinder.setContainers(instance.getContainers());
         camera.setWorldSize(map.getWorldWidth(), map.getWorldHeight());
 
         player.placeAt(instance.getPlayerX(), instance.getPlayerY());
@@ -255,10 +275,12 @@ public class ZoneScene extends Scene {
         updateAttack();
         // Projectiles test the map's tiles (CollisionRules), not the terrain picture's sand,
         // so a Fireball crosses water and stops at rock.
-        effects.update(instance.getMonsters(), player, map, this::damage, hit -> player.takeHit(hit, damageRandom));
+        effects.update(instance.getMonsters(), instance.getContainers(), player, map, this::damage,
+                hit -> player.takeHit(hit, damageRandom), this::hitContainer);
         updateMovement();
         updatePickUp();
         updateTalk();
+        updateContainerTarget();
         // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
         instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient());
         player.update();
@@ -302,6 +324,18 @@ public class ZoneScene extends Scene {
                 drawQueue.add(decoration);
             }
         }
+        // Broken barrels lie flat like those objects; standing barrels and chests are sorted
+        // with the characters.
+        for (Container container : instance.getContainers()) {
+            if (!isNearScreen(container.getFootX(), container.getFootY())) {
+                continue;
+            }
+            if (container.isFlat()) {
+                container.draw(canvas);
+            } else {
+                drawQueue.add(container);
+            }
+        }
         // Items lie on the ground under the characters, their name labels come later on top.
         drawGroundItemPictures(canvas);
         // The walking point's marker; none on a monster being attacked.
@@ -334,6 +368,16 @@ public class ZoneScene extends Scene {
                     label.height);
             if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))) {
                 npc.drawLabel(canvas, npc == hoveredNpc);
+            }
+        }
+        // A chest's name while the mouse is over it (D02's labels); none under the talk window.
+        Container hoveredContainer = containerAt(mouse.getX(), mouse.getY());
+        if (hoveredContainer != null) {
+            Rectangle label = hoveredContainer.labelBounds();
+            Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
+                    label.height);
+            if (window == null || !window.intersects(onScreen)) {
+                hoveredContainer.drawLabel(canvas);
             }
         }
         if (Config.DEBUG) {
@@ -372,6 +416,7 @@ public class ZoneScene extends Scene {
         attackTarget = null;
         route = null;
         talkTarget = null;
+        containerTarget = null;
         talkPanel.close();
     }
 
@@ -531,18 +576,243 @@ public class ZoneScene extends Scene {
 
     // The open ground nearest a point (rings of growing size), or the point itself.
     private double[] openGroundNear(double x, double y) {
+        return openGroundNear(x, y, BODY_RADIUS * 2);
+    }
+
+    // The same, with this much room all around.
+    private double[] openGroundNear(double x, double y, double room) {
         for (int distance = 0; distance <= NPC_PLACE_SEARCH; distance += 16) {
             int steps = Math.max(1, distance / 8);
             for (int step = 0; step < steps; step++) {
                 double angle = Math.PI * 2 * step / steps;
                 double px = x + Math.cos(angle) * distance;
                 double py = y + Math.sin(angle) * distance;
-                if (ground.canStandAt(px, py, BODY_RADIUS * 2)) {
+                if (ground.canStandAt(px, py, room)) {
                     return new double[]{px, py};
                 }
             }
         }
         return new double[]{x, y};
+    }
+
+    // The instance's barrels (the map's barrel sprites) and chests (its settings: "chests":
+    // id@share;... where share is how far along the way from the spawn to the exit it lies).
+    private List<Container> makeContainers() {
+        List<Container> made = new java.util.ArrayList<>();
+        for (ZoneObjects.BarrelSpot spot : objects.getBarrelSpots()) {
+            made.add(spot.build());
+        }
+        String list = map.getSettings().getProperty("chests", "").trim();
+        if (list.isEmpty()) {
+            return made;
+        }
+        List<double[]> route = routeToExit();
+        for (String entry : list.split(";")) {
+            String[] parts = entry.trim().split("@");
+            double[] along = pointAlong(route, Double.parseDouble(parts[1].trim()));
+            double[] spot = openGroundNear(along[0], along[1], CHEST_ROOM);
+            Container chest = Container.chest(parts[0].trim(), (int) Math.round(spot[0]), (int) Math.round(spot[1]),
+                    map.getAmbient());
+            System.out.println(chest.getName() + " (" + chest.getId() + ") placed at (" + chest.getGroundX() + ", "
+                    + chest.getGroundY() + "), " + String.format(java.util.Locale.ROOT, "%.2f",
+                    shareAlong(route, spot[0], spot[1])) + " of the way from the spawn to the exit");
+            made.add(chest);
+        }
+        return made;
+    }
+
+    // The way from the spawn to the exit over walkable ground: points from the spawn on, or
+    // the spawn alone when the map has no exit.
+    public List<double[]> routeToExit() {
+        List<double[]> route = new java.util.ArrayList<>();
+        route.add(new double[]{map.getSpawnX(), map.getSpawnY()});
+        if (map.hasExit()) {
+            route.addAll(pathFinder.find(map.getSpawnX(), map.getSpawnY(), map.getExitX(), map.getExitY(),
+                    ROUTE_SEARCH_CELLS));
+        }
+        return route;
+    }
+
+    private static double length(List<double[]> route) {
+        double total = 0;
+        for (int i = 1; i < route.size(); i++) {
+            total += Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
+        }
+        return total;
+    }
+
+    // The point that far along a route (share 0: its start, 1: its end).
+    public static double[] pointAlong(List<double[]> route, double share) {
+        double left = length(route) * share;
+        for (int i = 1; i < route.size(); i++) {
+            double[] a = route.get(i - 1);
+            double[] b = route.get(i);
+            double piece = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            if (left <= piece && piece > 0) {
+                return new double[]{a[0] + (b[0] - a[0]) * left / piece, a[1] + (b[1] - a[1]) * left / piece};
+            }
+            left -= piece;
+        }
+        return route.get(route.size() - 1).clone();
+    }
+
+    // How far along a route a point lies (0 to 1): where the nearest point of the route is.
+    public static double shareAlong(List<double[]> route, double x, double y) {
+        double total = length(route);
+        if (total == 0) {
+            return 0;
+        }
+        double best = Double.MAX_VALUE;
+        double bestAlong = 0;
+        double before = 0;
+        for (int i = 1; i < route.size(); i++) {
+            double[] a = route.get(i - 1);
+            double[] b = route.get(i);
+            double piece = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            double t = piece == 0 ? 0 : Math.max(0, Math.min(1,
+                    ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (piece * piece)));
+            double distance = Math.hypot(a[0] + (b[0] - a[0]) * t - x, a[1] + (b[1] - a[1]) * t - y);
+            if (distance < best) {
+                best = distance;
+                bestAlong = before + piece * t;
+            }
+            before += piece;
+        }
+        return bestAlong / total;
+    }
+
+    // The standing barrel or closed chest under a screen point (the front-most), or null;
+    // none over a window.
+    public Container containerAt(int screenX, int screenY) {
+        if (isOverWindow(screenX, screenY)) {
+            return null;
+        }
+        double x = camera.toWorldX(screenX);
+        double y = camera.toWorldY(screenY);
+        Container found = null;
+        for (Container container : instance.getContainers()) {
+            if (container.isUnder(x, y) && (found == null || container.getDepth() > found.getDepth())) {
+                found = container;
+            }
+        }
+        return found;
+    }
+
+    // The barrel or chest a click is walking the player to, or null.
+    public Container getContainerTarget() {
+        return containerTarget;
+    }
+
+    public int getBarrelsBroken() {
+        return barrelsBroken;
+    }
+
+    // Walking to a clicked barrel or chest: in reach, a barrel is attacked (a plain swing at
+    // it), a chest opened. A walk that ended short of it forgets it.
+    private void updateContainerTarget() {
+        if (containerTarget == null) {
+            return;
+        }
+        Container target = containerTarget;
+        if (!target.isClickable() || player.isDead()) {
+            containerTarget = null;
+            return;
+        }
+        double distance = target.edgeDistance(player.getFeetX(), player.getFeetY());
+        double reach = target.getKind() == Container.Kind.CHEST ? CHEST_OPEN_RANGE : player.getReach();
+        if (distance <= reach) {
+            hasTarget = false;
+            route = null;
+            player.stop();
+            if (target.getKind() == Container.Kind.CHEST) {
+                containerTarget = null;
+                openChest(target);
+            } else if (player.canAct()) {
+                containerTarget = null;
+                aimX = target.getFootX() - player.getFeetX();
+                aimY = target.getFootY() - player.getFeetY();
+                player.face(Facing.fromVector(aimX, aimY));
+                swing();
+            }
+        } else if (!hasTarget) {
+            containerTarget = null;
+        }
+    }
+
+    // Opens a closed chest where it stands: its items fall in front of it, spread side by side.
+    public void openChest(Container chest) {
+        if (!chest.open()) {
+            return;
+        }
+        List<Item> items = chest.rollDrops(itemGenerator, damageRandom);
+        // Clear of the chest's front, so its label doesn't cover the chest and the player can
+        // walk up to it.
+        double front = Math.min(chest.getFrontY() - chest.getFootY() + 46, CHEST_DROP_REACH - 8);
+        for (int i = 0; i < items.size(); i++) {
+            double offset = (i - (items.size() - 1) / 2.0) * 60;
+            instance.addGroundItem(new GroundItem(items.get(i), chest.getFootX() + offset, chest.getFootY() + front));
+        }
+        System.out.println(chest.getName() + " opened: dropped " + describe(items));
+    }
+
+    // A hit on a standing barrel, from the player's swing, skill or projectile: it breaks and
+    // may let one item fall where it stood.
+    private void hitContainer(Container container, Damage hit) {
+        if (!container.takeHit(hit.physical() + hit.fire() + hit.cold() + hit.lightning())) {
+            return;
+        }
+        barrelsBroken++;
+        List<Item> items = container.rollDrops(itemGenerator, damageRandom);
+        for (Item item : items) {
+            instance.addGroundItem(new GroundItem(item, container.getFootX(), container.getFootY()));
+        }
+        System.out.println(container.getName() + " broken at (" + container.getGroundX() + ", " + container.getGroundY()
+                + "): dropped " + describe(items) + " (" + Math.round(Container.BARREL_DROP_CHANCE * 100) + "% chance)");
+    }
+
+    // A hit on a barrel from outside the player's swing (capture scenarios), through the same
+    // path as the player's hits.
+    void strike(Container container, Damage hit) {
+        hitContainer(container, hit);
+    }
+
+    private static String describe(List<Item> items) {
+        if (items.isEmpty()) {
+            return "nothing";
+        }
+        StringBuilder names = new StringBuilder();
+        for (Item item : items) {
+            names.append(names.length() == 0 ? "" : ", ").append(item.getName());
+        }
+        return names.toString();
+    }
+
+    // The standing barrels a blow in this direction reaches (their edge within reach, in front);
+    // a single target strike breaks only the nearest.
+    private void hitBarrelsInFront(double reach, double aimX, double aimY, Damage hit, boolean onlyNearest) {
+        double aimLength = Math.hypot(aimX, aimY);
+        Container nearest = null;
+        for (Container container : instance.getContainers()) {
+            if (container.getKind() != Container.Kind.BARREL || !container.isSolid()) {
+                continue;
+            }
+            double dx = container.getFootX() - player.getFeetX();
+            double dy = container.getFootY() - player.getFeetY();
+            double distance = Math.hypot(dx, dy);
+            boolean inFront = aimLength == 0 || distance == 0 || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
+            double edge = container.edgeDistance(player.getFeetX(), player.getFeetY());
+            if (!inFront || edge > reach) {
+                continue;
+            }
+            if (!onlyNearest) {
+                hitContainer(container, hit);
+            } else if (nearest == null || edge < nearest.edgeDistance(player.getFeetX(), player.getFeetY())) {
+                nearest = container;
+            }
+        }
+        if (nearest != null) {
+            hitContainer(nearest, hit);
+        }
     }
 
     // Opens an NPC's talk window, the player stopped where it stands. The Dying Exile has no
@@ -727,8 +997,10 @@ public class ZoneScene extends Scene {
             // Every new click ends the old attack target: a window, an item label or the
             // ground takes it, or it picks a new monster below.
             attackTarget = null;
-            // ... and the walk to an NPC (unless the click is on an NPC again, below).
+            // ... and the walk to an NPC (unless the click is on an NPC again, below), a barrel
+            // or a chest.
             talkTarget = null;
+            containerTarget = null;
             long now = System.currentTimeMillis();
             // The windows are asked from the top one down (the NPC talk window, the UI kit's
             // test panel, then the key binding screen); a click anywhere on an open window is
@@ -783,6 +1055,16 @@ public class ZoneScene extends Scene {
                 route = null;
                 bestDistance = Double.MAX_VALUE;
                 updatesWithoutProgress = 0;
+            }
+            // A click on a standing barrel walks up to it and attacks it; on a closed chest,
+            // walks up to it and opens it (updateContainerTarget). The press is spent on it.
+            Container container = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null
+                    : containerAt(mx, my);
+            if (container != null) {
+                clickTaken = true;
+                containerTarget = container;
+                walkTo(container.getFootX(), container.getFootY());
+                route = null;
             }
         } else if (!left) {
             clickTaken = false;
@@ -957,9 +1239,11 @@ public class ZoneScene extends Scene {
                 continue;
             }
             SkillStats stats = skill.computeStats(player);
-            if (!player.spendMana(Math.floor(stats.manaCost))) {
+            if (!player.spendMana(stats.shownManaCost())) {
                 continue;
             }
+            player.noteSkillUsed(skill.getGem());
+            skill.use(player, stats);
             aim();
             double wanted = UPDATES_PER_SECOND / Math.max(0.1, stats.usesPerSecond);
             player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
@@ -995,6 +1279,7 @@ public class ZoneScene extends Scene {
                     damage(monster, stats.rollHit(damageRandom));
                 }
             }
+            hitBarrelsInFront(radius, aimX, aimY, stats.rollHit(damageRandom), false);
         } else {
             Monster target = null;
             double best = Double.MAX_VALUE;
@@ -1011,6 +1296,8 @@ public class ZoneScene extends Scene {
             }
             if (target != null && hits(target, tags)) {
                 damage(target, stats.rollHit(damageRandom));
+            } else if (target == null) {
+                hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
         }
     }
@@ -1056,6 +1343,7 @@ public class ZoneScene extends Scene {
                 damage(monster, Damage.physical(player.rollMeleeDamage(damageRandom)));
             }
         }
+        hitBarrelsInFront(ATTACK_REACH, aimX, aimY, Damage.physical(player.rollMeleeDamage(damageRandom)), false);
     }
 
     // A press sets where to go; holding the button keeps moving that point with the cursor.
@@ -1129,8 +1417,12 @@ public class ZoneScene extends Scene {
     }
 
     private boolean isNearScreen(Creature actor) {
-        int x = camera.toScreenX(actor.getFeetX());
-        int y = camera.toScreenY(actor.getFeetY());
+        return isNearScreen(actor.getFeetX(), actor.getFeetY());
+    }
+
+    private boolean isNearScreen(double worldX, double worldY) {
+        int x = camera.toScreenX(worldX);
+        int y = camera.toScreenY(worldY);
         return x > -DRAW_MARGIN && x < Config.GAME_WIDTH + DRAW_MARGIN
                 && y > -DRAW_MARGIN && y < Config.GAME_HEIGHT + DRAW_MARGIN;
     }
@@ -1208,6 +1500,13 @@ public class ZoneScene extends Scene {
         }
         if (hovered != null) {
             ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom);
+        } else if (inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
+            // A skill of the skill bar: its tooltip with the cost a use takes now.
+            int slot = hud.skillSlotAt(mouse.getX(), mouse.getY());
+            Skill skill = slot < 0 ? null : player.getSkillBar().skillIn(slot, player.getSkills());
+            if (skill != null) {
+                ItemTooltip.drawSkill(canvas, skill, player, mouse.getX(), mouse.getY());
+            }
         }
     }
 

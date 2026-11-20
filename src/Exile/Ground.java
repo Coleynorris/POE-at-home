@@ -14,16 +14,29 @@ public class Ground {
 
     private final Terrain terrain;
     private final ZoneObjects objects;
+    // The instance's barrels and chests (a standing barrel or a chest is in the way).
+    private List<Container> containers = List.of();
 
     public Ground(Terrain terrain, ZoneObjects objects) {
         this.terrain = terrain;
         this.objects = objects;
     }
 
+    // The containers of the instance the zone shows. Set after the path grid is made (it is
+    // shared by every instance), so only the steps go round them, not the routes.
+    public void setContainers(List<Container> containers) {
+        this.containers = containers;
+    }
+
     // The feet need room on every side: walkable ground all around, no solid object.
     public boolean canStandAt(double x, double y, double radius) {
         for (double[] offset : BODY_POINTS) {
             if (!terrain.isSand(x + offset[0] * radius, y + offset[1] * radius)) {
+                return false;
+            }
+        }
+        for (Container container : containers) {
+            if (container.blocks(x, y, radius)) {
                 return false;
             }
         }

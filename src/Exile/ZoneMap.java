@@ -28,6 +28,9 @@ public class ZoneMap {
     private final List<Point> floorTiles = new ArrayList<>();
     private final Color ambient;
     private Point spawnTile;
+    // The middle of the exit tiles (world pixels), or NaN when the map has none.
+    private double exitX = Double.NaN;
+    private double exitY = Double.NaN;
 
     // name: the map files in resources/maps without extension, e.g. "twilight_strand"
     public static ZoneMap load(String name) {
@@ -56,6 +59,9 @@ public class ZoneMap {
             throw new RuntimeException("Map " + name + " has " + lines.size() + " rows, expected " + rows);
         }
         tiles = new char[rows][columns];
+        double exitColumns = 0;
+        double exitRows = 0;
+        int exits = 0;
         for (int row = 0; row < rows; row++) {
             String line = lines.get(row);
             if (line.length() < columns) {
@@ -70,7 +76,16 @@ public class ZoneMap {
                 if (tile == FLOOR) {
                     floorTiles.add(new Point(column, row));
                 }
+                if (tile == EXIT) {
+                    exitColumns += column + 0.5;
+                    exitRows += row + 0.5;
+                    exits++;
+                }
             }
+        }
+        if (exits > 0) {
+            exitX = exitColumns / exits * tileSize;
+            exitY = exitRows / exits * tileSize;
         }
         if (spawnTile == null) {
             throw new RuntimeException("Map " + name + " has no player spawn (P)");
@@ -118,6 +133,19 @@ public class ZoneMap {
 
     public double getSpawnY() {
         return (spawnTile.y + 0.5) * tileSize;
+    }
+
+    public boolean hasExit() {
+        return !Double.isNaN(exitX);
+    }
+
+    // The middle of the exit tiles (the end of the zone's route).
+    public double getExitX() {
+        return exitX;
+    }
+
+    public double getExitY() {
+        return exitY;
     }
 
     // Every plain floor tile (column, row), for placing monsters and objects.
