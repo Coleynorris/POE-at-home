@@ -20,6 +20,8 @@ public class InstanceCache {
     private final Map<String, AreaInstance> instances = new HashMap<>();
     private final LongSupplier clock;
     private final Random seeds = new Random();
+    // The character's quest flags, kept for the game session with the areas it went through.
+    private final QuestFlags questFlags = new QuestFlags();
 
     public InstanceCache() {
         this(System::currentTimeMillis);
@@ -28,6 +30,10 @@ public class InstanceCache {
     // clock: gives the current time in milliseconds (replaceable, to test expiry).
     public InstanceCache(LongSupplier clock) {
         this.clock = clock;
+    }
+
+    public QuestFlags getQuestFlags() {
+        return questFlags;
     }
 
     // Returns the kept instance of the area, or a new one if there is none or it expired.

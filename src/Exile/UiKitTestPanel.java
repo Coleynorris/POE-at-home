@@ -5,7 +5,7 @@ import Engine.Config;
 import java.util.ArrayList;
 import java.util.List;
 
-// A debug panel that shows every part of the UI kit (U opens and closes it): three buttons,
+// A debug panel that shows every part of the UI kit (Y opens and closes it): three buttons,
 // a list of 30 numbered lines with its scrollbar, and a wrapped paragraph.
 public class UiKitTestPanel extends UiPanel {
     private static final int WIDTH = 900;

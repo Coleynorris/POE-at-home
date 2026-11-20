@@ -45,6 +45,9 @@ public abstract class UiPanel extends Window implements UiElement {
     // Width of the carved side frames of InventoryPanelUpperBackground (picture pixels,
     // measured on the picture: the stone starts at column 50).
     private static final int STONE_FRAME = 50;
+    // The stash tab's plain backing (cut from the UI atlas: StashTabBackingPiece Top, Middle,
+    // Bottom, 997 x 92 each), for panels with a plain body.
+    private static final String STASH_BACKING = "poe/ui/common/StashTabBackingPiece";
     // Insets (the list's, the paragraph's): an almost flat dark field with a 2 px bronze rim
     // and a dark line inside it, like the game's stash grid and text panels.
     private static final Color INSET_FILL = new Color(10, 10, 14);
@@ -69,10 +72,17 @@ public abstract class UiPanel extends Window implements UiElement {
 
     // A movable panel of that size (game pixels) at (left, top).
     protected UiPanel(String title, int width, int height, int left, int top) {
+        this(title, width, height, left, top, false);
+    }
+
+    // plainBody: the body is the stash's plain backing (StashTabBackingPieceTop, Middle
+    // repeated, Bottom: dark stone with a thin gold rim) instead of the inventory's stone,
+    // whose equipment slots show through its veil. For windows with no slots (the journal).
+    protected UiPanel(String title, int width, int height, int left, int top, boolean plainBody) {
         super(width, height, titleBarHeight(width), left, top, KIT_SCALE, true, true);
         this.title = title;
         framed = true;
-        background = drawBackground(width, height);
+        background = drawBackground(width, height, plainBody);
     }
 
     // A fixed panel without stone, title bar or close button: only its controls (and what the
@@ -97,6 +107,11 @@ public abstract class UiPanel extends Window implements UiElement {
     protected <T extends UiControl> T add(T control) {
         controls.add(control);
         return control;
+    }
+
+    // Takes a control off the panel (a panel whose content changes makes it again).
+    protected void remove(UiControl control) {
+        controls.remove(control);
     }
 
     @Override
@@ -217,11 +232,46 @@ public abstract class UiPanel extends Window implements UiElement {
         return (int) Math.round(CLOSE_FROM_TOP * barScale() / KIT_SCALE);
     }
 
-    private BufferedImage drawBackground(int width, int height) {
+    private BufferedImage drawBackground(int width, int height, boolean plainBody) {
         BufferedImage picture = ImageLoader.createCompatibleImage(width, height, Transparency.TRANSLUCENT);
         Graphics2D graphics = prepare(picture);
         Canvas canvas = new Canvas(graphics);
         int bar = getTitleHeight();
+        if (plainBody) {
+            drawPlainBody(canvas, bar, width, height);
+        } else {
+            drawStoneBody(canvas, bar, width, height);
+        }
+        drawTitleBar(canvas, graphics, width, bar);
+        graphics.dispose();
+        countPicture();
+        return picture;
+    }
+
+    // The stash's backing pieces across the body, scaled to the panel's width (keeping their
+    // shape): the top piece under the title bar, the bottom piece at the bottom, the middle
+    // piece repeated between them (the last one cut).
+    private void drawPlainBody(Canvas canvas, int bar, int width, int height) {
+        BufferedImage top = scaledToWidth(ImageLoader.load(STASH_BACKING + "Top.png"), width);
+        BufferedImage middle = scaledToWidth(ImageLoader.load(STASH_BACKING + "Middle.png"), width);
+        BufferedImage bottom = scaledToWidth(ImageLoader.load(STASH_BACKING + "Bottom.png"), width);
+        countPicture();
+        int bottomTop = height - bottom.getHeight();
+        for (int y = bar + top.getHeight(); y < bottomTop; y += middle.getHeight()) {
+            int part = Math.min(middle.getHeight(), bottomTop - y);
+            canvas.drawImage(middle, new Rectangle(0, 0, width, part), 0, y);
+        }
+        canvas.drawImage(top, 0, bar);
+        canvas.drawImage(bottom, 0, bottomTop);
+    }
+
+    private static BufferedImage scaledToWidth(BufferedImage image, int width) {
+        return ImageLoader.scaled(image, width, (int) Math.round((double) image.getHeight() * width / image.getWidth()));
+    }
+
+    // The inventory's stone across the body, its slots dimmed under a veil, framed by the
+    // inventory's border pieces.
+    private void drawStoneBody(Canvas canvas, int bar, int width, int height) {
         // The stone body: the inventory's stone picture across the body.
         canvas.drawImage(stone(), 0, bar, width, height - bar);
         BufferedImage side = piece("poe/ui/inventory/12x5_InventoryBorderLeft");
@@ -238,7 +288,9 @@ public abstract class UiPanel extends Window implements UiElement {
             canvas.drawImage(otherSide, new Rectangle(0, 0, otherSide.getWidth(), part), width - otherSide.getWidth(), y);
         }
         canvas.drawImage(bottom, 0, bottomTop, width, bottom.getHeight());
+    }
 
+    private void drawTitleBar(Canvas canvas, Graphics2D graphics, int width, int bar) {
         // The game's window title bar across the top (scaled once, here), the title on its
         // plate where InventoryPanel writes "Inventory".
         canvas.drawImage(InventoryPanel.load(TITLE_BAR), 0, 0, width, bar);
@@ -252,9 +304,6 @@ public abstract class UiPanel extends Window implements UiElement {
         // A light edge under the dark letters, as if cut into the metal.
         canvas.drawString(x + 1, baseline + 1, title, TITLE_GLOW);
         canvas.drawString(x, baseline, title, TITLE_TEXT);
-        graphics.dispose();
-        countPicture();
-        return picture;
     }
 
     // A dark inset with a bronze rim (behind a list or a paragraph), into a picture being

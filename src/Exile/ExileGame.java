@@ -115,6 +115,11 @@ public class ExileGame extends Game {
         return gamePad;
     }
 
+    // The character's quest flags (test hook: scenarios set and clear them).
+    public QuestFlags getQuestFlags() {
+        return instances.getQuestFlags();
+    }
+
     public Minimap getMinimap() {
         return minimap;
     }

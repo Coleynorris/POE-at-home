@@ -6,7 +6,10 @@ import Engine.ImageLoader;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.IntConsumer;
 
 // A scrolling list of text lines with the game's scrollbar on its right: ScrollbarUp at the
 // top, ScrollbarDown at the bottom, ScrollbarTrack repeated between them, and the thumb
@@ -31,6 +34,11 @@ public class UiList extends UiControl {
     private static final int[] BRONZE_LIGHT = {200, 150, 90};
     private static final double THUMB_LIFT = 0.8;
     private static final double ARROW_LIFT = 0.5;
+    // The selected line of a selectable list: a faint gold band with a gold rim.
+    private static final Color SELECTED_BAND = new Color(232, 188, 128, 45);
+    private static final Color SELECTED_RIM = new Color(232, 188, 128, 150);
+    // Room between a line and its suffix.
+    private static final String SUFFIX_GAP = "   ";
 
     private enum Part { TEXT, UP, DOWN, THUMB, ABOVE_THUMB, BELOW_THUMB }
 
@@ -55,6 +63,14 @@ public class UiList extends UiControl {
     // Where on the thumb it was grabbed (pixels from its top).
     private int grabY;
     private boolean barShown = true;
+    // Per line (after wrapping): its colour (null: the kit's text colour), and a suffix drawn
+    // after it in its own colour (the journal's gold "Quest Complete"), or null.
+    private final Map<Integer, Color> lineColours = new HashMap<>();
+    private final Map<Integer, String> suffixes = new HashMap<>();
+    private final Map<Integer, Color> suffixColours = new HashMap<>();
+    // A selectable list: a click on a line selects it (drawn on a gold band) and tells this.
+    private IntConsumer onSelect;
+    private int selected = -1;
 
     // entries: each is wrapped to the list's text width (one entry may take several lines).
     public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries) {
@@ -86,6 +102,42 @@ public class UiList extends UiControl {
         barShown = !barOnlyWhenNeeded || lines.size() > visible;
         frame = drawFrame();
         thumb = drawThumb();
+    }
+
+    // Line (0 = the first) drawn in that colour, with a suffix after it in another (or null).
+    public void setLineLook(int line, Color colour, String suffix, Color suffixColour) {
+        lineColours.put(line, colour);
+        if (suffix != null) {
+            suffixes.put(line, suffix);
+            suffixColours.put(line, suffixColour);
+        }
+    }
+
+    // Makes the lines selectable: a click on one selects it and calls back with its index.
+    public void onSelect(IntConsumer callback) {
+        onSelect = callback;
+    }
+
+    // The selected line (0 = the first), or -1.
+    public int getSelected() {
+        return selected;
+    }
+
+    public void select(int line) {
+        selected = line >= 0 && line < lines.size() ? line : -1;
+    }
+
+    // The line under a screen point (0 = the first), or -1.
+    public int lineAt(int pointX, int pointY) {
+        if (partAt(pointX, pointY) != Part.TEXT) {
+            return -1;
+        }
+        int offset = pointY - screenY() - PAD;
+        if (offset < 0) {
+            return -1;
+        }
+        int line = first + offset / UiText.LINE_HEIGHT;
+        return offset / UiText.LINE_HEIGHT < visible && line < lines.size() ? line : -1;
     }
 
     // False when the list has no scrollbar (see barOnlyWhenNeeded).
@@ -185,7 +237,13 @@ public class UiList extends UiControl {
                 draggingThumb = true;
                 grabY = pointY - thumbY();
             }
-            default -> { }
+            default -> {
+                int line = onSelect == null ? -1 : lineAt(pointX, pointY);
+                if (line >= 0) {
+                    selected = line;
+                    onSelect.accept(line);
+                }
+            }
         }
     }
 
@@ -226,9 +284,22 @@ public class UiList extends UiControl {
             canvas.drawImage(thumb, barX(), thumbY());
         }
         canvas.setFontSize(UiText.TEXT_SIZE);
+        if (selected >= first && selected < first + visible) {
+            int bandY = top + PAD + (selected - first) * UiText.LINE_HEIGHT;
+            int bandWidth = textWidth() + TEXT_LEFT;
+            canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, SELECTED_BAND);
+            canvas.drawRectangleOutline(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, 1, SELECTED_RIM);
+        }
         for (int row = 0; row < visible && first + row < lines.size(); row++) {
-            UiText.drawShadowed(canvas, lines.get(first + row), left + TEXT_LEFT,
-                    top + PAD + UiText.baseline(row), UiText.TEXT);
+            int line = first + row;
+            int baseline = top + PAD + UiText.baseline(row);
+            String text = lines.get(line);
+            UiText.drawShadowed(canvas, text, left + TEXT_LEFT, baseline, lineColours.getOrDefault(line, UiText.TEXT));
+            String suffix = suffixes.get(line);
+            if (suffix != null) {
+                UiText.drawShadowed(canvas, suffix, left + TEXT_LEFT + UiText.width(text + SUFFIX_GAP), baseline,
+                        suffixColours.get(line));
+            }
         }
     }
 

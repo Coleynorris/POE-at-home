@@ -1,0 +1,95 @@
+# Quests (spec 024, TODO C06): the quests of Act 1 and their journal states, copied from the
+# game's tables with:
+#   python -X utf8 C:/Projects/poe-extract/scripts/lookup.py quest Id=a1q --limit 20
+#   python -X utf8 C:/Projects/poe-extract/scripts/lookup.py queststates Quest=a1q --cols Quest,Order,FlagsPresent,FlagsMissing,Text,Message --limit 100
+# The game never reads the game's own files: everything it shows comes from here.
+# Lines, fields split by " | ", a comment after " # " naming the table and row:
+#   quest | <T:quest Id> | <Name> | <Type: Normal or Optional>
+#   state | <quest id> | <Order> | <FlagsPresent, split by ","; - for none> | <FlagsMissing, the same> | <Text, a line break written \n> | <Message, - for none>
+# Quests in T:quest row order (r0-8). States in T:queststates row order (r0-72): the
+# n-th state line is row n-1 of the table. Rows r45-r47 test flags of Act 3 (a3q13-...):
+# copied as they are, they never fit in an Act 1 game.
+
+quest | a1q1 | Enemy at the Gate | Normal # T:quest r0
+quest | a1q5 | Mercy Mission | Normal # T:quest r1
+quest | a1q4 | Breaking Some Eggs | Normal # T:quest r2
+quest | a1q8 | A Dirty Job | Optional # T:quest r3
+quest | a1q7 | The Dweller of the Deep | Optional # T:quest r4
+quest | a1q2 | The Caged Brute | Normal # T:quest r5
+quest | a1q6 | The Marooned Mariner | Optional # T:quest r6
+quest | a1q3 | The Siren's Cadence | Normal # T:quest r7
+quest | a1q9 | The Way Forward | Normal # T:quest r8
+
+state | a1q1 | 0 | a1q1-QuestRewardTaken | - | Quest Complete - You have killed Hillock and received a reward from Tarkleigh. | Quest Complete # T:queststates r0
+state | a1q1 | 1 | a1q1-KilledHillock,Visited-1_town | - | You have killed Hillock, the zombie attacking the town. Talk to Tarkleigh for a reward. | - # T:queststates r1
+state | a1q1 | 2 | a1q1-KilledHillock | CompletedPassivePointTutorial,CompletedAllTutorials | You have killed Hillock, the zombie attacking the town and levelled up. Open the Passive Skill Screen and spend a Passive Skill Point to upgrade your character. | - # T:queststates r2
+state | a1q1 | 3 | a1q1-KilledHillock | - | You have killed Hillock, the zombie attacking the town. Enter through the gate for a reward. | Enter town for your reward # T:queststates r3
+state | a1q1 | 4 | a1q1-SeenHillock | - | A large zombie called Hillock is attacking the town. Kill him to gain access. | Kill Hillock # T:queststates r4
+state | a1q2 | 0 | a1q2-QuestRewardTaken | - | Quest Complete - You have slain Brutus and have received a reward from Tarkleigh. | Quest Complete # T:queststates r5
+state | a1q2 | 1 | a1q2-KilledBrutus,Visited-1_8 | - | You have killed Brutus and found a way through the Prison. Talk to Tarkleigh in town for a reward. | Talk to Tarkleigh for your reward # T:queststates r6
+state | a1q2 | 2 | a1q2-KilledBrutus | - | You have killed Brutus and unlocked the Prison's exit. Search for it in the Warden's Chambers in the Upper Prison. | The Prison's exit is now open # T:queststates r7
+state | a1q2 | 3 | a1q2-SeenBrutus | - | You have found Brutus in the Warden's Chambers in the Upper Prison. Kill him to unlock the exit. | Kill Brutus # T:queststates r8
+state | a1q2 | 4 | Visited-1_7 | a1q2-NessaRewardTaken | You have found Axiom Prison, home to Brutus, the Warden. Return to town for help preparing for the coming battle. | Return to town for assistance # T:queststates r9
+state | a1q2 | 5 | a1q2-NessaRewardTaken | a1q2-ReceivedQuest | You have found Axiom Prison, home to Brutus, the Warden. Return to town for help preparing for the coming battle. | - # T:queststates r10
+state | a1q2 | 6 | a1q2-ReceivedQuest | - | The Warden, Brutus, has blockaded Axiom Prison. Kill him to get through. | Kill Brutus # T:queststates r11
+state | a1q3 | 0 | Visited-2_1,a1q3-QuestRewardTaken | - | Quest Complete - You have slain Merveil. You are now able to travel to Act 2. | Quest Complete # T:queststates r12
+state | a1q3 | 1 | Visited-2_1 | - | Quest Complete - You have slain Merveil and reached Act 2. Talk to Nessa for a reward. | Talk to Nessa for your reward # T:queststates r13
+state | a1q3 | 2 | a1q3-KilledSeaWitch,a1q3-QuestRewardTaken | - | You have killed Merveil, the Siren. Find the exit to her lair and enter the forest. | The lair's exit is now unlocked # T:queststates r14
+state | a1q3 | 3 | a1q3-KilledSeaWitch | - | You have killed Merveil, the Siren. Find the exit to her lair and enter the forest. You can also talk to Nessa in town for a reward. | The lair's exit is now unlocked # T:queststates r15
+state | a1q3 | 4 | a1q3-SeenMerveil,a1q3-QuestRewardTaken | - | Kill Merveil, the Siren, in her lair. | Kill Merveil # T:queststates r16
+state | a1q3 | 5 | a1q3-SeenMerveil | - | Kill Merveil, the Siren, in her lair. You can also talk to Nessa in town for help with the battle. | Kill Merveil # T:queststates r17
+state | a1q3 | 6 | Visited-1_11 | a1q3-QuestRewardTaken | You have discovered the cavernous lair of Merveil, the Siren. Return to town for help preparing for the coming battle. | Talk to Nessa # T:queststates r18
+state | a1q3 | 7 | a1q3-ReceivedQuest | - | Merveil, the Siren, is luring sailors and exiles alike to their doom. Find her and kill her. | Kill Merveil # T:queststates r19
+state | a1q4 | 0 | a1q4-QuestRewardTaken | - | Quest Complete - You have opened the Submerged Passage. Tarkleigh has rewarded you. | Quest Complete # T:queststates r20
+state | a1q4 | 1 | a1q4-PlacedGlyphs | Visited-1_4,Visited-1_4_0,Visited-1_5,Visited-1_6,Visited-1_7 | The Submerged Passage is now open. Speak to Tarkleigh for a reward. | The Submerged Passage is now open # T:queststates r21
+state | a1q4 | 2 | a1q4-PlacedGlyphs | - | You have opened the Submerged Passage. Talk to Tarkleigh for a reward. | - # T:queststates r22
+state | a1q4 | 3 | a1q4-SeenGlyphWall,a1q4-HaveGlyph1,a1q4-HaveGlyph2,a1q4-HaveGlyph3 | - | In order to unlock the cave entrance you must take the three glyphs to the glyph wall. | Take the Glyphs to the Glyph Wall # T:queststates r23
+state | a1q4 | 4 | a1q4-KnowsAboutGlyphs,a1q4-SeenGlyphWall | - | In order to unlock the cave entrance you must find all three glyphs. They can be found in Rhoa nests in the Mud Flats. | Find the Glyphs in the Rhoa Nests # T:queststates r24
+state | a1q4 | 5 | a1q4-SeenGlyphWall,a1q4-TarkleighClue | - | Look around the Mud flats for more clues about how to lower the water. Tarkleigh has suggested that there might be a clue in the Rhoa nests. | Investigate the Rhoa Nests in the Mud Flats # T:queststates r25
+state | a1q4 | 6 | a1q4-SeenGlyphWall | - | Look around the Mud Flats for more clues about how to lower the water. There is a strange wall that looks like it needs three objects. Tarkleigh may have more ideas. | Investigate the Mud Flats for a way to lower the water # T:queststates r26
+state | a1q4 | 7 | a1q4-KnowsAboutGlyphs | - | Look around the Mud Flats for more clues as to the purpose of the strange glyph. | Find a use for the strange glyph in the Mud Flats # T:queststates r27
+state | a1q4 | 8 | a1q4-TarkleighClue | - | Tarkleigh has suggested that Rhoas like to collect shiny objects. Investigate their nests in the Mud Flats. | Investigate the Rhoa Nests in the Mud Flats # T:queststates r28
+state | a1q5 | 0 | a1q5-QuestRewardTaken | - | Quest Complete - You have given the Medicine Chest to Nessa and have received a reward. | Quest Complete # T:queststates r29
+state | a1q5 | 1 | a1q5-NessaCongratulated | - | You have given the medicine chest to Nessa. Talk to her for a reward. | - # T:queststates r30
+state | a1q5 | 2 | a1q5-HaveMedicineChest | - | You have found the medicine chest that Nessa wanted. Take it back to town for a reward. | Take the Medicine Chest to Nessa # T:queststates r31
+state | a1q5 | 3 | a1q5-BestelClue,Visited-1_2a | - | Bestel has informed you that his ship, beached on the Tidal Island, contained a medicine chest. Find it and take it back to Nessa in town. | - # T:queststates r32
+state | a1q5 | 4 | a1q5-BestelClue | - | Bestel has informed you that his ship, beached on the Tidal Island, contained a medicine chest. Find it and take it back to Nessa in town. | Find the Medicine Chest on the Tidal Island # T:queststates r33
+state | a1q5 | 5 | a1q5-ReceivedQuest | - | Nessa needs a medicine chest to heal the wounded in town. See if you can find one. | Talk to Bestel # T:queststates r34
+state | a1q6 | 0 | a1q6-UsedRewardBook | - | Quest Complete - You have slain Fairgraves. Bestel has rewarded you with {0}. | Quest Complete # T:queststates r35
+state | a1q6 | 1 | a1q6-HaveRewardBook | - | Quest Complete - You have slain Fairgraves. Bestel has rewarded you with a Skill Book. Use it to gain {0}. | - # T:queststates r36
+state | a1q6 | 2 | a1q6-Congratulated | - | You have killed Captain Fairgraves. Talk to Bestel in town for a reward. | - # T:queststates r37
+state | a1q6 | 3 | a1q6-KilledFairgraves | - | You have killed Captain Fairgraves. Talk to Bestel in town for a reward. | Talk to Bestel for your reward # T:queststates r38
+state | a1q6 | 4 | a1q6-FairgravesAggro | - | Captain Fairgraves needs your life force to kindle the Allflame and has attacked you. Kill him in the Ship Graveyard. | Kill Fairgraves # T:queststates r39
+state | a1q6 | 5 | a1q6-DeliveredAllFlame | - | You have delivered the Allflame to Captain Fairgraves. Talk to him for a reward. | - # T:queststates r40
+state | a1q6 | 6 | a1q6-ReceivedQuest,Visited-1_9a | a1q6-HaveAllFlame | Captain Fairgraves wants you to find the mythical lantern, the Allflame. It should be somewhere inside the Ship Graveyard Cave. | Find the Allflame # T:queststates r41
+state | a1q6 | 7 | a1q6-ReceivedQuest | a1q6-HaveAllFlame | Captain Fairgraves wants you to find the mythical lantern, the Allflame. It should be somewhere around the Ship Graveyard. | Find the Allflame # T:queststates r42
+state | a1q6 | 8 | a1q6-HaveAllFlame | a1q6-ReceivedQuest | Search the Ship Graveyard to find the purpose of the Allflame. | Investigate the Allflame # T:queststates r43
+state | a1q6 | 9 | a1q6-ReceivedQuest,a1q6-HaveAllFlame | - | Captain Fairgraves wants the mythical lantern, the Allflame. Bring it to him in the Ship Graveyard. | Bring the Allflame to Fairgraves # T:queststates r44
+state | a1q6 | 10 | a3q13-HaveDecanter,a3q13-HavePlum | a1q6-KilledFairgraves | Search the Ship Graveyard for Captain Fairgraves. | - # T:queststates r45
+state | a1q6 | 11 | a3q13-HaveDecanter | a1q6-KilledFairgraves | Search the Ship Graveyard for Captain Fairgraves. | - # T:queststates r46
+state | a1q6 | 12 | a3q13-HavePlum | a1q6-KilledFairgraves | Search the Ship Graveyard for Captain Fairgraves. | - # T:queststates r47
+state | a1q7 | 0 | a1q7-UsedRewardBook | - | Quest Complete - You have slain The Dweller of the Deep. Tarkleigh has rewarded you with {0}. | Quest Complete # T:queststates r48
+state | a1q7 | 1 | a1q7-HaveRewardBook | - | Quest Complete - You have slain The Dweller of the Deep. Tarkleigh has rewarded you with a Skill Book. Use it to gain {0}. | - # T:queststates r49
+state | a1q7 | 2 | a1q7-QuestRewardSeen | - | You have killed the Dweller of the Deep. Talk to Tarkleigh for a reward. | - # T:queststates r50
+state | a1q7 | 3 | a1q7-KilledDweller | - | You have killed the Dweller of the Deep. Talk to Tarkleigh for a reward. | Talk to Tarkleigh for your reward # T:queststates r51
+state | a1q7 | 4 | a1q7-SeenDweller | - | Kill the Dweller of the Deep, a giant crab lurking in the Flooded Depths. | Kill the Dweller of the Deep # T:queststates r52
+state | a1q7 | 5 | a1q7-ReceivedQuest | - | Tarkleigh has asked you to dispatch the Dweller of the Deep, a giant crab lurking in the depths below the Submerged Passage. | Kill the Dweller of the Deep # T:queststates r53
+state | a1q8 | 0 | a1q8-UsedRewardBook | - | Quest Complete - You have cleared the Fetid Pool of the necromancer and his undead minions. Tarkleigh has rewarded you with two Passive Respec Points. | Quest Complete # T:queststates r54
+state | a1q8 | 1 | a1q8-HaveRewardBook | - | Quest Complete - You have cleared the Fetid Pool of the necromancer and his undead minions. Tarkleigh has rewarded you with a Skill Book. Use it to gain two Passive Respec Points. | - # T:queststates r55
+state | a1q8 | 2 | a1q8-Congratulated | - | You have cleared the Fetid Pool of the necromancer and his undead minions. Talk to Tarkleigh for a reward. | - # T:queststates r56
+state | a1q8 | 3 | a1q8-Cleared | - | You have cleared the Fetid Pool of the necromancer and his undead minions. Talk to Tarkleigh for a reward. | Talk to Tarkleigh for your reward # T:queststates r57
+state | a1q8 | 4 | a1q8-KilledNecromancer | - | Wipe out the remaining monsters in the Fetid Pool. | Wipe out the remaining monsters # T:queststates r58
+state | a1q8 | 5 | a1q8-SeenNecromancer | - | Kill the Necromancer and all his minions in the Fetid Pool. | Kill the Necromancer and his minions # T:queststates r59
+state | a1q8 | 6 | Visited-1_3a | - | Tarkleigh wants you to clear the Fetid Pool of all undead and any other monsters. | Clear the Fetid Pool # T:queststates r60
+state | a1q8 | 7 | a1q8-QuestReceived,Visited-1_3 | - | Tarkleigh wants you to clear the Fetid Pool of all undead and any other monsters. Search the Mud Flats for the entrance to the Fetid Pool. | Clear the Fetid Pool # T:queststates r61
+state | a1q8 | 8 | a1q8-QuestReceived,CompletedWaypointTutorial | CompletedAllTutorials | Tarkleigh wants you to clear the Fetid Pool of all undead and any other monsters. Take the waypoint to the Coast and enter the Mud Flats, then search for the Fetid Pool. | - # T:queststates r62
+state | a1q8 | 9 | a1q8-QuestReceived,CompletedWaypointTutorial | CompletedAllTutorials | Tarkleigh wants you to clear the Fetid Pool of all undead and any other monsters. Travel up the Coast and enter the Mud Flats, then search for the Fetid Pool. | - # T:queststates r63
+state | a1q8 | 10 | a1q8-QuestReceived | - | Tarkleigh wants you to clear the Fetid Pool of all undead and any other monsters. Travel up the Coast and enter the Mud Flats, then search for the Fetid Pool. | Clear the Fetid Pool # T:queststates r64
+state | a1q9 | 0 | a1q9-UsedRewardBook | - | Quest Complete - You have opened the blocked pass between the Western Forest and Prisoner's Gate. Bestel has rewarded you with {0}. | Quest Complete # T:queststates r65
+state | a1q9 | 1 | a1q9-HaveRewardBook | - | Quest Complete - You have opened the blocked pass between the Western Forest and Prisoner's Gate. Bestel has rewarded you with a Skill Book. Use it to gain {0}. | - # T:queststates r66
+state | a1q9 | 2 | a1q9-Congratulated | - | You have opened the blocked pass between the Western Forest and Prisoner's Gate. Talk to Bestel in town for a reward. | - # T:queststates r67
+state | a1q9 | 3 | a1q9-RoadOpened | - | You have opened the blocked pass between the Western Forest and Prisoner's Gate. Talk to Bestel in Lioneye's Watch for a reward. | Talk to Bestel for your reward # T:queststates r68
+state | a1q9 | 4 | a1q9-SeenBlockage,a2q6-SeenPiety | a1q9-SilkClue | The Emperor's Road, which leads to the Western Forest, has been blocked by Piety. Find another way around. | - # T:queststates r69
+state | a1q9 | 5 | a1q9-SeenBlockage | Visited-2_1,a1q9-SilkClue | The Emperor's Road, which leads to the Western Forest, has been blocked by Piety. Find another way around. | Find another way to the forest # T:queststates r70
+state | a1q9 | 6 | a1q9-QuestReceived | Visited-2_1,a1q9-SilkClue,Visited-1_4,Visited-1_4_0,Visited-1_5,Visited-1_6,Visited-1_7 | Tarkleigh wants you to find a path to the Emperor's Road and the inland forest it leads to. Search the Mud Flats for the entrance to the Submerged Passage to progress. | Enter the Submerged Passage in the Mud Flats # T:queststates r71
+state | a1q9 | 7 | a1q9-QuestReceived | Visited-2_1,a1q9-SilkClue | Tarkleigh wants you to find a path to the Emperor's Road and the inland forest it leads to. | Find the Emperor's Road # T:queststates r72

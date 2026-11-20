@@ -17,6 +17,10 @@ visible on screen and plainly wrong.
   the capture (`notes.txt`).
 - The screenshots of this build, taken by the game itself at 1920×1080, attached below:
   {{SCREENSHOT_NAMES}}.
+- More evidence the implementer saved for this attempt (e.g. earlier scenarios run on their
+  own, with their notes and screenshots). Its summary says which criterion each proves. Open
+  these exact paths with `read_file` before you call a criterion unproven:
+  - {{SCRATCH_FILES}}
 - Tools, all read-only:
   - `web_search(query)`: search the Path of Exile wiki (pages, and pictures with their
     URLs). Short queries work best ("minimap", "rare monster", "Twilight Strand").

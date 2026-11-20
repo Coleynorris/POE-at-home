@@ -99,6 +99,11 @@ public class ZoneScene extends Scene {
     // The route from the spawn to the exit is searched over at most this many path cells (the
     // whole Strand is 606 x 400).
     private static final int ROUTE_SEARCH_CELLS = 300000;
+    // Quest flags set on The Twilight Strand (spec 024): Hillock seen within this distance of
+    // the player's feet, and Hillock killed.
+    public static final double SEEN_HILLOCK_RANGE = 1400;
+    public static final String SEEN_HILLOCK = "a1q1-SeenHillock";
+    public static final String KILLED_HILLOCK = "a1q1-KilledHillock";
 
     private final AreaGraph graph;
     private final AreaDefinition area;
@@ -134,9 +139,15 @@ public class ZoneScene extends Scene {
     private CharacterPanel characterPanel;
     private KeyBindingPanel keyBindingPanel;
     private boolean keyBindingWasPressed;
-    // The UI kit's test panel (U), drawn over the other windows.
+    // The UI kit's test panel (Y), drawn over the other windows.
     private UiKitTestPanel uiKitPanel;
     private boolean uiKitWasPressed;
+    // The quest journal (U), and the character's quest flags it reads.
+    private final QuestFlags questFlags;
+    private QuestJournalPanel journalPanel;
+    private boolean journalWasPressed;
+    // Updates until the next look for a living Hillock near the player.
+    private int questCheckIn;
     private PassiveTreeScreen treeScreen;
     private boolean treeWasPressed;
     // The zone's NPCs (its map settings place them), and the talk window.
@@ -193,6 +204,7 @@ public class ZoneScene extends Scene {
         this.cache = cache;
         this.gamePad = gamePad;
         this.mouse = mouse;
+        questFlags = cache.getQuestFlags();
     }
 
     // This zone is the first area of a new game: its instance gets the class weapon on the
@@ -227,7 +239,10 @@ public class ZoneScene extends Scene {
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
+        journalPanel = new QuestJournalPanel(questFlags);
         talkPanel = new NpcTalkPanel();
+        // Every area entered sets its "Visited-" flag (Visited-1_town for Lioneye's Watch).
+        questFlags.visited(area.getId());
         placeNpcs();
         // Loads and scales the tree pictures now, under the loading screen (once per game).
         treeScreen = new PassiveTreeScreen(player);
@@ -298,6 +313,7 @@ public class ZoneScene extends Scene {
         }
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
+        checkQuestSightings();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         // The ground around the player is explored, whether the minimap shows or not.
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
@@ -392,6 +408,34 @@ public class ZoneScene extends Scene {
             deathPanel.drawDarkening(canvas);
         }
         drawHud(canvas);
+    }
+
+    // Once a second: a living Hillock within SEEN_HILLOCK_RANGE of the player sets
+    // a1q1-SeenHillock ("Enemy at the Gate" starts).
+    private void checkQuestSightings() {
+        if (--questCheckIn > 0) {
+            return;
+        }
+        questCheckIn = (int) UPDATES_PER_SECOND;
+        if (questFlags.has(SEEN_HILLOCK)) {
+            return;
+        }
+        for (Monster monster : instance.getMonsters()) {
+            if (monster instanceof Hillock && !monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
+                    monster.getFeetY() - player.getFeetY()) <= SEEN_HILLOCK_RANGE) {
+                questFlags.set(SEEN_HILLOCK);
+                System.out.println("Quest flag set: " + SEEN_HILLOCK);
+                return;
+            }
+        }
+    }
+
+    public QuestFlags getQuestFlags() {
+        return questFlags;
+    }
+
+    public QuestJournalPanel getJournalPanel() {
+        return journalPanel;
     }
 
     // As in PoE the player stays dead until a button of the death panel is used: no
@@ -498,7 +542,8 @@ public class ZoneScene extends Scene {
     // True if an open window covers a screen point: a click there is the window's, the
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
-        return talkPanel.contains(x, y) || uiKitPanel.contains(x, y) || keyBindingPanel.contains(x, y)
+        return talkPanel.contains(x, y) || journalPanel.contains(x, y) || uiKitPanel.contains(x, y)
+                || keyBindingPanel.contains(x, y)
                 || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
     }
 
@@ -904,6 +949,10 @@ public class ZoneScene extends Scene {
             keyBindingPanel.close();
             return true;
         }
+        if (journalPanel.isOpen()) {
+            journalPanel.close();
+            return true;
+        }
         if (uiKitPanel.isOpen()) {
             uiKitPanel.close();
             return true;
@@ -924,7 +973,8 @@ public class ZoneScene extends Scene {
 
     // C opens or closes the character screen, I the inventory; H hurts the player (to
     // test the life globe); T adds a random item to the bag (to test the inventory);
-    // O opens or closes the key binding screen, U the UI kit's test panel. wheel: notches
+    // O opens or closes the key binding screen, U the quest journal, Y the UI kit's test
+    // panel. wheel: notches
     // turned since the last update.
     private void updateKeys(int wheel) {
         keyBindingPanel.update();
@@ -938,6 +988,15 @@ public class ZoneScene extends Scene {
             uiKitPanel.toggle();
         }
         uiKitWasPressed = uiKitPressed;
+        boolean journalPressed = gamePad.isJournalPressed();
+        if (journalPressed && !journalWasPressed) {
+            journalPanel.toggle();
+            // As in the game, opening a panel closes the talk window.
+            if (journalPanel.isOpen()) {
+                talkPanel.close();
+            }
+        }
+        journalWasPressed = journalPressed;
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
             characterPanel.toggle();
@@ -1005,7 +1064,8 @@ public class ZoneScene extends Scene {
             // The windows are asked from the top one down (the NPC talk window, the UI kit's
             // test panel, then the key binding screen); a click anywhere on an open window is
             // used up by it, even on its empty stone, so it never walks the player.
-            clickTaken = talkPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now) || keyBindingPanel.press(mx, my, now)
+            clickTaken = talkPanel.press(mx, my, now) || journalPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
+                    || keyBindingPanel.press(mx, my, now)
                     || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
             if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
@@ -1080,6 +1140,8 @@ public class ZoneScene extends Scene {
         keyBindingPanel.drag(mx, my, left);
         // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
         uiKitPanel.update(mx, my, left, wheel);
+        // The journal's list selection and title bar drag; its content follows the flags.
+        journalPanel.update(mx, my, left, wheel);
         // Its rows' and buttons' looks and releases, the speech's scrolling.
         talkPanel.update(mx, my, left, wheel);
     }
@@ -1316,6 +1378,10 @@ public class ZoneScene extends Scene {
         boolean wasAlive = !monster.isDead();
         monster.takeHit(hit, damageRandom);
         if (wasAlive && monster.isDead()) {
+            if (monster instanceof Hillock) {
+                questFlags.set(KILLED_HILLOCK);
+                System.out.println("Quest flag set: " + KILLED_HILLOCK);
+            }
             player.gainFlaskCharges(FlaskCharges.forKill(monster));
             player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));
             // A boss always drops a few items, spread around where it fell.
@@ -1454,7 +1520,7 @@ public class ZoneScene extends Scene {
             drawText(canvas, HELP_X, 40, "Left click (hold): move, or attack the monster clicked    Shift: attack in place    Space: attack    H: hurt (test)");
             drawText(canvas, HELP_X, 80, skillKeyNames() + ": skills    1-5: flasks    C: character    I: inventory    P: passive tree    M: minimap    T / J: test item / kit");
             drawText(canvas, HELP_X, 120, "N: +1 level (test)    F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
-            drawText(canvas, HELP_X, 160, "U: UI test panel");
+            drawText(canvas, HELP_X, 160, "U: quest journal    Y: UI test panel");
         }
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -1474,6 +1540,7 @@ public class ZoneScene extends Scene {
         }
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
+        journalPanel.draw(canvas, mouse.getX(), mouse.getY());
         uiKitPanel.draw(canvas, mouse.getX(), mouse.getY());
         // The talk window over the world, the HUD and the other windows.
         talkPanel.draw(canvas, mouse.getX(), mouse.getY());
