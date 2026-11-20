@@ -63,7 +63,7 @@ public class Item {
     // Armour pieces: armour, evasion and energy shield, each rolled once when the item is made,
     // anywhere between its base's minimum and maximum (ArmourTypes; a Plate Vest 19 to 27), as in
     // the game. 0 when the base has none. Currency orbs don't change them.
-    private final int armour;
+    private int armour;
     private final int evasion;
     private final int energyShield;
     private static final Random DEFENCE_ROLLS = new Random();
@@ -159,8 +159,33 @@ public class Item {
         return armour;
     }
 
+    // Test hook: an armour value no base rolls (a capture scenario's shield of 45 armour).
+    public void setArmour(int value) {
+        armour = value;
+    }
+
     public int getEvasion() {
         return evasion;
+    }
+
+    // The item's own armour plus evasion after its own modifiers: its flat ones added, then
+    // its increased ones (Shield Crush counts a shield's total; PoE's local defence rule).
+    public double getLocalArmourAndEvasion() {
+        double total = 0;
+        for (Stat stat : List.of(Stat.ARMOUR, Stat.EVASION)) {
+            double flat = stat == Stat.ARMOUR ? armour : evasion;
+            double increased = 0;
+            for (Affix affix : affixes) {
+                Modifier m = affix.modifier();
+                if (m.stat() == stat && m.type() == Modifier.Type.FLAT) {
+                    flat += m.value();
+                } else if (m.stat() == stat && m.type() == Modifier.Type.INCREASED) {
+                    increased += m.value();
+                }
+            }
+            total += flat * (1 + increased / 100);
+        }
+        return total;
     }
 
     public int getEnergyShield() {

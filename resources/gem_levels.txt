@@ -21,6 +21,7 @@ gem	HEAVY_STRIKE	GemProgression1
 gem	GROUND_SLAM	GemProgression1
 gem	FIREBALL	GemProgression1
 gem	MOLTEN_STRIKE	GemProgression1
+gem	SHIELD_CRUSH	GemProgression1
 gem	RUTHLESS	GemProgression1
 gem	ADDED_FIRE_DAMAGE	GemProgression8
 #
@@ -55,6 +56,19 @@ active	MOLTEN_STRIKE	3	4	6	0	3890	-	-
 active	MOLTEN_STRIKE	4	7	6	0	4600	-	-
 active	MOLTEN_STRIKE	5	11	6	0	5370	-	-
 active	MOLTEN_STRIKE	6	16	7	0	6200	-	-
+#   Shield Crush has three more fields: <min added per 15 shield armour> <max added per 15
+#   shield armour> <extra radius (units)>. Its damage is the shield's, not the weapon's: the
+#   minimum and maximum are BaseResolvedValues (off_hand_local_minimum/maximum_added_physical_damage),
+#   the three others AdditionalStatsValues
+#   (off_hand_minimum/maximum_added_physical_damage_per_15_shield_armour_and_evasion_rating,
+#   active_skill_base_radius_+); DamageEffectiveness is 0.
+#   Shield Crush: T:grantedeffectsperlevel r72027-r72032, T:grantedeffectstatsetsperlevel r71325-r71330
+active	SHIELD_CRUSH	1	1	7	0	-	4	6	3	5	0
+active	SHIELD_CRUSH	2	2	7	0	-	5	7	3	5	0
+active	SHIELD_CRUSH	3	4	7	0	-	6	9	3	5	1
+active	SHIELD_CRUSH	4	7	7	0	-	8	12	5	7	1
+active	SHIELD_CRUSH	5	11	8	0	-	12	17	5	7	1
+active	SHIELD_CRUSH	6	16	8	0	-	17	25	5	7	2
 #
 # support <GemType> <gem level> <PlayerLevelReq> <value>
 #   Ruthless: T:grantedeffectsperlevel r51130-r51135, T:grantedeffectstatsetsperlevel r50739-r50744

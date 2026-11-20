@@ -5,7 +5,8 @@ import java.util.Set;
 // The skill of an active gem on its own, before supports.
 // Attacks use the main hand weapon (or the class's bare hands): its damage times the gem's damage
 // effectiveness, its attack speed changed by the gem, and the player's physical damage
-// and attack speed modifiers. Spells use the gem's own damage and cast time with the
+// and attack speed modifiers (Shield Crush: the gem's and the shield's damage instead of the
+// weapon's). Spells use the gem's own damage and cast time with the
 // player's spell, fire and elemental damage and cast speed modifiers.
 public class ActiveSkill implements Skill {
     private final Item gem;
@@ -37,7 +38,19 @@ public class ActiveSkill implements Skill {
         Stats stats = player.getStats();
         SkillStats result = new SkillStats();
         result.manaCost = type.getManaCost(level);
-        if (type.getTags().contains(SkillTag.ATTACK)) {
+        if (type.requiresShield()) {
+            // Shield Crush: the gem's own damage plus its per-15 damage for each full 15 of the
+            // shield's armour and evasion; the main hand's weapon damage is not used. Its speed
+            // is the main hand's (or bare hands') attack time, as any attack.
+            int[] range = shieldCrushRange(type, level, shieldDefence(player));
+            double multiplier = stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
+            result.minPhysical = range[0] * multiplier;
+            result.maxPhysical = range[1] * multiplier;
+            result.usesPerSecond = player.getAttacksPerSecond() * (1 + type.getAttackSpeedChange(level) / 100)
+                    * stats.get(Stat.ATTACK_SPEED) / 100;
+            result.shieldWaves = true;
+            result.extraRadiusUnits = type.getExtraRadius(level);
+        } else if (type.getTags().contains(SkillTag.ATTACK)) {
             // The weapon's attack, or the class's bare hands (Characters table).
             double min = player.getAttackMinDamage();
             double max = player.getAttackMaxDamage();
@@ -59,6 +72,20 @@ public class ActiveSkill implements Skill {
             result.usesPerSecond = 1 / type.getCastTime() * stats.get(Stat.CAST_SPEED) / 100;
         }
         return result;
+    }
+
+    // A Shield Crush hit's damage before any modifier (min, max) for a shield with this much
+    // armour and evasion: the level's base damage plus floor(defence / 15) times its per-15 damage.
+    public static int[] shieldCrushRange(GemType type, int level, double shieldDefence) {
+        int steps = (int) Math.floor(shieldDefence / GemType.SHIELD_CRUSH_ARMOUR_STEP);
+        return new int[]{type.getMinDamage(level) + steps * type.getMinPerArmour(level),
+                type.getMaxDamage(level) + steps * type.getMaxPerArmour(level)};
+    }
+
+    // The worn shield's armour and evasion after its own modifiers (0 without a shield).
+    public static double shieldDefence(Player player) {
+        Item shield = player.getShield();
+        return shield == null ? 0 : shield.getLocalArmourAndEvasion();
     }
 
     @Override

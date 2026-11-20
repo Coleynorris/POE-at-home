@@ -9,8 +9,9 @@ import java.util.List;
 //   (Characters row 0 StartWeapons = Driftwood Club), with two linked red sockets.
 // - giveTesting: the old kit for trying things out (a key in game, and most capture
 //   scenarios): the club with Heavy Strike linked to Added Fire Damage, three flasks, a body
-//   armour with linked sockets of each colour and some gems in the bag (Molten Strike among
-//   them, until the quest reward window offers it: ItemGenerator.gem(GemType.MOLTEN_STRIKE)).
+//   armour with linked sockets of each colour, a Splintered Tower Shield and some gems in the
+//   bag (Molten Strike and Shield Crush among them, until the quest reward window offers them:
+//   ItemGenerator.gem(GemType.MOLTEN_STRIKE), ItemGenerator.gem(GemType.SHIELD_CRUSH)).
 public final class StartingKit {
     // CurrencyItems row 2 (CurrencyIdentification) stacks to 40; a new character carries 3 (poewiki).
     private static final int STARTING_SCROLLS = 3;
@@ -69,8 +70,11 @@ public final class StartingKit {
                 new boolean[]{true, true, false, false});
         Inventory bag = player.getInventory();
         bag.add(vest);
+        // A shield for Shield Crush, which can't be used without one.
+        bag.add(new Item(ItemBase.SPLINTERED_TOWER_SHIELD));
         for (GemType gem : List.of(GemType.GROUND_SLAM, GemType.FIREBALL, GemType.MULTIPLE_PROJECTILES,
-                GemType.FASTER_ATTACKS, GemType.INCREASED_AREA_OF_EFFECT, GemType.MOLTEN_STRIKE)) {
+                GemType.FASTER_ATTACKS, GemType.INCREASED_AREA_OF_EFFECT, GemType.MOLTEN_STRIKE,
+                GemType.SHIELD_CRUSH)) {
             bag.add(ItemGenerator.gem(gem));
         }
         player.refreshSkills();

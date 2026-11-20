@@ -22,6 +22,12 @@ public enum GemType {
     // r14998 DamageEffectiveness 2650 = 126.5%). Its strike throws balls of magma (ZoneScene).
     MOLTEN_STRIKE("Molten Strike", SocketColour.RED, "molten_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.STRIKE, SkillTag.PROJECTILE, SkillTag.AREA, SkillTag.FIRE), 6, 126.5, 0, 0, 0, 0),
+    // The Marauder's third quest gem (T:activeskills shield_crush, ActiveSkillTypes Attack,
+    // RequiresShield, Melee, Area, Multistrikeable, Physical; T:skillgems r687; T:grantedeffects
+    // r12392). Its damage is not the weapon's: the gem's own plus some per 15 of the shield's
+    // armour (T:grantedeffectstatsetsperlevel r71325, DamageEffectiveness 0). Three waves (ZoneScene).
+    SHIELD_CRUSH("Shield Crush", SocketColour.RED, "shield_crush", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.AREA, SkillTag.PHYSICAL), 7, 100, 0, 0, 4, 6),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -58,6 +64,14 @@ public enum GemType {
     // T:grantedeffects r3765 is empty); the wiki's 3.7.0 change
     // (https://pathofexile.fandom.com/wiki/Molten_Strike), unverified.
     public static final int MOLTEN_STRIKE_BALL_LESS_DAMAGE = 50;
+
+    // Shield Crush adds its per-15 damage for each full this much of the shield's armour and
+    // evasion (the stat's name: ..._per_15_shield_armour_and_evasion_rating; floor, unverified).
+    public static final int SHIELD_CRUSH_ARMOUR_STEP = 15;
+    // Its attack critical strike chance, percent (T:grantedeffectstatsetsperlevel r71325
+    // AttackCritChance 500). Kept for the tooltip: the game has no critical strikes yet.
+    public static final double SHIELD_CRUSH_CRIT_CHANCE = 5;
+    public static final String REQUIRES_SHIELD = "Requires a Shield";
 
     private final String displayName;
     private final SocketColour colour;
@@ -148,6 +162,18 @@ public enum GemType {
             return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", String.format("Cast Time: %.2f sec", castTime),
                     "Deals " + getMinDamage(level) + " to " + getMaxDamage(level) + " Fire Damage");
         }
+        if (this == SHIELD_CRUSH) {
+            // The game's stat texts are not dumped: wording close to poewiki's (unverified).
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Critical Strike Chance: %.2f%%", SHIELD_CRUSH_CRIT_CHANCE),
+                    "Deals " + getMinDamage(level) + " to " + getMaxDamage(level) + " Base Physical Damage",
+                    "Adds " + getMinPerArmour(level) + " to " + getMaxPerArmour(level)
+                            + " Physical Damage per 15 Armour or Evasion Rating on Shield"));
+            if (getExtraRadius(level) > 0) {
+                lines.add("+" + getExtraRadius(level) + " to radius");
+            }
+            return lines;
+        }
         String damageLine = String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level));
         if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
@@ -184,6 +210,28 @@ public enum GemType {
     public int getMaxDamage(int level) {
         GemLevels.Row row = GemLevels.row(this, level);
         return row == null || row.maxDamage() == 0 ? maxDamage : row.maxDamage();
+    }
+
+    // Shield Crush: the damage added per 15 of the shield's armour, and the units added to the
+    // waves' radius (0 for any other gem).
+    public int getMinPerArmour(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 0 : row.minPerArmour();
+    }
+
+    public int getMaxPerArmour(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 0 : row.maxPerArmour();
+    }
+
+    public int getExtraRadius(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 0 : row.extraRadius();
+    }
+
+    // Skills that can only be used with a shield in the off hand (ActiveSkillTypes RequiresShield).
+    public boolean requiresShield() {
+        return this == SHIELD_CRUSH;
     }
 
     public double getValue(int level) {

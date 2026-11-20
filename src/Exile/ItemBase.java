@@ -48,6 +48,8 @@ public enum ItemBase {
     FIREBALL_GEM(GemType.FIREBALL),
     // T:baseitemtypes r1889 Metadata/Items/Gems/SkillGemMoltenStrike.
     MOLTEN_STRIKE_GEM(GemType.MOLTEN_STRIKE),
+    // T:baseitemtypes r2181 Metadata/Items/Gems/SkillGemShieldCrush.
+    SHIELD_CRUSH_GEM(GemType.SHIELD_CRUSH),
     ADDED_FIRE_DAMAGE_GEM(GemType.ADDED_FIRE_DAMAGE),
     FASTER_ATTACKS_GEM(GemType.FASTER_ATTACKS),
     MULTIPLE_PROJECTILES_GEM(GemType.MULTIPLE_PROJECTILES),

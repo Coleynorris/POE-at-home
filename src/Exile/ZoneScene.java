@@ -248,6 +248,8 @@ public class ZoneScene extends Scene {
     private Boolean forcedAttackRoll;
     private boolean lastStrikeLanded;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
+    private List<SkillEffects.Wave> lastWaves = List.of();
+    private boolean lastUseNeededShield;
     private double bestDistance;
     private int updatesWithoutProgress;
 
@@ -366,6 +368,14 @@ public class ZoneScene extends Scene {
                 hit -> player.takeHit(hit, damageRandom), this::hitContainer);
         // Molten Strike's balls are attack hits: each monster under one rolls to be hit.
         effects.updateBalls(instance.getMonsters(), (monster, hit) -> {
+            if (!hits(monster, Set.of(SkillTag.ATTACK))) {
+                return false;
+            }
+            damage(monster, hit);
+            return true;
+        });
+        // Shield Crush's waves too: each hit rolls on its own, also for a monster in two waves.
+        effects.updateWaves(instance.getMonsters(), (monster, hit) -> {
             if (!hits(monster, Set.of(SkillTag.ATTACK))) {
                 return false;
             }
@@ -1557,6 +1567,14 @@ public class ZoneScene extends Scene {
             if (skill == null) {
                 continue;
             }
+            // A skill that needs a shield (Shield Crush) is not used without one: no mana is
+            // spent, and the line in the middle of the screen says why.
+            if (skill.getType().requiresShield() && !player.hasShield()) {
+                lastUseNeededShield = true;
+                closedLine = GemType.REQUIRES_SHIELD;
+                closedLineLeft = CLOSED_LINE_UPDATES;
+                continue;
+            }
             SkillStats stats = skill.computeStats(player);
             if (!player.spendMana(stats.shownManaCost())) {
                 continue;
@@ -1582,7 +1600,13 @@ public class ZoneScene extends Scene {
         Set<SkillTag> tags = skill.getTags();
         lastStrikeLanded = false;
         lastMagmaBalls = List.of();
-        if (tags.contains(SkillTag.STRIKE)) {
+        if (stats.shieldWaves) {
+            // Shield Crush: the swipe sends its three waves toward the aim; each hits when it
+            // goes out (SkillEffects.updateWaves, later in this update for the first).
+            lastWaves = effects.sendWaves(player.getFeetX(), player.getFeetY(), angle, stats);
+            hitBarrelsInFront(lastWaves.get(lastWaves.size() - 1).getReach(), aimX, aimY,
+                    stats.rollHit(damageRandom), false);
+        } else if (tags.contains(SkillTag.STRIKE)) {
             Monster target = strikeTarget();
             if (target != null && hits(target, tags)) {
                 lastStrikeLanded = true;
@@ -1673,6 +1697,29 @@ public class ZoneScene extends Scene {
 
     public List<SkillEffects.MagmaBall> getLastMagmaBalls() {
         return lastMagmaBalls;
+    }
+
+    // Test hooks: Shield Crush's last waves (reach, the monsters each hurt and each hit), the
+    // waves still going out or drawn, and whether a use was refused for want of a shield
+    // since the flag was last cleared.
+    public List<SkillEffects.Wave> getLastWaves() {
+        return lastWaves;
+    }
+
+    public int countWaves() {
+        return effects.countWaves();
+    }
+
+    public int countWavesShown() {
+        return effects.countWavesShown();
+    }
+
+    public boolean didUseNeedShield() {
+        return lastUseNeededShield;
+    }
+
+    public void clearUseNeededShield() {
+        lastUseNeededShield = false;
     }
 
     public int countMagmaBallsInFlight() {
@@ -1903,9 +1950,9 @@ public class ZoneScene extends Scene {
                 ? hud.gemEntryUnderButton(player, mouse.getX(), mouse.getY()) : null;
         if (gemEntry != null) {
             Item gem = hud.gemButtonAt(player, mouse.getX(), mouse.getY());
-            ItemTooltip.draw(canvas, gem, gemEntry.x, gemEntry.y + gemEntry.height + 12, player.getLevel(), true);
+            ItemTooltip.draw(canvas, gem, gemEntry.x, gemEntry.y + gemEntry.height + 12, player, true);
         } else if (hovered != null) {
-            ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom, player.getLevel());
+            ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom, player);
         } else if (inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
             // A skill of the skill bar: its tooltip with the cost a use takes now.
             int slot = hud.skillSlotAt(mouse.getX(), mouse.getY());

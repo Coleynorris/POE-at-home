@@ -386,6 +386,16 @@ public class Player extends Creature implements Damageable {
         return weapon != null && weapon.getBase().getAttackTimeMillis() > 0 ? weapon.getBase() : null;
     }
 
+    // The shield in the off hand, or null (none, or a second weapon there).
+    public Item getShield() {
+        Item item = equipment.get(EquipmentSlot.OFF_HAND);
+        return item != null && item.getKind() == Item.Kind.SHIELD ? item : null;
+    }
+
+    public boolean hasShield() {
+        return getShield() != null;
+    }
+
     // The base attack before any modifier: the weapon's, or the class's bare hands.
     public int getAttackMinDamage() {
         ItemBase weapon = mainHandWeapon();

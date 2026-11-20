@@ -45,51 +45,55 @@ public final class ItemTooltip {
     private ItemTooltip() {
     }
 
-    // Draws the box for the item near (mouseX, mouseY), kept inside the screen. The player's
-    // level tells whether a gem's next level is in reach (a red line when it is not).
-    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, int playerLevel) {
-        draw(canvas, item, mouseX, mouseY, playerLevel, false);
+    // Draws the box for the item near (mouseX, mouseY), kept inside the screen. The player
+    // tells whether a gem's next level is in reach and whether a skill's shield is worn (a red
+    // line when not).
+    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, Player player) {
+        draw(canvas, item, mouseX, mouseY, player, false);
     }
 
     // leftOfMouse: the box ends left of the point (a gem's level-up entry at the right edge).
-    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, int playerLevel, boolean leftOfMouse) {
+    public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, Player player, boolean leftOfMouse) {
         if (item.getBase().isCurrency()) {
             drawCurrency(canvas, item, mouseX, mouseY);
             return;
         }
         boolean twoLines = item.getRarity() == Rarity.RARE;
-        Lines text = linesOf(item, playerLevel);
+        Lines text = linesOf(item, player);
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getName(), twoLines ? item.getBase().getDisplayName() : null, colour,
-                text.properties, text.warning, text.mods, mouseX, mouseY, leftOfMouse);
+                text.properties, text.warnings, text.mods, mouseX, mouseY, leftOfMouse);
     }
 
     // Every line of an item's box from the top (not for currency): name (and base for a rare),
-    // the kind, the properties, a requirement not met, then the blue lines.
-    public static List<String> textOf(Item item, int playerLevel) {
-        Lines text = linesOf(item, playerLevel);
+    // the kind, the properties, the requirements not met, then the blue lines.
+    public static List<String> textOf(Item item, Player player) {
+        Lines text = linesOf(item, player);
         List<String> all = new java.util.ArrayList<>();
         all.add(item.getName());
         if (item.getRarity() == Rarity.RARE) {
             all.add(item.getBase().getDisplayName());
         }
         all.addAll(text.properties);
-        if (text.warning != null) {
-            all.add(text.warning);
-        }
+        all.addAll(text.warnings);
         all.addAll(text.mods);
         return all;
     }
 
-    // The white lines (the first one, the kind, is drawn grey), a red line or null, the blue lines.
-    private record Lines(List<String> properties, String warning, List<String> mods) {
+    // The red lines of an item's box (requirements not met), for the capture scenarios.
+    public static List<String> warningsOf(Item item, Player player) {
+        return linesOf(item, player).warnings;
     }
 
-    private static Lines linesOf(Item item, int playerLevel) {
+    // The white lines (the first one, the kind, is drawn grey), the red lines, the blue lines.
+    private record Lines(List<String> properties, List<String> warnings, List<String> mods) {
+    }
+
+    private static Lines linesOf(Item item, Player player) {
         List<String> lines = new java.util.ArrayList<>();
         ItemBase base = item.getBase();
         lines.add(base.getGem() != null ? base.getGem().tagLine() : kindName(item.getKind()));
-        String warning = null;
+        List<String> warnings = new java.util.ArrayList<>();
         if (base.getGem() != null) {
             lines.addAll(base.getGem().describe(item.getGemLevel()));
             // Under "Level: N": the experience toward the next level, while there is one.
@@ -99,9 +103,13 @@ public final class ItemTooltip {
                 // Red once the gem has the experience but the character is too low for the
                 // next level (that is when the "+" is held back).
                 if (item.getGemExperience() >= item.nextGemLevelExperience()
-                        && playerLevel < item.nextGemLevelPlayerLevel()) {
-                    warning = "Requires Level " + item.nextGemLevelPlayerLevel();
+                        && player.getLevel() < item.nextGemLevelPlayerLevel()) {
+                    warnings.add("Requires Level " + item.nextGemLevelPlayerLevel());
                 }
+            }
+            // A skill that needs a shield, while none is worn (Shield Crush).
+            if (base.getGem().requiresShield() && !player.hasShield()) {
+                warnings.add(GemType.REQUIRES_SHIELD);
             }
         }
         // The blue lines under the separator: a utility flask's effect, then the modifiers.
@@ -131,7 +139,7 @@ public final class ItemTooltip {
         for (Item.Affix affix : item.getAffixes()) {
             mods.add(affix.text());
         }
-        return new Lines(lines, warning, mods);
+        return new Lines(lines, warnings, mods);
     }
 
     // Gear, in the game's order (numbers from item_bases.txt through BaseData): a weapon's
@@ -202,21 +210,19 @@ public final class ItemTooltip {
             mods.add("Ruthless Blow in " + next + (next == 1 ? " use" : " uses"));
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
-        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, null, mods, mouseX, mouseY, true);
+        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, mouseX, mouseY, true);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
-    // the other lines in white, a requirement not met in red (warning, or null), then the
+    // the other lines in white, the requirements not met in red (warnings), then the
     // modifiers in blue under a separator.
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
-                                List<String> properties, String warning, List<String> mods, int mouseX, int mouseY,
-                                boolean leftOfMouse) {
+                                List<String> properties, List<String> warnings, List<String> mods, int mouseX,
+                                int mouseY, boolean leftOfMouse) {
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
-        if (warning != null) {
-            lines.add(warning);
-        }
+        lines.addAll(warnings);
         int propertyCount = lines.size() - 1;
         lines.addAll(mods);
         canvas.setFontSize(NAME_SIZE);
@@ -259,7 +265,7 @@ public final class ItemTooltip {
         centred(canvas, lines.get(0), x, width, lineY, GREY);
         for (int i = 1; i <= propertyCount; i++) {
             lineY += LINE;
-            boolean red = warning != null && i == propertyCount;
+            boolean red = i > propertyCount - warnings.size();
             centred(canvas, lines.get(i), x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
         }
         if (!mods.isEmpty()) {

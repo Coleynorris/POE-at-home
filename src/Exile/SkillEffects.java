@@ -12,9 +12,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
-// (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), and
-// short-lived area flashes (Ground Slam, the magma bursts). Placeholder looks (glowing balls,
-// a fading wedge or disc) until the game's effects are extracted.
+// (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
+// sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
+// magma bursts). Placeholder looks (glowing balls, a fading wedge, band or disc) until the
+// game's effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
     private static final double PROJECTILE_SPEED = 13;
@@ -124,12 +125,92 @@ public class SkillEffects {
         }
     }
 
+    // Shield Crush's waves. Not in the game's tables (reference F7): the spec's guesses. Three
+    // waves leave the player one after the other, 0.15 s apart, each a band of the same 100
+    // degree arc, reaching 90, 150 and 210 px. Each band starts this far out (0, 60, 120), so
+    // waves 1 and 2 overlap from 60 to 90 px and waves 2 and 3 from 120 to 150 px: a monster
+    // there is hit twice, as the gem's text says. The level's extra radius lengthens each
+    // reach by units x Player.PIXELS_PER_UNIT; a bigger area scales both edges by its root.
+    public static final double[] WAVE_REACH = {90, 150, 210};
+    public static final double[] WAVE_INNER = {0, 60, 120};
+    public static final double WAVE_ANGLE_DEGREES = 100;
+    public static final int WAVE_GAP_UPDATES = 9;
+    // How long a wave is drawn: it grows outward over the first updates, then fades.
+    private static final int WAVE_GROW_UPDATES = 6;
+    private static final int WAVE_UPDATES = 18;
+
+    // One wave: where it starts, its band, when it hits, and (filled in when it hits) the
+    // monsters it hurt and each hit, for the capture scenarios.
+    public static final class Wave {
+        private final int number;
+        private final double x;
+        private final double y;
+        private final double angle;
+        private final double inner;
+        private final double reach;
+        private final SkillStats stats;
+        private int delay;
+        private int shown;
+        private final List<Monster> hurt = new ArrayList<>();
+        private final List<Damage> hits = new ArrayList<>();
+
+        Wave(int number, double x, double y, double angle, double inner, double reach, int delay, SkillStats stats) {
+            this.number = number;
+            this.x = x;
+            this.y = y;
+            this.angle = angle;
+            this.inner = inner;
+            this.reach = reach;
+            this.delay = delay;
+            this.stats = stats;
+        }
+
+        public int getNumber() {
+            return number;
+        }
+
+        public double getInner() {
+            return inner;
+        }
+
+        public double getReach() {
+            return reach;
+        }
+
+        // Its direction (radians, x right, y down).
+        public double getAngle() {
+            return angle;
+        }
+
+        public boolean hasHit() {
+            return delay < 0;
+        }
+
+        public List<Monster> getHurt() {
+            return hurt;
+        }
+
+        public List<Damage> getHits() {
+            return hits;
+        }
+
+        // True if a point lies inside this wave's band and arc.
+        public boolean covers(double px, double py) {
+            double dx = px - x;
+            double dy = py - y;
+            double distance = Math.hypot(dx, dy);
+            double off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle)));
+            return distance >= inner && distance <= reach && off <= Math.toRadians(WAVE_ANGLE_DEGREES) / 2;
+        }
+    }
+
     // Fired and ended projectiles join or leave at the end of the zone's update (applyChanges),
     // so a hit that fires another one (a split, a summon) can't break the loop in update.
     private final ChangeList<Projectile> projectiles = new ChangeList<>();
     private final List<Flash> flashes = new ArrayList<>();
     private final List<MagmaBall> balls = new ArrayList<>();
     private final List<Burst> bursts = new ArrayList<>();
+    private final List<Wave> waves = new ArrayList<>();
     private final Random random = new Random();
     // Projectiles ended by rock, a cliff or the map's edge since the zone began.
     private int stoppedByTerrain;
@@ -195,6 +276,63 @@ public class SkillEffects {
         }
         balls.addAll(thrown);
         return thrown;
+    }
+
+    // Shield Crush: three waves from (x, y) toward `angle`. The first hits at once (in this
+    // update, through updateWaves), the others WAVE_GAP_UPDATES apart.
+    public List<Wave> sendWaves(double x, double y, double angle, SkillStats stats) {
+        List<Wave> sent = new ArrayList<>();
+        double scale = Math.sqrt(stats.areaMultiplier);
+        double extra = stats.extraRadiusUnits * Player.PIXELS_PER_UNIT;
+        for (int i = 0; i < WAVE_REACH.length; i++) {
+            sent.add(new Wave(i + 1, x, y, angle, WAVE_INNER[i] * scale, (WAVE_REACH[i] + extra) * scale,
+                    i * WAVE_GAP_UPDATES, stats));
+        }
+        waves.addAll(sent);
+        return sent;
+    }
+
+    // A wave whose time has come hurts each living monster in its band once (through
+    // hitMonster, which rolls the hit chance and says whether it hit). Waves never hurt the
+    // player. Drawn ones fade and are gone.
+    public void updateWaves(List<Monster> monsters, java.util.function.BiPredicate<Monster, Damage> hitMonster) {
+        for (int i = waves.size() - 1; i >= 0; i--) {
+            Wave wave = waves.get(i);
+            if (wave.delay > 0) {
+                wave.delay--;
+                continue;
+            }
+            if (wave.delay == 0) {
+                wave.delay = -1;
+                for (Monster monster : monsters) {
+                    if (monster.isDead() || !wave.covers(monster.getFeetX(), monster.getFeetY())) {
+                        continue;
+                    }
+                    Damage hit = wave.stats.rollHit(random);
+                    if (hitMonster.test(monster, hit)) {
+                        wave.hurt.add(monster);
+                        wave.hits.add(hit);
+                    }
+                }
+            }
+            if (++wave.shown >= WAVE_UPDATES) {
+                waves.remove(i);
+            }
+        }
+    }
+
+    // Waves sent and not yet faded (waiting or drawn).
+    public int countWaves() {
+        return waves.size();
+    }
+
+    // Waves drawn now (sent and hit, not yet faded).
+    public int countWavesShown() {
+        int count = 0;
+        for (Wave wave : waves) {
+            count += wave.hasHit() ? 1 : 0;
+        }
+        return count;
     }
 
     // The outer landing radius for an area multiplier.
@@ -346,6 +484,24 @@ public class SkillEffects {
     // bursts, bright in the middle, orange, then a red edge fading out; the whole burst fades
     // as it ends.
     public void drawGround(Canvas canvas) {
+        // Shield Crush's waves: a pale band of dust that sweeps from its inner edge to its
+        // reach, with a brighter crest at the front, then fades.
+        for (Wave wave : waves) {
+            if (!wave.hasHit()) {
+                continue;
+            }
+            // Half way out on its first frame (it hits its whole band at once), all the way soon after.
+            double grow = Math.min(1, 0.4 + 0.6 * wave.shown / WAVE_GROW_UPDATES);
+            double fade = wave.shown < WAVE_GROW_UPDATES ? 1
+                    : 1 - (wave.shown - WAVE_GROW_UPDATES) / (double) (WAVE_UPDATES - WAVE_GROW_UPDATES);
+            double front = wave.inner + (wave.reach - wave.inner) * grow;
+            double start = -Math.toDegrees(wave.angle) - WAVE_ANGLE_DEGREES / 2;
+            double middle = (wave.inner + front) / 2;
+            canvas.drawArcOutline(wave.x, wave.y, middle, start, WAVE_ANGLE_DEGREES, (float) (front - wave.inner),
+                    new Color(240, 220, 170, (int) (120 * fade)));
+            canvas.drawArcOutline(wave.x, wave.y, Math.max(1, front - 6), start, WAVE_ANGLE_DEGREES, 12f,
+                    new Color(255, 250, 225, (int) (240 * fade)));
+        }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
             float r = (float) b.radius();

@@ -13,9 +13,11 @@ public final class GemLevels {
     private static final String FILE = "gem_levels.txt";
 
     // One level of a gem. Fields a gem doesn't use are 0 (effectiveness: attacks only,
-    // damage: spells only, value: supports only).
+    // damage: spells and Shield Crush, value: supports only, the shield's added damage per 15
+    // armour and the extra radius: Shield Crush only).
     public record Row(int level, int playerLevel, int manaCost, double attackSpeedChange, double effectiveness,
-                      int minDamage, int maxDamage, double value) {
+                      int minDamage, int maxDamage, double value, int minPerArmour, int maxPerArmour,
+                      int extraRadius) {
     }
 
     private static final Map<String, List<Long>> EXPERIENCE = new HashMap<>();
@@ -75,17 +77,20 @@ public final class GemLevels {
                 }
                 case "gem" -> EXPERIENCE_TYPE.put(GemType.valueOf(f[1]), f[2]);
                 case "active" -> {
-                    check(f.length == 9, line);
+                    // 9 fields, or 12 with the shield's three (Shield Crush).
+                    check(f.length == 9 || f.length == 12, line);
                     // The table's effectiveness is how far above the base damage the skill goes
                     // (Ground Slam's 3230 is the 132.3% it deals): 100% plus the value / 100.
                     double effectiveness = f[6].equals("-") ? 0 : 100 + Integer.parseInt(f[6]) / 100.0;
+                    boolean shield = f.length == 12;
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
-                            Double.parseDouble(f[5]), effectiveness, number(f[7]), number(f[8]), 0), f[1]);
+                            Double.parseDouble(f[5]), effectiveness, number(f[7]), number(f[8]), 0,
+                            shield ? number(f[9]) : 0, shield ? number(f[10]) : 0, shield ? number(f[11]) : 0), f[1]);
                 }
                 case "support" -> {
                     check(f.length == 5, line);
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), 0, 0, 0, 0, 0,
-                            Double.parseDouble(f[4])), f[1]);
+                            Double.parseDouble(f[4]), 0, 0, 0), f[1]);
                 }
                 default -> check(false, line);
             }

@@ -19,6 +19,10 @@ public class SkillStats {
     public int strikeBalls;
     // This use is a Ruthless Support blow (its damage already raised).
     public boolean ruthlessBlow;
+    // Shield Crush: the use sends three waves in front of the player, each reaching this many
+    // units further (active_skill_base_radius_+).
+    public boolean shieldWaves;
+    public int extraRadiusUnits;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -56,6 +60,8 @@ public class SkillStats {
         copy.physicalToFire = physicalToFire;
         copy.strikeBalls = strikeBalls;
         copy.ruthlessBlow = ruthlessBlow;
+        copy.shieldWaves = shieldWaves;
+        copy.extraRadiusUnits = extraRadiusUnits;
         return copy;
     }
 
