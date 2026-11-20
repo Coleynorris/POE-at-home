@@ -405,7 +405,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     `notes.txt` logs its life, hit range, attack time, the distance it keeps, and over 20 new instances the
     share of Sand Spitter packs (about one third).
   - Needs: C01, A04, B01.
-- [ ] C03 The real starting kit
+- [x] C03 The real starting kit (agent loop, 2026-11-20)
   - Game: a new character wakes on the beach with 3 Scrolls of Wisdom, a Small Life Flask in flask slots 1
     and 2 and a Small Mana Flask in slot 5, no weapon and no gem; the class weapon lies on the ground next
     to the start with two linked sockets (W:The_Twilight_Strand_(Act_1)).
