@@ -164,7 +164,7 @@ public enum ItemBase {
         return criticalChance / 100.0;
     }
 
-    // WeaponTypes RangeMax (not used yet: its unit in pixels is unknown).
+    // WeaponTypes RangeMax in game units (Player.getReach turns it into pixels).
     public int getReach() {
         return reach;
     }

@@ -1,0 +1,14 @@
+[frame 246] reach: unarmed 8 units (Characters r0 MaxAttackDistance 8), Driftwood Club 11 units (WeaponTypes r173 RangeMax 11), scale 8.7 px per unit -> 69.6 px and 95.7 px (expected 69.6 and 95.7 within 0.5) -> equal = true
+[frame 246] reach: the blow lands up to ZoneScene's swing reach (130 px) >= the longest start reach 95.7 = true
+[frame 246] attack_click: player at 1392,8336, open line towards 0 degrees; main hand emptied (bare hands), player reach 8 units = 69.6 px
+[frame 250] attack_click: bare hands: Drowned placed 400.0 px away (feet to feet), mouse pressed on its body at 1360,490
+[frame 251] attack_click_start: one update after the click: target = the Drowned, player state WALK, 395.5 px from the Drowned, swings 0
+[frame 325] attack_click: bare hands: started swing at 67.0 px, reach = 69.6, in reach = true, at least 40 = true; 75 updates after the click; player state ATTACK facing RIGHT (towards the Drowned = true)
+[frame 326] attack_click: bare hands: button released, target after release = none
+[frame 388] attack_click: Driftwood Club: Drowned placed 400.0 px away (feet to feet), mouse pressed on its body at 1360,490
+[frame 389] attack_click (club): one update after the click: target = the Drowned, player state WALK, 395.5 px from the Drowned, swings 0
+[frame 457] attack_click: Driftwood Club: started swing at 94.0 px, reach = 95.7, in reach = true, at least 40 = true; 69 updates after the click; player state ATTACK facing RIGHT (towards the Drowned = true)
+[frame 458] attack_click: Driftwood Club: button released, target after release = none
+[frame 639] attack_click: click on empty ground 300 px away (Driftwood Club): player arrived 3.0 px from it (within 6 = true), swings = 0, target = none
+[frame 643] attack_click: inventory open = true; pressed at 1297,600 inside it, over a Drowned behind the window
+[frame 673] attack_click: click taken by the open inventory, held 30 updates: moved 0.0 px (walked = false), target = none, swings = 0

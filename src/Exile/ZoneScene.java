@@ -14,7 +14,8 @@ import java.util.List;
 import java.util.Set;
 
 // A zone the player walks in: its ground, its monsters, and the player moved with the
-// mouse (a left click sets where to go; holding the button keeps following the cursor).
+// mouse (a left click sets where to go; holding the button keeps following the cursor; a
+// click on a monster walks into reach and attacks it; with Shift held a click attacks in place).
 public class ZoneScene extends Scene {
     private static final int TEXT_SIZE = 28;
     private static final int TITLE_SIZE = 40;
@@ -24,7 +25,12 @@ public class ZoneScene extends Scene {
     private static final double ARRIVAL_DISTANCE = 6;
     // The player's feet need this much room from a wall.
     private static final double BODY_RADIUS = 12;
+    // How far the plain swing reaches when its blow lands: more than the longest reach a
+    // swing starts at (Player.getReach, a Driftwood Club's 96 px), so a target can't step
+    // out of a started blow by a few pixels.
     private static final double ATTACK_REACH = 130;
+    // A click this close to a monster's feet also counts as a click on it (besides its body box).
+    private static final double FEET_CLICK_RADIUS = 30;
     // Fraction of the player's swing at which the blow lands.
     private static final double HIT_MOMENT = 0.45;
     // The player can't walk closer than this to a monster.
@@ -111,6 +117,13 @@ public class ZoneScene extends Scene {
     private final List<Object[]> labels = new java.util.ArrayList<>();
     // The ground item the player is walking to, to pick it up on arrival.
     private GroundItem pickingUp;
+    // The monster a left click is attacking, or null. While the button is held it stays the
+    // target wherever the cursor goes (PoE's name lock); after a quick click it stays until
+    // the first swing at it has started, so a click still walks up and hits once.
+    private Monster attackTarget;
+    private boolean swungAtTarget;
+    // Plain swings started (Space, a click on a monster, Shift + click), for capture scenarios.
+    private int swingCount;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
@@ -197,6 +210,7 @@ public class ZoneScene extends Scene {
             rightWasPressed = mouse.isRightPressed();
             clickTaken = true;
             hasTarget = false;
+            attackTarget = null;
         } else {
             updateKeys();
         }
@@ -246,7 +260,8 @@ public class ZoneScene extends Scene {
                 drawQueue.add(decoration);
             }
         }
-        if (hasTarget) {
+        // The walking point's marker; none on a monster being attacked.
+        if (hasTarget && attackTarget == null) {
             canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
         }
         for (Creature monster : instance.getMonsters()) {
@@ -291,6 +306,7 @@ public class ZoneScene extends Scene {
         }
         hasTarget = false;
         pickingUp = null;
+        attackTarget = null;
         route = null;
     }
 
@@ -305,6 +321,7 @@ public class ZoneScene extends Scene {
         player.respawn(map.getSpawnX(), map.getSpawnY());
         wasDead = false;
         hasTarget = false;
+        attackTarget = null;
         route = null;
         camera.centerOn(player.getFeetX(), player.getFeetY());
         // A jump across the zone, like a loading screen: the ground there is painted now.
@@ -321,6 +338,7 @@ public class ZoneScene extends Scene {
     private void clickWhileDead(int x, int y) {
         clickTaken = true;
         hasTarget = false;
+        attackTarget = null;
         switch (deathPanel.buttonAt(x, y)) {
             case TOWN -> deathPanel.ignoreTownClick();
             case CHECKPOINT -> resurrectAtCheckpoint();
@@ -374,6 +392,11 @@ public class ZoneScene extends Scene {
 
     public boolean isInventoryOpen() {
         return inventoryPanel.isOpen();
+    }
+
+    // The inventory's left edge on screen (capture scenarios click inside it).
+    public int getInventoryLeft() {
+        return inventoryPanel.getLeft();
     }
 
     public boolean isCharacterOpen() {
@@ -456,6 +479,9 @@ public class ZoneScene extends Scene {
         if (left && !leftWasPressed && player.isDead()) {
             clickWhileDead(mx, my);
         } else if (left && !leftWasPressed) {
+            // Every new click ends the old attack target: a window, an item label or the
+            // ground takes it, or it picks a new monster below.
+            attackTarget = null;
             long now = System.currentTimeMillis();
             // The key binding screen is drawn on top of the other windows: it goes first.
             clickTaken = keyBindingPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now)
@@ -478,6 +504,17 @@ public class ZoneScene extends Scene {
                     bestDistance = Double.MAX_VALUE;
                     clickTaken = true;
                 }
+            }
+            // A click on a monster attacks it (with Shift held the click swings in place
+            // instead, see updateClickAttack).
+            Monster clicked = clickTaken || gamePad.isStandStillPressed() ? null : monsterUnder(mx, my, true);
+            if (clicked != null) {
+                attackTarget = clicked;
+                swungAtTarget = false;
+                hasTarget = false;
+                route = null;
+                bestDistance = Double.MAX_VALUE;
+                updatesWithoutProgress = 0;
             }
         } else if (!left) {
             clickTaken = false;
@@ -533,15 +570,14 @@ public class ZoneScene extends Scene {
         boolean attackPressed = gamePad.isAttackPressed();
         if (attackPressed && !attackWasPressed && player.canAct()) {
             aim();
-            player.attack();
-            pendingSkill = null;
-            blowLanded = false;
+            swing();
         }
         attackWasPressed = attackPressed;
         // No skill while the key binding screen waits for a key.
         if (player.canAct() && inventoryPanel.getHeld() == null && !keyBindingPanel.isWaiting()) {
             useSkillFromBar();
         }
+        updateClickAttack();
         double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
         if (!blowLanded && player.getState() == Creature.State.ATTACK && player.getStateProgress() >= moment) {
             blowLanded = true;
@@ -560,6 +596,82 @@ public class ZoneScene extends Scene {
         aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
         player.face(Facing.fromVector(aimX, aimY));
         hasTarget = false;
+        attackTarget = null;
+    }
+
+    // The plain swing (no gem, no mana) toward the aim. The animation is played so it lasts
+    // the weapon's attack time (WeaponTypes Speed, or the class's bare hands: 690 ms for the
+    // Driftwood Club, 833 ms unarmed), as skills play at their own speed.
+    private void swing() {
+        double wanted = UPDATES_PER_SECOND * player.getAttackTimeMillis() / 1000.0;
+        player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
+        pendingSkill = null;
+        blowLanded = false;
+        swingCount++;
+    }
+
+    // The left button as the attack button. A target from a click: walk until its feet are
+    // within the player's reach, then face it and swing whenever the swing is ready; walk
+    // after it again if it leaves the reach. Shift held with the button down: swing toward
+    // the cursor where the player stands, with no target.
+    private void updateClickAttack() {
+        boolean held = mouse.isLeftPressed() && !clickTaken;
+        if (attackTarget != null) {
+            boolean gone = attackTarget.isDead() || player.isDead() || !instance.getMonsters().contains(attackTarget);
+            // Released: the lock ends (the swing in progress finishes), unless a quick click
+            // hasn't swung at it yet.
+            if (gone || (!held && swungAtTarget)) {
+                attackTarget = null;
+                hasTarget = false;
+                route = null;
+                if (gone && held) {
+                    // The press was spent on that monster: no walking to the cursor until it
+                    // is released.
+                    clickTaken = true;
+                }
+                return;
+            }
+            double dx = attackTarget.getFeetX() - player.getFeetX();
+            double dy = attackTarget.getFeetY() - player.getFeetY();
+            if (Math.hypot(dx, dy) <= player.getReach()) {
+                hasTarget = false;
+                route = null;
+                if (player.canAct()) {
+                    aimX = dx;
+                    aimY = dy;
+                    player.face(Facing.fromVector(dx, dy));
+                    swing();
+                    swungAtTarget = true;
+                }
+            } else {
+                // Out of reach: its feet are the walking point (updateMovement walks there).
+                targetX = attackTarget.getFeetX();
+                targetY = attackTarget.getFeetY();
+                hasTarget = true;
+            }
+            return;
+        }
+        if (held && gamePad.isStandStillPressed() && !player.isDead()) {
+            hasTarget = false;
+            route = null;
+            pickingUp = null;
+            if (player.canAct() && inventoryPanel.getHeld() == null) {
+                aimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
+                aimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
+                player.face(Facing.fromVector(aimX, aimY));
+                swing();
+            }
+        }
+    }
+
+    // Plain swings started since the zone was made (capture scenarios count them).
+    public int getSwingCount() {
+        return swingCount;
+    }
+
+    // The monster a left click is attacking, or null (capture scenarios).
+    public Monster getAttackTarget() {
+        return attackTarget;
     }
 
     private void useSkillFromBar() {
@@ -675,8 +787,11 @@ public class ZoneScene extends Scene {
     }
 
     // A press sets where to go; holding the button keeps moving that point with the cursor.
+    // Not while it attacks a monster (the walking point is the monster) or Shift holds the
+    // player in place.
     private void updateMovement() {
-        boolean held = mouse.isLeftPressed() && !clickTaken;
+        boolean pressed = mouse.isLeftPressed() && !clickTaken;
+        boolean held = pressed && attackTarget == null && !gamePad.isStandStillPressed();
         if (held) {
             targetX = camera.toWorldX(mouse.getX());
             targetY = camera.toWorldY(mouse.getY());
@@ -725,15 +840,17 @@ public class ZoneScene extends Scene {
         if (left < bestDistance - 1) {
             bestDistance = left;
             updatesWithoutProgress = 0;
-        } else if (!held && ++updatesWithoutProgress > GIVE_UP_AFTER) {
+        } else if (!pressed && ++updatesWithoutProgress > GIVE_UP_AFTER) {
             hasTarget = false;
+            // A monster clicked once that can't be reached is let go too.
+            attackTarget = null;
             player.stop();
             return;
         }
         if (!ground.step(player, dx, dy, Math.min(player.getSpeed(), Math.hypot(dx, dy)), BODY_RADIUS,
                 instance.getMonsters(), MONSTER_SPACING)) {
             player.stop();
-            if (!held) {
+            if (!pressed) {
                 hasTarget = false;
             }
         }
@@ -766,10 +883,11 @@ public class ZoneScene extends Scene {
         int buffsRight = hud.drawBuffs(canvas, player);
         canvas.setFontSize(TEXT_SIZE);
         if (buffsRight + HELP_AFTER_BUFFS <= HELP_X && !inventoryPanel.isOpen()) {
-            // Three short lines, so they end left of the minimap.
-            drawText(canvas, HELP_X, 40, "Left click (hold): move    Space: attack    " + skillKeyNames() + ": skills    1-5: flasks    C: character");
-            drawText(canvas, HELP_X, 80, "I: inventory    P: passive tree    M: minimap    T: test item    H: hurt (test)    N: +1 level (test)");
-            drawText(canvas, HELP_X, 120, "F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
+            // Three lines that end left of the minimap; a fourth would run into the name plate
+            // of the monster under the mouse.
+            drawText(canvas, HELP_X, 40, "Left click (hold): move, or attack the monster clicked    Shift: attack in place    Space: attack    H: hurt (test)");
+            drawText(canvas, HELP_X, 80, skillKeyNames() + ": skills    1-5: flasks    C: character    I: inventory    P: passive tree    M: minimap    T: test item");
+            drawText(canvas, HELP_X, 120, "N: +1 level (test)    F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
         }
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -860,6 +978,13 @@ public class ZoneScene extends Scene {
     // The living monster under the mouse (the front-most one), for its name plate; none
     // while the mouse is over an open window. Bosses have their own bar instead.
     public Monster monsterAt(int screenX, int screenY) {
+        return monsterUnder(screenX, screenY, false);
+    }
+
+    // The living monster under a screen point (the front-most one): its body box. For a click
+    // also a circle round its feet, and bosses too (a click attacks them, but their name
+    // plate is the big bar).
+    private Monster monsterUnder(int screenX, int screenY, boolean forClick) {
         if (inventoryPanel.contains(screenX, screenY) || characterPanel.contains(screenX, screenY)
                 || keyBindingPanel.contains(screenX, screenY)) {
             return null;
@@ -869,8 +994,9 @@ public class ZoneScene extends Scene {
         Monster found = null;
         for (Monster monster : instance.getMonsters()) {
             boolean over = Math.abs(x - monster.getFeetX()) <= HOVER_HALF_WIDTH
-                    && y >= monster.getFeetY() - HOVER_HEIGHT && y <= monster.getFeetY() + HOVER_BELOW_FEET;
-            if (over && !monster.isDead() && !monster.isUnique()
+                    && y >= monster.getFeetY() - HOVER_HEIGHT && y <= monster.getFeetY() + HOVER_BELOW_FEET
+                    || forClick && Math.hypot(x - monster.getFeetX(), y - monster.getFeetY()) <= FEET_CLICK_RADIUS;
+            if (over && !monster.isDead() && (forClick || !monster.isUnique())
                     && (found == null || monster.getDepth() > found.getDepth())) {
                 found = monster;
             }

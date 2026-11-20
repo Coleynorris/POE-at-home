@@ -24,6 +24,8 @@ public class ExileGamePad extends GamePad {
     private final int levelUpKey = KeyEvent.VK_N;
     private final int minimapKey = KeyEvent.VK_M;
     private final int keyBindingKey = KeyEvent.VK_O;
+    // Held: a left click attacks toward the cursor without walking ("Stand Still" in PoE).
+    private final int standStillKey = KeyEvent.VK_SHIFT;
     private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
     // The keys the game itself watches; skill keys come and go, these stay.
     private final Set<Integer> fixedKeys;
@@ -51,6 +53,7 @@ public class ExileGamePad extends GamePad {
         bindKey(levelUpKey);
         bindKey(minimapKey);
         bindKey(keyBindingKey);
+        bindKey(standStillKey);
         for (int key : flaskKeys) {
             bindKey(key);
         }
@@ -94,6 +97,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_H -> "Hurt (test)";
             case KeyEvent.VK_K -> "Die (test)";
             case KeyEvent.VK_SPACE -> "Attack";
+            case KeyEvent.VK_SHIFT -> "Stand still";
             case KeyEvent.VK_ESCAPE -> "Quit";
             default -> null;
         };
@@ -145,6 +149,10 @@ public class ExileGamePad extends GamePad {
 
     public boolean isAttackPressed() {
         return isKeyPressed(attackKey);
+    }
+
+    public boolean isStandStillPressed() {
+        return isKeyPressed(standStillKey);
     }
 
     public boolean isFlinchPressed() {

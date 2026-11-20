@@ -24,6 +24,9 @@ public class Player extends Creature implements Damageable {
     private static final double MANA_REGENERATION = 1.75;
     private static final double MAXIMUM_RESISTANCE = 75;
     private static final double CRITICAL_MULTIPLIER = 150;
+    // World pixels per game unit of distance (TODO rule R1, unverified: the tables don't give
+    // the screen scale). Chosen so a Drowned's 8 units are its 70 px reach (Monster).
+    public static final double PIXELS_PER_UNIT = 8.7;
     // Builds the skills from the gems socketed in equipped gear: every active gem with the
     // support gems linked to it that can support it (Decorator: each support wraps the
     // skill). The skill bar then follows (new skills get a free slot by themselves).
@@ -304,6 +307,18 @@ public class Player extends Creature implements Damageable {
 
     public double getAttacksPerSecond() {
         return 1000.0 / getAttackTimeMillis();
+    }
+
+    // Melee reach in game units: the weapon's (WeaponTypes RangeMax), or the class's bare
+    // hands (Characters MaxAttackDistance).
+    public int getReachUnits() {
+        ItemBase weapon = mainHandWeapon();
+        return weapon != null && weapon.getReach() > 0 ? weapon.getReach() : characterClass.getReach();
+    }
+
+    // Melee reach in world pixels, from the player's feet to a monster's feet.
+    public double getReach() {
+        return getReachUnits() * PIXELS_PER_UNIT;
     }
 
     // Drinks the flask in a flask slot (if it has enough charges and is not already
