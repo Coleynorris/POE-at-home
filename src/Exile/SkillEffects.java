@@ -9,8 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-// What skills leave in the world: projectiles that fly until they hit a monster or a wall
+// What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), and short-lived area flashes (Ground Slam). Placeholder looks (glowing balls,
 // a fading wedge) until the game's effects are extracted.
 public class SkillEffects {
@@ -20,11 +21,16 @@ public class SkillEffects {
     private static final double PROJECTILE_HIT = 34;
     // Projectiles are drawn this high above the ground (chest height).
     private static final int FLIGHT_HEIGHT = 55;
+    // The glow and its bright core: in PoE the Fireball's head is about half a Drowned's
+    // height (https://www.poewiki.net/wiki/Fireball screenshot).
+    private static final int BALL_SIZE = 60;
+    private static final int CORE_SIZE = 30;
     private static final int FLASH_UPDATES = 14;
     private static final Color FIRE_OUTER = new Color(255, 120, 20, 120);
     private static final Color FIRE_INNER = new Color(255, 220, 120);
 
-    private record Projectile(double[] position, double dx, double dy, SkillStats stats, double[] left) {
+    private record Projectile(double[] position, double dx, double dy, SkillStats stats, double[] left,
+                              CollisionRules.Side side) {
     }
 
     private record Flash(double x, double y, double radius, double angle, double halfAngle, int[] left) {
@@ -35,19 +41,31 @@ public class SkillEffects {
     private final ChangeList<Projectile> projectiles = new ChangeList<>();
     private final List<Flash> flashes = new ArrayList<>();
     private final Random random = new Random();
+    // Projectiles ended by rock, a cliff or the map's edge since the zone began.
+    private int stoppedByTerrain;
+    // Where the last projectile to end was at that moment, or null.
+    private double[] lastEnd;
 
     // Asked during an update (from a hit: a split, a chain): the projectile joins at
     // applyChanges and flies from the next update on.
     public void addProjectile(double x, double y, double angle, SkillStats stats) {
-        projectiles.add(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
-                new double[]{PROJECTILE_RANGE}));
+        projectiles.add(make(x, y, angle, stats, CollisionRules.Side.PLAYER));
     }
 
     // Joins at once: only for code that runs while no loop over the projectiles is going
     // on (the player's skill, released before update moves them), so it flies this update.
     public void addProjectileNow(double x, double y, double angle, SkillStats stats) {
-        projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
-                new double[]{PROJECTILE_RANGE}));
+        addProjectileNow(x, y, angle, stats, CollisionRules.Side.PLAYER);
+    }
+
+    // The same for a projectile of either side (a monster's shot hits only the player).
+    public void addProjectileNow(double x, double y, double angle, SkillStats stats, CollisionRules.Side side) {
+        projectiles.addNow(make(x, y, angle, stats, side));
+    }
+
+    private static Projectile make(double x, double y, double angle, SkillStats stats, CollisionRules.Side side) {
+        return new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
+                new double[]{PROJECTILE_RANGE}, side);
     }
 
     // Does the projectile changes asked during the update (end of ZoneScene.update).
@@ -59,27 +77,38 @@ public class SkillEffects {
         flashes.add(new Flash(x, y, radius, angle, halfAngle, new int[]{FLASH_UPDATES}));
     }
 
-    // Moves projectiles: one hitting a living monster deals its damage (through `hit`) and
-    // is gone; one reaching a wall or its range is gone.
-    public void update(List<Monster> monsters, Terrain terrain, BiConsumer<Monster, Damage> hit) {
+    // Moves projectiles. One reaching a tile that stops projectiles (CollisionRules: rock,
+    // a cliff, the map's edge) or the end of its range is gone; water and low ground don't
+    // stop it. One touching a living creature of the other side deals its damage (through
+    // hitMonster or hitPlayer) and is gone; its own side is passed through.
+    public void update(List<Monster> monsters, Player player, ZoneMap map, BiConsumer<Monster, Damage> hitMonster,
+                       Consumer<Damage> hitPlayer) {
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
         for (int i = flying.size() - 1; i >= 0; i--) {
             Projectile p = flying.get(i);
-            p.position()[0] += p.dx() * PROJECTILE_SPEED;
-            p.position()[1] += p.dy() * PROJECTILE_SPEED;
-            p.left()[0] -= PROJECTILE_SPEED;
-            boolean gone = p.left()[0] <= 0 || !terrain.isSand(p.position()[0], p.position()[1]);
-            for (Monster monster : monsters) {
-                if (!gone && !monster.isDead() && Math.hypot(monster.getFeetX() - p.position()[0],
-                        monster.getFeetY() - p.position()[1]) <= PROJECTILE_HIT) {
-                    hit.accept(monster, p.stats().rollHit(random));
-                    gone = true;
-                }
+            double fromX = p.position()[0];
+            double fromY = p.position()[1];
+            if (moveUntilStopped(p, map)) {
+                stoppedByTerrain++;
+                end(p);
+                continue;
             }
-            if (gone) {
-                projectiles.remove(p);
+            p.left()[0] -= PROJECTILE_SPEED;
+            if (p.left()[0] <= 0) {
+                end(p);
+                continue;
+            }
+            Monster monster = firstMonsterOnPath(p, monsters, fromX, fromY);
+            if (monster != null) {
+                hitMonster.accept(monster, p.stats().rollHit(random));
+                end(p);
+            } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && !player.isDead()
+                    && Math.hypot(player.getFeetX() - p.position()[0], player.getFeetY() - p.position()[1])
+                    <= PROJECTILE_HIT) {
+                hitPlayer.accept(p.stats().rollHit(random));
+                end(p);
             }
         }
         for (int i = flashes.size() - 1; i >= 0; i--) {
@@ -101,12 +130,83 @@ public class SkillEffects {
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
-            canvas.drawCircle(x - 18, y - 18, 36, FIRE_OUTER);
-            canvas.drawCircle(x - 9, y - 9, 18, FIRE_INNER);
+            canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
+            canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
         }
+    }
+
+    // One step of 13 px, tested at its middle and its end so a thin wall corner isn't
+    // skipped. When stopped (true) the projectile stays at the first point inside the wall.
+    private static boolean moveUntilStopped(Projectile p, ZoneMap map) {
+        double[] at = p.position();
+        for (double share : new double[]{0.5, 1}) {
+            double x = at[0] + p.dx() * PROJECTILE_SPEED * share;
+            double y = at[1] + p.dy() * PROJECTILE_SPEED * share;
+            if (CollisionRules.blocksAt(CollisionRules.Layer.PROJECTILE, map, x, y)) {
+                at[0] = x;
+                at[1] = y;
+                return true;
+            }
+        }
+        at[0] += p.dx() * PROJECTILE_SPEED;
+        at[1] += p.dy() * PROJECTILE_SPEED;
+        return false;
+    }
+
+    // Of the living monsters in reach of a shot that can hit them, the one met first:
+    // nearest to where the projectile was before this step, measured along its direction
+    // (not the first in the list). Null if none.
+    private static Monster firstMonsterOnPath(Projectile p, List<Monster> monsters, double fromX, double fromY) {
+        if (!CollisionRules.hits(p.side(), CollisionRules.Side.MONSTER)) {
+            return null;
+        }
+        Monster first = null;
+        double best = Double.MAX_VALUE;
+        for (Monster monster : monsters) {
+            if (monster.isDead() || Math.hypot(monster.getFeetX() - p.position()[0],
+                    monster.getFeetY() - p.position()[1]) > PROJECTILE_HIT) {
+                continue;
+            }
+            double along = (monster.getFeetX() - fromX) * p.dx() + (monster.getFeetY() - fromY) * p.dy();
+            // Behind where the projectile was before this step: already passed (or behind
+            // the caster at the first step), so not on its path.
+            if (along < 0) {
+                continue;
+            }
+            if (along < best) {
+                best = along;
+                first = monster;
+            }
+        }
+        return first;
+    }
+
+    // Gone at the end of the update (applyChanges), so the loop over them goes on safely.
+    private void end(Projectile p) {
+        lastEnd = p.position().clone();
+        projectiles.remove(p);
     }
 
     public int countProjectiles() {
         return projectiles.size();
+    }
+
+    // How many projectiles rock, a cliff or the map's edge has ended.
+    public int getStoppedByTerrain() {
+        return stoppedByTerrain;
+    }
+
+    // Where the last projectile to end was then (x, y), or null if none has ended.
+    public double[] getLastEnd() {
+        return lastEnd == null ? null : lastEnd.clone();
+    }
+
+    // Where each flying projectile is (copies of x, y), oldest first.
+    public List<double[]> getProjectilePositions() {
+        List<double[]> positions = new ArrayList<>();
+        for (Projectile p : projectiles.items()) {
+            positions.add(p.position().clone());
+        }
+        return positions;
     }
 }

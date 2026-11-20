@@ -203,7 +203,9 @@ public class ZoneScene extends Scene {
         catchDeath();
         player.refreshSkills();
         updateAttack();
-        effects.update(instance.getMonsters(), terrain, this::damage);
+        // Projectiles test the map's tiles (CollisionRules), not the terrain picture's sand,
+        // so a Fireball crosses water and stops at rock.
+        effects.update(instance.getMonsters(), player, map, this::damage, hit -> player.takeHit(hit, damageRandom));
         updateMovement();
         updatePickUp();
         player.update();
