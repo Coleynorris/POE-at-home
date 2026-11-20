@@ -70,6 +70,22 @@ public abstract class Window {
         return left;
     }
 
+    public int getTop() {
+        return top;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    protected int getTitleHeight() {
+        return titleHeight;
+    }
+
     public boolean isOpen() {
         return open;
     }
@@ -127,17 +143,27 @@ public abstract class Window {
         return new java.awt.Point(closeX() + closeSize() / 2, closeY() + closeSize() / 2);
     }
 
-    private boolean isOverClose(int x, int y) {
+    protected boolean isOverClose(int x, int y) {
         return x >= closeX() && x < closeX() + closeSize() && y >= closeY() && y < closeY() + closeSize();
     }
 
+    // Where the close button sits from the window's corner (picture pixels): made for the
+    // inventory's title bar picture; a window with another title bar gives its own.
+    protected int closeOffsetX() {
+        return CLOSE_X;
+    }
+
+    protected int closeOffsetY() {
+        return CLOSE_Y;
+    }
+
     private int closeX() {
-        int offset = (int) Math.round(CLOSE_X * scale);
+        int offset = (int) Math.round(closeOffsetX() * scale);
         return closeOnRight ? left + width - offset - closeSize() : left + offset;
     }
 
     private int closeY() {
-        return top + (int) Math.round(CLOSE_Y * scale);
+        return top + (int) Math.round(closeOffsetY() * scale);
     }
 
     private int closeSize() {

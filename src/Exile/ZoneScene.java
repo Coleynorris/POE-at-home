@@ -115,6 +115,9 @@ public class ZoneScene extends Scene {
     private CharacterPanel characterPanel;
     private KeyBindingPanel keyBindingPanel;
     private boolean keyBindingWasPressed;
+    // The UI kit's test panel (U), drawn over the other windows.
+    private UiKitTestPanel uiKitPanel;
+    private boolean uiKitWasPressed;
     private PassiveTreeScreen treeScreen;
     private boolean treeWasPressed;
     private boolean levelUpWasPressed;
@@ -188,6 +191,7 @@ public class ZoneScene extends Scene {
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
+        uiKitPanel = new UiKitTestPanel();
         // Loads and scales the tree pictures now, under the loading screen (once per game).
         treeScreen = new PassiveTreeScreen(player);
         treeScreen.prepare();
@@ -227,7 +231,7 @@ public class ZoneScene extends Scene {
             hasTarget = false;
             attackTarget = null;
         } else {
-            updateKeys();
+            updateKeys(wheel);
         }
         catchDeath();
         player.refreshSkills();
@@ -388,6 +392,27 @@ public class ZoneScene extends Scene {
         return new Point(Config.GAME_WIDTH - Minimap.MARGIN, CORNER_LINE_Y + 2 * LINE_GAP);
     }
 
+    // Where the player is walking to (world pixels), or null (capture scenarios).
+    public java.awt.geom.Point2D getWalkTarget() {
+        return hasTarget ? new java.awt.geom.Point2D.Double(targetX, targetY) : null;
+    }
+
+    // True from a left press a window (or an item label, ...) used until the button is let go.
+    public boolean isClickTaken() {
+        return clickTaken;
+    }
+
+    public UiKitTestPanel getUiKitPanel() {
+        return uiKitPanel;
+    }
+
+    // True if an open window covers a screen point: a click there is the window's, the
+    // mouse there points at no monster or ground item.
+    public boolean isOverWindow(int x, int y) {
+        return uiKitPanel.contains(x, y) || keyBindingPanel.contains(x, y) || inventoryPanel.contains(x, y)
+                || characterPanel.contains(x, y);
+    }
+
     // Sends the player walking to a world point, as a click there does (capture scenarios).
     public void walkTo(double x, double y) {
         targetX = x;
@@ -435,6 +460,10 @@ public class ZoneScene extends Scene {
             keyBindingPanel.close();
             return true;
         }
+        if (uiKitPanel.isOpen()) {
+            uiKitPanel.close();
+            return true;
+        }
         return false;
     }
 
@@ -451,14 +480,20 @@ public class ZoneScene extends Scene {
 
     // C opens or closes the character screen, I the inventory; H hurts the player (to
     // test the life globe); T adds a random item to the bag (to test the inventory);
-    // O opens or closes the key binding screen.
-    private void updateKeys() {
+    // O opens or closes the key binding screen, U the UI kit's test panel. wheel: notches
+    // turned since the last update.
+    private void updateKeys(int wheel) {
         keyBindingPanel.update();
         boolean keyBindingPressed = gamePad.isKeyBindingPressed();
         if (keyBindingPressed && !keyBindingWasPressed) {
             keyBindingPanel.toggle();
         }
         keyBindingWasPressed = keyBindingPressed;
+        boolean uiKitPressed = gamePad.isUiKitPressed();
+        if (uiKitPressed && !uiKitWasPressed) {
+            uiKitPanel.toggle();
+        }
+        uiKitWasPressed = uiKitPressed;
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
             characterPanel.toggle();
@@ -512,9 +547,12 @@ public class ZoneScene extends Scene {
             // ground takes it, or it picks a new monster below.
             attackTarget = null;
             long now = System.currentTimeMillis();
-            // The key binding screen is drawn on top of the other windows: it goes first.
-            clickTaken = keyBindingPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now)
-                    || characterPanel.press(mx, my, now);
+            // The windows are asked from the top one down (the UI kit's test panel, then the
+            // key binding screen); a click anywhere on an open window is used up by it, even
+            // on its empty stone, so it never walks the player.
+            clickTaken = uiKitPanel.press(mx, my, now) || keyBindingPanel.press(mx, my, now)
+                    || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
+                    || isOverWindow(mx, my);
             if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
                 treeScreen.toggle();
                 clickTaken = true;
@@ -562,6 +600,8 @@ public class ZoneScene extends Scene {
         inventoryPanel.drag(mx, my, left);
         characterPanel.drag(mx, my, left);
         keyBindingPanel.drag(mx, my, left);
+        // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
+        uiKitPanel.update(mx, my, left, wheel);
     }
 
     // The item on the cursor falls at the feet of the player.
@@ -917,11 +957,13 @@ public class ZoneScene extends Scene {
         int buffsRight = hud.drawBuffs(canvas, player);
         canvas.setFontSize(TEXT_SIZE);
         if (buffsRight + HELP_AFTER_BUFFS <= HELP_X && !inventoryPanel.isOpen()) {
-            // Three lines that end left of the minimap; a fourth would run into the name plate
-            // of the monster under the mouse.
+            // Three lines that end left of the minimap; a full fourth would run into the name
+            // plate of the monster under the mouse (centred under them), so the fourth stays
+            // short, at the left.
             drawText(canvas, HELP_X, 40, "Left click (hold): move, or attack the monster clicked    Shift: attack in place    Space: attack    H: hurt (test)");
             drawText(canvas, HELP_X, 80, skillKeyNames() + ": skills    1-5: flasks    C: character    I: inventory    P: passive tree    M: minimap    T / J: test item / kit");
             drawText(canvas, HELP_X, 120, "N: +1 level (test)    F: full screen    G: debug boxes    L: leave and come back    O: key bindings    Esc: quit");
+            drawText(canvas, HELP_X, 160, "U: UI test panel");
         }
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -941,6 +983,7 @@ public class ZoneScene extends Scene {
         }
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
+        uiKitPanel.draw(canvas, mouse.getX(), mouse.getY());
         if (player.isDead()) {
             deathPanel.draw(canvas, player.getName(), mouse.getX(), mouse.getY(), mouse.isLeftPressed());
         }
@@ -952,9 +995,7 @@ public class ZoneScene extends Scene {
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
         // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
         int tooltipBottom = hovered == null ? mouse.getY() : inventoryPanel.tooltipBottom(mouse.getX(), mouse.getY());
-        if (hovered == null && inventoryPanel.getHeld() == null && !inventoryPanel.contains(mouse.getX(), mouse.getY())
-                && !characterPanel.contains(mouse.getX(), mouse.getY())
-                && !keyBindingPanel.contains(mouse.getX(), mouse.getY())) {
+        if (hovered == null && inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
             GroundItem onGround = labelAt(mouse.getX(), mouse.getY());
             hovered = onGround == null ? null : onGround.item();
             // As in PoE, a flask in the HUD shows its tooltip above the flask slots.
@@ -1023,8 +1064,7 @@ public class ZoneScene extends Scene {
     // also a circle round its feet, and bosses too (a click attacks them, but their name
     // plate is the big bar).
     private Monster monsterUnder(int screenX, int screenY, boolean forClick) {
-        if (inventoryPanel.contains(screenX, screenY) || characterPanel.contains(screenX, screenY)
-                || keyBindingPanel.contains(screenX, screenY)) {
+        if (isOverWindow(screenX, screenY)) {
             return null;
         }
         double x = camera.toWorldX(screenX);

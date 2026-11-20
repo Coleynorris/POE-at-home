@@ -26,6 +26,8 @@ public class ExileGamePad extends GamePad {
     private final int keyBindingKey = KeyEvent.VK_O;
     // Testing: adds the testing kit (StartingKit.giveTesting) on top of what the player has.
     private final int testingKitKey = KeyEvent.VK_J;
+    // Testing: opens the UI kit's test panel (UiKitTestPanel).
+    private final int uiKitKey = KeyEvent.VK_U;
     // Held: a left click attacks toward the cursor without walking ("Stand Still" in PoE).
     private final int standStillKey = KeyEvent.VK_SHIFT;
     private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
@@ -56,6 +58,7 @@ public class ExileGamePad extends GamePad {
         bindKey(minimapKey);
         bindKey(keyBindingKey);
         bindKey(testingKitKey);
+        bindKey(uiKitKey);
         bindKey(standStillKey);
         for (int key : flaskKeys) {
             bindKey(key);
@@ -100,6 +103,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_H -> "Hurt (test)";
             case KeyEvent.VK_K -> "Die (test)";
             case KeyEvent.VK_J -> "Testing kit (test)";
+            case KeyEvent.VK_U -> "UI kit panel (test)";
             case KeyEvent.VK_SPACE -> "Attack";
             case KeyEvent.VK_SHIFT -> "Stand still";
             case KeyEvent.VK_ESCAPE -> "Quit";
@@ -206,6 +210,10 @@ public class ExileGamePad extends GamePad {
 
     public boolean isTestingKitPressed() {
         return isKeyPressed(testingKitKey);
+    }
+
+    public boolean isUiKitPressed() {
+        return isKeyPressed(uiKitKey);
     }
 
     // Flask keys 1 to 5 (index 0 to 4).

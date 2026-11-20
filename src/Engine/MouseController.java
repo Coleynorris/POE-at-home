@@ -74,6 +74,12 @@ public class MouseController implements MouseListener, MouseMotionListener, Mous
         return rotation;
     }
 
+    // Scripted runs: turns the wheel by some notches (positive: toward the user), as the
+    // real wheel does.
+    public synchronized void turnWheel(int notches) {
+        wheelRotation += notches;
+    }
+
     @Override
     public synchronized void mouseWheelMoved(MouseWheelEvent e) {
         remember(e);
