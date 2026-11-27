@@ -574,7 +574,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     active waypoint pin, and the quest list; `notes.txt` logs a travel from the Strand's test waypoint to a
     second area and back, and "click on inactive area = no travel".
   - Needs: D01, C06, C08.
-- [ ] D09 Portal Scroll and the town portal
+- [x] D09 Portal Scroll and the town portal (agent loop, 2026-11-27)
   - Game: right-clicking a Portal Scroll opens a blue portal beside the player after a short cast; it leads
     to the act's town and a matching portal there leads back; it closes when its maker goes back through it
     from the town side, or when the instance expires (W:Portal). Not allowed in The Twilight Strand
