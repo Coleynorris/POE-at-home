@@ -867,7 +867,7 @@ Rules for every item of this phase:
 - [x] M01 [ART] Town NPC sprites: Nessa, Tarkleigh, Bestel (agent loop, 2026-11-20)
   - Values: T:npcs r1, r0, r2 (models under `Metadata/NPC/Act1/`); idle sheet only, 8 directions.
   - Needs: nothing.
-- [ ] Z01-NPC Nessa, Tarkleigh and Bestel stand in town and can be talked to
+- [x] Z01-NPC Nessa, Tarkleigh and Bestel stand in town and can be talked to (agent loop, 2026-11-27)
   - Game: Nessa stands next to the stash; Tarkleigh on the raised ground right of the gate to The Coast
     (W:Vendor); Bestel near the noticeboard (**UNVERIFIED**). Hovering shows the name; a click opens D02.
   - Matches when: screenshots of each NPC with the name label and of Tarkleigh's menu opened by a click;
