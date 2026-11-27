@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 // The player's bag: a grid of cells (12 x 5, as in PoE). Each item covers a rectangle of
-// cells given by its size, and no two items overlap.
+// cells given by its size, and no two items overlap. Other grids with the same rules (the
+// stash, the vendor's grid) are made with their own size.
 public class Inventory {
     public static final int COLUMNS = 12;
     public static final int ROWS = 5;
@@ -17,11 +18,31 @@ public class Inventory {
     }
 
     private final List<Placed> items = new ArrayList<>();
+    private final int columns;
+    private final int rows;
+
+    // A grid of the bag's size.
+    public Inventory() {
+        this(COLUMNS, ROWS);
+    }
+
+    public Inventory(int columns, int rows) {
+        this.columns = columns;
+        this.rows = rows;
+    }
+
+    public int getColumns() {
+        return columns;
+    }
+
+    public int getRows() {
+        return rows;
+    }
 
     // True if the item fits there: inside the grid and on free cells (ignore: an item
     // that doesn't count, e.g. one about to be swapped out).
     public boolean fits(Item item, int column, int row, Item ignore) {
-        if (column < 0 || row < 0 || column + item.getWidth() > COLUMNS || row + item.getHeight() > ROWS) {
+        if (column < 0 || row < 0 || column + item.getWidth() > columns || row + item.getHeight() > rows) {
             return false;
         }
         for (Placed placed : items) {
@@ -57,8 +78,8 @@ public class Inventory {
                 }
             }
         }
-        for (int column = 0; column < COLUMNS; column++) {
-            for (int row = 0; row < ROWS; row++) {
+        for (int column = 0; column < columns; column++) {
+            for (int row = 0; row < rows; row++) {
                 if (place(item, column, row)) {
                     joinFullStack(new Placed(item, column, row));
                     return true;

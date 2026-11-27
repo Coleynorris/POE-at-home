@@ -80,6 +80,20 @@ public final class StartingKit {
         player.refreshSkills();
     }
 
+    // Testing (Shift + J, not a game feature: the stash starts empty): the stash scenarios'
+    // sample items put in the stash's first free spots: a body armour, a shield, a sword, a
+    // ring, a stack of Scrolls of Wisdom and a Portal Scroll.
+    public static void fillStash(Stash stash) {
+        for (Item item : List.of(new Item(ItemBase.PLATE_VEST), new Item(ItemBase.SPLINTERED_TOWER_SHIELD),
+                new Item(ItemBase.RUSTED_SWORD), new Item(ItemBase.IRON_RING), new Item(ItemBase.SCROLL_OF_WISDOM, 5),
+                new Item(ItemBase.PORTAL_SCROLL))) {
+            if (!stash.add(item)) {
+                System.out.println("Stash full: " + item.getShownName() + " not added");
+            }
+        }
+        System.out.println("Testing items put in the stash: " + stash.describe());
+    }
+
     private static void equipOrBag(Player player, EquipmentSlot slot, Item item) {
         if (player.getEquipment().get(slot) == null) {
             player.getEquipment().equip(slot, item);

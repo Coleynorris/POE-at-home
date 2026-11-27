@@ -34,6 +34,9 @@ public class ExileGame extends Game {
     private String lastWaypointTravel;
     // The character, made once and carried from zone to zone.
     private Player player;
+    // The stash (D10), kept by the game for the whole session: no zone, death or instance
+    // cache resets it. The one place the save file (S01) will read it from.
+    private final Stash stash = new Stash();
     private ExileGamePad gamePad;
     private MouseController mouse;
     private boolean fullScreenWasPressed;
@@ -161,6 +164,10 @@ public class ExileGame extends Game {
         return player;
     }
 
+    public Stash getStash() {
+        return stash;
+    }
+
     public MouseController getMouse() {
         return mouse;
     }
@@ -283,7 +290,7 @@ public class ExileGame extends Game {
         AreaDefinition area = act1.get(areaId);
         // The area counts as entered (and a town's waypoint as activated) from now on.
         instances.getWaypoints().enter(area);
-        ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, minimap);
+        ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, stash, minimap);
         if (newGame) {
             zone.placeStartingItems();
         }

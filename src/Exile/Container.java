@@ -15,13 +15,18 @@ import java.util.Random;
 // a chest always does. Each instance of a zone has its own (AreaInstance), so a broken barrel
 // or an open chest stays that way when the player comes back.
 public class Container extends StaticActor {
-    public enum Kind { BARREL, CHEST }
+    // STASH: the town's stash chest (D10): it never opens or drops anything; a click opens the
+    // stash window (ZoneScene), whose items the game keeps (Stash).
+    public enum Kind { BARREL, CHEST, STASH }
 
     public enum State { INTACT, BROKEN, CLOSED, OPEN }
 
     // T:chests r8 and r39.
     public static final String BARREL_ID = "Metadata/Chests/Barrel1old";
     public static final String LARGE_CHEST_ID = "Metadata/Chests/CopperChestEpic3";
+    // The town stash is not a row of T:chests (its "Stash" rows r193-195 are Victario's Act 3
+    // quest chests): the project's own id.
+    public static final String STASH_ID = "Stash";
     // A barrel drops one item this often (spec 023; the game's chance is not in its tables:
     // unverified, W:Barrel only says "sometimes").
     public static final double BARREL_DROP_CHANCE = 0.15;
@@ -75,6 +80,9 @@ public class Container extends StaticActor {
     private int hitsTaken;
     private int itemsDropped;
     private BufferedImage label;
+    // The stash's brighter picture while the mouse is over it (null for the others).
+    private BufferedImage hovered;
+    private boolean mouseOver;
 
     private Container(Kind kind, String id, String name, int groundX, int groundY, BufferedImage[] pictures,
                       int[][] anchors, int footX, int footY, int footRadiusX, int footRadiusY, List<GemType> gems,
@@ -136,6 +144,43 @@ public class Container extends StaticActor {
                 CHEST_FOOT_RADIUS_X, CHEST_FOOT_RADIUS_Y, List.of(GemType.RUTHLESS), 0);
         chest.label = drawLabel(chest.name);
         return chest;
+    }
+
+    // The town's stash at its map mark ("stash", Lioneye's Watch): the Large Chest's closed
+    // picture (no stash model has been rendered: which one the game uses is unverified), named
+    // "Stash" on hover like the other chests. It stays closed, so it stays clickable; while the
+    // mouse is over it the zone draws it brighter (hoveredPicture).
+    public static Container stash(int groundX, int groundY, Color ambient) {
+        BufferedImage closed = chestPicture(false);
+        if (ambient != null) {
+            closed = ImageLoader.tint(closed, ambient);
+        }
+        int anchorY = CHEST_LID + CHEST_BODY;
+        int[] anchor = {CHEST_WIDTH / 2, anchorY};
+        Container stash = new Container(Kind.STASH, STASH_ID, "Stash", groundX, groundY,
+                new BufferedImage[]{closed, closed}, new int[][]{anchor, anchor}, 0, -CHEST_FOOT_RADIUS_Y / 2,
+                CHEST_FOOT_RADIUS_X, CHEST_FOOT_RADIUS_Y, List.of(), 0);
+        stash.label = drawLabel(stash.name);
+        stash.hovered = brighter(closed);
+        return stash;
+    }
+
+    // The picture with its colours lifted (the hovered stash), its see-through parts kept.
+    // One RescaleOp on a plain ARGB copy (colours x 1.3 + 12, alpha unchanged).
+    private static BufferedImage brighter(BufferedImage picture) {
+        BufferedImage copy = new BufferedImage(picture.getWidth(), picture.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = copy.createGraphics();
+        graphics.drawImage(picture, 0, 0, null);
+        graphics.dispose();
+        java.awt.image.RescaleOp lift = new java.awt.image.RescaleOp(new float[]{1.3f, 1.3f, 1.3f, 1f},
+                new float[]{12f, 12f, 12f, 0f}, null);
+        BufferedImage bright = lift.filter(copy, null);
+        BufferedImage result = ImageLoader.createCompatibleImage(picture.getWidth(), picture.getHeight(),
+                Transparency.TRANSLUCENT);
+        Graphics2D target = result.createGraphics();
+        target.drawImage(bright, 0, 0, null);
+        target.dispose();
+        return result;
     }
 
     // Placeholder chest: a wooden box with copper bands, its lid shut or thrown open.
@@ -304,7 +349,16 @@ public class Container extends StaticActor {
 
     @Override
     public void draw(Canvas canvas) {
-        canvas.drawImage(picture(), x, y);
+        canvas.drawImage(mouseOver && hovered != null ? hovered : picture(), x, y);
+    }
+
+    // The mouse is over it now (the stash lights up; set by the zone before drawing).
+    public void setMouseOver(boolean over) {
+        mouseOver = over;
+    }
+
+    public boolean isLitUp() {
+        return mouseOver && hovered != null;
     }
 
     // The name label over a chest (world pixels).

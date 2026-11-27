@@ -240,6 +240,10 @@ public class ZoneScene extends Scene {
     private NpcTalkPanel talkPanel;
     // A vendor's sell window (left), opened from the talk list's "Sell Items" with the inventory.
     private VendorSellPanel vendorPanel;
+    // The game's stash, and its window (left), opened by a click on the town's stash chest with
+    // the inventory on the right.
+    private final Stash stash;
+    private StashPanel stashPanel;
     // The NPC a click is walking the player to (its window opens on arrival), or null.
     private Npc talkTarget;
     // The barrel or chest a click is walking the player to (a barrel is attacked once in
@@ -321,8 +325,9 @@ public class ZoneScene extends Scene {
 
     // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
-                     ExileGamePad gamePad, MouseController mouse, Player player, Minimap minimap) {
+                     ExileGamePad gamePad, MouseController mouse, Player player, Stash stash, Minimap minimap) {
         this.player = player;
+        this.stash = stash;
         this.minimap = minimap;
         this.graph = graph;
         this.area = area;
@@ -405,6 +410,8 @@ public class ZoneScene extends Scene {
         // An offered item the bag has no room for when the sell window closes falls at the feet.
         vendorPanel = new VendorSellPanel(player.getInventory(), inventoryPanel, this::dropAtFeet);
         talkPanel.setSellItems(this::openSellWindow);
+        // Its backing and grid pictures are made now, under the loading screen.
+        stashPanel = new StashPanel(stash, player.getInventory(), inventoryPanel, this::dropAtFeet);
         // Every area entered sets its "Visited-" flag (Visited-1_town for Lioneye's Watch).
         questFlags.visited(area.getId());
         placeNpcs();
@@ -567,8 +574,10 @@ public class ZoneScene extends Scene {
             }
         }
         // Broken barrels lie flat like those objects; standing barrels and chests are sorted
-        // with the characters.
+        // with the characters. The stash under the mouse lights up.
+        Container hoveredContainer = containerAt(mouse.getX(), mouse.getY());
         for (Container container : instance.getContainers()) {
+            container.setMouseOver(container == hoveredContainer);
             if (!isNearScreen(container.getFootX(), container.getFootY())) {
                 continue;
             }
@@ -622,17 +631,20 @@ public class ZoneScene extends Scene {
                 Minimap.bottom(), CORNER_INFO_WIDTH, CORNER_LINE_Y + 2 * LINE_GAP + 12 - Minimap.bottom());
         // And the quest tracker's lines (where the last frame drew them).
         Rectangle tracker = inventoryPanel.isOpen() ? null : hud.getLastTrackerBox();
+        // And the FPS line left of the open inventory (fpsPlace), which a label would cross.
+        Point fps = inventoryPanel.isOpen() ? fpsPlace() : null;
+        Rectangle fpsLine = fps == null ? null : new Rectangle(fps.x - FPS_WIDTH, fps.y - LINE_GAP, FPS_WIDTH, LINE_GAP + 8);
         for (Npc npc : npcs) {
             Rectangle label = npc.labelBounds();
             Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
                     label.height);
             if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))
-                    && (tracker == null || !tracker.intersects(onScreen))) {
+                    && (tracker == null || !tracker.intersects(onScreen))
+                    && (fpsLine == null || !fpsLine.intersects(onScreen))) {
                 npc.drawLabel(canvas, npc == hoveredNpc);
             }
         }
         // A chest's name while the mouse is over it (D02's labels); none under the talk window.
-        Container hoveredContainer = containerAt(mouse.getX(), mouse.getY());
         if (hoveredContainer != null) {
             Rectangle label = hoveredContainer.labelBounds();
             Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
@@ -1180,6 +1192,7 @@ public class ZoneScene extends Scene {
         portalTarget = null;
         talkPanel.close();
         vendorPanel.close();
+        stashPanel.close();
     }
 
     // "Resurrect at Checkpoint": back at the checkpoint with full life and mana; flasks keep
@@ -1268,7 +1281,7 @@ public class ZoneScene extends Scene {
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
         return talkPanel.contains(x, y) || worldPanel.contains(x, y) || uiKitPanel.contains(x, y)
-                || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y)
+                || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y) || stashPanel.contains(x, y)
                 || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
     }
 
@@ -1428,6 +1441,16 @@ public class ZoneScene extends Scene {
         for (ZoneObjects.BarrelSpot spot : objects.getBarrelSpots()) {
             made.add(spot.build());
         }
+        // A town's stash chest at its map mark ("stash=x,y", world pixels); no other area has one.
+        String mark = map.getSettings().getProperty("stash", "").trim();
+        if (area.isTown() && !mark.isEmpty()) {
+            String[] parts = mark.split(",");
+            Container chest = Container.stash((int) Math.round(Double.parseDouble(parts[0].trim())),
+                    (int) Math.round(Double.parseDouble(parts[1].trim())), map.getAmbient());
+            made.add(chest);
+            System.out.println("Stash placed at the mark stash=" + mark + " (" + chest.getGroundX() + ", "
+                    + chest.getGroundY() + ")");
+        }
         String list = map.getSettings().getProperty("chests", "").trim();
         if (list.isEmpty()) {
             return made;
@@ -1545,12 +1568,15 @@ public class ZoneScene extends Scene {
             return;
         }
         double distance = target.edgeDistance(player.getFeetX(), player.getFeetY());
-        double reach = target.getKind() == Container.Kind.CHEST ? CHEST_OPEN_RANGE : player.getReach();
+        double reach = target.getKind() == Container.Kind.BARREL ? player.getReach() : CHEST_OPEN_RANGE;
         if (distance <= reach) {
             hasTarget = false;
             route = null;
             player.stop();
-            if (target.getKind() == Container.Kind.CHEST) {
+            if (target.getKind() == Container.Kind.STASH) {
+                containerTarget = null;
+                openStashWindow(target);
+            } else if (target.getKind() == Container.Kind.CHEST) {
                 containerTarget = null;
                 openChest(target);
             } else if (player.canAct()) {
@@ -1681,6 +1707,12 @@ public class ZoneScene extends Scene {
                 && distanceTo(vendorPanel.getVendor()) > TALK_CLOSE_DISTANCE) {
             vendorPanel.close();
         }
+        // The stash window too, from its chest (the same 400 px).
+        Container chest = stashPanel.getChest();
+        if (stashPanel.isOpen() && chest != null && Math.hypot(chest.getFootX() - player.getFeetX(),
+                chest.getFootY() - player.getFeetY()) > TALK_CLOSE_DISTANCE) {
+            stashPanel.close();
+        }
     }
 
     // Sends the player walking to a world point, as a click there does (capture scenarios).
@@ -1737,6 +1769,11 @@ public class ZoneScene extends Scene {
         // The sell window and the inventory beside it close together.
         if (vendorPanel.isOpen()) {
             vendorPanel.close();
+            return true;
+        }
+        // The stash window too, with the inventory.
+        if (stashPanel.isOpen()) {
+            stashPanel.close();
             return true;
         }
         // The talk window closes whole: the speech and the list in one press.
@@ -1796,6 +1833,8 @@ public class ZoneScene extends Scene {
             if (worldPanel.isOpen()) {
                 talkPanel.close();
                 vendorPanel.close();
+                // The stash window gives its place; the inventory beside it stays open.
+                stashPanel.closeAlone();
                 characterPanel.close();
             }
         }
@@ -1813,6 +1852,7 @@ public class ZoneScene extends Scene {
             if (characterPanel.isOpen()) {
                 talkPanel.close();
                 worldPanel.close();
+                stashPanel.closeAlone();
             }
         }
         menuWasPressed = menuPressed;
@@ -1841,7 +1881,12 @@ public class ZoneScene extends Scene {
         testItemWasPressed = testItemPressed;
         boolean testingKitPressed = gamePad.isTestingKitPressed();
         if (testingKitPressed && !testingKitWasPressed) {
-            StartingKit.giveTesting(player);
+            // Shift + J (testing): the scenarios' sample items into the stash instead.
+            if (gamePad.isStandStillPressed()) {
+                StartingKit.fillStash(stash);
+            } else {
+                StartingKit.giveTesting(player);
+            }
         }
         testingKitWasPressed = testingKitPressed;
         for (int i = 0; i < FLASK_SLOTS.length; i++) {
@@ -1862,6 +1907,9 @@ public class ZoneScene extends Scene {
         inventoryPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
         // Ctrl + click moves an item between the bag and an open sell window.
         vendorPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
+        // ... and between the bag and the open stash; Shift takes one off a stack there too.
+        stashPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
+        stashPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
         if (left && !leftWasPressed && player.isDead()) {
             clickWhileDead(mx, my);
         } else if (left && !leftWasPressed) {
@@ -1881,7 +1929,7 @@ public class ZoneScene extends Scene {
             // The sell window comes before the inventory: its Ctrl + click takes a bag item.
             clickTaken = talkPanel.press(mx, my, now) || worldPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
                     || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now)
-                    || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
+                    || stashPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
             // A pin of the world panel opened for travel: the game goes there.
             String waypoint = worldPanel.takeTravel();
@@ -1989,6 +2037,11 @@ public class ZoneScene extends Scene {
         if (vendorPanel.isOpen() && !inventoryPanel.isOpen()) {
             vendorPanel.close();
         }
+        // The stash window goes with the inventory the same way.
+        stashPanel.update(mx, my, left, wheel);
+        if (stashPanel.isOpen() && !inventoryPanel.isOpen()) {
+            stashPanel.close();
+        }
     }
 
     // The item on the cursor falls at the feet of the player.
@@ -2000,6 +2053,7 @@ public class ZoneScene extends Scene {
     // that share the left side close.
     private void openSellWindow(Npc vendor) {
         characterPanel.close();
+        stashPanel.closeAlone();
         worldPanel.close();
         vendorPanel.open(vendor);
         if (!inventoryPanel.isOpen()) {
@@ -2009,6 +2063,33 @@ public class ZoneScene extends Scene {
 
     public VendorSellPanel getVendorPanel() {
         return vendorPanel;
+    }
+
+    // The stash window docked left and the inventory open on the right, the player beside the
+    // chest; the windows that share the left side (and the talk window) close.
+    private void openStashWindow(Container chest) {
+        talkPanel.close();
+        vendorPanel.close();
+        characterPanel.close();
+        worldPanel.close();
+        stashPanel.open(chest);
+        if (!inventoryPanel.isOpen()) {
+            inventoryPanel.toggle();
+        }
+    }
+
+    public StashPanel getStashPanel() {
+        return stashPanel;
+    }
+
+    // The town's stash chest in this zone, or null.
+    public Container getStashChest() {
+        for (Container container : instance.getContainers()) {
+            if (container.getKind() == Container.Kind.STASH) {
+                return container;
+            }
+        }
+        return null;
     }
 
     private void dropAtFeet(Item item) {
@@ -2675,6 +2756,7 @@ public class ZoneScene extends Scene {
         }
         // The sell window over the HUD's top left corner (the buff icons), as the game's.
         vendorPanel.draw(canvas, mouse.getX(), mouse.getY());
+        stashPanel.draw(canvas, mouse.getX(), mouse.getY());
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
         worldPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -2691,8 +2773,14 @@ public class ZoneScene extends Scene {
         if (hovered == null) {
             hovered = vendorPanel.itemAt(mouse.getX(), mouse.getY());
         }
+        Item inStash = hovered == null ? stashPanel.itemAt(mouse.getX(), mouse.getY()) : null;
+        if (inStash != null) {
+            hovered = inStash;
+        }
         // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
-        int tooltipBottom = hovered == null ? mouse.getY() : inventoryPanel.tooltipBottom(mouse.getX(), mouse.getY());
+        int tooltipBottom = hovered == null ? mouse.getY() : inStash != null
+                ? stashPanel.tooltipBottom(mouse.getX(), mouse.getY())
+                : inventoryPanel.tooltipBottom(mouse.getX(), mouse.getY());
         if (hovered == null && inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
             GroundItem onGround = labelAt(mouse.getX(), mouse.getY());
             hovered = onGround == null ? null : onGround.item();

@@ -492,11 +492,16 @@ public class InventoryPanel extends Window {
                     && !(inTheWay.size() == 1 && inTheWay.get(0).item().stacksWith(held) && inTheWay.get(0).item().isFullStack());
             canvas.drawRectangle(cellX(cell.x), cellY(cell.y), cellX(cell.x + held.getWidth()) - cellX(cell.x),
                     cellY(cell.y + held.getHeight()) - cellY(cell.y), ok ? CAN_PLACE : CANNOT_PLACE);
-        } else if (inventory.at(columnAt(mouseX), rowAt(mouseY)) == null) {
-            int column = columnAt(mouseX);
-            int row = rowAt(mouseY);
-            canvas.drawRectangle(cellX(column), cellY(row), cellX(column + 1) - cellX(column),
-                    cellY(row + 1) - cellY(row), HOVER);
+        } else {
+            // The free cell under the cursor, or every cell of the item there (the stash
+            // window shows its cells the same way).
+            Inventory.Placed under = inventory.at(columnAt(mouseX), rowAt(mouseY));
+            int column = under == null ? columnAt(mouseX) : under.column();
+            int row = under == null ? rowAt(mouseY) : under.row();
+            int width = under == null ? 1 : under.item().getWidth();
+            int height = under == null ? 1 : under.item().getHeight();
+            canvas.drawRectangle(cellX(column), cellY(row), cellX(column + width) - cellX(column),
+                    cellY(row + height) - cellY(row), HOVER);
         }
     }
 

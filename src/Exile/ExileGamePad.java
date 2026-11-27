@@ -24,7 +24,8 @@ public class ExileGamePad extends GamePad {
     private final int levelUpKey = KeyEvent.VK_N;
     private final int minimapKey = KeyEvent.VK_M;
     private final int keyBindingKey = KeyEvent.VK_O;
-    // Testing: adds the testing kit (StartingKit.giveTesting) on top of what the player has.
+    // Testing: adds the testing kit (StartingKit.giveTesting) on top of what the player has;
+    // with Shift held, puts the stash's sample items in the stash (StartingKit.fillStash).
     private final int testingKitKey = KeyEvent.VK_J;
     // The world panel with the quest journal (WorldPanel). The key binding screen lists skill keys only,
     // so this one is fixed.
@@ -116,7 +117,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_L -> "Leave and come back";
             case KeyEvent.VK_H -> "Hurt (test)";
             case KeyEvent.VK_K -> "Die (test)";
-            case KeyEvent.VK_J -> "Testing kit (test)";
+            case KeyEvent.VK_J -> "Testing kit, Shift: stash items (test)";
             case KeyEvent.VK_U -> "World Panel";
             case KeyEvent.VK_Y -> "UI kit panel (test)";
             case KeyEvent.VK_V -> "Quest Tracker";
