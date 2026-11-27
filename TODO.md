@@ -585,7 +585,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     `notes.txt` logs scroll count −1, the two travels, "portal gone after return = true", and "refused in
     1_1_1 = true".
   - Needs: C08, D05.
-- [ ] D10 The stash
+- [x] D10 The stash (agent loop, 2026-11-27)
   - Game: a chest in every town; clicking it opens a 12×12 grid on the left with the inventory on the
     right; items move by click as in the inventory; Ctrl + click sends an item across; it is shared by all
     of the player's characters and kept forever (W:Stash).
