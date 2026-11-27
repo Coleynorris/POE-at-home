@@ -545,7 +545,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show the same rare item before (base name, "Unidentified") and after
     (generated name, modifiers); `notes.txt` logs the scroll count going from 3 to 2.
   - Needs: D05.
-- [ ] D07 Selling to a vendor
+- [x] D07 Selling to a vendor (agent loop, 2026-11-27)
   - Game: "Sell Items" opens a two-part window; items moved from the inventory to the upper part produce an
     offer in the lower part; "Accept" trades. A normal item sells for Scroll Fragments, a magic one for
     Transmutation Shards, a rare one for Alteration Shards; an unidentified item gives more
