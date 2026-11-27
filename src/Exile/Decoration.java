@@ -16,6 +16,8 @@ public class Decoration extends StaticActor {
     private final int footY;
     private final int footRadiusX;
     private final int footRadiusY;
+    // weed, rock or other (ZoneObjects.kindOf), for capture scenarios' counts.
+    private String kind = "other";
 
     // anchor: the pixel of the picture that sits on the ground position.
     // flat: objects lying on the ground, which characters walk over. The others are
@@ -62,6 +64,14 @@ public class Decoration extends StaticActor {
             canvas.drawRectangle(footX - footRadiusX, footY - footRadiusY,
                     footRadiusX * 2, footRadiusY * 2, paint);
         }
+    }
+
+    public String getKind() {
+        return kind;
+    }
+
+    void setKind(String kind) {
+        this.kind = kind;
     }
 
     public boolean isFlat() {

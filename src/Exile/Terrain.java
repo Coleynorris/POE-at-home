@@ -44,6 +44,27 @@ public class Terrain {
     // How many points (per side, every 8th pixel) are averaged for a placeholder's colour:
     // enough that the flat square has the piece's true mean brightness.
     private static final int PLACEHOLDER_SAMPLES = 32;
+    // Cliff shading (shapeRock). Distances are in terrain picture pixels; the blue channel
+    // stops at 255, so MAX_DISTANCE is the deepest rock it can tell.
+    private static final double MAX_DISTANCE = 255 / DISTANCE_UNIT;
+    private static final int CLIFF_REACH = 40;
+    // Side wall height (picture pixels, about 11 world pixels each) for the lowest and the
+    // highest cliff, and its brightness (share of the rock texture) for both.
+    private static final double WALL_LOW = 1.5;
+    private static final double WALL_HIGH = 9;
+    // Green value from which a picture pixel is all rock (below it, rock fading into sand).
+    private static final int FULL_ROCK = 250;
+    private static final double WALL_DARK_LOW = 0.68;
+    private static final double WALL_DARK_HIGH = 0.45;
+    private static final int WALL_STRETCH = 4;
+    // The top of a cliff catches the light: brighter than the flat rock was.
+    private static final double TOP_LIGHT = 1.3;
+    // How far in from an edge facing the light (or away from it) the top is brighter (darker).
+    private static final int EDGE_LIGHT_REACH = 4;
+    // Largest rock region (in map tiles of 32 px) still taken as an inner obstacle.
+    static final int OBSTACLE_MAX_TILES = 4000;
+    // An inner obstacle's ground: sand in the shadow of the objects standing on it.
+    private static final double OBSTACLE_SHADOW = 0.68;
     // One pixel buffer per painting thread (the painter, and the game thread under the
     // lock), so painting a piece doesn't make a quarter megabyte of garbage each time.
     private static final ThreadLocal<int[]> PIXELS = ThreadLocal.withInitial(() -> new int[PIECE_SIZE * PIECE_SIZE]);
@@ -74,6 +95,15 @@ public class Terrain {
     private final int[] water;
     // The zone's ambient tint (red, green, blue, strength 0-1), or null.
     private final double[] ambient;
+    // The look of the rock, per terrain picture pixel (0-255 each), worked out once when the
+    // ground loads (see shapeRock): how much of the pixel is a cliff's dark side wall, how
+    // dark that wall is, how bright the lit top is (128 = normal), and whether the pixel is
+    // part of an inner obstacle (painted as sand in shadow: its rocks are objects on it).
+    private final byte[] wall;
+    private final byte[] wallShade;
+    private final byte[] topLight;
+    private final byte[] obstacle;
+    private final boolean shaped;
     private final LinkedHashMap<Long, BufferedImage> pieces =
             new LinkedHashMap<>(MAX_PIECES, 0.75f, true) {
                 @Override
@@ -171,6 +201,256 @@ public class Terrain {
         Color tint = map.getAmbient();
         ambient = tint == null ? null : new double[]{
                 tint.getRed(), tint.getGreen(), tint.getBlue(), tint.getAlpha() / 255.0};
+
+        // Only a real terrain picture has the distances the cliff shading needs; the plain
+        // test maps and the town keep their flat rock.
+        shaped = GameFiles.exists(picturePath);
+        int size = shaped ? terrainWidth * terrainHeight : 0;
+        wall = new byte[size];
+        wallShade = new byte[size];
+        topLight = new byte[size];
+        obstacle = new byte[size];
+        if (shaped) {
+            markInnerObstacles();
+            shapeRock();
+        }
+    }
+
+    // Test switch for capture scenarios (-Dexile.flatCliffs=true, set and cleared by the
+    // scenario only): the cliffs painted flat and the inner obstacles as rock, as before C09.
+    static boolean flatLook() {
+        return Boolean.getBoolean("exile.flatCliffs");
+    }
+
+    private boolean isRockPixel(int index) {
+        return channel(terrain[index], 8) >= 128;
+    }
+
+    // Distance into the rock (in terrain pixels) at a pixel, 0 outside rock and on its edge.
+    // The blue channel of a sand or water pixel measures something else (the distance from
+    // the water), and so does that of the few pixels where rock fades into sand.
+    private double rockDistance(int x, int y) {
+        x = Math.max(0, Math.min(terrainWidth - 1, x));
+        y = Math.max(0, Math.min(terrainHeight - 1, y));
+        int colour = terrain[y * terrainWidth + x];
+        return channel(colour, 8) >= FULL_ROCK ? channel(colour, 0) / DISTANCE_UNIT : 0;
+    }
+
+    // Inner obstacles: rock regions of the picture that touch no border of it and are small
+    // (the long cliff bands are large and run off the map). Same rule as StrandLookPlacer,
+    // which puts the rock and wreck objects on them.
+    private void markInnerObstacles() {
+        int maxPixels = (int) (OBSTACLE_MAX_TILES * 32.0 * 32.0 / (scaleX * scaleY));
+        boolean[] seen = new boolean[terrain.length];
+        int[] queue = new int[terrain.length];
+        for (int start = 0; start < terrain.length; start++) {
+            if (seen[start] || !isRockPixel(start)) {
+                continue;
+            }
+            int head = 0;
+            int tail = 0;
+            boolean border = false;
+            queue[tail++] = start;
+            seen[start] = true;
+            while (head < tail) {
+                int index = queue[head++];
+                int x = index % terrainWidth;
+                int y = index / terrainWidth;
+                border |= x == 0 || y == 0 || x == terrainWidth - 1 || y == terrainHeight - 1;
+                if (x > 0) {
+                    tail = visit(index - 1, seen, queue, tail);
+                }
+                if (x < terrainWidth - 1) {
+                    tail = visit(index + 1, seen, queue, tail);
+                }
+                if (y > 0) {
+                    tail = visit(index - terrainWidth, seen, queue, tail);
+                }
+                if (y < terrainHeight - 1) {
+                    tail = visit(index + terrainWidth, seen, queue, tail);
+                }
+            }
+            if (!border && tail <= maxPixels) {
+                for (int i = 0; i < tail; i++) {
+                    obstacle[queue[i]] = (byte) 255;
+                }
+            }
+        }
+    }
+
+    private int visit(int index, boolean[] seen, int[] queue, int tail) {
+        if (!seen[index] && isRockPixel(index)) {
+            seen[index] = true;
+            queue[tail++] = index;
+        }
+        return tail;
+    }
+
+    // Cliff shading by height. Seen from above at an angle, a cliff's vertical side shows
+    // only where the cliff faces the viewer: it rises on screen from its foot (where the
+    // sand starts, straight below) up to the edge of the top. So a rock pixel belongs to the
+    // side wall when the sand lies straight below it, nearer than the wall's height.
+    // The height is the depth of the rock behind that foot (the largest distance into the
+    // rock within CLIFF_REACH pixels above it): a thin ledge is low, the wide cliff bands are
+    // high. A higher wall is taller and darker; each wall is darkest at its foot.
+    // The top is lit from the upper left: brighter along edges facing up or left, and along
+    // the lip above a wall; a little darker along edges facing right.
+    private void shapeRock() {
+        int wallReach = (int) Math.ceil(WALL_HIGH) + 1;
+        for (int y = 0; y < terrainHeight; y++) {
+            for (int x = 0; x < terrainWidth; x++) {
+                int index = y * terrainWidth + x;
+                topLight[index] = (byte) Math.round(128 * TOP_LIGHT);
+                if (!isRockPixel(index) || obstacle[index] != 0) {
+                    continue;
+                }
+                double light = TOP_LIGHT;
+                int below = stepsToSand(x, y, 0, 1, wallReach + 2);
+                if (below <= wallReach + 1) {
+                    int footY = y + below;
+                    double height = 0;
+                    for (int up = 1; up <= CLIFF_REACH && height < MAX_DISTANCE; up++) {
+                        height = Math.max(height, rockDistance(x, footY - up));
+                    }
+                    double high = clamp(height / MAX_DISTANCE, 0, 1);
+                    double wallHeight = WALL_LOW + (WALL_HIGH - WALL_LOW) * high;
+                    // below - 0.5: the foot is half way into the pixel where the sand starts.
+                    double rise = below - 0.5;
+                    double wallPart = 1 - smooth(clamp(rise - wallHeight + 0.5, 0, 1));
+                    double shade = (WALL_DARK_LOW - (WALL_DARK_LOW - WALL_DARK_HIGH) * high)
+                            * (0.65 + 0.35 * clamp(rise / wallHeight, 0, 1));
+                    wall[index] = (byte) Math.round(255 * clamp(wallPart, 0, 1));
+                    wallShade[index] = (byte) Math.round(255 * clamp(shade, 0, 1));
+                    light += 0.3 * Math.max(0, 1 - Math.abs(rise - wallHeight - 0.6) / 1.2);
+                }
+                int above = stepsToSand(x, y, 0, -1, EDGE_LIGHT_REACH);
+                int left = stepsToSand(x, y, -1, 0, EDGE_LIGHT_REACH);
+                int right = stepsToSand(x, y, 1, 0, EDGE_LIGHT_REACH);
+                light += 0.25 * (1 - Math.min(above, left) / (double) EDGE_LIGHT_REACH);
+                light -= 0.12 * (1 - right / (double) EDGE_LIGHT_REACH) * (1 - (wall[index] & 0xFF) / 255.0);
+                topLight[index] = (byte) Math.round(128 * clamp(light, 0, 1.99));
+            }
+        }
+    }
+
+    // Pixels from (x, y) in direction (dx, dy) to the first one that isn't rock, or reach
+    // when there is none that close.
+    private int stepsToSand(int x, int y, int dx, int dy, int reach) {
+        for (int step = 1; step < reach; step++) {
+            int px = x + dx * step;
+            int py = y + dy * step;
+            if (px < 0 || py < 0 || px >= terrainWidth || py >= terrainHeight) {
+                return reach;
+            }
+            if (!isRockPixel(py * terrainWidth + px)) {
+                return step;
+            }
+        }
+        return reach;
+    }
+
+    // For capture scenarios: the cliff side walls inside a part of the world, measured as the
+    // screen shows them. Every 4th column is followed down; a run of wall pixels (more than
+    // half wall) that ends on sand or water is one wall. Also the mean brightness of the
+    // painted wall pixels against the painted top pixels.
+    String describeWalls(int left, int top, int width, int height) {
+        if (!shaped) {
+            return "no terrain picture: flat rock";
+        }
+        java.util.List<Integer> runs = new java.util.ArrayList<>();
+        double wallLight = 0;
+        double topLightSum = 0;
+        int wallPixels = 0;
+        int topPixels = 0;
+        for (int x = Math.max(0, left); x < Math.min(worldWidth, left + width); x += 4) {
+            int run = 0;
+            boolean cut = true;
+            for (int y = Math.max(0, top); y < Math.min(worldHeight, top + height); y++) {
+                double[] look = lookAt(x, y);
+                boolean rock = look[0] > 0.5 && look[2] < 0.5;
+                if (rock && look[1] > 0.5) {
+                    run++;
+                    wallLight += brightness(colourAt(x, y, false));
+                    wallPixels++;
+                } else {
+                    if (run > 0 && !rock && !cut) {
+                        runs.add(run);
+                    }
+                    if (rock && look[1] < 0.05) {
+                        topLightSum += brightness(colourAt(x, y, false));
+                        topPixels++;
+                    }
+                    run = 0;
+                    cut = false;
+                }
+            }
+        }
+        java.util.Collections.sort(runs);
+        int atLeast12 = 0;
+        for (int run : runs) {
+            if (run >= 12) {
+                atLeast12++;
+            }
+        }
+        return String.format(java.util.Locale.ROOT,
+                "%d wall columns (every 4th px) ending on sand: shortest %d px, median %d px, tallest %d px, %d of them "
+                        + "at least 12 px; brightness wall %.1f vs top %.1f (wall darker = %b)",
+                runs.size(), runs.isEmpty() ? 0 : runs.get(0), runs.isEmpty() ? 0 : runs.get(runs.size() / 2),
+                runs.isEmpty() ? 0 : runs.get(runs.size() - 1), atLeast12,
+                wallLight / Math.max(1, wallPixels), topLightSum / Math.max(1, topPixels),
+                wallPixels > 0 && topPixels > 0 && wallLight / wallPixels < topLightSum / topPixels);
+    }
+
+    // Rock share, wall share and obstacle share at a world point, read between pixels.
+    private double[] lookAt(double worldX, double worldY) {
+        double fx = clamp((worldX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
+        double fy = clamp((worldY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
+        int x0 = (int) fx;
+        int y0 = (int) fy;
+        int a = y0 * terrainWidth + x0;
+        int c = a + terrainWidth;
+        double rockShare = blend(terrain[a], terrain[a + 1], terrain[c], terrain[c + 1], 8, fx - x0, fy - y0) / 255.0;
+        return new double[]{rockShare, blendBytes(wall, a, a + 1, c, c + 1, fx - x0, fy - y0),
+                blendBytes(obstacle, a, a + 1, c, c + 1, fx - x0, fy - y0)};
+    }
+
+    private static double brightness(int colour) {
+        return 0.299 * channel(colour, 16) + 0.587 * channel(colour, 8) + 0.114 * channel(colour, 0);
+    }
+
+    // The middle of each inner obstacle (world pixels), for capture scenarios.
+    java.util.List<double[]> innerObstacleCentres() {
+        java.util.List<double[]> centres = new java.util.ArrayList<>();
+        boolean[] seen = new boolean[terrain.length];
+        int[] queue = new int[terrain.length];
+        for (int start = 0; start < terrain.length; start++) {
+            if (seen[start] || obstacle[start] == 0) {
+                continue;
+            }
+            int head = 0;
+            int tail = 0;
+            queue[tail++] = start;
+            seen[start] = true;
+            double sumX = 0;
+            double sumY = 0;
+            while (head < tail) {
+                int index = queue[head++];
+                int x = index % terrainWidth;
+                int y = index / terrainWidth;
+                sumX += x;
+                sumY += y;
+                int[] next = {x > 0 ? index - 1 : -1, x < terrainWidth - 1 ? index + 1 : -1,
+                        y > 0 ? index - terrainWidth : -1, y < terrainHeight - 1 ? index + terrainWidth : -1};
+                for (int other : next) {
+                    if (other >= 0 && !seen[other] && obstacle[other] != 0) {
+                        seen[other] = true;
+                        queue[tail++] = other;
+                    }
+                }
+            }
+            centres.add(new double[]{(sumX / tail + 0.5) * scaleX, (sumY / tail + 0.5) * scaleY, tail});
+        }
+        return centres;
     }
 
     // The terrain picture's pixels for a map without one: walkable tiles are dry sand, rock
@@ -372,13 +652,14 @@ public class Terrain {
         Color colour = placeholders.get(key);
         if (colour == null) {
             int step = PIECE_SIZE / PLACEHOLDER_SAMPLES;
+            boolean flat = flatLook();
             double red = 0;
             double green = 0;
             double blue = 0;
             for (int y = 0; y < PLACEHOLDER_SAMPLES; y++) {
                 for (int x = 0; x < PLACEHOLDER_SAMPLES; x++) {
                     int sample = colourAt(column * PIECE_SIZE + x * step + step / 2,
-                            row * PIECE_SIZE + y * step + step / 2);
+                            row * PIECE_SIZE + y * step + step / 2, flat);
                     red += channel(sample, 16);
                     green += channel(sample, 8);
                     blue += channel(sample, 0);
@@ -493,12 +774,13 @@ public class Terrain {
     private BufferedImage paint(int left, int top, boolean stopOnRelease, BufferedImage into) {
         // setRGB below copies the pixels into the image, so the buffer can be used again.
         int[] pixels = PIXELS.get();
+        boolean flat = flatLook();
         for (int y = 0; y < PIECE_SIZE; y++) {
             if (stopOnRelease && released) {
                 return null;
             }
             for (int x = 0; x < PIECE_SIZE; x++) {
-                pixels[y * PIECE_SIZE + x] = colourAt(left + x, top + y);
+                pixels[y * PIECE_SIZE + x] = colourAt(left + x, top + y, flat);
             }
             if (stopOnRelease) {
                 rowsPainted.incrementAndGet();
@@ -510,7 +792,8 @@ public class Terrain {
         return image;
     }
 
-    private int colourAt(int worldX, int worldY) {
+    // flat: the rock as before C09 (one wall rule for every edge, obstacles as rock).
+    private int colourAt(int worldX, int worldY, boolean flat) {
         // Read the terrain picture between its pixels, so edges come out smooth.
         double fx = clamp((worldX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
         double fy = clamp((worldY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
@@ -540,15 +823,39 @@ public class Terrain {
             green += sandShare * channel(colour, 8) * SAND_TINT[1] * (1 - 0.38 * wet);
             blue += sandShare * channel(colour, 0) * SAND_TINT[2] * (1 - 0.28 * wet);
         }
-        if (rockShare > 0) {
+        if (rockShare > 0 && (flat || !shaped)) {
             // The edge of a rock is its dark side wall; further in is its lighter top.
             double top = smooth(clamp((distance - 4) / 4, 0, 1));
             double wall = 0.45 + 0.35 * clamp(distance / 6, 0, 1);
             int face = rockFace[texel];
-            int flat = rockTop[texel];
-            red += rockShare * (channel(face, 16) * wall * (1 - top) + channel(flat, 16) * 0.9 * top);
-            green += rockShare * (channel(face, 8) * wall * (1 - top) + channel(flat, 8) * 0.9 * top);
-            blue += rockShare * (channel(face, 0) * wall * (1 - top) + channel(flat, 0) * 0.9 * top);
+            int plain = rockTop[texel];
+            red += rockShare * (channel(face, 16) * wall * (1 - top) + channel(plain, 16) * 0.9 * top);
+            green += rockShare * (channel(face, 8) * wall * (1 - top) + channel(plain, 8) * 0.9 * top);
+            blue += rockShare * (channel(face, 0) * wall * (1 - top) + channel(plain, 0) * 0.9 * top);
+        } else if (rockShare > 0) {
+            int ia = y0 * terrainWidth + x0;
+            int ib = ia + 1;
+            int ic = ia + terrainWidth;
+            int id = ic + 1;
+            double obstacleShare = blendBytes(obstacle, ia, ib, ic, id, tx, ty);
+            double wallPart = blendBytes(wall, ia, ib, ic, id, tx, ty);
+            double shade = blendBytes(wallShade, ia, ib, ic, id, tx, ty);
+            double light = blendBytes(topLight, ia, ib, ic, id, tx, ty) / 128.0 * 255.0;
+            // The wall's texture is stretched upward, so it reads as a vertical face with
+            // streaks running down it.
+            int face = rockFace[((worldY / WALL_STRETCH) & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + (worldX & (TEXTURE_SIZE - 1))];
+            int plain = rockTop[texel];
+            int ground = sand[texel];
+            // Cliff: dark side wall where it faces the viewer, lit top elsewhere.
+            double cliff = rockShare * (1 - obstacleShare);
+            red += cliff * (channel(face, 16) * shade * wallPart + channel(plain, 16) * 0.9 * light * (1 - wallPart));
+            green += cliff * (channel(face, 8) * shade * wallPart + channel(plain, 8) * 0.9 * light * (1 - wallPart));
+            blue += cliff * (channel(face, 0) * shade * wallPart + channel(plain, 0) * 0.9 * light * (1 - wallPart));
+            // Inner obstacle: sand in shadow; the rocks and wreck on it are objects.
+            double under = rockShare * obstacleShare * OBSTACLE_SHADOW;
+            red += under * channel(ground, 16) * SAND_TINT[0];
+            green += under * channel(ground, 8) * SAND_TINT[1];
+            blue += under * channel(ground, 0) * SAND_TINT[2];
         }
         if (waterShare > 0) {
             // Shallow water shows the sea bed; it fades to dark blue further out.
@@ -574,6 +881,13 @@ public class Terrain {
         double top = channel(a, shift) * (1 - tx) + channel(b, shift) * tx;
         double bottom = channel(c, shift) * (1 - tx) + channel(d, shift) * tx;
         return top * (1 - ty) + bottom * ty;
+    }
+
+    // A per-pixel look value (0-255) read between pixels, as 0-1.
+    private static double blendBytes(byte[] values, int a, int b, int c, int d, double tx, double ty) {
+        double top = (values[a] & 0xFF) * (1 - tx) + (values[b] & 0xFF) * tx;
+        double bottom = (values[c] & 0xFF) * (1 - tx) + (values[d] & 0xFF) * tx;
+        return (top * (1 - ty) + bottom * ty) / 255.0;
     }
 
     private static int channel(int colour, int shift) {

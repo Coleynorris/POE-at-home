@@ -41,6 +41,10 @@ public class ZoneObjects {
     private final Map<Long, List<Decoration>> cells = new HashMap<>();
     private final List<BarrelSpot> barrelSpots = new ArrayList<>();
     private int count;
+    // The rocks, wreck and weeds StrandLookPlacer added (C09): left out while the capture
+    // scenarios' "before" switch (Terrain.flatLook) is on.
+    private final java.util.Set<Decoration> lookObjects = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private final Map<String, Integer> countsByKind = new java.util.TreeMap<>();
 
     public static ZoneObjects load(ZoneMap map) {
         return LOADED.computeIfAbsent(map.getName(), name -> new ZoneObjects(map));
@@ -69,7 +73,11 @@ public class ZoneObjects {
             }
         }
         Map<String, BufferedImage> images = new HashMap<>();
+        boolean lookSection = false;
         for (String line : GameFiles.readLines(placements)) {
+            if (line.startsWith(StrandLookPlacer.MARKER)) {
+                lookSection = true;
+            }
             if (line.isBlank() || line.startsWith("#")) {
                 continue;
             }
@@ -96,6 +104,11 @@ public class ZoneObjects {
             cells.computeIfAbsent(key(decoration.getGroundX() / CELL_SIZE, decoration.getGroundY() / CELL_SIZE),
                     k -> new ArrayList<>()).add(decoration);
             count++;
+            if (lookSection) {
+                lookObjects.add(decoration);
+            }
+            decoration.setKind(kindOf(fields[0]));
+            countsByKind.merge(decoration.getKind(), 1, Integer::sum);
         }
     }
 
@@ -106,6 +119,7 @@ public class ZoneObjects {
         int top = camera.getY() - REACH;
         int right = camera.getX() + Config.GAME_WIDTH + REACH;
         int bottom = camera.getY() + Config.GAME_HEIGHT + REACH;
+        boolean hideLook = !lookObjects.isEmpty() && Terrain.flatLook();
         for (int row = Math.floorDiv(top, CELL_SIZE); row <= Math.floorDiv(bottom, CELL_SIZE); row++) {
             for (int column = Math.floorDiv(left, CELL_SIZE); column <= Math.floorDiv(right, CELL_SIZE); column++) {
                 List<Decoration> cell = cells.get(key(column, row));
@@ -114,7 +128,8 @@ public class ZoneObjects {
                 }
                 for (Decoration decoration : cell) {
                     if (decoration.getGroundX() >= left && decoration.getGroundX() <= right
-                            && decoration.getGroundY() >= top && decoration.getGroundY() <= bottom) {
+                            && decoration.getGroundY() >= top && decoration.getGroundY() <= bottom
+                            && !(hideLook && lookObjects.contains(decoration))) {
                         visible.add(decoration);
                     }
                 }
@@ -147,6 +162,21 @@ public class ZoneObjects {
 
     public int getCount() {
         return count;
+    }
+
+    // Decorations per kind (weed, rock, other), for capture scenarios.
+    Map<String, Integer> getCountsByKind() {
+        return java.util.Collections.unmodifiableMap(countsByKind);
+    }
+
+    // The objects StrandLookPlacer added, for capture scenarios' checks.
+    java.util.Set<Decoration> lookObjectsForCheck() {
+        return java.util.Collections.unmodifiableSet(lookObjects);
+    }
+
+    // Kind of a sprite by its name: weeds, rocks (stones or rock), or anything else.
+    static String kindOf(String sprite) {
+        return sprite.contains("weed") ? "weed" : sprite.contains("stones") || sprite.contains("rock") ? "rock" : "other";
     }
 
     // The barrels the map places (the same spots in every instance).

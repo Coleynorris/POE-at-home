@@ -110,6 +110,11 @@ public final class CaptureScenarios {
         SCENARIOS.put("sand_spitter_in_zone", SandSpitterInZone::new);
         SCENARIOS.put("sand_spitter_shoots", SandSpitterShoots::new);
         SCENARIOS.put("sand_spitter_packs", SandSpitterPacks::new);
+        SCENARIOS.put("strand_look_place", StrandLookPlace::new);
+        SCENARIOS.put("strand_look_start", () -> new StrandLookPair("strand_look_start"));
+        SCENARIOS.put("strand_look_mid", () -> new StrandLookPair("strand_look_mid"));
+        SCENARIOS.put("strand_look_gate", () -> new StrandLookPair("strand_look_gate"));
+        SCENARIOS.put("strand_look_stats", StrandLookStats::new);
     }
 
     private CaptureScenarios() {
@@ -18221,6 +18226,286 @@ public final class CaptureScenarios {
                 note(frameTimeSummary("AC7 inventory open, 40 gear items, mouse over a new one every 7 updates", measured));
                 note(frameLimits("AC7", measured));
             });
+        }
+    }
+
+    // C09: runs StrandLookPlacer from the repo folder (the loop starts the game there),
+    // rewriting resources/maps/twilight_strand.objects with the same fixed seed.
+    private static class StrandLookPlace implements CaptureScenario {
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            if (updatesInZone == 1) {
+                try {
+                    FrameCapture.note("strand_look_place: " + StrandLookPlacer.place(
+                            java.nio.file.Path.of("resources/maps/twilight_strand"),
+                            java.nio.file.Path.of("resources/poe/doodads/beach")).replace("\n", "; "));
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
+                FrameCapture.request("strand_look_place");
+            } else if (updatesInZone == 3) {
+                game.stop();
+            }
+        }
+    }
+
+    // C09: the same place of The Twilight Strand before and after its new look. "Before" is
+    // the switch exile.flatCliffs=true (flat cliffs, obstacles painted as rock, no new rocks
+    // or weeds); the ground is painted again for each shot. Monsters are taken out first so
+    // both pictures show the same thing.
+    private static class StrandLookPair implements CaptureScenario {
+        private static final int SETTLE = 70;
+        private final String shot;
+        private double[] spot;
+
+        StrandLookPair(String shot) {
+            this.shot = shot;
+        }
+
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            ZoneScene zone = game.getCurrentZone();
+            if (zone == null || updatesInZone < 1) {
+                return;
+            }
+            ZoneMap map = zone.getInstance().getMap();
+            Terrain terrain = Terrain.load(map);
+            Player player = game.getPlayer();
+            if (updatesInZone == 1) {
+                double[] target = target(map, terrain);
+                spot = walkableNear(map, target[0], target[1]);
+                zone.getInstance().removeMonstersNowIf(monster -> true);
+                player.placeAt(spot[0], spot[1]);
+                zone.walkTo(spot[0], spot[1]);
+                showLook(zone, player, terrain, true);
+                FrameCapture.note(String.format(java.util.Locale.ROOT,
+                        "%s: aimed at %.0f,%.0f, player at %.0f,%.0f (spawn %.0f,%.0f, exit %.0f,%.0f)",
+                        shot, target[0], target[1], spot[0], spot[1], map.getSpawnX(), map.getSpawnY(),
+                        map.getExitX(), map.getExitY()));
+            } else if (updatesInZone == SETTLE) {
+                // A second after the repaint, so the FPS line shows normal play again.
+                FrameCapture.request(shot + "_before");
+            } else if (updatesInZone == SETTLE + 1) {
+                showLook(zone, player, terrain, false);
+            } else if (updatesInZone == 2 * SETTLE) {
+                FrameCapture.request(shot);
+                noteObjectsInView(zone, shot);
+                Engine.Camera camera = zone.getCamera();
+                FrameCapture.note(shot + ": AC3 cliffs in view: " + terrain.describeWalls(camera.getX(), camera.getY(),
+                        Engine.Config.GAME_WIDTH, Engine.Config.GAME_HEIGHT));
+            } else if (updatesInZone == 2 * SETTLE + 2) {
+                game.stop();
+            }
+        }
+
+        private double[] target(ZoneMap map, Terrain terrain) {
+            if (shot.endsWith("_start")) {
+                return new double[]{map.getSpawnX(), map.getSpawnY()};
+            }
+            if (shot.endsWith("_gate")) {
+                return new double[]{map.getExitX(), map.getExitY()};
+            }
+            // Mid beach: the inner obstacle nearest the half-way point of the way to the exit.
+            java.util.List<java.awt.Point> way = MinimapExplored.wayToExit(map, map.getSpawnX(), map.getSpawnY());
+            java.awt.Point half = way.get(way.size() / 2);
+            double hx = (half.x + 0.5) * map.getTileSize();
+            double hy = (half.y + 0.5) * map.getTileSize();
+            double[] best = {hx, hy};
+            double bestDistance = Double.MAX_VALUE;
+            for (double[] centre : terrain.innerObstacleCentres()) {
+                double distance = Math.hypot(centre[0] - hx, centre[1] - hy);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = centre;
+                }
+            }
+            FrameCapture.note(String.format(java.util.Locale.ROOT,
+                    "%s: half-way point of the way to the exit %.0f,%.0f (way tile %d of %d); nearest inner obstacle "
+                            + "centre %.0f,%.0f, %.0f px from it", shot, hx, hy, way.size() / 2, way.size(),
+                    best[0], best[1], bestDistance));
+            return best;
+        }
+    }
+
+    // Turns the "before" switch on or off and paints the view again with it.
+    static void showLook(ZoneScene zone, Player player, Terrain terrain, boolean flat) {
+        System.setProperty("exile.flatCliffs", Boolean.toString(flat));
+        terrain.clearPieces();
+        paintGroundAround(zone, player);
+    }
+
+    // The nearest walkable point to (x, y), searched in growing rings.
+    static double[] walkableNear(ZoneMap map, double x, double y) {
+        for (int distance = 0; distance <= 2000; distance += 16) {
+            int steps = Math.max(1, distance / 8);
+            for (int step = 0; step < steps; step++) {
+                double angle = Math.PI * 2 * step / steps;
+                double px = x + Math.cos(angle) * distance;
+                double py = y + Math.sin(angle) * distance;
+                if (map.isWalkable(px, py) && map.isWalkable(px + 24, py) && map.isWalkable(px - 24, py)
+                        && map.isWalkable(px, py + 24) && map.isWalkable(px, py - 24)) {
+                    return new double[]{px, py};
+                }
+            }
+        }
+        return new double[]{x, y};
+    }
+
+    // The decorations in view by kind, and how many of them C09 added.
+    static void noteObjectsInView(ZoneScene zone, String shot) {
+        java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+        for (Decoration decoration : ZoneObjects.load(zone.getInstance().getMap()).visibleTo(zone.getCamera())) {
+            kinds.merge(decoration.getKind(), 1, Integer::sum);
+        }
+        FrameCapture.note(shot + ": objects around the view by kind " + kinds + " (camera at "
+                + zone.getCamera().getX() + "," + zone.getCamera().getY() + ")");
+    }
+
+    // C09 numbers: objects per kind in the zone, white pixels of the weed sprites, the
+    // collision grid against the map file, then frame times over 300 updates of walking.
+    private static class StrandLookStats implements CaptureScenario {
+        private static final int WALK_UPDATES = 300;
+        private static final int SKIP = 10;
+        private java.util.List<java.awt.Point> way;
+        private int progress;
+        private final java.util.List<Double> frames = new java.util.ArrayList<>();
+        private int walkStart = -1;
+
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            ZoneScene zone = game.getCurrentZone();
+            if (zone == null || updatesInZone < 1) {
+                return;
+            }
+            ZoneMap map = zone.getInstance().getMap();
+            Player player = game.getPlayer();
+            if (updatesInZone == 1) {
+                noteCounts(map);
+                noteWeedWhite(map);
+                noteGrid(zone, map);
+                way = MinimapExplored.wayToExit(map, player.getFeetX(), player.getFeetY());
+                walkStart = updatesInZone + SKIP;
+            } else if (walkStart > 0 && updatesInZone < walkStart + WALK_UPDATES) {
+                progress = MinimapExplored.followWay(zone, player, way, progress);
+                if (updatesInZone >= walkStart) {
+                    frames.add(game.getLastFrameMillis());
+                }
+                if (updatesInZone == walkStart + WALK_UPDATES / 2) {
+                    FrameCapture.request("strand_look_stats");
+                }
+            } else if (updatesInZone == walkStart + WALK_UPDATES) {
+                java.util.List<Double> sorted = new java.util.ArrayList<>(frames);
+                java.util.Collections.sort(sorted);
+                double total = 0;
+                for (double value : sorted) {
+                    total += value;
+                }
+                double average = total / Math.max(1, sorted.size());
+                double p95 = percentile(sorted, 95);
+                double slowest = sorted.isEmpty() ? 0 : sorted.get(sorted.size() - 1);
+                FrameCapture.note(frameTimeSummary("AC6 walking along the beach (updates " + walkStart + "-"
+                        + (walkStart + WALK_UPDATES - 1) + ")", frames));
+                FrameCapture.note(String.format(java.util.Locale.ROOT,
+                        "AC6: average %.2f ms under 16.7 = %b, p95 %.2f ms under 8 = %b, slowest %.2f ms under 50 = %b; "
+                                + "walked to %.0f,%.0f (way tile %d of %d)",
+                        average, average < 16.7, p95, p95 < 8, slowest, slowest < 50,
+                        player.getFeetX(), player.getFeetY(), progress, way.size()));
+            } else if (updatesInZone == walkStart + WALK_UPDATES + 2) {
+                game.stop();
+            }
+        }
+
+        private static void noteCounts(ZoneMap map) {
+            ZoneObjects objects = ZoneObjects.load(map);
+            java.util.Map<String, Integer> kinds = objects.getCountsByKind();
+            int weeds = kinds.getOrDefault("weed", 0);
+            int rocks = kinds.getOrDefault("rock", 0);
+            FrameCapture.note(String.format(java.util.Locale.ROOT,
+                    "AC4: decorations in the zone %d (plus %d barrel spots) by kind %s; weeds %d (40-120 = %b), "
+                            + "rock sprites %d (at least 20 = %b)",
+                    objects.getCount(), objects.getBarrelSpots().size(), kinds, weeds, weeds >= 40 && weeds <= 120,
+                    rocks, rocks >= 20));
+        }
+
+        // Share of near-white pixels (every channel over 230) among the opaque pixels (alpha
+        // at least 128) of each weed sprite of the zone's set.
+        private static void noteWeedWhite(ZoneMap map) {
+            String set = map.getSettings().getProperty("objectSet");
+            int sprites = 0;
+            int whitePixels = 0;
+            int over = 0;
+            double worst = 0;
+            String worstName = "";
+            for (String line : GameFiles.readLines(set + "/sprites.txt")) {
+                if (line.isBlank() || line.startsWith("#") || !line.split(";")[0].contains("weed")) {
+                    continue;
+                }
+                String name = line.split(";")[0];
+                java.awt.image.BufferedImage image = Engine.ImageLoader.load(set + "/" + name + ".png");
+                int opaque = 0;
+                int white = 0;
+                for (int y = 0; y < image.getHeight(); y++) {
+                    for (int x = 0; x < image.getWidth(); x++) {
+                        int argb = image.getRGB(x, y);
+                        if ((argb >>> 24) < 128) {
+                            continue;
+                        }
+                        opaque++;
+                        if (((argb >> 16) & 0xFF) > 230 && ((argb >> 8) & 0xFF) > 230 && (argb & 0xFF) > 230) {
+                            white++;
+                        }
+                    }
+                }
+                double share = opaque == 0 ? 0 : 100.0 * white / opaque;
+                sprites++;
+                whitePixels += white;
+                if (share >= 2) {
+                    over++;
+                }
+                if (share >= worst) {
+                    worst = share;
+                    worstName = name;
+                }
+            }
+            FrameCapture.note(String.format(java.util.Locale.ROOT,
+                    "AC4: white weed pixels = %d over %d weed sprites; highest near-white share %.2f %% (%s); "
+                            + "sprites at 2 %% or more = %d; all under 2 %% = %b",
+                    whitePixels, sprites, worst, worstName, over, over == 0));
+        }
+
+        // The grid as the game loaded it against the map file itself (which C09 does not
+        // change), and the objects C09 added that would block movement (none: all flat).
+        private static void noteGrid(ZoneScene zone, ZoneMap map) {
+            java.util.List<String> file = GameFiles.readLines("maps/" + map.getName() + ".map");
+            int[] before = new int[4];
+            int[] after = new int[4];
+            String marks = "#~PE";
+            for (int row = 0; row < map.getRows(); row++) {
+                for (int column = 0; column < map.getColumns(); column++) {
+                    int a = marks.indexOf(row < file.size() && column < file.get(row).length()
+                            ? file.get(row).charAt(column) : '.');
+                    int b = marks.indexOf(map.tileAtCell(column, row));
+                    if (a >= 0) {
+                        before[a]++;
+                    }
+                    if (b >= 0) {
+                        after[b]++;
+                    }
+                }
+            }
+            boolean equal = java.util.Arrays.equals(before, after);
+            int blocking = 0;
+            for (Decoration decoration : ZoneObjects.load(map).lookObjectsForCheck()) {
+                if (!decoration.isFlat()) {
+                    blocking++;
+                }
+            }
+            FrameCapture.note(String.format(java.util.Locale.ROOT,
+                    "AC5: map file '#' %d '~' %d spawn tiles %d exit tiles %d; loaded grid '#' %d '~' %d spawn %d exit %d; "
+                            + "spawn %.0f,%.0f exit %.0f,%.0f; C09 objects that block movement %d; solid tiles equal = %b",
+                    before[0], before[1], before[2], before[3], after[0], after[1], after[2], after[3],
+                    map.getSpawnX(), map.getSpawnY(), map.getExitX(), map.getExitY(), blocking,
+                    equal && blocking == 0));
         }
     }
 }
