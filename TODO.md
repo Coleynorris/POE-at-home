@@ -609,7 +609,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show Tarkleigh's stock of Act 1 bases with a price in the tooltip;
     `notes.txt` logs a purchase (currency before and after) and a refused one.
   - Needs: D07, E01.
-- [ ] D12 Books of Skill and of Regrets
+- [x] D12 Books of Skill and of Regrets (agent loop, 2026-11-27)
   - Game: quest books are 2×2 items; right-clicking one uses it up. A Book of Skill gives 1 passive point; a
     Book of Regrets gives 2 refund points. Refund points let the player take back allocated passives.
   - Values: T:baseitemtypes r1509, r1510, r1512 "Book of Skill", r1511 "Book of Regrets" (2×2). D17's "free
