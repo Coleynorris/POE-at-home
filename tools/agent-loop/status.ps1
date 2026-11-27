@@ -4,7 +4,7 @@ $loop = $PSScriptRoot
 $repo = (Resolve-Path (Join-Path $loop '..\..')).Path
 Set-Location $repo
 $runs = Join-Path $loop 'runs'
-function Read-Json($path) { try { Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $null } }
+function Read-Json($path) { if (-not (Test-Path $path)) { return $null }; try { Get-Content $path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { $null } }
 function Get-Short($text, $max) { $t = "$text" -replace '\s+', ' '; if ($t.Length -gt $max) { $t.Substring(0, $max) + '...' } else { $t } }
 
 $running = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |

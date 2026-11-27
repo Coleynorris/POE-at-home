@@ -1050,11 +1050,13 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 Copy-Item $reviewLog "$reviewLog.first-try" -ErrorAction SilentlyContinue
                 Invoke-Review $reviewer $request $verdictPath
             }
+            # A Claude reviewer is never left out (every one of them must pass): out of usage or an error twice,
+            # the loop stops with resume.json and run-forever tries the review again after its wait.
             # Unattended: a reviewer out of usage (Copilot, DeepSeek) is left out of the votes for the rest
             # of the run, and one that errored twice is left out of this feature. Claude out of usage still
             # stops the loop (its usage resets; run-forever.ps1 waits and starts the loop again).
             if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and $reviewers.Count -gt 1 -and
-                -not ($reviewer -like 'claude*' -and (Test-OutOfQuota $reviewLog))) {
+                -not ($reviewer -like 'claude*')) {
                 $outOfUsage = Test-OutOfQuota $reviewLog
                 $reviewers = @($reviewers | Where-Object { $_ -ne $reviewer })
                 if ($outOfUsage) { $allReviewers = @($allReviewers | Where-Object { $_ -ne $reviewer }) }
