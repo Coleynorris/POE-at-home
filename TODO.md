@@ -646,7 +646,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     that no modifier above the item level and none with weight 0 appeared, the modifier count spread for
     magic and rare, and ten sample names; screenshots show one magic and one rare tooltip.
   - Needs: E01.
-- [ ] E03 Local modifiers and item quality
+- [x] E03 Local modifiers and item quality (agent loop, 2026-11-27)
   - Game: modifiers on a weapon or armour piece that change its own numbers (added damage, % physical
     damage, attack speed, armour) change the item's shown values and the tooltip shows them in blue;
     quality adds 1 % physical damage or armour per point.
