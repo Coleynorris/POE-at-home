@@ -35,4 +35,10 @@ public interface CaptureScenario {
     default String extraNpcs(String areaId) {
         return "";
     }
+
+    // The map an area is played on in this scenario instead of its own, or null. The portal
+    // scenarios play The Coast (no map yet) on the test room, as a stand-in area.
+    default String testMapFor(String areaId) {
+        return null;
+    }
 }

@@ -142,6 +142,24 @@ public class ZoneScene extends Scene {
     public static final double SEEN_HILLOCK_RANGE = 1400;
     public static final String SEEN_HILLOCK = "a1q1-SeenHillock";
     public static final String KILLED_HILLOCK = "a1q1-KilledHillock";
+    // Portal Scroll (spec 043): the portal opens this far from the player's feet, toward the
+    // cursor, on open ground with this much room; a click on it walks the player until his feet
+    // are this close, then he goes through. He arrives this far below the portal on the other side
+    // (reference F6: 80-120 px, unverified). The refusal's line (wording unverified) shows in red
+    // for 2 s where the closed exit's line goes.
+    public static final double PORTAL_DISTANCE = 60;
+    private static final double PORTAL_ROOM = BODY_RADIUS * 2;
+    public static final double PORTAL_ENTER_REACH = 40;
+    public static final double PORTAL_ARRIVAL_DISTANCE = 100;
+    public static final String NO_PORTALS = "You cannot use portals here";
+    private static final Color NO_PORTALS_COLOUR = new Color(230, 60, 50);
+    // In the town the twin stands this far from the waypoint (not in the game data: unverified).
+    private static final double TWIN_FROM_WAYPOINT_X = -220;
+    private static final double TWIN_FROM_WAYPOINT_Y = 80;
+    // How often the zone asks the cache to drop the instances that expired (updates).
+    private static final int EXPIRY_CHECK_UPDATES = 60;
+    private static final Color CAST_GLOW = new Color(70, 150, 255, 90);
+    private static final Color CAST_RING = new Color(120, 190, 255, 120);
 
     private Rectangle lastExitPromptBox;
     private String lastExitLabel;
@@ -276,6 +294,30 @@ public class ZoneScene extends Scene {
     private static final int DRIP_EVERY = 5;
     private double bestDistance;
     private int updatesWithoutProgress;
+    // The Portal cast: updates left (0: none running), its length, the stack right-clicked
+    // (one scroll is taken from it when the portal opens) and where the cursor was.
+    private int portalCastLeft;
+    private int portalCastUpdates;
+    private Item castScroll;
+    private double castAimX;
+    private double castAimY;
+    // The refusal's red line and the updates it still shows, and why the last cast was refused.
+    private String portalMessage;
+    private int portalMessageLeft;
+    private String lastPortalRefusal;
+    // The portal a click is walking the player to, and the one he reached (the game takes him
+    // through it, takePortalRequest).
+    private TownPortal portalTarget;
+    private TownPortal portalRequest;
+    // The portal the player arrives beside (call before load), and whether the pair closes then
+    // (its owner came back through the town's twin).
+    private TownPortal arrivalPortal;
+    private boolean closeOnArrival;
+    // The player's portals standing in this zone, found again each update.
+    private List<TownPortal> portals = List.of();
+    private TownPortal hoveredPortal;
+    private String lastPortalLabel;
+    private int expiryCheckIn = EXPIRY_CHECK_UPDATES;
 
     // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
@@ -335,6 +377,11 @@ public class ZoneScene extends Scene {
         player.placeAt(instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
         player.refreshSkills();
+        // The portals' pictures, drawn once (their height follows the player's), then the
+        // player's portals that stand in this area, and the arrival beside one.
+        TownPortal.prepare(player.getHeadHeight());
+        placePortals();
+        arriveAtPortal();
         if (area.isTown()) {
             // Every visit to a town refills life, mana and the flasks; a town never resets
             // (InstanceCache) and has no monsters (AreaInstance).
@@ -347,6 +394,7 @@ public class ZoneScene extends Scene {
             System.out.println("Music of " + area.getName() + ": " + music.trim() + " (not played: no sound yet)");
         }
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
+        inventoryPanel.setPortalUse(this::startPortalCast);
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
@@ -451,6 +499,7 @@ public class ZoneScene extends Scene {
             hitMonster(monster, hit, stats);
             return true;
         });
+        updatePortalCast();
         endStage(0);
         updateMovement();
         endStage(1);
@@ -458,6 +507,8 @@ public class ZoneScene extends Scene {
         updateTalk();
         updateContainerTarget();
         updateExitTarget();
+        updatePortalTarget();
+        updatePortals();
         // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
         instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient());
         player.update();
@@ -543,6 +594,18 @@ public class ZoneScene extends Scene {
         for (Npc npc : npcs) {
             drawQueue.add(npc);
         }
+        // The Portal cast's blue circle at the player's feet, filling as the cast goes on.
+        if (isCastingPortal()) {
+            drawCastCircle(canvas);
+        }
+        // The town portals, sorted with the characters; the one under the mouse brighter.
+        hoveredPortal = inventoryPanel.getHeld() == null ? portalAt(mouse.getX(), mouse.getY()) : null;
+        for (TownPortal portal : portals) {
+            if (isNearScreen(portal.getFeetX(), portal.getFeetY())) {
+                portal.setHovered(portal == hoveredPortal);
+                drawQueue.add(portal);
+            }
+        }
         drawQueue.addAll(figures);
         drawQueue.add(player);
         drawQueue.draw(canvas);
@@ -621,6 +684,310 @@ public class ZoneScene extends Scene {
     // The player comes from that area through an exit: he arrives at its entrance (call before load).
     public void arriveFrom(String areaId) {
         arrivalFrom = areaId;
+    }
+
+    // The player comes through a portal: he arrives beside its twin, which stands in this area
+    // (call before load). Coming back through the town's twin closes both portals.
+    public void arriveThroughPortal(TownPortal used) {
+        arrivalPortal = used.getTwin();
+        closeOnArrival = used.isTownSide();
+    }
+
+    // The player's portals of this area: one standing in an instance built since it opened (a
+    // twin whose town wasn't entered yet, or a town built again) moves into this one, and one
+    // without a spot gets one (a twin: near the town's waypoint, or its spawn).
+    private void placePortals() {
+        TownPortal open = cache.getPlayerPortal();
+        if (open == null) {
+            return;
+        }
+        for (TownPortal portal : List.of(open, open.getTwin())) {
+            if (!portal.getAreaId().equals(area.getId())) {
+                continue;
+            }
+            if (portal.getHome() != instance) {
+                portal.moveInto(instance);
+            }
+            if (!portal.isPlaced()) {
+                String mark = map.getSettings().getProperty("waypoint");
+                double x = map.getSpawnX();
+                double y = map.getSpawnY();
+                if (mark != null && !mark.isBlank()) {
+                    String[] parts = mark.split(",");
+                    x = Double.parseDouble(parts[0].trim()) + TWIN_FROM_WAYPOINT_X;
+                    y = Double.parseDouble(parts[1].trim()) + TWIN_FROM_WAYPOINT_Y;
+                }
+                double[] spot = openGroundNear(x, y, PORTAL_ROOM);
+                portal.placeAt(spot[0], spot[1]);
+                System.out.printf(java.util.Locale.ROOT, "Portal to %s placed in %s at (%.0f, %.0f)%n",
+                        portal.getTargetAreaId(), area.getId(), spot[0], spot[1]);
+            }
+        }
+        portals = cache.portalsIn(instance);
+    }
+
+    // Through a portal: the player stands on open ground just below its twin. Its owner coming
+    // back from the town closes the pair (reference F5: a portal is a return trip, unverified).
+    private void arriveAtPortal() {
+        if (arrivalPortal == null) {
+            return;
+        }
+        if (!arrivalPortal.isIn(instance)) {
+            System.out.println("The portal to " + arrivalPortal.getTargetAreaId() + " closed meanwhile: the player"
+                    + " arrives where he left " + area.getId());
+            return;
+        }
+        double[] spot = openGroundNear(arrivalPortal.getFeetX(), arrivalPortal.getFeetY() + PORTAL_ARRIVAL_DISTANCE);
+        instance.rememberPlayer(spot[0], spot[1]);
+        player.placeAt(spot[0], spot[1]);
+        System.out.printf(java.util.Locale.ROOT, "Arrived in %s through a portal at (%.0f, %.0f), %.0f px from it%n",
+                area.getId(), spot[0], spot[1], Math.hypot(spot[0] - arrivalPortal.getFeetX(),
+                        spot[1] - arrivalPortal.getFeetY()));
+        if (closeOnArrival) {
+            cache.closePortal("its owner came back through it");
+            portals = cache.portalsIn(instance);
+        }
+    }
+
+    // The portal the player reached after clicking it, once (the game takes him through), or null.
+    public TownPortal takePortalRequest() {
+        TownPortal request = portalRequest;
+        portalRequest = null;
+        return request;
+    }
+
+    // A right click on a Portal Scroll (or a capture scenario): starts the Portal cast, or
+    // refuses it with the red line. True if the cast started.
+    public boolean startPortalCast() {
+        return startPortalCast(null);
+    }
+
+    private boolean startPortalCast(Item scroll) {
+        String refused = portalRefusal();
+        if (refused != null) {
+            lastPortalRefusal = refused;
+            portalMessage = NO_PORTALS;
+            portalMessageLeft = CLOSED_LINE_UPDATES;
+            System.out.println("Portal Scroll refused in " + area.getId() + " (" + refused + "): \"" + NO_PORTALS + "\"");
+            return false;
+        }
+        lastPortalRefusal = null;
+        castScroll = scroll;
+        portalCastUpdates = (int) Math.round(TownPortal.CAST_TIME_MILLIS * UPDATES_PER_SECOND / 1000);
+        portalCastLeft = portalCastUpdates;
+        castAimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
+        castAimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
+        // The player stops where he is; a move order given while casting waits for its end.
+        hasTarget = false;
+        route = null;
+        attackTarget = null;
+        pickingUp = null;
+        talkTarget = null;
+        containerTarget = null;
+        exitTarget = null;
+        portalTarget = null;
+        player.stop();
+        player.face(Facing.fromVector(castAimX, castAimY));
+        playCastAnimation();
+        System.out.println("Portal cast started in " + area.getId() + ": " + TownPortal.CAST_TIME_MILLIS + " ms ("
+                + portalCastUpdates + " updates, T:grantedeffects r773), " + countPortalScrolls() + " Portal Scrolls");
+        return true;
+    }
+
+    // Why a Portal cast can't start here now, or null.
+    private String portalRefusal() {
+        if (player.isDead()) {
+            return "dead";
+        }
+        if (portalCastLeft > 0) {
+            return "a cast is already running";
+        }
+        if (area.isTown()) {
+            return "a town";
+        }
+        if (area.hasNoPortals()) {
+            return "the area mod MapNoPortals";
+        }
+        if (graph.parentTownOf(area) == null) {
+            return "no town with a map";
+        }
+        if (countPortalScrolls() == 0) {
+            return "no Portal Scroll";
+        }
+        return null;
+    }
+
+    // The spell's animation (the one other spells play), stretched over the cast when it fits.
+    private void playCastAnimation() {
+        int duration = player.getStateDuration(Creature.State.ATTACK);
+        player.playAttack((double) duration / Math.max(1, portalCastLeft));
+    }
+
+    // The cast runs on; it isn't broken by a hit or a click (unverified, spec 043). At its end
+    // the portal opens and one scroll is taken.
+    private void updatePortalCast() {
+        if (portalCastLeft <= 0) {
+            return;
+        }
+        if (player.isDead()) {
+            portalCastLeft = 0;
+            return;
+        }
+        if (player.canAct() && portalCastLeft > 1) {
+            playCastAnimation();
+        }
+        if (--portalCastLeft == 0) {
+            openPortal();
+        }
+    }
+
+    private void openPortal() {
+        Item scroll = castScroll != null && isInBag(castScroll) ? castScroll : findPortalScroll();
+        castScroll = null;
+        if (scroll == null) {
+            System.out.println("Portal cast ended with no Portal Scroll left in the bag: no portal");
+            return;
+        }
+        scroll.setStackSize(scroll.getStackSize() - 1);
+        if (scroll.getStackSize() == 0) {
+            player.getInventory().remove(scroll);
+        }
+        double angle = Math.atan2(castAimY, castAimX);
+        double[] spot = openGroundNear(player.getFeetX() + Math.cos(angle) * PORTAL_DISTANCE,
+                player.getFeetY() + Math.sin(angle) * PORTAL_DISTANCE, PORTAL_ROOM);
+        AreaDefinition town = graph.parentTownOf(area);
+        TownPortal portal = TownPortal.openPair(instance, spot[0], spot[1], town.getId(), player.getName());
+        cache.openPortal(portal);
+        portals = cache.portalsIn(instance);
+        System.out.printf(java.util.Locale.ROOT, "Portal opened in %s at (%.0f, %.0f), %.0f px from the player, to %s;"
+                        + " %d Portal Scrolls left%n", area.getId(), spot[0], spot[1],
+                Math.hypot(spot[0] - player.getFeetX(), spot[1] - player.getFeetY()), town.getId(), countPortalScrolls());
+    }
+
+    private boolean isInBag(Item item) {
+        for (Inventory.Placed placed : player.getInventory().getItems()) {
+            if (placed.item() == item) {
+                return item.getStackSize() > 0;
+            }
+        }
+        return false;
+    }
+
+    private Item findPortalScroll() {
+        for (Inventory.Placed placed : player.getInventory().getItems()) {
+            if (placed.item().getBase() == ItemBase.PORTAL_SCROLL && placed.item().getStackSize() > 0) {
+                return placed.item();
+            }
+        }
+        return null;
+    }
+
+    public int countPortalScrolls() {
+        return player.getInventory().count(ItemBase.PORTAL_SCROLL);
+    }
+
+    public boolean isCastingPortal() {
+        return portalCastLeft > 0;
+    }
+
+    // How far the Portal cast has gone (0 to 1), or 0 with none running.
+    public double getPortalCastProgress() {
+        return portalCastLeft <= 0 ? 0 : 1 - (double) portalCastLeft / portalCastUpdates;
+    }
+
+    public int getPortalCastUpdates() {
+        return portalCastUpdates;
+    }
+
+    // The refusal's line now shown (or null), and why the last cast was refused (null: it started).
+    public String getPortalMessage() {
+        return portalMessage;
+    }
+
+    public String getLastPortalRefusal() {
+        return lastPortalRefusal;
+    }
+
+    // The player's portals standing in this zone.
+    public List<TownPortal> getPortals() {
+        return portals;
+    }
+
+    // The portal under a screen point (the front one), or null; none over a window.
+    public TownPortal portalAt(int screenX, int screenY) {
+        if (portals.isEmpty() || isOverWindow(screenX, screenY)) {
+            return null;
+        }
+        double x = camera.toWorldX(screenX);
+        double y = camera.toWorldY(screenY);
+        TownPortal found = null;
+        for (TownPortal portal : portals) {
+            if (portal.isUnder(x, y) && (found == null || portal.getDepth() > found.getDepth())) {
+                found = portal;
+            }
+        }
+        return found;
+    }
+
+    public TownPortal getPortalTarget() {
+        return portalTarget;
+    }
+
+    // The label a portal shows on hover: the area it leads to.
+    public String portalLabel(TownPortal portal) {
+        return graph.contains(portal.getTargetAreaId()) ? graph.get(portal.getTargetAreaId()).getName()
+                : portal.getTargetAreaId();
+    }
+
+    // The portal label last drawn, or null (capture scenarios).
+    public String getLastPortalLabel() {
+        return lastPortalLabel;
+    }
+
+    // A click on a portal walks the player up to it, as a click on an exit does.
+    private void clickPortal(TownPortal portal) {
+        portalTarget = portal;
+        walkTo(portal.getFeetX(), portal.getFeetY());
+        route = null;
+    }
+
+    // Walking to a clicked portal: close enough, the game takes the player through. A walk that
+    // ended short, or a portal that closed meanwhile, forgets it.
+    private void updatePortalTarget() {
+        if (portalTarget == null) {
+            return;
+        }
+        if (player.isDead() || !portalTarget.isIn(instance)) {
+            portalTarget = null;
+            return;
+        }
+        if (Math.hypot(portalTarget.getFeetX() - player.getFeetX(), portalTarget.getFeetY() - player.getFeetY())
+                <= PORTAL_ENTER_REACH) {
+            portalRequest = portalTarget;
+            portalTarget = null;
+            hasTarget = false;
+            route = null;
+            player.stop();
+            System.out.println("Through the portal in " + area.getId() + " to " + portalRequest.getTargetAreaId());
+        } else if (!hasTarget && !isCastingPortal()) {
+            portalTarget = null;
+        }
+    }
+
+    // Once a second the cache drops what expired (a portal in a dropped area closes with its
+    // twin here), then the portals of this zone are found again; their pulse moves on.
+    private void updatePortals() {
+        if (--expiryCheckIn <= 0) {
+            expiryCheckIn = EXPIRY_CHECK_UPDATES;
+            cache.dropExpired();
+        }
+        portals = cache.portalsIn(instance);
+        for (TownPortal portal : portals) {
+            portal.update();
+        }
+        if (portalMessageLeft > 0 && --portalMessageLeft == 0) {
+            portalMessage = null;
+        }
     }
 
     // The area an exit sent the player to, once (the game travels there), or null.
@@ -810,6 +1177,7 @@ public class ZoneScene extends Scene {
         route = null;
         talkTarget = null;
         containerTarget = null;
+        portalTarget = null;
         talkPanel.close();
         vendorPanel.close();
     }
@@ -1505,6 +1873,7 @@ public class ZoneScene extends Scene {
             talkTarget = null;
             containerTarget = null;
             exitTarget = null;
+            portalTarget = null;
             long now = System.currentTimeMillis();
             // The windows are asked from the top one down (the NPC talk window, the UI kit's
             // test panel, then the key binding screen); a click anywhere on an open window is
@@ -1582,6 +1951,12 @@ public class ZoneScene extends Scene {
                 containerTarget = container;
                 walkTo(container.getFootX(), container.getFootY());
                 route = null;
+            }
+            // A click on a town portal walks into it (updatePortalTarget); the press is spent on it.
+            TownPortal portal = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null : portalAt(mx, my);
+            if (portal != null) {
+                clickTaken = true;
+                clickPortal(portal);
             }
             // A click on a zone exit walks to it (open) or says why not (closed); the press is
             // spent on it either way, so holding the button doesn't walk on.
@@ -1673,7 +2048,9 @@ public class ZoneScene extends Scene {
     // In a town neither is used (W:Town): the press is only counted (refusedInTown).
     private void updateAttack() {
         boolean attackPressed = gamePad.isAttackPressed();
-        if (attackPressed && !attackWasPressed && player.canAct()) {
+        // Nothing else is used while Portal is cast (the cast goes on, spec 043).
+        boolean free = player.canAct() && !isCastingPortal();
+        if (attackPressed && !attackWasPressed && free) {
             if (area.isTown()) {
                 refusedInTown++;
             } else {
@@ -1683,10 +2060,12 @@ public class ZoneScene extends Scene {
         }
         attackWasPressed = attackPressed;
         // No skill while the key binding screen waits for a key.
-        if (player.canAct() && inventoryPanel.getHeld() == null && !keyBindingPanel.isWaiting()) {
+        if (free && inventoryPanel.getHeld() == null && !keyBindingPanel.isWaiting()) {
             useSkillFromBar();
         }
-        updateClickAttack();
+        if (!isCastingPortal()) {
+            updateClickAttack();
+        }
         double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
         if (!blowLanded && player.getState() == Creature.State.ATTACK && player.getStateProgress() >= moment) {
             blowLanded = true;
@@ -2163,7 +2542,8 @@ public class ZoneScene extends Scene {
             hasTarget = true;
             bestDistance = Double.MAX_VALUE;
         }
-        if (!hasTarget || !player.canAct()) {
+        // While casting Portal the player stands still; a click's walk starts when it ends.
+        if (!hasTarget || !player.canAct() || isCastingPortal()) {
             player.stop();
             return;
         }
@@ -2524,20 +2904,33 @@ public class ZoneScene extends Scene {
 
     // The name of the area behind the exit under the mouse, in a small dark box next to the
     // cursor (like the ground items' labels), kept on the screen.
+    // A town portal under the mouse shows the same label: the area it leads to, with its owner's
+    // name under it in grey.
     private void drawExitLabel(Canvas canvas) {
         lastExitPromptBox = null;
         lastExitLabel = null;
+        lastPortalLabel = null;
         if (inventoryPanel.getHeld() != null) {
             return;
         }
-        ZoneMap.Exit exit = exitAt(mouse.getX(), mouse.getY());
-        if (exit == null) {
+        TownPortal portal = hoveredPortal;
+        ZoneMap.Exit exit = portal == null ? exitAt(mouse.getX(), mouse.getY()) : null;
+        if (exit == null && portal == null) {
             return;
         }
-        String text = exitLabel(exit);
+        String text = portal != null ? portalLabel(portal) : exitLabel(exit);
+        String owner = portal != null ? portal.getOwnerName() : null;
         canvas.setFontSize(EXIT_LABEL_SIZE);
+        int lineHeight = canvas.getTextAscent() + canvas.getTextDescent();
+        int ownerSize = LABEL_SIZE;
         int width = canvas.getTextWidth(text) + 20;
-        int height = canvas.getTextAscent() + canvas.getTextDescent() + 10;
+        int height = lineHeight + 10;
+        if (owner != null) {
+            canvas.setFontSize(ownerSize);
+            width = Math.max(width, canvas.getTextWidth(owner) + 20);
+            height += canvas.getTextAscent() + canvas.getTextDescent();
+            canvas.setFontSize(EXIT_LABEL_SIZE);
+        }
         // Above right of the cursor; else the first other corner clear of the lines at the top
         // (the opened lock's line, the closed exit's line, the objective banner).
         List<Rectangle> avoid = new java.util.ArrayList<>();
@@ -2547,8 +2940,9 @@ public class ZoneScene extends Scene {
         if (openLine != null) {
             avoid.add(new Rectangle(0, OPEN_LINE_BASELINE - OPEN_LINE_SIZE, Config.GAME_WIDTH, OPEN_LINE_SIZE + 12));
         }
-        if (closedLine != null) {
-            avoid.add(new Rectangle(0, CLOSED_LINE_BASELINE - TITLE_SIZE, Config.GAME_WIDTH, TITLE_SIZE + 12));
+        if (closedLine != null || portalMessage != null) {
+            int lines = closedLine != null && portalMessage != null ? 2 : 1;
+            avoid.add(new Rectangle(0, CLOSED_LINE_BASELINE - TITLE_SIZE, Config.GAME_WIDTH, lines * (TITLE_SIZE + 8) + 4));
         }
         if (questTracker.getBanner() != null) {
             avoid.add(new Rectangle((Config.GAME_WIDTH - hud.bannerWidth()) / 2, BANNER_TOP, hud.bannerWidth(),
@@ -2583,15 +2977,48 @@ public class ZoneScene extends Scene {
                 }
             }
         }
+        // Not over the open inventory: the label moves left of it.
+        if (inventoryPanel.isOpen() && box.x + box.width > inventoryPanel.getLeft() - 4) {
+            box.x = Math.max(4, Math.min(box.x, mouse.getX() - gap - width));
+            box.x = Math.min(box.x, inventoryPanel.getLeft() - 4 - width);
+        }
         canvas.drawRectangle(box, LABEL_BACK);
         canvas.drawRectangleOutline(box.x, box.y, box.width, box.height, 1, EXIT_LABEL_EDGE);
         canvas.drawString(box.x + 10, box.y + 5 + canvas.getTextAscent(), text, Color.WHITE);
         lastExitPromptBox = box;
-        lastExitLabel = text;
+        if (owner != null) {
+            int ownerTop = box.y + 5 + lineHeight;
+            canvas.setFontSize(ownerSize);
+            canvas.drawString(box.x + 10, ownerTop + canvas.getTextAscent(), owner, EXIT_LABEL_EDGE);
+            lastPortalLabel = text;
+        } else {
+            lastExitLabel = text;
+        }
     }
 
-    // The closed exit's line in the middle of the screen, the opened lock's line at the top middle.
+    // A pulsing blue oval flat on the ground round the feet, a brighter slice of it filling as
+    // the cast goes on (world pixels: the camera is applied).
+    private void drawCastCircle(Canvas canvas) {
+        int x = (int) Math.round(player.getFeetX());
+        int y = (int) Math.round(player.getFeetY());
+        double pulse = 0.5 + 0.5 * Math.sin(portalCastLeft * Math.PI * 2 / 40);
+        int width = (int) Math.round(96 + 12 * pulse);
+        int height = width / 2;
+        canvas.drawArc(x - width / 2, y - height / 2, width, height, 0, 360, CAST_GLOW);
+        canvas.drawArc(x - width / 2, y - height / 2, width, height, 90,
+                (int) Math.round(-getPortalCastProgress() * 360), CAST_RING);
+    }
+
+    // The closed exit's line in the middle of the screen, the opened lock's line at the top middle,
+    // and a refused Portal Scroll's red line where the closed exit's goes.
     private void drawExitLines(Canvas canvas) {
+        if (portalMessage != null) {
+            canvas.setFontSize(TITLE_SIZE);
+            int x = (Config.GAME_WIDTH - canvas.getTextWidth(portalMessage)) / 2;
+            int y = closedLine != null ? CLOSED_LINE_BASELINE + TITLE_SIZE + 8 : CLOSED_LINE_BASELINE;
+            canvas.drawString(x + 2, y + 2, portalMessage, SHADOW);
+            canvas.drawString(x, y, portalMessage, NO_PORTALS_COLOUR);
+        }
         if (closedLine != null) {
             canvas.setFontSize(TITLE_SIZE);
             drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(closedLine)) / 2, CLOSED_LINE_BASELINE, closedLine);

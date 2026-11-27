@@ -25,6 +25,9 @@ public class InstanceCache {
     // The character's activated waypoints and entered areas, kept beside the quest flags.
     private final WaypointState waypoints = new WaypointState();
     private QuestTracker questTracker;
+    // The player's open town portal (the one in the area; its twin stands in the town), or null.
+    // A player has one at a time, as in the game (spec 043).
+    private TownPortal playerPortal;
 
     public InstanceCache() {
         this(System::currentTimeMillis);
@@ -79,6 +82,53 @@ public class InstanceCache {
         return instances.size();
     }
 
+    // Drops the instances left too long ago now (the zone calls it now and then, so an area
+    // left behind expires, and its portal closes, while the player stays in the town).
+    public synchronized void dropExpired() {
+        removeExpired();
+    }
+
+    // The player's open portal (the area side), or null.
+    public synchronized TownPortal getPlayerPortal() {
+        return playerPortal;
+    }
+
+    // A new portal of the player's: the one open before closes first, with its twin.
+    public synchronized void openPortal(TownPortal portal) {
+        closePortal("a new portal opened");
+        playerPortal = portal;
+    }
+
+    // Closes the player's portal and its twin, if one is open.
+    public synchronized void closePortal(String why) {
+        if (playerPortal == null) {
+            return;
+        }
+        playerPortal.close();
+        System.out.println("Town portal closed (" + why + "): " + playerPortal.describe());
+        playerPortal = null;
+    }
+
+    // The player's portals standing in an instance (none, one, or both in a test).
+    public synchronized java.util.List<TownPortal> portalsIn(AreaInstance instance) {
+        if (playerPortal == null) {
+            return java.util.List.of();
+        }
+        java.util.List<TownPortal> found = new java.util.ArrayList<>(2);
+        if (playerPortal.isIn(instance)) {
+            found.add(playerPortal);
+        }
+        if (playerPortal.getTwin().isIn(instance)) {
+            found.add(playerPortal.getTwin());
+        }
+        return found;
+    }
+
+    // Open portals in the whole world (0 or 2: a portal and its twin), for capture scenarios.
+    public synchronized int countOpenPortals() {
+        return playerPortal == null ? 0 : 2;
+    }
+
     private void removeExpired() {
         long now = clock.getAsLong();
         Iterator<AreaInstance> iterator = instances.values().iterator();
@@ -117,6 +167,10 @@ public class InstanceCache {
 
     // An instance just taken out: its resources go, except what a kept one uses.
     private void dropped(AreaInstance instance) {
+        // A portal standing in it (or its twin) goes with it.
+        if (playerPortal != null && (playerPortal.getHome() == instance || playerPortal.getTwin().getHome() == instance)) {
+            closePortal("the instance of " + instance.getArea().getId() + " was dropped");
+        }
         instance.markDropped(this);
         ZoneResources.release(instance, instances.values());
     }

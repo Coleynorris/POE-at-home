@@ -78,6 +78,14 @@ public class ExileGame extends Game {
             if (own != null) {
                 instances = own;
             }
+            for (AreaDefinition area : List.copyOf(act1.getAreas())) {
+                String map = captureScenario.testMapFor(area.getId());
+                if (map != null) {
+                    act1.replace(area.withMap(map));
+                    System.out.println(area.getName() + " (" + area.getId() + ") is played on the map " + map
+                            + " in this capture scenario");
+                }
+            }
         }
         // Scenarios written for the old kit (an equipped club with gems, a vest) start with
         // the testing kit instead of the real one, and no weapon on the ground.
@@ -121,6 +129,11 @@ public class ExileGame extends Game {
             lastWaypointTravel = waypoint;
             enter(waypoint);
         }
+        // A town portal the player walked into: to the area of its twin, beside it.
+        TownPortal portal = zone == null || travel != null || waypoint != null ? null : zone.takePortalRequest();
+        if (portal != null) {
+            enter(portal.getTargetAreaId(), false, null, portal);
+        }
         scenarioStart = System.nanoTime();
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
@@ -154,6 +167,11 @@ public class ExileGame extends Game {
 
     public ExileGamePad getGamePad() {
         return gamePad;
+    }
+
+    // The instance cache (test hook: the player's portal, the kept instances).
+    public InstanceCache getInstances() {
+        return instances;
     }
 
     // The character's quest flags (test hook: scenarios set and clear them).
@@ -257,6 +275,11 @@ public class ExileGame extends Game {
     // from: the area whose exit the player took (he arrives at the entrance back to it), or
     // null to find him where he left the area (or at its spawn).
     private void enter(String areaId, boolean newGame, String from) {
+        enter(areaId, newGame, from, null);
+    }
+
+    // through: the town portal the player walked into (he arrives beside its twin), or null.
+    private void enter(String areaId, boolean newGame, String from, TownPortal through) {
         AreaDefinition area = act1.get(areaId);
         // The area counts as entered (and a town's waypoint as activated) from now on.
         instances.getWaypoints().enter(area);
@@ -270,6 +293,11 @@ public class ExileGame extends Game {
         if (from != null) {
             zone.arriveFrom(from);
             System.out.println("Travelling from " + from + " to " + areaId + " (" + area.getName() + ")");
+        }
+        if (through != null) {
+            zone.arriveThroughPortal(through);
+            System.out.println("Travelling through a portal from " + through.getAreaId() + " to " + areaId + " ("
+                    + area.getName() + ")");
         }
         if (TEST_MAP.equals(area.getMapName())) {
             System.out.println(area.getName() + " uses the test map " + TEST_MAP + " until its real map (Z01-MAP) is built");

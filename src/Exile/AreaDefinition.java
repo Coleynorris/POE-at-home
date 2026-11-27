@@ -14,6 +14,11 @@ public class AreaDefinition {
     private final String mapName;
     // The loading screen's picture (T:worldareas LoadingScreens), or null.
     private final String loadingPicture;
+    // The town a portal from this area leads to (T:worldareas ParentTown_WorldAreasKey), or null.
+    private final String parentTown;
+    // The area forbids portals: the area mod MapNoPortals in T:worldareas ModsKeys (row 5, the
+    // Strand; T:mods r12738).
+    private final boolean noPortals;
 
     public AreaDefinition(String id, String name, int level, boolean town, boolean waypoint,
                           List<String> connections, String mapName) {
@@ -22,6 +27,12 @@ public class AreaDefinition {
 
     public AreaDefinition(String id, String name, int level, boolean town, boolean waypoint,
                           List<String> connections, String mapName, String loadingPicture) {
+        this(id, name, level, town, waypoint, connections, mapName, loadingPicture, null, false);
+    }
+
+    public AreaDefinition(String id, String name, int level, boolean town, boolean waypoint,
+                          List<String> connections, String mapName, String loadingPicture,
+                          String parentTown, boolean noPortals) {
         this.id = id;
         this.name = name;
         this.level = level;
@@ -30,6 +41,15 @@ public class AreaDefinition {
         this.connections = List.copyOf(connections);
         this.mapName = mapName;
         this.loadingPicture = loadingPicture;
+        this.parentTown = parentTown;
+        this.noPortals = noPortals;
+    }
+
+    // The same area played on another map (capture scenarios: a test map standing in for an
+    // area whose real map isn't built yet).
+    public AreaDefinition withMap(String otherMap) {
+        return new AreaDefinition(id, name, level, town, waypoint, connections, otherMap, loadingPicture,
+                parentTown, noPortals);
     }
 
     // Name of the loading picture in resources/poe/ui/loading, without extension, or null.
@@ -70,5 +90,14 @@ public class AreaDefinition {
     // Name of the map files in resources/maps, without extension.
     public String getMapName() {
         return mapName;
+    }
+
+    // The id of the town a portal opened here leads to, or null (a town has none).
+    public String getParentTown() {
+        return parentTown;
+    }
+
+    public boolean hasNoPortals() {
+        return noPortals;
     }
 }

@@ -22,7 +22,8 @@ import java.util.List;
 // stack of the same kind fills it (the rest stays on the cursor); Shift + click takes one
 // off a stack. Right click on an orb (or a Scroll of Wisdom) starts using it: the cursor shows
 // it, a left click on an item it can change applies it (the stack loses one; the scroll
-// identifies an unidentified item), a second right click or Escape stops.
+// identifies an unidentified item), a second right click or Escape stops. Right click on a
+// Portal Scroll casts Portal (the zone's cast, see ZoneScene.startPortalCast).
 public class InventoryPanel extends Window {
     private static final String ART = "poe/ui/inventory/";
     // Layout in picture pixels (the panel is 969 wide).
@@ -83,6 +84,8 @@ public class InventoryPanel extends Window {
     private Item using;
     // Shift: a click on a stack takes one off it.
     private boolean splitKeyHeld;
+    // A right click on a Portal Scroll (set by the zone), or null.
+    private java.util.function.Consumer<Item> portalUse;
 
     public InventoryPanel(Inventory inventory, Equipment equipment) {
         this(inventory, equipment, new ItemGenerator(new java.util.Random()));
@@ -123,14 +126,20 @@ public class InventoryPanel extends Window {
                 ItemBase base = placed.item().getBase();
                 if (ItemGenerator.isOrb(base)) {
                     using = placed.item();
-                } else if (base == ItemBase.PORTAL_SCROLL) {
-                    // Portals come later.
-                    System.out.println(base.getDisplayName() + ": no use yet");
+                } else if (base == ItemBase.PORTAL_SCROLL && portalUse != null) {
+                    // The zone starts the Portal cast (or refuses it); the scroll is spent
+                    // when the portal opens, not now.
+                    portalUse.accept(placed.item());
                 }
                 return true;
             }
         }
         return contains(x, y);
+    }
+
+    // What a right click on a Portal Scroll does (the zone's cast), given the stack clicked.
+    public void setPortalUse(java.util.function.Consumer<Item> use) {
+        portalUse = use;
     }
 
     // The orb stack being used (the cursor shows it), or null.
