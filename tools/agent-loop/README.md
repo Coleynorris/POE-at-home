@@ -4,22 +4,26 @@ Builds the game one feature at a time, with no human in the loop until a feature
 blocked:
 
 ```
-specs/NNN-*.md  ──►  Claude (opus, fresh session) implements it
+specs/NNN-*.md  ──►  Claude (opus) implements it
                        │
                        ▼
               build.ps1 + capture.ps1  (the game takes its own screenshots)
                        │
        ┌───────────────┼────────────────┐
        ▼               ▼                ▼
-  Antigravity       Copilot CLI       DeepSeek API (deepseek-review.py)
-  web refs +        screenshots +     look + gameplay: screenshots
-  screenshots       diff + tables     vs real pictures from the web
+  claude-code      claude-data      claude-look      (three separate Claude sessions,
+  engineer: bugs,  PoE 1 expert:    art/UI director:  -ReviewerModel, read-only)
+  scope, perf,     content + every  screenshots vs
+  capture tests    number vs tables real pictures
        └───────────────┼────────────────┘
-      all three pass?  │ no → every review goes back to Claude, DeepSeek's
-                       │      instructions first (up to 3 attempts)
+      all three pass?  │ no → every review goes back to the implementer (up to 3 attempts)
                        ▼
-   commit on the test branch  +  tick its TODO.md copy
+   commit on main  +  tick TODO.md  +  push (with -Push; run-forever.ps1 always pushes)
 ```
+
+Saving tokens: each reviewer reuses its own verdict on the last attempt (only the changes since, screenshots that didn't change are listed so it skips them, its research stays valid); on its first review of a feature it starts from the research another reviewer already did; the web goes through the shared cache.
+
+The older reviewers are still there: `-Panel antigravity,claude,copilot,deepseek` (any mix).
 
 When the specs run out, Claude writes the next one from `TODO.md` (`prompts/planner.md`).
 
@@ -31,6 +35,7 @@ When the specs run out, Claude writes the next one from `TODO.md` (`prompts/plan
 | `capture.ps1` | runs one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
 | `antigravity-wait.ps1` | only for `-AntigravityMode session`: waits for a review request |
 | `ANTIGRAVITY.md` | only for `-AntigravityMode session`: the prompt to paste in an Antigravity session |
+| `web-cache.py` | the Claude reviewers' web access (search, page, image, zoom) through `runs/.web-cache`, the on-disk cache DeepSeek also uses: nothing is fetched twice |
 | `deepseek-review.py` | the DeepSeek reviewer: calls its API with the screenshots and read-only tools (web search, web pages and pictures, zoom into a screenshot, read a repo file) |
 | `prompts/` | implementer, planner, one reviewer prompt each (`reviewer-antigravity`: spec + look, `reviewer-copilot`: code + game data, `reviewer-deepseek`: look vs real gameplay) and the rules they share (`reviewer-charter`) |
 | `specs/` | one feature each, with acceptance criteria (`001-…` is the example) |

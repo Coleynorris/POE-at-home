@@ -5,10 +5,12 @@
 #     repeat up to -MaxAttempts:
 #       Claude (fresh session) implements the spec        -> prompts/implementer.md
 #       the script builds and runs every capture scenario  -> screenshots + notes
-#       Antigravity reviews the spec + look (agy CLI)      -> prompts/reviewer-antigravity.md
-#       Copilot CLI reviews the code + game data           -> prompts/reviewer-copilot.md
-#       DeepSeek reviews the look and gameplay through its API -> prompts/reviewer-deepseek.md
-#       (all three get the shared rules of prompts/reviewer-charter.md)
+#       three Claude reviewer sessions (the default -Panel), each a specialist, each on its own:
+#         claude-code  engineering: correctness, defects, scope, performance -> prompts/reviewer-claude-code.md
+#         claude-data  PoE 1 content and numbers vs the game tables          -> prompts/reviewer-claude-data.md
+#         claude-look  the screenshots vs real gameplay pictures              -> prompts/reviewer-claude-look.md
+#       (the older reviewers antigravity, copilot, deepseek, claude can still be put in -Panel;
+#        all get the shared rules of prompts/reviewer-charter.md)
 #       all reviewers pass (unanimous)
 #                  -> commit, fast-forward the test branch, tick the loop's TODO.md copy there
 #       otherwise  -> their findings go back to Claude for the next attempt, DeepSeek's
@@ -20,6 +22,7 @@
 # Usage (from the repo root):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1
 #   ... -MaxFeatures 1                  stop after one feature
+#   ... -Panel claude-code,claude-data,claude-look   the reviewers (the default); others: antigravity, copilot, deepseek, claude
 #   ... -AntigravityMode session        hand reviews to an open Antigravity session instead of the agy CLI
 #   ... -AntigravityMode gemini-cli     use the gemini CLI instead
 #   ... -DeepSeekModel <id>              DeepSeek model (default deepseek-flash, which takes images)
@@ -56,7 +59,8 @@ param(
     [switch]$NoAntigravity,   # review without Antigravity (e.g. while it is out of quota)
     [switch]$NoClaudeReview,  # review without the Claude reviewer
     [switch]$SkipBrokenReviewers,   # a reviewer out of usage (Copilot, DeepSeek) is left out instead of stopping the loop
-    [string]$ReviewerModel = 'sonnet',   # the Claude reviewer's model: cheaper than the implementer's
+    [string]$ReviewerModel = 'sonnet',   # the Claude reviewers' model: cheaper than the implementer's
+    [string[]]$Panel = @('claude-code', 'claude-data', 'claude-look'),   # the reviewers; all must pass
     [switch]$NoPlanner,
     [switch]$Push,
     [string]$BaseBranch = 'main',
@@ -275,6 +279,54 @@ function Find-PreviousVerdict($reviewer, $runDir, $attempt, $otherRunDir) {
             Sort-Object { [int]($_.Name -replace '\D', '') } -Descending |
             ForEach-Object { Join-Path $_.FullName "verdict-$reviewer.json" } | Where-Object { Test-Path $_ } | Select-Object -First 1
         if ($found) { return $found }
+    }
+    return ''
+}
+
+# Screenshots byte-identical to the ones of an earlier attempt: a reviewer doesn't open them again.
+function Get-UnchangedShots($shots, $oldAttemptDir) {
+    $oldDir = Join-Path $oldAttemptDir 'screenshots'
+    @($shots | Where-Object {
+        $old = Join-Path $oldDir (Split-Path $_ -Leaf)
+        (Test-Path $old) -and (Get-FileHash $_).Hash -eq (Get-FileHash $old).Hash
+    } | ForEach-Object { Split-Path $_ -Leaf })
+}
+
+# What a Claude specialist (claude-data, claude-look, claude) gets from its own verdict on the last attempt, or,
+# on its first review of the feature, the research another reviewer already did on it: it reuses it instead
+# of fetching and looking it all up again.
+function Get-ReuseSection($reviewer, $runDir, $attempt, $otherRunDir, $shots, $attemptDir) {
+    $fence = '```'
+    $own = Find-PreviousVerdict $reviewer $runDir $attempt $otherRunDir
+    if ($own) {
+        $oldDir = Split-Path $own
+        $text = "## Your verdict on the previous attempt`nClaude has changed the code since. Reuse that review instead of doing it again:`n" +
+            "- Check each bug and unmet criterion below first: fixed or not, with evidence. A criterion you found met, whose screenshots and code this attempt doesn't change, stays met: say so in its evidence.`n" +
+            "- Your research on the real game in it (``inspected``, ``data_checked``, ``references_used``) still holds: don't search, fetch, look up or open again what it already covers. Spend your calls on what changed.`n"
+        $tree = Read-TextOr (Join-Path $oldDir 'reviewed-tree.txt') ''
+        if ($tree) {
+            $since = Join-Path $attemptDir "changes-since-$reviewer.diff"
+            Write-Text $since (Get-ReviewDiff $tree)
+            $text += "- The code changes since that review are in ``$since``: open that instead of the whole diff.`n"
+        }
+        $same = @(Get-UnchangedShots $shots $oldDir)
+        if ($same.Count) { $text += "- Screenshots identical to the ones you reviewed then (don't open them again; your notes on them stand): $($same -join ', ')`n" }
+        return $text + "`n${fence}json`n$(Read-TextOr $own '{}')`n$fence"
+    }
+    $sources = $(if ($reviewer -eq 'claude-data') { 'copilot', 'claude' } else { 'deepseek', 'antigravity', 'claude' })
+    $keep = $(if ($reviewer -eq 'claude-data') { 'data_checked', 'references_used', 'differences_from_game' } else { 'inspected', 'references_used', 'differences_from_game', 'region_comparison' })
+    foreach ($source in $sources) {
+        $found = Find-PreviousVerdict $source $runDir ($attempt + 1) $otherRunDir
+        if (-not $found) { continue }
+        try { $old = Read-Text $found | ConvertFrom-Json } catch { continue }
+        $notes = [ordered]@{}
+        foreach ($key in $keep) { if ($old.$key) { $notes[$key] = $old.$key } }
+        if ($notes.Count -eq 0) { continue }
+        $json = ($notes | ConvertTo-Json -Depth 6 -Compress)
+        if ($json.Length -gt 20000) { $json = $json.Substring(0, 20000) + "`n... (cut)" }
+        return "## Research already done on this feature (by the $source reviewer, an earlier attempt)`n" +
+            "Its notes on the real game are below. Reuse them: don't search, fetch or look up again what they already cover, " +
+            "and judge this build yourself (its verdict on the code isn't yours).`n`n${fence}json`n$json`n$fence"
     }
     return ''
 }
@@ -515,7 +567,7 @@ function Invoke-Review($reviewer, $request, $verdictPath) {
     switch ($reviewer) {
         'antigravity' { Invoke-AntigravityReview $request $verdictPath }
         'copilot' { Invoke-CopilotReview $request }
-        'claude' { Invoke-ClaudeReview $request }
+        { $_ -like 'claude*' } { Invoke-ClaudeReview $request }
         'deepseek' { Invoke-DeepSeekReview $request }
     }
 }
@@ -523,12 +575,17 @@ function Invoke-Review($reviewer, $request, $verdictPath) {
 # The Claude reviewer: a Sonnet session (Claude usage, not credits) that judges the spec on the
 # screenshots and the content against the real game. Read-only tools and lookup.py; it writes only
 # its verdict, and the loop's tree check throws the review away if it changes anything else.
+# Web pages and pictures go through web-cache.py (runs/.web-cache, shared with DeepSeek): what any review
+# fetched once is read from disk afterwards. WebFetch is refused: it isn't cached between sessions.
 function Invoke-ClaudeReview($request) {
-    $tools = @('Read', 'Glob', 'Grep', 'Write', 'WebFetch', 'WebSearch') + @($implementerTools | Where-Object { $_ -match 'lookup\.py' })
+    $tools = @('Read', 'Glob', 'Grep', 'Write', 'WebSearch') + @($implementerTools | Where-Object { $_ -match 'lookup\.py' })
+    foreach ($shell in 'Bash', 'PowerShell') {
+        foreach ($form in 'tools/agent-loop/web-cache.py', "$loop/web-cache.py".Replace('\', '/')) { $tools += "${shell}(python -X utf8 ${form}:*)" }
+    }
     $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.", '--model', $ReviewerModel,
         '--permission-mode', 'acceptEdits', '--allowedTools', ($tools -join ','),
-        '--disallowedTools', ((@('Edit', 'NotebookEdit') + $deniedTools) -join ','))
-    Invoke-Native 'claude' $cliArgs (Join-Path $request.attemptDir 'claude.log')
+        '--disallowedTools', ((@('Edit', 'NotebookEdit', 'WebFetch') + $deniedTools) -join ','))
+    Invoke-Native 'claude' $cliArgs (Join-Path $request.attemptDir "$($request.reviewer).log")
 }
 
 # On automatic model selection Copilot can't name its model in the verdict ("Auto mode"),
@@ -599,23 +656,31 @@ function Assert-CleanMessage($message) {
 
 # ---------------------------------------------------------------- checks
 
-foreach ($tool in 'git', 'java', 'javac', 'claude', 'copilot') {
+$known = 'claude-code', 'claude-data', 'claude-look', 'claude', 'antigravity', 'copilot', 'deepseek'
+$Panel = @($Panel | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($name in $Panel) {
+    if ($name -notin $known) { throw "Unknown reviewer '$name' in -Panel (known: $($known -join ', '))" }
+    if (-not (Test-Path (Join-Path $promptsDir "reviewer-$name.md"))) { throw "prompts/reviewer-$name.md is missing" }
+}
+$reviewers = @($Panel | Where-Object {
+    -not (($_ -eq 'antigravity' -and $NoAntigravity) -or ($_ -eq 'claude' -and $NoClaudeReview) -or ($_ -eq 'deepseek' -and $NoDeepSeek)) })
+foreach ($tool in @('git', 'java', 'javac', 'claude') + @(if ('copilot' -in $reviewers) { 'copilot' })) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
 }
-if (-not $NoAntigravity -and $AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CLI) not found' }
-if (-not $NoAntigravity -and $AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
+if ('antigravity' -in $reviewers -and $AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CLI) not found' }
+if ('antigravity' -in $reviewers -and $AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
     throw 'gemini not found on PATH'
 }
-$reviewers = @(if (-not $NoAntigravity) { 'antigravity' }) + @(if (-not $NoClaudeReview) { 'claude' }) + @('copilot')
-if (-not $NoDeepSeek) {
+if ('deepseek' -in $reviewers) {
     if (-not $env:DEEPSEEK_API_KEY) {
-        Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek (both other reviewers must pass).' -ForegroundColor Yellow
+        Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek.' -ForegroundColor Yellow
+        $reviewers = @($reviewers | Where-Object { $_ -ne 'deepseek' })
     } elseif (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-        throw 'python not found on PATH (needed for the DeepSeek reviewer; or use -NoDeepSeek)'
-    } else {
-        $reviewers += 'deepseek'
+        throw 'python not found on PATH (needed for the DeepSeek reviewer; or leave it out of -Panel)'
     }
 }
+if ($reviewers.Count -eq 0) { throw 'No reviewer left in -Panel' }
+Write-Host "Review panel: $($reviewers -join ', ') (all must pass)" -ForegroundColor Cyan
 $charter = Read-Text (Join-Path $promptsDir 'reviewer-charter.md')
 $allReviewers = $reviewers
 function Get-VoteRule($list) {
@@ -669,11 +734,17 @@ function Get-Feedback($reviews, $spec, $attempt, $shotsDir) {
     }
     $others = @($reviews | Where-Object { $_.reviewer -ne 'deepseek' -and -not (Test-Pass $_ $spec) })
     if ($others.Count -gt 0) {
+        if ($deepseekSteps.Count -eq 0) {
+            $feedback += "`n## 1. Fix why the reviewers failed it`n"
+            $feedback += "Fix every point below. Where two reviewers disagree, a crash, a logic error, a number that doesn't match the game data " +
+                "or something the spec asks for wins over a matter of look. In your summary, list each point as fixed, or not fixed and why.`n"
+        } else {
         $feedback += "`n## 2. Also fix: why the other reviewers failed it`n"
         $feedback += "Compare each point with DeepSeek's instructions above. Where it doesn't conflict, fix it too. " +
             "Where it does conflict on how the feature should look or behave, follow DeepSeek. A crash, a logic error, a number " +
             "that doesn't match the game data, or something the spec asks for is never a conflict: always fix those. In your " +
             "summary, list each point below as fixed, or not fixed and why (e.g. 'conflicts with DeepSeek step 2').`n"
+        }
         foreach ($review in $others) {
             $feedback += "`n### $($review.reviewer) (fail, fidelity $($review.fidelity)/10): $(Format-Item $review.summary)`n"
             $point = 0
@@ -722,7 +793,10 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
     $retryOf = $null; $retryConflicts = @(); $reviewers = $allReviewers
     if ($resume) {
         $spec = Read-Spec $resume.specPath
-        if ($resume.reviewers) { $reviewers = @($resume.reviewers) }
+        # The saved list is kept only while it is part of today's panel (e.g. a retry's reviewers still to pass);
+        # after a panel change (-Panel, new reviewers) the resumed reviews are done by today's panel.
+        if ($resume.reviewers -and -not @($resume.reviewers | Where-Object { $_ -notin $allReviewers })) { $reviewers = @($resume.reviewers) }
+        elseif ($resume.reviewers) { Write-Host "Resumed with today's panel ($($allReviewers -join ', ')) instead of $(@($resume.reviewers) -join ', ')" -ForegroundColor Yellow }
     } elseif ($retryQueue.Count -gt 0) {
         # Retry a blocked feature: a new branch from the base branch, with the code of the old
         # branch's last commit in the working tree (the old branch is kept as agent/<id>-prev).
@@ -889,21 +963,24 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $otherRunDir = $(if ($retryOf) { $retryRunDir } else { '' })
         $previousDeepseek = Find-PreviousVerdict 'deepseek' $runDir $attempt $otherRunDir
         Save-ReviewedTree (Join-Path $attemptDir 'reviewed-tree.txt')
-        # Copilot gets its inputs in the prompt (no read rounds for them). After an earlier review of
-        # this feature it gets that verdict and only the changes since, not the whole diff again.
-        $previousCopilot = Find-PreviousVerdict 'copilot' $runDir $attempt $otherRunDir
-        $previousTree = $(if ($previousCopilot) { Read-TextOr (Join-Path (Split-Path $previousCopilot) 'reviewed-tree.txt') '' } else { '' })
         $fence = '```'
-        if ($previousCopilot -and $previousTree) {
+        $scratchFiles = @(Get-ChildItem (Join-Path $attemptDir 'scratch') -Recurse -File -ErrorAction SilentlyContinue |
+            Select-Object -First 80 | ForEach-Object { $_.FullName })
+        $scratchList = $(if ($scratchFiles.Count) { $scratchFiles -join "`n- " } else { '(none)' })
+        foreach ($reviewer in $reviewers) {
+        # The code reviewer (copilot or claude-code) gets the diff in its prompt (no read rounds for it).
+        # After an earlier review of this feature it gets that verdict and only the changes since.
+        $previousCopilot = $(if ($reviewer -in 'copilot', 'claude-code') { Find-PreviousVerdict $reviewer $runDir $attempt $otherRunDir } else { '' })
+        $previousTree = $(if ($previousCopilot) { Read-TextOr (Join-Path (Split-Path $previousCopilot) 'reviewed-tree.txt') '' } else { '' })
+        if ($reviewer -notin 'copilot', 'claude-code') {
+            $diffSection = ''
+        } elseif ($previousCopilot -and $previousTree) {
             $diffSection = "## Changes since your last review`n" +
                 "The whole diff from the base is in $diffPath : open it only for context these changes don't give.`n`n" +
                 "${fence}diff`n$(Get-ReviewDiff $previousTree)`n$fence`n"
         } else {
             $diffSection = "## The code changes (the whole diff from the base, also in $diffPath)`n${fence}diff`n$(Get-ReviewDiff $base)`n$fence`n"
         }
-        $scratchFiles = @(Get-ChildItem (Join-Path $attemptDir 'scratch') -Recurse -File -ErrorAction SilentlyContinue |
-            Select-Object -First 80 | ForEach-Object { $_.FullName })
-        $scratchList = $(if ($scratchFiles.Count) { $scratchFiles -join "`n- " } else { '(none)' })
         $previousSection = ''
         if ($previousCopilot) {
             $previousSection = "## Your review of the previous attempt`n" +
@@ -914,7 +991,6 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 "say so in its evidence instead of checking it again. Don't re-read files you checked before unless the changes touch them.`n`n" +
                 "${fence}json`n$(Read-TextOr $previousCopilot '{}')`n$fence`n"
         }
-        foreach ($reviewer in $reviewers) {
             Write-Step "Review: $reviewer"
             $verdictPath = Join-Path $attemptDir "verdict-$reviewer.json"
             $request = [pscustomobject]@{
@@ -935,10 +1011,9 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 NOTES_TEXT = (Read-TextOr $request.notes '(no notes.txt: the capture logged nothing)')
                 PREVIOUS_REVIEW = $previousSection; DIFF_SECTION = $diffSection
                 SCRATCH_FILES = $scratchList
-                PREVIOUS_OWN = $(if ($reviewer -eq 'claude' -and ($own = Find-PreviousVerdict 'claude' $runDir $attempt $otherRunDir)) {
-                    "## Your verdict on the previous attempt`nClaude has changed the code since. Check each bug and unmet criterion below first (fixed or not); a criterion you found met whose screenshots and code this attempt doesn't change stays met.`n`n$fence" + "json`n$(Read-TextOr $own '{}')`n$fence"
-                } else { '' })
-                DATA_CHECK = $(if ($reviewer -in 'copilot', 'claude') {
+                PREVIOUS_OWN = $(if ($reviewer -in 'claude', 'claude-data', 'claude-look') {
+                    Get-ReuseSection $reviewer $runDir $attempt $otherRunDir $shots $attemptDir } else { '' })
+                DATA_CHECK = $(if ($reviewer -in 'copilot', 'claude', 'claude-code', 'claude-data') {
                     'Look rows up in the extracted tables listed in GAME_DATA.md (read-only) with `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]` (e.g. `lookup.py mods Id==MonsterRare2`). Don''t use `--dump`: it writes files.'
                 } else {
                     'Don''t run any: in this session they are refused, and a refused command ends your review without a verdict. Copilot checks the numbers in the game data; for a number you can see on screen, compare it with the value the reference file gives.'
@@ -962,7 +1037,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             # of the run, and one that errored twice is left out of this feature. Claude out of usage still
             # stops the loop (its usage resets; run-forever.ps1 waits and starts the loop again).
             if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and $reviewers.Count -gt 1 -and
-                -not ($reviewer -eq 'claude' -and (Test-OutOfQuota $reviewLog))) {
+                -not ($reviewer -like 'claude*' -and (Test-OutOfQuota $reviewLog))) {
                 $outOfUsage = Test-OutOfQuota $reviewLog
                 $reviewers = @($reviewers | Where-Object { $_ -ne $reviewer })
                 if ($outOfUsage) { $allReviewers = @($allReviewers | Where-Object { $_ -ne $reviewer }) }
