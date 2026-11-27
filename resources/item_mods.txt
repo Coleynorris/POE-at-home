@@ -1,0 +1,570 @@
+# The item prefixes and suffixes of PoE 1 with Level 1 to 13: every T:mods row with Domain ITEM,
+# GenerationType PREFIX or SUFFIX, Level <= 13 and IsEssenceOnlyModifier false, in the table's order;
+# then the full tags of each base of item_bases.txt. Written by tools/export_item_mods.py from the
+# tables dumped by poe_data_tools (T:mods, T:baseitemtypes) and the Metadata/Items .it files; do not
+# edit by hand. Fields are separated by tabs; "-" is an empty list.
+#
+# mod <Id> <Name> <Level> <prefix|suffix> <Families> <stats> <lines> <spawn tags> <spawn weights> <row>
+#   Id, Name, Level, GenerationType, Families (T:modfamily Ids): T:mods
+#   stats: StatsKey1.. with Stat1Min..Stat1Max as <stat id>:<min>:<max>, the used ones only
+#   lines: the tooltip line templates joined by "|"; {i} is the rolled value of stat i, {i/60} that
+#     value divided by 60 (from the TEMPLATES table of the script; a stat with no template is
+#     written as its id followed by its value)
+#   spawn tags, spawn weights: SpawnWeight_TagsKeys (T:tags Ids) and SpawnWeight_Values, in the
+#     table's order: the first tag the base has gives the weight
+#   row: the T:mods row
+# tags <base Id> <tags> <InheritsFrom> <row>
+#   tags: T:baseitemtypes TagsKeys, then the "tag =" lines of the InheritsFrom file and its parents
+#
+# Count: 253 prefixes, 144 suffixes, 397 in all
+# By level: level 1: 99 prefixes, 71 suffixes; level 2: 44 prefixes, 7 suffixes; level 3: 20 prefixes, 2 suffixes; level 4: 17 prefixes, 11 suffixes; level 5: 8 prefixes, 4 suffixes; level 6: 0 prefixes, 0 suffixes; level 7: 0 prefixes, 2 suffixes; level 8: 1 prefixes, 15 suffixes; level 9: 3 prefixes, 0 suffixes; level 10: 1 prefixes, 5 suffixes; level 11: 32 prefixes, 10 suffixes; level 12: 14 prefixes, 16 suffixes; level 13: 14 prefixes, 1 suffixes
+mod	Strength1	of the Brute	1	suffix	Strength	additional_strength:8:12	+{0} to Strength	ring,amulet,belt,str_armour,str_dex_armour,str_int_armour,str_dex_int_armour,sword,mace,sceptre,staff,axe,default	1000,1000,1000,1000,500,500,333,500,1000,500,500,500,0	r0
+mod	Strength2	of the Wrestler	11	suffix	Strength	additional_strength:13:17	+{0} to Strength	ring,amulet,belt,str_armour,str_dex_armour,str_int_armour,str_dex_int_armour,sword,mace,sceptre,staff,axe,default	1000,1000,1000,1000,500,500,333,500,1000,500,500,500,0	r1
+mod	Dexterity1	of the Mongoose	1	suffix	Dexterity	additional_dexterity:8:12	+{0} to Dexterity	ring,amulet,gloves,quiver,dex_armour,dex_int_armour,str_dex_armour,str_dex_int_armour,bow,sword,axe,claw,dagger,default	1000,1000,1000,1000,1000,500,500,333,1000,500,500,500,500,0	r91
+mod	Dexterity2	of the Lynx	11	suffix	Dexterity	additional_dexterity:13:17	+{0} to Dexterity	ring,amulet,gloves,quiver,dex_armour,dex_int_armour,str_dex_armour,str_dex_int_armour,bow,sword,axe,claw,dagger,default	1000,1000,1000,1000,1000,500,500,333,1000,500,500,500,500,0	r92
+mod	Intelligence1	of the Pupil	1	suffix	Intelligence	additional_intelligence:8:12	+{0} to Intelligence	ring,amulet,helmet,int_armour,str_int_armour,dex_int_armour,str_dex_int_armour,wand,dagger,claw,staff,sceptre,default	1000,1000,1000,1000,500,500,500,333,1000,500,500,500,0	r185
+mod	Intelligence2	of the Student	11	suffix	Intelligence	additional_intelligence:13:17	+{0} to Intelligence	ring,amulet,helmet,int_armour,str_int_armour,dex_int_armour,str_dex_int_armour,wand,dagger,claw,staff,sceptre,default	1000,1000,1000,1000,500,500,500,333,1000,500,500,500,0	r186
+mod	AllAttributes1	of the Clouds	1	suffix	AllAttributes	additional_all_attributes:1:4	+{0} to all Attributes	amulet,ring,default	800,400,0	r272
+mod	AllAttributes2	of the Sky	11	suffix	AllAttributes	additional_all_attributes:5:8	+{0} to all Attributes	amulet,ring,default	800,400,0	r273
+mod	IncreasedLife0	Hale	1	prefix	IncreasedLife	base_maximum_life:3:9	+{0} to maximum Life	fishing_rod,weapon,default	0,0,1000	r329
+mod	IncreasedLife1	Healthy	5	prefix	IncreasedLife	base_maximum_life:10:24	+{0} to maximum Life	fishing_rod,weapon,default	0,0,1000	r330
+mod	IncreasedLife2	Sanguine	11	prefix	IncreasedLife	base_maximum_life:25:39	+{0} to maximum Life	fishing_rod,weapon,default	0,0,1000	r331
+mod	IncreasedLifeEnhancedMod	Guatelitzi's	1	prefix	IncreasedLife	base_maximum_life:70:79,maximum_life_+%:3:5	+{0} to maximum Life|{1}% increased maximum Life	default	0	r355
+mod	IncreasedLifeEnhancedBodyMod___	Guatelitzi's	1	prefix	IncreasedLife	base_maximum_life:110:119,maximum_life_+%:8:10	+{0} to maximum Life|{1}% increased maximum Life	default	0	r356
+mod	IncreasedMana1	Beryl	1	prefix	IncreasedMana	base_maximum_mana:15:19	+{0} to maximum Mana	ring,amulet,int_armour,str_int_armour,dex_int_armour,str_dex_int_armour,belt,default	1000,1000,1000,1000,1000,1000,1000,0	r570
+mod	IncreasedMana2	Cobalt	11	prefix	IncreasedMana	base_maximum_mana:20:24	+{0} to maximum Mana	ring,amulet,int_armour,str_int_armour,dex_int_armour,str_dex_int_armour,belt,default	1000,1000,1000,1000,1000,1000,1000,0	r571
+mod	IncreasedManaEnhancedModPercent	Xopec's	1	prefix	IncreasedMana	base_maximum_mana:69:73,maximum_mana_+%:7:10	+{0} to maximum Mana|{1}% increased maximum Mana	default	0	r586
+mod	IncreasedManaEnhancedModOnHit_	Xopec's	1	prefix	IncreasedMana	base_maximum_mana:74:78,mana_gain_per_target:2:3	+{0} to maximum Mana|Gain {1} Mana per Enemy Hit with Attacks	default	0	r587
+mod	IncreasedManaEnhancedModRegen	Xopec's	1	prefix	IncreasedMana	base_maximum_mana:74:78,base_mana_regeneration_rate_per_minute:300:420	+{0} to maximum Mana|Regenerate {1/60} Mana per second	default	0	r588
+mod	IncreasedManaEnhancedModReservation	Xopec's	1	prefix	IncreasedMana	base_maximum_mana:69:73,mana_reservation_efficiency_-2%_per_1:-5:-3	+{0} to maximum Mana|{1}% reduced Mana Reservation Efficiency of Skills (x2)	default	0	r589
+mod	IncreasedManaEnhancedModCost	Xopec's	1	prefix	IncreasedMana,IncreaseFlatManaCost	base_maximum_mana:74:78,skill_mana_cost_+:-8:-6	+{0} to maximum Mana|+{1} to Total Mana Cost of Skills	default	0	r590
+mod	IncreasedManaWeapon1	Beryl	1	prefix	IncreasedMana	base_maximum_mana:30:39	+{0} to maximum Mana	sceptre,wand,claw,dagger,default	1000,1000,1000,1000,0	r591
+mod	IncreasedManaWeapon2__	Cobalt	11	prefix	IncreasedMana	base_maximum_mana:40:49	+{0} to maximum Mana	sceptre,wand,claw,dagger,default	1000,1000,1000,1000,0	r592
+mod	IncreasedManaTwoHandWeapon1	Beryl	1	prefix	IncreasedMana	base_maximum_mana:40:49	+{0} to maximum Mana	staff,default	1000,0	r603
+mod	IncreasedManaTwoHandWeapon2_	Cobalt	11	prefix	IncreasedMana	base_maximum_mana:50:59	+{0} to maximum Mana	staff,default	1000,0	r604
+mod	IncreasedEnergyShield1	Shining	3	prefix	IncreasedEnergyShield	base_maximum_energy_shield:1:3	+{0} to maximum Energy Shield	ring,amulet,belt,default	1000,1000,1000,0	r685
+mod	IncreasedEnergyShield2	Glimmering	11	prefix	IncreasedEnergyShield	base_maximum_energy_shield:4:8	+{0} to maximum Energy Shield	ring,amulet,belt,default	1000,1000,1000,0	r686
+mod	IncreasedEnergyShieldEnhancedModES	Guatelitzi's	1	prefix	IncreasedEnergyShield	base_maximum_energy_shield:44:47,maximum_energy_shield_+%:7:10	+{0} to maximum Energy Shield|{1}% increased maximum Energy Shield	default	0	r699
+mod	IncreasedEnergyShieldEnhancedModRegen_	Guatelitzi's	1	prefix	IncreasedEnergyShield	base_maximum_energy_shield:44:47,base_energy_shield_regeneration_rate_per_minute_%:24:24	+{0} to maximum Energy Shield|Regenerate {1/60}% of Energy Shield per second	default	0	r700
+mod	LocalIncreasedEnergyShield1	Shining	3	prefix	BaseLocalDefences	local_energy_shield:3:5	+{0} to maximum Energy Shield	int_armour,str_dex_int_armour,default	1000,166,0	r774
+mod	LocalIncreasedEnergyShield2	Glimmering	11	prefix	BaseLocalDefences	local_energy_shield:6:11	+{0} to maximum Energy Shield	int_armour,str_dex_int_armour,default	1000,166,0	r775
+mod	AddedPhysicalDamage1	Glinting	5	prefix	PhysicalDamage	attack_minimum_added_physical_damage:1:1,attack_maximum_added_physical_damage:2:2	Adds {0} to {1} Physical Damage to Attacks	ring,amulet,gloves,default	1000,1000,1000,0	r798
+mod	AddedPhysicalDamage2	Burnished	13	prefix	PhysicalDamage	attack_minimum_added_physical_damage:2:3,attack_maximum_added_physical_damage:4:5	Adds {0} to {1} Physical Damage to Attacks	ring,amulet,gloves,default	1000,1000,1000,0	r799
+mod	AddedPhysicalDamageQuiver1	Glinting	5	prefix	PhysicalDamage	attack_minimum_added_physical_damage:1:2,attack_maximum_added_physical_damage:3:3	Adds {0} to {1} Physical Damage to Attacks	quiver,default	500,0	r807
+mod	AddedPhysicalDamageQuiver2	Burnished	13	prefix	PhysicalDamage	attack_minimum_added_physical_damage:3:4,attack_maximum_added_physical_damage:6:8	Adds {0} to {1} Physical Damage to Attacks	quiver,default	500,0	r808
+mod	AddedFireDamage1	Heated	1	prefix	FireDamage	attack_minimum_added_fire_damage:1:1,attack_maximum_added_fire_damage:2:2	Adds {0} to {1} Fire Damage to Attacks	ring,amulet,gloves,default	500,500,500,0	r928
+mod	AddedFireDamage2	Smouldering	12	prefix	FireDamage	attack_minimum_added_fire_damage:3:5,attack_maximum_added_fire_damage:7:8	Adds {0} to {1} Fire Damage to Attacks	ring,amulet,gloves,default	500,500,500,0	r929
+mod	AddedFireDamageQuiver1	Heated	1	prefix	FireDamage	attack_minimum_added_fire_damage:1:2,attack_maximum_added_fire_damage:3:3	Adds {0} to {1} Fire Damage to Attacks	quiver,default	250,0	r937
+mod	AddedFireDamageQuiver2	Smouldering	12	prefix	FireDamage	attack_minimum_added_fire_damage:5:7,attack_maximum_added_fire_damage:10:12	Adds {0} to {1} Fire Damage to Attacks	quiver,default	250,0	r938
+mod	AddedColdDamage1	Frosted	2	prefix	ColdDamage	attack_minimum_added_cold_damage:1:1,attack_maximum_added_cold_damage:2:2	Adds {0} to {1} Cold Damage to Attacks	ring,amulet,gloves,default	500,500,500,0	r975
+mod	AddedColdDamage2	Chilled	13	prefix	ColdDamage	attack_minimum_added_cold_damage:3:4,attack_maximum_added_cold_damage:7:8	Adds {0} to {1} Cold Damage to Attacks	ring,amulet,gloves,default	500,500,500,0	r976
+mod	AddedColdDamageQuiver1	Frosted	2	prefix	ColdDamage	attack_minimum_added_cold_damage:1:2,attack_maximum_added_cold_damage:3:3	Adds {0} to {1} Cold Damage to Attacks	quiver,default	250,0	r984
+mod	AddedColdDamageQuiver2	Chilled	13	prefix	ColdDamage	attack_minimum_added_cold_damage:5:6,attack_maximum_added_cold_damage:9:10	Adds {0} to {1} Cold Damage to Attacks	quiver,default	250,0	r985
+mod	AddedLightningDamage1	Humming	3	prefix	LightningDamage	attack_minimum_added_lightning_damage:1:1,attack_maximum_added_lightning_damage:5:5	Adds {0} to {1} Lightning Damage to Attacks	ring,amulet,gloves,default	500,500,500,0	r1022
+mod	AddedLightningDamage2	Buzzing	13	prefix	LightningDamage	attack_minimum_added_lightning_damage:1:1,attack_maximum_added_lightning_damage:14:15	Adds {0} to {1} Lightning Damage to Attacks	ring,amulet,gloves,default	500,500,500,0	r1023
+mod	AddedLightningDamageQuiver1	Humming	3	prefix	LightningDamage	attack_minimum_added_lightning_damage:1:1,attack_maximum_added_lightning_damage:3:4	Adds {0} to {1} Lightning Damage to Attacks	quiver,default	250,0	r1031
+mod	AddedLightningDamageQuiver2	Buzzing	13	prefix	LightningDamage	attack_minimum_added_lightning_damage:2:2,attack_maximum_added_lightning_damage:16:18	Adds {0} to {1} Lightning Damage to Attacks	quiver,default	250,0	r1032
+mod	AddedFireDamageEnhancedMod	Topotante's	1	prefix	FireDamage,ConvertPhysicalToFire	attack_minimum_added_fire_damage:5:7,attack_maximum_added_fire_damage:11:13,base_physical_damage_%_to_convert_to_fire:25:25	Adds {0} to {1} Fire Damage to Attacks|{2}% of Physical Damage Converted to Fire Damage	default	0	r1082
+mod	AddedColdDamageEnhancedMod	Topotante's	1	prefix	ColdDamage,ConvertPhysicalToCold	attack_minimum_added_cold_damage:5:7,attack_maximum_added_cold_damage:10:12,base_physical_damage_%_to_convert_to_cold:25:25	Adds {0} to {1} Cold Damage to Attacks|{2}% of Physical Damage Converted to Cold Damage	default	0	r1083
+mod	AddedLightningDamageEnhancedMod	Topotante's	1	prefix	LightningDamage,ConvertPhysicalToLightning	attack_minimum_added_lightning_damage:1:2,attack_maximum_added_lightning_damage:22:23,base_physical_damage_%_to_convert_to_lightning:25:25	Adds {0} to {1} Lightning Damage to Attacks|{2}% of Physical Damage Converted to Lightning Damage	default	0	r1084
+mod	LifeLeech1	Remora's	9	prefix	LifeLeech	old_do_not_use_life_leech_from_physical_damage_%:1:2	{0}% of Physical Attack Damage Leeched as Life	default	0	r1085
+mod	ElementalDamagePercent1	Augur's	4	prefix	ElementalDamagePercent	elemental_damage_+%:4:8	{0}% increased Elemental Damage	default	0	r1219
+mod	LocalIncreasedPhysicalDamagePercentAndAccuracyRating1	Squire's	1	prefix	LocalIncreasedPhysicalDamagePercentAndAccuracyRating	local_physical_damage_+%:15:19,local_accuracy_rating:16:20	{0}% increased Physical Damage|+{1} to Accuracy Rating	weapon,default	1000,0	r1226
+mod	LocalIncreasedPhysicalDamagePercentAndAccuracyRating2	Journeyman's	11	prefix	LocalIncreasedPhysicalDamagePercentAndAccuracyRating	local_physical_damage_+%:20:24,local_accuracy_rating:21:46	{0}% increased Physical Damage|+{1} to Accuracy Rating	weapon,default	1000,0	r1227
+mod	LocalIncreasedPhysicalDamagePercent1	Heavy	1	prefix	LocalPhysicalDamagePercent	local_physical_damage_+%:40:49	{0}% increased Physical Damage	weapon,default	1000,0	r1234
+mod	LocalIncreasedPhysicalDamagePercent2	Serrated	11	prefix	LocalPhysicalDamagePercent	local_physical_damage_+%:50:64	{0}% increased Physical Damage	weapon,default	1000,0	r1235
+mod	LocalIncreasedPhysicalDamageEnhancedMod	Tacati's	1	prefix	LocalPhysicalDamagePercent	local_physical_damage_+%:155:169,physical_damage_%_to_add_as_chaos:9:10	{0}% increased Physical Damage|Gain {1}% of Physical Damage as Extra Chaos Damage	default	0	r1242
+mod	IncreasedPhysicalDamagePercent1	Heavy	4	prefix	PhysicalDamagePercent	physical_damage_+%:8:12	{0}% increased Global Physical Damage	default	0	r1269
+mod	LocalAddedPhysicalDamage1	Glinting	2	prefix	PhysicalDamage	local_minimum_added_physical_damage:1:1,local_maximum_added_physical_damage:2:3	Adds {0} to {1} Physical Damage	one_hand_weapon,default	1000,0	r1422
+mod	LocalAddedPhysicalDamage2	Burnished	13	prefix	PhysicalDamage	local_minimum_added_physical_damage:4:5,local_maximum_added_physical_damage:8:9	Adds {0} to {1} Physical Damage	one_hand_weapon,default	1000,0	r1423
+mod	LocalAddedPhysicalDamageTwoHand1	Glinting	2	prefix	PhysicalDamage	local_minimum_added_physical_damage:2:2,local_maximum_added_physical_damage:4:5	Adds {0} to {1} Physical Damage	two_hand_weapon,default	1000,0	r1433
+mod	LocalAddedPhysicalDamageTwoHand2	Burnished	13	prefix	PhysicalDamage	local_minimum_added_physical_damage:6:8,local_maximum_added_physical_damage:12:15	Adds {0} to {1} Physical Damage	two_hand_weapon,default	1000,0	r1434
+mod	LocalIncreasedEnergyShieldPercent1	Protective	3	prefix	DefencesPercent	local_energy_shield_+%:11:28	{0}% increased Energy Shield	int_armour,default	1000,0	r1454
+mod	LocalIncreasedPhysicalDamageReductionRatingPercent1	Reinforced	3	prefix	DefencesPercent	local_physical_damage_reduction_rating_+%:15:26	{0}% increased Armour	str_armour,default	1000,0	r1547
+mod	LocalIncreasedEvasionRatingPercent1	Shade's	3	prefix	DefencesPercent	local_evasion_rating_+%:15:26	{0}% increased Evasion Rating	dex_armour,default	1000,0	r1623
+mod	LocalIncreasedArmourAndEnergyShield1	Infixed	3	prefix	DefencesPercent	local_armour_and_energy_shield_+%:15:26	{0}% increased Armour and Energy Shield	str_int_armour,default	1000,0	r1695
+mod	LocalIncreasedArmourAndEvasion1	Scrapper's	3	prefix	DefencesPercent	local_armour_and_evasion_+%:15:26	{0}% increased Armour and Evasion	str_dex_armour,default	1000,0	r1753
+mod	LocalIncreasedEvasionAndEnergyShield1	Shadowy	3	prefix	DefencesPercent	local_evasion_and_energy_shield_+%:15:26	{0}% increased Evasion and Energy Shield	dex_int_armour,default	1000,0	r1809
+mod	LocalIncreasedArmourEvasionEnergyShield1	Shadowy	3	prefix	DefencesPercent	local_armour_and_evasion_and_energy_shield_+%:27:42	{0}% increased Armour, Evasion and Energy Shield	str_dex_int_armour,default	1000,0	r1868
+mod	LocalIncreasedEnergyShieldPercentAndStunRecovery1	Pixie's	3	prefix	DefencesPercentAndStunRecovery	local_energy_shield_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Energy Shield|{1}% increased Stun and Block Recovery	int_armour,default	1000,0	r1876
+mod	LocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery1	Beetle's	1	prefix	DefencesPercentAndStunRecovery	local_physical_damage_reduction_rating_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Armour|{1}% increased Stun and Block Recovery	str_armour,default	1000,0	r1885
+mod	LocalIncreasedEvasionRatingPercentAndStunRecovery1	Mosquito's	2	prefix	DefencesPercentAndStunRecovery	local_evasion_rating_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Evasion Rating|{1}% increased Stun and Block Recovery	dex_armour,default	1000,0	r1895
+mod	LocalIncreasedArmourAndEnergyShieldAndStunRecovery1	Pixie's	2	prefix	DefencesPercentAndStunRecovery	local_armour_and_energy_shield_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Armour and Energy Shield|{1}% increased Stun and Block Recovery	str_int_armour,default	1000,0	r1902
+mod	LocalIncreasedArmourAndEvasionAndStunRecovery1	Beetle's	2	prefix	DefencesPercentAndStunRecovery	local_armour_and_evasion_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Armour and Evasion|{1}% increased Stun and Block Recovery	str_dex_armour,default	1000,0	r1908
+mod	LocalIncreasedEvasionAndEnergyShieldAndStunRecovery1	Mosquito's	2	prefix	DefencesPercentAndStunRecovery	local_evasion_and_energy_shield_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Evasion and Energy Shield|{1}% increased Stun and Block Recovery	dex_int_armour,default	1000,0	r1914
+mod	LocalIncreasedArmourEvasionEnergyShieldStunRecovery1	Mosquito's	2	prefix	DefencesPercentAndStunRecovery	local_armour_and_evasion_and_energy_shield_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Armour, Evasion and Energy Shield|{1}% increased Stun and Block Recovery	str_dex_int_armour,default	1000,0	r1920
+mod	LocalAddedFireDamage1	Heated	1	prefix	FireDamage	local_minimum_added_fire_damage:1:2,local_maximum_added_fire_damage:3:4	Adds {0} to {1} Fire Damage	two_hand_weapon,rapier,sword,axe,sceptre,mace,wand,claw,dagger,default	0,2000,1200,1200,800,500,500,1200,1200,0	r1926
+mod	LocalAddedFireDamage2	Smouldering	11	prefix	FireDamage	local_minimum_added_fire_damage:8:10,local_maximum_added_fire_damage:15:18	Adds {0} to {1} Fire Damage	two_hand_weapon,rapier,sword,axe,sceptre,mace,wand,claw,dagger,default	0,2000,1200,1200,800,500,500,1200,1200,0	r1927
+mod	LocalAddedFireDamageEnhancedMod_	Topotante's	1	prefix	FireDamage	local_minimum_added_fire_damage:59:79,local_maximum_added_fire_damage:118:138,local_fire_penetration_%:13:15	Adds {0} to {1} Fire Damage|Attacks with this Weapon Penetrate {2}% Fire Resistance	default	0	r1938
+mod	LocalAddedFireDamageTwoHand1	Heated	1	prefix	FireDamage	local_minimum_added_fire_damage:3:5,local_maximum_added_fire_damage:6:7	Adds {0} to {1} Fire Damage	one_hand_weapon,bow,sword,axe,mace,staff,default	0,1400,1200,1200,500,600,0	r1939
+mod	LocalAddedFireDamageTwoHand2	Smouldering	11	prefix	FireDamage	local_minimum_added_fire_damage:14:20,local_maximum_added_fire_damage:29:33	Adds {0} to {1} Fire Damage	one_hand_weapon,bow,sword,axe,mace,staff,default	0,1400,1200,1200,500,600,0	r1940
+mod	LocalAddedFireDamageRanged1	Heated	1	prefix	FireDamage	local_minimum_added_fire_damage:3:5,local_maximum_added_fire_damage:6:7	Adds {0} to {1} Fire Damage	default	0	r1949
+mod	LocalAddedFireDamageRanged2	Smouldering	11	prefix	FireDamage	local_minimum_added_fire_damage:14:20,local_maximum_added_fire_damage:29:33	Adds {0} to {1} Fire Damage	default	0	r1950
+mod	LocalAddedFireDamageEnhancedTwoHandMod	Topotante's	1	prefix	FireDamage	local_minimum_added_fire_damage:109:147,local_maximum_added_fire_damage:220:256,local_fire_penetration_%:13:15	Adds {0} to {1} Fire Damage|Attacks with this Weapon Penetrate {2}% Fire Resistance	default	0	r1960
+mod	LocalAddedColdDamage1	Frosted	2	prefix	ColdDamage	local_minimum_added_cold_damage:1:2,local_maximum_added_cold_damage:3:4	Adds {0} to {1} Cold Damage	two_hand_weapon,rapier,deepwater_sword,sword,axe,sceptre,mace,wand,claw,dagger,default	0,2000,0,1200,1200,800,500,500,1200,1200,0	r1982
+mod	LocalAddedColdDamage2	Chilled	12	prefix	ColdDamage	local_minimum_added_cold_damage:7:9,local_maximum_added_cold_damage:14:16	Adds {0} to {1} Cold Damage	two_hand_weapon,rapier,deepwater_sword,sword,axe,sceptre,mace,wand,claw,dagger,default	0,2000,0,1200,1200,800,500,500,1200,1200,0	r1983
+mod	LocalAddedColdDamageEnhancedMod	Topotante's	1	prefix	ColdDamage	local_minimum_added_cold_damage:53:72,local_maximum_added_cold_damage:107:124,local_cold_penetration_%:13:15	Adds {0} to {1} Cold Damage|Attacks with this Weapon Penetrate {2}% Cold Resistance	default	0	r1993
+mod	LocalAddedColdDamageTwoHand1	Frosted	2	prefix	ColdDamage	local_minimum_added_cold_damage:2:3,local_maximum_added_cold_damage:6:7	Adds {0} to {1} Cold Damage	one_hand_weapon,bow,sword,axe,mace,staff,default	0,1400,1200,1200,500,600,0	r1994
+mod	LocalAddedColdDamageTwoHand2	Chilled	12	prefix	ColdDamage	local_minimum_added_cold_damage:12:17,local_maximum_added_cold_damage:26:30	Adds {0} to {1} Cold Damage	one_hand_weapon,bow,sword,axe,mace,staff,default	0,1400,1200,1200,500,600,0	r1995
+mod	LocalAddedColdDamageRanged1	Frosted	2	prefix	ColdDamage	local_minimum_added_cold_damage:2:3,local_maximum_added_cold_damage:6:7	Adds {0} to {1} Cold Damage	default	0	r2004
+mod	LocalAddedColdDamageRanged2	Chilled	12	prefix	ColdDamage	local_minimum_added_cold_damage:12:17,local_maximum_added_cold_damage:26:30	Adds {0} to {1} Cold Damage	default	0	r2005
+mod	LocalAddedColdDamageEnhancedTwoHandMod	Topotante's	1	prefix	ColdDamage	local_minimum_added_cold_damage:100:132,local_maximum_added_cold_damage:197:230,local_cold_penetration_%:13:15	Adds {0} to {1} Cold Damage|Attacks with this Weapon Penetrate {2}% Cold Resistance	default	0	r2015
+mod	LocalAddedLightningDamage1	Humming	3	prefix	LightningDamage	local_minimum_added_lightning_damage:1:1,local_maximum_added_lightning_damage:5:6	Adds {0} to {1} Lightning Damage	two_hand_weapon,rapier,deepwater_sword,sword,axe,sceptre,mace,wand,claw,dagger,default	0,2000,0,1200,1200,800,500,500,1200,1200,0	r2035
+mod	LocalAddedLightningDamage2	Buzzing	13	prefix	LightningDamage	local_minimum_added_lightning_damage:2:2,local_maximum_added_lightning_damage:25:29	Adds {0} to {1} Lightning Damage	two_hand_weapon,rapier,deepwater_sword,sword,axe,sceptre,mace,wand,claw,dagger,default	0,2000,0,1200,1200,800,500,500,1200,1200,0	r2036
+mod	LocalAddedLightningDamageEnhancedMod	Topotante's	1	prefix	LightningDamage	local_minimum_added_lightning_damage:7:17,local_maximum_added_lightning_damage:198:224,local_lightning_penetration_%:13:15	Adds {0} to {1} Lightning Damage|Attacks with this Weapon Penetrate {2}% Lightning Resistance	default	0	r2046
+mod	LocalAddedLightningDamageTwoHand1_	Humming	3	prefix	LightningDamage	local_minimum_added_lightning_damage:2:2,local_maximum_added_lightning_damage:10:11	Adds {0} to {1} Lightning Damage	one_hand_weapon,bow,sword,axe,mace,staff,default	0,1400,1200,1200,500,600,0	r2047
+mod	LocalAddedLightningDamageTwoHand2	Buzzing	13	prefix	LightningDamage	local_minimum_added_lightning_damage:3:3,local_maximum_added_lightning_damage:46:53	Adds {0} to {1} Lightning Damage	one_hand_weapon,bow,sword,axe,mace,staff,default	0,1400,1200,1200,500,600,0	r2048
+mod	LocalAddedLightningDamageRanged1	Humming	3	prefix	LightningDamage	local_minimum_added_lightning_damage:2:2,local_maximum_added_lightning_damage:10:11	Adds {0} to {1} Lightning Damage	default	0	r2057
+mod	LocalAddedLightningDamageRanged2	Buzzing	13	prefix	LightningDamage	local_minimum_added_lightning_damage:3:3,local_maximum_added_lightning_damage:46:53	Adds {0} to {1} Lightning Damage	default	0	r2058
+mod	LocalAddedLightningDamageEnhancedTwoHandMod	Topotante's	1	prefix	LightningDamage	local_minimum_added_lightning_damage:12:31,local_maximum_added_lightning_damage:367:415,local_lightning_penetration_%:13:15	Adds {0} to {1} Lightning Damage|Attacks with this Weapon Penetrate {2}% Lightning Resistance	default	0	r2068
+mod	IncreasedPhysicalDamageReductionRatingPercent1	Reinforced	2	prefix	IncreasedPhysicalDamageReductionRatingPercent	physical_damage_reduction_rating_+%:4:8	{0}% increased Armour	amulet,default	1000,0	r2082
+mod	IncreasedEvasionRatingPercent1	Agile	2	prefix	EvasionRatingPercent	evasion_rating_+%:4:8	{0}% increased Evasion Rating	amulet,default	1000,0	r2093
+mod	IncreasedEnergyShieldPercent1	Protective	3	prefix	EnergyShieldPercent	maximum_energy_shield_+%:2:4	{0}% increased maximum Energy Shield	amulet,default	1000,0	r2104
+mod	IncreasedEvasionRating1	Agile	1	prefix	IncreasedEvasionRating	base_evasion_rating:3:10	+{0} to Evasion Rating	ring,default	1000,0	r2126
+mod	LocalIncreasedEvasionRating1	Agile	1	prefix	BaseLocalDefences	local_base_evasion_rating:6:12	+{0} to Evasion Rating	dex_armour,str_dex_int_armour,default	1000,166,0	r2150
+mod	LocalIncreasedEvasionRating2	Dancer's	11	prefix	BaseLocalDefences	local_base_evasion_rating:13:35	+{0} to Evasion Rating	dex_armour,str_dex_int_armour,default	1000,166,0	r2151
+mod	IncreasedPhysicalDamageReductionRating1	Lacquered	1	prefix	IncreasedPhysicalDamageReductionRating	base_physical_damage_reduction_rating:3:10	+{0} to Armour	belt,default	1000,0	r2177
+mod	LocalIncreasedPhysicalDamageReductionRating1	Lacquered	1	prefix	BaseLocalDefences	local_base_physical_damage_reduction_rating:6:12	+{0} to Armour	str_armour,str_dex_int_armour,default	1000,166,0	r2206
+mod	LocalIncreasedPhysicalDamageReductionRating2	Studded	11	prefix	BaseLocalDefences	local_base_physical_damage_reduction_rating:13:35	+{0} to Armour	str_armour,str_dex_int_armour,default	1000,166,0	r2207
+mod	LocalBaseArmourAndEvasionRating1	Supple	1	prefix	BaseLocalDefences	local_base_physical_damage_reduction_rating:5:9,local_base_evasion_rating:5:9	+{0} to Armour|+{1} to Evasion Rating	str_dex_armour,str_dex_int_armour,default	1000,166,0	r2227
+mod	LocalBaseArmourAndEnergyShield1	Blessed	1	prefix	BaseLocalDefences	local_base_physical_damage_reduction_rating:5:9,local_energy_shield:3:4	+{0} to Armour|+{1} to maximum Energy Shield	str_int_armour,str_dex_int_armour,default	1000,166,0	r2235
+mod	LocalBaseEvasionRatingAndEnergyShield1	Will-o-wisp's	1	prefix	BaseLocalDefences	local_base_evasion_rating:5:9,local_energy_shield:3:4	+{0} to Evasion Rating|+{1} to maximum Energy Shield	dex_int_armour,str_dex_int_armour,default	1000,166,0	r2243
+mod	MovementVelocity1	Runner's	1	prefix	MovementVelocity	base_movement_velocity_+%:10:10	{0}% increased Movement Speed	boots,default	1000,0	r2279
+mod	MovementVelocity2Royale	Sprinter's	5	prefix	MovementVelocity	base_movement_velocity_+%:15:25	{0}% increased Movement Speed	boots,default	1000,0	r2281
+mod	MovementVelocityEnhancedModSpeed	Matatl's	1	prefix	MovementVelocity	base_movement_velocity_+%:30:30,enchantment_boots_movement_speed_+%_when_not_hit_for_4_seconds:5:5	{0}% increased Movement Speed|{1}% increased Movement Speed if you have not been Hit Recently	default	0	r2287
+mod	MovementVelocityEnhancedModDodge_	Matatl's	1	prefix	MovementVelocity	base_movement_velocity_+%:30:30,base_avoid_bleed_%:10:15	{0}% increased Movement Speed|{1}% chance to Avoid Bleeding	default	0	r2288
+mod	MovementVelocityEnhancedModSpellDodge_	Matatl's	1	prefix	MovementVelocity	base_movement_velocity_+%:30:30,base_avoid_poison_%:10:15	{0}% increased Movement Speed|{1}% chance to Avoid being Poisoned	default	0	r2289
+mod	SpellDamage1	Chanter's	5	prefix	SpellDamage	spell_damage_+%:3:7	{0}% increased Spell Damage	amulet,default	1000,0	r2412
+mod	SpellDamageOnWeapon1	Apprentice's	2	prefix	WeaponCasterDamagePrefix	spell_damage_+%:10:19	{0}% increased Spell Damage	attack_dagger,focus,wand,sceptre,dagger,default	0,1500,1500,1500,1500,0	r2461
+mod	SpellDamageOnWeapon2	Adept's	11	prefix	WeaponCasterDamagePrefix	spell_damage_+%:20:29	{0}% increased Spell Damage	attack_dagger,focus,wand,sceptre,dagger,default	0,1500,1500,1500,1500,0	r2462
+mod	SpellDamageOnWeaponEnhancedMod	Tacati's	1	prefix	WeaponCasterDamagePrefix	spell_damage_+%:70:74,non_chaos_damage_to_add_as_chaos_damage_%:5:5	{0}% increased Spell Damage|Gain {1}% of Non-Chaos Damage as extra Chaos Damage	default	0	r2472
+mod	SpellDamageOnTwoHandWeapon1	Apprentice's	2	prefix	WeaponCasterDamagePrefix	spell_damage_+%:18:34	{0}% increased Spell Damage	attack_staff,staff,default	0,1500,0	r2473
+mod	SpellDamageOnTwoHandWeapon2	Adept's	11	prefix	WeaponCasterDamagePrefix	spell_damage_+%:35:52	{0}% increased Spell Damage	attack_staff,staff,default	0,1500,0	r2474
+mod	SpellDamageOnTwoHandWeaponEnhancedMod	Tacati's	1	prefix	WeaponCasterDamagePrefix	spell_damage_+%:123:130,non_chaos_damage_to_add_as_chaos_damage_%:5:5	{0}% increased Spell Damage|Gain {1}% of Non-Chaos Damage as extra Chaos Damage	default	0	r2484
+mod	SpellDamageAndManaOnWeapon1	Caster's	2	prefix	SpellDamageAndMana	spell_damage_+%:8:12,base_maximum_mana:17:20	{0}% increased Spell Damage|+{1} to maximum Mana	attack_dagger,wand,sceptre,dagger,default	0,1000,750,750,0	r2510
+mod	SpellDamageAndManaOnWeapon2	Conjuror's	11	prefix	SpellDamageAndMana	spell_damage_+%:13:18,base_maximum_mana:21:24	{0}% increased Spell Damage|+{1} to maximum Mana	attack_dagger,wand,sceptre,dagger,default	0,1000,750,750,0	r2511
+mod	SpellDamageAndManaOnTwoHandWeapon1	Caster's	2	prefix	SpellDamageAndMana	spell_damage_+%:14:22,base_maximum_mana:26:30	{0}% increased Spell Damage|+{1} to maximum Mana	attack_staff,staff,default	0,1500,0	r2517
+mod	SpellDamageAndManaOnTwoHandWeapon2	Conjuror's	11	prefix	SpellDamageAndMana	spell_damage_+%:23:32,base_maximum_mana:31:35	{0}% increased Spell Damage|+{1} to maximum Mana	attack_staff,staff,default	0,1500,0	r2518
+mod	TrapDamageOnWeaponEnhancedMod	Matatl's	1	prefix	WeaponCasterDamagePrefix	trap_damage_+%:90:95	{0}% increased Trap Damage	default	0	r2524
+mod	TrapDamageOnTwoHandWeaponEnhancedMod	Matatl's	1	prefix	WeaponCasterDamagePrefix	trap_damage_+%:158:166	{0}% increased Trap Damage	default	0	r2525
+mod	TrapThrowSpeedEnhancedMod	of Matatl	1	suffix	IncreasedCastSpeed	trap_throwing_speed_+%:20:22	{0}% increased Trap Throwing Speed	default	0	r2526
+mod	TrapCooldownRecoveryAndDurationEnhancedMod	of Matatl	1	suffix	TrapCooldownRecovery	placing_traps_cooldown_recovery_+%:14:15,trap_duration_+%:17:20	{0}% increased Cooldown Recovery Rate for throwing Traps|{1}% increased Trap Duration	default	0	r2527
+mod	TrapAreaOfEffectEnhancedMod_	of Matatl	1	suffix	AreaOfEffect	trap_skill_area_of_effect_+%:22:25	Skills used by Traps have {0}% increased Area of Effect	default	0	r2528
+mod	LocalIncreaseSocketedTrapGemLevelEnhancedMod_	Matatl's	1	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_trap_gem_level_+:2:2	+{0} to Level of Socketed Trap Gems	default	0	r2559
+mod	MinionDamageOnWeaponEnhancedMod__	Citaqualotl's	1	prefix	WeaponCasterDamagePrefix	minion_damage_+%:90:95	Minions deal {0}% increased Damage	default	0	r2560
+mod	MinionDamageOnTwoHandWeaponEnhancedMod	Citaqualotl's	1	prefix	WeaponCasterDamagePrefix	minion_damage_+%:133:138	Minions deal {0}% increased Damage	default	0	r2561
+mod	MinionAttackAndCastSpeedEnhancedMod	of Citaqualotl	1	suffix	MinionAttackSpeedAndCastSpeed	minion_attack_speed_+%:13:15,minion_cast_speed_+%:13:15	Minions have {0}% increased Attack Speed|Minions have {1}% increased Cast Speed	default	0	r2562
+mod	MinionDurationEnhancedMod_	of Citaqualotl	1	suffix	MinionDuration	base_minion_duration_+%:17:20	{0}% increased Minion Duration	default	0	r2563
+mod	LocalIncreaseSocketedMinionGemLevelEnhancedMod	Citaqualotl's	1	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_minion_gem_level_+:2:2	+{0} to Level of Socketed Minion Gems	default	0	r2564
+mod	FireDamagePrefixOnWeapon1	Searing	2	prefix	WeaponCasterDamagePrefix	fire_damage_+%:10:19	{0}% increased Fire Damage	focus,wand,sceptre,default	500,500,500,0	r2565
+mod	FireDamagePrefixOnWeapon2	Sizzling	11	prefix	WeaponCasterDamagePrefix	fire_damage_+%:20:29	{0}% increased Fire Damage	focus,wand,sceptre,default	500,500,500,0	r2566
+mod	FireDamagePrefixOnTwoHandWeapon1	Searing	2	prefix	WeaponCasterDamagePrefix	fire_damage_+%:18:34	{0}% increased Fire Damage	attack_staff,staff,default	0,500,0	r2573
+mod	FireDamagePrefixOnTwoHandWeapon2___	Sizzling	11	prefix	WeaponCasterDamagePrefix	fire_damage_+%:35:52	{0}% increased Fire Damage	attack_staff,staff,default	0,500,0	r2574
+mod	FireDamagePrefixOnWeaponEnhancedMod	Topotante's	1	prefix	WeaponCasterDamagePrefix	fire_damage_+%:75:79,spell_minimum_added_fire_damage:15:20,spell_maximum_added_fire_damage:30:35	Adds {1} to {2} Fire Damage to Spells|{0}% increased Fire Damage	default	0	r2581
+mod	FireDamagePrefixOnTwoHandWeaponEnhancedMod	Topotante's	1	prefix	WeaponCasterDamagePrefix	fire_damage_+%:131:138,spell_minimum_added_fire_damage:20:27,spell_maximum_added_fire_damage:41:48	Adds {1} to {2} Fire Damage to Spells|{0}% increased Fire Damage	default	0	r2582
+mod	ColdDamagePrefixOnWeapon1	Bitter	2	prefix	WeaponCasterDamagePrefix	cold_damage_+%:10:19	{0}% increased Cold Damage	focus,wand,sceptre,default	500,500,500,0	r2583
+mod	ColdDamagePrefixOnWeapon2	Biting	11	prefix	WeaponCasterDamagePrefix	cold_damage_+%:20:29	{0}% increased Cold Damage	focus,wand,sceptre,default	500,500,500,0	r2584
+mod	ColdDamagePrefixOnTwoHandWeapon1	Bitter	2	prefix	WeaponCasterDamagePrefix	cold_damage_+%:18:34	{0}% increased Cold Damage	attack_staff,staff,default	0,500,0	r2591
+mod	ColdDamagePrefixOnTwoHandWeapon2	Biting	11	prefix	WeaponCasterDamagePrefix	cold_damage_+%:35:52	{0}% increased Cold Damage	attack_staff,staff,default	0,500,0	r2592
+mod	ColdDamagePrefixOnWeaponEnhancedMod	Topotante's	1	prefix	WeaponCasterDamagePrefix	cold_damage_+%:75:79,spell_minimum_added_cold_damage:12:16,spell_maximum_added_cold_damage:25:29	Adds {1} to {2} Cold Damage to Spells|{0}% increased Cold Damage	default	0	r2599
+mod	ColdDamagePrefixOnTwoHandWeaponEnhancedMod	Topotante's	1	prefix	WeaponCasterDamagePrefix	cold_damage_+%:131:138,spell_minimum_added_cold_damage:19:25,spell_maximum_added_cold_damage:37:44	Adds {1} to {2} Cold Damage to Spells|{0}% increased Cold Damage	default	0	r2600
+mod	LightningDamagePrefixOnWeapon1_	Charged	2	prefix	WeaponCasterDamagePrefix	lightning_damage_+%:10:19	{0}% increased Lightning Damage	focus,wand,sceptre,default	500,500,500,0	r2601
+mod	LightningDamagePrefixOnWeapon2	Hissing	11	prefix	WeaponCasterDamagePrefix	lightning_damage_+%:20:29	{0}% increased Lightning Damage	focus,wand,sceptre,default	500,500,500,0	r2602
+mod	LightningDamagePrefixOnTwoHandWeapon1	Charged	2	prefix	WeaponCasterDamagePrefix	lightning_damage_+%:18:34	{0}% increased Lightning Damage	attack_staff,staff,default	0,500,0	r2609
+mod	LightningDamagePrefixOnTwoHandWeapon2	Hissing	11	prefix	WeaponCasterDamagePrefix	lightning_damage_+%:35:52	{0}% increased Lightning Damage	attack_staff,staff,default	0,500,0	r2610
+mod	LightningDamagePrefixOnWeaponEnhancedMod_	Topotante's	1	prefix	WeaponCasterDamagePrefix	lightning_damage_+%:75:79,spell_minimum_added_lightning_damage:1:4,spell_maximum_added_lightning_damage:53:56	Adds {1} to {2} Lightning Damage to Spells|{0}% increased Lightning Damage	default	0	r2617
+mod	LightningDamagePrefixOnTwoHandWeaponEnhancedMod	Topotante's	1	prefix	WeaponCasterDamagePrefix	lightning_damage_+%:131:138,spell_minimum_added_lightning_damage:2:6,spell_maximum_added_lightning_damage:79:84	Adds {1} to {2} Lightning Damage to Spells|{0}% increased Lightning Damage	default	0	r2618
+mod	WeaponElementalDamage1	Catalysing	4	prefix	IncreasedWeaponElementalDamagePercent	elemental_damage_with_attack_skills_+%:5:10	{0}% increased Elemental Damage with Attack Skills	ring,amulet,belt,default	300,300,300,0	r2619
+mod	WeaponElementalDamageOnWeapons1_	Catalysing	4	prefix	IncreasedWeaponElementalDamagePercent	elemental_damage_with_attack_skills_+%:11:20	{0}% increased Elemental Damage with Attack Skills	one_hand_weapon,default	300,0	r2632
+mod	WeaponElementalDamageOnTwohandWeapon1	Catalysing	4	prefix	IncreasedWeaponElementalDamagePercent	elemental_damage_with_attack_skills_+%:19:34	{0}% increased Elemental Damage with Attack Skills	two_hand_weapon,default	300,0	r2638
+mod	ManaLeech1	Thirsty	9	prefix	ManaLeech	old_do_not_use_mana_leech_from_physical_damage_%:1:2	{0}% of Physical Attack Damage Leeched as Mana	default	0	r2661
+mod	ItemFoundQuantityIncrease1	of Collecting	2	suffix	ItemFoundQuantityIncrease	base_item_found_quantity_+%:4:8	{0}% increased Quantity of Items found	default	0	r2697
+mod	ItemFoundRarityIncrease1	of Plunder	3	suffix	ItemFoundRarityIncrease	base_item_found_rarity_+%:6:10	{0}% increased Rarity of Items found	ring,amulet,gloves,boots,helmet,default	1000,1000,1000,1000,1000,0	r2710
+mod	IncreasedCastSpeed1	of Talent	2	suffix	IncreasedCastSpeed	base_cast_speed_+%:5:8	{0}% increased Cast Speed	wand,staff,attack_dagger,dagger,sceptre,ring,amulet,default	1000,0,0,1000,1000,800,800,0	r2762
+mod	IncreasedCastSpeed2Royale	of Nimbleness	4	suffix	IncreasedCastSpeed	base_cast_speed_+%:8:15	{0}% increased Cast Speed	wand,staff,sceptre,amulet,focus,str_int_shield,dex_int_shield,gloves,default	1000,0,1000,800,1000,1000,1000,500,0	r2764
+mod	IncreasedCastSpeedTwoHand1_	of Talent	2	suffix	IncreasedCastSpeed	base_cast_speed_+%:8:13	{0}% increased Cast Speed	attack_staff,staff,default	0,1000,0	r2771
+mod	IncreasedCastSpeedEnhancedMod_	of Tacati	1	suffix	IncreasedCastSpeed	base_cast_speed_+%:29:32,spell_minimum_added_chaos_damage:17:24,spell_maximum_added_chaos_damage:36:40	Adds {1} to {2} Chaos Damage to Spells|{0}% increased Cast Speed	default	0	r2779
+mod	IncreasedCastSpeedTwoHandEnhancedMod	of Tacati	1	suffix	IncreasedCastSpeed	base_cast_speed_+%:44:49,spell_minimum_added_chaos_damage:24:32,spell_maximum_added_chaos_damage:49:57	Adds {1} to {2} Chaos Damage to Spells|{0}% increased Cast Speed	default	0	r2780
+mod	IncreasedCastSpeedFishing	of Casting	10	suffix	IncreasedCastSpeed	base_cast_speed_+%:24:28	{0}% increased Cast Speed	fishing_rod,default	1000,0	r2847
+mod	LocalIncreasedAttackSpeed1	of Skill	1	suffix	IncreasedAttackSpeed	local_attack_speed_+%:5:7	{0}% increased Attack Speed	weapon,default	1000,0	r2850
+mod	LocalIncreasedAttackSpeed2	of Ease	11	suffix	IncreasedAttackSpeed	local_attack_speed_+%:8:10	{0}% increased Attack Speed	weapon,default	1000,0	r2851
+mod	LocalIncreasedAttackSpeed2Royale____	of Ease	4	suffix	IncreasedAttackSpeed	local_attack_speed_+%:15:25	{0}% increased Attack Speed	weapon,default	1000,0	r2852
+mod	LocalIncreasedAttackSpeedEnhancedMod	of Tacati	1	suffix	IncreasedAttackSpeed	local_attack_speed_+%:26:27,local_minimum_added_chaos_damage:23:36,local_maximum_added_chaos_damage:49:61	Adds {1} to {2} Chaos Damage|{0}% increased Attack Speed	default	0	r2864
+mod	LocalIncreasedAttackSpeedRangedEnhancedMod_	of Tacati	1	suffix	IncreasedAttackSpeed	local_attack_speed_+%:14:16,local_minimum_added_chaos_damage:23:36,local_maximum_added_chaos_damage:49:61	Adds {1} to {2} Chaos Damage|{0}% increased Attack Speed	default	0	r2865
+mod	IncreasedAttackSpeed1	of Skill	1	suffix	IncreasedAttackSpeed	attack_speed_+%:5:7	{0}% increased Attack Speed	ring,gloves,quiver,dex_shield,str_dex_shield,dex_int_shield,default	500,500,500,500,500,500,0	r2972
+mod	IncreasedAttackSpeed2	of Ease	11	suffix	IncreasedAttackSpeed	attack_speed_+%:8:10	{0}% increased Attack Speed	gloves,quiver,dex_shield,str_dex_shield,dex_int_shield,default	500,500,500,500,500,0	r2973
+mod	IncreasedAttackSpeed2Royale	of Ease	4	suffix	IncreasedAttackSpeed	attack_speed_+%:8:15	{0}% increased Attack Speed	gloves,quiver,dex_shield,str_dex_shield,dex_int_shield,default	500,500,500,500,500,0	r2974
+mod	IncreasedAccuracy1	of Calm	1	suffix	IncreasedAccuracy	accuracy_rating:5:15	+{0} to Accuracy Rating	gloves,helmet,ring,amulet,quiver,dex_shield,default	0,0,0,0,0,0,0	r3031
+mod	IncreasedAccuracy2	of Steadiness	12	suffix	IncreasedAccuracy	accuracy_rating:16:60	+{0} to Accuracy Rating	gloves,helmet,ring,amulet,quiver,dex_shield,default	0,0,0,0,0,0,0	r3032
+mod	IncreasedAccuracyNew1_	of Steadiness	1	suffix	IncreasedAccuracy	accuracy_rating:50:100	+{0} to Accuracy Rating	gloves,helmet,ring,amulet,quiver,dex_shield,str_dex_shield,dex_int_shield,default	600,600,600,600,600,600,600,600,0	r3042
+mod	LifeRegeneration1	of the Newt	1	suffix	LifeRegeneration	base_life_regeneration_rate_per_minute:60:120	Regenerate {0/60} Life per second	fishing_rod,weapon,quiver,default	0,0,0,1000	r3080
+mod	LifeRegeneration2	of the Lizard	7	suffix	LifeRegeneration	base_life_regeneration_rate_per_minute:126:480	Regenerate {0/60} Life per second	fishing_rod,weapon,quiver,default	0,0,0,1000	r3081
+mod	LifeRegenerationEnhancedMod	of Guatelitzi	1	suffix	LifeRegeneration	base_life_regeneration_rate_per_minute:961:1200,life_regeneration_rate_per_minute_%:24:24	Regenerate {0/60} Life per second|Regenerate {1/60}% of Life per second	default	0	r3096
+mod	ManaRegeneration1	of Excitement	2	suffix	ManaRegeneration	mana_regeneration_rate_+%:10:19	{0}% increased Mana Regeneration Rate	ring,amulet,focus,sceptre,wand,claw,dagger,str_int_shield,dex_int_shield,default	1000,1000,1000,1000,1000,1000,1000,1000,1000,0	r3117
+mod	ManaRegenerationTwoHand1	of Excitement	2	suffix	ManaRegeneration	mana_regeneration_rate_+%:20:32	{0}% increased Mana Regeneration Rate	staff,default	1000,0	r3123
+mod	StunThresholdReduction1	of the Pugilist	5	suffix	StunThresholdReduction	base_stun_threshold_reduction_+%:5:7	{0}% reduced Enemy Stun Threshold	mace,attack_staff,sword,axe,belt,default	1000,1000,1000,1000,1000,0	r3174
+mod	CriticalStrikeChance1	of Needling	5	suffix	CriticalStrikeChanceIncrease	critical_strike_chance_+%:10:14	{0}% increased Global Critical Strike Chance	weapon,amulet,default	0,1000,0	r3198
+mod	CriticalStrikeChanceWithBows1_	of Needling	5	suffix	CriticalStrikeChanceIncrease	bow_critical_strike_chance_+%:10:14	{0}% increased Critical Strike Chance with Bows	quiver,default	1000,0	r3205
+mod	FireResist1	of the Whelpling	1	suffix	FireResistance	base_fire_damage_resistance_%:6:11	+{0}% to Fire Resistance	armour,ring,amulet,belt,quiver,default	1000,1000,1000,1000,1000,0	r3292
+mod	FireResist2	of the Salamander	12	suffix	FireResistance	base_fire_damage_resistance_%:12:17	+{0}% to Fire Resistance	armour,ring,amulet,belt,quiver,default	1000,1000,1000,1000,1000,0	r3293
+mod	ColdResist1	of the Inuit	1	suffix	ColdResistance	base_cold_damage_resistance_%:6:11	+{0}% to Cold Resistance	armour,ring,amulet,belt,quiver,default	1000,1000,1000,1000,1000,0	r3368
+mod	LightningResist1	of the Cloud	1	suffix	LightningResistance	base_lightning_damage_resistance_%:6:11	+{0}% to Lightning Resistance	armour,ring,amulet,belt,quiver,default	1000,1000,1000,1000,1000,0	r3459
+mod	LightningResist2	of the Squall	13	suffix	LightningResistance	base_lightning_damage_resistance_%:12:17	+{0}% to Lightning Resistance	armour,ring,amulet,belt,quiver,default	1000,1000,1000,1000,1000,0	r3460
+mod	FireResistEnhancedModPhys_	of Puhuarte	1	suffix	FireResistance,PhysicalDamageTakenAsElement	base_fire_damage_resistance_%:46:48,physical_damage_taken_%_as_fire:9:10	+{0}% to Fire Resistance|{1}% of Physical Damage from Hits taken as Fire Damage	default	0	r3524
+mod	ColdResistEnhancedModPhys	of Puhuarte	1	suffix	ColdResistance,PhysicalDamageTakenAsElement	base_cold_damage_resistance_%:46:48,physical_damage_taken_%_as_cold:9:10	+{0}% to Cold Resistance|{1}% of Physical Damage from Hits taken as Cold Damage	default	0	r3525
+mod	LightningResistEnhancedModPhys	of Puhuarte	1	suffix	LightningResistance,PhysicalDamageTakenAsElement	base_lightning_damage_resistance_%:46:48,physical_damage_taken_%_as_lightning:9:10	+{0}% to Lightning Resistance|{1}% of Physical Damage from Hits taken as Lightning Damage	default	0	r3526
+mod	FireResistEnhancedModLeech	of Puhuarte	1	suffix	FireResistance	base_fire_damage_resistance_%:46:48,base_life_leech_from_fire_damage_permyriad:40:40	+{0}% to Fire Resistance|{1/100}% of Fire Damage Leeched as Life	default	0	r3527
+mod	ColdResistEnhancedModLeech	of Puhuarte	1	suffix	ColdResistance	base_cold_damage_resistance_%:46:48,base_life_leech_from_cold_damage_permyriad:40:40	+{0}% to Cold Resistance|{1/100}% of Cold Damage Leeched as Life	default	0	r3528
+mod	LightningResistEnhancedModLeech_	of Puhuarte	1	suffix	LightningResistance	base_lightning_damage_resistance_%:46:48,base_life_leech_from_lightning_damage_permyriad:40:40	+{0}% to Lightning Resistance|{1/100}% of Lightning Damage Leeched as Life	default	0	r3529
+mod	FireResistEnhancedModAilments	of Puhuarte	1	suffix	FireResistance	base_fire_damage_resistance_%:46:48,global_minimum_added_fire_damage_vs_burning_enemies:45:52,global_maximum_added_fire_damage_vs_burning_enemies:75:78	Adds {1} to {2} Fire Damage against Burning Enemies|+{0}% to Fire Resistance	default	0	r3530
+mod	ColdResistEnhancedModAilments__	of Puhuarte	1	suffix	ColdResistance	base_cold_damage_resistance_%:46:48,damage_+%_vs_chilled_enemies:30:50	+{0}% to Cold Resistance|{1}% increased Damage with Hits against Chilled Enemies	default	0	r3531
+mod	LightningResistEnhancedModAilments	of Puhuarte	1	suffix	LightningResistance	base_lightning_damage_resistance_%:46:48,critical_strike_chance_+%_vs_shocked_enemies:40:60	+{0}% to Lightning Resistance|{1}% increased Critical Strike Chance against Shocked Enemies	default	0	r3532
+mod	ChaosResistEnhancedMod_	of Tacati	1	suffix	ChaosResistance	base_chaos_damage_resistance_%:31:35,chaos_damage_taken_over_time_+%:-10:-9	+{0}% to Chaos Resistance|{1}% increased Chaos Damage taken over time	default	0	r3539
+mod	AllResistances1	of the Crystal	12	suffix	AllResistances	base_resist_all_elements_%:3:5	+{0}% to all Elemental Resistances	shield,ring,amulet,default	1000,1000,1000,0	r3610
+mod	CriticalMultiplier1	of Ire	8	suffix	CriticalStrikeMultiplier	base_critical_strike_multiplier_+:8:12	+{0}% to Global Critical Strike Multiplier	weapon,amulet,default	0,1000,0	r3704
+mod	CriticalMultiplierWithBows1	of Ire	8	suffix	CriticalStrikeMultiplier	bow_critical_strike_multiplier_+:8:12	+{0}% to Critical Strike Multiplier with Bows	quiver,default	1000,0	r3710
+mod	StunRecovery1	of Thick Skin	1	suffix	StunRecovery	base_stun_recovery_+%:11:13	{0}% increased Stun and Block Recovery	gloves,armour,belt,default	0,1000,1000,0	r3745
+mod	StunDuration1	of Impact	5	suffix	StunDurationIncreasePercent	base_stun_duration_+%:11:15	{0}% increased Stun Duration on Enemies	mace,attack_staff,sword,axe,belt,quiver,bow,default	1000,1000,1000,1000,1000,1000,1000,0	r3771
+mod	SpellCriticalStrikeChance1	of Menace	11	suffix	SpellCriticalStrikeChanceIncrease	spell_critical_strike_chance_+%:40:49	{0}% increased Critical Strike Chance for Spells	attack_dagger,focus,str_int_shield,dex_int_shield,wand,sceptre,dagger,default	0,1000,1000,1000,1000,1000,1000,0	r3792
+mod	SpellCriticalStrikeChanceTwoHand1	of Menace	11	suffix	SpellCriticalStrikeChanceIncrease	spell_critical_strike_chance_+%:60:74	{0}% increased Critical Strike Chance for Spells	attack_staff,staff,default	0,1000,0	r3799
+mod	LifeGainPerTarget1	of Rejuvenation	8	suffix	LifeGainPerTarget	base_life_gain_per_target:2:2	Gain {0} Life per Enemy Hit with Attacks	amulet,ring,gloves,default	1000,1000,1000,0	r3838
+mod	LifeGainPerTargetLocal1	of Rejuvenation	8	suffix	LifeGainPerTarget	local_life_gain_per_target:2:3	Grants {0} Life per Enemy Hit	weapon,default	500,0	r3843
+mod	FireDamagePercent1	of Embers	8	suffix	FireDamagePercentage	fire_damage_+%:10:12	{0}% increased Fire Damage	wand,sceptre,ring,amulet,default	0,0,500,500,0	r3884
+mod	FireDamagePercentTwoHand1	of Embers	8	suffix	FireDamagePercentage	fire_damage_+%:18:22	{0}% increased Fire Damage	staff,default	0,0	r3890
+mod	ColdDamagePercent1	of Snow	12	suffix	ColdDamagePercentage	cold_damage_+%:10:12	{0}% increased Cold Damage	wand,sceptre,ring,amulet,default	0,0,500,500,0	r3927
+mod	ColdDamagePercentTwoHand1	of Snow	12	suffix	ColdDamagePercentage	cold_damage_+%:18:22	{0}% increased Cold Damage	staff,default	0,0	r3933
+mod	LightningDamagePercent1	of Sparks	10	suffix	LightningDamagePercentage	lightning_damage_+%:10:12	{0}% increased Lightning Damage	wand,sceptre,ring,amulet,default	0,0,500,500,0	r3966
+mod	LightningDamagePercentTwoHand1	of Sparks	10	suffix	LightningDamagePercentage	lightning_damage_+%:18:22	{0}% increased Lightning Damage	staff,default	0,0	r3972
+mod	LifeGainedFromEnemyDeath1	of Success	1	suffix	LifeGainedFromEnemyDeath	base_life_gained_on_enemy_death:7:10	Gain {0} Life per Enemy Killed	weapon,ring,amulet,gloves,quiver,default	500,500,500,500,500,0	r3995
+mod	ManaGainedFromEnemyDeath1	of Absorption	1	suffix	ManaGainedFromEnemyDeath	base_mana_gained_on_enemy_death:4:6	Gain {0} Mana per Enemy Killed	deepwater_sword,weapon,ring,amulet,gloves,quiver,default	0,500,500,500,500,500,0	r4016
+mod	LocalCriticalStrikeChance1	of Needling	1	suffix	CriticalStrikeChanceIncrease	local_critical_strike_chance_+%:10:14	{0}% increased Critical Strike Chance	weapon,default	1000,0	r4262
+mod	LocalCriticalMultiplier1	of Ire	8	suffix	CriticalStrikeMultiplier	base_critical_strike_multiplier_+:10:14	+{0}% to Global Critical Strike Multiplier	weapon,default	1000,0	r4277
+mod	LocalIncreaseSocketedGemUnsetRing1	Exemplary	2	prefix	IncreaseSocketedGemLevel	local_socketed_gem_level_+:1:1	+{0} to Level of Socketed Gems	unset_ring,default	1000,0	r4555
+mod	GlobalSpellGemsLevelTwoHand1	Magister's	2	prefix	IncreaseSocketedGemLevel	spell_skill_gem_level_+:1:1	+{0} to Level of all Spell Skill Gems	attack_staff,staff,default	0,1000,0	r4559
+mod	LocalIncreaseSocketedFireGemLevel1	Flame Spinner's	2	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_fire_gem_level_+:1:1	+{0} to Level of Socketed Fire Gems	attack_staff,attack_dagger,default	1000,1000,0	r4562
+mod	GlobalFireSpellGemsLevel1_	Flame Shaper's	2	prefix	IncreaseSpecificSocketedGemLevel	fire_spell_skill_gem_level_+:1:1	+{0} to Level of all Fire Spell Skill Gems	attack_dagger,wand,sceptre,dagger,focus,default	0,250,250,250,250,0	r4564
+mod	GlobalFireSpellGemsLevelTwoHand1__	Flame Shaper's	2	prefix	IncreaseSpecificSocketedGemLevel	fire_spell_skill_gem_level_+:2:2	+{0} to Level of all Fire Spell Skill Gems	attack_staff,staff,default	0,1000,0	r4565
+mod	LocalIncreaseSocketedColdGemLevel1	Frost Weaver's	2	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_cold_gem_level_+:1:1	+{0} to Level of Socketed Cold Gems	attack_staff,attack_dagger,default	1000,1000,0	r4568
+mod	GlobalColdSpellGemsLevel1_	Frost Singer's	2	prefix	IncreaseSpecificSocketedGemLevel	cold_spell_skill_gem_level_+:1:1	+{0} to Level of all Cold Spell Skill Gems	attack_dagger,wand,sceptre,dagger,focus,default	0,250,250,250,250,0	r4570
+mod	GlobalColdSpellGemsLevelTwoHand1	Frost Singer's	2	prefix	IncreaseSpecificSocketedGemLevel	cold_spell_skill_gem_level_+:2:2	+{0} to Level of all Cold Spell Skill Gems	attack_staff,staff,default	0,1000,0	r4571
+mod	LocalIncreaseSocketedLightningGemLevel1	Thunder Lord's	2	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_lightning_gem_level_+:1:1	+{0} to Level of Socketed Lightning Gems	attack_staff,attack_dagger,default	1000,1000,0	r4575
+mod	GlobalLightningSpellGemsLevel1	Thunderhand's	2	prefix	IncreaseSpecificSocketedGemLevel	lightning_spell_skill_gem_level_+:1:1	+{0} to Level of all Lightning Spell Skill Gems	attack_dagger,wand,sceptre,dagger,focus,default	0,250,250,250,250,0	r4577
+mod	GlobalLightningSpellGemsLevelTwoHand1	Thunderhand's	2	prefix	IncreaseSpecificSocketedGemLevel	lightning_spell_skill_gem_level_+:2:2	+{0} to Level of all Lightning Spell Skill Gems	attack_staff,staff,default	0,1000,0	r4578
+mod	LocalIncreaseSocketedChaosGemLevel1	Nihilist's	4	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_chaos_gem_level_+:1:1	+{0} to Level of Socketed Chaos Gems	attack_staff,attack_dagger,default	1000,1000,0	r4583
+mod	GlobalChaosSpellGemsLevel1	Mad Lord's	2	prefix	IncreaseSpecificSocketedGemLevel	chaos_spell_skill_gem_level_+:1:1	+{0} to Level of all Chaos Spell Skill Gems	attack_dagger,wand,dagger,focus,default	0,200,200,200,0	r4585
+mod	GlobalChaosSpellGemsLevelTwoHand1	Mad Lord's	2	prefix	IncreaseSpecificSocketedGemLevel	chaos_spell_skill_gem_level_+:2:2	+{0} to Level of all Chaos Spell Skill Gems	attack_staff,staff,default	0,750,0	r4586
+mod	GlobalPhysicalSpellGemsLevel1	Lithomancer's	2	prefix	IncreaseSpecificSocketedGemLevel	physical_spell_skill_gem_level_+:1:1	+{0} to Level of all Physical Spell Skill Gems	attack_dagger,wand,sceptre,dagger,focus,default	0,200,200,200,200,0	r4590
+mod	GlobalPhysicalSpellGemsLevelTwoHand1_	Lithomancer's	2	prefix	IncreaseSpecificSocketedGemLevel	physical_spell_skill_gem_level_+:2:2	+{0} to Level of all Physical Spell Skill Gems	attack_staff,staff,default	0,750,0	r4591
+mod	LocalIncreaseSocketedSpellGemLevelRace	Competitor's	1	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_spell_gem_level_+:1:1	+{0} to Level of Socketed Spell Gems	default	0	r4599
+mod	LocalIncreaseSocketedMeleeGemLevel1	Combatant's	8	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_melee_gem_level_+:1:1	+{0} to Level of Socketed Melee Gems	bow,wand,focus,shield,weapon,default	0,0,0,1000,1000,0	r4601
+mod	LocalIncreaseSocketedBowGemLevel1	Fletcher's	9	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_bow_gem_level_+:1:1	+{0} to Level of Socketed Bow Gems	bow,default	1000,0	r4603
+mod	LocalIncreasedAccuracy1	of Calm	1	suffix	IncreasedAccuracy	local_accuracy_rating:5:15	+{0} to Accuracy Rating	weapon,default	0,0	r4671
+mod	LocalIncreasedAccuracy2	of Steadiness	12	suffix	IncreasedAccuracy	local_accuracy_rating:16:60	+{0} to Accuracy Rating	weapon,default	0,0	r4672
+mod	LocalIncreasedAccuracyNew1	of Steadiness	1	suffix	IncreasedAccuracy	local_accuracy_rating:80:130	+{0} to Accuracy Rating	weapon,default	1000,0	r4681
+mod	CannotBeFrozenWarbands	Mutewind	1	prefix	CannotBeFrozen	base_cannot_be_frozen:1:1	Cannot be Frozen	default	0	r4712
+mod	BeltIncreasedFlaskChargesGained1	of Refilling	2	suffix	BeltFlaskCharges	charges_gained_+%:5:10	{0}% increased Flask Charges gained	belt,default	500,0	r4991
+mod	BeltReducedFlaskChargesUsed1	of Sipping	3	suffix	BeltFlaskCharges	flask_charges_used_+%:-20:-10	{0}% increased Flask Charges used	belt,default	1000,0	r5004
+mod	BeltIncreasedFlaskDuration1	of Sipping	8	suffix	BeltFlaskDuration	flask_duration_+%:4:9	{0}% increased Flask Effect Duration	belt,default	500,0	r5007
+mod	BeltFlaskLifeRecoveryRate1	Restoring	5	prefix	BeltFlaskRecoveryRate	flask_life_recovery_rate_+%:5:10	{0}% increased Flask Life Recovery rate	belt,default	500,0	r5019
+mod	BeltFlaskManaRecoveryRate1_	Affecting	5	prefix	BeltFlaskRecoveryRate	flask_mana_recovery_rate_+%:5:10	{0}% increased Flask Mana Recovery rate	belt,default	500,0	r5038
+mod	AttackerTakesDamage1	Thorny	1	prefix	AttackerTakesDamageNoRange	physical_damage_to_return_to_melee_attacker:1:4,dummy_stat_display_nothing:0:0	Reflects {0} Physical Damage to Melee Attackers	body_armour,shield,belt,helmet,default	1000,1000,1000,1000,0	r5110
+mod	AttackerTakesDamage2	Spiny	10	prefix	AttackerTakesDamageNoRange	physical_damage_to_return_to_melee_attacker:5:10,dummy_stat_display_nothing:0:0	Reflects {0} Physical Damage to Melee Attackers	body_armour,shield,belt,helmet,default	1000,1000,1000,1000,0	r5111
+mod	AdditionalBlockChance1	of Intercepting	10	suffix	IncreasedShieldBlockPercentage	local_additional_block_chance_%:1:3	+{0}% Chance to Block	default	0	r6423
+mod	PhysicalDamageTakenAsFirePercentWarbands	Redblade	1	prefix	PhysicalDamageTakenAsElement	physical_damage_taken_%_as_fire:10:10	{0}% of Physical Damage from Hits taken as Fire Damage	default	0	r6798
+mod	ChanceToBlockProjectileAttacks1_	of Deflection	8	suffix	BlockVsProjectiles	additional_block_chance_against_projectiles_%:1:2	+{0}% chance to Block Projectile Attack Damage	default	0	r6824
+mod	AllDamageMasterVendorItem	Leo's	1	prefix	AllDamage	damage_+%:5:15	{0}% increased Damage	default	0	r6959
+mod	LightRadiusAndAccuracy1	of Shining	8	suffix	LightRadiusAndAccuracy	light_radius_+%:10:15,accuracy_rating:10:20	+{1} to Accuracy Rating|{0}% increased Light Radius	helmet,ring,default	0,0,0	r7109
+mod	LightRadiusAndAccuracyNew1	of Shining	8	suffix	LightRadiusAndAccuracy	light_radius_+%:10:15,accuracy_rating_+%:9:11	{0}% increased Light Radius|{1}% increased Global Accuracy Rating	helmet,ring,default	1000,1000,0	r7112
+mod	LocalLightRadiusAndAccuracy1	of Shining	8	suffix	LightRadiusAndAccuracy	light_radius_+%:10:15,local_accuracy_rating:10:20	{0}% increased Light Radius|+{1} to Accuracy Rating	weapon,default	0,0	r7114
+mod	LocalLightRadiusAndAccuracyNew1_	of Shining	8	suffix	LightRadiusAndAccuracy	light_radius_+%:16:20,accuracy_rating_+%:9:11	{0}% increased Light Radius|{1}% increased Global Accuracy Rating	weapon,default	500,0	r7117
+mod	GainLifeOnBlock1	of Repairing	11	suffix	GainLifeOnBlock	life_gained_on_block:5:15	{0} Life gained when you Block	default	0	r7306
+mod	FishingLineStrength	Filigree	1	prefix	FishingLineStrength	fishing_line_strength_+%:20:40	{0}% increased Fishing Line Strength	fishing_rod,default	1000,0	r7460
+mod	FishingPoolConsumption	Calming	1	prefix	FishingPoolConsumption	fishing_pool_consumption_+%:-30:-15	{0}% increased Fishing Pool Consumption	fishing_rod,default	1000,0	r7462
+mod	FishingLureType	Alluring	1	prefix	FishingLureType	fishing_lure_type:1:3	Fishing lure type {0}	fishing_rod,default	1000,0	r7464
+mod	FishingHookType	of Snaring	1	suffix	FishingHookType	fishing_hook_type:1:4	Fishing hook type {0}	fishing_rod,default	1000,0	r7468
+mod	FishingCastDistance	of Flight	1	suffix	FishingCastDistance	fishing_range_+%:30:50	{0}% increased Fishing Range	fishing_rod,default	1000,0	r7469
+mod	FishingQuantity	of Fascination	1	suffix	FishingQuantity	fish_quantity_+%:15:20	{0}% increased Quantity of Fish Caught	fishing_rod,default	1000,0	r7471
+mod	FishingRarity	of Bounty	1	suffix	FishingRarity	fish_rarity_+%:25:40	{0}% increased Rarity of Fish Caught	fishing_rod,default	1000,0	r7475
+mod	LocalIncreasedBlockPercentage1	Steadfast	2	prefix	IncreasedShieldBlockPercentage	local_block_chance_+%:40:45	{0}% increased Chance to Block	str_shield,str_dex_shield,str_int_shield,dex_shield,dex_int_shield,focus,default	1000,1000,1000,1000,500,500,0	r8224
+mod	LocalIncreaseSocketedSupportGemLevelIntMasterVendorItem	Catarina's	1	prefix	IncreaseSpecificSocketedGemLevel	local_socketed_support_gem_level_+:1:1	+{0} to Level of Socketed Support Gems	default	0	r8872
+mod	ReduceGlobalFlatManaCostStrIntMasterVendor	Elreon's	1	prefix	IncreaseFlatManaCost	skill_mana_cost_+:-8:-4	+{0} to Total Mana Cost of Skills	default	0	r9114
+mod	LifeLeechSpeedDexIntMasterVendorItem	Vorici's	1	prefix	LifeLeechSpeed	life_leech_speed_+%:20:40	{0}% increased total Recovery per second from Life Leech	default	0	r9120
+mod	SocketedGemQualityStrMasterVendorItem	Haku's	1	prefix	SupportGemQuality	local_socketed_support_gem_quality_+:3:6	+{0}% to Quality of Socketed Support Gems	default	0	r9121
+mod	BleedOnHitGainedDexMasterVendorItem	Tora's	1	prefix	CausesBleeding	local_chance_to_bleed_on_hit_25%:1:1	25% chance to cause Bleeding on Hit	default	0	r9449
+mod	BleedOnHitGainedDexMasterVendorItemUpdated_	Tora's	1	prefix	CausesBleeding	local_chance_to_bleed_on_hit_%:25:25	{0}% chance to cause Bleeding on Hit	default	0	r9450
+mod	AlwaysHitsStrDexMasterVendorItem	Vagan's	1	prefix	AlwaysHits	local_always_hit:1:1	Hits cannot be Evaded	default	0	r9451
+mod	MapInvasionBossMasterVendorItem	Kirac's	1	prefix	MapInvasionMonsterPacks	map_num_extra_invasion_bosses:1:1,dummy_stat_display_nothing:0:0,map_drop_scaling_+%:0:0,map_extra_content_weighting:1:1	Area is inhabited by {0} additional Invasion Boss	default	0	r9452
+mod	AttackDamagePercent1	Bully's	4	prefix	AttackDamage	attack_damage_+%:4:8	{0}% increased Attack Damage	default	0	r10404
+mod	StunAvoidance1	of Composure	1	suffix	AvoidStun	base_avoid_stun_%:11:13	{0}% chance to Avoid being Stunned	default	0	r10465
+mod	StunAvoidance2	of Surefootedness	1	suffix	AvoidStun	base_avoid_stun_%:14:16	{0}% chance to Avoid being Stunned	default	0	r10466
+mod	StunAvoidance3	of Persistence	1	suffix	AvoidStun	base_avoid_stun_%:17:19	{0}% chance to Avoid being Stunned	default	0	r10467
+mod	StunAvoidance4	of Relentlessness	1	suffix	AvoidStun	base_avoid_stun_%:20:22	{0}% chance to Avoid being Stunned	default	0	r10468
+mod	SpellAddedFireDamage1	Heated	1	prefix	SpellAddedElementalDamage	spell_minimum_added_fire_damage:1:2,spell_maximum_added_fire_damage:3:4	Adds {0} to {1} Fire Damage to Spells	attack_dagger,wand,sceptre,dagger,default	0,800,800,800,0	r10481
+mod	SpellAddedFireDamage2_	Smouldering	11	prefix	SpellAddedElementalDamage	spell_minimum_added_fire_damage:6:8,spell_maximum_added_fire_damage:13:15	Adds {0} to {1} Fire Damage to Spells	attack_dagger,wand,sceptre,dagger,default	0,800,800,800,0	r10482
+mod	SpellAddedColdDamage1	Frosted	1	prefix	SpellAddedElementalDamage	spell_minimum_added_cold_damage:1:2,spell_maximum_added_cold_damage:2:3	Adds {0} to {1} Cold Damage to Spells	attack_dagger,wand,sceptre,dagger,default	0,800,800,800,0	r10499
+mod	SpellAddedColdDamage2	Chilled	11	prefix	SpellAddedElementalDamage	spell_minimum_added_cold_damage:5:7,spell_maximum_added_cold_damage:11:13	Adds {0} to {1} Cold Damage to Spells	attack_dagger,wand,sceptre,dagger,default	0,800,800,800,0	r10500
+mod	SpellAddedLightningDamage1	Humming	1	prefix	SpellAddedElementalDamage	spell_minimum_added_lightning_damage:1:1,spell_maximum_added_lightning_damage:4:5	Adds {0} to {1} Lightning Damage to Spells	attack_dagger,wand,sceptre,dagger,default	0,800,800,800,0	r10517
+mod	SpellAddedLightningDamage2	Buzzing	11	prefix	SpellAddedElementalDamage	spell_minimum_added_lightning_damage:1:2,spell_maximum_added_lightning_damage:22:23	Adds {0} to {1} Lightning Damage to Spells	attack_dagger,wand,sceptre,dagger,default	0,800,800,800,0	r10518
+mod	SpellAddedFireDamageTwoHand1	Heated	1	prefix	SpellAddedElementalDamage	spell_minimum_added_fire_damage:1:3,spell_maximum_added_fire_damage:5:6	Adds {0} to {1} Fire Damage to Spells	attack_staff,staff,default	0,800,0	r10535
+mod	SpellAddedFireDamageTwoHand2	Smouldering	11	prefix	SpellAddedElementalDamage	spell_minimum_added_fire_damage:10:15,spell_maximum_added_fire_damage:23:25	Adds {0} to {1} Fire Damage to Spells	attack_staff,staff,default	0,800,0	r10536
+mod	SpellAddedColdDamageTwoHand1_	Frosted	1	prefix	SpellAddedElementalDamage	spell_minimum_added_cold_damage:1:3,spell_maximum_added_cold_damage:4:5	Adds {0} to {1} Cold Damage to Spells	attack_staff,staff,default	0,800,0	r10545
+mod	SpellAddedColdDamageTwoHand2	Chilled	11	prefix	SpellAddedElementalDamage	spell_minimum_added_cold_damage:10:14,spell_maximum_added_cold_damage:20:24	Adds {0} to {1} Cold Damage to Spells	attack_staff,staff,default	0,800,0	r10546
+mod	SpellAddedLightningDamageTwoHand1	Humming	1	prefix	SpellAddedElementalDamage	spell_minimum_added_lightning_damage:1:1,spell_maximum_added_lightning_damage:8:9	Adds {0} to {1} Lightning Damage to Spells	attack_staff,staff,default	0,800,0	r10555
+mod	SpellAddedLightningDamageTwoHand2	Buzzing	11	prefix	SpellAddedElementalDamage	spell_minimum_added_lightning_damage:1:4,spell_maximum_added_lightning_damage:43:45	Adds {0} to {1} Lightning Damage to Spells	attack_staff,staff,default	0,800,0	r10556
+mod	RarityDuringFlaskEffectWarbands	Brinerot	1	prefix	RarityDuringFlaskEffect	item_rarity_+%_while_using_flask:30:30	{0}% increased Rarity of Items found during any Flask Effect	default	0	r10683
+mod	DamageDuringFlaskEffectWarbands	Brinerot	1	prefix	DamageDuringFlaskEffect	damage_+%_during_flask_effect:20:25	{0}% increased Damage during any Flask Effect	default	0	r10684
+mod	PoisonDurationEnhancedMod	of Tacati	1	suffix	PoisonDuration	base_poison_duration_+%:13:18,chaos_damage_+%:26:30	{0}% increased Poison Duration|{1}% increased Chaos Damage	default	0	r13222
+mod	ChanceToPoisonEnhancedMod	of Tacati	1	suffix	LocalChanceToPoisonOnHit	local_poison_on_hit_%:30:30,chaos_damage_+%:26:30	{0}% chance to Poison on Hit|{1}% increased Chaos Damage	default	0	r14272
+mod	PoisonDamageEnhancedAttacksMod	of Tacati	1	suffix	PoisonDamage	base_poison_damage_+%:31:35,local_minimum_added_chaos_damage:23:36,local_maximum_added_chaos_damage:49:61	Adds {1} to {2} Chaos Damage|{0}% increased Damage with Poison	default	0	r14294
+mod	PoisonDamageEnhancedSpellsMod	of Tacati	1	suffix	PoisonDamage	base_poison_damage_+%:31:35,spell_minimum_added_chaos_damage:17:24,spell_maximum_added_chaos_damage:36:40	Adds {1} to {2} Chaos Damage to Spells|{0}% increased Damage with Poison	default	0	r14295
+mod	DamageWithBowSkills1	Acute	4	prefix	DamageWithWeaponTypeSkill	damage_+%_with_bow_skills:5:10	{0}% increased Damage with Bow Skills	quiver,default	1000,0	r14470
+mod	ChaosNonAilmentDamageOverTimeMultiplier2h1	Waning	4	prefix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:26:35	+{0}% to Chaos Damage over Time Multiplier	default	0	r19132
+mod	ChaosNonAilmentDamageOverTimeMultiplier2h2	Wasting	12	prefix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:36:45	+{0}% to Chaos Damage over Time Multiplier	default	0	r19133
+mod	ChaosNonAilmentDamageOverTimeMultiplier1h1	Waning	4	prefix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:14:18	+{0}% to Chaos Damage over Time Multiplier	default	0	r19137
+mod	ChaosNonAilmentDamageOverTimeMultiplier1h2	Wasting	12	prefix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:19:23	+{0}% to Chaos Damage over Time Multiplier	default	0	r19138
+mod	ColdDamageOverTimeMultiplier2h1_	Inclement	4	prefix	DamageOverTimeMultiplier	cold_dot_multiplier_+:26:35	+{0}% to Cold Damage over Time Multiplier	default	0	r19146
+mod	ColdDamageOverTimeMultiplier2h2_	Bleak	12	prefix	DamageOverTimeMultiplier	cold_dot_multiplier_+:36:45	+{0}% to Cold Damage over Time Multiplier	default	0	r19147
+mod	ColdDamageOverTimeMultiplier1h1	Inclement	4	prefix	DamageOverTimeMultiplier	cold_dot_multiplier_+:14:18	+{0}% to Cold Damage over Time Multiplier	default	0	r19151
+mod	ColdDamageOverTimeMultiplier1h2	Bleak	12	prefix	DamageOverTimeMultiplier	cold_dot_multiplier_+:19:23	+{0}% to Cold Damage over Time Multiplier	default	0	r19152
+mod	FireDamageOverTimeMultiplier2h1	Earnest	4	prefix	DamageOverTimeMultiplier	fire_dot_multiplier_+:26:35	+{0}% to Fire Damage over Time Multiplier	default	0	r19161
+mod	FireDamageOverTimeMultiplier2h2	Fervid	12	prefix	DamageOverTimeMultiplier	fire_dot_multiplier_+:36:45	+{0}% to Fire Damage over Time Multiplier	default	0	r19162
+mod	FireDamageOverTimeMultiplier1h1	Earnest	4	prefix	DamageOverTimeMultiplier	fire_dot_multiplier_+:14:18	+{0}% to Fire Damage over Time Multiplier	default	0	r19166
+mod	FireDamageOverTimeMultiplier1h2	Fervid	12	prefix	DamageOverTimeMultiplier	fire_dot_multiplier_+:19:23	+{0}% to Fire Damage over Time Multiplier	default	0	r19167
+mod	PhysicalDamageOverTimeMultiplier2h1	Seeping	4	prefix	DamageOverTimeMultiplier	physical_dot_multiplier_+:26:35	+{0}% to Physical Damage over Time Multiplier	default	0	r19178
+mod	PhysicalDamageOverTimeMultiplier2h2_	Spilling	12	prefix	DamageOverTimeMultiplier	physical_dot_multiplier_+:36:45	+{0}% to Physical Damage over Time Multiplier	default	0	r19179
+mod	PhysicalDamageOverTimeMultiplier1h1	Seeping	4	prefix	DamageOverTimeMultiplier	physical_dot_multiplier_+:14:18	+{0}% to Physical Damage over Time Multiplier	default	0	r19183
+mod	PhysicalDamageOverTimeMultiplier1h2_	Spilling	12	prefix	DamageOverTimeMultiplier	physical_dot_multiplier_+:19:23	+{0}% to Physical Damage over Time Multiplier	default	0	r19184
+mod	ChaosDamageOverTimeMultiplierTwoHand1_	of Waning	4	suffix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:26:35	+{0}% to Chaos Damage over Time Multiplier	staff,default	400,0	r19211
+mod	ChaosDamageOverTimeMultiplierTwoHand2__	of Wasting	12	suffix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:36:45	+{0}% to Chaos Damage over Time Multiplier	staff,default	300,0	r19212
+mod	ChaosDamageOverTimeMultiplier1_	of Waning	4	suffix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:14:18	+{0}% to Chaos Damage over Time Multiplier	wand,dagger,default	400,400,0	r19216
+mod	ChaosDamageOverTimeMultiplier2	of Wasting	12	suffix	DamageOverTimeMultiplier	chaos_dot_multiplier_+:19:23	+{0}% to Chaos Damage over Time Multiplier	wand,dagger,default	300,300,0	r19217
+mod	ColdDamageOverTimeMultiplierTwoHand1_	of the Inclement	4	suffix	DamageOverTimeMultiplier	cold_dot_multiplier_+:26:35	+{0}% to Cold Damage over Time Multiplier	attack_staff,staff,default	0,400,0	r19221
+mod	ColdDamageOverTimeMultiplierTwoHand2	of the Bleak	12	suffix	DamageOverTimeMultiplier	cold_dot_multiplier_+:36:45	+{0}% to Cold Damage over Time Multiplier	attack_staff,staff,default	0,300,0	r19222
+mod	ColdDamageOverTimeMultiplier1	of the Inclement	4	suffix	DamageOverTimeMultiplier	cold_dot_multiplier_+:14:18	+{0}% to Cold Damage over Time Multiplier	attack_dagger,wand,sceptre,dagger,default	0,300,300,300,0	r19226
+mod	ColdDamageOverTimeMultiplier2	of the Bleak	12	suffix	DamageOverTimeMultiplier	cold_dot_multiplier_+:19:23	+{0}% to Cold Damage over Time Multiplier	attack_dagger,wand,sceptre,dagger,default	0,220,220,220,0	r19227
+mod	FireDamageOverTimeMultiplierTwoHand1_	of the Earnest	4	suffix	DamageOverTimeMultiplier	fire_dot_multiplier_+:26:35	+{0}% to Fire Damage over Time Multiplier	staff,default	400,0	r19231
+mod	FireDamageOverTimeMultiplierTwoHand2_	of the Fervid	12	suffix	DamageOverTimeMultiplier	fire_dot_multiplier_+:36:45	+{0}% to Fire Damage over Time Multiplier	staff,default	300,0	r19232
+mod	FireDamageOverTimeMultiplier1	of the Earnest	4	suffix	DamageOverTimeMultiplier	fire_dot_multiplier_+:14:18	+{0}% to Fire Damage over Time Multiplier	deepwater_sword,wand,sceptre,default	300,300,300,0	r19236
+mod	FireDamageOverTimeMultiplier2	of the Fervid	12	suffix	DamageOverTimeMultiplier	fire_dot_multiplier_+:19:23	+{0}% to Fire Damage over Time Multiplier	deepwater_sword,wand,sceptre,default	220,220,220,0	r19237
+mod	PhysicalDamageOverTimeMultiplierTwoHand1	of Seeping	4	suffix	DamageOverTimeMultiplier	physical_dot_multiplier_+:26:35	+{0}% to Physical Damage over Time Multiplier	staff,default	400,0	r19241
+mod	PhysicalDamageOverTimeMultiplierTwoHand2	of Spilling	12	suffix	DamageOverTimeMultiplier	physical_dot_multiplier_+:36:45	+{0}% to Physical Damage over Time Multiplier	staff,default	300,0	r19242
+mod	PhysicalDamageOverTimeMultiplier1__	of Seeping	4	suffix	DamageOverTimeMultiplier	physical_dot_multiplier_+:14:18	+{0}% to Physical Damage over Time Multiplier	wand,default	300,0	r19246
+mod	PhysicalDamageOverTimeMultiplier2	of Spilling	12	suffix	DamageOverTimeMultiplier	physical_dot_multiplier_+:19:23	+{0}% to Physical Damage over Time Multiplier	wand,default	220,0	r19247
+mod	MinionDamageOnWeapon1	Baroness's	2	prefix	WeaponCasterDamagePrefix	minion_damage_+%:10:19	Minions deal {0}% increased Damage	two_hand_weapon,weapon_can_roll_minion_modifiers,focus_can_roll_minion_modifiers,default	0,3000,3000,0	r21430
+mod	MinionDamageOnWeapon2	Viscountess's	11	prefix	WeaponCasterDamagePrefix	minion_damage_+%:20:29	Minions deal {0}% increased Damage	two_hand_weapon,weapon_can_roll_minion_modifiers,focus_can_roll_minion_modifiers,default	0,3000,3000,0	r21431
+mod	MinionDamageOnTwoHandWeapon1	Baroness's	2	prefix	WeaponCasterDamagePrefix	minion_damage_+%:15:29	Minions deal {0}% increased Damage	default	0	r21441
+mod	MinionDamageAndManaOnWeapon1	Baron's	2	prefix	SpellDamageAndMana	minion_damage_+%:8:12,base_maximum_mana:17:20	Minions deal {0}% increased Damage|+{1} to maximum Mana	two_hand_weapon,weapon_can_roll_minion_modifiers,default	0,2000,0	r21448
+mod	MinionDamageAndManaOnWeapon2_	Viscount's	11	prefix	SpellDamageAndMana	minion_damage_+%:13:18,base_maximum_mana:21:24	Minions deal {0}% increased Damage|+{1} to maximum Mana	two_hand_weapon,weapon_can_roll_minion_modifiers,default	0,2000,0	r21449
+mod	MinionAttackAndCastSpeed1	of Motivation	2	suffix	MinionAttackSpeedAndCastSpeed	minion_attack_and_cast_speed_+%:5:7	Minions have {0}% increased Attack and Cast Speed	two_hand_weapon,weapon_can_roll_minion_modifiers,ring_can_roll_minion_modifiers,default	0,2000,2000,0	r21455
+mod	MinionLifeWeapon1	of the Administrator	10	suffix	MinionLife	minion_maximum_life_+%:13:17	Minions have {0}% increased maximum Life	two_hand_weapon,focus_can_roll_minion_modifiers,ring_can_roll_minion_modifiers,default	0,2000,2000,0	r21463
+mod	MinionMovementSpeed1	of Coordination	1	suffix	MinionMovementSpeed	minion_movement_speed_+%:6:10	Minions have {0}% increased Movement Speed	two_hand_weapon,ring_can_roll_minion_modifiers,default	0,2000,0	r21469
+mod	MinionDamagePercent1	Baroness's	4	prefix	MinionDamage	minion_damage_+%:5:10	Minions deal {0}% increased Damage	ring_can_roll_minion_modifiers,default	600,0	r21474
+mod	MinionResistancesWeapon1_	of Adjustment	8	suffix	MinionElementalResistances	minion_elemental_resistance_%:11:15	Minions have +{0}% to all Elemental Resistances	focus_can_roll_minion_modifiers,ring_can_roll_minion_modifiers,default	2000,2000,0	r21479
+mod	MinionAccuracyRatingWeapon1_	of the Instructor	1	suffix	MinionAccuracyRating	minion_accuracy_rating:80:130	Minions have +{0} to Accuracy Rating	two_hand_weapon,weapon_can_roll_minion_modifiers,default	0,0,0	r21484
+mod	MinionCriticalStrikeChanceIncrease1	of Luck	11	suffix	MinionCriticalStrikeChance	minion_critical_strike_chance_+%:10:19	Minions have {0}% increased Critical Strike Chance	two_hand_weapon,weapon_can_roll_minion_modifiers,focus_can_roll_minion_modifiers,default	0,2000,2000,0	r21496
+mod	MinionCriticalStrikeMultiplier1	of the Foray	8	suffix	MinionCriticalStrikeMultiplier	minion_critical_strike_multiplier_+:10:14	Minions have +{0}% to Critical Strike Multiplier	two_hand_weapon,weapon_can_roll_minion_modifiers,default	0,2000,0	r21502
+mod	BreachBodyChaosDamageAsPortionOfFireDamage1_	Chayula's	1	prefix	ChaosDamageAsPortionOfFireDamage	fire_damage_%_to_add_as_chaos:10:10	Gain {0}% of Fire Damage as Extra Chaos Damage	default	0	r25854
+mod	BreachBodyChaosDamageAsPortionOfColdDamage1	Chayula's	1	prefix	ChaosDamageAsPortionOfColdDamage	cold_damage_%_to_add_as_chaos:10:10	Gain {0}% of Cold Damage as Extra Chaos Damage	default	0	r25855
+mod	BreachBodyChaosDamageAsPortionOfLightningDamage1	Chayula's	1	prefix	ChaosDamageAsPortionOfLightningDamage	lightning_damage_%_to_add_as_chaos:10:10	Gain {0}% of Lightning Damage as Extra Chaos Damage	default	0	r25856
+mod	BreachBodyAllDefences1	Chayula's	1	prefix	AllDefences	global_defences_+%:50:50	{0}% increased Global Defences	default	0	r25857
+mod	BreachBodyLifeGainedOnHittingIgnitedEnemies1	of Xoph	1	suffix	LifeGainOnHitVsIgnitedEnemies	life_gain_on_ignited_enemy_hit:20:30	Gain {0} Life for each Ignited Enemy hit with Attacks	default	0	r25858
+mod	BreachBodyNoExtraBleedDamageWhileMoving1_	of Uul-Netol	1	suffix	NoExtraBleedDamageWhileMoving	no_extra_bleed_damage_while_moving:1:1	Moving while Bleeding does not cause you to take extra Damage	default	0	r25859
+mod	BreachBodyAddedColdDamagePerPowerCharge1	Tul's	1	prefix	AddedColdDamagePerPowerCharge	spell_minimum_added_cold_damage_per_power_charge:10:10,spell_maximum_added_cold_damage_per_power_charge:15:15	Adds {0} to {1} Cold Damage to Spells per Power Charge	default	0	r25860
+mod	BreachBodyGainPowerChargeOnKillingFrozenEnemy1	of Tul	1	suffix	GainPowerChargeOnKillingFrozenEnemy	chance_to_gain_power_charge_on_killing_frozen_enemy_%:25:25	{0}% chance to gain a Power Charge on Killing a Frozen Enemy	default	0	r25861
+mod	BreachBodyIncreasedAttackSpeedPerDexterity1	of Esh	1	suffix	IncreasedAttackSpeedPerDexterity	attack_speed_+%_per_25_dex:1:1	{0}% increased Attack Speed per 25 Dexterity	default	0	r25862
+mod	BreachBodyPhysicalDamageReductionWhileNotMoving1	of Uul-Netol	1	suffix	PhysicalDamageReductionWhileNotMoving	physical_damage_reduction_rating_%_while_not_moving:6:6	{0}% increased Armour while stationary	default	0	r25863
+mod	BreachBodyAddedLightningDamagePerShockedEnemyKilled1	Esh's	1	prefix	AddedLightningDamagePerShockedEnemyKilled	minimum_added_lightning_damage_per_shocked_enemy_killed_recently:1:1,maximum_added_lightning_damage_per_shocked_enemy_killed_recently:5:5	Adds {0} to {1} Lightning Damage for each Shocked Enemy you have Killed Recently	default	0	r25864
+mod	BreachBodyReflectsShocks1	of Esh	1	suffix	ReflectsShocks	reflect_shocks:1:1	Shocks you cause are reflected back to you	default	0	r25865
+mod	BreachBodyChaosDamageDoesNotBypassESNotLowLifeOrMana1_	Esh's	1	prefix	ChaosDamageDoesNotBypassESNotLowLifeOrMana	chaos_damage_does_not_bypass_energy_shield_while_not_low_life:1:1	Chaos Damage taken does not bypass Energy Shield while not on Low Life	default	0	r25866
+mod	BreachBodyOnHitBlindChilledEnemies1	of Tul	1	suffix	OnHitBlindChilledEnemies	blind_chilled_enemies_on_hit_%:100:100	{0}% chance to Blind Chilled Enemies on Hit	default	0	r25867
+mod	BreachBodyVulnerabilityOnHit1	of Uul-Netol	1	suffix	CurseVulnerabilityOnHit	curse_on_hit_level_10_vulnerability_%:25:25	{0}% chance to Curse Enemies with Vulnerability on Hit	default	0	r25868
+mod	BreachBodyGrantsEnvy1	Chayula's	1	prefix	GrantedSkill	local_display_grants_level_X_envy:0:0	Grants Level {0} Envy Skill	default	0	r25869
+mod	BreachBodyEnemiesBlockedAreIntimidated1	Uul-Netol's	1	prefix	EnemiesBlockedAreIntimidated	permanently_intimidate_enemy_on_block:1:1	Permanently Intimidate Enemies on Block	default	0	r25870
+mod	BreachBodyMinionsPoisonEnemiesOnHit1_	of Chayula	1	suffix	MinionsPoisonEnemiesOnHit	minions_chance_to_poison_on_hit_%:60:60	Minions have {0}% chance to Poison Enemies on Hit	default	0	r25871
+mod	BreachBodyArmourIncreasedByUncappedFireResistance1____	Xoph's	1	prefix	ArmourIncreasedByUncappedFireResistance	armour_increased_by_overcapped_fire_resistance:1:1	Armour is increased by Overcapped Fire Resistance	default	0	r25872
+mod	BreachBodyEvasionIncreasedByUncappedColdResistance1	Tul's	1	prefix	EvasionIncreasedByUncappedColdResistance	evasion_rating_increased_by_overcapped_cold_resistance:1:1	Evasion Rating is increased by Overcapped Cold Resistance	default	0	r25873
+mod	BreachBodyCriticalChanceIncreasedByUncappedLightningResistance1	of Esh	1	suffix	CriticalChanceIncreasedByUncappedLightningResistance	critical_strike_chance_increased_by_overcapped_lightning_resistance:1:1	Critical Strike Chance is increased by Overcapped Lightning Resistance	default	0	r25874
+mod	BreachBodyCoverInAshWhenHit1__	Xoph's	1	prefix	CoverInAshWhenHit	apply_covered_in_ash_to_attacker_when_hit_%:100:100	{0}% chance to cover Enemies in Ash when they Hit you	default	0	r25875
+mod	BreachBodyChillEnemiesWhenHit1	of Tul	1	suffix	ChillEnemiesWhenHit	chill_enemy_when_hit_duration_ms:1000:1000	Chill Enemy for {0/1000} seconds when Hit, reducing their Action Speed by 30%	default	0	r25876
+mod	BreachBodyArcticArmourReservationCost1	of Tul	1	suffix	ArcticArmourReservationCost	arctic_armour_mana_reservation_efficiency_-2%_per_1:-50:-50	Arctic Armour has {0}% reduced Mana Reservation Efficiency (x2)	default	0	r25877
+mod	BreachBodyArcticArmourReservationEfficiency1	of Tul	1	suffix	ArcticArmourReservationCost	arctic_armour_mana_reservation_efficiency_+%:100:100	Arctic Armour has {0}% increased Mana Reservation Efficiency	default	0	r25878
+mod	BreachBodyMaximumLifeConvertedToEnergyShield1___	Chayula's	1	prefix	MaximumLifeConvertedToEnergyShield	maximum_life_%_to_convert_to_maximum_energy_shield:10:10	{0}% of Maximum Life Converted to Energy Shield	default	0	r25879
+mod	LocalIncreasedWard1	Farrier's	3	prefix	BaseLocalDefences	local_ward:5:9	+{0} to Ward	ward_armour,default	1000,0	r26541
+mod	LocalIncreasedWard2	Brownsmith's	11	prefix	BaseLocalDefences	local_ward:10:15	+{0} to Ward	ward_armour,default	1000,0	r26542
+mod	LocalIncreasedWardPercent1	Chiseled	3	prefix	DefencesPercent	local_ward_+%:11:28	{0}% increased Ward	ward_armour,default	1000,0	r26552
+mod	LocalIncreasedWardPercentAndStunRecovery1______	Improved	3	prefix	DefencesPercentAndStunRecovery	local_ward_+%:6:13,base_stun_recovery_+%:6:7	{0}% increased Ward|{1}% increased Stun and Block Recovery	ward_armour,default	1000,0	r26560
+mod	StormBladeExplicitLocalIncreasedCriticalStrikeChance	Superior	1	prefix	StormBladeExplicitLocalIncreasedCriticalStrikeChance	local_critical_strike_chance_+%:0:0	{0}% increased Critical Strike Chance	default	0	r28031
+mod	StormBladeExplicitShockChance	Anomalous	1	prefix	StormBladeExplicitShockChance	base_chance_to_shock_%:0:0	{0}% chance to Shock	default	0	r28032
+mod	StormBladeExplicitAttackLightningConvertToChaos	Divergent	1	prefix	StormBladeExplicitAttackLightningConvertToChaos	attack_lightning_damage_%_to_convert_to_chaos:0:0	{0}% of Lightning Damage with Attack Skills Converted to Chaos Damage	default	0	r28033
+mod	LifeRegeneration1Inverted	of the Newt	1	suffix	LifeRegeneration	life_degeneration_per_minute_not_in_grace:60:120	Lose {0/60} Life per second	default	0	r32997
+mod	LifeRegeneration2Inverted	of the Lizard	7	suffix	LifeRegeneration	life_degeneration_per_minute_not_in_grace:126:480	Lose {0/60} Life per second	default	0	r32998
+mod	AddedPhysicalDamage1Inverted	Glinting	5	prefix	PhysicalDamage	from_self_minimum_added_attack_physical_damage_taken:1:1,from_self_maximum_added_attack_physical_damage_taken:2:2	Adds {0} to {1} Physical Damage to Attacks against you	default	0	r33005
+mod	AddedPhysicalDamage2Inverted	Burnished	13	prefix	PhysicalDamage	from_self_minimum_added_attack_physical_damage_taken:2:3,from_self_maximum_added_attack_physical_damage_taken:4:5	Adds {0} to {1} Physical Damage to Attacks against you	default	0	r33006
+mod	AddedFireDamage1Inverted	Heated	1	prefix	FireDamage	from_self_minimum_added_attack_fire_damage_taken:1:1,from_self_maximum_added_attack_fire_damage_taken:2:2	Adds {0} to {1} Fire Damage to Attacks against you	default	0	r33014
+mod	AddedFireDamage2Inverted	Smouldering	12	prefix	FireDamage	from_self_minimum_added_attack_fire_damage_taken:3:5,from_self_maximum_added_attack_fire_damage_taken:7:8	Adds {0} to {1} Fire Damage to Attacks against you	default	0	r33015
+mod	AddedColdDamage1Inverted	Frosted	2	prefix	ColdDamage	from_self_minimum_added_attack_cold_damage_taken:1:1,from_self_maximum_added_attack_cold_damage_taken:2:2	Adds {0} to {1} Cold Damage to Attacks against you	default	0	r33023
+mod	AddedColdDamage2Inverted	Chilled	13	prefix	ColdDamage	from_self_minimum_added_attack_cold_damage_taken:3:4,from_self_maximum_added_attack_cold_damage_taken:7:8	Adds {0} to {1} Cold Damage to Attacks against you	default	0	r33024
+mod	AddedLightningDamage1Inverted	Humming	3	prefix	LightningDamage	from_self_minimum_added_attack_lightning_damage_taken:1:1,from_self_maximum_added_attack_lightning_damage_taken:5:5	Adds {0} to {1} Lightning Damage to Attacks against you	default	0	r33032
+mod	AddedLightningDamage2Inverted	Buzzing	13	prefix	LightningDamage	from_self_minimum_added_attack_lightning_damage_taken:1:1,from_self_maximum_added_attack_lightning_damage_taken:14:15	Adds {0} to {1} Lightning Damage to Attacks against you	default	0	r33033
+mod	NecropolisCraftingAllResistancesWithChaos	of Haunting	12	suffix	AllResistancesWithChaos	resist_all_%:12:16	+{0}% to all Resistances	necropolis_body_armour,default	1000,0	r37478
+mod	NecropolisCraftingLocalCanSocketIgnoringColour	of Haunting	1	suffix	LocalCanSocketIgnoringColour	local_can_socket_gems_ignoring_colour:1:1	Gems Socketed always have the Quality bonus from Socket Colour	necropolis_body_armour,default	500,0	r37485
+mod	NecropolisCraftingIncreasedStunThreshold	of Haunting	1	suffix	IncreasedStunThreshold	stun_threshold_+%:80:120	{0}% increased Stun Threshold	necropolis_boots,default	750,0	r37490
+mod	NecropolisCraftingCriticalStrikeChance	of Haunting	1	suffix	CriticalStrikeChanceIncrease	critical_strike_chance_+%:30:50	{0}% increased Global Critical Strike Chance	necropolis_helmet,default	500,0	r37506
+mod	NecropolisCraftingManaRegeneration	of Haunting	1	suffix	ManaRegeneration	mana_regeneration_rate_+%:40:60	{0}% increased Mana Regeneration Rate	necropolis_helmet,default	750,0	r37507
+mod	NecropolisCraftingSpellDamage	Haunted	1	prefix	SpellDamage	spell_damage_+%:20:30	{0}% increased Spell Damage	necropolis_helmet,default	750,0	r37511
+mod	NecropolisCraftingIncreasedCastSpeed	of Haunting	1	suffix	IncreasedCastSpeed	base_cast_speed_+%:8:12	{0}% increased Cast Speed	necropolis_helmet,default	500,0	r37512
+mod	NecropolisCraftingAreaOfEffect	of Haunting	12	suffix	AreaOfEffect	base_skill_area_of_effect_+%:15:25	{0}% increased Area of Effect	necropolis_helmet,default	750,0	r37514
+mod	NecropolisCraftingChaosDamage	Haunted	1	prefix	ChaosDamage	attack_minimum_added_chaos_damage:13:17,attack_maximum_added_chaos_damage:23:29	Adds {0} to {1} Chaos Damage to Attacks	necropolis_gloves,default	750,0	r37517
+tags	Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordC	not_for_sale,default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword	r505
+tags	Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordDemigods1	not_for_sale,demigods,default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword	r506
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword1	default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword	r507
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword2	default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword	r508
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword3	default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword	r509
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/StormBladeOneHand	not_for_sale,default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword	r4279
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier1	rapier,default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSwordThrusting	r536
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier2	rapier,default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSwordThrusting	r537
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier3	rapier,default,weapon,onehand,sword,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSwordThrusting	r538
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe1	default,weapon,onehand,axe,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/AbstractOneHandAxe	r477
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe2	default,weapon,onehand,axe,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/AbstractOneHandAxe	r478
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe3	default,weapon,onehand,axe,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/AbstractOneHandAxe	r479
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace1	default,weapon,onehand,mace,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/AbstractOneHandMace	r561
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace2	default,weapon,onehand,mace,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/AbstractOneHandMace	r562
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/OneHandMace3	default,weapon,onehand,mace,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/AbstractOneHandMace	r563
+tags	Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger1	default,weapon,onehand,dagger,attack_dagger,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Daggers/AbstractDagger	r418
+tags	Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger2	default,weapon,onehand,dagger,attack_dagger,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Daggers/AbstractDagger	r419
+tags	Metadata/Items/Weapons/OneHandWeapons/Daggers/EtherealBlade1	not_for_sale,default,weapon,onehand,dagger,attack_dagger,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Daggers/AbstractDagger	r3950
+tags	Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger3	default,weapon,onehand,dagger,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Daggers/AbstractRuneDagger	r420
+tags	Metadata/Items/Weapons/OneHandWeapons/Claws/Claw1	default,weapon,onehand,claw,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Claws/AbstractClaw	r449
+tags	Metadata/Items/Weapons/OneHandWeapons/Claws/Claw2	default,weapon,onehand,claw,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Claws/AbstractClaw	r450
+tags	Metadata/Items/Weapons/OneHandWeapons/Claws/Claw3	default,weapon,onehand,claw,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Claws/AbstractClaw	r451
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre1	sceptre,default,weapon,onehand,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/AbstractSceptre	r589
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre2	sceptre,default,weapon,onehand,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/AbstractSceptre	r590
+tags	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre3	sceptre,default,weapon,onehand,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/AbstractSceptre	r591
+tags	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1	wand_can_roll_caster_modifiers,default,weapon,onehand,wand,ranged,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Wands/AbstractWand	r389
+tags	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand2	wand_can_roll_caster_modifiers,default,weapon,onehand,wand,ranged,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Wands/AbstractWand	r390
+tags	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand3	wand_can_roll_caster_modifiers,default,weapon,onehand,wand,ranged,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Wands/AbstractWand	r391
+tags	Metadata/Items/Weapons/OneHandWeapons/Wands/WandK1	default,weapon,onehand,wand,ranged,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Wands/AbstractWand	r411
+tags	Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1Royale	default,weapon,onehand,wand,ranged,one_hand_weapon	Metadata/Items/Weapons/OneHandWeapons/Wands/AbstractWand	r417
+tags	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1	default,weapon,twohand,bow,ranged,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Bows/AbstractBow	r617
+tags	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow2	default,weapon,twohand,bow,ranged,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Bows/AbstractBow	r618
+tags	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow3	default,weapon,twohand,bow,ranged,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Bows/AbstractBow	r619
+tags	Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1Royale	default,weapon,twohand,bow,ranged,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Bows/AbstractBow	r645
+tags	Metadata/Items/Weapons/TwoHandWeapons/Bows/EtherealBow1	not_for_sale,default,weapon,twohand,bow,ranged,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Bows/AbstractBow	r5117
+tags	Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff1	small_staff,default,weapon,twohand,staff,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Staves/AbstractStaff	r646
+tags	Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff2	default,weapon,twohand,staff,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Staves/AbstractStaff	r647
+tags	Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff4	warstaff,default,weapon,twohand,staff,attack_staff,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/Staves/AbstractWarstaff	r649
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordDev	not_for_sale,default,weapon,twohand,sword,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/AbstractTwoHandSword	r388
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword1	default,weapon,twohand,sword,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/AbstractTwoHandSword	r699
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword2	default,weapon,twohand,sword,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/AbstractTwoHandSword	r700
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword3	default,weapon,twohand,sword,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/AbstractTwoHandSword	r701
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/StormBladeTwoHand	not_for_sale,default,weapon,twohand,sword,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/AbstractTwoHandSword	r4280
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe1	default,weapon,twohand,axe,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/AbstractTwoHandAxe	r674
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe2	default,weapon,twohand,axe,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/AbstractTwoHandAxe	r675
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe3	default,weapon,twohand,axe,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/AbstractTwoHandAxe	r676
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace1	default,weapon,twohand,mace,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/AbstractTwoHandMace	r724
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace2	default,weapon,twohand,mace,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/AbstractTwoHandMace	r725
+tags	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace3	default,weapon,twohand,mace,two_hand_weapon	Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/AbstractTwoHandMace	r726
+tags	Metadata/Items/Armours/BodyArmours/BodyStr1	str_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1109
+tags	Metadata/Items/Armours/BodyArmours/BodyStr2	str_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1110
+tags	Metadata/Items/Armours/BodyArmours/BodyStrTemp	str_armour,not_for_sale,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1129
+tags	Metadata/Items/Armours/BodyArmours/BodyDex1	dex_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1130
+tags	Metadata/Items/Armours/BodyArmours/BodyDex2	dex_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1131
+tags	Metadata/Items/Armours/BodyArmours/BodyInt1	int_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1150
+tags	Metadata/Items/Armours/BodyArmours/BodyInt2	int_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1151
+tags	Metadata/Items/Armours/BodyArmours/BodyStrDex1	str_dex_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1170
+tags	Metadata/Items/Armours/BodyArmours/BodyStrDex2	str_dex_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1171
+tags	Metadata/Items/Armours/BodyArmours/BodyStrInt1	str_int_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1190
+tags	Metadata/Items/Armours/BodyArmours/BodyStrInt2	str_int_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1191
+tags	Metadata/Items/Armours/BodyArmours/BodyDexInt1	dex_int_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1210
+tags	Metadata/Items/Armours/BodyArmours/BodyDexInt2	dex_int_armour,default,armour,body_armour	Metadata/Items/Armours/BodyArmours/AbstractBodyArmour	r1211
+tags	Metadata/Items/Armours/Helmets/HelmetStr1	str_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1013
+tags	Metadata/Items/Armours/Helmets/HelmetStr2	str_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1014
+tags	Metadata/Items/Armours/Helmets/HelmetDex1	dex_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1027
+tags	Metadata/Items/Armours/Helmets/HelmetDex2	dex_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1028
+tags	Metadata/Items/Armours/Helmets/HelmetInt1	int_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1040
+tags	Metadata/Items/Armours/Helmets/HelmetInt2	int_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1041
+tags	Metadata/Items/Armours/Helmets/HelmetStrDex1	str_dex_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1054
+tags	Metadata/Items/Armours/Helmets/HelmetStrDex2	str_dex_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1055
+tags	Metadata/Items/Armours/Helmets/HelmetStrInt1	str_int_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1070
+tags	Metadata/Items/Armours/Helmets/HelmetStrInt2	str_int_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1071
+tags	Metadata/Items/Armours/Helmets/HelmetDexInt1	dex_int_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1086
+tags	Metadata/Items/Armours/Helmets/HelmetDexInt2	dex_int_armour,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1087
+tags	Metadata/Items/Armours/Helmets/HelmetWreath1	not_for_sale,demigods,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1103
+tags	Metadata/Items/Armours/Helmets/HelmetDemigods1	not_for_sale,demigods,default,armour,helmet	Metadata/Items/Armours/Helmets/AbstractHelmet	r1104
+tags	Metadata/Items/Armours/Gloves/GlovesStr1	str_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1316
+tags	Metadata/Items/Armours/Gloves/GlovesStr2	str_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1317
+tags	Metadata/Items/Armours/Gloves/GlovesStrRitual1	str_armour,not_for_sale,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1327
+tags	Metadata/Items/Armours/Gloves/GlovesDex1	dex_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1330
+tags	Metadata/Items/Armours/Gloves/GlovesDex2	dex_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1331
+tags	Metadata/Items/Armours/Gloves/GlovesDexRitual1	dex_armour,not_for_sale,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1341
+tags	Metadata/Items/Armours/Gloves/GlovesInt1	int_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1344
+tags	Metadata/Items/Armours/Gloves/GlovesInt2	int_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1345
+tags	Metadata/Items/Armours/Gloves/GlovesIntRitual1	int_armour,not_for_sale,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1355
+tags	Metadata/Items/Armours/Gloves/GlovesStrDex1	str_dex_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1358
+tags	Metadata/Items/Armours/Gloves/GlovesStrInt1	str_int_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1368
+tags	Metadata/Items/Armours/Gloves/GlovesDexInt1	dex_int_armour,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1378
+tags	Metadata/Items/Armours/Gloves/GlovesDemigods1	not_for_sale,demigods,default,armour,gloves	Metadata/Items/Armours/Gloves/AbstractGloves	r1388
+tags	Metadata/Items/Armours/Boots/BootsStr1	str_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1233
+tags	Metadata/Items/Armours/Boots/BootsStr2	str_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1234
+tags	Metadata/Items/Armours/Boots/BootsStrTemp	str_armour,not_for_sale,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1247
+tags	Metadata/Items/Armours/Boots/BootsDex1	dex_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1248
+tags	Metadata/Items/Armours/Boots/BootsDex2	dex_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1249
+tags	Metadata/Items/Armours/Boots/BootsInt1	int_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1262
+tags	Metadata/Items/Armours/Boots/BootsInt2	int_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1263
+tags	Metadata/Items/Armours/Boots/BootsStrDex1	str_dex_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1276
+tags	Metadata/Items/Armours/Boots/BootsStrInt1	str_int_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1286
+tags	Metadata/Items/Armours/Boots/BootsStrInt2	str_int_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1287
+tags	Metadata/Items/Armours/Boots/BootsDexInt1	dex_int_armour,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1296
+tags	Metadata/Items/Armours/Boots/BootsDemigods1	not_for_sale,demigods,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1307
+tags	Metadata/Items/Armours/Boots/BootsDescent1	not_for_sale,default,armour,boots	Metadata/Items/Armours/Boots/AbstractBoots	r1308
+tags	Metadata/Items/Armours/Shields/ShieldStr1	str_armour,str_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r915
+tags	Metadata/Items/Armours/Shields/ShieldStr2	str_armour,str_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r916
+tags	Metadata/Items/Armours/Shields/ShieldStr3	str_armour,str_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r917
+tags	Metadata/Items/Armours/Shields/ShieldDex1	dex_armour,dex_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r935
+tags	Metadata/Items/Armours/Shields/ShieldDex2	dex_armour,dex_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r936
+tags	Metadata/Items/Armours/Shields/ShieldInt1	int_armour,focus,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r954
+tags	Metadata/Items/Armours/Shields/ShieldInt2	int_armour,focus,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r955
+tags	Metadata/Items/Armours/Shields/ShieldStrDex1	str_dex_armour,str_dex_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r973
+tags	Metadata/Items/Armours/Shields/ShieldStrDex2	str_dex_armour,str_dex_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r974
+tags	Metadata/Items/Armours/Shields/ShieldStrInt1	str_int_armour,str_int_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r986
+tags	Metadata/Items/Armours/Shields/ShieldStrInt2	str_int_armour,str_int_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r987
+tags	Metadata/Items/Armours/Shields/ShieldDexInt1	dex_int_armour,dex_int_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r999
+tags	Metadata/Items/Armours/Shields/ShieldDexInt2	dex_int_armour,dex_int_shield,default,armour,shield	Metadata/Items/Armours/Shields/AbstractShield	r1000
+tags	Metadata/Items/Belts/Belt1	default,belt	Metadata/Items/Belts/AbstractBelt	r898
+tags	Metadata/Items/Belts/Belt2	default,belt	Metadata/Items/Belts/AbstractBelt	r899
+tags	Metadata/Items/Belts/Belt3	default,belt	Metadata/Items/Belts/AbstractBelt	r900
+tags	Metadata/Items/Belts/Belt4	default,belt	Metadata/Items/Belts/AbstractBelt	r901
+tags	Metadata/Items/Belts/BeltDemigods1	not_for_sale,demigods,default,belt	Metadata/Items/Belts/AbstractBelt	r909
+tags	Metadata/Items/Belts/BeltRoyale1	not_for_sale,default,belt	Metadata/Items/Belts/AbstractBelt	r912
+tags	Metadata/Items/Belts/BeltRoyale2	not_for_sale,default,belt	Metadata/Items/Belts/AbstractBelt	r913
+tags	Metadata/Items/Belts/BeltRoyale3	not_for_sale,default,belt	Metadata/Items/Belts/AbstractBelt	r914
+tags	Metadata/Items/Rings/RingDemigods1	not_for_sale,demigods,default,ring	Metadata/Items/Rings/AbstractRing	r750
+tags	Metadata/Items/Rings/Ring1	default,ring	Metadata/Items/Rings/AbstractRing	r751
+tags	Metadata/Items/Rings/Ring2	default,ring	Metadata/Items/Rings/AbstractRing	r752
+tags	Metadata/Items/Rings/Ring3	default,ring	Metadata/Items/Rings/AbstractRing	r753
+tags	Metadata/Items/Rings/Ring5	default,ring	Metadata/Items/Rings/AbstractRing	r755
+tags	Metadata/Items/Rings/Ring6	default,ring	Metadata/Items/Rings/AbstractRing	r756
+tags	Metadata/Items/Rings/MirrorRing	not_for_sale,default,ring	Metadata/Items/Rings/AbstractRing	r793
+tags	Metadata/Items/Rings/BreachRing	not_for_sale,default,ring	Metadata/Items/Rings/AbstractRing	r794
+tags	Metadata/Items/Rings/RingRoyale1	not_for_sale,default,ring	Metadata/Items/Rings/AbstractRing	r795
+tags	Metadata/Items/Rings/RingRoyale2	not_for_sale,default,ring	Metadata/Items/Rings/AbstractRing	r796
+tags	Metadata/Items/Rings/RingRoyale3	not_for_sale,default,ring	Metadata/Items/Rings/AbstractRing	r797
+tags	Metadata/Items/Rings/RingRoyale4	not_for_sale,default,ring	Metadata/Items/Rings/AbstractRing	r798
+tags	Metadata/Items/Amulets/Amulet1	default,amulet	Metadata/Items/Amulets/AbstractAmulet	r799
+tags	Metadata/Items/Amulets/Amulet2	default,amulet	Metadata/Items/Amulets/AbstractAmulet	r800
+tags	Metadata/Items/Amulets/Amulet3	default,amulet	Metadata/Items/Amulets/AbstractAmulet	r801
+tags	Metadata/Items/Amulets/Amulet4	default,amulet	Metadata/Items/Amulets/AbstractAmulet	r802
+tags	Metadata/Items/Amulets/Amulet5	default,amulet	Metadata/Items/Amulets/AbstractAmulet	r803
+tags	Metadata/Items/Amulets/Amulet13	not_for_sale,default,amulet	Metadata/Items/Amulets/AbstractAmulet	r811
+tags	Metadata/Items/Amulet/AmuletVictor1	not_for_sale,demigods,default,amulet	Metadata/Items/Amulets/AbstractAmulet	r815
+tags	Metadata/Items/Amulets/AmuletRoyale1	not_for_sale,default,amulet	Metadata/Items/Amulets/AbstractAmulet	r819
+tags	Metadata/Items/Quivers/Quiver1	default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1447
+tags	Metadata/Items/Quivers/Quiver2	default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1448
+tags	Metadata/Items/Quivers/Quiver3	default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1449
+tags	Metadata/Items/Quivers/Quiver4	default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1450
+tags	Metadata/Items/Quivers/Quiver6	trade_market_legacy_item,default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1452
+tags	Metadata/Items/Quivers/Quiver7	trade_market_legacy_item,default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1453
+tags	Metadata/Items/Quivers/Quiver8	trade_market_legacy_item,default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1454
+tags	Metadata/Items/Quivers/QuiverNew1	default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1461
+tags	Metadata/Items/Quivers/QuiverNew2	default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1462
+tags	Metadata/Items/Quivers/QuiverDescent	not_for_sale,default,quiver	Metadata/Items/Quivers/AbstractQuiver	r1474

@@ -333,6 +333,8 @@ public class ZoneScene extends Scene {
         this.minimap = minimap;
         this.graph = graph;
         this.area = area;
+        // Drops here roll their modifiers at the area's level.
+        itemGenerator.setAreaLevel(area.getLevel());
         this.cache = cache;
         this.gamePad = gamePad;
         this.mouse = mouse;

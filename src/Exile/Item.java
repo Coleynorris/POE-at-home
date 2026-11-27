@@ -39,9 +39,35 @@ public class Item {
         }
     }
 
-    // A modifier with its tooltip text, e.g. "+12 to maximum Life", and the word it puts
-    // in a magic item's name ("Hale", "of the Brute").
-    public record Affix(Modifier modifier, String text, boolean prefix, String name) {
+    // A rolled modifier: the game's modifier (item_mods.txt) and the value rolled for each of its
+    // stats. Its tooltip lines ("+12 to maximum Life") and its effects come from those two.
+    public record Affix(ItemMod mod, int[] values) {
+        public String modId() {
+            return mod.id();
+        }
+
+        public boolean prefix() {
+            return mod.prefix();
+        }
+
+        // The word it puts in a magic item's name ("Healthy", "of the Brute").
+        public String name() {
+            return mod.name();
+        }
+
+        public List<String> lines() {
+            return mod.textWith(values);
+        }
+
+        // The lines on one line (for notes).
+        public String text() {
+            return String.join(", ", lines());
+        }
+
+        // The changes to the player's stats (none for a text-only stat).
+        public List<Modifier> modifiers() {
+            return mod.effectsWith(values, "item");
+        }
     }
 
     private final ItemBase base;
@@ -52,6 +78,8 @@ public class Item {
     // False for a magic or rare drop until a Scroll of Wisdom is used on it: its name and
     // modifiers are fixed already but hidden, and the modifiers give nothing while worn.
     private boolean identified = true;
+    // The level the item's modifiers were rolled at (the area level for a drop; 1 by default).
+    private int itemLevel = 1;
     // Currency: how many share the cell (1 to the base's stack size); 1 for everything else.
     private int stackSize = 1;
     // Flasks only: charges left, with parts of a charge (a new flask is full).
@@ -150,8 +178,8 @@ public class Item {
         return rarity;
     }
 
-    // The real name: the base name, a magic name ("Hale Iron Hat of the Brute") or a rare
-    // name ("Grim Crown"; the base name is shown under it). Known even while unidentified.
+    // The real name: the base name, a magic name ("Healthy Plate Vest of the Brute") or a rare
+    // name ("Dire Bind"; the base name is shown under it). Known even while unidentified.
     public String getName() {
         return name;
     }
@@ -181,6 +209,14 @@ public class Item {
         return affixes;
     }
 
+    public int getItemLevel() {
+        return itemLevel;
+    }
+
+    public void setItemLevel(int level) {
+        itemLevel = Math.max(1, level);
+    }
+
     public int getArmour() {
         return armour;
     }
@@ -202,11 +238,12 @@ public class Item {
             double flat = stat == Stat.ARMOUR ? armour : evasion;
             double increased = 0;
             for (Affix affix : activeAffixes()) {
-                Modifier m = affix.modifier();
-                if (m.stat() == stat && m.type() == Modifier.Type.FLAT) {
-                    flat += m.value();
-                } else if (m.stat() == stat && m.type() == Modifier.Type.INCREASED) {
-                    increased += m.value();
+                for (Modifier m : affix.modifiers()) {
+                    if (m.stat() == stat && m.type() == Modifier.Type.FLAT) {
+                        flat += m.value();
+                    } else if (m.stat() == stat && m.type() == Modifier.Type.INCREASED) {
+                        increased += m.value();
+                    }
                 }
             }
             total += flat * (1 + increased / 100);
@@ -232,8 +269,9 @@ public class Item {
             list.add(Modifier.flat(Stat.MAXIMUM_ENERGY_SHIELD, energyShield, source));
         }
         for (Affix affix : activeAffixes()) {
-            Modifier m = affix.modifier();
-            list.add(new Modifier(m.stat(), m.type(), m.value(), source));
+            for (Modifier m : affix.modifiers()) {
+                list.add(new Modifier(m.stat(), m.type(), m.value(), source));
+            }
         }
         return list;
     }

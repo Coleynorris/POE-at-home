@@ -203,7 +203,7 @@ public final class ItemTooltip {
         // An unidentified item hides its modifiers (its base's own lines above stay).
         if (item.isIdentified()) {
             for (Item.Affix affix : item.getAffixes()) {
-                mods.add(affix.text());
+                mods.addAll(affix.lines());
             }
         }
         return new Lines(lines, warnings, mods);
@@ -244,11 +244,19 @@ public final class ItemTooltip {
             requires.append(", ").append(data.reqInt()).append(" Int");
         }
         lines.add(requires.toString());
+        // Under the requirements, as in the game's tooltips: the level the modifiers rolled at.
+        if (item.getRarity() == Rarity.MAGIC || item.getRarity() == Rarity.RARE) {
+            lines.add(itemLevelLine(item));
+        }
         if (data.movementSpeed() < 0) {
             mods.add(-data.movementSpeed() + "% reduced Movement Speed");
         } else if (data.movementSpeed() > 0) {
             mods.add(data.movementSpeed() + "% increased Movement Speed");
         }
+    }
+
+    public static String itemLevelLine(Item item) {
+        return "Item Level: " + item.getItemLevel();
     }
 
     // A skill of the skill bar, as its gem's tooltip but with the numbers of the skill as it
