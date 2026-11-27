@@ -395,7 +395,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: a scenario shows eight Sand Spitters, one per facing, walking on the spot next to a
     Drowned for scale, with no missing limb and the feet on the ground.
   - Needs: nothing.
-- [ ] C02 Sand Spitter: a monster that shoots
+- [x] C02 Sand Spitter: a monster that shoots (agent loop, 2026-11-27)
   - Game: stays at a distance and spits a projectile at the player; in The Twilight Strand it comes in
     packs of 1 to 3 (`Act1-SandspitterStrand`, T:monsterpacks r1) that are half as common as Drowned packs
     (weights 50 and 100).
