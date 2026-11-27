@@ -450,17 +450,18 @@ public class Player extends Creature implements Damageable {
         return rollBaseAttackDamage(random) * stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
     }
 
-    // The weapon's (or bare hands') roll alone, before any modifier.
+    // The weapon's (or bare hands') roll alone, before any of the player's modifiers (the
+    // weapon's own local modifiers and quality are in it).
     public double rollBaseAttackDamage(java.util.Random random) {
-        double min = getAttackMinDamage();
-        double max = getAttackMaxDamage();
+        double min = getExactAttackMinDamage();
+        double max = getExactAttackMaxDamage();
         return min + random.nextDouble() * (max - min);
     }
 
     // The main hand weapon, or null when the player fights with bare hands.
-    private ItemBase mainHandWeapon() {
+    private Item mainHandWeapon() {
         Item weapon = equipment.get(EquipmentSlot.MAIN_HAND);
-        return weapon != null && weapon.getBase().getAttackTimeMillis() > 0 ? weapon.getBase() : null;
+        return weapon != null && weapon.getBase().getAttackTimeMillis() > 0 ? weapon : null;
     }
 
     // The shield in the off hand, or null (none, or a second weapon there).
@@ -473,32 +474,48 @@ public class Player extends Creature implements Damageable {
         return getShield() != null;
     }
 
-    // The base attack before any modifier: the weapon's, or the class's bare hands.
+    // The base attack before the player's modifiers: the weapon's final damage (its local
+    // modifiers and quality in it), or the class's bare hands. With decimals (9.6-14.4).
+    public double getExactAttackMinDamage() {
+        Item weapon = mainHandWeapon();
+        return weapon != null ? weapon.getPhysicalDamageMin() : characterClass.getUnarmedMinDamage();
+    }
+
+    public double getExactAttackMaxDamage() {
+        Item weapon = mainHandWeapon();
+        return weapon != null ? weapon.getPhysicalDamageMax() : characterClass.getUnarmedMaxDamage();
+    }
+
+    // The same rounded to whole numbers, as the tooltip shows them (a plain weapon's own numbers).
     public int getAttackMinDamage() {
-        ItemBase weapon = mainHandWeapon();
-        return weapon != null ? weapon.getMinDamage() : characterClass.getUnarmedMinDamage();
+        return (int) Math.round(getExactAttackMinDamage());
     }
 
     public int getAttackMaxDamage() {
-        ItemBase weapon = mainHandWeapon();
-        return weapon != null ? weapon.getMaxDamage() : characterClass.getUnarmedMaxDamage();
+        return (int) Math.round(getExactAttackMaxDamage());
     }
 
-    // Milliseconds from the start of one attack to the next.
-    public int getAttackTimeMillis() {
-        ItemBase weapon = mainHandWeapon();
+    // Milliseconds from the start of one attack to the next, with decimals: the weapon's base
+    // time shortened by its local attack speed.
+    public double getExactAttackTimeMillis() {
+        Item weapon = mainHandWeapon();
         return weapon != null ? weapon.getAttackTimeMillis() : characterClass.getUnarmedAttackTimeMillis();
     }
 
+    // Rounded to a whole millisecond (a plain weapon's own WeaponTypes Speed).
+    public int getAttackTimeMillis() {
+        return (int) Math.round(getExactAttackTimeMillis());
+    }
+
     public double getAttacksPerSecond() {
-        return 1000.0 / getAttackTimeMillis();
+        return 1000.0 / getExactAttackTimeMillis();
     }
 
     // Melee reach in game units: the weapon's (WeaponTypes RangeMax), or the class's bare
     // hands (Characters MaxAttackDistance).
     public int getReachUnits() {
-        ItemBase weapon = mainHandWeapon();
-        return weapon != null && weapon.getReach() > 0 ? weapon.getReach() : characterClass.getReach();
+        Item weapon = mainHandWeapon();
+        return weapon != null && weapon.getBase().getReach() > 0 ? weapon.getBase().getReach() : characterClass.getReach();
     }
 
     // Melee reach in world pixels, from the player's feet to a monster's feet.

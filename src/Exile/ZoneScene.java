@@ -2221,7 +2221,7 @@ public class ZoneScene extends Scene {
     // the weapon's attack time (WeaponTypes Speed, or the class's bare hands: 690 ms for the
     // Driftwood Club, 833 ms unarmed), as skills play at their own speed.
     private void swing() {
-        double wanted = UPDATES_PER_SECOND * player.getAttackTimeMillis() / 1000.0;
+        double wanted = UPDATES_PER_SECOND * player.getExactAttackTimeMillis() / 1000.0;
         player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
         pendingSkill = null;
         blowLanded = false;

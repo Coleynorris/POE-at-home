@@ -91,7 +91,8 @@ public final class ItemTooltip {
         Lines text = linesOf(item, player);
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getShownName(), secondNameOf(item), colour,
-                text.properties, text.warnings, text.mods, footerOf(item), cost, mouseX, mouseY, leftOfMouse);
+                text.properties, text.augmented, text.warnings, text.mods, footerOf(item), cost, mouseX, mouseY,
+                leftOfMouse);
     }
 
     // An identified rare shows its base name under its generated name; an unidentified one
@@ -149,11 +150,35 @@ public final class ItemTooltip {
         return linesOf(item, player).warnings;
     }
 
-    // The white lines (the first one, the kind, is drawn grey), the red lines, the blue lines.
-    private record Lines(List<String> properties, List<String> warnings, List<String> mods) {
+    // One line of an item's box and whether its number is drawn blue (a modifier line, or a
+    // number the item's own modifiers or quality changed), for the capture scenarios.
+    public record ShownLine(String text, boolean blue) {
+    }
+
+    // Every line under the header, in order, with its colour flag.
+    public static List<ShownLine> shownLinesOf(Item item, Player player) {
+        Lines text = linesOf(item, player);
+        List<ShownLine> all = new java.util.ArrayList<>();
+        for (int i = 0; i < text.properties.size(); i++) {
+            all.add(new ShownLine(text.properties.get(i), text.augmented.contains(i)));
+        }
+        for (String warning : text.warnings) {
+            all.add(new ShownLine(warning, false));
+        }
+        for (String mod : text.mods) {
+            all.add(new ShownLine(mod, true));
+        }
+        return all;
+    }
+
+    // The white lines (the first one, the kind, is drawn grey), the red lines, the blue lines,
+    // and which white lines have their number in blue (indexes into properties).
+    private record Lines(List<String> properties, List<String> warnings, List<String> mods,
+                         java.util.Set<Integer> augmented) {
     }
 
     private static Lines linesOf(Item item, Player player) {
+        java.util.Set<Integer> augmented = new java.util.HashSet<>();
         List<String> lines = new java.util.ArrayList<>();
         ItemBase base = item.getBase();
         lines.add(base.getGem() != null ? base.getGem().tagLine() : kindName(item.getKind()));
@@ -180,7 +205,7 @@ public final class ItemTooltip {
         List<String> mods = new java.util.ArrayList<>();
         BaseData data = base.getData();
         if (data != null) {
-            gearLines(item, data, lines, mods);
+            gearLines(item, data, lines, mods, augmented);
         }
         if (item.getKind() == Item.Kind.FLASK) {
             String seconds = String.format(java.util.Locale.ROOT, "%.2f", base.getRecoverySeconds());
@@ -206,31 +231,56 @@ public final class ItemTooltip {
                 mods.addAll(affix.lines());
             }
         }
-        return new Lines(lines, warnings, mods);
+        return new Lines(lines, warnings, mods, augmented);
     }
 
-    // Gear, in the game's order (numbers from item_bases.txt through BaseData): a weapon's
-    // damage, critical chance, attacks per second and range; a shield's chance to block; the
-    // item's rolled armour, evasion and energy shield; then the requirements. The movement
-    // speed of a base (IncreasedMovementSpeed) goes with the blue lines.
-    private static void gearLines(Item item, BaseData data, List<String> lines, List<String> mods) {
+    // Gear, in the game's order (numbers from item_bases.txt through BaseData): the quality; a
+    // weapon's physical and elemental damage, critical chance, attacks per second and range; a
+    // shield's chance to block; the item's armour, evasion and energy shield; then the
+    // requirements. The numbers are the item's final ones (its own modifiers and quality in
+    // them; an unidentified item's hidden modifiers count for nothing), blue where they differ
+    // from the base's. The movement speed of a base (IncreasedMovementSpeed) goes with the blue lines.
+    private static void gearLines(Item item, BaseData data, List<String> lines, List<String> mods,
+                                  java.util.Set<Integer> augmented) {
+        if (item.getQuality() > 0) {
+            add(lines, augmented, "Quality: +" + item.getQuality() + "%", true);
+        }
         if (data.isWeapon()) {
-            lines.add("Physical Damage: " + data.damageMin() + "-" + data.damageMax());
-            lines.add(String.format(java.util.Locale.ROOT, "Critical Strike Chance: %.2f%%", data.critical() / 100.0));
-            lines.add(String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", 1000.0 / data.speed()));
+            double min = item.getPhysicalDamageMin();
+            double max = item.getPhysicalDamageMax();
+            add(lines, augmented, "Physical Damage: " + Math.round(min) + "-" + Math.round(max),
+                    changed(min, data.damageMin()) || changed(max, data.damageMax()));
+            List<String> elemental = new java.util.ArrayList<>();
+            for (double[] added : List.of(item.getAddedFireDamage(), item.getAddedColdDamage(),
+                    item.getAddedLightningDamage())) {
+                if (added[1] > 0) {
+                    elemental.add(Math.round(added[0]) + "-" + Math.round(added[1]));
+                }
+            }
+            if (!elemental.isEmpty()) {
+                add(lines, augmented, "Elemental Damage: " + String.join(", ", elemental), true);
+            }
+            double critical = item.getCriticalChance();
+            add(lines, augmented, String.format(java.util.Locale.ROOT, "Critical Strike Chance: %.2f%%", critical),
+                    changed(critical, data.critical() / 100.0));
+            double perSecond = item.getAttacksPerSecond();
+            add(lines, augmented, String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", perSecond),
+                    changed(perSecond, 1000.0 / data.speed()));
             lines.add("Weapon Range: " + data.rangeMax());
         }
         if (data.block() > 0) {
             lines.add("Chance to Block: " + data.block() + "%");
         }
-        if (item.getArmour() > 0) {
-            lines.add("Armour: " + item.getArmour());
+        if (item.getShownArmour() > 0) {
+            add(lines, augmented, "Armour: " + item.getShownArmour(), changed(item.getFinalArmour(), item.getArmour()));
         }
-        if (item.getEvasion() > 0) {
-            lines.add("Evasion Rating: " + item.getEvasion());
+        if (item.getShownEvasion() > 0) {
+            add(lines, augmented, "Evasion Rating: " + item.getShownEvasion(),
+                    changed(item.getFinalEvasion(), item.getEvasion()));
         }
-        if (item.getEnergyShield() > 0) {
-            lines.add("Energy Shield: " + item.getEnergyShield());
+        if (item.getShownEnergyShield() > 0) {
+            add(lines, augmented, "Energy Shield: " + item.getShownEnergyShield(),
+                    changed(item.getFinalEnergyShield(), item.getEnergyShield()));
         }
         // The level is the base's DropLevel: the dumped tables have no other level column.
         StringBuilder requires = new StringBuilder("Requires Level " + data.dropLevel());
@@ -253,6 +303,18 @@ public final class ItemTooltip {
         } else if (data.movementSpeed() > 0) {
             mods.add(data.movementSpeed() + "% increased Movement Speed");
         }
+    }
+
+    // Adds a white line, its number blue when it was changed.
+    private static void add(List<String> lines, java.util.Set<Integer> augmented, String line, boolean blue) {
+        if (blue) {
+            augmented.add(lines.size());
+        }
+        lines.add(line);
+    }
+
+    private static boolean changed(double value, double base) {
+        return Math.abs(value - base) > 1e-9;
     }
 
     public static String itemLevelLine(Item item) {
@@ -297,17 +359,19 @@ public final class ItemTooltip {
                     stats.spiritStrikes, -stats.spiritStrikeDamage));
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
-        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, null, null, mouseX, mouseY,
-                true);
+        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, java.util.Set.of(), List.of(), mods, null,
+                null, mouseX, mouseY, true);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
     // the other lines in white, the requirements not met in red (warnings), then the
     // modifiers in blue under a separator, then the footer (or null) in red under another, then
-    // a vendor's price (or null) in white under another.
+    // a vendor's price (or null) in white under another. A property line in augmented has the
+    // part after its ": " (the number) in blue.
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
-                                List<String> properties, List<String> warnings, List<String> mods, String footer,
-                                String cost, int mouseX, int mouseY, boolean leftOfMouse) {
+                                List<String> properties, java.util.Set<Integer> augmented, List<String> warnings,
+                                List<String> mods, String footer, String cost, int mouseX, int mouseY,
+                                boolean leftOfMouse) {
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
@@ -362,7 +426,17 @@ public final class ItemTooltip {
         for (int i = 1; i <= propertyCount; i++) {
             lineY += LINE;
             boolean red = i > propertyCount - warnings.size();
-            centred(canvas, lines.get(i), x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
+            String line = lines.get(i);
+            int colon = line.indexOf(": ");
+            if (!red && augmented.contains(i) && colon > 0) {
+                // The label in white, the changed number in the modifiers' blue, centred together.
+                String label = line.substring(0, colon + 2);
+                int startX = x + (width - canvas.getTextWidth(line)) / 2;
+                canvas.drawString(startX, lineY, label, Color.WHITE);
+                canvas.drawString(startX + canvas.getTextWidth(label), lineY, line.substring(colon + 2), MOD);
+            } else {
+                centred(canvas, line, x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
+            }
         }
         BufferedImage separator = SEPARATORS.get(rarity);
         int sepWidth = Math.min(separator.getWidth(), width - 20);

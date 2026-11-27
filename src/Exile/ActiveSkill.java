@@ -52,8 +52,8 @@ public class ActiveSkill implements Skill {
             result.extraRadiusUnits = type.getExtraRadius(level);
         } else if (type.getTags().contains(SkillTag.ATTACK)) {
             // The weapon's attack, or the class's bare hands (Characters table).
-            double min = player.getAttackMinDamage();
-            double max = player.getAttackMaxDamage();
+            double min = player.getExactAttackMinDamage();
+            double max = player.getExactAttackMaxDamage();
             double speed = player.getAttacksPerSecond();
             double multiplier = type.getEffectiveness(level) / 100 * (type.getTags().contains(SkillTag.MELEE)
                     ? stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE)

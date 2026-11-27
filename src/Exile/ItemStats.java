@@ -8,18 +8,51 @@ import java.util.Set;
 import java.util.TreeSet;
 
 // Which of the game's stat ids (T:stats, as item_mods.txt names them) change one of our Stats,
-// and how. A stat that is not here is shown in the tooltip but has no effect yet (added damage,
-// life on kill, stun, light radius...). Local weapon and armour stats count as global ones for
-// now (the item's own maths comes later), as the hand-typed modifiers did before.
+// and how. A stat that is not here is shown in the tooltip but has no effect yet (life on kill,
+// stun, light radius...). The local weapon and armour stats (LOCAL) change only the numbers of
+// the item that carries them (Item works them out); they never reach the player's Stats.
 public final class ItemStats {
 
     // One change: the stat, its kind, and what the value is divided by (per minute -> per second).
     private record Effect(Stat stat, Modifier.Type type, int divisor) {
     }
 
+    // The item's own numbers a local stat adds to (T:stats IsLocal true for every one of them).
+    public enum Local {
+        ADDED_PHYSICAL_MIN, ADDED_PHYSICAL_MAX, PHYSICAL_INCREASED, ATTACK_SPEED_INCREASED, CRITICAL_INCREASED,
+        ADDED_FIRE_MIN, ADDED_FIRE_MAX, ADDED_COLD_MIN, ADDED_COLD_MAX, ADDED_LIGHTNING_MIN, ADDED_LIGHTNING_MAX,
+        ARMOUR_FLAT, EVASION_FLAT, ENERGY_SHIELD_FLAT, ARMOUR_INCREASED, EVASION_INCREASED, ENERGY_SHIELD_INCREASED
+    }
+
     private static final Map<String, List<Effect>> EFFECTS = new HashMap<>();
+    private static final Map<String, List<Local>> LOCAL = new HashMap<>();
 
     static {
+        // T:stats rows 32, 33, 27, 71, 559 (weapon), 47/48, 54/55, 61/62 (added elemental),
+        // 364, 363, 136, 118, 121, 137, 736-739 (armour); all IsLocal true.
+        local("local_minimum_added_physical_damage", Local.ADDED_PHYSICAL_MIN);
+        local("local_maximum_added_physical_damage", Local.ADDED_PHYSICAL_MAX);
+        local("local_physical_damage_+%", Local.PHYSICAL_INCREASED);
+        local("local_attack_speed_+%", Local.ATTACK_SPEED_INCREASED);
+        local("local_critical_strike_chance_+%", Local.CRITICAL_INCREASED);
+        local("local_minimum_added_fire_damage", Local.ADDED_FIRE_MIN);
+        local("local_maximum_added_fire_damage", Local.ADDED_FIRE_MAX);
+        local("local_minimum_added_cold_damage", Local.ADDED_COLD_MIN);
+        local("local_maximum_added_cold_damage", Local.ADDED_COLD_MAX);
+        local("local_minimum_added_lightning_damage", Local.ADDED_LIGHTNING_MIN);
+        local("local_maximum_added_lightning_damage", Local.ADDED_LIGHTNING_MAX);
+        local("local_base_physical_damage_reduction_rating", Local.ARMOUR_FLAT);
+        local("local_base_evasion_rating", Local.EVASION_FLAT);
+        local("local_energy_shield", Local.ENERGY_SHIELD_FLAT);
+        local("local_physical_damage_reduction_rating_+%", Local.ARMOUR_INCREASED);
+        local("local_evasion_rating_+%", Local.EVASION_INCREASED);
+        local("local_energy_shield_+%", Local.ENERGY_SHIELD_INCREASED);
+        local("local_armour_and_evasion_+%", Local.ARMOUR_INCREASED, Local.EVASION_INCREASED);
+        local("local_armour_and_energy_shield_+%", Local.ARMOUR_INCREASED, Local.ENERGY_SHIELD_INCREASED);
+        local("local_evasion_and_energy_shield_+%", Local.EVASION_INCREASED, Local.ENERGY_SHIELD_INCREASED);
+        local("local_armour_and_evasion_and_energy_shield_+%", Local.ARMOUR_INCREASED, Local.EVASION_INCREASED,
+                Local.ENERGY_SHIELD_INCREASED);
+
         flat("additional_strength", Stat.STRENGTH);
         flat("additional_dexterity", Stat.DEXTERITY);
         flat("additional_intelligence", Stat.INTELLIGENCE);
@@ -30,23 +63,12 @@ public final class ItemStats {
         flat("base_maximum_life", Stat.MAXIMUM_LIFE);
         flat("base_maximum_mana", Stat.MAXIMUM_MANA);
         flat("base_maximum_energy_shield", Stat.MAXIMUM_ENERGY_SHIELD);
-        flat("local_energy_shield", Stat.MAXIMUM_ENERGY_SHIELD);
-        flat("local_base_physical_damage_reduction_rating", Stat.ARMOUR);
         flat("base_physical_damage_reduction_rating", Stat.ARMOUR);
-        flat("local_base_evasion_rating", Stat.EVASION);
         flat("base_evasion_rating", Stat.EVASION);
-        increased("local_physical_damage_reduction_rating_+%", Stat.ARMOUR);
         increased("physical_damage_reduction_rating_+%", Stat.ARMOUR);
-        increased("local_evasion_rating_+%", Stat.EVASION);
         increased("evasion_rating_+%", Stat.EVASION);
-        increased("local_energy_shield_+%", Stat.MAXIMUM_ENERGY_SHIELD);
         increased("maximum_energy_shield_+%", Stat.MAXIMUM_ENERGY_SHIELD);
         increased("energy_shield_+%", Stat.MAXIMUM_ENERGY_SHIELD);
-        increased("local_armour_and_evasion_+%", Stat.ARMOUR, Stat.EVASION);
-        increased("local_armour_and_energy_shield_+%", Stat.ARMOUR, Stat.MAXIMUM_ENERGY_SHIELD);
-        increased("local_evasion_and_energy_shield_+%", Stat.EVASION, Stat.MAXIMUM_ENERGY_SHIELD);
-        increased("local_armour_and_evasion_and_energy_shield_+%", Stat.ARMOUR, Stat.EVASION,
-                Stat.MAXIMUM_ENERGY_SHIELD);
         flat("base_fire_damage_resistance_%", Stat.FIRE_RESISTANCE);
         flat("base_cold_damage_resistance_%", Stat.COLD_RESISTANCE);
         flat("base_lightning_damage_resistance_%", Stat.LIGHTNING_RESISTANCE);
@@ -56,13 +78,11 @@ public final class ItemStats {
         flat("fire_and_lightning_damage_resistance_%", Stat.FIRE_RESISTANCE, Stat.LIGHTNING_RESISTANCE);
         flat("cold_and_lightning_damage_resistance_%", Stat.COLD_RESISTANCE, Stat.LIGHTNING_RESISTANCE);
         increased("base_movement_velocity_+%", Stat.MOVEMENT_SPEED);
-        increased("local_attack_speed_+%", Stat.ATTACK_SPEED);
         increased("attack_speed_+%", Stat.ATTACK_SPEED);
         increased("base_cast_speed_+%", Stat.CAST_SPEED);
         increased("cast_speed_+%", Stat.CAST_SPEED);
         flat("local_accuracy_rating", Stat.ACCURACY);
         flat("accuracy_rating", Stat.ACCURACY);
-        increased("local_physical_damage_+%", Stat.PHYSICAL_DAMAGE);
         increased("physical_damage_+%", Stat.PHYSICAL_DAMAGE);
         increased("melee_physical_damage_+%", Stat.MELEE_PHYSICAL_DAMAGE);
         increased("fire_damage_+%", Stat.FIRE_DAMAGE);
@@ -71,7 +91,6 @@ public final class ItemStats {
         increased("chaos_damage_+%", Stat.CHAOS_DAMAGE);
         increased("elemental_damage_+%", Stat.ELEMENTAL_DAMAGE);
         increased("spell_damage_+%", Stat.SPELL_DAMAGE);
-        increased("local_critical_strike_chance_+%", Stat.CRITICAL_STRIKE_CHANCE);
         increased("critical_strike_chance_+%", Stat.CRITICAL_STRIKE_CHANCE);
         flat("base_critical_strike_multiplier_+", Stat.CRITICAL_STRIKE_MULTIPLIER);
         put("base_life_regeneration_rate_per_minute", Stat.LIFE_REGENERATION, Modifier.Type.FLAT, 60);
@@ -102,13 +121,34 @@ public final class ItemStats {
         return list;
     }
 
+    // True for a stat that changes the player's Stats or the item's own numbers.
     public static boolean hasEffect(String statId) {
-        return EFFECTS.containsKey(statId);
+        return EFFECTS.containsKey(statId) || LOCAL.containsKey(statId);
     }
 
-    // The stat ids that change a Stat, sorted (for the capture notes and the summary).
+    // The item numbers a local stat changes (none for any other stat).
+    public static List<Local> localEffects(String statId) {
+        return LOCAL.getOrDefault(statId, List.of());
+    }
+
+    public static boolean isItemLocal(String statId) {
+        return LOCAL.containsKey(statId);
+    }
+
+    // The stat ids that change a Stat or the item, sorted (for the capture notes and the summary).
     public static Set<String> covered() {
-        return new TreeSet<>(EFFECTS.keySet());
+        Set<String> all = new TreeSet<>(EFFECTS.keySet());
+        all.addAll(LOCAL.keySet());
+        return all;
+    }
+
+    // The local stats the item maths covers, sorted.
+    public static Set<String> localCovered() {
+        return new TreeSet<>(LOCAL.keySet());
+    }
+
+    private static void local(String id, Local... effects) {
+        LOCAL.put(id, List.of(effects));
     }
 
     private static void flat(String id, Stat... stats) {

@@ -95,9 +95,14 @@ public class Item {
     // anywhere between its base's minimum and maximum (ArmourTypes; a Plate Vest 19 to 27), as in
     // the game. 0 when the base has none. Currency orbs don't change them.
     private int armour;
-    private final int evasion;
-    private final int energyShield;
+    private int evasion;
+    private int energyShield;
     private static final Random DEFENCE_ROLLS = new Random();
+    // Quality in percent, 0 to 20 (W:Quality, unverified): each point is 1 % increased physical
+    // damage on a weapon, 1 % increased armour, evasion and energy shield on armour, added to the
+    // item's own increases. No drop or currency gives it yet, and it is not saved.
+    public static final int MAX_QUALITY = 20;
+    private int quality;
 
     public Item(ItemBase base, Rarity rarity, String name, List<Affix> affixes) {
         this.base = base;
@@ -217,6 +222,7 @@ public class Item {
         itemLevel = Math.max(1, level);
     }
 
+    // The rolled armour of the base, before the item's own modifiers and quality.
     public int getArmour() {
         return armour;
     }
@@ -230,43 +236,160 @@ public class Item {
         return evasion;
     }
 
-    // The item's own armour plus evasion after its own modifiers: its flat ones added, then
-    // its increased ones (Shield Crush counts a shield's total; PoE's local defence rule).
-    public double getLocalArmourAndEvasion() {
-        double total = 0;
-        for (Stat stat : List.of(Stat.ARMOUR, Stat.EVASION)) {
-            double flat = stat == Stat.ARMOUR ? armour : evasion;
-            double increased = 0;
-            for (Affix affix : activeAffixes()) {
-                for (Modifier m : affix.modifiers()) {
-                    if (m.stat() == stat && m.type() == Modifier.Type.FLAT) {
-                        flat += m.value();
-                    } else if (m.stat() == stat && m.type() == Modifier.Type.INCREASED) {
-                        increased += m.value();
-                    }
-                }
-            }
-            total += flat * (1 + increased / 100);
-        }
-        return total;
+    // Test hook: a chosen evasion roll.
+    public void setEvasion(int value) {
+        evasion = value;
     }
 
     public int getEnergyShield() {
         return energyShield;
     }
 
+    // Test hook: a chosen energy shield roll.
+    public void setEnergyShield(int value) {
+        energyShield = value;
+    }
+
+    public int getQuality() {
+        return quality;
+    }
+
+    // Test hook (nothing gives quality in play yet): 0 to 20.
+    public void setQuality(int value) {
+        quality = Math.max(0, Math.min(MAX_QUALITY, value));
+    }
+
+    // The sum of the item's local modifiers on one of its numbers (none while unidentified).
+    public double localTotal(ItemStats.Local which) {
+        double total = 0;
+        for (Affix affix : activeAffixes()) {
+            List<ItemMod.StatRange> stats = affix.mod().stats();
+            for (int i = 0; i < stats.size(); i++) {
+                if (ItemStats.localEffects(stats.get(i).stat()).contains(which)) {
+                    total += affix.values()[i];
+                }
+            }
+        }
+        return total;
+    }
+
+    private boolean isWeapon() {
+        BaseData data = base.getData();
+        return data != null && data.isWeapon();
+    }
+
+    // Quality raises a weapon's physical damage, and an armour piece's defences.
+    private int weaponQuality() {
+        return isWeapon() ? quality : 0;
+    }
+
+    private int armourQuality() {
+        return isWeapon() ? 0 : quality;
+    }
+
+    // Weapons: (base + local added physical) x (1 + (local increased physical + quality) / 100),
+    // with decimals (the tooltip rounds it). The base's own numbers for anything else (0).
+    public double getPhysicalDamageMin() {
+        return physical(base.getMinDamage(), ItemStats.Local.ADDED_PHYSICAL_MIN);
+    }
+
+    public double getPhysicalDamageMax() {
+        return physical(base.getMaxDamage(), ItemStats.Local.ADDED_PHYSICAL_MAX);
+    }
+
+    private double physical(int baseDamage, ItemStats.Local added) {
+        if (!isWeapon()) {
+            return baseDamage;
+        }
+        return (baseDamage + localTotal(added))
+                * (1 + (localTotal(ItemStats.Local.PHYSICAL_INCREASED) + weaponQuality()) / 100);
+    }
+
+    // Added fire, cold and lightning damage of a weapon (min, max): no increase or quality
+    // raises them here. {0, 0} for an element the item doesn't add.
+    public double[] getAddedFireDamage() {
+        return pair(ItemStats.Local.ADDED_FIRE_MIN, ItemStats.Local.ADDED_FIRE_MAX);
+    }
+
+    public double[] getAddedColdDamage() {
+        return pair(ItemStats.Local.ADDED_COLD_MIN, ItemStats.Local.ADDED_COLD_MAX);
+    }
+
+    public double[] getAddedLightningDamage() {
+        return pair(ItemStats.Local.ADDED_LIGHTNING_MIN, ItemStats.Local.ADDED_LIGHTNING_MAX);
+    }
+
+    private double[] pair(ItemStats.Local min, ItemStats.Local max) {
+        return isWeapon() ? new double[]{localTotal(min), localTotal(max)} : new double[]{0, 0};
+    }
+
+    // 1000 / the base's attack time x (1 + local increased attack speed / 100); 0 for a non-weapon.
+    public double getAttacksPerSecond() {
+        return base.getAttacksPerSecond() * (1 + localTotal(ItemStats.Local.ATTACK_SPEED_INCREASED) / 100);
+    }
+
+    // The milliseconds of one attack with this weapon (1000 / attacks per second); 0 for a non-weapon.
+    public double getAttackTimeMillis() {
+        // The base's time divided by the speed factor: exactly 1000 / attacks per second, and
+        // exactly the base's own milliseconds when nothing changes it.
+        return base.getAttackTimeMillis() / (1 + localTotal(ItemStats.Local.ATTACK_SPEED_INCREASED) / 100);
+    }
+
+    // The base's critical chance (in percent) x (1 + local increased critical chance / 100).
+    public double getCriticalChance() {
+        return base.getCriticalChance() * (1 + localTotal(ItemStats.Local.CRITICAL_INCREASED) / 100);
+    }
+
+    // Armour, evasion and energy shield: (rolled base + local flat) x (1 + (local increased +
+    // quality) / 100), with decimals. An increase on a defence the item has none of stays at 0.
+    public double getFinalArmour() {
+        return defence(armour, ItemStats.Local.ARMOUR_FLAT, ItemStats.Local.ARMOUR_INCREASED);
+    }
+
+    public double getFinalEvasion() {
+        return defence(evasion, ItemStats.Local.EVASION_FLAT, ItemStats.Local.EVASION_INCREASED);
+    }
+
+    public double getFinalEnergyShield() {
+        return defence(energyShield, ItemStats.Local.ENERGY_SHIELD_FLAT, ItemStats.Local.ENERGY_SHIELD_INCREASED);
+    }
+
+    private double defence(int rolled, ItemStats.Local flat, ItemStats.Local increased) {
+        return (rolled + localTotal(flat)) * (1 + (localTotal(increased) + armourQuality()) / 100);
+    }
+
+    // The whole numbers the tooltip shows and the player gets.
+    public int getShownArmour() {
+        return (int) Math.round(getFinalArmour());
+    }
+
+    public int getShownEvasion() {
+        return (int) Math.round(getFinalEvasion());
+    }
+
+    public int getShownEnergyShield() {
+        return (int) Math.round(getFinalEnergyShield());
+    }
+
+    // The item's own armour plus evasion after its own modifiers and quality, with decimals
+    // (Shield Crush counts a shield's total; PoE's local defence rule).
+    public double getLocalArmourAndEvasion() {
+        return getFinalArmour() + getFinalEvasion();
+    }
+
     // The modifiers to add to the player's stats while equipped, tagged with a source: the
-    // item's own armour, evasion and energy shield, then its affixes (none while unidentified).
+    // item's own final armour, evasion and energy shield (its local modifiers and quality are in
+    // them, once), then its affixes' other stats (none while unidentified).
     public List<Modifier> modifiersFrom(String source) {
         List<Modifier> list = new ArrayList<>();
-        if (armour > 0) {
-            list.add(Modifier.flat(Stat.ARMOUR, armour, source));
+        if (getShownArmour() > 0) {
+            list.add(Modifier.flat(Stat.ARMOUR, getShownArmour(), source));
         }
-        if (evasion > 0) {
-            list.add(Modifier.flat(Stat.EVASION, evasion, source));
+        if (getShownEvasion() > 0) {
+            list.add(Modifier.flat(Stat.EVASION, getShownEvasion(), source));
         }
-        if (energyShield > 0) {
-            list.add(Modifier.flat(Stat.MAXIMUM_ENERGY_SHIELD, energyShield, source));
+        if (getShownEnergyShield() > 0) {
+            list.add(Modifier.flat(Stat.MAXIMUM_ENERGY_SHIELD, getShownEnergyShield(), source));
         }
         for (Affix affix : activeAffixes()) {
             for (Modifier m : affix.modifiers()) {
