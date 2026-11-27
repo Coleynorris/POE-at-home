@@ -165,7 +165,10 @@ public class Monster extends Creature implements Damageable {
         double distance = Math.hypot(dx, dy);
 
         if (getState() == State.ATTACK) {
-            landBlow(player, dx, dy, distance);
+            if (!hitDone && getStateProgress() >= hitMoment) {
+                hitDone = true;
+                landBlow(player, dx, dy, distance);
+            }
             return;
         }
         if (!canAct()) {
@@ -185,28 +188,52 @@ public class Monster extends Creature implements Damageable {
             stop();
             return;
         }
+        fight(player, ground, paths, crowd, dx, dy, distance);
+    }
+
+    // What it does once it has noticed the player and is free to act: a melee monster swings
+    // when in reach, else walks closer. (dx, dy): from its feet to the player's.
+    protected void fight(Player player, Ground ground, PathFinder paths, List<Monster> crowd,
+                         double dx, double dy, double distance) {
         if (distance <= attackReach) {
             face(Facing.fromVector(dx, dy));
-            if (attackRest.isReady()) {
-                chooseAttack();
-                // Magic and rare monsters swing faster (their rarity's attack speed bonus).
-                playAttack(attackSpeed);
-                hitDone = false;
-                attackRest.start(attackRestUpdates());
-            } else {
+            if (!startAttack()) {
                 stop();
             }
             return;
         }
-        double stepX = dx;
-        double stepY = dy;
-        double step = Math.min(getSpeed(), distance - attackReach + 1);
+        walkToward(player.getFeetX(), player.getFeetY(), Math.min(getSpeed(), distance - attackReach + 1),
+                ground, paths, crowd);
+    }
+
+    // Starts an attack if its rest since the last one is over; false if still resting.
+    protected boolean startAttack() {
+        if (!attackRest.isReady()) {
+            return false;
+        }
+        chooseAttack();
+        playAttack(attackAnimationRate());
+        hitDone = false;
+        attackRest.start(attackRestUpdates());
+        return true;
+    }
+
+    // Speed of the attack animation: magic and rare monsters swing faster (their rarity's
+    // attack speed bonus).
+    protected double attackAnimationRate() {
+        return attackSpeed;
+    }
+
+    // One step toward a point: straight when nothing is in the way, else along a route around
+    // walls and objects (searched again every half second). Stands still if every way is blocked.
+    protected void walkToward(double x, double y, double step, Ground ground, PathFinder paths, List<Monster> crowd) {
+        double stepX = x - getFeetX();
+        double stepY = y - getFeetY();
         repath.tick();
         if (repath.isReady() && paths.takeSearch()) {
             repath.start(REPATH_UPDATES);
-            route = paths.isClear(getFeetX(), getFeetY(), player.getFeetX(), player.getFeetY()) ? null
-                    : new Route(paths.find(getFeetX(), getFeetY(), player.getFeetX(), player.getFeetY(), SEARCH_CELLS),
-                            player.getFeetX(), player.getFeetY());
+            route = paths.isClear(getFeetX(), getFeetY(), x, y) ? null
+                    : new Route(paths.find(getFeetX(), getFeetY(), x, y, SEARCH_CELLS), x, y);
         }
         double[] waypoint = route == null ? null : route.next(getFeetX(), getFeetY());
         if (waypoint != null) {
@@ -214,16 +241,21 @@ public class Monster extends Creature implements Damageable {
             stepY = waypoint[1] - getFeetY();
             step = Math.min(getSpeed(), Math.hypot(stepX, stepY));
         }
-        if (!ground.step(this, stepX, stepY, step, BODY_RADIUS, crowd, spacing)) {
-            stop();
-        }
+        stepToward(stepX, stepY, step, ground, crowd);
     }
 
-    private void landBlow(Player player, double dx, double dy, double distance) {
-        if (hitDone || getStateProgress() < hitMoment) {
-            return;
+    // One step in a direction (gliding along what is in the way); stands still if blocked.
+    protected boolean stepToward(double dx, double dy, double step, Ground ground, List<Monster> crowd) {
+        if (ground.step(this, dx, dy, step, BODY_RADIUS, crowd, spacing)) {
+            return true;
         }
-        hitDone = true;
+        stop();
+        return false;
+    }
+
+    // The moment the attack lands (hitMoment of the swing). A melee blow hits the player only
+    // if still in reach and in front.
+    protected void landBlow(Player player, double dx, double dy, double distance) {
         double facingAngle = Math.toRadians(getFacing().degrees());
         boolean inFront = distance == 0
                 || (dx * Math.cos(facingAngle) + dy * Math.sin(facingAngle)) / distance > 0.2;
@@ -440,6 +472,11 @@ public class Monster extends Creature implements Damageable {
 
     // Called just before each swing: a monster with several attacks picks one here.
     protected void chooseAttack() {
+    }
+
+    // Puts the projectiles it fired this update into the zone (after it thinks). A melee
+    // monster fires none.
+    public void releaseShots(SkillEffects effects) {
     }
 
     // The life starts full once the kind has set its maximum (first update).

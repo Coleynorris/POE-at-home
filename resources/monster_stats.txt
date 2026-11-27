@@ -32,6 +32,10 @@ kind	Hillock	ZombieBossHillockNormal	180	101	150	1650	16	10	ZombieBossNormal	30	
 #            that kills the Dying Exile), its type ZombieTutorial: MonsterTypes row 92. Its
 #            AOFiles are the Drowned's (Metadata/Monsters/Zombies/Drowned/Bite.ao).
 kind	Hungry Corpse	ZombieBite	72	90	90	2400	8	8	ZombieTutorial	30	100	0	0
+#   Sand Spitter: MonsterVarieties row 508 (Metadata/Monsters/SandSpitters/SandSpitter12), its
+#            type SandSpitterTwilightStrand: MonsterTypes row 40. Its MinimumAttackDistance (6)
+#            is not a field here: SandSpitter keeps it.
+kind	Sand Spitter	SandSpitter12	70	120	65	990	20	30	SandSpitterTwilightStrand	20	100	0	0
 #
 # unique <life +% final> <experience +%> <damage +% final>
 #   Mods MonsterUnique2 (row 4121) monster_life_+%_final_from_rarity,

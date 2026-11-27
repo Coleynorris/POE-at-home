@@ -15,6 +15,8 @@ rarity	RARE	4	6	3	3	390	750	50	25	33
 # monster <type name> <tags, comma separated>
 #   MonsterVarieties ZombieDrownedStrand1 (row 1219), TagsKeys
 monster	Drowned	flesh_armour,is_unarmed,medium_height,melee,physical_affinity,red_blood,undead,very_slow_movement,zombie
+#   MonsterVarieties Metadata/Monsters/SandSpitters/SandSpitter12 (row 508), TagsKeys
+monster	Sand Spitter	beast,extra_extra_small_height,hard_armour,insect,is_unarmed,physical_affinity,ranged,red_blood,very_slow_movement
 #
 # mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
 #   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).

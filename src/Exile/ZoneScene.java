@@ -457,6 +457,8 @@ public class ZoneScene extends Scene {
         for (Monster monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {
                 monster.think(player, ground, pathFinder, instance.getMonsters());
+                // A Sand Spitter's spit leaves at its attack's hit moment; it flies from the next update.
+                monster.releaseShots(effects);
                 monster.update();
             }
         }

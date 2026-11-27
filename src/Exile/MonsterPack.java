@@ -12,7 +12,7 @@ public record MonsterPack(Kind kind, double centreX, double centreY, List<Monste
     // One line describing the pack and its monsters as they were made (rarity, name,
     // modifiers, where they spawned), to compare two visits of the same instance.
     public String describe() {
-        StringBuilder text = new StringBuilder(kind + " size " + members.size()
+        StringBuilder text = new StringBuilder(kind + " " + monsterKind() + " size " + members.size()
                 + " at " + Math.round(centreX) + "," + Math.round(centreY) + ":");
         for (Monster monster : members) {
             text.append(" [").append(monster.getRarity()).append(' ').append(monster.getName())
@@ -21,5 +21,11 @@ public record MonsterPack(Kind kind, double centreX, double centreY, List<Monste
                     .append(']');
         }
         return text.toString();
+    }
+
+    // The kind of monster the pack is made of (every member is the same kind): "Drowned" or
+    // "Sand Spitter".
+    public String monsterKind() {
+        return members.isEmpty() ? "" : members.get(0).getTypeName();
     }
 }

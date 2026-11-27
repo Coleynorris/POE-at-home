@@ -31,8 +31,24 @@ public class SkillEffects {
     private static final Color FIRE_OUTER = new Color(255, 120, 20, 120);
     private static final Color FIRE_INNER = new Color(255, 220, 120);
 
+    // speed: world pixels per update. shooter: the monster whose attack it is (its hit and hit
+    // chance are rolled when it reaches the player), or null for a skill's projectile (stats).
     private record Projectile(double[] position, double dx, double dy, SkillStats stats, double[] left,
-                              CollisionRules.Side side) {
+                              CollisionRules.Side side, double speed, Monster shooter) {
+    }
+
+    // A monster's spit (the Sand Spitter's): a small ball of sand at about mouth height, with
+    // its shadow on the ground under it so it reads as in the air (placeholder look).
+    private static final int SAND_FLIGHT_HEIGHT = 30;
+    private static final int SAND_SIZE = 20;
+    private static final int SAND_CORE_SIZE = 12;
+    private static final Color SAND_OUTER = new Color(140, 105, 60);
+    private static final Color SAND_INNER = new Color(205, 170, 115);
+    private static final Color SAND_SHADOW = new Color(0, 0, 0, 70);
+
+    // What became of a monster's shot that reached the player: hit (with its rolled damage,
+    // before the player's defences, and the life it took) or missed (evaded).
+    public record MonsterShot(Monster shooter, boolean hit, Damage damage, double lifeLost) {
     }
 
     private record Flash(double x, double y, double radius, double angle, double halfAngle, int[] left) {
@@ -360,6 +376,7 @@ public class SkillEffects {
     private int stoppedByTerrain;
     // Where the last projectile to end was at that moment, or null.
     private double[] lastEnd;
+    private MonsterShot lastMonsterShot;
 
     // Asked during an update (from a hit: a split, a chain): the projectile joins at
     // applyChanges and flies from the next update on.
@@ -378,9 +395,18 @@ public class SkillEffects {
         projectiles.addNow(make(x, y, angle, stats, side));
     }
 
+    // A monster's attack fired as a projectile (side MONSTER: it hits only the player, and is
+    // stopped by terrain like any other). speed in world pixels per update, range in pixels.
+    // Its hit is the shooter's (Monster.rollHit), rolled against the player's evasion when it
+    // gets there.
+    public void addProjectileNow(double x, double y, double angle, Monster shooter, double speed, double range) {
+        projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), null,
+                new double[]{range}, CollisionRules.Side.MONSTER, speed, shooter));
+    }
+
     private static Projectile make(double x, double y, double angle, SkillStats stats, CollisionRules.Side side) {
         return new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
-                new double[]{PROJECTILE_RANGE}, side);
+                new double[]{PROJECTILE_RANGE}, side, PROJECTILE_SPEED, null);
     }
 
     // Does the projectile changes asked during the update (end of ZoneScene.update).
@@ -575,7 +601,7 @@ public class SkillEffects {
                 end(p);
                 continue;
             }
-            p.left()[0] -= PROJECTILE_SPEED;
+            p.left()[0] -= p.speed();
             if (p.left()[0] <= 0) {
                 end(p);
                 continue;
@@ -591,7 +617,11 @@ public class SkillEffects {
             } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && !player.isDead()
                     && Math.hypot(player.getFeetX() - p.position()[0], player.getFeetY() - p.position()[1])
                     <= PROJECTILE_HIT) {
-                hitPlayer.accept(p.stats().rollHit(random));
+                if (p.shooter() != null) {
+                    hitPlayerWith(p.shooter(), player);
+                } else {
+                    hitPlayer.accept(p.stats().rollHit(random));
+                }
                 end(p);
             }
         }
@@ -600,6 +630,30 @@ public class SkillEffects {
                 flashes.remove(i);
             }
         }
+    }
+
+    // A monster's shot reaching the player is an attack of that monster, as its melee blow is:
+    // it may miss (its accuracy against the player's evasion), and a miss does nothing and shows
+    // no number. A hit is the monster's own roll, through the player's armour and stun.
+    private void hitPlayerWith(Monster shooter, Player player) {
+        if (!shooter.rollsToHit(player)) {
+            lastMonsterShot = new MonsterShot(shooter, false, null, 0);
+            return;
+        }
+        Damage hit = shooter.rollHit();
+        double before = player.getLife();
+        player.takeHit(hit, shooter.getRandom());
+        double lost = before - player.getLife();
+        lastMonsterShot = new MonsterShot(shooter, true, hit, lost);
+        if (lost > 0) {
+            addNumber(player.getFeetX(), player.getFeetY() - player.getHeadHeight() - 30,
+                    String.valueOf(Math.max(1, Math.round(lost))));
+        }
+    }
+
+    // The last monster shot that reached the player (hit or missed), or null.
+    public MonsterShot getLastMonsterShot() {
+        return lastMonsterShot;
     }
 
     // Drawn in world coordinates (after camera.apply).
@@ -618,6 +672,14 @@ public class SkillEffects {
         }
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
+            if (p.shooter() != null) {
+                int groundY = (int) p.position()[1];
+                canvas.drawArc(x - SAND_SIZE / 2, groundY - SAND_SIZE / 4, SAND_SIZE, SAND_SIZE / 2, 0, 360, SAND_SHADOW);
+                int y = groundY - SAND_FLIGHT_HEIGHT;
+                canvas.drawCircle(x - SAND_SIZE / 2, y - SAND_SIZE / 2, SAND_SIZE, SAND_OUTER);
+                canvas.drawCircle(x - SAND_CORE_SIZE / 2 - 2, y - SAND_CORE_SIZE / 2 - 2, SAND_CORE_SIZE, SAND_INNER);
+                continue;
+            }
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
             canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
             canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
@@ -676,21 +738,22 @@ public class SkillEffects {
                 new RadialGradientPaint(x, y, MAGMA_SIZE / 2f, MAGMA_STOPS, MAGMA_COLOURS));
     }
 
-    // One step of 13 px, tested at its middle and its end so a thin wall corner isn't
-    // skipped. When stopped (true) the projectile stays at the first point inside the wall.
+    // One step (13 px for a skill's projectile), tested at its middle and its end so a thin
+    // wall corner isn't skipped. When stopped (true) the projectile stays at the first point
+    // inside the wall.
     private static boolean moveUntilStopped(Projectile p, ZoneMap map) {
         double[] at = p.position();
         for (double share : new double[]{0.5, 1}) {
-            double x = at[0] + p.dx() * PROJECTILE_SPEED * share;
-            double y = at[1] + p.dy() * PROJECTILE_SPEED * share;
+            double x = at[0] + p.dx() * p.speed() * share;
+            double y = at[1] + p.dy() * p.speed() * share;
             if (CollisionRules.blocksAt(CollisionRules.Layer.PROJECTILE, map, x, y)) {
                 at[0] = x;
                 at[1] = y;
                 return true;
             }
         }
-        at[0] += p.dx() * PROJECTILE_SPEED;
-        at[1] += p.dy() * PROJECTILE_SPEED;
+        at[0] += p.dx() * p.speed();
+        at[1] += p.dy() * p.speed();
         return false;
     }
 
