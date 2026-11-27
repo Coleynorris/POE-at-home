@@ -473,7 +473,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     the far entrance; `notes.txt` logs the area ids before and after, "gate locked while Hillock alive =
     true", and that coming back within 10 minutes gives the same instance (D13).
   - Needs: nothing.
-- [ ] C09 The Twilight Strand's look: cliffs, inner obstacles, weeds
+- [x] C09 The Twilight Strand's look: cliffs, inner obstacles, weeds (agent loop, 2026-11-27)
   - Game: the beach is bounded by cliffs with height, has rocks and wreck pieces inside it, and weeds.
   - Values: today cliffs are painted flat, inner obstacles are painted as rock, weed sprites render white
     (old "Known gaps"). Fix the weed material in `make_doodad_sprites.py`, place real rock and wreck
