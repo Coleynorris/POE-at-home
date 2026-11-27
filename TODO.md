@@ -556,7 +556,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show the window with a normal and a magic item offered and the shards below;
     `notes.txt` logs the inventory before and after "Accept".
   - Needs: D02, D05.
-- [ ] D08 Waypoints and the world panel
+- [x] D08 Waypoints and the world panel (agent loop, 2026-11-27)
   - Game: a waypoint is a stone ring on the ground; stepping to it and clicking activates it for good and
     opens the world panel: the act's map picture with a pin per area, lines between areas, and the quest
     list under it. Clicking an area with an active waypoint travels there through the loading screen. Key U
