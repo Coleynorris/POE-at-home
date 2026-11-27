@@ -634,7 +634,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     with every number; screenshots show tooltips of a Driftwood Club (6–8 damage, 1.45 attacks per second,
     5 % critical) and a Plate Vest with its armour.
   - Needs: nothing.
-- [ ] E02 Modifier tiers by item level, from the game's mod table
+- [x] E02 Modifier tiers by item level, from the game's mod table (agent loop, 2026-11-27)
   - Game: an item can only roll modifiers whose level is at most its item level, on bases whose tags allow
     them, by spawn weight; magic 1–2 (at most 1 prefix + 1 suffix), rare 4–6 (at most 3 + 3) (T:rarity
     r1, r2). The plan's old "rare 3-4" is wrong.
