@@ -128,6 +128,14 @@ public class ActorSprite {
         return animation.isFinished();
     }
 
+    public int getCurrentFrame() {
+        return animation.getCurrentFrame();
+    }
+
+    public int getUpdatesPerFrame() {
+        return updatesPerFrame;
+    }
+
     public int getFrameWidth() {
         return frameWidth;
     }

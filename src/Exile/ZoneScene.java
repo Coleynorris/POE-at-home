@@ -166,6 +166,9 @@ public class ZoneScene extends Scene {
     private final MouseController mouse;
     private final Camera camera = new Camera();
     private final DrawQueue drawQueue = new DrawQueue();
+    // Standing pictures sorted with the characters but outside play: art shown before its
+    // monster exists (a capture of new sprite sheets). Empty in normal play.
+    private final List<Engine.StaticActor> figures = new java.util.ArrayList<>();
     private AreaInstance instance;
     private ZoneMap map;
     private Terrain terrain;
@@ -525,6 +528,7 @@ public class ZoneScene extends Scene {
         for (Npc npc : npcs) {
             drawQueue.add(npc);
         }
+        drawQueue.addAll(figures);
         drawQueue.add(player);
         drawQueue.draw(canvas);
         effects.draw(canvas, camera);
@@ -874,6 +878,10 @@ public class ZoneScene extends Scene {
 
     public List<Npc> getNpcs() {
         return npcs;
+    }
+
+    public List<Engine.StaticActor> getFigures() {
+        return figures;
     }
 
     // The NPC a click is walking the player to, or null.

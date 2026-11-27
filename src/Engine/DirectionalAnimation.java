@@ -56,6 +56,10 @@ public class DirectionalAnimation {
         return current().isFinished();
     }
 
+    public int getCurrentFrame() {
+        return current().getCurrentFrame();
+    }
+
     private Animation current() {
         return animations[facing.ordinal()];
     }
