@@ -538,7 +538,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     turned magic (1–2 modifiers) by a transmutation, rerolled by an alteration, and 5 fragments becoming 1
     scroll.
   - Needs: nothing.
-- [ ] D06 Unidentified items and the Scroll of Wisdom
+- [x] D06 Unidentified items and the Scroll of Wisdom (agent loop, 2026-11-27)
   - Game: magic and rare items drop unidentified: the tooltip shows the base name and "Unidentified" in
     red and no modifiers; a Scroll of Wisdom reveals the name and modifiers.
   - Values: T:currencyitems r2 "Identifies an item". Normal items are never unidentified.
