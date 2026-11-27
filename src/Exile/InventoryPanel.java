@@ -176,6 +176,43 @@ public class InventoryPanel extends Window {
         return item;
     }
 
+    // Puts an item on the empty cursor (picked up from another window: the vendor's grid).
+    public void hold(Item item) {
+        held = item;
+        remember(null, -1, -1, null);
+    }
+
+    // True while the item on the cursor was taken off an equipment slot (and not swapped since).
+    public boolean isHeldFromEquipment() {
+        return held != null && pickedSlot != null && held == lastPicked;
+    }
+
+    // A drop somewhere refused it: the item on the cursor goes back where it came from (its
+    // equipment slot, its bag cell, or anywhere in the bag); with no room it stays held.
+    public void returnHeld() {
+        if (held == null) {
+            return;
+        }
+        if (isHeldFromEquipment() && equipment.get(pickedSlot) == null && equipment.canEquip(pickedSlot, held)) {
+            equipment.equip(pickedSlot, held);
+            held = null;
+            remember(null, -1, -1, null);
+            return;
+        }
+        putBackInBag(held);
+        remember(null, -1, -1, null);
+    }
+
+    // The bag entry under a screen point, or null (not over the grid, or an empty cell).
+    public Inventory.Placed placedAt(int x, int y) {
+        return isOverGrid(x, y) ? inventory.at(columnAt(x), rowAt(y)) : null;
+    }
+
+    // A bag cell's side on the screen (game pixels): other grids of the same cells use it.
+    public static double cellSize() {
+        return CELL * INVENTORY_SCALE;
+    }
+
     @Override
     protected boolean clickInside(int x, int y, long time) {
         boolean isDouble = time - lastClickTime <= DOUBLE_CLICK_MILLIS
@@ -455,7 +492,8 @@ public class InventoryPanel extends Window {
     }
 
     // An item in a cell area or slot frame: a background tinted by rarity, and its picture centred.
-    private void drawItem(Canvas canvas, Item item, int x, int y, int width, int height) {
+    // (The vendor's grid draws its items this way too.)
+    void drawItem(Canvas canvas, Item item, int x, int y, int width, int height) {
         Color back = switch (item.getRarity()) {
             case MAGIC -> MAGIC_BACK;
             case RARE -> RARE_BACK;

@@ -217,6 +217,8 @@ public class ZoneScene extends Scene {
     // NPCs a capture scenario adds to the zone (CaptureScenario.extraNpcs), "" for none.
     private String testNpcs = "";
     private NpcTalkPanel talkPanel;
+    // A vendor's sell window (left), opened from the talk list's "Sell Items" with the inventory.
+    private VendorSellPanel vendorPanel;
     // The NPC a click is walking the player to (its window opens on arrival), or null.
     private Npc talkTarget;
     // The barrel or chest a click is walking the player to (a barrel is attacked once in
@@ -347,12 +349,18 @@ public class ZoneScene extends Scene {
         uiKitPanel = new UiKitTestPanel();
         journalPanel = new QuestJournalPanel(questFlags);
         talkPanel = new NpcTalkPanel(questFlags, player.getCharacterClass(), player);
+        // An offered item the bag has no room for when the sell window closes falls at the feet.
+        vendorPanel = new VendorSellPanel(player.getInventory(), inventoryPanel, this::dropAtFeet);
+        talkPanel.setSellItems(this::openSellWindow);
         // Every area entered sets its "Visited-" flag (Visited-1_town for Lioneye's Watch).
         questFlags.visited(area.getId());
         placeNpcs();
         // Loads and scales the tree pictures now, under the loading screen (once per game).
         treeScreen = new PassiveTreeScreen(player);
         treeScreen.prepare();
+        // The items' pictures too (once per game): the sell window and the inventory beside it
+        // open on the same frame.
+        ItemArt.prepareAll();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
@@ -782,6 +790,7 @@ public class ZoneScene extends Scene {
         talkTarget = null;
         containerTarget = null;
         talkPanel.close();
+        vendorPanel.close();
     }
 
     // "Resurrect at Checkpoint": back at the checkpoint with full life and mana; flasks keep
@@ -870,7 +879,7 @@ public class ZoneScene extends Scene {
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
         return talkPanel.contains(x, y) || journalPanel.contains(x, y) || uiKitPanel.contains(x, y)
-                || keyBindingPanel.contains(x, y)
+                || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y)
                 || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
     }
 
@@ -1279,6 +1288,10 @@ public class ZoneScene extends Scene {
         if (talkPanel.isOpen() && talkPanel.getNpc() != null && distanceTo(talkPanel.getNpc()) > TALK_CLOSE_DISTANCE) {
             talkPanel.close();
         }
+        if (vendorPanel.isOpen() && vendorPanel.getVendor() != null
+                && distanceTo(vendorPanel.getVendor()) > TALK_CLOSE_DISTANCE) {
+            vendorPanel.close();
+        }
     }
 
     // Sends the player walking to a world point, as a click there does (capture scenarios).
@@ -1330,6 +1343,11 @@ public class ZoneScene extends Scene {
         // Escape stops using a currency orb first (nothing is spent).
         if (inventoryPanel.isUsing()) {
             inventoryPanel.stopUsing();
+            return true;
+        }
+        // The sell window and the inventory beside it close together.
+        if (vendorPanel.isOpen()) {
+            vendorPanel.close();
             return true;
         }
         // The talk window closes whole: the speech and the list in one press.
@@ -1447,6 +1465,8 @@ public class ZoneScene extends Scene {
         int my = mouse.getY();
         // Shift + click on a stack in the bag takes one off it.
         inventoryPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
+        // Ctrl + click moves an item between the bag and an open sell window.
+        vendorPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
         if (left && !leftWasPressed && player.isDead()) {
             clickWhileDead(mx, my);
         } else if (left && !leftWasPressed) {
@@ -1462,8 +1482,9 @@ public class ZoneScene extends Scene {
             // The windows are asked from the top one down (the NPC talk window, the UI kit's
             // test panel, then the key binding screen); a click anywhere on an open window is
             // used up by it, even on its empty stone, so it never walks the player.
+            // The sell window comes before the inventory: its Ctrl + click takes a bag item.
             clickTaken = talkPanel.press(mx, my, now) || journalPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
-                    || keyBindingPanel.press(mx, my, now)
+                    || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now)
                     || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
             if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
@@ -1555,11 +1576,35 @@ public class ZoneScene extends Scene {
         journalPanel.update(mx, my, left, wheel);
         // Its rows' and buttons' looks and releases, the speech's scrolling.
         talkPanel.update(mx, my, left, wheel);
+        // The sell window's button and tab looks and releases. It goes with the inventory: the
+        // inventory closed (I, its X) closes it too, giving the offered items back.
+        vendorPanel.update(mx, my, left, wheel);
+        if (vendorPanel.isOpen() && !inventoryPanel.isOpen()) {
+            vendorPanel.close();
+        }
     }
 
     // The item on the cursor falls at the feet of the player.
     private void dropHeldItem() {
-        Item item = inventoryPanel.takeHeld();
+        dropAtFeet(inventoryPanel.takeHeld());
+    }
+
+    // The vendor's sell window docked left and the inventory open on the right; the panels
+    // that share the left side close.
+    private void openSellWindow(Npc vendor) {
+        characterPanel.close();
+        journalPanel.close();
+        vendorPanel.open(vendor);
+        if (!inventoryPanel.isOpen()) {
+            inventoryPanel.toggle();
+        }
+    }
+
+    public VendorSellPanel getVendorPanel() {
+        return vendorPanel;
+    }
+
+    private void dropAtFeet(Item item) {
         double angle = damageRandom.nextDouble() * Math.PI * 2;
         instance.addGroundItem(new GroundItem(item, player.getFeetX() + Math.cos(angle) * 30,
                 player.getFeetY() + Math.sin(angle) * 20));
@@ -2216,6 +2261,8 @@ public class ZoneScene extends Scene {
         if (target != null) {
             hud.drawNamePlate(canvas, target, plateTop);
         }
+        // The sell window over the HUD's top left corner (the buff icons), as the game's.
+        vendorPanel.draw(canvas, mouse.getX(), mouse.getY());
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
         journalPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -2229,6 +2276,9 @@ public class ZoneScene extends Scene {
         drawExitLabel(canvas);
         inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
+        if (hovered == null) {
+            hovered = vendorPanel.itemAt(mouse.getX(), mouse.getY());
+        }
         // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
         int tooltipBottom = hovered == null ? mouse.getY() : inventoryPanel.tooltipBottom(mouse.getX(), mouse.getY());
         if (hovered == null && inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {

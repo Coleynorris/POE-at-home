@@ -29,6 +29,14 @@ public final class ItemArt {
         });
     }
 
+    // Loads every base's picture now (under a loading screen), so the first window that shows
+    // many items at once (the inventory beside a vendor's sell window) doesn't stutter.
+    public static void prepareAll() {
+        for (ItemBase base : ItemBase.values()) {
+            of(base);
+        }
+    }
+
     // The same picture lying on the ground, under the item's name label: a tall one (a club,
     // a sword) turned to lie flat, and the whole shrunk so its long side is GROUND_SIZE.
     public static synchronized BufferedImage onGround(ItemBase base) {

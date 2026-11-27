@@ -100,6 +100,9 @@ public class NpcTalkPanel {
     // The quest reward window open now (a QuestReward row picked), or null. It takes the
     // list's place: while it shows, every click is its own.
     private QuestRewardWindow reward;
+    // Opens the sell window of a vendor (the zone's VendorSellPanel), or null: then "Sell
+    // Items" answers like the other trade rows.
+    private java.util.function.Consumer<Npc> sellItems;
 
     public NpcTalkPanel(QuestFlags flags, CharacterClass characterClass) {
         this(flags, characterClass, null);
@@ -110,6 +113,10 @@ public class NpcTalkPanel {
         this.characterClass = characterClass;
         this.player = player;
         loadPictures();
+    }
+
+    public void setSellItems(java.util.function.Consumer<Npc> opener) {
+        sellItems = opener;
     }
 
     // Opens the NPC's option list (a speech that was showing goes).
@@ -282,6 +289,13 @@ public class NpcTalkPanel {
             return;
         }
         NpcTalk.get().read(option, flags);
+        // "Sell Items": the list closes and the vendor's sell window opens in its place.
+        if (option.category() == NpcTalk.Category.SellItems && sellItems != null) {
+            Npc vendor = npc;
+            close();
+            sellItems.accept(vendor);
+            return;
+        }
         // A quest reward row opens its offer's reward window in the list's place.
         if (option.category() == NpcTalk.Category.QuestReward && option.offer() != null) {
             if (!openReward(option.offer())) {

@@ -22,3 +22,5 @@ currency	CurrencyConvertToNormal	Orb of Scouring	30	orb_of_scouring	-	Removes al
 currency	CurrencyIdentificationShard	Scroll Fragment	5	scroll_fragment	CurrencyIdentification	-	A stack of 5 fragments becomes a Scroll of Wisdom.
 #   CurrencyItems row 33 (FullStack_BaseItemTypesKey: CurrencyUpgradeToMagic)
 currency	CurrencyUpgradeToMagicShard	Transmutation Shard	20	transmutation_shard	CurrencyUpgradeToMagic	-	A stack of 20 shards becomes an Orb of Transmutation.
+#   CurrencyItems row 34 (FullStack_BaseItemTypesKey: CurrencyRerollMagic)
+currency	CurrencyRerollMagicShard	Alteration Shard	20	alteration_shard	CurrencyRerollMagic	-	A stack of 20 shards becomes an Orb of Alteration.

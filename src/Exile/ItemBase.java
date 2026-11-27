@@ -42,6 +42,9 @@ public enum ItemBase {
     ORB_OF_SCOURING("CurrencyConvertToNormal"),
     SCROLL_FRAGMENT("CurrencyIdentificationShard"),
     TRANSMUTATION_SHARD("CurrencyUpgradeToMagicShard"),
+    // T:baseitemtypes r34, T:currencyitems r34 (20 make an Orb of Alteration); picture
+    // T:itemvisualidentity r39 Art/2DItems/Currency/CurrencyRerollMagicShard.dds.
+    ALTERATION_SHARD("CurrencyRerollMagicShard"),
     // Gems (1 x 1).
     HEAVY_STRIKE_GEM(GemType.HEAVY_STRIKE),
     GROUND_SLAM_GEM(GemType.GROUND_SLAM),

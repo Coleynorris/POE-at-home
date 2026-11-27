@@ -38,6 +38,8 @@ public class ExileGamePad extends GamePad {
     private final int helpKey = KeyEvent.VK_F1;
     // Held: a left click attacks toward the cursor without walking ("Stand Still" in PoE).
     private final int standStillKey = KeyEvent.VK_SHIFT;
+    // Held: a click on an item moves it straight between the bag and an open vendor window.
+    private final int moveItemKey = KeyEvent.VK_CONTROL;
     private final int[] flaskKeys = {KeyEvent.VK_1, KeyEvent.VK_2, KeyEvent.VK_3, KeyEvent.VK_4, KeyEvent.VK_5};
     // The keys the game itself watches; skill keys come and go, these stay.
     private final Set<Integer> fixedKeys;
@@ -71,6 +73,7 @@ public class ExileGamePad extends GamePad {
         bindKey(questTrackerKey);
         bindKey(helpKey);
         bindKey(standStillKey);
+        bindKey(moveItemKey);
         for (int key : flaskKeys) {
             bindKey(key);
         }
@@ -120,6 +123,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_F1 -> "Key help";
             case KeyEvent.VK_SPACE -> "Attack";
             case KeyEvent.VK_SHIFT -> "Stand still";
+            case KeyEvent.VK_CONTROL -> "Move item (Ctrl + click)";
             case KeyEvent.VK_ESCAPE -> "Quit";
             default -> null;
         };
@@ -175,6 +179,10 @@ public class ExileGamePad extends GamePad {
 
     public boolean isStandStillPressed() {
         return isKeyPressed(standStillKey);
+    }
+
+    public boolean isMoveItemPressed() {
+        return isKeyPressed(moveItemKey);
     }
 
     public boolean isFlinchPressed() {
