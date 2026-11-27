@@ -23,7 +23,8 @@ import java.util.List;
 // off a stack. Right click on an orb (or a Scroll of Wisdom) starts using it: the cursor shows
 // it, a left click on an item it can change applies it (the stack loses one; the scroll
 // identifies an unidentified item), a second right click or Escape stops. Right click on a
-// Portal Scroll casts Portal (the zone's cast, see ZoneScene.startPortalCast).
+// Portal Scroll casts Portal (the zone's cast, see ZoneScene.startPortalCast). Right click on a
+// quest book (Book of Skill, Book of Regrets) uses it at once: it is gone and its points are given.
 public class InventoryPanel extends Window {
     private static final String ART = "poe/ui/inventory/";
     // Layout in picture pixels (the panel is 969 wide).
@@ -97,6 +98,8 @@ public class InventoryPanel extends Window {
     private boolean splitKeyHeld;
     // A right click on a Portal Scroll (set by the zone), or null.
     private java.util.function.Consumer<Item> portalUse;
+    // The character's passive tree (set by the zone), for quest books; or null.
+    private PassiveAllocation passives;
     // The character's gold (set by the zone), or null: then no count is drawn.
     private java.util.function.IntSupplier gold;
     private final BufferedImage coin = scaledPicture(ImageLoader.load("poe/ui/hud/MarketIconGold.png"));
@@ -149,8 +152,32 @@ public class InventoryPanel extends Window {
                 }
                 return true;
             }
+            if (placed != null && placed.item().getBase().isQuestBook()) {
+                useBook(placed.item());
+                return true;
+            }
         }
         return contains(x, y);
+    }
+
+    // A quest book right-clicked in the bag: it leaves the bag for good and gives its points
+    // (Book of Skill: 1 passive skill point; Book of Regrets: 2 refund points). False if it
+    // isn't in the bag or no character's tree is set.
+    public boolean useBook(Item book) {
+        if (passives == null || !book.getBase().isQuestBook() || placedOf(book) == null) {
+            return false;
+        }
+        inventory.remove(book);
+        passives.addPoints(book.getBase().getPassivePoints());
+        passives.addRefundPoints(book.getBase().getRefundPoints());
+        System.out.println(book.getName() + " used: " + passives.getUnspentPoints() + " passive points, "
+                + passives.getRefundPoints() + " refund points");
+        return true;
+    }
+
+    // The character's passive tree, which quest books add points to.
+    public void setPassives(PassiveAllocation passives) {
+        this.passives = passives;
     }
 
     // What a right click on a Portal Scroll does (the zone's cast), given the stack clicked.

@@ -9,7 +9,7 @@ import java.util.Random;
 public class Item {
 
     public enum Kind { ONE_HAND_WEAPON, TWO_HAND_WEAPON, SHIELD, HELMET, BODY_ARMOUR, GLOVES, BOOTS,
-        BELT, AMULET, RING, FLASK, GEM, OTHER }
+        BELT, AMULET, RING, FLASK, GEM, OTHER, QUEST }
 
     // A socket: its colour and the gem in it (or null).
     public static final class Socket {

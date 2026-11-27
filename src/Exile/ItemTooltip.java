@@ -40,6 +40,14 @@ public final class ItemTooltip {
     private static final double CURRENCY_HEADER_SCALE = 0.65;
     private static BufferedImage[] currencyHeader;
     private static BufferedImage currencySeparator;
+    // Quest item names are this green in the game (poewiki "Quest item"; not in a dumped table).
+    public static final Color QUEST = new Color(74, 230, 58);
+    // The last line of a quest book's box (the project's wording; unverified in the game).
+    public static final String USE_BOOK = "Right click to use";
+    // Under the header: the effect line, a separator, the "Right click to use" line.
+    private static final int QUEST_BODY_HEIGHT = PADDING / 2 + CURRENCY_LINE + SEPARATOR_GAP + CURRENCY_LINE + PADDING / 2;
+    private static BufferedImage[] questHeader;
+    private static BufferedImage questSeparator;
 
     private static final EnumMap<Rarity, BufferedImage[]> HEADERS = new EnumMap<>(Rarity.class);
     private static final EnumMap<Rarity, BufferedImage> SEPARATORS = new EnumMap<>(Rarity.class);
@@ -76,6 +84,10 @@ public final class ItemTooltip {
             drawCurrency(canvas, item, mouseX, mouseY);
             return;
         }
+        if (item.getBase().isQuestBook()) {
+            drawQuest(canvas, item, mouseX, mouseY);
+            return;
+        }
         Lines text = linesOf(item, player);
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getShownName(), secondNameOf(item), colour,
@@ -96,6 +108,9 @@ public final class ItemTooltip {
     // Every line of an item's box from the top (not for currency): name (and base for a rare),
     // the kind, the properties, the requirements not met, the blue lines, then "Unidentified".
     public static List<String> textOf(Item item, Player player) {
+        if (item.getBase().isQuestBook()) {
+            return List.of(item.getName(), item.getBase().getQuestEffect(), USE_BOOK);
+        }
         Lines text = linesOf(item, player);
         List<String> all = new java.util.ArrayList<>();
         all.add(item.getShownName());
@@ -119,6 +134,9 @@ public final class ItemTooltip {
     // The height of an item's box (not currency), as drawBox makes it: a window that places
     // the box itself (the quest reward window, under its own frame) needs it.
     public static int heightOf(Item item, Player player) {
+        if (item.getBase().isQuestBook()) {
+            return questHeader()[0].getHeight() + QUEST_BODY_HEIGHT;
+        }
         Lines text = linesOf(item, player);
         int propertyCount = text.properties.size() + text.warnings.size() - 1;
         return header(item.getRarity())[0].getHeight() + PADDING + LINE * (1 + propertyCount)
@@ -402,6 +420,43 @@ public final class ItemTooltip {
         section(canvas, directions, x, width, lineY, GREY);
     }
 
+    // A quest book, laid out like currency: the green quest header with the name, the line for
+    // what the book gives in blue, then "Right click to use" in grey under the quest separator.
+    private static void drawQuest(Canvas canvas, Item item, int mouseX, int mouseY) {
+        BufferedImage[] header = questHeader();
+        String effect = item.getBase().getQuestEffect();
+        canvas.setFontSize(CURRENCY_TEXT_SIZE);
+        int width = Math.max(canvas.getTextWidth(effect), canvas.getTextWidth(USE_BOOK));
+        canvas.setFontSize(CURRENCY_NAME_SIZE);
+        width = Math.max(width, canvas.getTextWidth(item.getName()) + 2 * header[0].getWidth());
+        width = Math.max(width + 2 * PADDING, 240);
+        int bodyHeight = QUEST_BODY_HEIGHT;
+        int height = header[0].getHeight() + bodyHeight;
+        int x = Math.max(4, Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4));
+        int y = Math.max(4, Math.min(mouseY - height - 12, Config.GAME_HEIGHT - height - 4));
+
+        drawHeader(canvas, header, x, y, width);
+        canvas.setFontSize(CURRENCY_NAME_SIZE);
+        centred(canvas, item.getName(), x, width, y + header[0].getHeight() / 2 + 7, QUEST);
+        canvas.drawRectangle(x, y + header[0].getHeight(), width, bodyHeight, BACK);
+        canvas.setFontSize(CURRENCY_TEXT_SIZE);
+        int lineY = y + header[0].getHeight() + PADDING / 2 + CURRENCY_LINE - 5;
+        centred(canvas, effect, x, width, lineY, MOD);
+        int sepWidth = Math.min(questSeparator.getWidth(), width - 20);
+        canvas.drawImage(questSeparator, x + (width - sepWidth) / 2, lineY + 6, sepWidth, questSeparator.getHeight());
+        centred(canvas, USE_BOOK, x, width, lineY + SEPARATOR_GAP + CURRENCY_LINE, GREY);
+    }
+
+    private static synchronized BufferedImage[] questHeader() {
+        if (questHeader == null) {
+            String name = ART + "ItemsHeaderQuest";
+            questHeader = new BufferedImage[]{smaller(ImageLoader.load(name + "Left.png")),
+                    smaller(ImageLoader.load(name + "Middle.png")), smaller(ImageLoader.load(name + "Right.png"))};
+            questSeparator = ImageLoader.load(ART + "ItemsSeparatorQuest.png");
+        }
+        return questHeader;
+    }
+
     // A separator, then the lines under it; returns the last line's baseline.
     private static int section(Canvas canvas, List<String> lines, int x, int width, int lineY, Color colour) {
         if (lines.isEmpty()) {
@@ -500,6 +555,7 @@ public final class ItemTooltip {
             case FLASK -> "Flask";
             case GEM -> "Gem";
             case OTHER -> "Currency";
+            case QUEST -> "Quest Item";
         };
     }
 }

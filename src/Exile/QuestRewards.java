@@ -9,8 +9,8 @@ import java.util.Map;
 // The quest reward offers of Act 1, read once from resources/quest_rewards.txt (copied from
 // the game's tables questrewardoffers, questrewards and baseitemtypes): each offer's items per
 // class, and the flag set when the player takes one. An offered item the game has (a skill or
-// support gem already built) can be taken; any other (a flask base, a gem not built yet, a
-// Book of Skill) is listed by its table name and marked not built.
+// support gem already built, an Act 1 Book of Skill or of Regrets) can be taken; any other (a
+// flask base, a gem not built yet) is listed by its table name and marked not built.
 public final class QuestRewards {
     private static final String FILE = "quest_rewards.txt";
     // The file writes classes and base items without these prefixes.
@@ -43,14 +43,18 @@ public final class QuestRewards {
         }
     }
 
-    // One offered item as the window shows it: its name, the gem it is (null: not built).
-    public record Offered(Reward reward, String name, GemType gem) {
+    // One offered item as the window shows it: its name, the gem it is, or the quest book it is
+    // (both null: not built).
+    public record Offered(Reward reward, String name, GemType gem, ItemBase book) {
         public boolean isBuilt() {
-            return gem != null;
+            return gem != null || book != null;
         }
 
-        // The item the player gets (a gem at the row's level), or null when not built.
+        // The item the player gets (a gem at the row's level, or the book), or null when not built.
         public Item makeItem() {
+            if (book != null) {
+                return new Item(book);
+            }
             if (gem == null) {
                 return null;
             }
@@ -61,7 +65,7 @@ public final class QuestRewards {
 
         // Why it can't be taken, or null.
         public String reason() {
-            if (gem != null) {
+            if (isBuilt()) {
                 return null;
             }
             String kind = reward.baseId().contains("/Flasks/") ? "flask" : reward.baseId().contains("/SkillBooks/")
@@ -117,7 +121,8 @@ public final class QuestRewards {
             List<Offered> items = new ArrayList<>();
             for (Reward reward : rewards) {
                 if (reward.isFor(characterClass)) {
-                    items.add(new Offered(reward, get().nameOf(reward.baseId()), GEMS.get(reward.baseId())));
+                    items.add(new Offered(reward, get().nameOf(reward.baseId()), GEMS.get(reward.baseId()),
+                            ItemBase.ofQuestId(reward.baseId())));
                 }
             }
             return items;

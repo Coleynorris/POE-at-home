@@ -402,6 +402,7 @@ public class ZoneScene extends Scene {
         }
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         inventoryPanel.setPortalUse(this::startPortalCast);
+        inventoryPanel.setPassives(player.getPassives());
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
@@ -1768,6 +1769,10 @@ public class ZoneScene extends Scene {
 
     public boolean isTreeOpen() {
         return treeScreen.isOpen();
+    }
+
+    public PassiveTreeScreen getTreeScreen() {
+        return treeScreen;
     }
 
     // Escape closes the key binding screen if it is open (then it doesn't quit the game).

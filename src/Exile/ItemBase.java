@@ -90,7 +90,21 @@ public enum ItemBase {
     // Support (MirageStrike.dds), pictures from T:itemvisualidentity r10098, r10109, r10114.
     CHANCE_TO_BLEED_GEM(GemType.CHANCE_TO_BLEED),
     MOMENTUM_GEM(GemType.MOMENTUM),
-    ANCESTRAL_CALL_GEM(GemType.ANCESTRAL_CALL);
+    ANCESTRAL_CALL_GEM(GemType.ANCESTRAL_CALL),
+    // Act 1 quest books (2 x 2 Quest Items, used by a right click in the bag). Ids, names and size:
+    // T:baseitemtypes r1509 Book-a1q6, r1510 Book-a1q7, r1512 Book-a1q9 (Book of Skill) and r1511
+    // Book-a1q8 (Book of Regrets); the names are read from the name lines of quest_rewards.txt.
+    // Pictures: T:itemvisualidentity r8288 QuestSkillBook (Art/2DItems/QuestItems/SkillBook.dds) and
+    // r8289 QuestRefundBook (RefundBookBandit.dds), dumped with dump-art.
+    // What each gives (1 passive point, 2 refund points) lives in the item's script, not a table:
+    // T:queststates r55 ("Use it to gain two Passive Respec Points") and poewiki Book_of_Skill.
+    BOOK_OF_SKILL_A1Q6("QuestItems/SkillBooks/Book-a1q6", "book_of_skill", 1, 0),
+    BOOK_OF_SKILL_A1Q7("QuestItems/SkillBooks/Book-a1q7", "book_of_skill", 1, 0),
+    BOOK_OF_REGRETS_A1Q8("QuestItems/SkillBooks/Book-a1q8", "book_of_regrets", 0, 2),
+    BOOK_OF_SKILL_A1Q9("QuestItems/SkillBooks/Book-a1q9", "book_of_skill", 1, 0);
+
+    // T:baseitemtypes Width and Height of every quest book.
+    private static final int BOOK_SIZE = 2;
 
     private final String displayName;
     private final Item.Kind kind;
@@ -110,9 +124,39 @@ public enum ItemBase {
     private final String baseId;
     // False for a base only vendors sell (random drops never make it).
     private final boolean drops;
+    // Quest books: the BaseItemTypes Id (null for anything else), and what a use gives.
+    private final String questId;
+    private final int passivePoints;
+    private final int refundPoints;
+
+    // A quest book: its BaseItemTypes Id without "Metadata/Items/", its picture, and the passive
+    // skill points and refund points a use gives. Books never drop and never stack.
+    ItemBase(String questId, String picture, int passivePoints, int refundPoints) {
+        this.drops = false;
+        this.questId = "Metadata/Items/" + questId;
+        this.passivePoints = passivePoints;
+        this.refundPoints = refundPoints;
+        this.displayName = QuestRewards.get().nameOf(this.questId);
+        this.kind = Item.Kind.QUEST;
+        this.width = BOOK_SIZE;
+        this.height = BOOK_SIZE;
+        this.picture = picture;
+        this.lifePerUse = 0;
+        this.manaPerUse = 0;
+        this.recoverySeconds = 0;
+        this.maxCharges = 0;
+        this.chargesPerUse = 0;
+        this.movementSpeedPercent = 0;
+        this.gem = null;
+        this.currency = null;
+        this.baseId = null;
+    }
 
     // A currency base: its row of resources/currency.txt.
     ItemBase(String currencyId) {
+        this.questId = null;
+        this.passivePoints = 0;
+        this.refundPoints = 0;
         this.drops = true;
         this.currency = Currency.get(currencyId);
         this.displayName = currency.name();
@@ -138,6 +182,9 @@ public enum ItemBase {
     // drops: false for a base only vendors sell.
     ItemBase(String baseId, Item.Kind kind, String picture, boolean drops) {
         BaseData data = BaseData.get(baseId);
+        this.questId = null;
+        this.passivePoints = 0;
+        this.refundPoints = 0;
         this.drops = drops;
         this.baseId = baseId;
         this.displayName = data.name();
@@ -157,6 +204,9 @@ public enum ItemBase {
 
     // A gem base.
     ItemBase(GemType gem) {
+        this.questId = null;
+        this.passivePoints = 0;
+        this.refundPoints = 0;
         this.drops = true;
         this.displayName = gem.getDisplayName();
         this.kind = Item.Kind.GEM;
@@ -188,6 +238,9 @@ public enum ItemBase {
 
     private ItemBase(String displayName, String picture, int lifePerUse, int manaPerUse, double recoverySeconds,
                      int maxCharges, int chargesPerUse, int movementSpeedPercent) {
+        this.questId = null;
+        this.passivePoints = 0;
+        this.refundPoints = 0;
         this.drops = true;
         this.movementSpeedPercent = movementSpeedPercent;
         this.displayName = displayName;
@@ -225,6 +278,40 @@ public enum ItemBase {
             }
         }
         return null;
+    }
+
+    // The quest book made from this BaseItemTypes Id (e.g. "Metadata/Items/QuestItems/SkillBooks/
+    // Book-a1q8"), or null.
+    public static ItemBase ofQuestId(String id) {
+        for (ItemBase base : values()) {
+            if (id.equals(base.questId)) {
+                return base;
+            }
+        }
+        return null;
+    }
+
+    // A quest book (right click in the bag to use it).
+    public boolean isQuestBook() {
+        return questId != null;
+    }
+
+    // Passive skill points a quest book gives (Book of Skill: 1).
+    public int getPassivePoints() {
+        return passivePoints;
+    }
+
+    // Refund points a quest book gives (Book of Regrets: 2).
+    public int getRefundPoints() {
+        return refundPoints;
+    }
+
+    // A quest book's line for what it does, in the project's wording (unverified in the game).
+    public String getQuestEffect() {
+        if (passivePoints > 0) {
+            return "Grants " + passivePoints + (passivePoints == 1 ? " Passive Skill Point" : " Passive Skill Points");
+        }
+        return "Grants " + refundPoints + (refundPoints == 1 ? " Refund Passive Point" : " Refund Passive Points");
     }
 
     // The currency row of this base, or null if it is not currency.
@@ -299,7 +386,8 @@ public enum ItemBase {
     // cells, up to 6 (as in PoE).
     public int getMaxSockets() {
         if (kind == Item.Kind.AMULET || kind == Item.Kind.RING || kind == Item.Kind.BELT
-                || kind == Item.Kind.FLASK || kind == Item.Kind.GEM || kind == Item.Kind.OTHER) {
+                || kind == Item.Kind.FLASK || kind == Item.Kind.GEM || kind == Item.Kind.OTHER
+                || kind == Item.Kind.QUEST) {
             return 0;
         }
         return Math.min(6, width * height);
@@ -357,6 +445,6 @@ public enum ItemBase {
 
     // True for gear that can roll modifiers (not flasks or currency).
     public boolean canHaveModifiers() {
-        return kind != Item.Kind.FLASK && kind != Item.Kind.OTHER && kind != Item.Kind.GEM;
+        return kind != Item.Kind.FLASK && kind != Item.Kind.OTHER && kind != Item.Kind.GEM && kind != Item.Kind.QUEST;
     }
 }

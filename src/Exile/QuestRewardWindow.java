@@ -175,7 +175,8 @@ public class QuestRewardWindow extends UiPanel {
         if (offer.takenFlag() != null) {
             flags.set(offer.takenFlag());
         }
-        Result result = finish(Result.TAKEN, "took " + offered.name() + " level " + item.getGemLevel() + " (T:questrewards r"
+        String level = item.getKind() == Item.Kind.GEM ? " level " + item.getGemLevel() : "";
+        Result result = finish(Result.TAKEN, "took " + offered.name() + level + " (T:questrewards r"
                 + offered.reward().row() + "), set " + offer.takenFlag());
         onClose.run();
         return result;
@@ -339,14 +340,19 @@ public class QuestRewardWindow extends UiPanel {
             UiPanel.drawInset(canvas, slotX, 0, SLOT, SLOT);
             if (item != null) {
                 BufferedImage icon = ItemArt.of(item.getBase());
-                canvas.drawImage(icon, slotX + (SLOT - icon.getWidth()) / 2, (SLOT - icon.getHeight()) / 2);
+                // A 2 x 2 book is larger than the slot: it is shrunk to fit inside it.
+                double fit = Math.min(1, (SLOT - 8.0) / Math.max(icon.getWidth(), icon.getHeight()));
+                int iconWidth = (int) Math.round(icon.getWidth() * fit);
+                int iconHeight = (int) Math.round(icon.getHeight() * fit);
+                canvas.drawImage(icon, slotX + (SLOT - iconWidth) / 2, (SLOT - iconHeight) / 2, iconWidth, iconHeight);
             } else {
                 // Flasks, books and gems not built are shown by name only: a dimmed slot.
                 canvas.drawRectangle(slotX + 4, 4, SLOT - 8, SLOT - 8, GREY_VEIL);
             }
             canvas.setFontSize(UiText.TEXT_SIZE);
             FontMetrics font = graphics.getFontMetrics();
-            Color colour = offered.isBuilt() ? ItemTooltip.GEM : NAME_NOT_BUILT;
+            Color colour = !offered.isBuilt() ? NAME_NOT_BUILT
+                    : item.getBase().isQuestBook() ? ItemTooltip.QUEST : ItemTooltip.GEM;
             int baseline = SLOT + NAME_GAP + font.getAscent();
             for (String line : nameLines) {
                 UiText.drawShadowed(canvas, line, (width - canvas.getTextWidth(line)) / 2, baseline, colour);

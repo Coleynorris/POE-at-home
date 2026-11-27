@@ -12,14 +12,15 @@ import java.util.Set;
 // from the class's start node, every new node must touch one already taken, and each costs
 // one passive skill point (one per level after the first). Taking a node adds its modifiers
 // to the character's Stats (source "tree:<id>"); refunding one removes them, and is only
-// allowed when every other taken node stays connected to the start.
-// Refunds are free for now (PoE needs refund points from quests).
+// allowed when every other taken node stays connected to the start. As in PoE each refund costs
+// one refund point (a Book of Regrets gives 2); a new character has none.
 public class PassiveAllocation {
     private final PassiveTree tree = PassiveTree.get();
     private final PassiveTree.Node start;
     private final Stats stats;
     private final Set<Integer> taken = new LinkedHashSet<>();
     private int points;
+    private int refundPoints;
     // Goes up every time a node is taken or given back (lets the tree screen know when to redraw).
     private int version;
 
@@ -38,6 +39,15 @@ public class PassiveAllocation {
 
     public void addPoints(int amount) {
         points += amount;
+    }
+
+    // Refund points: each gives one taken node back (the tree screen's top bar shows them).
+    public int getRefundPoints() {
+        return refundPoints;
+    }
+
+    public void addRefundPoints(int amount) {
+        refundPoints += amount;
     }
 
     public int getVersion() {
@@ -114,18 +124,22 @@ public class PassiveAllocation {
         return true;
     }
 
-    // Gives a node back (its point returns) if the rest of the tree stays connected.
+    // Gives a node back for one refund point (its passive point returns), if the rest of the
+    // tree stays connected. With no refund point nothing changes.
     public boolean refund(PassiveTree.Node node) {
-        if (node == start || !taken.contains(node.getId()) || !staysConnectedWithout(node)) {
+        if (refundPoints < 1 || !canRefund(node)) {
             return false;
         }
         taken.remove(node.getId());
         stats.removeSource("tree:" + node.getId());
         points++;
+        refundPoints--;
         version++;
         return true;
     }
 
+    // True if the node could be given back (taken, and nothing taken depends on it); the refund
+    // point it costs is not checked here.
     public boolean canRefund(PassiveTree.Node node) {
         return node != start && taken.contains(node.getId()) && staysConnectedWithout(node);
     }

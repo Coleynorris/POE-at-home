@@ -17,11 +17,12 @@ import java.util.Map;
 import java.util.Set;
 
 // The passive skill tree screen (P), drawn full screen over the game with the game's own
-// pictures: group backgrounds, class start medallions, node frames (normal, notable,
+// pictures: the points bar (unspent passive points, and refund points on a second bar under it),
+// group backgrounds, class start medallions, node frames (normal, notable,
 // keystone, jewel socket; each plain / can be taken / taken) and every node's icon.
 //   left click a node:    takes it, and every node on the shortest way to it, if there are
 //                         enough points (the way is shown while hovering)
-//   right click a node:   gives it back (if nothing taken depends on it)
+//   right click a node:   gives it back for one refund point (if nothing taken depends on it)
 //   drag:                 moves the tree        mouse wheel: zooms toward the cursor
 // Speed: every picture is loaded and scaled to every zoom step once per game (preload,
 // called during a zone's loading screen). The tree is drawn into 512 px tiles that are
@@ -68,6 +69,10 @@ public class PassiveTreeScreen {
     private static final Color SHADOW = new Color(0, 0, 0, 200);
     private static final int TEXT_SIZE = 22;
     private static final int TITLE_SIZE = 28;
+    // Top of the points bar (game pixels); the refund bar sits right under it.
+    private static final int BAR_TOP = 18;
+    public static final String REFUND_FOOTER = "Right click to refund (1 refund point)";
+    public static final String NO_REFUND_POINTS = "No refund points";
 
     // Pictures per zoom step, shared by every screen (made once per game by preload).
     private static Map<String, BufferedImage[]> scaledArt;
@@ -97,6 +102,8 @@ public class PassiveTreeScreen {
     private PassiveTree.Node hovered;
     private List<PassiveTree.Node> hoveredPath = List.of();
     private int pathVersion = -1;
+    // The two lines of the points bar as last drawn (the scenarios read them).
+    private List<String> lastBarLines = List.of();
 
     public PassiveTreeScreen(Player player) {
         this.player = player;
@@ -384,14 +391,21 @@ public class PassiveTreeScreen {
         drawCentred(canvas, frame + state, node.getX(), node.getY(), originX, originY);
     }
 
-    // "N Passive Skill Points Left" on the game's bar, and the controls.
+    // "N Passive Skill Points Left" on the game's bar, "M Refund Points" on a second one under
+    // it, and the controls.
     private void drawTopBar(Canvas canvas) {
         int x = (Config.GAME_WIDTH - pointsBackground.getWidth()) / 2;
-        canvas.drawImage(pointsBackground, x, 18);
         canvas.setFontSize(TEXT_SIZE);
         int points = passives.getUnspentPoints();
         String text = points + (points == 1 ? " Passive Skill Point Left" : " Passive Skill Points Left");
-        shadowed(canvas, text, (Config.GAME_WIDTH - canvas.getTextWidth(text)) / 2, 18 + 33, GOLD);
+        canvas.drawImage(pointsBackground, x, BAR_TOP);
+        shadowed(canvas, text, (Config.GAME_WIDTH - canvas.getTextWidth(text)) / 2, BAR_TOP + 33, GOLD);
+        int refunds = passives.getRefundPoints();
+        String refundText = refunds + (refunds == 1 ? " Refund Point" : " Refund Points");
+        lastBarLines = List.of(text, refundText);
+        int refundTop = BAR_TOP + pointsBackground.getHeight() + 2;
+        canvas.drawImage(pointsBackground, x, refundTop);
+        shadowed(canvas, refundText, (Config.GAME_WIDTH - canvas.getTextWidth(refundText)) / 2, refundTop + 33, GOLD);
         String help = "Left click: allocate    Right click: refund    Drag: move    Wheel: zoom    P: close";
         shadowed(canvas, help, (Config.GAME_WIDTH - canvas.getTextWidth(help)) / 2, Config.GAME_HEIGHT - 24, GREY);
     }
@@ -428,13 +442,19 @@ public class PassiveTreeScreen {
             lineY += lineHeight;
         }
         if (footer != null) {
-            shadowed(canvas, footer, x + (width - canvas.getTextWidth(footer)) / 2, lineY + 8, GREY);
+            // A refund that can be paid reads brighter than the greyed "No refund points".
+            Color footerColour = footer.equals(REFUND_FOOTER) ? TEXT : GREY;
+            shadowed(canvas, footer, x + (width - canvas.getTextWidth(footer)) / 2, lineY + 8, footerColour);
         }
     }
 
-    private String footer(PassiveTree.Node node) {
+    // The last line of a node's tooltip (what a click would do), or null. Public for the scenarios.
+    public String footer(PassiveTree.Node node) {
         if (passives.isTaken(node)) {
-            return passives.canRefund(node) ? "Right click to refund" : null;
+            if (!passives.canRefund(node)) {
+                return null;
+            }
+            return passives.getRefundPoints() > 0 ? REFUND_FOOTER : NO_REFUND_POINTS;
         }
         int cost = hoveredPath.size();
         if (cost == 0) {
@@ -530,6 +550,16 @@ public class PassiveTreeScreen {
     private void clampCentre() {
         centreX = Math.max(tree.getMinX(), Math.min(tree.getMaxX(), centreX));
         centreY = Math.max(tree.getMinY(), Math.min(tree.getMaxY(), centreY));
+    }
+
+    public List<String> getLastBarLines() {
+        return lastBarLines;
+    }
+
+    // Where a node is on the screen at the current view (for scripted clicks).
+    public Point screenPoint(PassiveTree.Node node) {
+        return new Point((int) Math.round((node.getX() - centreX) * ZOOMS[zoom] + Config.GAME_WIDTH / 2.0),
+                (int) Math.round((node.getY() - centreY) * ZOOMS[zoom] + Config.GAME_HEIGHT / 2.0));
     }
 
     private double toTreeX(int screenX) {
