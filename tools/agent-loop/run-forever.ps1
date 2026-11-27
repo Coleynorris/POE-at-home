@@ -31,7 +31,7 @@ while ($true) {
         Start-Sleep -Seconds ($WaitMinutes * 60)
         continue
     }
-    $why = $(if ($code -eq 0) { 'the loop ended normally (no work left it can do)' } else { "the loop crashed (exit code $code)" })
+    $why = $(if ($code -eq 0) { 'the loop ended normally (no work left it can do)' } elseif ($code -eq 4) { 'paused (pause-loop): resume-loop or start-loop carries on' } else { "the loop crashed (exit code $code)" })
     $tail = (Get-Content $log -Tail 40 -ErrorAction SilentlyContinue) -join "`r`n"
     [IO.File]::WriteAllText($stopFile, "$(Get-Date -Format 's') run-forever stopped: $why.`r`nLog: $log`r`n`r`n$tail`r`n")
     Write-Host "== run-forever stopped: $why" -ForegroundColor Red

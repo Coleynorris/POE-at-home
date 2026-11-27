@@ -17,6 +17,7 @@ if ($running.Count) {
 $changed = @(& git status --porcelain).Count
 if ($changed) { "WORKING TREE: $changed changed file(s)" }
 
+if (Test-Path (Join-Path $runs 'PAUSE')) { 'PAUSE ASKED: the loop stops at its next safe point (between features, before a review or between attempts)' }
 $resume = Read-Json (Join-Path $runs 'resume.json')
 if ($resume) { "WAITING TO RESUME: $($resume.specId), attempt $($resume.attempt), stopped during the $($resume.kind) by $($resume.stoppedBy) on $($resume.date) -> resume-loop" }
 foreach ($name in 'STOPPED.txt', 'FOREVER-STOPPED.txt') {

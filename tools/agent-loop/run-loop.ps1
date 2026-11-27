@@ -82,6 +82,7 @@ $queueDir = Join-Path $loop 'queue\antigravity'
 $statePath = Join-Path $loop 'state.json'
 $resumePath = Join-Path $runsDir 'resume.json'    # where to carry on after a reviewer ran out of usage
 $stoppedPath = Join-Path $runsDir 'STOPPED.txt'   # why the last run stopped, if it ran out of usage
+$pausePath = Join-Path $runsDir 'PAUSE'            # pause-loop.ps1 drops it: the loop stops at its next safe point
 $todoPath = Join-Path $repo 'TODO.md'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8   # git output (TODO.md) is UTF-8
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -178,6 +179,18 @@ function Stop-OutOfQuota($tool, $logFile, $resume = $null, $reason = 'is out of 
         (($message | ForEach-Object { "  $_" }) -join "`r`n") + "`r`n`r`nLog: $logFile`r`n`r`n$next`r`n")
     Send-Notice "Agent loop stopped: $tool $reason" (($message | Select-Object -Last 2) -join ' ')
     exit 3
+}
+
+# A pause asked for with pause-loop.ps1: stop at this safe point, with resume.json when a feature is
+# under way (resume-loop.ps1 carries on from there, nothing is redone). Exit code 4: run-forever stops too.
+function Test-Pause($resume = $null) {
+    if (-not (Test-Path $pausePath)) { return }
+    Remove-Item $pausePath -ErrorAction SilentlyContinue
+    if ($resume) { Write-Text $resumePath ($resume | ConvertTo-Json -Depth 5) }
+    $what = $(if ($resume) { "paused in $($resume.specId), attempt $($resume.attempt), before its next review: resume-loop carries on" } else { 'paused between features: start-loop carries on' })
+    Write-Step "PAUSED at $(Get-Date -Format 'HH:mm'): $what"
+    Write-Text $stoppedPath "$(Get-Date -Format 's') paused (pause-loop): $what.`r`n"
+    exit 4
 }
 
 function Invoke-Git {
@@ -790,6 +803,7 @@ foreach ($id in @($Retry | ForEach-Object { $_ -split ',' } | ForEach-Object { $
     if (-not ($resume -and $resume.specId -eq $id)) { $retryQueue.Add($id) }
 }
 while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
+    if (-not $resume) { Test-Pause }
     $retryOf = $null; $retryConflicts = @(); $reviewers = $allReviewers
     if ($resume) {
         $spec = Read-Spec $resume.specPath
@@ -991,6 +1005,9 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 "say so in its evidence instead of checking it again. Don't re-read files you checked before unless the changes touch them.`n`n" +
                 "${fence}json`n$(Read-TextOr $previousCopilot '{}')`n$fence`n"
         }
+            Test-Pause ([pscustomobject]@{
+                    kind = 'reviews'; sessionId = $sessionId; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base; runDir = $runDir
+                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = 'pause'; reviewers = $reviewers; date = (Get-Date -Format 's') })
             Write-Step "Review: $reviewer"
             $verdictPath = Join-Path $attemptDir "verdict-$reviewer.json"
             $request = [pscustomobject]@{
@@ -1076,6 +1093,10 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         # Claude checks against DeepSeek's steps and fixes too where they don't conflict,
         # 3. every review in full.
         $feedback = Get-Feedback $reviews $spec $attempt $shotsDir
+        # Paused here, the resumed run finds every verdict of this attempt and goes on to the next one.
+        if ($attempt -lt $MaxAttempts) { Test-Pause ([pscustomobject]@{
+                    kind = 'reviews'; sessionId = $sessionId; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base; runDir = $runDir
+                    attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = 'pause'; reviewers = $reviewers; date = (Get-Date -Format 's') }) }
     }
 
     # 5. commit or park

@@ -29,6 +29,7 @@ if ($Mode -eq 'resume') {
     if (& git status --porcelain --untracked-files=no) { 'DIRTY: main has uncommitted changes. Commit or stash them first.'; exit 1 }
 }
 
+Remove-Item (Join-Path $loop 'runs\PAUSE') -ErrorAction SilentlyContinue   # a pause asked for earlier is over
 $command = "& '$loop\run-forever.ps1'"
 $parts = @($LoopArgs -split '\s+' | Where-Object { $_ })
 if ($parts.Count) { $command += ' -LoopArgs ' + (($parts | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ',') }
