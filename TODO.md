@@ -595,7 +595,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show stash and inventory side by side with a 2×3 item moved across;
     `notes.txt` logs the item's place before and after, and that the stash content survives a zone change.
   - Needs: D01.
-- [ ] D11 Buying from a vendor (paid in gold, OD10)
+- [x] D11 Buying from a vendor (paid in gold, OD10) (agent loop, 2026-11-27)
   - Game: "Purchase Items" opens the vendor's stock on the left; hovering shows the price; a click buys if
     the player can pay. Nessa (shop `A1_Magic`, T:npcs r1) sells flasks, jewellery, caster gear and gems;
     Tarkleigh (`A1_Weapons`, r0) weapons and armour; stock is rolled per character and changes with level.
