@@ -2418,7 +2418,8 @@ public class ZoneScene extends Scene {
             if (sx < -200 || sx > Config.GAME_WIDTH + 200 || sy < -50 || sy > Config.GAME_HEIGHT + 50) {
                 continue;
             }
-            String name = item.item().getName();
+            // An unidentified item shows its base name (in its rarity's colour).
+            String name = item.item().getShownName();
             int width = canvas.getTextWidth(name) + 16;
             Rectangle box = new Rectangle(sx - width / 2, sy - 34, width, 30);
             Color colour = item.item().getRarity().getColour();

@@ -56,8 +56,15 @@ public class ItemGenerator {
     // Wisdom (currency drops come later; the list stays as it was before they were added).
     private static final List<ItemBase> DROP_BASES = dropBases();
 
-    // A random item: sometimes a gem; else any base, 60% normal, 30% magic, 10% rare.
+    // A random item: sometimes a gem; else any base, 60% normal, 30% magic, 10% rare. This is
+    // the drop path (chests, ground drops), so a magic or rare one comes unidentified.
     public Item random() {
+        Item item = randomIdentified();
+        item.makeUnidentified();
+        return item;
+    }
+
+    private Item randomIdentified() {
         if (random.nextDouble() < GEM_CHANCE) {
             GemType[] gems = GemType.values();
             return gem(gems[random.nextInt(gems.length)]);
@@ -182,6 +189,7 @@ public class ItemGenerator {
         }
         ItemBase base = item.getBase();
         switch (orb) {
+            case SCROLL_OF_WISDOM -> item.identify();
             case ORB_OF_TRANSMUTATION, ORB_OF_ALTERATION -> reroll(item, Rarity.MAGIC);
             case ORB_OF_ALCHEMY -> reroll(item, Rarity.RARE);
             case ORB_OF_SCOURING -> item.change(Rarity.NORMAL, base.getDisplayName(), List.of());
@@ -207,6 +215,10 @@ public class ItemGenerator {
 
     // True if the orb would change the item (the "left click a normal / magic item" of its directions).
     public static boolean canApply(ItemBase orb, Item item) {
+        // The Scroll of Wisdom: "left click an unidentified item" (CurrencyItems Directions).
+        if (orb == ItemBase.SCROLL_OF_WISDOM) {
+            return !item.isIdentified();
+        }
         if (!item.getBase().canHaveModifiers()) {
             return false;
         }
@@ -221,10 +233,12 @@ public class ItemGenerator {
         };
     }
 
-    // True for the currencies that are used on an item (right click, then left click the item).
+    // True for the currencies that are used on an item (right click, then left click the item):
+    // the orbs and the Scroll of Wisdom.
     public static boolean isOrb(ItemBase base) {
         return switch (base) {
-            case ORB_OF_TRANSMUTATION, ORB_OF_AUGMENTATION, ORB_OF_ALTERATION, ORB_OF_ALCHEMY, ORB_OF_SCOURING -> true;
+            case ORB_OF_TRANSMUTATION, ORB_OF_AUGMENTATION, ORB_OF_ALTERATION, ORB_OF_ALCHEMY, ORB_OF_SCOURING,
+                 SCROLL_OF_WISDOM -> true;
             default -> false;
         };
     }

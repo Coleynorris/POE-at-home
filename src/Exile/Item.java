@@ -49,6 +49,9 @@ public class Item {
     private Rarity rarity;
     private String name;
     private final List<Affix> affixes;
+    // False for a magic or rare drop until a Scroll of Wisdom is used on it: its name and
+    // modifiers are fixed already but hidden, and the modifiers give nothing while worn.
+    private boolean identified = true;
     // Currency: how many share the cell (1 to the base's stack size); 1 for everything else.
     private int stackSize = 1;
     // Flasks only: charges left, with parts of a charge (a new flask is full).
@@ -134,21 +137,44 @@ public class Item {
     }
 
     // A currency orb changed the item: its new rarity, name and modifiers (sockets stay).
+    // What an orb makes is identified, as in the game.
     public void change(Rarity newRarity, String newName, List<Affix> newAffixes) {
         rarity = newRarity;
         name = newName;
         affixes.clear();
         affixes.addAll(newAffixes);
+        identified = true;
     }
 
     public Rarity getRarity() {
         return rarity;
     }
 
-    // Shown name: the base name, a magic name ("Hale Iron Hat of the Brute") or a rare
-    // name ("Grim Crown"; the base name is shown under it).
+    // The real name: the base name, a magic name ("Hale Iron Hat of the Brute") or a rare
+    // name ("Grim Crown"; the base name is shown under it). Known even while unidentified.
     public String getName() {
         return name;
+    }
+
+    // The name the player sees: the base name while the item is unidentified.
+    public String getShownName() {
+        return identified ? name : base.getDisplayName();
+    }
+
+    public boolean isIdentified() {
+        return identified;
+    }
+
+    // A dropped magic or rare item starts hidden (normal items have nothing to hide).
+    public void makeUnidentified() {
+        if (rarity == Rarity.MAGIC || rarity == Rarity.RARE) {
+            identified = false;
+        }
+    }
+
+    // A Scroll of Wisdom: the name and modifiers fixed at the drop are shown and count.
+    public void identify() {
+        identified = true;
     }
 
     public List<Affix> getAffixes() {
@@ -175,7 +201,7 @@ public class Item {
         for (Stat stat : List.of(Stat.ARMOUR, Stat.EVASION)) {
             double flat = stat == Stat.ARMOUR ? armour : evasion;
             double increased = 0;
-            for (Affix affix : affixes) {
+            for (Affix affix : activeAffixes()) {
                 Modifier m = affix.modifier();
                 if (m.stat() == stat && m.type() == Modifier.Type.FLAT) {
                     flat += m.value();
@@ -193,7 +219,7 @@ public class Item {
     }
 
     // The modifiers to add to the player's stats while equipped, tagged with a source: the
-    // item's own armour, evasion and energy shield, then its affixes.
+    // item's own armour, evasion and energy shield, then its affixes (none while unidentified).
     public List<Modifier> modifiersFrom(String source) {
         List<Modifier> list = new ArrayList<>();
         if (armour > 0) {
@@ -205,11 +231,16 @@ public class Item {
         if (energyShield > 0) {
             list.add(Modifier.flat(Stat.MAXIMUM_ENERGY_SHIELD, energyShield, source));
         }
-        for (Affix affix : affixes) {
+        for (Affix affix : activeAffixes()) {
             Modifier m = affix.modifier();
             list.add(new Modifier(m.stat(), m.type(), m.value(), source));
         }
         return list;
+    }
+
+    // The affixes that work now: an unidentified item's give nothing until it is identified.
+    private List<Affix> activeAffixes() {
+        return identified ? affixes : List.of();
     }
 
     public void setSockets(List<SocketColour> colours, boolean[] links) {

@@ -23,6 +23,8 @@ public final class ItemTooltip {
     private static final Color MOD = new Color(136, 136, 255);
     // A requirement the character doesn't meet is red in the game's tooltips.
     private static final Color REQUIREMENT_NOT_MET = new Color(210, 0, 0);
+    // The game's last line of an item not yet identified, in the same red.
+    public static final String UNIDENTIFIED = "Unidentified";
     // Gem names are this teal in the game.
     public static final Color GEM = new Color(27, 162, 155);
     // Currency names are this beige in the game.
@@ -58,26 +60,44 @@ public final class ItemTooltip {
             drawCurrency(canvas, item, mouseX, mouseY);
             return;
         }
-        boolean twoLines = item.getRarity() == Rarity.RARE;
         Lines text = linesOf(item, player);
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
-        drawBox(canvas, item.getRarity(), item.getName(), twoLines ? item.getBase().getDisplayName() : null, colour,
-                text.properties, text.warnings, text.mods, mouseX, mouseY, leftOfMouse);
+        drawBox(canvas, item.getRarity(), item.getShownName(), secondNameOf(item), colour,
+                text.properties, text.warnings, text.mods, footerOf(item), mouseX, mouseY, leftOfMouse);
+    }
+
+    // An identified rare shows its base name under its generated name; an unidentified one
+    // shows only the base name, on one line.
+    private static String secondNameOf(Item item) {
+        return item.getRarity() == Rarity.RARE && item.isIdentified() ? item.getBase().getDisplayName() : null;
+    }
+
+    // The red line that closes an unidentified item's box, or null.
+    private static String footerOf(Item item) {
+        return item.isIdentified() ? null : UNIDENTIFIED;
     }
 
     // Every line of an item's box from the top (not for currency): name (and base for a rare),
-    // the kind, the properties, the requirements not met, then the blue lines.
+    // the kind, the properties, the requirements not met, the blue lines, then "Unidentified".
     public static List<String> textOf(Item item, Player player) {
         Lines text = linesOf(item, player);
         List<String> all = new java.util.ArrayList<>();
-        all.add(item.getName());
-        if (item.getRarity() == Rarity.RARE) {
-            all.add(item.getBase().getDisplayName());
+        all.add(item.getShownName());
+        if (secondNameOf(item) != null) {
+            all.add(secondNameOf(item));
         }
         all.addAll(text.properties);
         all.addAll(text.warnings);
         all.addAll(text.mods);
+        if (footerOf(item) != null) {
+            all.add(footerOf(item));
+        }
         return all;
+    }
+
+    // The blue lines of an item's box (the modifiers shown), for the capture scenarios.
+    public static List<String> modLinesOf(Item item, Player player) {
+        return linesOf(item, player).mods;
     }
 
     // The height of an item's box (not currency), as drawBox makes it: a window that places
@@ -86,7 +106,8 @@ public final class ItemTooltip {
         Lines text = linesOf(item, player);
         int propertyCount = text.properties.size() + text.warnings.size() - 1;
         return header(item.getRarity())[0].getHeight() + PADDING + LINE * (1 + propertyCount)
-                + (text.mods.isEmpty() ? 0 : 14 + LINE * text.mods.size()) + PADDING / 2;
+                + (text.mods.isEmpty() ? 0 : 14 + LINE * text.mods.size())
+                + (footerOf(item) == null ? 0 : 14 + LINE) + PADDING / 2;
     }
 
     // The red lines of an item's box (requirements not met), for the capture scenarios.
@@ -145,8 +166,11 @@ public final class ItemTooltip {
                 mods.add(base.getMovementSpeedPercent() + "% increased Movement Speed");
             }
         }
-        for (Item.Affix affix : item.getAffixes()) {
-            mods.add(affix.text());
+        // An unidentified item hides its modifiers (its base's own lines above stay).
+        if (item.isIdentified()) {
+            for (Item.Affix affix : item.getAffixes()) {
+                mods.add(affix.text());
+            }
         }
         return new Lines(lines, warnings, mods);
     }
@@ -231,15 +255,15 @@ public final class ItemTooltip {
                     stats.spiritStrikes, -stats.spiritStrikeDamage));
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
-        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, mouseX, mouseY, true);
+        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, null, mouseX, mouseY, true);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
     // the other lines in white, the requirements not met in red (warnings), then the
-    // modifiers in blue under a separator.
+    // modifiers in blue under a separator, then the footer (or null) in red under another.
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
-                                List<String> properties, List<String> warnings, List<String> mods, int mouseX,
-                                int mouseY, boolean leftOfMouse) {
+                                List<String> properties, List<String> warnings, List<String> mods, String footer,
+                                int mouseX, int mouseY, boolean leftOfMouse) {
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
@@ -255,10 +279,14 @@ public final class ItemTooltip {
         for (String line : lines) {
             width = Math.max(width, canvas.getTextWidth(line));
         }
+        if (footer != null) {
+            width = Math.max(width, canvas.getTextWidth(footer));
+        }
         width = Math.max(width + 2 * PADDING + header[0].getWidth(), 320);
         int headerHeight = header[0].getHeight();
         int bodyHeight = PADDING + LINE * (1 + propertyCount)
-                + (mods.isEmpty() ? 0 : 14 + LINE * mods.size()) + PADDING / 2;
+                + (mods.isEmpty() ? 0 : 14 + LINE * mods.size())
+                + (footer == null ? 0 : 14 + LINE) + PADDING / 2;
         int height = headerHeight + bodyHeight;
 
         int x = Math.max(4, Math.min(leftOfMouse ? mouseX - width - 24 : mouseX + 24, Config.GAME_WIDTH - width - 4));
@@ -289,15 +317,20 @@ public final class ItemTooltip {
             boolean red = i > propertyCount - warnings.size();
             centred(canvas, lines.get(i), x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
         }
+        BufferedImage separator = SEPARATORS.get(rarity);
+        int sepWidth = Math.min(separator.getWidth(), width - 20);
         if (!mods.isEmpty()) {
-            BufferedImage separator = SEPARATORS.get(rarity);
-            int sepWidth = Math.min(separator.getWidth(), width - 20);
             canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
             lineY += 14;
             for (String mod : mods) {
                 lineY += LINE;
                 centred(canvas, mod, x, width, lineY, MOD);
             }
+        }
+        if (footer != null) {
+            canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
+            lineY += 14 + LINE;
+            centred(canvas, footer, x, width, lineY, REQUIREMENT_NOT_MET);
         }
     }
 

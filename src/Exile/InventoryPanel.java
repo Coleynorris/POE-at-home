@@ -20,9 +20,9 @@ import java.util.List;
 // take it out.
 // Currency: a stack sits in one cell with its count at the top left. A stack dropped on a
 // stack of the same kind fills it (the rest stays on the cursor); Shift + click takes one
-// off a stack. Right click on an orb starts using it: the cursor shows the orb, a left click
-// on an item it can change applies it (the stack loses one), a second right click or Escape
-// stops.
+// off a stack. Right click on an orb (or a Scroll of Wisdom) starts using it: the cursor shows
+// it, a left click on an item it can change applies it (the stack loses one; the scroll
+// identifies an unidentified item), a second right click or Escape stops.
 public class InventoryPanel extends Window {
     private static final String ART = "poe/ui/inventory/";
     // Layout in picture pixels (the panel is 969 wide).
@@ -123,8 +123,8 @@ public class InventoryPanel extends Window {
                 ItemBase base = placed.item().getBase();
                 if (ItemGenerator.isOrb(base)) {
                     using = placed.item();
-                } else if (base == ItemBase.SCROLL_OF_WISDOM || base == ItemBase.PORTAL_SCROLL) {
-                    // Identifying and portals come later.
+                } else if (base == ItemBase.PORTAL_SCROLL) {
+                    // Portals come later.
                     System.out.println(base.getDisplayName() + ": no use yet");
                 }
                 return true;
