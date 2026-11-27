@@ -387,7 +387,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
 
 ### Phase C — The opening as in the game (The Twilight Strand)
 
-- [ ] C01 [ART] Sand Spitter sprite sheets
+- [x] C01 [ART] Sand Spitter sprite sheets (agent loop, 2026-11-27)
   - Game: the crab-like ranged monster of the beach (`Metadata/Monsters/SandSpitters/SandSpitter12`,
     T:monstervarieties r508; its model path is in the row's `AOFiles`).
   - Values: sheets idle, walk, attack (the spit), flinch, death in `resources/poe/sandspitter/`, made with
