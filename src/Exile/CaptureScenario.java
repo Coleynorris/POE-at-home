@@ -28,4 +28,11 @@ public interface CaptureScenario {
     default boolean startsWithTestingKit() {
         return true;
     }
+
+    // NPCs a scenario adds to an area when it is built, as the map settings' "npcs" list
+    // ("id@dx,dy[@lying];..." from the spawn), or "" for none. The talk scenarios written
+    // before the town existed put a stand-in Tarkleigh on the Strand this way.
+    default String extraNpcs(String areaId) {
+        return "";
+    }
 }

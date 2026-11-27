@@ -233,6 +233,9 @@ public class ExileGame extends Game {
         if (newGame) {
             zone.placeStartingItems();
         }
+        if (captureScenario != null) {
+            zone.addTestNpcs(captureScenario.extraNpcs(areaId));
+        }
         if (from != null) {
             zone.arriveFrom(from);
             System.out.println("Travelling from " + from + " to " + areaId + " (" + area.getName() + ")");

@@ -52,6 +52,9 @@ public class AreaInstance {
     // Its barrels and chests, made once when the zone is first built on this instance.
     private final List<Container> containers = new ArrayList<>();
     private boolean containersPlaced;
+    // Its NPCs (the town's people, the Dying Exile), made once like the containers.
+    private final List<Npc> npcs = new ArrayList<>();
+    private boolean npcsPlaced;
     // The Dying Exile's scene (only zones whose map places him use it), kept with the
     // instance so a kept copy remembers how far it went.
     private final DyingExileScene exileScene;
@@ -293,6 +296,21 @@ public class AreaInstance {
         }
         containersPlaced = true;
         containers.addAll(make.get());
+    }
+
+    // Puts the instance's NPCs in, once: a zone built again on the same instance finds the same
+    // people where they stood (none made twice).
+    public void placeNpcs(java.util.function.Supplier<List<Npc>> make) {
+        if (npcsPlaced) {
+            return;
+        }
+        npcsPlaced = true;
+        npcs.addAll(make.get());
+    }
+
+    // The instance's NPCs. Changed only outside an update (a capture scenario adds some).
+    public List<Npc> getNpcs() {
+        return npcs;
     }
 
     // Only outside an update (a capture scenario's set-up).

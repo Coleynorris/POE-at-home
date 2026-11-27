@@ -126,6 +126,8 @@ public class ZoneScene extends Scene {
     public static final double TALK_CLOSE_DISTANCE = 400;
     // How far from the spot its map settings give an NPC may be moved to find open ground.
     private static final int NPC_PLACE_SEARCH = 400;
+    // The map settings' keys of NPC marks: "npc.<name>=x,y" (world pixels).
+    private static final String NPC_MARK = "npc.";
     // A click on a chest walks the player until its feet are this close to the chest's edge,
     // then opens it; its items fall within CHEST_DROP_REACH of it, in front (spec 023).
     public static final double CHEST_OPEN_RANGE = 60;
@@ -207,8 +209,10 @@ public class ZoneScene extends Scene {
     private int questCheckIn;
     private PassiveTreeScreen treeScreen;
     private boolean treeWasPressed;
-    // The zone's NPCs (its map settings place them), and the talk window.
-    private final List<Npc> npcs = new java.util.ArrayList<>();
+    // The zone's NPCs (its map settings place them, the instance keeps them), and the talk window.
+    private List<Npc> npcs = new java.util.ArrayList<>();
+    // NPCs a capture scenario adds to the zone (CaptureScenario.extraNpcs), "" for none.
+    private String testNpcs = "";
     private NpcTalkPanel talkPanel;
     // The NPC a click is walking the player to (its window opens on arrival), or null.
     private Npc talkTarget;
@@ -898,15 +902,35 @@ public class ZoneScene extends Scene {
         return Math.hypot(npc.getFeetX() - player.getFeetX(), npc.getFeetY() - player.getFeetY());
     }
 
-    // The map settings' NPCs ("npcs": id@dx,dy[@lying];... from the spawn, world pixels), each
-    // moved to the nearest open ground around its spot; "@lying" draws it lying down.
+    // A capture scenario's NPCs for this zone (call before load).
+    public void addTestNpcs(String list) {
+        testNpcs = list == null ? "" : list.trim();
+    }
+
+    // The instance's NPCs, made the first time a zone is built on it (makeNpcs); a zone built
+    // again on a kept instance finds the same ones. The Dying Exile lies dead if he died before.
     private void placeNpcs() {
-        npcs.clear();
-        String list = map.getSettings().getProperty("npcs", "").trim();
-        if (list.isEmpty()) {
-            return;
+        instance.placeNpcs(this::makeNpcs);
+        npcs = instance.getNpcs();
+        for (Npc npc : npcs) {
+            if (instance.getExileScene().isExile(npc)) {
+                instance.getExileScene().attach(npc);
+            }
         }
-        for (String entry : list.split(";")) {
+    }
+
+    // The map settings' NPCs, each moved to the nearest open ground around its spot (with room
+    // for the body) and loaded (on the loading thread):
+    // - "npcs": id@dx,dy[@lying];... from the spawn, world pixels; "@lying" draws it lying down;
+    // - "npc.<name>=x,y": a mark at absolute world pixels (Lioneye's Watch: npc.nessa ...), the
+    //   NPC whose game id (T:npcs Id) ends in that name, e.g. Metadata/NPC/Act1/Nessa.
+    private List<Npc> makeNpcs() {
+        List<Npc> made = new java.util.ArrayList<>();
+        String list = map.getSettings().getProperty("npcs", "").trim();
+        if (!testNpcs.isEmpty()) {
+            list = list.isEmpty() ? testNpcs : list + ";" + testNpcs;
+        }
+        for (String entry : list.isEmpty() ? new String[0] : list.split(";")) {
             String[] parts = entry.trim().split("@");
             String[] offset = parts[1].split(",");
             double x = map.getSpawnX() + Double.parseDouble(offset[0].trim());
@@ -915,11 +939,43 @@ public class ZoneScene extends Scene {
             double[] spot = openGroundNear(x, y);
             Npc npc = new Npc(parts[0].trim(), spot[0], spot[1], lying);
             npc.load();
-            if (instance.getExileScene().isExile(npc)) {
-                instance.getExileScene().attach(npc);
-            }
-            npcs.add(npc);
+            made.add(npc);
         }
+        // Sorted, so the NPCs are always made in the same order.
+        List<String> keys = new java.util.ArrayList<>(map.getSettings().stringPropertyNames());
+        java.util.Collections.sort(keys);
+        for (String key : keys) {
+            if (!key.startsWith(NPC_MARK)) {
+                continue;
+            }
+            String name = key.substring(NPC_MARK.length());
+            String id = npcIdNamed(name);
+            if (id == null) {
+                System.out.println("Map " + map.getName() + ": " + key + " ignored, the game has no NPC named " + name);
+                continue;
+            }
+            String[] mark = map.getSettings().getProperty(key).split(",");
+            double x = Double.parseDouble(mark[0].trim());
+            double y = Double.parseDouble(mark[1].trim());
+            double[] spot = openGroundNear(x, y);
+            Npc npc = new Npc(id, spot[0], spot[1]);
+            npc.load();
+            made.add(npc);
+            System.out.printf(java.util.Locale.ROOT, "NPC %s (%s) placed at (%.0f, %.0f) from the mark %s (%.0f, %.0f):"
+                    + " moved %.0f px to open ground%n", npc.getName(), id, spot[0], spot[1], key, x, y,
+                    Math.hypot(spot[0] - x, spot[1] - y));
+        }
+        return made;
+    }
+
+    // The game's id of the NPC whose id ends in "/<name>" (any case), or null.
+    private static String npcIdNamed(String name) {
+        for (String id : NpcTalk.get().npcIds()) {
+            if (id.substring(id.lastIndexOf('/') + 1).equalsIgnoreCase(name)) {
+                return id;
+            }
+        }
+        return null;
     }
 
     // The Dying Exile of this zone, or null.
@@ -1228,6 +1284,14 @@ public class ZoneScene extends Scene {
     // scenarios look for open ground with it.
     public boolean isOpenGround(double x, double y) {
         return ground.canStandAt(x, y, BODY_RADIUS);
+    }
+
+    // Test hook: how far from (toX, toY) the player's route from (fromX, fromY) ends (the same
+    // search a click makes), in pixels; 0 when it reaches the point.
+    public double routeShortfall(double fromX, double fromY, double toX, double toY) {
+        List<double[]> path = pathFinder.find(fromX, fromY, toX, toY, PLAYER_SEARCH_CELLS);
+        double[] end = path.isEmpty() ? new double[]{fromX, fromY} : path.get(path.size() - 1);
+        return Math.hypot(end[0] - toX, end[1] - toY);
     }
 
     public KeyBindingPanel getKeyBindingPanel() {
