@@ -16,6 +16,31 @@ public enum ItemBase {
     RUSTIC_SASH("Metadata/Items/Belts/Belt1", Item.Kind.BELT, "rustic_sash"),
     CORAL_AMULET("Metadata/Items/Amulets/Amulet2", Item.Kind.AMULET, "coral_amulet"),
     IRON_RING("Metadata/Items/Rings/Ring1", Item.Kind.RING, "iron_ring"),
+    // The other weapon and armour bases of item_bases.txt with DropLevel 1 to 3 (not the
+    // not_for_sale or Royale ones): Tarkleigh's stock for a level 1 character (spec 045). They
+    // are sold only, not dropped (the drop list stays as it was). Pictures: T:itemvisualidentity
+    // DDSFile of the base's visual identity (rows 7785 Wand1, 7793 Dagger1, 7802 Claw1, 7811
+    // OneHandAxe1, 7830 Rapier1, 7848 Sceptre1, 7857 Bow1, 7884 TwoHandSword1, 7978 ShieldDex1,
+    // 7989 ShieldInt1, 8013 HelmetDex1, 8034 HelmetInt1, 8091 BodyDex1A, 8100 BodyInt1A, 8139
+    // BootsDex1, 8143 BootsInt1, 8168 GlovesDex1, 8172 GlovesInt1), dumped with dump-art.
+    GLASS_SHANK("Metadata/Items/Weapons/OneHandWeapons/Daggers/Dagger1", Item.Kind.ONE_HAND_WEAPON, "glass_shank", false),
+    DRIFTWOOD_SCEPTRE("Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/Sceptre1", Item.Kind.ONE_HAND_WEAPON, "driftwood_sceptre", false),
+    DRIFTWOOD_WAND("Metadata/Items/Weapons/OneHandWeapons/Wands/Wand1", Item.Kind.ONE_HAND_WEAPON, "driftwood_wand", false),
+    CRUDE_BOW("Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow1", Item.Kind.TWO_HAND_WEAPON, "crude_bow", false),
+    RUSTED_HATCHET("Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/OneHandAxe1", Item.Kind.ONE_HAND_WEAPON, "rusted_hatchet", false),
+    RUSTED_SPIKE("Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier1", Item.Kind.ONE_HAND_WEAPON, "rusted_spike", false),
+    NAILED_FIST("Metadata/Items/Weapons/OneHandWeapons/Claws/Claw1", Item.Kind.ONE_HAND_WEAPON, "nailed_fist", false),
+    CORRODED_BLADE("Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword1", Item.Kind.TWO_HAND_WEAPON, "corroded_blade", false),
+    SHABBY_JERKIN("Metadata/Items/Armours/BodyArmours/BodyDex1", Item.Kind.BODY_ARMOUR, "shabby_jerkin", false),
+    SIMPLE_ROBE("Metadata/Items/Armours/BodyArmours/BodyInt1", Item.Kind.BODY_ARMOUR, "simple_robe", false),
+    LEATHER_CAP("Metadata/Items/Armours/Helmets/HelmetDex1", Item.Kind.HELMET, "leather_cap", false),
+    VINE_CIRCLET("Metadata/Items/Armours/Helmets/HelmetInt1", Item.Kind.HELMET, "vine_circlet", false),
+    RAWHIDE_GLOVES("Metadata/Items/Armours/Gloves/GlovesDex1", Item.Kind.GLOVES, "rawhide_gloves", false),
+    WOOL_GLOVES("Metadata/Items/Armours/Gloves/GlovesInt1", Item.Kind.GLOVES, "wool_gloves", false),
+    RAWHIDE_BOOTS("Metadata/Items/Armours/Boots/BootsDex1", Item.Kind.BOOTS, "rawhide_boots", false),
+    WOOL_SHOES("Metadata/Items/Armours/Boots/BootsInt1", Item.Kind.BOOTS, "wool_shoes", false),
+    GOATHIDE_BUCKLER("Metadata/Items/Armours/Shields/ShieldDex1", Item.Kind.SHIELD, "goathide_buckler", false),
+    TWIG_SPIRIT_SHIELD("Metadata/Items/Armours/Shields/ShieldInt1", Item.Kind.SHIELD, "twig_spirit_shield", false),
     // Flasks: life and mana recovered, recovery time (seconds), charges held and used
     // per drink: the game's Flasks table (LifePerUse, ManaPerUse, RecoveryTime in tenths of a
     // second) and ComponentCharges (MaxCharges, PerCharge), rows 0-2 and 15-17.
@@ -83,9 +108,12 @@ public enum ItemBase {
     private final Currency currency;
     // Gear: the BaseItemTypes Id of its line in item_bases.txt; null for anything else.
     private final String baseId;
+    // False for a base only vendors sell (random drops never make it).
+    private final boolean drops;
 
     // A currency base: its row of resources/currency.txt.
     ItemBase(String currencyId) {
+        this.drops = true;
         this.currency = Currency.get(currencyId);
         this.displayName = currency.name();
         this.kind = Item.Kind.OTHER;
@@ -104,7 +132,13 @@ public enum ItemBase {
 
     // A gear base: name and size from its line of item_bases.txt.
     ItemBase(String baseId, Item.Kind kind, String picture) {
+        this(baseId, kind, picture, true);
+    }
+
+    // drops: false for a base only vendors sell.
+    ItemBase(String baseId, Item.Kind kind, String picture, boolean drops) {
         BaseData data = BaseData.get(baseId);
+        this.drops = drops;
         this.baseId = baseId;
         this.displayName = data.name();
         this.kind = kind;
@@ -123,6 +157,7 @@ public enum ItemBase {
 
     // A gem base.
     ItemBase(GemType gem) {
+        this.drops = true;
         this.displayName = gem.getDisplayName();
         this.kind = Item.Kind.GEM;
         this.width = 1;
@@ -153,6 +188,7 @@ public enum ItemBase {
 
     private ItemBase(String displayName, String picture, int lifePerUse, int manaPerUse, double recoverySeconds,
                      int maxCharges, int chargesPerUse, int movementSpeedPercent) {
+        this.drops = true;
         this.movementSpeedPercent = movementSpeedPercent;
         this.displayName = displayName;
         this.kind = Item.Kind.FLASK;
@@ -173,6 +209,22 @@ public enum ItemBase {
     // or null for flasks, gems and currency.
     public BaseData getData() {
         return baseId == null ? null : BaseData.get(baseId);
+    }
+
+    // False for a base only vendors sell.
+    public boolean drops() {
+        return drops;
+    }
+
+    // The gear base made from this BaseItemTypes Id, or null when the game can't build it yet
+    // (no picture: the base exists as data only).
+    public static ItemBase ofBaseId(String id) {
+        for (ItemBase base : values()) {
+            if (id.equals(base.baseId)) {
+                return base;
+            }
+        }
+        return null;
     }
 
     // The currency row of this base, or null if it is not currency.

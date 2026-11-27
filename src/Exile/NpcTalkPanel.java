@@ -103,6 +103,9 @@ public class NpcTalkPanel {
     // Opens the sell window of a vendor (the zone's VendorSellPanel), or null: then "Sell
     // Items" answers like the other trade rows.
     private java.util.function.Consumer<Npc> sellItems;
+    // Opens the purchase window of a vendor that has one (the zone's VendorBuyPanel: only
+    // Tarkleigh's shop so far), or null: then "Purchase Items" answers NOT_YET.
+    private java.util.function.Consumer<Npc> buyItems;
 
     public NpcTalkPanel(QuestFlags flags, CharacterClass characterClass) {
         this(flags, characterClass, null);
@@ -117,6 +120,10 @@ public class NpcTalkPanel {
 
     public void setSellItems(java.util.function.Consumer<Npc> opener) {
         sellItems = opener;
+    }
+
+    public void setBuyItems(java.util.function.Consumer<Npc> opener) {
+        buyItems = opener;
     }
 
     // Opens the NPC's option list (a speech that was showing goes).
@@ -294,6 +301,14 @@ public class NpcTalkPanel {
             Npc vendor = npc;
             close();
             sellItems.accept(vendor);
+            return;
+        }
+        // "Purchase Items" of a vendor with a shop window (Tarkleigh's): the same, the
+        // purchase window in the list's place. The others still say NOT_YET below.
+        if (option.category() == NpcTalk.Category.BuyItems && buyItems != null && VendorBuyPanel.hasShop(npc)) {
+            Npc vendor = npc;
+            close();
+            buyItems.accept(vendor);
             return;
         }
         // A quest reward row opens its offer's reward window in the list's place.

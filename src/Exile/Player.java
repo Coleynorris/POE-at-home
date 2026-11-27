@@ -207,6 +207,11 @@ public class Player extends Creature implements Damageable {
     private final java.util.List<Buff> buffs = new java.util.ArrayList<>();
     private final PassiveAllocation passives;
     private int level = 1;
+    // Gold (TODO OD10): what vendors are paid with. Not an item: it takes no cell. A new
+    // character has none; it is not saved yet (S01).
+    private int gold;
+    // Tarkleigh's stock for this character, made the first time his shop opens, then kept.
+    private VendorStock weaponStock;
     // Total experience earned (the level follows it, see Experience).
     private long experience;
     // How long the "level up" message still shows.
@@ -663,6 +668,33 @@ public class Player extends Creature implements Damageable {
 
     public int getLevel() {
         return level;
+    }
+
+    public int getGold() {
+        return gold;
+    }
+
+    // Testing (a key or a capture scenario): the gold count, never below 0.
+    public void setGold(int amount) {
+        gold = Math.max(0, amount);
+    }
+
+    // Pays a price: false (nothing taken) when the gold is short.
+    public boolean spendGold(int price) {
+        if (price > gold) {
+            return false;
+        }
+        gold -= price;
+        return true;
+    }
+
+    // Tarkleigh's stock: made from this character the first time (its level then, a seed from
+    // its name and class), the same every time after.
+    public VendorStock getWeaponStock() {
+        if (weaponStock == null) {
+            weaponStock = new VendorStock(level, (NAME + "|" + characterClass.name()).hashCode());
+        }
+        return weaponStock;
     }
 
     @Override

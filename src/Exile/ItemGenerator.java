@@ -263,7 +263,7 @@ public class ItemGenerator {
     private static List<ItemBase> dropBases() {
         List<ItemBase> bases = new ArrayList<>();
         for (ItemBase base : ItemBase.values()) {
-            if (!base.isCurrency() || base == ItemBase.SCROLL_OF_WISDOM) {
+            if (base.drops() && (!base.isCurrency() || base == ItemBase.SCROLL_OF_WISDOM)) {
                 bases.add(base);
             }
         }

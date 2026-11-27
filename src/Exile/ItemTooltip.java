@@ -56,6 +56,22 @@ public final class ItemTooltip {
 
     // leftOfMouse: the box ends left of the point (a gem's level-up entry at the right edge).
     public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, Player player, boolean leftOfMouse) {
+        draw(canvas, item, mouseX, mouseY, player, leftOfMouse, null);
+    }
+
+    // A vendor's item: its box with the price line ("Cost: 36 Gold") last, under a separator,
+    // in the white of the other lines.
+    public static void drawForSale(Canvas canvas, Item item, int mouseX, int mouseY, Player player, int price) {
+        draw(canvas, item, mouseX, mouseY, player, false, costLine(price));
+    }
+
+    // "Cost: 36 Gold" (thousands separated, as the gold count).
+    public static String costLine(int price) {
+        return "Cost: " + InventoryPanel.goldText(price) + " Gold";
+    }
+
+    private static void draw(Canvas canvas, Item item, int mouseX, int mouseY, Player player, boolean leftOfMouse,
+                             String cost) {
         if (item.getBase().isCurrency()) {
             drawCurrency(canvas, item, mouseX, mouseY);
             return;
@@ -63,7 +79,7 @@ public final class ItemTooltip {
         Lines text = linesOf(item, player);
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getShownName(), secondNameOf(item), colour,
-                text.properties, text.warnings, text.mods, footerOf(item), mouseX, mouseY, leftOfMouse);
+                text.properties, text.warnings, text.mods, footerOf(item), cost, mouseX, mouseY, leftOfMouse);
     }
 
     // An identified rare shows its base name under its generated name; an unidentified one
@@ -255,15 +271,17 @@ public final class ItemTooltip {
                     stats.spiritStrikes, -stats.spiritStrikeDamage));
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
-        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, null, mouseX, mouseY, true);
+        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, List.of(), mods, null, null, mouseX, mouseY,
+                true);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
     // the other lines in white, the requirements not met in red (warnings), then the
-    // modifiers in blue under a separator, then the footer (or null) in red under another.
+    // modifiers in blue under a separator, then the footer (or null) in red under another, then
+    // a vendor's price (or null) in white under another.
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
                                 List<String> properties, List<String> warnings, List<String> mods, String footer,
-                                int mouseX, int mouseY, boolean leftOfMouse) {
+                                String cost, int mouseX, int mouseY, boolean leftOfMouse) {
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
@@ -282,11 +300,14 @@ public final class ItemTooltip {
         if (footer != null) {
             width = Math.max(width, canvas.getTextWidth(footer));
         }
+        if (cost != null) {
+            width = Math.max(width, canvas.getTextWidth(cost));
+        }
         width = Math.max(width + 2 * PADDING + header[0].getWidth(), 320);
         int headerHeight = header[0].getHeight();
         int bodyHeight = PADDING + LINE * (1 + propertyCount)
                 + (mods.isEmpty() ? 0 : 14 + LINE * mods.size())
-                + (footer == null ? 0 : 14 + LINE) + PADDING / 2;
+                + (footer == null ? 0 : 14 + LINE) + (cost == null ? 0 : 14 + LINE) + PADDING / 2;
         int height = headerHeight + bodyHeight;
 
         int x = Math.max(4, Math.min(leftOfMouse ? mouseX - width - 24 : mouseX + 24, Config.GAME_WIDTH - width - 4));
@@ -331,6 +352,11 @@ public final class ItemTooltip {
             canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
             lineY += 14 + LINE;
             centred(canvas, footer, x, width, lineY, REQUIREMENT_NOT_MET);
+        }
+        if (cost != null) {
+            canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
+            lineY += 14 + LINE;
+            centred(canvas, cost, x, width, lineY, Color.WHITE);
         }
     }
 

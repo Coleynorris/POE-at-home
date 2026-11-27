@@ -59,6 +59,17 @@ public class InventoryPanel extends Window {
     private static final int COUNT_SIZE = 22;
     private static final Color COUNT_SHADOW = new Color(0, 0, 0, 220);
 
+    // The gold count under the equipment, at the bottom left of the upper part (picture pixels,
+    // placed as in the user's screenshot tarkleigh_shop.png: a coin and the number right-aligned
+    // on a dark strip just above the bag). The coin: UI atlas InGame/Market/MarketIconGold.
+    private static final int GOLD_LEFT = 20;
+    private static final int GOLD_RIGHT = 196;
+    private static final int GOLD_TOP = 804;
+    private static final int GOLD_BOTTOM = 838;
+    private static final int GOLD_TEXT_SIZE = 20;
+    private static final Color GOLD_STRIP = new Color(0, 0, 0, 150);
+    private static final Color GOLD_TEXT = new Color(220, 214, 200);
+
     private static final String SOCKETS = "poe/ui/sockets/ItemsSocket";
     // Socket pictures by colour, and the link pictures (across and up/down).
     private final java.util.EnumMap<SocketColour, BufferedImage> socketPictures = new java.util.EnumMap<>(SocketColour.class);
@@ -86,6 +97,11 @@ public class InventoryPanel extends Window {
     private boolean splitKeyHeld;
     // A right click on a Portal Scroll (set by the zone), or null.
     private java.util.function.Consumer<Item> portalUse;
+    // The character's gold (set by the zone), or null: then no count is drawn.
+    private java.util.function.IntSupplier gold;
+    private final BufferedImage coin = scaledPicture(ImageLoader.load("poe/ui/hud/MarketIconGold.png"));
+    // The count as last drawn (the scenarios read it).
+    private String lastGoldText = "";
 
     public InventoryPanel(Inventory inventory, Equipment equipment) {
         this(inventory, equipment, new ItemGenerator(new java.util.Random()));
@@ -140,6 +156,21 @@ public class InventoryPanel extends Window {
     // What a right click on a Portal Scroll does (the zone's cast), given the stack clicked.
     public void setPortalUse(java.util.function.Consumer<Item> use) {
         portalUse = use;
+    }
+
+    // Where the gold count shown comes from (the character's).
+    public void setGold(java.util.function.IntSupplier source) {
+        gold = source;
+    }
+
+    // A gold amount as the game writes it: thousands separated from 1 000 up ("1,250").
+    public static String goldText(int amount) {
+        return String.format(java.util.Locale.ROOT, "%,d", amount);
+    }
+
+    // The gold count as it was last drawn, or "" before.
+    public String getLastGoldText() {
+        return lastGoldText;
     }
 
     // The orb stack being used (the cursor shows it), or null.
@@ -417,6 +448,7 @@ public class InventoryPanel extends Window {
         String name = "Inventory";
         canvas.drawString(x(TITLE_X) - canvas.getTextWidth(name) / 2, y(TITLE_Y), name, TITLE);
         drawCloseButton(canvas, mouseX, mouseY);
+        drawGold(canvas);
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             Item item = equipment.get(slot);
@@ -431,6 +463,23 @@ public class InventoryPanel extends Window {
                     cellY(placed.row() + placed.item().getHeight()) - cellY(placed.row()));
         }
         drawPlacement(canvas, mouseX, mouseY);
+    }
+
+    // The gold count: the coin at the strip's left, the number at its right.
+    private void drawGold(Canvas canvas) {
+        if (gold == null) {
+            return;
+        }
+        int stripLeft = x(GOLD_LEFT);
+        int stripTop = y(GOLD_TOP);
+        int stripWidth = x(GOLD_RIGHT) - stripLeft;
+        int stripHeight = y(GOLD_BOTTOM) - stripTop;
+        canvas.drawRectangle(stripLeft, stripTop, stripWidth, stripHeight, GOLD_STRIP);
+        canvas.drawImage(coin, stripLeft + 4, stripTop + (stripHeight - coin.getHeight()) / 2);
+        lastGoldText = goldText(gold.getAsInt());
+        canvas.setFontSize(GOLD_TEXT_SIZE);
+        canvas.drawString(stripLeft + stripWidth - 6 - canvas.getTextWidth(lastGoldText),
+                stripTop + stripHeight / 2 + GOLD_TEXT_SIZE / 2 - 3, lastGoldText, GOLD_TEXT);
     }
 
     // The item on the cursor; drawn last, above everything else on the screen.
@@ -513,6 +562,11 @@ public class InventoryPanel extends Window {
             case RARE -> RARE_BACK;
             default -> NORMAL_BACK;
         };
+        drawItem(canvas, item, x, y, width, height, back);
+    }
+
+    // The same on a backing of another colour (the vendor's blue and red cells).
+    void drawItem(Canvas canvas, Item item, int x, int y, int width, int height, Color back) {
         canvas.drawRectangle(x + 1, y + 1, width - 2, height - 2, back);
         BufferedImage picture = ItemArt.of(item.getBase());
         canvas.drawImage(picture, x + (width - picture.getWidth()) / 2, y + (height - picture.getHeight()) / 2);

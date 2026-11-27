@@ -123,8 +123,7 @@ public class VendorSellPanel extends UiPanel {
         // Buy (inert until D11) then Sell, the open one.
         buyTab = add(new Tab(this, scaled(TABS_LEFT), tabTop, tabWidth, "Buy", inactive, TAB_INACTIVE_TEXT));
         sellTab = add(new Tab(this, scaled(TABS_LEFT) + tabWidth, tabTop, tabWidth, "Sell", active, TAB_ACTIVE_TEXT));
-        BufferedImage[] cross = {ImageLoader.load("poe/ui/common/ButtonCloseNormal.png"),
-                ImageLoader.load("poe/ui/common/ButtonCloseHover.png")};
+        BufferedImage[] cross = closeCrossLooks();
         int crossSize = scaled(cross[0].getWidth());
         closeCross = add(new CloseCross(this, scaled(CLOSE_RIGHT) - crossSize,
                 (scaled(BAR_TOP) + scaled(BAR_BOTTOM) - crossSize) / 2, crossSize, cross, this::close));
@@ -627,13 +626,18 @@ public class VendorSellPanel extends UiPanel {
         private int presses;
 
         private Tab(UiPanel panel, int x, int y, int width, String label, BufferedImage[] pieces, Color colour) {
+            this(panel, x, y, width, label, pieces, colour, TAB_TEXT_SIZE);
+        }
+
+        // Also the buy window's "-1-" tab (smaller pieces, smaller word).
+        Tab(UiPanel panel, int x, int y, int width, String label, BufferedImage[] pieces, Color colour, int textSize) {
             super(panel, x, y, width, pieces[0].getHeight());
             this.label = label;
             BufferedImage picture = ImageLoader.createCompatibleImage(width, height, Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(picture);
             Canvas canvas = new Canvas(graphics);
             UiPanel.drawRow(canvas, pieces, 0, 0, width);
-            canvas.setFontSize(TAB_TEXT_SIZE);
+            canvas.setFontSize(textSize);
             FontMetrics font = graphics.getFontMetrics();
             int baseline = (height - font.getAscent() - font.getDescent()) / 2 + font.getAscent() + 2;
             UiText.drawShadowed(canvas, label, (width - canvas.getTextWidth(label)) / 2, baseline, colour);
@@ -666,14 +670,15 @@ public class VendorSellPanel extends UiPanel {
         }
     }
 
-    // The golden X on the top bar: closes the window (and the inventory beside it).
-    private static class CloseCross extends UiControl {
+    // The golden X on the top bar: closes the window (and the inventory beside it). The buy
+    // window uses it too.
+    static class CloseCross extends UiControl {
         private final BufferedImage normal;
         private final BufferedImage hover;
         private final Runnable onClick;
         private boolean armed;
 
-        private CloseCross(UiPanel panel, int x, int y, int size, BufferedImage[] looks, Runnable onClick) {
+        CloseCross(UiPanel panel, int x, int y, int size, BufferedImage[] looks, Runnable onClick) {
             super(panel, x, y, size, size);
             this.onClick = onClick;
             normal = ImageLoader.scaled(looks[0], size, size);
@@ -715,6 +720,27 @@ public class VendorSellPanel extends UiPanel {
         BufferedImage image = ImageLoader.load(ART + name + ".png");
         UiPanel.countPicture();
         return ImageLoader.scaled(image, scaled(image.getWidth()), scaled(image.getHeight()));
+    }
+
+    // The tab pieces (left end, middle, right end; active or not) scaled to a height, keeping
+    // their shape (the buy window's smaller tab).
+    static BufferedImage[] tabPieces(boolean active, int height) {
+        String look = active ? "BuySellTabActive" : "BuySellTabInactive";
+        BufferedImage[] pieces = new BufferedImage[3];
+        String[] ends = {"Left", "Middle", "Right"};
+        for (int i = 0; i < 3; i++) {
+            BufferedImage image = ImageLoader.load(ART + look + ends[i] + ".png");
+            UiPanel.countPicture();
+            int width = (int) Math.round(image.getWidth() * (double) height / image.getHeight());
+            pieces[i] = ImageLoader.scaled(image, width, height);
+        }
+        return pieces;
+    }
+
+    // The close cross's pictures (normal, under the mouse).
+    static BufferedImage[] closeCrossLooks() {
+        return new BufferedImage[]{ImageLoader.load("poe/ui/common/ButtonCloseNormal.png"),
+                ImageLoader.load("poe/ui/common/ButtonCloseHover.png")};
     }
 
     private static int scaled(double pictureLength) {

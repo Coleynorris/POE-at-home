@@ -240,6 +240,8 @@ public class ZoneScene extends Scene {
     private NpcTalkPanel talkPanel;
     // A vendor's sell window (left), opened from the talk list's "Sell Items" with the inventory.
     private VendorSellPanel vendorPanel;
+    // Tarkleigh's purchase window (spec 045), docked left like the sell window.
+    private VendorBuyPanel buyPanel;
     // The game's stash, and its window (left), opened by a click on the town's stash chest with
     // the inventory on the right.
     private final Stash stash;
@@ -410,6 +412,10 @@ public class ZoneScene extends Scene {
         // An offered item the bag has no room for when the sell window closes falls at the feet.
         vendorPanel = new VendorSellPanel(player.getInventory(), inventoryPanel, this::dropAtFeet);
         talkPanel.setSellItems(this::openSellWindow);
+        // Its picture is made now, under the loading screen.
+        buyPanel = new VendorBuyPanel(player, inventoryPanel);
+        talkPanel.setBuyItems(this::openBuyWindow);
+        inventoryPanel.setGold(player::getGold);
         // Its backing and grid pictures are made now, under the loading screen.
         stashPanel = new StashPanel(stash, player.getInventory(), inventoryPanel, this::dropAtFeet);
         // Every area entered sets its "Visited-" flag (Visited-1_town for Lioneye's Watch).
@@ -1192,6 +1198,7 @@ public class ZoneScene extends Scene {
         portalTarget = null;
         talkPanel.close();
         vendorPanel.close();
+        buyPanel.close();
         stashPanel.close();
     }
 
@@ -1281,7 +1288,8 @@ public class ZoneScene extends Scene {
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
         return talkPanel.contains(x, y) || worldPanel.contains(x, y) || uiKitPanel.contains(x, y)
-                || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y) || stashPanel.contains(x, y)
+                || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y) || buyPanel.contains(x, y)
+                || stashPanel.contains(x, y)
                 || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
     }
 
@@ -1707,6 +1715,9 @@ public class ZoneScene extends Scene {
                 && distanceTo(vendorPanel.getVendor()) > TALK_CLOSE_DISTANCE) {
             vendorPanel.close();
         }
+        if (buyPanel.isOpen() && buyPanel.getVendor() != null && distanceTo(buyPanel.getVendor()) > TALK_CLOSE_DISTANCE) {
+            buyPanel.close();
+        }
         // The stash window too, from its chest (the same 400 px).
         Container chest = stashPanel.getChest();
         if (stashPanel.isOpen() && chest != null && Math.hypot(chest.getFootX() - player.getFeetX(),
@@ -1771,6 +1782,10 @@ public class ZoneScene extends Scene {
             vendorPanel.close();
             return true;
         }
+        if (buyPanel.isOpen()) {
+            buyPanel.close();
+            return true;
+        }
         // The stash window too, with the inventory.
         if (stashPanel.isOpen()) {
             stashPanel.close();
@@ -1833,6 +1848,7 @@ public class ZoneScene extends Scene {
             if (worldPanel.isOpen()) {
                 talkPanel.close();
                 vendorPanel.close();
+                buyPanel.close();
                 // The stash window gives its place; the inventory beside it stays open.
                 stashPanel.closeAlone();
                 characterPanel.close();
@@ -1907,6 +1923,8 @@ public class ZoneScene extends Scene {
         inventoryPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
         // Ctrl + click moves an item between the bag and an open sell window.
         vendorPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
+        // Ctrl + click buys straight into the bag from the purchase window.
+        buyPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
         // ... and between the bag and the open stash; Shift takes one off a stack there too.
         stashPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
         stashPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
@@ -1928,7 +1946,7 @@ public class ZoneScene extends Scene {
             // used up by it, even on its empty stone, so it never walks the player.
             // The sell window comes before the inventory: its Ctrl + click takes a bag item.
             clickTaken = talkPanel.press(mx, my, now) || worldPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
-                    || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now)
+                    || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now) || buyPanel.press(mx, my, now)
                     || stashPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
             // A pin of the world panel opened for travel: the game goes there.
@@ -2037,6 +2055,11 @@ public class ZoneScene extends Scene {
         if (vendorPanel.isOpen() && !inventoryPanel.isOpen()) {
             vendorPanel.close();
         }
+        // The purchase window goes with the inventory the same way.
+        buyPanel.update(mx, my, left, wheel);
+        if (buyPanel.isOpen() && !inventoryPanel.isOpen()) {
+            buyPanel.close();
+        }
         // The stash window goes with the inventory the same way.
         stashPanel.update(mx, my, left, wheel);
         if (stashPanel.isOpen() && !inventoryPanel.isOpen()) {
@@ -2055,6 +2078,7 @@ public class ZoneScene extends Scene {
         characterPanel.close();
         stashPanel.closeAlone();
         worldPanel.close();
+        buyPanel.close();
         vendorPanel.open(vendor);
         if (!inventoryPanel.isOpen()) {
             inventoryPanel.toggle();
@@ -2065,11 +2089,29 @@ public class ZoneScene extends Scene {
         return vendorPanel;
     }
 
+    // The vendor's purchase window docked left on the character's stock (made the first time),
+    // the inventory open on the right; the panels that share the left side close.
+    private void openBuyWindow(Npc vendor) {
+        characterPanel.close();
+        stashPanel.closeAlone();
+        worldPanel.close();
+        vendorPanel.close();
+        buyPanel.open(vendor, player.getWeaponStock());
+        if (!inventoryPanel.isOpen()) {
+            inventoryPanel.toggle();
+        }
+    }
+
+    public VendorBuyPanel getBuyPanel() {
+        return buyPanel;
+    }
+
     // The stash window docked left and the inventory open on the right, the player beside the
     // chest; the windows that share the left side (and the talk window) close.
     private void openStashWindow(Container chest) {
         talkPanel.close();
         vendorPanel.close();
+        buyPanel.close();
         characterPanel.close();
         worldPanel.close();
         stashPanel.open(chest);
@@ -2756,6 +2798,7 @@ public class ZoneScene extends Scene {
         }
         // The sell window over the HUD's top left corner (the buff icons), as the game's.
         vendorPanel.draw(canvas, mouse.getX(), mouse.getY());
+        buyPanel.draw(canvas, mouse.getX(), mouse.getY());
         stashPanel.draw(canvas, mouse.getX(), mouse.getY());
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -2772,6 +2815,13 @@ public class ZoneScene extends Scene {
         Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
         if (hovered == null) {
             hovered = vendorPanel.itemAt(mouse.getX(), mouse.getY());
+        }
+        // A stocked item of the purchase window: its tooltip ends with its price.
+        Item forSale = hovered == null ? buyPanel.itemAt(mouse.getX(), mouse.getY()) : null;
+        if (forSale != null) {
+            ItemTooltip.drawForSale(canvas, forSale, mouse.getX(), buyPanel.tooltipBottom(mouse.getX(), mouse.getY()),
+                    player, GoldPrices.priceOf(forSale));
+            return;
         }
         Item inStash = hovered == null ? stashPanel.itemAt(mouse.getX(), mouse.getY()) : null;
         if (inStash != null) {
