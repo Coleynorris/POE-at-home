@@ -79,7 +79,12 @@ public abstract class UiPanel extends Window implements UiElement {
     // repeated, Bottom: dark stone with a thin gold rim) instead of the inventory's stone,
     // whose equipment slots show through its veil. For windows with no slots (the journal).
     protected UiPanel(String title, int width, int height, int left, int top, boolean plainBody) {
-        super(width, height, titleBarHeight(width), left, top, KIT_SCALE, true, true);
+        this(title, width, height, left, top, plainBody, true);
+    }
+
+    // movable false: a panel docked to its place (the world panel), its title bar never drags.
+    protected UiPanel(String title, int width, int height, int left, int top, boolean plainBody, boolean movable) {
+        super(width, height, titleBarHeight(width), left, top, KIT_SCALE, movable, true);
         this.title = title;
         framed = true;
         background = drawBackground(width, height, plainBody);
@@ -209,9 +214,14 @@ public abstract class UiPanel extends Window implements UiElement {
             canvas.drawImage(background, left, top);
             drawCloseButton(canvas, mouseX, mouseY);
         }
+        drawUnderControls(canvas, mouseX, mouseY);
         for (UiControl control : controls) {
             control.draw(canvas, mouseX, mouseY);
         }
+    }
+
+    // What a panel shows on its body under its controls (the world panel's map); nothing here.
+    protected void drawUnderControls(Canvas canvas, int mouseX, int mouseY) {
     }
 
     // A frameless panel has no close button.

@@ -201,9 +201,12 @@ public class ZoneScene extends Scene {
     // The UI kit's test panel (Y), drawn over the other windows.
     private UiKitTestPanel uiKitPanel;
     private boolean uiKitWasPressed;
-    // The quest journal (U), and the character's quest flags it reads.
+    // The world panel (U): the act's map with the quest journal under it, and the character's
+    // quest flags it reads.
     private final QuestFlags questFlags;
-    private QuestJournalPanel journalPanel;
+    private WorldPanel worldPanel;
+    // The waypoint a click on the world panel chose, for the game to take (takeWaypointRequest).
+    private String waypointRequest;
     private boolean journalWasPressed;
     // The quest tracker and objective banner (kept by the game session), and its switch (V).
     private final QuestTracker questTracker;
@@ -347,7 +350,9 @@ public class ZoneScene extends Scene {
         characterPanel = new CharacterPanel(player);
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
-        journalPanel = new QuestJournalPanel(questFlags);
+        worldPanel = new WorldPanel(questFlags, graph, cache.getWaypoints(), area.getId());
+        // Its map and icons are read now, under the loading screen (once per game).
+        worldPanel.prepare();
         talkPanel = new NpcTalkPanel(questFlags, player.getCharacterClass(), player);
         // An offered item the bag has no room for when the sell window closes falls at the feet.
         vendorPanel = new VendorSellPanel(player.getInventory(), inventoryPanel, this::dropAtFeet);
@@ -762,8 +767,24 @@ public class ZoneScene extends Scene {
         return openLine;
     }
 
+    // The quest journal: the world panel's lower part since D08 (the same panel).
     public QuestJournalPanel getJournalPanel() {
-        return journalPanel;
+        return worldPanel;
+    }
+
+    public WorldPanel getWorldPanel() {
+        return worldPanel;
+    }
+
+    public CharacterPanel getCharacterPanel() {
+        return characterPanel;
+    }
+
+    // The area a click on an activated waypoint's pin chose, once (the game travels there), or null.
+    public String takeWaypointRequest() {
+        String request = waypointRequest;
+        waypointRequest = null;
+        return request;
     }
 
     // As in PoE the player stays dead until a button of the death panel is used: no
@@ -878,7 +899,7 @@ public class ZoneScene extends Scene {
     // True if an open window covers a screen point: a click there is the window's, the
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
-        return talkPanel.contains(x, y) || journalPanel.contains(x, y) || uiKitPanel.contains(x, y)
+        return talkPanel.contains(x, y) || worldPanel.contains(x, y) || uiKitPanel.contains(x, y)
                 || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y)
                 || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
     }
@@ -1359,8 +1380,8 @@ public class ZoneScene extends Scene {
             keyBindingPanel.close();
             return true;
         }
-        if (journalPanel.isOpen()) {
-            journalPanel.close();
+        if (worldPanel.isOpen()) {
+            worldPanel.close();
             return true;
         }
         if (uiKitPanel.isOpen()) {
@@ -1383,7 +1404,7 @@ public class ZoneScene extends Scene {
 
     // C opens or closes the character screen, I the inventory; H hurts the player (to
     // test the life globe); T adds a random item to the bag (to test the inventory);
-    // O opens or closes the key binding screen, U the quest journal, Y the UI kit's test
+    // O opens or closes the key binding screen, U the world panel, Y the UI kit's test
     // panel. wheel: notches
     // turned since the last update.
     private void updateKeys(int wheel) {
@@ -1400,10 +1421,14 @@ public class ZoneScene extends Scene {
         uiKitWasPressed = uiKitPressed;
         boolean journalPressed = gamePad.isJournalPressed();
         if (journalPressed && !journalWasPressed) {
-            journalPanel.toggle();
-            // As in the game, opening a panel closes the talk window.
-            if (journalPanel.isOpen()) {
+            worldPanel.toggle();
+            // As in the game, opening a panel closes the talk window; the character panel and
+            // the sell window, docked to the same left edge, close too (the sell window gives
+            // its offered items back to the bag).
+            if (worldPanel.isOpen()) {
                 talkPanel.close();
+                vendorPanel.close();
+                characterPanel.close();
             }
         }
         journalWasPressed = journalPressed;
@@ -1415,9 +1440,11 @@ public class ZoneScene extends Scene {
         boolean menuPressed = gamePad.isCharacterMenuPressed();
         if (menuPressed && !menuWasPressed) {
             characterPanel.toggle();
-            // As in the game, opening a panel closes the talk window.
+            // As in the game, opening a panel closes the talk window; the world panel, docked
+            // to the same left edge, gives its place.
             if (characterPanel.isOpen()) {
                 talkPanel.close();
+                worldPanel.close();
             }
         }
         menuWasPressed = menuPressed;
@@ -1483,10 +1510,15 @@ public class ZoneScene extends Scene {
             // test panel, then the key binding screen); a click anywhere on an open window is
             // used up by it, even on its empty stone, so it never walks the player.
             // The sell window comes before the inventory: its Ctrl + click takes a bag item.
-            clickTaken = talkPanel.press(mx, my, now) || journalPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
+            clickTaken = talkPanel.press(mx, my, now) || worldPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
                     || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now)
                     || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
+            // A pin of the world panel opened for travel: the game goes there.
+            String waypoint = worldPanel.takeTravel();
+            if (waypoint != null) {
+                waypointRequest = waypoint;
+            }
             if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
                 treeScreen.toggle();
                 clickTaken = true;
@@ -1572,8 +1604,8 @@ public class ZoneScene extends Scene {
         keyBindingPanel.drag(mx, my, left);
         // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
         uiKitPanel.update(mx, my, left, wheel);
-        // The journal's list selection and title bar drag; its content follows the flags.
-        journalPanel.update(mx, my, left, wheel);
+        // The world panel's quest list selection and refusal line; its content follows the flags.
+        worldPanel.update(mx, my, left, wheel);
         // Its rows' and buttons' looks and releases, the speech's scrolling.
         talkPanel.update(mx, my, left, wheel);
         // The sell window's button and tab looks and releases. It goes with the inventory: the
@@ -1593,7 +1625,7 @@ public class ZoneScene extends Scene {
     // that share the left side close.
     private void openSellWindow(Npc vendor) {
         characterPanel.close();
-        journalPanel.close();
+        worldPanel.close();
         vendorPanel.open(vendor);
         if (!inventoryPanel.isOpen()) {
             inventoryPanel.toggle();
@@ -2265,7 +2297,7 @@ public class ZoneScene extends Scene {
         vendorPanel.draw(canvas, mouse.getX(), mouse.getY());
         characterPanel.draw(canvas, mouse.getX(), mouse.getY());
         keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
-        journalPanel.draw(canvas, mouse.getX(), mouse.getY());
+        worldPanel.draw(canvas, mouse.getX(), mouse.getY());
         uiKitPanel.draw(canvas, mouse.getX(), mouse.getY());
         // The talk window over the world, the HUD and the other windows.
         talkPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -2331,7 +2363,7 @@ public class ZoneScene extends Scene {
                 "Space: attack", "H: hurt (test)", skillKeyNames() + ": skills", "1-5: flasks", "C: character",
                 "I: inventory", "P: passive tree", "M: minimap", "T / J: test item / kit", "N: +1 level (test)",
                 "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: quit",
-                "U: quest journal", "V: quest tracker", "Y: UI test panel"}
+                "U: world panel", "V: quest tracker", "Y: UI test panel"}
                 : new String[] {"Click: move / attack", "Space: attack", skillKeyNames() + ": skills",
                 "1-5: flasks", "F1: all keys"};
         List<String> lines = new java.util.ArrayList<>();

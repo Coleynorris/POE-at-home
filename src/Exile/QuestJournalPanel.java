@@ -7,8 +7,10 @@ import java.util.List;
 // The quest journal (U): a UI kit panel with the quests that have a fitting state (Normal ones
 // first, then the Optional ones), and under the list the text of the selected quest's state.
 // Names are white, "(Optional)" follows an optional quest's name, a completed quest has a gold
-// "Quest Complete" after it. A plain list until the world panel (D08) exists. The content is
-// made again when the quest flags change (their change counter), never on other frames.
+// "Quest Complete" after it. The content is made again when the quest flags change (their
+// change counter), never on other frames. Since D08 the world panel (WorldPanel) is this
+// panel with the Act 1 map over the list: key U opens it, and this plain journal is only
+// made by the capture scenarios that compare the two.
 public class QuestJournalPanel extends UiPanel {
     public static final String TITLE = "Quest Journal";
     public static final String NO_QUESTS = "No active quests";
@@ -42,10 +44,28 @@ public class QuestJournalPanel extends UiPanel {
     private int madeFor = -1;
     private String selectedId;
 
+    // Where the list and the text go on a panel (panel pixels), and how many lines each shows.
+    // listInset false: the list has no dark inset (the panel draws its own backing under it).
+    protected record Layout(int listX, int listY, int listWidth, int listLines, boolean listInset,
+                            int textX, int textY, int textWidth, int textLines) {
+    }
+
+    private static final Layout JOURNAL_LAYOUT = new Layout(MARGIN, LIST_TOP, CONTENT_WIDTH, LIST_LINES, true,
+            MARGIN, TEXT_TOP, CONTENT_WIDTH, TEXT_LINES);
+
+    private final Layout layout;
+
     public QuestJournalPanel(QuestFlags flags) {
         // A plain body, like the stash's: no equipment slot shapes behind the quests.
-        super(TITLE, WIDTH, HEIGHT, LEFT, TOP, true);
+        this(TITLE, WIDTH, HEIGHT, LEFT, TOP, true, flags, JOURNAL_LAYOUT);
+    }
+
+    // A panel with the journal's list and text in another place (the world panel's lower part).
+    protected QuestJournalPanel(String title, int width, int height, int left, int top, boolean movable,
+                                QuestFlags flags, Layout layout) {
+        super(title, width, height, left, top, true, movable);
         this.flags = flags;
+        this.layout = layout;
     }
 
     @Override
@@ -80,7 +100,8 @@ public class QuestJournalPanel extends UiPanel {
             names.add(NO_QUESTS);
         }
         // The scrollbar only once more quests are listed than lines show.
-        list = add(new UiList(this, MARGIN, LIST_TOP, CONTENT_WIDTH, LIST_LINES, names, true, true));
+        list = add(new UiList(this, layout.listX(), layout.listY(), layout.listWidth(), layout.listLines(), names,
+                layout.listInset(), true));
         if (listed.isEmpty()) {
             list.setLineLook(0, EMPTY, null, null);
         } else {
@@ -119,7 +140,8 @@ public class QuestJournalPanel extends UiPanel {
             return;
         }
         List<String> paragraphs = new ArrayList<>(List.of(state.text().split("\n")));
-        text = add(new UiList(this, MARGIN, TEXT_TOP, CONTENT_WIDTH, TEXT_LINES, paragraphs, true, true));
+        text = add(new UiList(this, layout.textX(), layout.textY(), layout.textWidth(), layout.textLines(),
+                paragraphs, true, true));
     }
 
     // The selected quest, or null.

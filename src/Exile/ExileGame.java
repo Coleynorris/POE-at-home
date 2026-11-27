@@ -29,6 +29,9 @@ public class ExileGame extends Game {
     private final SceneManager scenes = new SceneManager();
     private InstanceCache instances = new InstanceCache();
     private AreaGraph act1;
+    // Travels taken through the world panel's pins, and the last area reached that way.
+    private int waypointTravels;
+    private String lastWaypointTravel;
     // The character, made once and carried from zone to zone.
     private Player player;
     private ExileGamePad gamePad;
@@ -110,6 +113,14 @@ public class ExileGame extends Game {
         if (travel != null) {
             enter(travel, false, zone.getArea().getId());
         }
+        // A waypoint chosen on the world panel: the player arrives where he left that area
+        // (or at its spawn), not at an entrance.
+        String waypoint = zone == null || travel != null ? null : zone.takeWaypointRequest();
+        if (waypoint != null) {
+            waypointTravels++;
+            lastWaypointTravel = waypoint;
+            enter(waypoint);
+        }
         scenarioStart = System.nanoTime();
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
@@ -162,6 +173,24 @@ public class ExileGame extends Game {
 
     public Minimap getMinimap() {
         return minimap;
+    }
+
+    // The character's activated waypoints and entered areas (test hook).
+    public WaypointState getWaypoints() {
+        return instances.getWaypoints();
+    }
+
+    // The number of waypoint travels so far and the last area travelled to, or null (test hooks).
+    public int getWaypointTravels() {
+        return waypointTravels;
+    }
+
+    public String getLastWaypointTravel() {
+        return lastWaypointTravel;
+    }
+
+    public AreaGraph getAct1() {
+        return act1;
     }
 
     // Travels to another area through the loading screen (for capture scenarios).
@@ -229,6 +258,8 @@ public class ExileGame extends Game {
     // null to find him where he left the area (or at its spawn).
     private void enter(String areaId, boolean newGame, String from) {
         AreaDefinition area = act1.get(areaId);
+        // The area counts as entered (and a town's waypoint as activated) from now on.
+        instances.getWaypoints().enter(area);
         ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, minimap);
         if (newGame) {
             zone.placeStartingItems();

@@ -26,7 +26,7 @@ public class ExileGamePad extends GamePad {
     private final int keyBindingKey = KeyEvent.VK_O;
     // Testing: adds the testing kit (StartingKit.giveTesting) on top of what the player has.
     private final int testingKitKey = KeyEvent.VK_J;
-    // The quest journal (QuestJournalPanel). The key binding screen lists skill keys only,
+    // The world panel with the quest journal (WorldPanel). The key binding screen lists skill keys only,
     // so this one is fixed.
     private final int journalKey = KeyEvent.VK_U;
     // Testing: opens the UI kit's test panel (UiKitTestPanel); on Y since U is the journal.
@@ -117,7 +117,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_H -> "Hurt (test)";
             case KeyEvent.VK_K -> "Die (test)";
             case KeyEvent.VK_J -> "Testing kit (test)";
-            case KeyEvent.VK_U -> "Quest Journal";
+            case KeyEvent.VK_U -> "World Panel";
             case KeyEvent.VK_Y -> "UI kit panel (test)";
             case KeyEvent.VK_V -> "Quest Tracker";
             case KeyEvent.VK_F1 -> "Key help";

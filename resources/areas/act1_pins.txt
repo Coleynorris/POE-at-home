@@ -1,0 +1,38 @@
+# Where each Act 1 area's pin sits on the world panel's map (WorldPanelMapAct1, 903 x 571 pixels).
+# id;x;y   (the pin's centre, in pixels of that picture)
+# The game's own pin positions are not in the dumped tables: these are placed by eye on the
+# picture (unverified), each on the place or region that carries its area's name. Two connected
+# pins are at least 85 pixels apart, so every link has room for its dashes.
+# The beach south-west of the lighthouse.
+1_1_1;232;520
+# The lighthouse tower above "Lioneye's Watch".
+1_1_town;272;400
+# The shore north of the tower, by the river mouths.
+1_1_2;305;290
+# The round island marked "Tidal Is.".
+1_1_2a;322;378
+# The flats where the rivers meet the bay.
+1_1_3;395;245
+# The dark lake inland.
+1_1_3a;257;237
+# Up the river valley from the flats.
+1_1_4_1;400;150
+# The point of land over the bay, east of the passage.
+1_1_4_0;470;215
+# The ridges between the valley and Silenus Bluffs.
+1_1_5;300;140
+# Silenus Bluffs, west side, climbing to the prison.
+1_1_6;205;105
+# Under Axiom Prison, on its west side.
+1_1_7_1;250;30
+# Axiom Prison.
+1_1_7_2;345;40
+# East of the prison, towards the forest of Act 2.
+1_1_8;440;55
+# The Coves.
+1_1_9;540;130
+# The islands of The Coves.
+1_1_9a;560;225
+# Siren Song Cove.
+1_1_11_1;640;140
+1_1_11_2;720;195

@@ -22,6 +22,8 @@ public class InstanceCache {
     private final Random seeds = new Random();
     // The character's quest flags, kept for the game session with the areas it went through.
     private final QuestFlags questFlags = new QuestFlags();
+    // The character's activated waypoints and entered areas, kept beside the quest flags.
+    private final WaypointState waypoints = new WaypointState();
     private QuestTracker questTracker;
 
     public InstanceCache() {
@@ -35,6 +37,10 @@ public class InstanceCache {
 
     public QuestFlags getQuestFlags() {
         return questFlags;
+    }
+
+    public WaypointState getWaypoints() {
+        return waypoints;
     }
 
     // The quest tracker next to the flags, made at the first zone (its first look only
