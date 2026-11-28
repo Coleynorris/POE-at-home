@@ -678,7 +678,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots show a tooltip with one red requirement and the refused equip; `notes.txt`
     logs the equip result at a level below and at the required level.
   - Needs: E01.
-- [ ] E06 Character panel with the full stat lists
+- [x] E06 Character panel with the full stat lists (agent loop, 2026-11-27)
   - Game: the character panel (C) shows class, level and attributes at the top and, under tabs, offence
     (main skill damage per second, hit chance, attack speed, critical chance) and defence (life, mana,
     armour with its estimated reduction, evasion with its chance, resistances out of 75 %).
