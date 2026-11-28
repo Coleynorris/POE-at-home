@@ -725,7 +725,7 @@ target and the same use with one fitting support linked.
     r8770, r51170, ×110 %; Ancestral Call r351, r9351, r53084, ×130 %, requires level 4. Bleeding: physical
     damage over time, more while the target moves (numbers from the stat rows).
   - Needs: B09 (bleed and momentum show as effects).
-- [ ] F06 Skills with a cooldown, and Steelskin
+- [x] F06 Skills with a cooldown, and Steelskin (agent loop, 2026-11-27)
   - Game: some skills cannot be used again for a time; the skill-bar icon shows a clockwise sweep.
   - Values: Steelskin T:skillgems r395, effect `QuickGuard` r10973, level row r61260: level 4, 4 mana,
     cooldown 3000 ms, instant. A guard that absorbs damage for a short time. Uses the `Cooldown` class.
