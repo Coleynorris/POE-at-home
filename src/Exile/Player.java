@@ -256,6 +256,23 @@ public class Player extends Creature implements Damageable {
     private int momentumSpeedBonus;
     private Buff momentumBuff;
     private Buff momentumSpeedBuff;
+    // Skills with a cooldown: one timer per skill (its active gem), made at its first use. A
+    // skill whose cooldown does not recover during its buff (Steelskin) holds its timer while
+    // that buff runs. A skill that just became ready flashes on the skill bar for a few updates.
+    public static final String ON_COOLDOWN = "Skill is on cooldown";
+    public static final int READY_FLASH_UPDATES = 6;
+    private final java.util.Map<Item, Cooldown> cooldowns = new java.util.IdentityHashMap<>();
+    private final java.util.Map<Item, Buff> cooldownHeldBy = new java.util.IdentityHashMap<>();
+    private final java.util.Map<Item, Integer> readyFlashes = new java.util.IdentityHashMap<>();
+    // Steelskin's guard: its buff (null when none is up), the damage it can still take, and the
+    // share of each hit it takes. Each guarded hit is kept for ZoneScene's floating numbers.
+    private static final String GUARD_PICTURE = "poe/skills/steelskin.png";
+    private Buff guardBuff;
+    private double guardLeft;
+    private double guardShare;
+    private double lastHitAbsorbed;
+    private double lastHitLifeLost;
+    private final java.util.List<double[]> guardedHits = new java.util.ArrayList<>();
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
@@ -404,6 +421,7 @@ public class Player extends Creature implements Damageable {
         }
         recover();
         updateBuffs();
+        updateCooldowns();
         updateMomentum();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
@@ -419,9 +437,36 @@ public class Player extends Creature implements Damageable {
 
     // A blow that has landed: armour lowers the physical part, each element is reduced by
     // the player's resistance to it (up to its maximum), then the rest is lost as life.
+    // While a guard is up (Steelskin), it takes its share of what is left, up to what it can still take.
     @Override
     public void takeHit(Damage damage, java.util.Random random) {
-        loseLife(afterDefences(damage), random);
+        double amount = afterDefences(damage);
+        double absorbed = absorbByGuard(amount);
+        double lifeBefore = life;
+        loseLife(amount - absorbed, random);
+        lastHitAbsorbed = absorbed;
+        lastHitLifeLost = lifeBefore - life;
+        if (absorbed > 0) {
+            guardedHits.add(new double[]{absorbed, lastHitLifeLost});
+        }
+    }
+
+    // The guard's part of a hit (after armour and resistances): 70% of it, no more than the
+    // guard can still take. All damage types alike (W:Steelskin; the stat says "Damage from Hits").
+    // The guard ends once it has taken its limit.
+    private double absorbByGuard(double amount) {
+        if (guardBuff == null || isDead() || amount <= 0) {
+            return 0;
+        }
+        double absorbed = Math.min(amount * guardShare, guardLeft);
+        guardLeft -= absorbed;
+        if (guardLeft <= 1e-9) {
+            System.out.println("Guard: limit reached, the buff ends");
+            removeBuff(guardBuff);
+            guardBuff = null;
+            guardLeft = 0;
+        }
+        return absorbed;
     }
 
     // What is left of a hit after the player's armour and resistances.
@@ -644,6 +689,8 @@ public class Player extends Creature implements Damageable {
             stats.removeSource(buff.getSource());
         }
         buffs.clear();
+        guardBuff = null;
+        guardLeft = 0;
         momentumStacks = 0;
         momentumUpdatesLeft = 0;
         momentumBuff = null;
@@ -708,6 +755,159 @@ public class Player extends Creature implements Damageable {
             this.manaPerUpdate = manaPerUpdate;
             left.start(updates);
         }
+    }
+
+    // Why a use of a skill was refused, or USED.
+    public enum SkillUse { USED, GEM_DISABLED, ON_COOLDOWN, NO_MANA }
+
+    // One use of a skill, paid here: refused (nothing spent) while its gem is switched off, while
+    // its cooldown runs, or without the mana; else the mana is spent, its cooldown starts, and an
+    // instant skill takes effect at once (Steelskin: the guard). ZoneScene plays the animation
+    // of the others.
+    public SkillUse useSkill(Skill skill, SkillStats stats) {
+        Item gem = skill.getGem();
+        if (!isGemEnabled(gem)) {
+            return SkillUse.GEM_DISABLED;
+        }
+        if (isOnCooldown(gem)) {
+            return SkillUse.ON_COOLDOWN;
+        }
+        if (!spendMana(stats.shownManaCost())) {
+            return SkillUse.NO_MANA;
+        }
+        GemType type = skill.getType();
+        int level = gem.getGemLevel();
+        int cooldown = Cooldown.seconds(type.getCooldownMillis(level) / 1000.0);
+        if (cooldown > 0) {
+            GemLevels.CooldownRow row = GemLevels.cooldown(type, level);
+            cooldowns.computeIfAbsent(gem, g -> new Cooldown(row.storedUses())).tryUse(cooldown);
+            readyFlashes.remove(gem);
+        }
+        if (type.getTags().contains(SkillTag.GUARD)) {
+            useGuard(gem);
+        }
+        return SkillUse.USED;
+    }
+
+    // Steelskin: a guard buff for its duration that takes 70% of each hit until it has taken the
+    // level's limit (the limit counts over the whole buff: reference F4, unverified). A new guard
+    // replaces one still up. Its cooldown is held while the buff runs.
+    private void useGuard(Item gem) {
+        GemType type = gem.getBase().getGem();
+        removeBuff(guardBuff);
+        guardBuff = new Buff(type.getDisplayName(), GUARD_PICTURE, false,
+                GemType.STEELSKIN_DURATION_MILLIS * UPDATES_PER_SECOND / 1000);
+        guardLeft = type.getGuardLimit(gem.getGemLevel());
+        guardShare = GemType.STEELSKIN_ABSORBED_PERCENT / 100.0;
+        addBuff(guardBuff);
+        cooldownHeldBy.put(gem, guardBuff);
+    }
+
+    // Each cooldown runs one update, except one held by its skill's buff still running. One that
+    // finishes starts its skill's ready flash. A guard whose buff ran out is gone.
+    private void updateCooldowns() {
+        if (guardBuff != null && !buffs.contains(guardBuff)) {
+            guardBuff = null;
+            guardLeft = 0;
+        }
+        readyFlashes.replaceAll((gem, left) -> left - 1);
+        readyFlashes.values().removeIf(left -> left <= 0);
+        for (java.util.Map.Entry<Item, Cooldown> entry : cooldowns.entrySet()) {
+            Item gem = entry.getKey();
+            Cooldown cooldown = entry.getValue();
+            if (isCooldownHeld(gem) || cooldown.isReady()) {
+                continue;
+            }
+            cooldown.tick();
+            if (cooldown.isReady()) {
+                readyFlashes.put(gem, READY_FLASH_UPDATES);
+            }
+        }
+    }
+
+    private boolean isCooldownHeld(Item gem) {
+        Buff holder = cooldownHeldBy.get(gem);
+        if (holder != null && !buffs.contains(holder)) {
+            cooldownHeldBy.remove(gem);
+            return false;
+        }
+        return holder != null;
+    }
+
+    // True while the skill of this gem can't be used again: its cooldown runs or is held by its buff.
+    public boolean isOnCooldown(Item gem) {
+        Cooldown cooldown = cooldowns.get(gem);
+        return cooldown != null && cooldown.uses() == 0;
+    }
+
+    // The cooldown's timer of this gem's skill, or null before its first use (or without one).
+    public Cooldown getCooldown(Item gem) {
+        return cooldowns.get(gem);
+    }
+
+    // What the skill bar shows of a skill's wait: the share of the icon the dark sweep covers
+    // (1 just after the use, 0 when ready) and the seconds left. While the buff holds the
+    // cooldown, the wait is the buff's time left plus the whole cooldown, over the buff's
+    // length plus the cooldown; once the cooldown runs, its own share (remaining / cooldown).
+    public double cooldownShare(Item gem) {
+        Cooldown cooldown = cooldowns.get(gem);
+        if (cooldown == null || !isOnCooldown(gem)) {
+            return 0;
+        }
+        Buff holder = cooldownHeldBy.get(gem);
+        if (holder != null && buffs.contains(holder)) {
+            int whole = GemType.STEELSKIN_DURATION_MILLIS * UPDATES_PER_SECOND / 1000 + cooldown.remaining();
+            return Math.min(1, (double) (holder.getUpdatesLeft() + cooldown.remaining()) / whole);
+        }
+        return cooldown.fraction();
+    }
+
+    public double cooldownSecondsLeft(Item gem) {
+        Cooldown cooldown = cooldowns.get(gem);
+        if (cooldown == null || !isOnCooldown(gem)) {
+            return 0;
+        }
+        Buff holder = cooldownHeldBy.get(gem);
+        int held = holder != null && buffs.contains(holder) ? holder.getUpdatesLeft() : 0;
+        return (double) (held + cooldown.remaining()) / UPDATES_PER_SECOND;
+    }
+
+    // Updates left of the flash of a skill that just became ready (0: none).
+    public int readyFlashLeft(Item gem) {
+        return readyFlashes.getOrDefault(gem, 0);
+    }
+
+    // Steelskin's guard now: up or not, and the damage it can still take.
+    public boolean isGuarded() {
+        return guardBuff != null;
+    }
+
+    public double getGuardLeft() {
+        return guardLeft;
+    }
+
+    public Buff getGuardBuff() {
+        return guardBuff;
+    }
+
+    // The last hit taken: the part the guard took and the life it cost.
+    public double getLastHitAbsorbed() {
+        return lastHitAbsorbed;
+    }
+
+    public double getLastHitLifeLost() {
+        return lastHitLifeLost;
+    }
+
+    // The hits the guard took part of since the last call ({absorbed, life lost} each), for the
+    // floating numbers.
+    public java.util.List<double[]> takeGuardedHits() {
+        if (guardedHits.isEmpty()) {
+            return java.util.List.of();
+        }
+        java.util.List<double[]> hits = new java.util.ArrayList<>(guardedHits);
+        guardedHits.clear();
+        return hits;
     }
 
     // Spends mana; false (and nothing spent) if there is not enough.

@@ -24,6 +24,7 @@ public final class QuestRewards {
             Map.entry("Metadata/Items/Gems/SkillGemFireball", GemType.FIREBALL),
             Map.entry("Metadata/Items/Gems/SkillGemMoltenStrike", GemType.MOLTEN_STRIKE),
             Map.entry("Metadata/Items/Gems/SkillGemShieldCrush", GemType.SHIELD_CRUSH),
+            Map.entry("Metadata/Items/Gems/SkillGemSteelskin", GemType.STEELSKIN),
             Map.entry("Metadata/Items/Gems/SupportGemAddedFireDamage", GemType.ADDED_FIRE_DAMAGE),
             Map.entry("Metadata/Items/Gems/SupportGemFasterAttack", GemType.FASTER_ATTACKS),
             Map.entry("Metadata/Items/Gems/SupportGemLesserMultipleProjectiles", GemType.MULTIPLE_PROJECTILES),

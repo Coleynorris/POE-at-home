@@ -36,6 +36,8 @@ gem	ADDED_FIRE_DAMAGE	GemProgression8
 gem	CHANCE_TO_BLEED	GemProgression1
 gem	MOMENTUM	GemProgression1
 gem	ANCESTRAL_CALL	GemProgression4
+#   T:skillgems r395 (SkillGemSteelskin)
+gem	STEELSKIN	GemProgression4
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -84,6 +86,33 @@ active	SHIELD_CRUSH	3	4	7	0	-	6	9	3	5	1
 active	SHIELD_CRUSH	4	7	7	0	-	8	12	5	7	1
 active	SHIELD_CRUSH	5	11	8	0	-	12	17	5	7	1
 active	SHIELD_CRUSH	6	16	8	0	-	17	25	5	7	2
+#   Steelskin (no damage, instant): T:grantedeffectsperlevel r61260-r61265 (QuickGuard)
+active	STEELSKIN	1	4	4	0	-	-	-
+active	STEELSKIN	2	6	5	0	-	-	-
+active	STEELSKIN	3	9	5	0	-	-	-
+active	STEELSKIN	4	12	6	0	-	-	-
+active	STEELSKIN	5	16	7	0	-	-	-
+active	STEELSKIN	6	20	7	0	-	-	-
+#
+# cooldown <GemType> <gem level> <Cooldown ms> <CooldownGroup> <StoredUses>
+#   A skill without these lines has no cooldown.
+#   Steelskin: T:grantedeffectsperlevel r61260-r61265 (group 10: the Guard skills)
+cooldown	STEELSKIN	1	3000	10	1
+cooldown	STEELSKIN	2	3000	10	1
+cooldown	STEELSKIN	3	3000	10	1
+cooldown	STEELSKIN	4	3000	10	1
+cooldown	STEELSKIN	5	3000	10	1
+cooldown	STEELSKIN	6	3000	10	1
+#
+# guard <GemType> <gem level> <damage the guard can take in all>
+#   Steelskin: T:grantedeffectstatsetsperlevel r60629-r60634, BaseResolvedValues
+#   (FloatStats quick_guard_damage_absorb_limit)
+guard	STEELSKIN	1	54
+guard	STEELSKIN	2	66
+guard	STEELSKIN	3	86
+guard	STEELSKIN	4	109
+guard	STEELSKIN	5	145
+guard	STEELSKIN	6	188
 #
 # support <GemType> <gem level> <PlayerLevelReq> <value>
 #   Ruthless: T:grantedeffectsperlevel r51130-r51135, T:grantedeffectstatsetsperlevel r50739-r50744

@@ -235,8 +235,8 @@ public class SkillEffects {
     private record Drip(double x, double[] y, double groundY, int[] left) {
     }
 
-    // A floating damage number rising over a monster (bleeding).
-    private record DamageNumber(double x, double y, String text, int[] left) {
+    // A floating damage number rising over a monster (bleeding) or the player, in its colour.
+    private record DamageNumber(double x, double y, String text, Color colour, int[] left) {
     }
 
     private static final int STRIKE_MARK_UPDATES = 16;
@@ -275,7 +275,12 @@ public class SkillEffects {
 
     // A damage number rising from over a monster's head.
     public void addNumber(double x, double y, String text) {
-        numbers.add(new DamageNumber(x, y, text, new int[]{NUMBER_UPDATES}));
+        addNumber(x, y, text, PHYSICAL_TEXT);
+    }
+
+    // The same in a colour of its own (the player's life lost and a guard's absorbed part).
+    public void addNumber(double x, double y, String text, Color colour) {
+        numbers.add(new DamageNumber(x, y, text, colour, new int[]{NUMBER_UPDATES}));
     }
 
     public int countStrikeMarks() {
@@ -356,7 +361,7 @@ public class SkillEffects {
             int x = (int) number.x() - canvas.getTextWidth(number.text()) / 2;
             int y = (int) (number.y() - NUMBER_RISE * share);
             canvas.drawString(x + 2, y + 2, number.text(), new Color(0, 0, 0, alpha));
-            canvas.drawString(x, y, number.text(), withAlpha(PHYSICAL_TEXT, alpha));
+            canvas.drawString(x, y, number.text(), withAlpha(number.colour(), alpha));
         }
     }
 
@@ -645,7 +650,8 @@ public class SkillEffects {
         player.takeHit(hit, shooter.getRandom());
         double lost = before - player.getLife();
         lastMonsterShot = new MonsterShot(shooter, true, hit, lost);
-        if (lost > 0) {
+        // A hit a guard took part of gets its two numbers from ZoneScene (showGuardedHits).
+        if (lost > 0 && player.getLastHitAbsorbed() <= 0) {
             addNumber(player.getFeetX(), player.getFeetY() - player.getHeadHeight() - 30,
                     String.valueOf(Math.max(1, Math.round(lost))));
         }

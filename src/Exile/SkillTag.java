@@ -3,7 +3,9 @@ package Exile;
 // What kind of skill a gem gives, as the game's gem tags. Supports only apply to skills
 // with the tags they support (e.g. Faster Attacks: attacks only).
 public enum SkillTag {
-    ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL;
+    // The last five are Steelskin's (T:activeskills steelskin ActiveSkillTypes): a guard buff
+    // used at once, with a duration and a cooldown.
+    ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN;
 
     public String getDisplayName() {
         String name = name();

@@ -8,7 +8,8 @@ import java.util.Map;
 
 // The numbers of each gem level, from PoE 1's tables (resources/gem_levels.txt): the total
 // experience a gem needs for each level, the player level a gem level needs, and the skill's
-// numbers at that level. A gem without rows in the file stays at level 1.
+// numbers at that level (with its cooldown, for the skills that have one). A gem without rows
+// in the file stays at level 1.
 public final class GemLevels {
     private static final String FILE = "gem_levels.txt";
 
@@ -22,9 +23,17 @@ public final class GemLevels {
                       int extraRadius, double secondValue, double thirdValue, int closeTargetBonus) {
     }
 
+    // A skill's cooldown at one gem level (T:grantedeffectsperlevel Cooldown, CooldownGroup,
+    // StoredUses). Skills without one have no row.
+    public record CooldownRow(int level, int millis, int group, int storedUses) {
+    }
+
     private static final Map<String, List<Long>> EXPERIENCE = new HashMap<>();
     private static final EnumMap<GemType, String> EXPERIENCE_TYPE = new EnumMap<>(GemType.class);
     private static final EnumMap<GemType, List<Row>> ROWS = new EnumMap<>(GemType.class);
+    private static final EnumMap<GemType, List<CooldownRow>> COOLDOWNS = new EnumMap<>(GemType.class);
+    // A guard skill's damage limit per gem level (Steelskin: quick_guard_damage_absorb_limit).
+    private static final EnumMap<GemType, List<Integer>> GUARD_LIMITS = new EnumMap<>(GemType.class);
 
     static {
         load();
@@ -37,6 +46,18 @@ public final class GemLevels {
     public static Row row(GemType type, int level) {
         List<Row> rows = ROWS.get(type);
         return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
+    }
+
+    // The skill's cooldown row for that level, or null when it has no cooldown.
+    public static CooldownRow cooldown(GemType type, int level) {
+        List<CooldownRow> rows = COOLDOWNS.get(type);
+        return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
+    }
+
+    // A guard skill's damage limit at that level (0 for any other skill).
+    public static int guardLimit(GemType type, int level) {
+        List<Integer> limits = GUARD_LIMITS.get(type);
+        return limits == null || level < 1 || level > limits.size() ? 0 : limits.get(level - 1);
     }
 
     // The highest level the gem can reach here (1 for a gem without rows).
@@ -100,6 +121,19 @@ public final class GemLevels {
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), 0, 0, 0, 0, 0,
                             Double.parseDouble(f[4]), 0, 0, 0, more ? Double.parseDouble(f[5]) : 0,
                             more ? Double.parseDouble(f[6]) : 0, 0), f[1]);
+                }
+                case "cooldown" -> {
+                    check(f.length == 6, line);
+                    List<CooldownRow> rows = COOLDOWNS.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(rows.size() + 1 == Integer.parseInt(f[2]), line);
+                    rows.add(new CooldownRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
+                            Integer.parseInt(f[5])));
+                }
+                case "guard" -> {
+                    check(f.length == 4, line);
+                    List<Integer> limits = GUARD_LIMITS.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(limits.size() + 1 == Integer.parseInt(f[2]), line);
+                    limits.add(Integer.parseInt(f[3]));
                 }
                 default -> check(false, line);
             }

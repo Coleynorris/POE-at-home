@@ -41,6 +41,14 @@ public class Hud {
     // The same icons in grey, for a skill whose gem is switched off (requirements not met).
     private final java.util.EnumMap<GemType, BufferedImage> greyIcons = new java.util.EnumMap<>(GemType.class);
     private static final Color GEM_DISABLED = new Color(0, 0, 0, 120);
+    // A skill on cooldown (the project's look: PoE draws a dark clock-style sweep with the
+    // seconds on it): the sweep's dark see-through cover, the seconds in the flask keys' small
+    // HUD size (the slot is 49 px: a 28 px number would fill it), and the ready flash's brightest.
+    private static final Color COOLDOWN_SWEEP = new Color(0, 0, 0, 205);
+    private static final int COOLDOWN_TEXT_SIZE = FLASK_KEY_SIZE;
+    private static final Color COOLDOWN_TEXT = new Color(255, 250, 235);
+    private static final int READY_FLASH_ALPHA = 150;
+    private final double[] sweepDrawn = new double[SkillBar.SLOTS];
     // Where the liquid is in the full flask picture (fraction of its height).
     private static final double LIQUID_TOP = 0.335;
     private static final double LIQUID_BOTTOM = 0.915;
@@ -1017,6 +1025,7 @@ public class Hud {
         for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
             int x = rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE);
             Skill skill = bar.skillIn(slot, player.getSkills());
+            sweepDrawn[slot] = 0;
             if (skill != null) {
                 BufferedImage icon = skillIcons.computeIfAbsent(skill.getType(), type -> ImageLoader.scaled(
                         ImageLoader.load("poe/skills/" + type.getPicture() + ".png"), size - 6, size - 6));
@@ -1028,6 +1037,7 @@ public class Hud {
                     if (player.getMana() < skill.computeStats(player).shownManaCost()) {
                         canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
                     }
+                    drawCooldown(canvas, player, skill.getGem(), slot, x + 3, y + 3, size - 6);
                 }
             }
             // As in PoE: a small cream letter inside the slot's bottom-left corner.
@@ -1036,6 +1046,33 @@ public class Hud {
             canvas.drawString(x + 7, y + size - 6, key, SHADOW);
             canvas.drawString(x + 6, y + size - 7, key, SKILL_KEY);
         }
+    }
+
+    // A skill on cooldown: a dark clock-style sweep over its icon, the uncovered part growing
+    // clockwise from the top as the wait runs out (cover = what is left of it), and the seconds
+    // left with one decimal in the middle. A skill that just became ready flashes once.
+    private void drawCooldown(Canvas canvas, Player player, Item gem, int slot, int x, int y, int size) {
+        double share = player.cooldownShare(gem);
+        sweepDrawn[slot] = share;
+        if (share > 0) {
+            canvas.drawSquareSweep(x, y, size, share, COOLDOWN_SWEEP);
+            String seconds = String.format(java.util.Locale.ROOT, "%.1f", player.cooldownSecondsLeft(gem));
+            canvas.setFontSize(COOLDOWN_TEXT_SIZE);
+            int textX = x + (size - canvas.getTextWidth(seconds)) / 2;
+            int textY = y + (size + canvas.getTextAscent()) / 2 - 2;
+            canvas.drawString(textX + 1, textY + 1, seconds, SHADOW);
+            canvas.drawString(textX, textY, seconds, COOLDOWN_TEXT);
+        }
+        int flash = player.readyFlashLeft(gem);
+        if (flash > 0) {
+            int alpha = READY_FLASH_ALPHA * flash / Player.READY_FLASH_UPDATES;
+            canvas.drawRectangle(x, y, size, size, new Color(255, 250, 230, alpha));
+        }
+    }
+
+    // The sweep's cover last drawn on a slot (0: none), for the capture scenarios.
+    public double sweepDrawnOn(int slot) {
+        return sweepDrawn[slot];
     }
 
     // A grey copy of an icon (its brightness kept, its colour taken out; see-through stays).

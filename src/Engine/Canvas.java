@@ -76,6 +76,26 @@ public class Canvas {
         graphics.fillArc(x, y, width, height, startAngle, arcAngle);
     }
 
+    // A clock-style cover over a square (a skill icon on cooldown): the part still to wait,
+    // from 12 o'clock counter-clockwise, so the uncovered part grows clockwise from the top as
+    // the fraction falls. fraction 1 = all covered, 0 = nothing.
+    public void drawSquareSweep(int x, int y, int size, double fraction, Paint paint) {
+        double share = Math.max(0, Math.min(1, fraction));
+        if (share <= 0) {
+            return;
+        }
+        Shape oldClip = graphics.getClip();
+        graphics.clip(new Rectangle(x, y, size, size));
+        graphics.setPaint(paint);
+        // A circle round the square's corners, so the slice reaches them.
+        double radius = size / Math.sqrt(2);
+        double centreX = x + size / 2.0;
+        double centreY = y + size / 2.0;
+        graphics.fill(new java.awt.geom.Arc2D.Double(centreX - radius, centreY - radius, radius * 2, radius * 2,
+                90, share * 360, java.awt.geom.Arc2D.PIE));
+        graphics.setClip(oldClip);
+    }
+
     public void drawLine(int x1, int y1, int x2, int y2, float thickness, Paint paint) {
         Stroke oldStroke = graphics.getStroke();
         graphics.setStroke(new BasicStroke(thickness, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));

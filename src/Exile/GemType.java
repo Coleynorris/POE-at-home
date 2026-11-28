@@ -28,6 +28,12 @@ public enum GemType {
     // armour (T:grantedeffectstatsetsperlevel r71325, DamageEffectiveness 0). Three waves (ZoneScene).
     SHIELD_CRUSH("Shield Crush", SocketColour.RED, "shield_crush", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.AREA, SkillTag.PHYSICAL), 7, 100, 0, 0, 4, 6),
+    // The Marauder's reward of Breaking Some Eggs (T:questrewards r48; T:skillgems r395, strength;
+    // T:grantedeffects r10973 QuickGuard, CastTime 0; T:activeskills r1491 steelskin). A guard
+    // buff used at once: it deals no damage (base_deal_no_damage), and takes part of the hits'
+    // damage for the player (Player.useGuard). Its cooldown and limit are per level (gem_levels.txt).
+    STEELSKIN("Steelskin", SocketColour.RED, "steelskin", tags(SkillTag.SPELL, SkillTag.BUFF, SkillTag.INSTANT,
+            SkillTag.DURATION, SkillTag.GUARD, SkillTag.COOLDOWN), 4, 0, 0, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -114,6 +120,20 @@ public enum GemType {
             "Two Hand Mace", "One Hand Axe", "Two Hand Axe", Player.UNARMED_CLASS, "Warstaff");
     public static final String REQUIRES_SLAM_WEAPON = "Requires an Axe, Mace, Sceptre, Staff or Unarmed";
 
+    // Steelskin's constant stats (T:grantedeffectstatsets r10932 QuickGuard): the share of each
+    // hit the guard takes (quick_guard_damage_absorbed_%) and how long it lasts
+    // (base_skill_effect_duration, ms). Its implicit display_this_skill_cooldown_does_not_recover_during_buff
+    // holds the cooldown while the buff is up (T:grantedeffects r10973's CooldownNotRecoverDuringActive
+    // flag is false: the stat is followed).
+    public static final int STEELSKIN_ABSORBED_PERCENT = 70;
+    public static final int STEELSKIN_DURATION_MILLIS = 1500;
+    // The lines of the game's stat descriptions (metadata/statdescriptions/skill_stat_descriptions.csd:
+    // quick_guard_damage_absorbed_% with quick_guard_damage_absorb_limit, and
+    // display_this_skill_cooldown_does_not_recover_during_buff).
+    private static final String GUARD_ABSORB_LINE = "%d%% of Damage from Hits is taken from the Buff before Life or Energy Shield";
+    private static final String GUARD_LIMIT_LINE = "Buff can take %d Damage";
+    private static final String GUARD_COOLDOWN_LINE = "This Skill's Cooldown does not recover during its effect";
+
     private final String displayName;
     private final SocketColour colour;
     private final String picture;
@@ -172,7 +192,9 @@ public enum GemType {
 
     // True if this support gem can support a skill with these tags.
     public boolean supports(Set<SkillTag> skillTags) {
-        if (!support) {
+        // A guard skill deals no damage (base_deal_no_damage): none of the supports here, all
+        // made for damage, works on it (Added Fire Damage would otherwise match its Spell tag).
+        if (!support || skillTags.contains(SkillTag.GUARD)) {
             return false;
         }
         for (SkillTag tag : tags) {
@@ -224,6 +246,16 @@ public enum GemType {
                         "Supported Skills deal " + -value + "% less Damage");
             }
             return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
+        }
+        if (this == STEELSKIN) {
+            // The header lines as PoE's gem tooltips write them (the duration's wording is
+            // poewiki's, unverified); the three stat lines are the game's own texts.
+            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
+                    "Cast Time: Instant",
+                    String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds", STEELSKIN_DURATION_MILLIS / 1000.0),
+                    String.format(GUARD_ABSORB_LINE, STEELSKIN_ABSORBED_PERCENT),
+                    String.format(GUARD_LIMIT_LINE, getGuardLimit(level)), GUARD_COOLDOWN_LINE);
         }
         if (tags.contains(SkillTag.SPELL)) {
             return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", String.format("Cast Time: %.2f sec", castTime),
@@ -314,6 +346,29 @@ public enum GemType {
     public int getCloseTargetBonus(int level) {
         GemLevels.Row row = GemLevels.row(this, level);
         return row == null ? 0 : row.closeTargetBonus();
+    }
+
+    // The skill's cooldown at a level in milliseconds (0: none, the skill can be used again at once).
+    public int getCooldownMillis(int level) {
+        GemLevels.CooldownRow row = GemLevels.cooldown(this, level);
+        return row == null ? 0 : row.millis();
+    }
+
+    // The cooldown group (skills of one group share their cooldown: 10 for the Guard skills); 0 for none.
+    // Only stored: Steelskin is the only skill with a group here.
+    public int getCooldownGroup(int level) {
+        GemLevels.CooldownRow row = GemLevels.cooldown(this, level);
+        return row == null ? 0 : row.group();
+    }
+
+    // A guard skill's damage limit at a level (0 for any other skill).
+    public int getGuardLimit(int level) {
+        return GemLevels.guardLimit(this, level);
+    }
+
+    // A skill that takes effect the moment it is used: no animation, the player keeps walking.
+    public boolean isInstant() {
+        return !support && tags.contains(SkillTag.INSTANT);
     }
 
     // Skills that can only be used with a shield in the off hand (ActiveSkillTypes RequiresShield).

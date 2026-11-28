@@ -97,6 +97,11 @@ public class ZoneScene extends Scene {
     // objective banner (BANNER_TOP).
     public static final int CLOSED_LINE_UPDATES = 120;
     public static final int OPEN_LINE_UPDATES = 240;
+    // A guarded hit's two numbers over the player (the project's colours): the absorbed part
+    // blue-grey, the life lost red, this far left and right of the head's middle.
+    public static final Color ABSORBED_TEXT = new Color(150, 175, 200);
+    public static final Color LIFE_LOST_TEXT = new Color(225, 60, 50);
+    private static final int GUARD_NUMBER_GAP = 22;
     private static final int CLOSED_LINE_BASELINE = 380;
     private static final int OPEN_LINE_BASELINE = 135;
     private static final int OPEN_LINE_SIZE = 36;
@@ -284,6 +289,11 @@ public class ZoneScene extends Scene {
     // whether the last such press was already logged.
     private int refusedDisabled;
     private boolean lastUseRefusedDisabled;
+    // Updates in which a skill key was pressed while its cooldown ran, whether the last press was
+    // already logged, and the instant skills used (capture scenarios).
+    private int refusedOnCooldown;
+    private boolean lastUseOnCooldown;
+    private int usedInstant;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
@@ -564,6 +574,7 @@ public class ZoneScene extends Scene {
         }
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
+        showGuardedHits();
         effects.updateMarks();
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
@@ -2333,6 +2344,16 @@ public class ZoneScene extends Scene {
         return refusedDisabled;
     }
 
+    // Updates in which a skill key was pressed while that skill's cooldown ran, and the instant
+    // skills used (capture scenarios).
+    public int getRefusedOnCooldown() {
+        return refusedOnCooldown;
+    }
+
+    public int getUsedInstant() {
+        return usedInstant;
+    }
+
     // Skill effects now in the zone (capture scenarios count them).
     public SkillEffects getEffects() {
         return effects;
@@ -2381,11 +2402,31 @@ public class ZoneScene extends Scene {
                 continue;
             }
             SkillStats stats = skill.computeStats(player);
-            if (!player.spendMana(stats.shownManaCost())) {
+            Player.SkillUse use = player.useSkill(skill, stats);
+            if (use == Player.SkillUse.ON_COOLDOWN) {
+                // Nothing spent, nothing played: the line says why (once per press in the console).
+                if (!lastUseOnCooldown) {
+                    System.out.println("Skill: " + skill.getType().getDisplayName() + " not used: on cooldown ("
+                            + String.format(java.util.Locale.ROOT, "%.1f", player.cooldownSecondsLeft(skill.getGem()))
+                            + " s left)");
+                }
+                lastUseOnCooldown = true;
+                refusedOnCooldown++;
+                closedLine = Player.ON_COOLDOWN;
+                closedLineLeft = CLOSED_LINE_UPDATES;
+                continue;
+            }
+            lastUseOnCooldown = false;
+            if (use != Player.SkillUse.USED) {
                 continue;
             }
             player.noteSkillUsed(skill.getGem());
             skill.use(player, stats);
+            if (skill.getType().isInstant()) {
+                // An instant skill (Steelskin) has taken effect: no swing, the player keeps walking.
+                usedInstant++;
+                return;
+            }
             aim();
             double wanted = UPDATES_PER_SECOND / Math.max(0.1, stats.usesPerSecond);
             player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
@@ -2544,6 +2585,21 @@ public class ZoneScene extends Scene {
             if (shown > 0 && isNearScreen(monster)) {
                 effects.addNumber(monster.getFeetX(), monster.getFeetY() - monster.getHeadHeight() - 30,
                         String.valueOf(Math.max(1, Math.round(shown))));
+            }
+        }
+    }
+
+    // A hit Steelskin's guard took part of: the absorbed part rises in blue-grey over the
+    // player's head, and the life it still cost in red beside it (none when all was absorbed).
+    private void showGuardedHits() {
+        for (double[] hit : player.takeGuardedHits()) {
+            double y = player.getFeetY() - player.getHeadHeight() - 30;
+            boolean lost = hit[1] > 0;
+            effects.addNumber(player.getFeetX() - (lost ? GUARD_NUMBER_GAP : 0), y,
+                    String.valueOf(Math.max(1, Math.round(hit[0]))), ABSORBED_TEXT);
+            if (lost) {
+                effects.addNumber(player.getFeetX() + GUARD_NUMBER_GAP, y,
+                        String.valueOf(Math.max(1, Math.round(hit[1]))), LIFE_LOST_TEXT);
             }
         }
     }

@@ -38,6 +38,11 @@ public class ActiveSkill implements Skill {
         Stats stats = player.getStats();
         SkillStats result = new SkillStats();
         result.manaCost = type.getManaCost(level);
+        if (type.getTags().contains(SkillTag.GUARD)) {
+            // Steelskin: no damage and no cast time (instant); only its cost counts here, the
+            // guard comes from Player.useGuard.
+            return result;
+        }
         if (type.requiresShield()) {
             // Shield Crush: the gem's own damage plus its per-15 damage for each full 15 of the
             // shield's armour and evasion; the main hand's weapon damage is not used. Its speed
