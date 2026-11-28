@@ -730,7 +730,7 @@ target and the same use with one fitting support linked.
   - Values: Steelskin T:skillgems r395, effect `QuickGuard` r10973, level row r61260: level 4, 4 mana,
     cooldown 3000 ms, instant. A guard that absorbs damage for a short time. Uses the `Cooldown` class.
   - Needs: B09.
-- [ ] F07 Vigilant Strike and Crushing Fist
+- [x] F07 Vigilant Strike and Crushing Fist (agent loop, 2026-11-27)
   - Values: Vigilant Strike T:skillgems r280, effect r5087, level row r38752: level 4, 7 mana, cooldown
     4000 ms, attack speed −15 %; grants Fortify. Crushing Fist r268, r12875, r79431: level 4, 8 mana,
     cooldown 4000 ms, attack speed −30 %; a retaliation skill, usable after being stunned or after blocking.
