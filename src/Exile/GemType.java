@@ -34,6 +34,12 @@ public enum GemType {
     // damage for the player (Player.useGuard). Its cooldown and limit are per level (gem_levels.txt).
     STEELSKIN("Steelskin", SocketColour.RED, "steelskin", tags(SkillTag.SPELL, SkillTag.BUFF, SkillTag.INSTANT,
             SkillTag.DURATION, SkillTag.GUARD, SkillTag.COOLDOWN), 4, 0, 0, 0, 0, 0),
+    // Another reward of Breaking Some Eggs (T:questrewards r45, r49, r54, r69; T:skillgems r280,
+    // red; T:grantedeffects r5087 VigilantStrike, animation HeavyStrike; T:activeskills
+    // vigilant_strike). A single-target strike (its MeleeSingleTarget type is our Strike tag) with a
+    // cooldown that Fortifies the player when it hits (Player.fortify). Numbers per level in gem_levels.txt.
+    VIGILANT_STRIKE("Vigilant Strike", SocketColour.RED, "vigilant_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.STRIKE, SkillTag.BUFF, SkillTag.COOLDOWN), 7, 190.2, -15, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -133,6 +139,17 @@ public enum GemType {
     private static final String GUARD_ABSORB_LINE = "%d%% of Damage from Hits is taken from the Buff before Life or Energy Shield";
     private static final String GUARD_LIMIT_LINE = "Buff can take %d Damage";
     private static final String GUARD_COOLDOWN_LINE = "This Skill's Cooldown does not recover during its effect";
+
+    // Vigilant Strike's constant stat gain_fortify_on_melee_hit_ms (T:grantedeffectstatsets r5094):
+    // how long the Fortify of a hit lasts, and its line in the game's stat descriptions
+    // (metadata/statdescriptions/skill_stat_descriptions.csd, gain_fortify_on_melee_hit_ms).
+    public static final int VIGILANT_STRIKE_FORTIFY_MILLIS = 8000;
+    private static final String FORTIFY_LINE = "Melee Hits Fortify for %d seconds";
+    // The weapons it allows: "Requires a Melee Weapon" (T:activeskills vigilant_strike Description).
+    // The table lists no classes for it: the project reads it as every melee class and bare hands,
+    // so only a bow or a wand is refused.
+    private static final Set<String> NOT_MELEE_WEAPONS = Set.of("Bow", "Wand");
+    public static final String REQUIRES_MELEE_WEAPON = "Requires a Melee Weapon";
 
     private final String displayName;
     private final SocketColour colour;
@@ -288,6 +305,14 @@ public enum GemType {
             }
             return lines;
         }
+        if (this == VIGILANT_STRIKE) {
+            // The header lines as the other gems write them ("Cooldown Time" as Steelskin's,
+            // unverified wording); the Fortify line is the game's own text.
+            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
+                    damageLine, (int) -getAttackSpeedChange(level) + "% less Attack Speed",
+                    String.format(FORTIFY_LINE, VIGILANT_STRIKE_FORTIFY_MILLIS / 1000));
+        }
         if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -354,8 +379,8 @@ public enum GemType {
         return row == null ? 0 : row.millis();
     }
 
-    // The cooldown group (skills of one group share their cooldown: 10 for the Guard skills); 0 for none.
-    // Only stored: Steelskin is the only skill with a group here.
+    // The cooldown group (skills of one group share their cooldown: 10 for the Guard skills, 36 for
+    // Vigilant Strike and Crushing Fist); 0 for none. Only stored: no two skills here share a group.
     public int getCooldownGroup(int level) {
         GemLevels.CooldownRow row = GemLevels.cooldown(this, level);
         return row == null ? 0 : row.group();
@@ -377,9 +402,13 @@ public enum GemType {
     }
 
     // True if the skill can be used with a main hand of this item class (Player.getWeaponClass;
-    // "Unarmed" for none). Only Ground Slam restricts it.
+    // "Unarmed" for none). Only Ground Slam and Vigilant Strike restrict it.
     public boolean allowsWeaponClass(String itemClass) {
-        return this != GROUND_SLAM || GROUND_SLAM_WEAPONS.contains(itemClass);
+        return switch (this) {
+            case GROUND_SLAM -> GROUND_SLAM_WEAPONS.contains(itemClass);
+            case VIGILANT_STRIKE -> !NOT_MELEE_WEAPONS.contains(itemClass);
+            default -> true;
+        };
     }
 
     // The red line saying why the player can't use this skill now (no shield, a weapon it
@@ -389,7 +418,7 @@ public enum GemType {
             return REQUIRES_SHIELD;
         }
         if (!allowsWeaponClass(player.getWeaponClass())) {
-            return REQUIRES_SLAM_WEAPON;
+            return this == VIGILANT_STRIKE ? REQUIRES_MELEE_WEAPON : REQUIRES_SLAM_WEAPON;
         }
         return null;
     }

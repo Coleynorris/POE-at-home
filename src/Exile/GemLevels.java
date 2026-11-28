@@ -34,6 +34,9 @@ public final class GemLevels {
     private static final EnumMap<GemType, List<CooldownRow>> COOLDOWNS = new EnumMap<>(GemType.class);
     // A guard skill's damage limit per gem level (Steelskin: quick_guard_damage_absorb_limit).
     private static final EnumMap<GemType, List<Integer>> GUARD_LIMITS = new EnumMap<>(GemType.class);
+    // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
+    // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
+    private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
 
     static {
         load();
@@ -99,13 +102,17 @@ public final class GemLevels {
                     totals.add(Long.parseLong(f[3]));
                 }
                 case "gem" -> EXPERIENCE_TYPE.put(GemType.valueOf(f[1]), f[2]);
+                case "whole" -> WHOLE_EFFECTIVENESS.add(GemType.valueOf(f[1]));
                 case "active" -> {
                     // 9 fields, 11 with the extra radius and the close-target bonus (Ground
                     // Slam), or 12 with the shield's three (Shield Crush).
                     check(f.length == 9 || f.length == 11 || f.length == 12, line);
                     // The table's effectiveness is how far above the base damage the skill goes
                     // (Ground Slam's 3230 is the 132.3% it deals): 100% plus the value / 100.
-                    double effectiveness = f[6].equals("-") ? 0 : 100 + Integer.parseInt(f[6]) / 100.0;
+                    // A "whole" gem's value is the percentage itself: the value / 100.
+                    boolean whole = WHOLE_EFFECTIVENESS.contains(GemType.valueOf(f[1]));
+                    double effectiveness = f[6].equals("-") ? 0
+                            : (whole ? 0 : 100) + Integer.parseInt(f[6]) / 100.0;
                     boolean shield = f.length == 12;
                     boolean slam = f.length == 11;
                     int extraRadius = shield ? number(f[11]) : slam ? number(f[9]) : 0;

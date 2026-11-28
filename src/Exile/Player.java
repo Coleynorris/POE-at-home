@@ -273,6 +273,15 @@ public class Player extends Creature implements Damageable {
     private double lastHitAbsorbed;
     private double lastHitLifeLost;
     private final java.util.List<double[]> guardedHits = new java.util.ArrayList<>();
+    // Fortify (T:buffdefinitions r407 fortify: Name, Description; icon T:buffvisuals r423
+    // Art/2DArt/BuffIcons/Fortify.dds): while it is up, each hit taken is multiplied by this
+    // (fortify_damage_taken_when_hit_+%_final: the amount is not in the tables; 20% less is
+    // poewiki's, unverified). A new Fortify renews the one up, it does not stack.
+    public static final String FORTIFY_NAME = "Fortify";
+    public static final String FORTIFY_DESCRIPTION = "You take less damage when hit";
+    public static final String FORTIFY_PICTURE = "poe/skills/fortify.png";
+    public static final double FORTIFY_DAMAGE_TAKEN = 0.80;
+    private Buff fortifyBuff;
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
@@ -437,10 +446,11 @@ public class Player extends Creature implements Damageable {
 
     // A blow that has landed: armour lowers the physical part, each element is reduced by
     // the player's resistance to it (up to its maximum), then the rest is lost as life.
-    // While a guard is up (Steelskin), it takes its share of what is left, up to what it can still take.
+    // Fortified, the player takes 20% less of what is left (a final multiplier). While a guard is
+    // up (Steelskin), it takes its share of the rest, up to what it can still take.
     @Override
     public void takeHit(Damage damage, java.util.Random random) {
-        double amount = afterDefences(damage);
+        double amount = afterDefences(damage) * hitDamageTakenMultiplier();
         double absorbed = absorbByGuard(amount);
         double lifeBefore = life;
         loseLife(amount - absorbed, random);
@@ -691,6 +701,7 @@ public class Player extends Creature implements Damageable {
         buffs.clear();
         guardBuff = null;
         guardLeft = 0;
+        fortifyBuff = null;
         momentumStacks = 0;
         momentumUpdatesLeft = 0;
         momentumBuff = null;
@@ -875,6 +886,29 @@ public class Player extends Creature implements Damageable {
     // Updates left of the flash of a skill that just became ready (0: none).
     public int readyFlashLeft(Item gem) {
         return readyFlashes.getOrDefault(gem, 0);
+    }
+
+    // Fortifies the player for this long (Vigilant Strike's hit): a Fortify still up is replaced,
+    // so its time starts over and there is never more than one.
+    public void fortify(int millis) {
+        removeBuff(fortifyBuff);
+        fortifyBuff = new Buff(FORTIFY_NAME, FORTIFY_PICTURE, false, millis * UPDATES_PER_SECOND / 1000)
+                .describedAs(FORTIFY_DESCRIPTION);
+        addBuff(fortifyBuff);
+    }
+
+    public boolean isFortified() {
+        return fortifyBuff != null && buffs.contains(fortifyBuff);
+    }
+
+    // The Fortify buff up now, or null.
+    public Buff getFortifyBuff() {
+        return isFortified() ? fortifyBuff : null;
+    }
+
+    // What a hit's damage (after armour and resistances) is multiplied by now: 0.80 Fortified, else 1.
+    public double hitDamageTakenMultiplier() {
+        return isFortified() ? FORTIFY_DAMAGE_TAKEN : 1;
     }
 
     // Steelskin's guard now: up or not, and the damage it can still take.

@@ -19,6 +19,8 @@ public class Buff {
     private int updatesLeft;
     // Stacks shown on the icon (Momentum); 0 for a buff without stacks.
     private int stacks;
+    // The game's line saying what it does (T:buffdefinitions Description), or null.
+    private String description;
 
     // picture: a resource path (e.g. "poe/items/quicksilver_flask.png"), or null for an empty frame.
     public Buff(String name, String picture, boolean harmful, int updates) {
@@ -33,6 +35,15 @@ public class Buff {
     public Buff with(Stat stat, Modifier.Type type, double value) {
         modifiers.add(new Modifier(stat, type, value, source));
         return this;
+    }
+
+    public Buff describedAs(String description) {
+        this.description = description;
+        return this;
+    }
+
+    public String getDescription() {
+        return description;
     }
 
     // One update passes; true once the buff is over.

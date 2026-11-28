@@ -232,6 +232,8 @@ public class Hud {
                 prepareBuffPicture(Player.flaskBuffPicture(base));
             }
         }
+        // Fortify's too: it comes in the middle of a fight.
+        prepareBuffPicture(Player.FORTIFY_PICTURE);
         warmUpBuffIcons();
         // The gem pictures of the level-up entries too, so the first entry doesn't stutter.
         for (GemType type : GemType.values()) {
@@ -320,6 +322,19 @@ public class Hud {
             }
         }
         graphics.dispose();
+    }
+
+    // The buff whose icon (frame and number plate) is under the mouse, or null.
+    public Buff buffAt(Player player, int x, int y) {
+        java.util.List<Buff> buffs = player.getBuffs();
+        for (int i = 0; i < buffs.size(); i++) {
+            Rectangle box = buffFrameBox(i);
+            box.height += buffNumber.getHeight();
+            if (box.contains(x, y)) {
+                return buffs.get(i);
+            }
+        }
+        return null;
     }
 
     // Where the i-th buff icon's frame is on the screen (for the capture scenarios).

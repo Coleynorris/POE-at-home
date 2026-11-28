@@ -315,6 +315,7 @@ public class ZoneScene extends Scene {
     // Test hooks (see forceAttackRolls, didLastStrikeLand).
     private Boolean forcedAttackRoll;
     private boolean lastStrikeLanded;
+    private boolean lastUseFortified;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
     private boolean lastUseNeededShield;
@@ -2476,6 +2477,7 @@ public class ZoneScene extends Scene {
             } else if (target == null) {
                 hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
+            fortifyIfStruck(stats);
         } else if (tags.contains(SkillTag.PROJECTILE)) {
             double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
             for (int i = 0; i < stats.projectiles; i++) {
@@ -2518,6 +2520,27 @@ public class ZoneScene extends Scene {
                 hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
         }
+    }
+
+    // Vigilant Strike: a use whose strike hit at least one monster Fortifies the player once,
+    // however many it hit (Ancestral Call's extra strikes); a miss or a swing at nothing gives none.
+    private void fortifyIfStruck(SkillStats stats) {
+        lastUseFortified = false;
+        if (stats.fortifyMillis <= 0) {
+            return;
+        }
+        for (Struck struck : lastStruck) {
+            if (struck.hit() != null) {
+                player.fortify(stats.fortifyMillis);
+                lastUseFortified = true;
+                return;
+            }
+        }
+    }
+
+    // Test hook: whether the last strike use Fortified the player.
+    public boolean didLastUseFortify() {
+        return lastUseFortified;
     }
 
     // Ancestral Call's extra strikes: the nearest other living monsters at least
@@ -3030,6 +3053,11 @@ public class ZoneScene extends Scene {
             Skill skill = slot < 0 ? null : player.getSkillBar().skillIn(slot, player.getSkills());
             if (skill != null) {
                 ItemTooltip.drawSkill(canvas, skill, player, mouse.getX(), mouse.getY());
+            }
+            // A buff icon at the top left: its name and what it does.
+            Buff buff = skill == null ? hud.buffAt(player, mouse.getX(), mouse.getY()) : null;
+            if (buff != null) {
+                ItemTooltip.drawBuff(canvas, buff, mouse.getX(), mouse.getY());
             }
         }
     }

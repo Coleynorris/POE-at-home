@@ -41,6 +41,8 @@ public class SkillStats {
     // target's stun threshold is for its hits (base_stun_threshold_reduction_+%).
     public double closeTargetBonus;
     public double stunThresholdReduction;
+    // Vigilant Strike: how long (ms) the player is Fortified when the use hits a monster (0: no Fortify).
+    public int fortifyMillis;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -88,6 +90,7 @@ public class SkillStats {
         copy.momentumSpeedPerStack = momentumSpeedPerStack;
         copy.closeTargetBonus = closeTargetBonus;
         copy.stunThresholdReduction = stunThresholdReduction;
+        copy.fortifyMillis = fortifyMillis;
         return copy;
     }
 

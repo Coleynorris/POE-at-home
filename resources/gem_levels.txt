@@ -38,6 +38,8 @@ gem	MOMENTUM	GemProgression1
 gem	ANCESTRAL_CALL	GemProgression4
 #   T:skillgems r395 (SkillGemSteelskin)
 gem	STEELSKIN	GemProgression4
+#   T:skillgems r280 (SkillGemVigilantStrike)
+gem	VIGILANT_STRIKE	GemProgression4
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -93,6 +95,17 @@ active	STEELSKIN	3	9	5	0	-	-	-
 active	STEELSKIN	4	12	6	0	-	-	-
 active	STEELSKIN	5	16	7	0	-	-	-
 active	STEELSKIN	6	20	7	0	-	-	-
+#   Vigilant Strike: T:grantedeffectsperlevel r38752-r38757, T:grantedeffectstatsetsperlevel r38526-r38531
+#   (BaseMultiplier = DamageEffectiveness). Spec 054 reads its value as the whole percentage
+#   (19020 = 190.2%), not as the part above 100% like the gems above: the "whole" line says so.
+#   Which reading the game uses is unverified (the two give 190.2% and 290.2%).
+whole	VIGILANT_STRIKE
+active	VIGILANT_STRIKE	1	4	7	-15	19020	-	-
+active	VIGILANT_STRIKE	2	6	7	-15	20430	-	-
+active	VIGILANT_STRIKE	3	9	7	-15	21970	-	-
+active	VIGILANT_STRIKE	4	12	7	-15	23570	-	-
+active	VIGILANT_STRIKE	5	16	8	-15	25320	-	-
+active	VIGILANT_STRIKE	6	20	8	-15	27160	-	-
 #
 # cooldown <GemType> <gem level> <Cooldown ms> <CooldownGroup> <StoredUses>
 #   A skill without these lines has no cooldown.
@@ -103,6 +116,13 @@ cooldown	STEELSKIN	3	3000	10	1
 cooldown	STEELSKIN	4	3000	10	1
 cooldown	STEELSKIN	5	3000	10	1
 cooldown	STEELSKIN	6	3000	10	1
+#   Vigilant Strike: T:grantedeffectsperlevel r38752-r38757 (group 36, shared with Crushing Fist)
+cooldown	VIGILANT_STRIKE	1	4000	36	1
+cooldown	VIGILANT_STRIKE	2	4000	36	1
+cooldown	VIGILANT_STRIKE	3	4000	36	1
+cooldown	VIGILANT_STRIKE	4	4000	36	1
+cooldown	VIGILANT_STRIKE	5	4000	36	1
+cooldown	VIGILANT_STRIKE	6	4000	36	1
 #
 # guard <GemType> <gem level> <damage the guard can take in all>
 #   Steelskin: T:grantedeffectstatsetsperlevel r60629-r60634, BaseResolvedValues

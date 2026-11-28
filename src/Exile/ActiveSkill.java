@@ -70,6 +70,10 @@ public class ActiveSkill implements Skill {
                 result.physicalToFire = GemType.MOLTEN_STRIKE_FIRE_CONVERSION;
                 result.strikeBalls = GemType.MOLTEN_STRIKE_BALLS;
             }
+            if (type == GemType.VIGILANT_STRIKE) {
+                // Its hit Fortifies the player (ZoneScene.release, Player.fortify).
+                result.fortifyMillis = GemType.VIGILANT_STRIKE_FORTIFY_MILLIS;
+            }
             if (type == GemType.GROUND_SLAM) {
                 // Its wedge grows with the level; closer monsters take more, and its hits stun
                 // more easily (ZoneScene.release, Monster.takeHit).

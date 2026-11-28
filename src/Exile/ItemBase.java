@@ -98,6 +98,9 @@ public enum ItemBase {
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),
+    // Breaking Some Eggs' reward (T:questrewards r45, r49, r54, r69): T:baseitemtypes r1931
+    // SkillGemVigilantStrike, picture T:itemvisualidentity r9720 Art/2DItems/Gems/VigilantStrikeGem.dds.
+    VIGILANT_STRIKE_GEM(GemType.VIGILANT_STRIKE),
     // Act 1 quest books (2 x 2 Quest Items, used by a right click in the bag). Ids, names and size:
     // T:baseitemtypes r1509 Book-a1q6, r1510 Book-a1q7, r1512 Book-a1q9 (Book of Skill) and r1511
     // Book-a1q8 (Book of Regrets); the names are read from the name lines of quest_rewards.txt.

@@ -387,6 +387,14 @@ public final class ItemTooltip {
                 null, mouseX, mouseY, true, requiresIndex, requirements, unmet);
     }
 
+    // A buff icon's box (Fortify): its name in the header and the game's description under it
+    // (T:buffdefinitions Description), right of the mouse since the icons sit at the top left.
+    public static void drawBuff(Canvas canvas, Buff buff, int mouseX, int mouseY) {
+        List<String> lines = List.of(buff.getDescription() == null ? "" : buff.getDescription());
+        drawBox(canvas, Rarity.NORMAL, buff.getName(), null, Color.WHITE, lines, java.util.Set.of(), List.of(),
+                List.of(), null, null, mouseX, mouseY, false, -1, null, List.of());
+    }
+
     // The box: the header with the name (two lines: name and base), the first line in grey,
     // the other lines in white, the requirements not met in red (warnings), then the
     // modifiers in blue under a separator, then the footer (or null) in red under another, then
