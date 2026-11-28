@@ -56,6 +56,9 @@ gem	LEAP_SLAM	GemProgression10
 #   T:skillgems r191 (SupportGemMeleeSplash), r520 (SupportGemLifetap)
 #   T:skillgems r130 (SkillGemVitality)
 gem	VITALITY	GemProgression10
+#   T:skillgems r17 (SkillGemEnduringCry), r487 (SkillGemIntimidatingCry)
+gem	ENDURING_CRY	GemProgression10
+gem	INTIMIDATING_CRY	GemProgression10
 gem	MELEE_SPLASH	GemProgression8
 gem	LIFETAP	GemProgression8
 #
@@ -161,6 +164,21 @@ active	VITALITY	3	17	0	0	-	-	-
 active	VITALITY	4	21	0	0	-	-	-
 active	VITALITY	5	25	0	0	-	-	-
 active	VITALITY	6	29	0	0	-	-	-
+#   Enduring Cry and Intimidating Cry (warcries: no damage, cast 800 ms, see the warcry lines):
+#   T:grantedeffectsperlevel r2876-r2881 (EnduringCry) and r53891-r53896 (IntimidatingCry): PlayerLevelReq,
+#   CostAmounts Mana, AttackSpeedMultiplier 0
+active	ENDURING_CRY	1	10	13	0	-	-	-
+active	ENDURING_CRY	2	13	13	0	-	-	-
+active	ENDURING_CRY	3	17	14	0	-	-	-
+active	ENDURING_CRY	4	21	14	0	-	-	-
+active	ENDURING_CRY	5	25	15	0	-	-	-
+active	ENDURING_CRY	6	29	15	0	-	-	-
+active	INTIMIDATING_CRY	1	10	13	0	-	-	-
+active	INTIMIDATING_CRY	2	13	13	0	-	-	-
+active	INTIMIDATING_CRY	3	17	14	0	-	-	-
+active	INTIMIDATING_CRY	4	21	14	0	-	-	-
+active	INTIMIDATING_CRY	5	25	15	0	-	-	-
+active	INTIMIDATING_CRY	6	29	15	0	-	-	-
 #
 # cooldown <GemType> <gem level> <Cooldown ms> <CooldownGroup> <StoredUses>
 #   A skill without these lines has no cooldown.
@@ -192,6 +210,36 @@ cooldown	VITALITY	3	1200	0	1
 cooldown	VITALITY	4	1200	0	1
 cooldown	VITALITY	5	1200	0	1
 cooldown	VITALITY	6	1200	0	1
+#   Enduring Cry and Intimidating Cry: T:grantedeffectsperlevel r2876-r2881 and r53891-r53896 (CooldownGroup 1:
+#   the warcries; only stored, each skill keeps its own timer)
+cooldown	ENDURING_CRY	1	8000	1	1
+cooldown	ENDURING_CRY	2	8000	1	1
+cooldown	ENDURING_CRY	3	8000	1	1
+cooldown	ENDURING_CRY	4	8000	1	1
+cooldown	ENDURING_CRY	5	8000	1	1
+cooldown	ENDURING_CRY	6	8000	1	1
+cooldown	INTIMIDATING_CRY	1	8000	1	1
+cooldown	INTIMIDATING_CRY	2	8000	1	1
+cooldown	INTIMIDATING_CRY	3	8000	1	1
+cooldown	INTIMIDATING_CRY	4	8000	1	1
+cooldown	INTIMIDATING_CRY	5	8000	1	1
+cooldown	INTIMIDATING_CRY	6	8000	1	1
+#
+# warcry <GemType> <gem level> <warcry_speed_+%> <buff duration, ms (base_skill_effect_duration)>
+#   A warcry's per-level stats. T:grantedeffectstatsetsperlevel AdditionalStatsValues: EnduringCry r2854-r2859,
+#   IntimidatingCry r53357-r53362
+warcry	ENDURING_CRY	1	0	2500
+warcry	ENDURING_CRY	2	2	2500
+warcry	ENDURING_CRY	3	4	2600
+warcry	ENDURING_CRY	4	6	2600
+warcry	ENDURING_CRY	5	8	2700
+warcry	ENDURING_CRY	6	10	2700
+warcry	INTIMIDATING_CRY	1	0	2500
+warcry	INTIMIDATING_CRY	2	2	2500
+warcry	INTIMIDATING_CRY	3	4	2600
+warcry	INTIMIDATING_CRY	4	6	2600
+warcry	INTIMIDATING_CRY	5	8	2700
+warcry	INTIMIDATING_CRY	6	10	2700
 #
 # reserve <GemType> <gem level> <flat mana reserved> <life regenerated per minute> <radius +, units>
 #   An aura's reservation and bonus. Vitality: T:grantedeffectsperlevel r17223-r17228

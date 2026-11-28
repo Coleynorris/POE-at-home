@@ -48,6 +48,12 @@ public class ActiveSkill implements Skill {
             // on and off is Player.useAura.
             return result;
         }
+        if (type.isWarcry()) {
+            // A warcry: no damage, a cast of 800 ms shortened by its own warcry speed (not by the cast
+            // speed: warcries are not spells); the taunt and the buff come at its end (ZoneScene.finishCast).
+            result.usesPerSecond = 1000 / type.getWarcryCastMillis(level);
+            return result;
+        }
         if (type.summonsTotem()) {
             // Decoy Totem: a cast (1000 ms, with the player's cast speed) and no damage; the totem
             // comes at the end of the cast (ZoneScene.placeTotem).

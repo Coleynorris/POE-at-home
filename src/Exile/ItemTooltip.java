@@ -366,13 +366,18 @@ public final class ItemTooltip {
         if (type.isAura()) {
             lines.add(String.format(java.util.Locale.ROOT, "Regenerate %.1f Life per second%s",
                     type.getLifeRegenerationPerSecond(gemLevel), player.isAuraOn(skill.getGem()) ? " (on)" : " (off)"));
+        } else if (type.isWarcry()) {
+            // A warcry: its cast time with the level's warcry speed, and its buff's duration.
+            lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getWarcryCastMillis(gemLevel) / 1000));
+            lines.add(String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
+                    type.getWarcryDurationMillis(gemLevel) / 1000.0));
         } else if (type.getTags().contains(SkillTag.SPELL)) {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getCastTime()));
         } else {
             lines.add(String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", stats.usesPerSecond));
         }
-        // A totem or an aura deals no damage: no damage line.
-        if (!type.summonsTotem() && !type.isAura()) {
+        // A totem, an aura or a warcry deals no damage: no damage line.
+        if (!type.summonsTotem() && !type.isAura() && !type.isWarcry()) {
             lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f", stats.minPhysical + stats.minFire,
                     stats.maxPhysical + stats.maxFire));
         }

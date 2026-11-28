@@ -301,6 +301,28 @@ public class Player extends Creature implements Damageable {
     // one takes the oldest away (W:Totem, reference F6, unverified in the tables).
     public static final int TOTEM_LIMIT = 1;
     private final java.util.List<Totem> totems = new java.util.ArrayList<>();
+    // Endurance charges (gained from Enduring Cry here): how many the player holds, at most
+    // MAX_ENDURANCE_CHARGES (3), all lost ENDURANCE_CHARGE_MILLIS after the last one gained (each gain
+    // renews the time); each takes ENDURANCE_PHYSICAL_REDUCTION % off the physical damage of hits. The
+    // three numbers are poewiki's (W:Endurance_charge; unverified: max_endurance_charges' base is not in
+    // the rows read); their elemental resistances are left out (no resistance from charges yet). The
+    // buff's name and icon: T:buffdefinitions endurance_charge "Endurance Charges", T:buffvisuals
+    // endurance_charge Art/2DArt/BuffIcons/chargestr.dds. Kept while changing zones, not saved.
+    public static final int MAX_ENDURANCE_CHARGES = 3;
+    public static final int ENDURANCE_CHARGE_MILLIS = 10000;
+    public static final int ENDURANCE_PHYSICAL_REDUCTION = 4;
+    public static final String ENDURANCE_NAME = "Endurance Charges";
+    public static final String ENDURANCE_PICTURE = "poe/skills/endurance_charge.png";
+    private static final String ENDURANCE_DESCRIPTION = "Players gain additional Physical and Elemental Damage "
+            + "Reduction for each Endurance Charge they have";
+    private int enduranceCharges;
+    private Buff enduranceBuff;
+    // The warcries' buffs up now (null: none), and Intimidating Cry's empowered melee attacks left with
+    // the updates until they are lost.
+    private Buff enduringCryBuff;
+    private Buff intimidatingCryBuff;
+    private int empoweredAttacks;
+    private int empowerUpdatesLeft;
     // The movement skill's run going on now, or null (startDash).
     private Dash dash;
     // How much further down the screen the player counts for the draw order while in the air, and
@@ -459,6 +481,7 @@ public class Player extends Creature implements Damageable {
         updateCooldowns();
         updateMomentum();
         updateTotems();
+        updateWarcryBuffs();
         checkAuras();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
@@ -508,9 +531,11 @@ public class Player extends Creature implements Damageable {
         return absorbed;
     }
 
-    // What is left of a hit after the player's armour and resistances.
+    // What is left of a hit after the player's armour and resistances. Each endurance charge takes 4 %
+    // more off the physical part after armour (additional physical damage reduction).
     public double afterDefences(Damage damage) {
         return damage.physical() * (1 - Defences.armourReduction(getArmour(), damage.physical()))
+                * (1 - getEnduranceCharges() * ENDURANCE_PHYSICAL_REDUCTION / 100.0)
                 + damage.fire() * (1 - resistance(Stat.FIRE_RESISTANCE, Stat.MAXIMUM_FIRE_RESISTANCE) / 100)
                 + damage.cold() * (1 - resistance(Stat.COLD_RESISTANCE, Stat.MAXIMUM_COLD_RESISTANCE) / 100)
                 + damage.lightning() * (1 - resistance(Stat.LIGHTNING_RESISTANCE, Stat.MAXIMUM_LIGHTNING_RESISTANCE) / 100);
@@ -742,6 +767,12 @@ public class Player extends Creature implements Damageable {
         momentumSpeedBuff = null;
         lifetapBuff = null;
         lifetapSpent = 0;
+        enduranceCharges = 0;
+        enduranceBuff = null;
+        enduringCryBuff = null;
+        intimidatingCryBuff = null;
+        empoweredAttacks = 0;
+        empowerUpdatesLeft = 0;
     }
 
     // True while this flask is still giving back life or mana.
@@ -843,7 +874,142 @@ public class Player extends Creature implements Damageable {
         if (type.getTags().contains(SkillTag.GUARD)) {
             useGuard(gem);
         }
+        if (skill.getTags().contains(SkillTag.ATTACK) && skill.getTags().contains(SkillTag.MELEE)) {
+            // An attack Intimidating Cry empowered: this use deals double damage, whether it hits or not.
+            stats.multiplyDamage(takeEmpoweredAttack());
+        }
         return SkillUse.USED;
+    }
+
+    // A warcry's cast has ended (ZoneScene.finishCast): the monster power in its radius is counted, every
+    // living monster there is taunted to the player for Warcry.TAUNT_MILLIS (intimidated by Intimidating
+    // Cry), and the gem's buff starts with the numbers of that power and of the gem's level.
+    public WarcryUse applyWarcry(Item gem, List<Monster> monsters) {
+        GemType type = gem.getBase().getGem();
+        int level = gem.getGemLevel();
+        int power = Warcry.power(this, monsters);
+        boolean intimidate = type == GemType.INTIMIDATING_CRY;
+        int tauntUpdates = Warcry.TAUNT_MILLIS * UPDATES_PER_SECOND / 1000;
+        java.util.List<Monster> taunted = new java.util.ArrayList<>();
+        for (Monster monster : monsters) {
+            if (Warcry.reaches(this, monster)) {
+                monster.tauntFor(this, tauntUpdates, intimidate);
+                taunted.add(monster);
+            }
+        }
+        int updates = type.getWarcryDurationMillis(level) * UPDATES_PER_SECOND / 1000;
+        int charges = 0;
+        double regeneration = 0;
+        int speed = 0;
+        if (type == GemType.ENDURING_CRY) {
+            charges = Warcry.enduranceChargesFor(power);
+            gainEnduranceCharges(charges);
+            regeneration = Warcry.enduringRegenerationPercent(power);
+            removeBuff(enduringCryBuff);
+            enduringCryBuff = new Buff(type.getDisplayName(), "poe/skills/" + type.getPicture() + ".png", false, updates)
+                    .with(Stat.LIFE_REGENERATION_PERCENT, Modifier.Type.FLAT, regeneration)
+                    .describedAs(Warcry.ENDURING_DESCRIPTION);
+            addBuff(enduringCryBuff);
+        } else if (type == GemType.INTIMIDATING_CRY) {
+            speed = Warcry.intimidatingSpeedPercent(power);
+            removeBuff(intimidatingCryBuff);
+            intimidatingCryBuff = new Buff(type.getDisplayName(), "poe/skills/" + type.getPicture() + ".png", false,
+                    updates).with(Stat.MOVEMENT_SPEED, Modifier.Type.INCREASED, speed)
+                    .describedAs(Warcry.INTIMIDATING_DESCRIPTION);
+            empoweredAttacks = Warcry.EMPOWERED_ATTACKS;
+            empowerUpdatesLeft = Warcry.EMPOWER_MILLIS * UPDATES_PER_SECOND / 1000;
+            intimidatingCryBuff.setStacks(empoweredAttacks);
+            addBuff(intimidatingCryBuff);
+        }
+        WarcryUse use = new WarcryUse(type, level, power, taunted, charges, regeneration, speed, updates);
+        System.out.println(String.format(java.util.Locale.ROOT, "Warcry: %s (level %d) at the end of its cast: power %d, "
+                        + "%d monsters taunted for %d ms, endurance charges +%d (now %d), life regeneration %.1f%% a second, "
+                        + "movement speed +%d%%, buff %d ms", type.getDisplayName(), level, power, taunted.size(),
+                Warcry.TAUNT_MILLIS, charges, enduranceCharges, regeneration, speed,
+                type.getWarcryDurationMillis(level)));
+        return use;
+    }
+
+    // What one warcry did, for the logs: its power, the monsters it taunted, the endurance charges gained,
+    // its life regeneration (% of maximum life a second), its movement speed (%) and its buff's updates.
+    public record WarcryUse(GemType type, int level, int power, java.util.List<Monster> taunted, int charges,
+                            double regenerationPercent, int speedPercent, int buffUpdates) {
+    }
+
+    // Gains endurance charges, up to the maximum. Any gain (even at the maximum) renews the charges' time
+    // to its whole 10 s; a gain of none changes nothing.
+    public void gainEnduranceCharges(int count) {
+        if (count <= 0 || isDead()) {
+            return;
+        }
+        enduranceCharges = Math.min(MAX_ENDURANCE_CHARGES, enduranceCharges + count);
+        int updates = ENDURANCE_CHARGE_MILLIS * UPDATES_PER_SECOND / 1000;
+        if (enduranceBuff == null || !buffs.contains(enduranceBuff)) {
+            enduranceBuff = new Buff(ENDURANCE_NAME, ENDURANCE_PICTURE, false, updates)
+                    .describedAs(ENDURANCE_DESCRIPTION);
+            addBuff(enduranceBuff);
+        }
+        enduranceBuff.setUpdatesLeft(updates);
+        enduranceBuff.setStacks(enduranceCharges);
+    }
+
+    // The endurance charges held now (0 once their time ran out).
+    public int getEnduranceCharges() {
+        return enduranceBuff != null && buffs.contains(enduranceBuff) ? enduranceCharges : 0;
+    }
+
+    public Buff getEnduranceBuff() {
+        return getEnduranceCharges() > 0 ? enduranceBuff : null;
+    }
+
+    // The warcry buffs up now, or null.
+    public Buff getEnduringCryBuff() {
+        return enduringCryBuff != null && buffs.contains(enduringCryBuff) ? enduringCryBuff : null;
+    }
+
+    public Buff getIntimidatingCryBuff() {
+        return intimidatingCryBuff != null && buffs.contains(intimidatingCryBuff) ? intimidatingCryBuff : null;
+    }
+
+    // Intimidating Cry's empowered attacks left, and the updates until they are lost (0: none).
+    public int getEmpoweredAttacks() {
+        return empoweredAttacks;
+    }
+
+    public int getEmpowerUpdatesLeft() {
+        return empoweredAttacks > 0 ? empowerUpdatesLeft : 0;
+    }
+
+    // A melee attack is made: if Intimidating Cry empowered it, one empowered attack is used up and its
+    // damage multiplier (2) is returned; else 1. The buff icon's count follows.
+    public double takeEmpoweredAttack() {
+        if (empoweredAttacks <= 0) {
+            return 1;
+        }
+        empoweredAttacks--;
+        if (intimidatingCryBuff != null) {
+            intimidatingCryBuff.setStacks(empoweredAttacks);
+        }
+        if (empoweredAttacks == 0) {
+            empowerUpdatesLeft = 0;
+        }
+        return Warcry.EMPOWERED_DAMAGE;
+    }
+
+    // The charges whose time ran out are gone; unused empowered attacks are lost after their 10 s.
+    private void updateWarcryBuffs() {
+        if (enduranceBuff != null && !buffs.contains(enduranceBuff)) {
+            enduranceBuff = null;
+            enduranceCharges = 0;
+        }
+        if (empoweredAttacks > 0 && --empowerUpdatesLeft <= 0) {
+            System.out.println("Warcry: " + empoweredAttacks + " empowered attacks lost (10 s after the cast)");
+            empoweredAttacks = 0;
+            empowerUpdatesLeft = 0;
+            if (intimidatingCryBuff != null) {
+                intimidatingCryBuff.setStacks(0);
+            }
+        }
     }
 
     // An aura's use switches it: off -> on when the mana not reserved yet covers its reservation (else

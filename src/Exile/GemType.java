@@ -67,6 +67,15 @@ public enum GemType {
     VITALITY("Vitality", SocketColour.RED, "vitality", tags(SkillTag.SPELL, SkillTag.AREA, SkillTag.BUFF,
             SkillTag.HAS_RESERVATION, SkillTag.AURA, SkillTag.INSTANT, SkillTag.COOLDOWN, SkillTag.TOTEMABLE,
             SkillTag.AREA_SPELL), 0, 0, 0, 0, 0, 0),
+    // The Caged Brute's warcries from Tarkleigh (T:questrewards r160, r161 for the Marauder; T:skillgems r17
+    // and r487, strength 100%; T:grantedeffects r268 EnduringCry and r9692 IntimidatingCry, CastTime 800;
+    // T:activeskills r20 enduring_cry and r1278 intimidating_cry). A cast that taunts the monsters around the
+    // player and gives a buff by their power (Warcry, Player.applyWarcry, ZoneScene.finishCast). No damage
+    // (base_deal_no_attack_damage, base_deal_no_spell_damage). Numbers per level in gem_levels.txt.
+    ENDURING_CRY("Enduring Cry", SocketColour.RED, "enduring_cry", tags(SkillTag.BUFF, SkillTag.AREA,
+            SkillTag.DURATION, SkillTag.WARCRY, SkillTag.COOLDOWN), 13, 0, 0, 0.8, 0, 0),
+    INTIMIDATING_CRY("Intimidating Cry", SocketColour.RED, "intimidating_cry", tags(SkillTag.AREA, SkillTag.BUFF,
+            SkillTag.DURATION, SkillTag.WARCRY, SkillTag.COOLDOWN, SkillTag.PHYSICAL), 13, 0, 0, 0.8, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -291,6 +300,20 @@ public enum GemType {
     public static final String VITALITY_DESCRIPTION = "Casts an aura that grants life regeneration to you and your allies.";
     private static final List<SkillTag> VITALITY_TAG_ORDER = List.of(SkillTag.AURA, SkillTag.SPELL, SkillTag.AREA);
 
+    // The warcries' descriptions (T:activeskills r20 and r1278 Description, whole) and their tag lines' order
+    // (T:gemeffects r41 EnduringCry GemTags: warcry, strength, grants_active_skill, area, duration; r832
+    // IntimidatingCry: the same and physical). Buff and Cooldown are skill types, not gem tags: not shown.
+    public static final String ENDURING_CRY_DESCRIPTION = "Performs a warcry, taunting all nearby enemies to attack "
+            + "the user and granting a buff to the user and nearby allies. The user and allied players also gain "
+            + "endurance charges.";
+    public static final String INTIMIDATING_CRY_DESCRIPTION = "Performs a warcry, taunting nearby enemies to attack "
+            + "the user and exerting subsequent attacks. The user and nearby allies gain a buff that grants movement "
+            + "speed.";
+    private static final List<SkillTag> ENDURING_CRY_TAG_ORDER = List.of(SkillTag.WARCRY, SkillTag.AREA,
+            SkillTag.DURATION);
+    private static final List<SkillTag> INTIMIDATING_CRY_TAG_ORDER = List.of(SkillTag.WARCRY, SkillTag.AREA,
+            SkillTag.DURATION, SkillTag.PHYSICAL);
+
     private final String displayName;
     private final SocketColour colour;
     private final String picture;
@@ -362,7 +385,9 @@ public enum GemType {
         // A guard skill or a totem deals no damage (base_deal_no_damage): none of the supports here,
         // all made for damage, works on it (Added Fire Damage would otherwise match its Spell tag,
         // Increased Area of Effect Decoy Totem's Area tag, which only sizes its taunt in the game).
-        if (!support || skillTags.contains(SkillTag.GUARD) || skillTags.contains(SkillTag.TOTEM)) {
+        // A warcry deals no damage either (and its area scaling is out of scope, spec 060).
+        if (!support || skillTags.contains(SkillTag.GUARD) || skillTags.contains(SkillTag.TOTEM)
+                || skillTags.contains(SkillTag.WARCRY)) {
             return false;
         }
         for (SkillTag tag : tags) {
@@ -444,6 +469,31 @@ public enum GemType {
                     "Cast Time: Instant",
                     String.format(java.util.Locale.ROOT, "Regenerate %.1f Life per second", getLifeRegenerationPerSecond(level)),
                     VITALITY_DESCRIPTION);
+        }
+        if (isWarcry()) {
+            // The header lines as Decoy Totem's, the cast time shortened by the level's warcry speed; the
+            // duration line in the game's words for base_skill_effect_duration (as Steelskin's); the
+            // power lines' wording is close to poewiki's (the stat texts are not dumped: unverified).
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
+                    String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", getWarcryCastMillis(level) / 1000.0),
+                    String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
+                            getWarcryDurationMillis(level) / 1000.0)));
+            if (getWarcrySpeed(level) > 0) {
+                lines.add(getWarcrySpeed(level) + "% increased Warcry Speed");
+            }
+            if (this == ENDURING_CRY) {
+                lines.add("Gain 1 Endurance Charge per " + Warcry.POWER_PER_ENDURANCE_CHARGE + " Power");
+                lines.add(String.format(java.util.Locale.ROOT, "Regenerate %.0f%% of Life per second per 5 Power, "
+                        + "up to %d Power", Warcry.ENDURING_REGENERATION_PER_MINUTE / 60.0, Warcry.ENDURING_POWER_CAP));
+                lines.addAll(wrapped(ENDURING_CRY_DESCRIPTION, 68));
+            } else {
+                lines.add(Warcry.INTIMIDATING_SPEED_PER_5_POWER + "% increased Movement Speed per 5 Power, up to "
+                        + Warcry.INTIMIDATING_POWER_CAP + " Power");
+                lines.add("Empowers your next " + Warcry.EMPOWERED_ATTACKS + " Melee Attacks to deal Double Damage");
+                lines.addAll(wrapped(INTIMIDATING_CRY_DESCRIPTION, 68));
+            }
+            return lines;
         }
         if (this == DECOY_TOTEM) {
             // The header lines as Steelskin's; the totem lines' wording is poewiki's (the game's
@@ -675,6 +725,28 @@ public enum GemType {
         return row == null ? 0 : row.radiusBonus();
     }
 
+    // A warcry (Enduring Cry, Intimidating Cry): a cast that taunts and buffs at its end (Warcry).
+    public boolean isWarcry() {
+        return !support && tags.contains(SkillTag.WARCRY);
+    }
+
+    // A warcry's faster cast at a level, percent (warcry_speed_+%; 0 for any other skill).
+    public int getWarcrySpeed(int level) {
+        GemLevels.WarcryRow row = GemLevels.warcry(this, level);
+        return row == null ? 0 : row.speedPercent();
+    }
+
+    // A warcry's cast time at a level, ms: 800 / (1 + warcry speed / 100) (727 at level 6's 10%).
+    public double getWarcryCastMillis(int level) {
+        return Warcry.CAST_MILLIS / (1 + getWarcrySpeed(level) / 100.0);
+    }
+
+    // A warcry's buff duration at a level, ms (base_skill_effect_duration; 0 for any other skill).
+    public int getWarcryDurationMillis(int level) {
+        GemLevels.WarcryRow row = GemLevels.warcry(this, level);
+        return row == null ? 0 : row.durationMillis();
+    }
+
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.
     public boolean isInstant() {
         return !support && tags.contains(SkillTag.INSTANT);
@@ -762,6 +834,8 @@ public enum GemType {
                 : this == SHIELD_CHARGE ? SHIELD_CHARGE_TAG_ORDER
                 : this == LEAP_SLAM ? LEAP_SLAM_TAG_ORDER
                 : this == VITALITY ? VITALITY_TAG_ORDER
+                : this == ENDURING_CRY ? ENDURING_CRY_TAG_ORDER
+                : this == INTIMIDATING_CRY ? INTIMIDATING_CRY_TAG_ORDER
                 : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {

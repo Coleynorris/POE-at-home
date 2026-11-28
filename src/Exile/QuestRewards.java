@@ -30,6 +30,8 @@ public final class QuestRewards {
             Map.entry("Metadata/Items/Gems/SkillGemShieldCharge", GemType.SHIELD_CHARGE),
             Map.entry("Metadata/Items/Gems/SkillGemLeapSlam", GemType.LEAP_SLAM),
             Map.entry("Metadata/Items/Gems/SkillGemVitality", GemType.VITALITY),
+            Map.entry("Metadata/Items/Gems/SkillGemEnduringCry", GemType.ENDURING_CRY),
+            Map.entry("Metadata/Items/Gems/SkillGemIntimidatingCry", GemType.INTIMIDATING_CRY),
             Map.entry("Metadata/Items/Gems/SupportGemAddedFireDamage", GemType.ADDED_FIRE_DAMAGE),
             Map.entry("Metadata/Items/Gems/SupportGemFasterAttack", GemType.FASTER_ATTACKS),
             Map.entry("Metadata/Items/Gems/SupportGemLesserMultipleProjectiles", GemType.MULTIPLE_PROJECTILES),

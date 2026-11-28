@@ -12,8 +12,10 @@ public enum SkillTag {
     // AURA and HAS_RESERVATION: a skill switched on and off that reserves mana while on (Vitality;
     // T:activeskills r241 vitality ActiveSkillTypes Aura, HasReservation). AREA_SPELL: an area spell
     // (same row): only listed.
+    // WARCRY: a cast that taunts the monsters around the player and gives a buff by the monster power
+    // nearby (Enduring Cry, Intimidating Cry; T:activeskills r20, r1278 ActiveSkillTypes Warcry).
     ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN,
-    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL;
+    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY;
 
     public String getDisplayName() {
         String name = name();

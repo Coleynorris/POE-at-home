@@ -117,8 +117,13 @@ public class Monster extends Creature implements Damageable {
     private boolean hitDone;
     // Rest between two swings (counted from the start of a swing).
     private final Cooldown attackRest = new Cooldown();
-    // The player's totem that taunted it (Decoy Totem), while that totem stands; null otherwise.
-    private Totem taunter;
+    // What taunted it: the player's totem (Decoy Totem), while that totem stands, or the player for a
+    // warcry's time (tauntUpdatesLeft above 0); null otherwise. A warcry's taunt still running is not
+    // taken over by a totem; a warcry takes a monster from its totem.
+    private Damageable taunter;
+    private int tauntUpdatesLeft;
+    // Taunted by Intimidating Cry: it takes more physical damage while that taunt lasts.
+    private boolean intimidated;
     // What it is after now: the player, or its taunter. Chosen when it is free to decide, so a
     // swing already started still lands on what it was aimed at.
     private Damageable target;
@@ -168,10 +173,7 @@ public class Monster extends Creature implements Damageable {
         }
         rechargeShield();
         attackRest.tick();
-        if (taunter != null && taunter.isDead()) {
-            // The totem died or ran out: back to the player.
-            taunter = null;
-        }
+        updateTaunt();
         if (getState() == State.ATTACK && target instanceof Totem && target.isDead()) {
             // A swing at a totem that is gone stops: there is nothing left to hit.
             setState(State.IDLE);
@@ -189,12 +191,13 @@ public class Monster extends Creature implements Damageable {
         if (!canAct()) {
             return;
         }
-        // Free to decide: a taunted monster goes for the totem, any other for the player.
+        // Free to decide: a taunted monster goes for its taunter (a totem, or the player after a
+        // warcry), any other for the player.
         target = taunter != null ? taunter : player;
         double dx = target.getFeetX() - getFeetX();
         double dy = target.getFeetY() - getFeetY();
         double distance = Math.hypot(dx, dy);
-        if (taunter != null) {
+        if (taunter != null && taunter != player) {
             chasing = true;
         } else {
             if (player.isDead()) {
@@ -202,7 +205,10 @@ public class Monster extends Creature implements Damageable {
                 stop();
                 return;
             }
-            if (!chasing && distance <= noticeRange) {
+            if (taunter == player) {
+                // A warcry's taunt: it comes for the player however far it stands.
+                chasing = true;
+            } else if (!chasing && distance <= noticeRange) {
                 chasing = true;
             } else if (chasing && distance > giveUpRange) {
                 chasing = false;
@@ -216,16 +222,63 @@ public class Monster extends Creature implements Damageable {
     }
 
     // A standing totem near it taunts it (ZoneScene, each update): it attacks that totem until the
-    // totem is gone. A monster already taunted keeps its totem.
-    public void taunt(Totem totem) {
+    // totem is gone. A monster already taunted keeps its taunter (another totem, or a warcry's).
+    public void taunt(Damageable by) {
         if (!isDead() && (taunter == null || taunter.isDead())) {
-            taunter = totem;
+            taunter = by;
+            tauntUpdatesLeft = 0;
+            intimidated = false;
         }
     }
 
-    // The totem it is taunted by now, or null.
-    public Totem getTaunter() {
+    // A warcry taunts it for that many updates (Warcry.TAUNT_MILLIS): it attacks `by` (the player) for
+    // that time, whatever held it before (a totem's taunt is replaced); intimidated: it takes more
+    // physical damage meanwhile (Intimidating Cry).
+    public void tauntFor(Damageable by, int updates, boolean intimidate) {
+        if (isDead() || updates <= 0) {
+            return;
+        }
+        taunter = by;
+        tauntUpdatesLeft = updates;
+        intimidated = intimidate;
+        chasing = true;
+    }
+
+    // One update of the taunt: a warcry's runs out after its time, a totem's when the totem is gone.
+    // Called by think; a capture scenario may call it alone.
+    public void updateTaunt() {
+        if (tauntUpdatesLeft > 0 && --tauntUpdatesLeft == 0) {
+            endTaunt();
+        }
+        if (taunter != null && taunter.isDead()) {
+            // The totem died or ran out (or the player taunting it died): back to the old rule.
+            endTaunt();
+        }
+    }
+
+    private void endTaunt() {
+        taunter = null;
+        tauntUpdatesLeft = 0;
+        intimidated = false;
+    }
+
+    // What it is taunted by now (a totem, or the player during a warcry's taunt), or null.
+    public Damageable getTaunter() {
         return taunter != null && !taunter.isDead() ? taunter : null;
+    }
+
+    // True while a warcry's taunt holds it (the marker over its head), and the updates it has left.
+    public boolean isTauntedByWarcry() {
+        return tauntUpdatesLeft > 0 && !isDead();
+    }
+
+    public int getTauntUpdatesLeft() {
+        return isTauntedByWarcry() ? tauntUpdatesLeft : 0;
+    }
+
+    // True while Intimidating Cry's taunt holds it: physical damage it takes is raised.
+    public boolean isIntimidated() {
+        return intimidated && isTauntedByWarcry();
     }
 
     // What it went for at its last decision (the player, or a totem), or null before its first.
@@ -495,8 +548,12 @@ public class Monster extends Creature implements Damageable {
 
     // What is left of a hit after its defences: armour first, then the physical damage
     // reduction of its modifiers (Carapaced) on the physical part; resistances on the rest.
+    // Intimidated (Intimidating Cry's taunt), the physical part is raised by 10 %.
     public double afterDefences(Damage damage) {
         double physical = damage.physical() * (1 - Defences.armourReduction(armour, damage.physical()));
+        if (isIntimidated()) {
+            physical *= 1 + Warcry.INTIMIDATED_DAMAGE_TAKEN / 100.0;
+        }
         return physical * (1 - physicalReduction / 100)
                 + damage.fire() * (1 - fireResistance / 100)
                 + damage.cold() * (1 - coldResistance / 100)

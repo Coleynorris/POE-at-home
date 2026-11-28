@@ -279,6 +279,22 @@ public class SkillEffects {
         return splashRings.size();
     }
 
+    // A warcry's ring on the ground at the end of its cast: a faint disc of the skill's colour with a
+    // bright rim at the warcry's radius, fading out over about 400 ms (placeholder look until F17).
+    private record WarcryRing(double x, double y, double radius, Color colour, int[] left) {
+    }
+
+    public static final int WARCRY_RING_UPDATES = 24;
+    private final List<WarcryRing> warcryRings = new ArrayList<>();
+
+    public void addWarcryRing(double feetX, double feetY, double radius, Color colour) {
+        warcryRings.add(new WarcryRing(feetX, feetY, radius, colour, new int[]{WARCRY_RING_UPDATES}));
+    }
+
+    public int countWarcryRings() {
+        return warcryRings.size();
+    }
+
     // A strike's mark over a monster's body (spirit: Ancestral Call's extra strikes).
     public void addStrikeMark(double feetX, double feetY, boolean spirit) {
         strikeMarks.add(new StrikeMark(feetX, feetY - STRIKE_MARK_HEIGHT, spirit, new int[]{STRIKE_MARK_UPDATES}));
@@ -321,6 +337,11 @@ public class SkillEffects {
 
     // The marks, drips and numbers age one update.
     public void updateMarks() {
+        for (int i = warcryRings.size() - 1; i >= 0; i--) {
+            if (--warcryRings.get(i).left()[0] <= 0) {
+                warcryRings.remove(i);
+            }
+        }
         for (int i = splashRings.size() - 1; i >= 0; i--) {
             if (--splashRings.get(i).left()[0] <= 0) {
                 splashRings.remove(i);
@@ -777,6 +798,20 @@ public class SkillEffects {
                     new Color(240, 220, 170, (int) (120 * fade)));
             canvas.drawArcOutline(wave.x, wave.y, Math.max(1, front - 6), start, WAVE_ANGLE_DEGREES, 12f,
                     new Color(255, 250, 225, (int) (240 * fade)));
+        }
+        for (WarcryRing ring : warcryRings) {
+            // Full for the first half of its time, then fading; the rim a little inside the radius so its
+            // outer edge is the radius.
+            double fade = Math.min(1, 2.0 * ring.left()[0] / WARCRY_RING_UPDATES);
+            Color c = ring.colour();
+            int size = (int) Math.round(ring.radius() * 2);
+            canvas.drawArc((int) Math.round(ring.x() - ring.radius()), (int) Math.round(ring.y() - ring.radius()), size,
+                    size, 0, 360, new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) (45 * fade)));
+            canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 7, 0, 360, 14f,
+                    new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) (150 * fade)));
+            canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 4, 0, 360, 5f,
+                    new Color(Math.min(255, c.getRed() + 30), Math.min(255, c.getGreen() + 60),
+                            Math.min(255, c.getBlue() + 60), (int) (235 * fade)));
         }
         for (SplashRing ring : splashRings) {
             double fade = ring.left()[0] / (double) SPLASH_UPDATES;

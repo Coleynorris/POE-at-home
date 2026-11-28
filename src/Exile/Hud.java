@@ -180,6 +180,8 @@ public class Hud {
     // The bleed mark over a bleeding monster's life bar.
     private static final Color BLEED_DARK = new Color(70, 0, 0);
     private static final Color BLEED_RED = new Color(165, 10, 10);
+    private static final Color TAUNT_EDGE = new Color(40, 0, 0);
+    private static final Color TAUNT_RED = new Color(230, 40, 30);
     private static final Color BLEED_SHINE = new Color(255, 120, 120, 200);
     private final BufferedImage buffFrame = load("Buff", 1);
     private final BufferedImage debuffFrame = load("Debuff", 1);
@@ -463,6 +465,32 @@ public class Hud {
             canvas.drawCircle(box.x + inset, roundTop + inset, round - 2 * inset, colour);
         }
         canvas.drawCircle(box.x + round / 4, roundTop + round / 4, round / 4, BLEED_SHINE);
+    }
+
+    // A monster a warcry taunted: a small red arrow pointing down at it, over its small life bar's place
+    // (the game's taunt look is not in the tables: an allowed difference, spec 060). World pixels.
+    public void drawTauntMark(Canvas canvas, Monster monster) {
+        Rectangle box = tauntMarkBox(monster);
+        int middle = box.x + box.width / 2;
+        int shaftWidth = box.width / 3;
+        int headTop = box.y + box.height * 2 / 5;
+        for (int pass = 0; pass < 2; pass++) {
+            // A dark edge first, then the red inside 2 px smaller.
+            int in = pass * 2;
+            Color colour = pass == 0 ? TAUNT_EDGE : TAUNT_RED;
+            canvas.drawRectangle(middle - shaftWidth / 2 + in, box.y + in, shaftWidth - 2 * in, headTop - box.y + 1,
+                    colour);
+            canvas.drawPolygon(new int[]{box.x + in * 2, box.x + box.width - in * 2, middle},
+                    new int[]{headTop + in, headTop + in, box.y + box.height - in * 2}, colour);
+        }
+    }
+
+    // Where a taunted monster's arrow is, in world pixels (centred over its small bar frame).
+    public Rectangle tauntMarkBox(Monster monster) {
+        Rectangle bar = miniLifeBarBox(monster);
+        int width = 22;
+        int height = 26;
+        return new Rectangle(bar.x + bar.width / 2 - width / 2, bar.y - height - 4, width, height);
     }
 
     // Where a monster's bleed mark is, in world pixels (left of its small bar frame).

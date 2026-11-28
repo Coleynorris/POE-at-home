@@ -341,6 +341,12 @@ public class ZoneScene extends Scene {
     private Totem lastTotem;
     private int totemsPlaced;
     private boolean lastTotemRefused;
+    // Warcries: what the last one did at the end of its cast (a test hook), how many ended, and the
+    // ring's colours on the ground (the skill's colour: warm for Enduring Cry, red for Intimidating Cry).
+    private Player.WarcryUse lastWarcry;
+    private int warcriesCast;
+    private static final Color ENDURING_RING = new Color(255, 190, 90);
+    private static final Color INTIMIDATING_RING = new Color(225, 45, 35);
     // Shield Charge: the skill and numbers of the charge going on, its report (also the last one's,
     // a test hook), the uses refused for a way too short (with this line), and the clicks on the
     // world made during a charge (they do nothing).
@@ -2316,7 +2322,7 @@ public class ZoneScene extends Scene {
     // In a town neither is used (W:Town): the press is only counted (refusedInTown).
     private void updateAttack() {
         // First, so a skill key held down can't start something else over the ended cast.
-        finishTotemCast();
+        finishCast();
         boolean attackPressed = gamePad.isAttackPressed();
         // Nothing else is used while Portal is cast (the cast goes on, spec 043).
         boolean free = player.canAct() && !isCastingPortal();
@@ -2337,9 +2343,10 @@ public class ZoneScene extends Scene {
             updateClickAttack();
         }
         double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
-        // A totem's cast has no moment part-way: finishTotemCast places it at the end.
-        boolean totemCast = pendingSkill != null && pendingSkill.getType().summonsTotem();
-        if (totemCast) {
+        // A totem's or a warcry's cast has no moment part-way: finishCast places the totem, or lets
+        // out the warcry, at the end.
+        boolean wholeCast = pendingSkill != null && takesEffectAtCastEnd(pendingSkill.getType());
+        if (wholeCast) {
             if (player.getState() != Creature.State.ATTACK) {
                 blowLanded = true;
             }
@@ -2355,10 +2362,16 @@ public class ZoneScene extends Scene {
         }
     }
 
-    // Decoy Totem: the end of its cast puts the totem down where the cast aimed. A cast cut off
-    // (a stun, death) puts nothing down; its mana and cooldown are spent, as any skill's.
-    private void finishTotemCast() {
-        if (blowLanded || pendingSkill == null || !pendingSkill.getType().summonsTotem()) {
+    // The skills whose cast takes effect at its very end: Decoy Totem and the warcries.
+    private static boolean takesEffectAtCastEnd(GemType type) {
+        return type.summonsTotem() || type.isWarcry();
+    }
+
+    // The end of a whole cast: Decoy Totem puts the totem down where the cast aimed; a warcry taunts the
+    // monsters around the player and gives its buff (Player.applyWarcry), and its ring shows on the
+    // ground. A cast cut off (a stun, death) does nothing; its mana and cooldown are spent, as any skill's.
+    private void finishCast() {
+        if (blowLanded || pendingSkill == null || !takesEffectAtCastEnd(pendingSkill.getType())) {
             return;
         }
         Creature.State state = player.getState();
@@ -2366,10 +2379,32 @@ public class ZoneScene extends Scene {
             return;
         }
         blowLanded = true;
-        if (state == Creature.State.ATTACK || state == Creature.State.IDLE || state == Creature.State.WALK) {
+        if (state != Creature.State.ATTACK && state != Creature.State.IDLE && state != Creature.State.WALK) {
+            if (pendingSkill.getType().isWarcry()) {
+                System.out.println("Warcry: " + pendingSkill.getType().getDisplayName() + " cut off (" + state
+                        + "): no taunt, no buff");
+            }
+            return;
+        }
+        if (pendingSkill.getType().isWarcry()) {
+            lastWarcry = player.applyWarcry(pendingSkill.getGem(), instance.getMonsters());
+            warcriesCast++;
+            effects.addWarcryRing(player.getFeetX(), player.getFeetY(), Warcry.RADIUS,
+                    pendingSkill.getType() == GemType.INTIMIDATING_CRY ? INTIMIDATING_RING : ENDURING_RING);
+        } else {
             lastTotem = player.placeTotem(pendingSkill.getGem(), totemX, totemY);
             totemsPlaced++;
         }
+    }
+
+    // Test hooks: what the last warcry did at the end of its cast (null before the first), and how
+    // many warcry casts have ended.
+    public Player.WarcryUse getLastWarcry() {
+        return lastWarcry;
+    }
+
+    public int getWarcriesCast() {
+        return warcriesCast;
     }
 
     // Where a use of a totem skill now would put the totem: the cursor, or the point at the
@@ -2662,7 +2697,7 @@ public class ZoneScene extends Scene {
                 return;
             }
             if (spot != null) {
-                // The cast faces the spot; the totem appears when the cast ends (finishTotemCast).
+                // The cast faces the spot; the totem appears when the cast ends (finishCast).
                 lastTotemRefused = false;
                 totemX = spot[0];
                 totemY = spot[1];
@@ -3662,6 +3697,9 @@ public class ZoneScene extends Scene {
     }
 
     private void hitMonsters() {
+        // The plain swing is a melee attack too: Intimidating Cry's empower doubles it (and is used up
+        // by it, hit or miss).
+        double times = player.takeEmpoweredAttack();
         double aimLength = Math.hypot(aimX, aimY);
         for (Monster monster : instance.getMonsters()) {
             double dx = monster.getFeetX() - player.getFeetX();
@@ -3670,10 +3708,10 @@ public class ZoneScene extends Scene {
             boolean inFront = aimLength == 0 || distance == 0
                     || (dx * aimX + dy * aimY) / (distance * aimLength) > 0.3;
             if (distance <= ATTACK_REACH && inFront && hits(monster, Set.of(SkillTag.ATTACK))) {
-                damage(monster, Damage.physical(player.rollMeleeDamage(damageRandom)));
+                damage(monster, Damage.physical(player.rollMeleeDamage(damageRandom) * times));
             }
         }
-        hitBarrelsInFront(ATTACK_REACH, aimX, aimY, Damage.physical(player.rollMeleeDamage(damageRandom)), false);
+        hitBarrelsInFront(ATTACK_REACH, aimX, aimY, Damage.physical(player.rollMeleeDamage(damageRandom) * times), false);
     }
 
     // A press sets where to go; holding the button keeps moving that point with the cursor.
@@ -3981,6 +4019,9 @@ public class ZoneScene extends Scene {
             }
             if (isNearScreen(monster) && monster.isBleeding()) {
                 hud.drawBleedMark(canvas, monster);
+            }
+            if (isNearScreen(monster) && monster.isTauntedByWarcry()) {
+                hud.drawTauntMark(canvas, monster);
             }
         }
         // A totem's bar as a monster's: while it is hurt or under the mouse.

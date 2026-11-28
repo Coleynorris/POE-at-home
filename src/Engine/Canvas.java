@@ -116,6 +116,12 @@ public class Canvas {
         graphics.setStroke(oldStroke);
     }
 
+    // A filled shape with these corners, in order.
+    public void drawPolygon(int[] xs, int[] ys, Paint paint) {
+        graphics.setPaint(paint);
+        graphics.fillPolygon(xs, ys, Math.min(xs.length, ys.length));
+    }
+
     public void drawCircleOutline(int x, int y, int diameter, int thickness, Paint paint) {
         Stroke oldStroke = graphics.getStroke();
         graphics.setStroke(new BasicStroke(thickness));

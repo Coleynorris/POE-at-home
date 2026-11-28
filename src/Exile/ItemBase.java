@@ -118,6 +118,11 @@ public enum ItemBase {
     // The Caged Brute's other reward from Tarkleigh (T:questrewards r159 for the Marauder): T:baseitemtypes
     // r1769 SkillGemVitality, picture T:itemvisualidentity r9574 Art/2DItems/Gems/Vitality.dds.
     VITALITY_GEM(GemType.VITALITY),
+    // The Caged Brute's warcries from Tarkleigh (T:questrewards r160, r161 for the Marauder): T:baseitemtypes
+    // r1661 SkillGemEnduringCry and r2137 SkillGemIntimidatingCry, pictures T:itemvisualidentity
+    // SkillGemEnduringCry (Art/2DItems/Gems/EnduringCry.dds) and SkillGemIntimidatingCry (IntimidatingCry.dds).
+    ENDURING_CRY_GEM(GemType.ENDURING_CRY),
+    INTIMIDATING_CRY_GEM(GemType.INTIMIDATING_CRY),
     // Act 1 quest books (2 x 2 Quest Items, used by a right click in the bag). Ids, names and size:
     // T:baseitemtypes r1509 Book-a1q6, r1510 Book-a1q7, r1512 Book-a1q9 (Book of Skill) and r1511
     // Book-a1q8 (Book of Regrets); the names are read from the name lines of quest_rewards.txt.

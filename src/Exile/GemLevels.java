@@ -47,6 +47,12 @@ public final class GemLevels {
     }
 
     private static final EnumMap<GemType, List<ReserveRow>> RESERVES = new EnumMap<>(GemType.class);
+    // A warcry's numbers per gem level: its faster cast (warcry_speed_+%) and its buff's duration in ms
+    // (base_skill_effect_duration).
+    public record WarcryRow(int level, int speedPercent, int durationMillis) {
+    }
+
+    private static final EnumMap<GemType, List<WarcryRow>> WARCRIES = new EnumMap<>(GemType.class);
     // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
     // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
     private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
@@ -97,6 +103,12 @@ public final class GemLevels {
     // An aura's reservation row at that level, or null (not an aura, or no row for the level).
     public static ReserveRow reserve(GemType type, int level) {
         List<ReserveRow> rows = RESERVES.get(type);
+        return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
+    }
+
+    // A warcry's row at that level, or null (not a warcry, or no row for the level).
+    public static WarcryRow warcry(GemType type, int level) {
+        List<WarcryRow> rows = WARCRIES.get(type);
         return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
     }
 
@@ -203,6 +215,12 @@ public final class GemLevels {
                     check(rows.size() + 1 == Integer.parseInt(f[2]), line);
                     rows.add(new ReserveRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
                             Integer.parseInt(f[5])));
+                }
+                case "warcry" -> {
+                    check(f.length == 5, line);
+                    List<WarcryRow> rows = WARCRIES.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(rows.size() + 1 == Integer.parseInt(f[2]), line);
+                    rows.add(new WarcryRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4])));
                 }
                 default -> check(false, line);
             }
