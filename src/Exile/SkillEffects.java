@@ -14,8 +14,9 @@ import java.util.function.Consumer;
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
-// magma bursts). Placeholder looks (glowing balls, a fading wedge, band or disc) until the
-// game's effects are extracted.
+// magma bursts). The player's Fireball is drawn with the game's own effect pictures
+// (FireballArt); the others keep placeholder looks (glowing balls, a fading wedge, band or
+// disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
     private static final double PROJECTILE_SPEED = 13;
@@ -30,6 +31,18 @@ public class SkillEffects {
     private static final int FLASH_UPDATES = 14;
     private static final Color FIRE_OUTER = new Color(255, 120, 20, 120);
     private static final Color FIRE_INNER = new Color(255, 220, 120);
+
+    // The Fireball's pictures (loaded once for the whole game), the explosions playing where a
+    // Fireball ended (x, y on the ground, age in updates), and what the last Fireball drawn used.
+    private final FireballArt fireballArt = FireballArt.get();
+
+    private record Explosion(double x, double y, int[] age) {
+    }
+
+    private final List<Explosion> explosions = new ArrayList<>();
+    private String lastFireballArt = "none drawn yet";
+    private double[] lastFireballDraw;
+    private int explosionsStarted;
 
     // speed: world pixels per update. shooter: the monster whose attack it is (its hit and hit
     // chance are rolled when it reaches the player), or null for a skill's projectile (stats).
@@ -781,6 +794,12 @@ public class SkillEffects {
     public void update(List<Monster> monsters, List<Container> containers, Player player, ZoneMap map,
                        BiConsumer<Monster, Damage> hitMonster, Consumer<Damage> hitPlayer,
                        BiConsumer<Container, Damage> hitContainer) {
+        // The explosions age first, so one started in this update is drawn from its first picture.
+        for (int i = explosions.size() - 1; i >= 0; i--) {
+            if (++explosions.get(i).age()[0] >= fireballArt.explosionUpdates()) {
+                explosions.remove(i);
+            }
+        }
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -917,10 +936,78 @@ public class SkillEffects {
                 continue;
             }
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
-            canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
-            canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
+            drawFireball(canvas, p, x, y);
+        }
+        // The explosions' flash and smoke, in the air where the Fireball was (its ring is on the ground).
+        for (Explosion explosion : explosions) {
+            Image burst = fireballArt.burstAt(explosion.age()[0]);
+            if (burst != null) {
+                canvas.drawImage(burst, (int) Math.round(explosion.x()) - burst.getWidth(null) / 2,
+                        (int) Math.round(explosion.y()) - FLIGHT_HEIGHT - burst.getHeight(null) / 2);
+            }
         }
         drawMarks(canvas);
+    }
+
+    // A Fireball in flight: the game's head and trail turned to its direction (FireballArt), the
+    // head's centre at the projectile, or the placeholder glow when the pictures are missing.
+    private void drawFireball(Canvas canvas, Projectile p, int x, int y) {
+        double angle = Math.atan2(p.dy(), p.dx());
+        FireballArt.Turned turned = fireballArt.flying(angle);
+        if (turned == null) {
+            canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
+            canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
+            lastFireballArt = "placeholder";
+        } else {
+            canvas.drawImage(turned.image(), x - turned.headX(), y - turned.headY());
+            lastFireballArt = fireballArt.flightFiles();
+        }
+        lastFireballDraw = new double[]{x, y, Math.toDegrees(angle), Math.round(Math.toDegrees(angle)
+                / (360.0 / FireballArt.ROTATIONS)) * (360.0 / FireballArt.ROTATIONS)};
+    }
+
+    // Test hooks: the pictures the last Fireball drawn used (file names, or "placeholder"), where its
+    // head was drawn (x, y at FLIGHT_HEIGHT, its direction and the prepared direction used, degrees),
+    // whether an explosion is playing, and how many Fireball explosions have started.
+    public String getLastFireballArt() {
+        return lastFireballArt;
+    }
+
+    public double[] getLastFireballDraw() {
+        return lastFireballDraw == null ? null : lastFireballDraw.clone();
+    }
+
+    public boolean isExplosionPlaying() {
+        return !explosions.isEmpty();
+    }
+
+    public int countExplosions() {
+        return explosions.size();
+    }
+
+    public int getExplosionsStarted() {
+        return explosionsStarted;
+    }
+
+    // The newest explosion's age in updates, or -1, and where it plays (x, y on the ground), or null.
+    public int getExplosionAge() {
+        return explosions.isEmpty() ? -1 : explosions.get(explosions.size() - 1).age()[0];
+    }
+
+    public double[] getExplosionAt() {
+        if (explosions.isEmpty()) {
+            return null;
+        }
+        Explosion newest = explosions.get(explosions.size() - 1);
+        return new double[]{newest.x(), newest.y()};
+    }
+
+    public FireballArt getFireballArt() {
+        return fireballArt;
+    }
+
+    public static int getFlightHeight() {
+        return FLIGHT_HEIGHT;
     }
 
     // What lies on the ground, drawn before the creatures so they stand in it: the fire
@@ -986,6 +1073,14 @@ public class SkillEffects {
             canvas.drawCircle((int) Math.round(ring.x() - r), (int) Math.round(ring.y() - r), size, paint);
             canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
                     new Color(255, 220, 120, (int) (240 * fade)));
+        }
+        // A Fireball explosion's ring of fire, spreading over the ground to the area's edge.
+        for (Explosion explosion : explosions) {
+            Image ring = fireballArt.ringAt(explosion.age()[0]);
+            if (ring != null) {
+                canvas.drawImage(ring, (int) Math.round(explosion.x()) - ring.getWidth(null) / 2,
+                        (int) Math.round(explosion.y()) - ring.getHeight(null) / 2);
+            }
         }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
@@ -1098,6 +1193,17 @@ public class SkillEffects {
     private void end(Projectile p) {
         lastEnd = p.position().clone();
         projectiles.remove(p);
+        // A Fireball bursts where it ends (a monster, a wall, or the end of its range); a monster's
+        // spit just stops.
+        if (p.shooter() == null) {
+            if (fireballArt.hasExplosion()) {
+                explosions.add(new Explosion(lastEnd[0], lastEnd[1], new int[]{0}));
+            } else {
+                // No explosion picture: the placeholder fire burst.
+                addBurst(lastEnd[0], lastEnd[1], FireballArt.AREA_DIAMETER / 2.0);
+            }
+            explosionsStarted++;
+        }
     }
 
     public int countProjectiles() {
