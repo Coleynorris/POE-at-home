@@ -774,7 +774,7 @@ target and the same use with one fitting support linked.
     The player reaches level 12–13 at the end of the act, so these are low priority: one spec may cover
     two of them; leave the others greyed out in the reward window.
   - Needs: F14.
-- [ ] F16 Flamewood Support (low priority)
+- [x] F16 Flamewood Support (low priority) (agent loop, 2026-11-28)
   - Values: T:skillgems r751, effect r12638, level row r77276: level 8, cost ×140 %, supports totem skills.
   - Needs: F08.
 - [ ] F17 [ART] Skill effect art from the game
