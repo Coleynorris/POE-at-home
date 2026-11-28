@@ -61,6 +61,8 @@ gem	ENDURING_CRY	GemProgression10
 gem	INTIMIDATING_CRY	GemProgression10
 gem	MELEE_SPLASH	GemProgression8
 gem	LIFETAP	GemProgression8
+#   T:skillgems r751 (SupportGemFlamewood)
+gem	FLAMEWOOD	GemProgression8
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -355,3 +357,14 @@ support	LIFETAP	3	13	11	31
 support	LIFETAP	4	17	11	37
 support	LIFETAP	5	21	12	44
 support	LIFETAP	6	25	12	51
+#   Flamewood has one more field too: support <GemType> <gem level> <PlayerLevelReq> <Avenging Flame fire
+#   damage, % of the totem's maximum life> <Avenging Flame extra radius (units)>.
+#   Flamewood: T:grantedeffectsperlevel SupportFlamewood from r77276 (PlayerLevelReq; CostMultiplier 140),
+#   T:grantedeffectstatsetsperlevel AvengingFlame r78313-r78318 (infernal_bolt_base_fire_damage_%_maximum_life,
+#   active_skill_base_area_of_effect_radius)
+support	FLAMEWOOD	1	8	80	0
+support	FLAMEWOOD	2	10	83	0
+support	FLAMEWOOD	3	13	86	0
+support	FLAMEWOOD	4	17	89	1
+support	FLAMEWOOD	5	21	92	1
+support	FLAMEWOOD	6	25	95	1

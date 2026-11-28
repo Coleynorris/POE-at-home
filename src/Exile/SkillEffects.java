@@ -141,6 +141,148 @@ public class SkillEffects {
         }
     }
 
+    // Flamewood Support's Avenging Flame: a ball of fire lobbed from the totem's head high into the air,
+    // landing on the point the attacker stood on at launch after GemType.FLAMEWOOD_FLIGHT_MILLIS (500 ms,
+    // not in the tables), where it burns every living monster within its radius. Placeholder look
+    // until F17: the ball with a trail, a faint mark where it will land, then a fire burst with a
+    // bright ring at the real radius.
+    public static final int FLAME_FLIGHT_UPDATES = GemType.FLAMEWOOD_FLIGHT_MILLIS * 60 / 1000;
+    private static final double FLAME_ARC_HEIGHT = 220;
+    private static final int FLAME_LAUNCH_HEIGHT = 120;
+    private static final int FLAME_SIZE = 40;
+    private static final int FLAME_GLOW_SIZE = 66;
+    private static final int FLAME_RING_UPDATES = 20;
+    private static final Color[] FLAME_COLOURS = {new Color(255, 250, 210), new Color(255, 200, 70),
+            new Color(255, 110, 15), new Color(200, 40, 0)};
+    private static final float[] FLAME_STOPS = {0f, 0.35f, 0.75f, 1f};
+
+    // One bolt: where it leaves and lands, its radius and fire damage, the totem it came from, the
+    // monster that set it off, and (filled in when it lands) each monster it burned with the life lost.
+    public static final class AvengingFlame {
+        private final double fromX;
+        private final double fromY;
+        private final double toX;
+        private final double toY;
+        private final double radius;
+        private final double fireDamage;
+        private final Totem totem;
+        private final Monster attacker;
+        private int updatesLeft = FLAME_FLIGHT_UPDATES;
+        private final List<Monster> burned = new ArrayList<>();
+        private final List<Double> lifeLost = new ArrayList<>();
+
+        AvengingFlame(double fromX, double fromY, double toX, double toY, double radius, double fireDamage,
+                      Totem totem, Monster attacker) {
+            this.fromX = fromX;
+            this.fromY = fromY;
+            this.toX = toX;
+            this.toY = toY;
+            this.radius = radius;
+            this.fireDamage = fireDamage;
+            this.totem = totem;
+            this.attacker = attacker;
+        }
+
+        public double getLandX() {
+            return toX;
+        }
+
+        public double getLandY() {
+            return toY;
+        }
+
+        public double getRadius() {
+            return radius;
+        }
+
+        public double getFireDamage() {
+            return fireDamage;
+        }
+
+        public Totem getTotem() {
+            return totem;
+        }
+
+        public Monster getAttacker() {
+            return attacker;
+        }
+
+        public boolean hasLanded() {
+            return updatesLeft <= 0;
+        }
+
+        public List<Monster> getBurned() {
+            return burned;
+        }
+
+        public List<Double> getLifeLost() {
+            return lifeLost;
+        }
+
+        private double progress() {
+            return 1 - (double) updatesLeft / FLAME_FLIGHT_UPDATES;
+        }
+
+        // Where it is drawn at a share of its flight: from over the totem's head down to the ground,
+        // lifted by a high arc.
+        private double[] at(double t) {
+            return new double[]{fromX + (toX - fromX) * t,
+                    fromY - FLAME_LAUNCH_HEIGHT * (1 - t) + (toY - fromY) * t - FLAME_ARC_HEIGHT * 4 * t * (1 - t)};
+        }
+    }
+
+    private record FlameRing(double x, double y, double radius, int[] left) {
+    }
+
+    private final List<AvengingFlame> flames = new ArrayList<>();
+    private final List<FlameRing> flameRings = new ArrayList<>();
+
+    // A flamewood totem launches a bolt at (toX, toY).
+    public AvengingFlame launchFlame(Totem totem, double toX, double toY, double radius, double fireDamage,
+                                     Monster attacker) {
+        AvengingFlame flame = new AvengingFlame(totem.getFeetX(), totem.getFeetY(), toX, toY, radius, fireDamage,
+                totem, attacker);
+        flames.add(flame);
+        return flame;
+    }
+
+    // Moves the bolts; one landing burns each living monster whose feet are within its radius once,
+    // for its fixed fire damage (a spell: it always hits; hitMonster deals it through the monster's
+    // defences). The player and the totems are never hit.
+    public void updateFlames(List<Monster> monsters, BiConsumer<Monster, Damage> hitMonster) {
+        for (int i = flameRings.size() - 1; i >= 0; i--) {
+            if (--flameRings.get(i).left()[0] <= 0) {
+                flameRings.remove(i);
+            }
+        }
+        for (int i = flames.size() - 1; i >= 0; i--) {
+            AvengingFlame flame = flames.get(i);
+            if (--flame.updatesLeft > 0) {
+                continue;
+            }
+            flames.remove(i);
+            flameRings.add(new FlameRing(flame.toX, flame.toY, flame.radius, new int[]{FLAME_RING_UPDATES}));
+            for (Monster monster : monsters) {
+                if (monster.isDead()
+                        || Math.hypot(monster.getFeetX() - flame.toX, monster.getFeetY() - flame.toY) > flame.radius) {
+                    continue;
+                }
+                double before = monster.getLife();
+                hitMonster.accept(monster, new Damage(0, flame.fireDamage, 0, 0));
+                flame.burned.add(monster);
+                flame.lifeLost.add(before - monster.getLife());
+            }
+        }
+    }
+
+    public int countFlames() {
+        return flames.size();
+    }
+
+    public int countFlameRings() {
+        return flameRings.size();
+    }
+
     // Shield Crush's waves. Not in the game's tables (reference F7): the spec's guesses. Three
     // waves leave the player one after the other, 0.15 s apart, each a band of the same 100
     // degree arc, reaching 90, 150 and 210 px. Each band starts this far out (0, 60, 120), so
@@ -728,6 +870,7 @@ public class SkillEffects {
         double before = totem.getLife();
         totem.countBlow(true);
         totem.takeHit(hit, shooter.getRandom());
+        totem.struckBy(shooter);
         lastTotemShot = new MonsterShot(shooter, true, hit, before - totem.getLife());
         totemShots++;
     }
@@ -759,6 +902,9 @@ public class SkillEffects {
         // with a short fading trail behind it.
         for (MagmaBall ball : balls) {
             drawBall(canvas, ball);
+        }
+        for (AvengingFlame flame : flames) {
+            drawFlame(canvas, flame);
         }
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
@@ -821,6 +967,26 @@ public class SkillEffects {
             canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
                     new Color(255, 235, 190, (int) (230 * fade)));
         }
+        // Avenging Flame: a faint red mark of its radius where a bolt in the air will land, then on
+        // landing a fire burst filling the radius with a bright rim at its edge, fading out.
+        for (AvengingFlame flame : flames) {
+            int size = (int) Math.round(flame.radius * 2);
+            int alpha = (int) (40 + 60 * flame.progress());
+            canvas.drawArcOutline(flame.toX, flame.toY, flame.radius - 2, 0, 360, 3f, new Color(255, 90, 20, alpha));
+            canvas.drawArc((int) Math.round(flame.toX - flame.radius), (int) Math.round(flame.toY - flame.radius), size,
+                    size, 0, 360, new Color(255, 80, 10, alpha / 4));
+        }
+        for (FlameRing ring : flameRings) {
+            double fade = Math.min(1, 1.6 * ring.left()[0] / FLAME_RING_UPDATES);
+            float r = (float) ring.radius();
+            Paint paint = new RadialGradientPaint((float) ring.x(), (float) ring.y(), r, new float[]{0f, 0.4f, 0.85f, 1f},
+                    new Color[]{new Color(255, 235, 150, (int) (210 * fade)), new Color(255, 130, 20, (int) (170 * fade)),
+                            new Color(210, 45, 0, (int) (120 * fade)), new Color(150, 20, 0, (int) (60 * fade))});
+            int size = Math.round(r * 2);
+            canvas.drawCircle((int) Math.round(ring.x() - r), (int) Math.round(ring.y() - r), size, paint);
+            canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
+                    new Color(255, 220, 120, (int) (240 * fade)));
+        }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
             float r = (float) b.radius();
@@ -848,6 +1014,23 @@ public class SkillEffects {
         canvas.drawCircle(x - MAGMA_GLOW_SIZE / 2, y - MAGMA_GLOW_SIZE / 2, MAGMA_GLOW_SIZE, MAGMA_GLOW);
         canvas.drawCircle(x - MAGMA_SIZE / 2, y - MAGMA_SIZE / 2, MAGMA_SIZE,
                 new RadialGradientPaint(x, y, MAGMA_SIZE / 2f, MAGMA_STOPS, MAGMA_COLOURS));
+    }
+
+    // An Avenging Flame in the air: a fading trail of fire behind it, its glow, and a bright ball.
+    private static void drawFlame(Canvas canvas, AvengingFlame flame) {
+        double t = flame.progress();
+        for (int i = TRAIL_STEPS.length - 1; i >= 0; i--) {
+            double[] at = flame.at(Math.max(0, t - TRAIL_STEPS[i]));
+            int size = (int) (FLAME_SIZE * (0.9 - 0.2 * i));
+            canvas.drawCircle((int) at[0] - size / 2, (int) at[1] - size / 2, size,
+                    new Color(255, 120 - 25 * i, 10, 130 - 35 * i));
+        }
+        double[] at = flame.at(t);
+        int x = (int) at[0];
+        int y = (int) at[1];
+        canvas.drawCircle(x - FLAME_GLOW_SIZE / 2, y - FLAME_GLOW_SIZE / 2, FLAME_GLOW_SIZE, new Color(255, 120, 20, 100));
+        canvas.drawCircle(x - FLAME_SIZE / 2, y - FLAME_SIZE / 2, FLAME_SIZE,
+                new RadialGradientPaint(x, y, FLAME_SIZE / 2f, FLAME_STOPS, FLAME_COLOURS));
     }
 
     // One step (13 px for a skill's projectile), tested at its middle and its end so a thin

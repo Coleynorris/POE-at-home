@@ -374,6 +374,10 @@ public class Monster extends Creature implements Damageable {
         }
         if (landed) {
             target.takeHit(rollHit(), random);
+            // A flamewood totem answers the hit with Avenging Flame (Flamewood Support).
+            if (target instanceof Totem totem) {
+                totem.struckBy(this);
+            }
         }
     }
 

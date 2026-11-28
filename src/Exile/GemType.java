@@ -118,7 +118,27 @@ public enum GemType {
     // r70523). Value: support_lifetap_damage_+%_final_while_buffed; second value:
     // support_lifetap_spent_life_threshold. Tags as T:gemeffects r891 shows them.
     LIFETAP("Lifetap Support", SocketColour.RED, "lifetap", 300, tags(SkillTag.ATTACK, SkillTag.SPELL),
-            tags(SkillTag.DURATION), 10);
+            tags(SkillTag.DURATION), 10),
+    // Flamewood: T:grantedeffects r12638 SupportFlamewood, allowed types SummonsTotem (our Totem tag: Decoy
+    // Totem; not Totemable skills such as Leap Slam or Vitality); cost multiplier 140 at every level
+    // (T:grantedeffectsperlevel from r77276). A supported totem hit by an enemy launches Avenging Flame
+    // at it (Totem.struckBy, SkillEffects.launchFlame). Value: the bolt's fire damage as a % of the
+    // totem's maximum life; second value: its extra radius in units (T:grantedeffectstatsetsperlevel
+    // AvengingFlame r78313-r78318). Tags as T:gemeffects SupportFlamewood shows them.
+    FLAMEWOOD("Flamewood Support", SocketColour.RED, "flamewood", 140, tags(SkillTag.TOTEM),
+            tags(SkillTag.TOTEM, SkillTag.SPELL, SkillTag.AREA, SkillTag.FIRE, SkillTag.PROJECTILE, SkillTag.TRIGGER), 80);
+
+    // Avenging Flame's constants: its base radius (T:grantedeffectstatsets AvengingFlame ConstantStatsValues
+    // [13], active_skill_base_area_of_effect_radius, units) and the cooldown between two bolts of one totem
+    // (T:grantedeffectsperlevel AvengingFlame r78981 Cooldown). How long a bolt flies is not in the tables
+    // (reference F5): 500 ms, the spec's guess.
+    public static final int FLAMEWOOD_RADIUS_UNITS = 13;
+    public static final int FLAMEWOOD_COOLDOWN_MILLIS = 1000;
+    public static final int FLAMEWOOD_FLIGHT_MILLIS = 500;
+    // Its tag line's order (T:gemeffects SupportFlamewood GemTags: totem, spell, area, fire, projectile,
+    // trigger; strength and grants_active_skill are not shown).
+    private static final List<SkillTag> FLAMEWOOD_TAG_ORDER = List.of(SkillTag.TOTEM, SkillTag.SPELL, SkillTag.AREA,
+            SkillTag.FIRE, SkillTag.PROJECTILE, SkillTag.TRIGGER);
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -382,6 +402,11 @@ public enum GemType {
         if (this == LIFETAP) {
             return true;
         }
+        // Flamewood supports only the skills that summon a totem (SummonsTotem): its bolt is the
+        // totem's, so the totem's "no damage" doesn't matter.
+        if (this == FLAMEWOOD) {
+            return skillTags.contains(SkillTag.TOTEM);
+        }
         // A guard skill or a totem deals no damage (base_deal_no_damage): none of the supports here,
         // all made for damage, works on it (Added Fire Damage would otherwise match its Spell tag,
         // Increased Area of Effect Decoy Totem's Area tag, which only sizes its taunt in the game).
@@ -447,6 +472,15 @@ public enum GemType {
                         "Gain Lifetap for " + LIFETAP_BUFF_MILLIS / 1000 + " seconds when you spend "
                                 + lifetapThreshold(level) + " Life",
                         value + "% more Damage while you have Lifetap");
+            }
+            if (this == FLAMEWOOD) {
+                // The game's stat texts are not dumped: each fact of the stats in words close to
+                // poewiki's (unverified wording); the radius in the game's units.
+                return List.of(levelLine, cost, "Supported Skills' Totems trigger Avenging Flame when hit by an Enemy",
+                        "Avenging Flame deals " + value + "% of the Totem's maximum Life as Fire Damage",
+                        String.format(java.util.Locale.ROOT, "Avenging Flame has a %.2f second Cooldown",
+                                FLAMEWOOD_COOLDOWN_MILLIS / 1000.0),
+                        "Avenging Flame Area of Effect Radius: " + flamewoodRadiusUnits(level));
             }
             return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
         }
@@ -810,6 +844,21 @@ public enum GemType {
         return threshold > 0 ? threshold : 23;
     }
 
+    // Flamewood's Avenging Flame radius at a level: 13 units plus the level's extra units (0 at levels 1
+    // to 3, 1 at 4 to 6), and in px at Player.PIXELS_PER_UNIT (TODO R1's scale, unverified).
+    public static int flamewoodRadiusUnits(int level) {
+        return FLAMEWOOD_RADIUS_UNITS + (int) FLAMEWOOD.getSecondValue(level);
+    }
+
+    public static double flamewoodRadius(int level) {
+        return flamewoodRadiusUnits(level) * Player.PIXELS_PER_UNIT;
+    }
+
+    // Its damage share at a level, percent of the totem's maximum life (80 when the file has no row).
+    public static double flamewoodDamagePercent(int level) {
+        return FLAMEWOOD.getValue(level);
+    }
+
     // Melee Splash's radius at a level, px: the level 1 radius times (1 + the level's more area %).
     public static double meleeSplashRadius(int level) {
         return MELEE_SPLASH_RADIUS * (1 + MELEE_SPLASH.getValue(level) / 100);
@@ -836,7 +885,8 @@ public enum GemType {
                 : this == VITALITY ? VITALITY_TAG_ORDER
                 : this == ENDURING_CRY ? ENDURING_CRY_TAG_ORDER
                 : this == INTIMIDATING_CRY ? INTIMIDATING_CRY_TAG_ORDER
-                : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER : shownTags;
+                : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER
+                : this == FLAMEWOOD ? FLAMEWOOD_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {
                 line.append(", ");

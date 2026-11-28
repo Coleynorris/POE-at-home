@@ -14,8 +14,10 @@ public enum SkillTag {
     // (same row): only listed.
     // WARCRY: a cast that taunts the monsters around the player and gives a buff by the monster power
     // nearby (Enduring Cry, Intimidating Cry; T:activeskills r20, r1278 ActiveSkillTypes Warcry).
+    // TRIGGER: a gem whose skill is set off by something else (Flamewood Support's Avenging Flame;
+    // T:gemeffects SupportFlamewood GemTags trigger): only shown on its tag line.
     ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN,
-    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY;
+    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER;
 
     public String getDisplayName() {
         String name = name();

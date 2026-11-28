@@ -30,6 +30,7 @@ public abstract class SupportedSkill implements Skill {
             case ANCESTRAL_CALL -> new AncestralCall(skill, supportGem);
             case MELEE_SPLASH -> new MeleeSplash(skill, supportGem);
             case LIFETAP -> new Lifetap(skill, supportGem);
+            case FLAMEWOOD -> new Flamewood(skill, supportGem);
             default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
@@ -280,6 +281,19 @@ public abstract class SupportedSkill implements Skill {
                 stats.multiplyDamage(1 + value() / 100);
                 stats.lifetapApplied = true;
             }
+        }
+    }
+
+    // The totem this cast puts down becomes a flamewood totem of this gem's level: the numbers only
+    // carry the level, ZoneScene.finishCast gives it to the totem (the gem is read when the cast starts).
+    private static class Flamewood extends SupportedSkill {
+        Flamewood(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            stats.flamewoodLevel = level();
         }
     }
 

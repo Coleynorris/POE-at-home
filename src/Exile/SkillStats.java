@@ -63,6 +63,9 @@ public class SkillStats {
     public int lifetapThreshold;
     public double lifetapDamage;
     public boolean lifetapApplied;
+    // Flamewood: the level of the linked Flamewood gem (0: none). The totem this cast puts down
+    // launches Avenging Flame at the enemies that hit it (Totem.struckBy).
+    public int flamewoodLevel;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -134,6 +137,7 @@ public class SkillStats {
         copy.lifetapThreshold = lifetapThreshold;
         copy.lifetapDamage = lifetapDamage;
         copy.lifetapApplied = lifetapApplied;
+        copy.flamewoodLevel = flamewoodLevel;
         return copy;
     }
 

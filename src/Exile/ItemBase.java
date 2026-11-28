@@ -100,6 +100,9 @@ public enum ItemBase {
     // Art/2DItems/Gems/Support/Splash.dds and r9872 Art/2DItems/Gems/Support/LifeTap.dds.
     MELEE_SPLASH_GEM(GemType.MELEE_SPLASH),
     LIFETAP_GEM(GemType.LIFETAP),
+    // The Caged Brute's last support gem (T:questrewards r99): T:baseitemtypes r2399 SupportGemFlamewood
+    // (DropLevel 8), picture T:itemvisualidentity SupportFlamewood Art/2DItems/Gems/Support/Flamewood.dds.
+    FLAMEWOOD_GEM(GemType.FLAMEWOOD),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

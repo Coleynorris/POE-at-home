@@ -341,6 +341,8 @@ public class ZoneScene extends Scene {
     private Totem lastTotem;
     private int totemsPlaced;
     private boolean lastTotemRefused;
+    // Flamewood: the last Avenging Flames launched in this zone (test hook; one per second at most per totem).
+    private final List<SkillEffects.AvengingFlame> avengingFlames = new java.util.ArrayList<>();
     // Warcries: what the last one did at the end of its cast (a test hook), how many ended, and the
     // ring's colours on the ground (the skill's colour: warm for Enduring Cry, red for Intimidating Cry).
     private Player.WarcryUse lastWarcry;
@@ -612,6 +614,8 @@ public class ZoneScene extends Scene {
             hitMonster(monster, hit, stats);
             return true;
         });
+        // Flamewood's Avenging Flames: a spell's hit, it never misses; a kill is the player's.
+        effects.updateFlames(instance.getMonsters(), this::damage);
         updatePortalCast();
         endStage(0);
         updateMovement();
@@ -2394,7 +2398,41 @@ public class ZoneScene extends Scene {
         } else {
             lastTotem = player.placeTotem(pendingSkill.getGem(), totemX, totemY);
             totemsPlaced++;
+            // With Flamewood linked when the cast started, the totem answers enemy hits with Avenging Flame.
+            if (pendingStats != null && pendingStats.flamewoodLevel > 0) {
+                lastTotem.makeFlamewood(pendingStats.flamewoodLevel, this::launchAvengingFlame);
+            }
         }
+    }
+
+    // Flamewood: a totem hit by `attacker` launches Avenging Flame at the point the attacker stands on
+    // now (the tables only say "on a target": reference F5, unverified). Its fire damage is the gem
+    // level's share of the totem's maximum life (not its current life), the same for every monster in
+    // the radius (the stat has no spread); its radius is 13 units plus the level's extra units.
+    private void launchAvengingFlame(Totem totem, Monster attacker) {
+        int level = totem.getFlamewoodLevel();
+        double fire = GemType.flamewoodDamagePercent(level) / 100 * totem.getMaximumLife();
+        SkillEffects.AvengingFlame flame = effects.launchFlame(totem, attacker.getFeetX(), attacker.getFeetY(),
+                GemType.flamewoodRadius(level), fire, attacker);
+        avengingFlames.add(flame);
+        // Only the recent ones are kept for the hooks.
+        if (avengingFlames.size() > 100) {
+            avengingFlames.remove(0);
+        }
+    }
+
+    // Test hook: every Avenging Flame launched in this zone, oldest first (where each lands, its radius,
+    // its damage, and once landed the monsters it burned with the life each lost).
+    public List<SkillEffects.AvengingFlame> getAvengingFlames() {
+        return avengingFlames;
+    }
+
+    public int countFlamesInFlight() {
+        return effects.countFlames();
+    }
+
+    public int countFlameRings() {
+        return effects.countFlameRings();
     }
 
     // Test hooks: what the last warcry did at the end of its cast (null before the first), and how

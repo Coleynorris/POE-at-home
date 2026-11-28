@@ -58,6 +58,19 @@ public class Totem extends StaticActor implements Damageable {
     private int blowsAimed;
     private int blowsLanded;
     private double damageTaken;
+    // Flamewood Support: the gem's level (0: a plain totem), what launches its Avenging Flame
+    // (ZoneScene), the updates left before the trigger is ready again, the bolts launched, and the
+    // enemy hits that came while the trigger was cooling down.
+    private int flamewoodLevel;
+    private FlameLauncher launcher;
+    private int triggerUpdatesLeft;
+    private int boltsLaunched;
+    private int hitsDuringCooldown;
+
+    // Launches one Avenging Flame from this totem at the monster that hit it.
+    public interface FlameLauncher {
+        void launch(Totem totem, Monster attacker);
+    }
 
     // level: the player's level when it was cast; lifeBonus: the gem's totem_life_+%.
     public Totem(Player owner, double feetX, double feetY, int level, int lifeBonus, int durationMillis) {
@@ -94,8 +107,35 @@ public class Totem extends StaticActor implements Damageable {
         return MonsterStats.level(Math.max(1, Math.min(last, level))).life();
     }
 
-    // One update: its time runs down; at 0 it expires.
+    // A totem cast with Flamewood linked (ZoneScene.finishCast): from now on an enemy's hit sets off
+    // Avenging Flame through `launcher`.
+    public void makeFlamewood(int gemLevel, FlameLauncher launcher) {
+        this.flamewoodLevel = gemLevel;
+        this.launcher = launcher;
+    }
+
+    // An enemy's hit has landed on it (a monster's blow in reach or its shot; after takeHit). A
+    // flamewood totem whose trigger is ready launches one Avenging Flame at that monster and starts the
+    // 1000 ms cooldown, shared by every monster hitting it; a hit during the cooldown sets off nothing.
+    // The hit that kills it still triggers when ready (the tables don't say: reference F6, unverified).
+    public void struckBy(Monster attacker) {
+        if (flamewoodLevel <= 0 || launcher == null || expired || removed) {
+            return;
+        }
+        if (triggerUpdatesLeft > 0) {
+            hitsDuringCooldown++;
+            return;
+        }
+        triggerUpdatesLeft = GemType.FLAMEWOOD_COOLDOWN_MILLIS * UPDATES_PER_SECOND / 1000;
+        boltsLaunched++;
+        launcher.launch(this, attacker);
+    }
+
+    // One update: its trigger cools down, its time runs down; at 0 it expires.
     public void update() {
+        if (triggerUpdatesLeft > 0) {
+            triggerUpdatesLeft--;
+        }
         if (isDead()) {
             return;
         }
@@ -347,5 +387,27 @@ public class Totem extends StaticActor implements Damageable {
 
     public double getDamageTaken() {
         return damageTaken;
+    }
+
+    // Test hooks for Flamewood: the gem's level (0: none), whether the trigger is ready and the ms
+    // of cooldown left, the bolts launched, and the hits that came during the cooldown.
+    public int getFlamewoodLevel() {
+        return flamewoodLevel;
+    }
+
+    public boolean isTriggerReady() {
+        return flamewoodLevel > 0 && triggerUpdatesLeft == 0;
+    }
+
+    public int getTriggerMillisLeft() {
+        return triggerUpdatesLeft * 1000 / UPDATES_PER_SECOND;
+    }
+
+    public int getBoltsLaunched() {
+        return boltsLaunched;
+    }
+
+    public int getHitsDuringCooldown() {
+        return hitsDuringCooldown;
     }
 }
