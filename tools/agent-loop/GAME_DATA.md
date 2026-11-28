@@ -94,6 +94,12 @@ topologies, weapontypes, words, worldareas.
   | `trim_sheet.py`, `splice_sheets.py` | crop / join sprite sheets |
   | `make_blend.py`, `blender_check.py` | Blender helpers for checking exports |
 
+## Real gameplay frames (QA items, and any look that no wiki picture shows)
+`python -X utf8 tools/agent-loop/video-frames.py search "<query>"` lists YouTube videos;
+`video-frames.py frames <id> <start> <end> [every]` saves still frames of that part (PNG, cached
+in `runs/.web-cache/video`) and prints their paths. Uses yt-dlp and ffmpeg (installed with winget).
+PoE 1 footage of the same place only; write the video id and time of each frame you use.
+
 ## Rules for agents
 - Run the tools read-only. Don't write into the game folder, and don't launch or
   inject into the running game client (no memory reading, no input automation).

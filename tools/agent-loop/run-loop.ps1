@@ -373,6 +373,7 @@ foreach ($shell in 'Bash', 'PowerShell') {
     $implementerTools += @(
         "${shell}(python -X utf8 C:/Projects/poe-extract/scripts/lookup.py:*)",
         "${shell}(python -X utf8 C:/Projects/poe-extract/scripts/cut_ui_piece.py:*)",
+        "${shell}(python -X utf8 tools/agent-loop/video-frames.py:*)", "${shell}(python -X utf8 tools/agent-loop/web-cache.py:*)",
         "${shell}(git status:*)", "${shell}(git diff:*)", "${shell}(git log:*)", "${shell}(git show:*)")
 }
 $implementerTools += @('Bash(ls:*)', 'Bash(cat:*)', 'PowerShell(Get-ChildItem:*)', 'PowerShell(Get-Content:*)')
@@ -593,7 +594,9 @@ function Invoke-Review($reviewer, $request, $verdictPath) {
 function Invoke-ClaudeReview($request) {
     $tools = @('Read', 'Glob', 'Grep', 'Write', 'WebSearch') + @($implementerTools | Where-Object { $_ -match 'lookup\.py' })
     foreach ($shell in 'Bash', 'PowerShell') {
-        foreach ($form in 'tools/agent-loop/web-cache.py', "$loop/web-cache.py".Replace('\', '/')) { $tools += "${shell}(python -X utf8 ${form}:*)" }
+        foreach ($script in 'web-cache.py', 'video-frames.py') {
+            foreach ($form in "tools/agent-loop/$script", "$loop/$script".Replace('\', '/')) { $tools += "${shell}(python -X utf8 ${form}:*)" }
+        }
     }
     $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.", '--model', $ReviewerModel,
         '--permission-mode', 'acceptEdits', '--allowedTools', ($tools -join ','),

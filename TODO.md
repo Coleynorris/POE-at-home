@@ -238,6 +238,8 @@ paused.
 5. Gems from the act's quests and Nessa's shop: F04, F06, F07, F08, F09, F10, F11, F12, F13, F16, F17.
 6. Screens: G01, G02, G03, G04, G05, G06.
 7. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
+8. QA against the real game, only once 1–7 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
+   QA05, QA06, QA07, QA08. When these are done the loop stops.
 
 ## Steps (to do)
 
@@ -1215,6 +1217,53 @@ Rules for every item of this phase:
     each value next to the table value read at build time.
   - Matches when: `notes.txt` ends with "mismatches = 0", or lists them.
   - Needs: everything built so far.
+
+### Phase QA — Look and feel against the real game (after every feature above, user 2026-11-27)
+
+Shared rule for every QA item: capture our game in the same place and moment, find the same view in
+the real PoE 1 (references in this order: the game's own files and art, then still frames from
+gameplay videos with `tools/agent-loop/video-frames.py`, then wiki pictures and Reddit screenshots
+through `web-cache.py`), and fix everything that differs and can be fixed. A difference is anything
+a player would notice: wrong or placeholder art (drawn shapes instead of the game's texture), size on
+screen, colour and lighting, position, font, timing, speed, missing effects. The spec lists each
+difference found as one AC. Drawn placeholders are replaced by the game's own art
+(`export_doodads.py` / `smd_to_gltf.py` → `make_sprites.py` / `make_doodad_sprites.py`, as was
+done for `barrel1old`). A difference that needs something not available (a model that can't be
+exported, a sound bank that can't be unpacked) is written in the item's notes, not faked.
+`notes.txt` names the video id and time of every reference frame used. Matches when: each capture is
+shown next to its reference frame, and the reviewers find no difference left that the spec didn't
+list as allowed.
+
+- [ ] QA01 Chests and the stash with the game's own art
+  - Game: the Large Chest on the Strand and the town stash are drawn rectangles
+    (`Container.chestPicture`), not the game's models. Take their meshes and textures from the game
+    files (T:chests row of the Strand's Large Chest; the town stash's object) and render them like the
+    barrel, closed and open, from the game's camera angle and lighting.
+  - Matches when: screenshots of the chest closed, open with its label, and the stash, each next to a
+    video frame of the same object.
+  - Needs: nothing.
+- [ ] QA02 The Twilight Strand: ground, water, cliffs, decorations, darkness and light, camera zoom
+  - Matches when: five or more spots along the beach (start, the exile, the Large Chest, Hillock, the
+    town exit) next to frames of the same spots.
+- [ ] QA03 Lioneye's Watch: buildings, walls, NPC places and poses, waypoint, stash, lighting
+  - Matches when: the town's entrance, each NPC, the waypoint and the stash next to frames.
+- [ ] QA04 The Marauder and the monsters: size on screen, animations, walking and attack speed, hit and
+  death effects, name plates and life bars (Zombies, Drowned, Sand Spitter, Hillock, magic and rare packs)
+  - Matches when: frame sequences of walking, attacking, a kill and the Hillock fight next to frames of
+    the same moments; speeds measured in both (pixels per second, attacks per second).
+- [ ] QA05 The HUD: life and mana globes, flasks, skill bar, XP bar, minimap, buff icons, ground labels
+  of items and currency (colours, fonts, sizes)
+  - Matches when: the full HUD at the same resolution next to a frame, and a ground full of labelled
+    drops next to one.
+- [ ] QA06 Every panel: inventory, character panel, passive tree, stash, vendors, world panel, quest
+  journal, Escape menu, tooltips, speech panels
+  - Matches when: each panel open next to a frame of the same panel.
+- [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
+  - Matches when: each skill's frames next to frames of the same skill in a video.
+- [ ] QA08 The first ten minutes as one run: from waking on the beach to talking to Nessa, compared
+  with one full video of the same run (monster count and spacing, drops, pace, sounds and music cues)
+  - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.
+  - Needs: QA01–QA07.
 
 ### Checks by the user (the planner skips these)
 

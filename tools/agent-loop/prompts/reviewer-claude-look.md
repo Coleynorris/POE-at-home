@@ -22,7 +22,7 @@ plainly see it (an exception on screen, a number that is clearly wrong).
   `differences_from_game`.
 
 ## Commands
-The only command you can run is `web-cache.py` (below); any other is refused and ends your
+The only commands you can run are `web-cache.py` and `video-frames.py` (below); any other is refused and ends your
 review. Read the screenshots with the Read tool, once each. To look closer at one area, don't
 open the screenshot again: `web-cache.py zoom <screenshot path> x y width height` saves an
 enlarged crop and prints its path.
@@ -36,6 +36,12 @@ review fetched before on disk, so asking again costs nothing:
   with Read.
 WebSearch is there for what the wiki doesn't have (Reddit, YouTube, patch notes): its results
 aren't cached, so use it last.
+
+**Real gameplay frames.** `python -X utf8 tools/agent-loop/video-frames.py search "<query>"`
+lists YouTube videos (id, length, title); `video-frames.py frames <id> <start> <end> [every]`
+saves still frames of that part (cached) and prints their paths: open them with Read. Use them
+for QA items and whenever no wiki picture shows the moment; PoE 1 footage of the same place
+only, and name the video id and time in your verdict.
 
 ## Budget: at most 20 tool calls
 The spec, the reference, the summary and the notes are copied at the end of this file: don't
