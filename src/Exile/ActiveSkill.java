@@ -50,7 +50,7 @@ public class ActiveSkill implements Skill {
             return result;
         }
         if (type.requiresShield()) {
-            // Shield Crush: the gem's own damage plus its per-15 damage for each full 15 of the
+            // Shield Crush and Shield Charge: the gem's own damage plus its per-15 damage for each full 15 of the
             // shield's armour and evasion; the main hand's weapon damage is not used. Its speed
             // is the main hand's (or bare hands') attack time, as any attack.
             int[] range = shieldCrushRange(type, level, shieldDefence(player));
@@ -59,8 +59,16 @@ public class ActiveSkill implements Skill {
             result.maxPhysical = range[1] * multiplier;
             result.usesPerSecond = player.getAttacksPerSecond() * (1 + type.getAttackSpeedChange(level) / 100)
                     * stats.get(Stat.ATTACK_SPEED) / 100;
-            result.shieldWaves = true;
-            result.extraRadiusUnits = type.getExtraRadius(level);
+            if (type.isMovement()) {
+                // Shield Charge: the same shield damage, used by a charge. Its attack time (500 ms) is
+                // only shown: the charge lasts as long as its run (ZoneScene.updateCharge).
+                result.charge = true;
+                result.chargeSpeedBonus = type.getMovementSpeedBonus(level);
+                result.usesPerSecond = 1000.0 / GemType.CHARGE_ATTACK_TIME_MILLIS * stats.get(Stat.ATTACK_SPEED) / 100;
+            } else {
+                result.shieldWaves = true;
+                result.extraRadiusUnits = type.getExtraRadius(level);
+            }
         } else if (type.getTags().contains(SkillTag.ATTACK)) {
             // The weapon's attack, or the class's bare hands (Characters table).
             double min = player.getExactAttackMinDamage();
@@ -96,7 +104,7 @@ public class ActiveSkill implements Skill {
         return result;
     }
 
-    // A Shield Crush hit's damage before any modifier (min, max) for a shield with this much
+    // A Shield Crush (or Shield Charge) hit's damage before any modifier (min, max) for a shield with this much
     // armour and evasion: the level's base damage plus floor(defence / 15) times its per-15 damage.
     public static int[] shieldCrushRange(GemType type, int level, double shieldDefence) {
         int steps = (int) Math.floor(shieldDefence / GemType.SHIELD_CRUSH_ARMOUR_STEP);

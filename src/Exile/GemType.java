@@ -28,6 +28,13 @@ public enum GemType {
     // armour (T:grantedeffectstatsetsperlevel r71325, DamageEffectiveness 0). Three waves (ZoneScene).
     SHIELD_CRUSH("Shield Crush", SocketColour.RED, "shield_crush", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.AREA, SkillTag.PHYSICAL), 7, 100, 0, 0, 4, 6),
+    // Breaking Some Eggs' second reward (T:questrewards r73; T:skillgems r16, strength; T:grantedeffects
+    // r216 ShieldCharge; T:activeskills r16 shield_charge, ActiveSkillTypes Attack, RequiresShield, Melee,
+    // Area, Movement, Travel, Physical). The player rushes toward the cursor (Dash, ZoneScene.startCharge),
+    // pushing and hitting monsters on the way with the shield's damage, as Shield Crush's
+    // (T:grantedeffectstatsetsperlevel r2540, DamageEffectiveness 0). Numbers per level in gem_levels.txt.
+    SHIELD_CHARGE("Shield Charge", SocketColour.RED, "shield_charge", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.AREA, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.PHYSICAL), 6, 100, 0, 0, 9, 13),
     // The Marauder's reward of Breaking Some Eggs (T:questrewards r48; T:skillgems r395, strength;
     // T:grantedeffects r10973 QuickGuard, CastTime 0; T:activeskills r1491 steelskin). A guard
     // buff used at once: it deals no damage (base_deal_no_damage), and takes part of the hits'
@@ -166,6 +173,33 @@ public enum GemType {
     // Its tag line's order (spec 055; T:gemeffects r288 lists totem, spell, area).
     private static final List<SkillTag> DECOY_TOTEM_TAG_ORDER = List.of(SkillTag.SPELL, SkillTag.TOTEM,
             SkillTag.DURATION, SkillTag.AREA, SkillTag.COOLDOWN);
+
+    // Shield Charge's constant stats (T:grantedeffectstatsets r216 ConstantStatsValues [75, 100]): up
+    // to this much more damage (shield_charge_damage_+%_maximum) and this much lower stun threshold
+    // (shield_charge_scaling_stun_threshold_reduction_+%_at_maximum_range) at the maximum distance, in
+    // a straight line from none at the start (the line is the spec's reading, unverified).
+    public static final int CHARGE_DAMAGE_AT_MAXIMUM = 100;
+    public static final int CHARGE_STUN_REDUCTION_AT_MAXIMUM = 75;
+    // Its attack time (T:grantedeffectsperlevel r2562-r2567 AttackTime 500, every level): only logged,
+    // the charge lasts as long as its run takes.
+    public static final int CHARGE_ATTACK_TIME_MILLIS = 500;
+    // How far a charge goes at most: not in the rows read (reference F5): the spec's 60 units, which
+    // at 8.7 px a unit make 522 px, rounded to the spec's 520 px (unverified). A use that would move
+    // less than CHARGE_SHORTEST px is refused (spec 056).
+    public static final int CHARGE_MAXIMUM_UNITS = 60;
+    public static final double CHARGE_MAXIMUM_DISTANCE = 520;
+    public static final double CHARGE_SHORTEST = 40;
+    // How far a monster in the way is pushed aside, and the radius of the slam at the end (spec 056,
+    // unverified: not in the tables).
+    public static final double CHARGE_PUSH = 60;
+    public static final double CHARGE_SLAM_RADIUS = 70;
+    // The game's description (T:activeskills r16 Description), shortened to its first and last sentence.
+    public static final String SHIELD_CHARGE_DESCRIPTION = "Charges at a targeted location or enemy, pushing away "
+            + "enemies in your path. The further you travel, the more damage you deal, and the greater your chance "
+            + "of stunning enemies.";
+    // Its tag line's order (T:gemeffects r38 GemTags: attack, melee, area, movement, travel, physical).
+    private static final List<SkillTag> SHIELD_CHARGE_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.AREA, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.PHYSICAL);
 
     private final String displayName;
     private final SocketColour colour;
@@ -321,6 +355,19 @@ public enum GemType {
             }
             return lines;
         }
+        if (this == SHIELD_CHARGE) {
+            // The header lines as Shield Crush's (wording close to poewiki's, unverified); the shield
+            // line in Shield Crush's words.
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Attack Time: %.2f sec", CHARGE_ATTACK_TIME_MILLIS / 1000.0),
+                    String.format(java.util.Locale.ROOT, "Critical Strike Chance: %.2f%%", SHIELD_CRUSH_CRIT_CHANCE),
+                    "Movement Speed: +" + getMovementSpeedBonus(level) + "%",
+                    "Added Physical Damage: " + getMinDamage(level) + "-" + getMaxDamage(level) + " (shield)",
+                    "Adds " + getMinPerArmour(level) + " to " + getMaxPerArmour(level)
+                            + " Physical Damage per 15 Armour or Evasion Rating on Shield"));
+            lines.addAll(wrapped(SHIELD_CHARGE_DESCRIPTION, 68));
+            return lines;
+        }
         String damageLine = String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level));
         if (this == GROUND_SLAM) {
             // The stat lines' wording is the game's (metadata/statdescriptions/
@@ -381,8 +428,8 @@ public enum GemType {
         return row == null || row.maxDamage() == 0 ? maxDamage : row.maxDamage();
     }
 
-    // Shield Crush: the damage added per 15 of the shield's armour, and the units added to the
-    // waves' radius (0 for any other gem).
+    // Shield Crush and Shield Charge: the damage added per 15 of the shield's armour; Shield Crush:
+    // the units added to the waves' radius (0 for any other gem).
     public int getMinPerArmour(int level) {
         GemLevels.Row row = GemLevels.row(this, level);
         return row == null ? 0 : row.minPerArmour();
@@ -433,6 +480,32 @@ public enum GemType {
         return !support && tags.contains(SkillTag.TOTEM);
     }
 
+    // Shield Charge: the more movement speed of its charge at a level, percent (base_movement_velocity_+%;
+    // 0 for any other skill).
+    public int getMovementSpeedBonus(int level) {
+        return GemLevels.movementSpeedBonus(this, level);
+    }
+
+    // Shield Charge's damage multiplier for a hit after the charge has gone this far (px): 1 at the
+    // start, 1 + 100 / 100 = 2 at the maximum distance (and beyond), in a straight line.
+    public static double chargeDamageMultiplier(double travelled) {
+        return 1 + CHARGE_DAMAGE_AT_MAXIMUM / 100.0 * chargeShare(travelled);
+    }
+
+    // ... and how much lower (percent) the struck monster's stun threshold is: 0 to 75.
+    public static double chargeStunReduction(double travelled) {
+        return CHARGE_STUN_REDUCTION_AT_MAXIMUM * chargeShare(travelled);
+    }
+
+    private static double chargeShare(double travelled) {
+        return Math.max(0, Math.min(1, travelled / CHARGE_MAXIMUM_DISTANCE));
+    }
+
+    // A skill that moves the player along a line when used (Shield Charge: Dash).
+    public boolean isMovement() {
+        return !support && tags.contains(SkillTag.MOVEMENT);
+    }
+
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.
     public boolean isInstant() {
         return !support && tags.contains(SkillTag.INSTANT);
@@ -440,7 +513,7 @@ public enum GemType {
 
     // Skills that can only be used with a shield in the off hand (ActiveSkillTypes RequiresShield).
     public boolean requiresShield() {
-        return this == SHIELD_CRUSH;
+        return this == SHIELD_CRUSH || this == SHIELD_CHARGE;
     }
 
     // True if the skill can be used with a main hand of this item class (Player.getWeaponClass;
@@ -503,7 +576,8 @@ public enum GemType {
     public String tagLine() {
         StringBuilder line = new StringBuilder();
         // The tags in the gem's own order where it differs from the enum's (Decoy Totem).
-        Iterable<SkillTag> ordered = this == DECOY_TOTEM ? DECOY_TOTEM_TAG_ORDER : shownTags;
+        Iterable<SkillTag> ordered = this == DECOY_TOTEM ? DECOY_TOTEM_TAG_ORDER
+                : this == SHIELD_CHARGE ? SHIELD_CHARGE_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {
                 line.append(", ");
@@ -564,6 +638,24 @@ public enum GemType {
 
     public double getValue() {
         return value;
+    }
+
+    // A long text cut at spaces into lines of at most `width` characters (the tooltip box doesn't
+    // wrap its lines itself).
+    private static List<String> wrapped(String text, int width) {
+        List<String> lines = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (line.length() > 0 && line.length() + 1 + word.length() > width) {
+                lines.add(line.toString());
+                line.setLength(0);
+            }
+            line.append(line.length() == 0 ? "" : " ").append(word);
+        }
+        if (line.length() > 0) {
+            lines.add(line.toString());
+        }
+        return lines;
     }
 
     private static String ordinal(int number) {

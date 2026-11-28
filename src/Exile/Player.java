@@ -286,6 +286,8 @@ public class Player extends Creature implements Damageable {
     // one takes the oldest away (W:Totem, reference F6, unverified in the tables).
     public static final int TOTEM_LIMIT = 1;
     private final java.util.List<Totem> totems = new java.util.ArrayList<>();
+    // The movement skill's run going on now, or null (startDash).
+    private Dash dash;
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
@@ -551,6 +553,7 @@ public class Player extends Creature implements Damageable {
     // Comes back to life at (x, y) with full life and mana. Flask charges and experience
     // stay as they are (no experience is lost on death in Acts 1 to 5).
     public void respawn(double x, double y) {
+        dash = null;
         placeAt(x, y);
         revive();
         recoveries.clear();
@@ -891,6 +894,37 @@ public class Player extends Creature implements Damageable {
     // Updates left of the flash of a skill that just became ready (0: none).
     public int readyFlashLeft(Item gem) {
         return readyFlashes.getOrDefault(gem, 0);
+    }
+
+    // A movement skill's run (Shield Charge): while it lasts the player does nothing else (no
+    // skill, swing or walk: canAct is false) and keeps the run pose (stop does nothing). It is not
+    // a protection: hits land as always, and a stun ends it (ZoneScene.updateCharge).
+    public void startDash(Dash dash) {
+        this.dash = dash;
+    }
+
+    public Dash getDash() {
+        return dash;
+    }
+
+    public boolean isDashing() {
+        return dash != null;
+    }
+
+    public void endDash() {
+        dash = null;
+    }
+
+    @Override
+    public boolean canAct() {
+        return dash == null && super.canAct();
+    }
+
+    @Override
+    public void stop() {
+        if (dash == null) {
+            super.stop();
+        }
     }
 
     // Decoy Totem: a totem of this player's level and the gem's life bonus, at that spot. The

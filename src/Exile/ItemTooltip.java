@@ -14,6 +14,8 @@ import java.util.List;
 // modifiers in blue under a separator.
 public final class ItemTooltip {
     private static final String ART = "poe/ui/common/";
+    // The box drawn last since forgetDrawn (null: none), so the FPS counter can keep off it.
+    private static Rectangle lastDrawn;
     private static final int NAME_SIZE = 30;
     private static final int TEXT_SIZE = 26;
     private static final int LINE = 34;
@@ -390,6 +392,15 @@ public final class ItemTooltip {
                 null, mouseX, mouseY, true, requiresIndex, requirements, unmet);
     }
 
+    // The box of the tooltip drawn last since forgetDrawn, or null (a new frame starts with none).
+    public static Rectangle getLastDrawn() {
+        return lastDrawn;
+    }
+
+    public static void forgetDrawn() {
+        lastDrawn = null;
+    }
+
     // A buff icon's box (Fortify): its name in the header and the game's description under it
     // (T:buffdefinitions Description), right of the mouse since the icons sit at the top left.
     public static void drawBuff(Canvas canvas, Buff buff, int mouseX, int mouseY) {
@@ -439,6 +450,7 @@ public final class ItemTooltip {
 
         int x = Math.max(4, Math.min(leftOfMouse ? mouseX - width - 24 : mouseX + 24, Config.GAME_WIDTH - width - 4));
         int y = Math.max(4, Math.min(mouseY - height - 12, Config.GAME_HEIGHT - height - 4));
+        lastDrawn = new Rectangle(x, y, width, height);
 
         // Header: left end, middle repeated, right end.
         canvas.drawImage(header[0], x, y);

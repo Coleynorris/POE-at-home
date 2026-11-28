@@ -43,6 +43,10 @@ public class SkillStats {
     public double stunThresholdReduction;
     // Vigilant Strike: how long (ms) the player is Fortified when the use hits a monster (0: no Fortify).
     public int fortifyMillis;
+    // Shield Charge: the use is a charge (Dash) toward the aim, at the player's movement speed raised
+    // by this much (percent; base_movement_velocity_+%).
+    public boolean charge;
+    public double chargeSpeedBonus;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -91,6 +95,8 @@ public class SkillStats {
         copy.closeTargetBonus = closeTargetBonus;
         copy.stunThresholdReduction = stunThresholdReduction;
         copy.fortifyMillis = fortifyMillis;
+        copy.charge = charge;
+        copy.chargeSpeedBonus = chargeSpeedBonus;
         return copy;
     }
 

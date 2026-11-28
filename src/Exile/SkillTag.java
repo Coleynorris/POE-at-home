@@ -5,9 +5,10 @@ package Exile;
 public enum SkillTag {
     // The last five are Steelskin's (T:activeskills steelskin ActiveSkillTypes): a guard buff
     // used at once, with a duration and a cooldown. TOTEM: a skill that puts a totem on the ground
-    // (Decoy Totem; T:activeskills decoy_totem SummonsTotem).
+    // (Decoy Totem; T:activeskills decoy_totem SummonsTotem). MOVEMENT and TRAVEL: a skill that moves
+    // the player (Shield Charge; T:activeskills r16 shield_charge ActiveSkillTypes Movement, Travel).
     ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN,
-    TOTEM;
+    TOTEM, MOVEMENT, TRAVEL;
 
     public String getDisplayName() {
         String name = name();

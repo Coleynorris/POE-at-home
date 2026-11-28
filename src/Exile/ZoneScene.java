@@ -49,6 +49,17 @@ public class ZoneScene extends Scene {
     // (active_skill_base_radius_+) adds Player.PIXELS_PER_UNIT per unit.
     public static final double SLAM_RADIUS = 230;
     private static final double SLAM_HALF_ANGLE_DEGREES = 40;
+    // Shield Charge: a monster whose feet are this close to the player's is touched by the charge
+    // (the distance the player keeps from monsters when walking: their bodies meet there). A monster
+    // pushed aside moves at least CHARGE_PUSH_LEAST px (else it is not pushed: it stops the charge);
+    // its way is checked every CHARGE_PUSH_CHECK px, so it never crosses rock.
+    private static final double CHARGE_CONTACT = MONSTER_SPACING;
+    private static final double CHARGE_PUSH_LEAST = 24;
+    private static final double CHARGE_PUSH_CHECK = 6;
+    // A monster's feet need this much room from a wall (Monster's body radius).
+    private static final double MONSTER_RADIUS = 12;
+    // The way a charge would take is checked for rock every this many px.
+    private static final double CHARGE_WAY_CHECK = 4;
     // Drops spread this far around a monster's feet when it drops more than one item.
     private static final double DROP_SPREAD = 50;
     // A boss's life bar shows while it is alive and the player is this close.
@@ -324,6 +335,17 @@ public class ZoneScene extends Scene {
     private Totem lastTotem;
     private int totemsPlaced;
     private boolean lastTotemRefused;
+    // Shield Charge: the skill and numbers of the charge going on, its report (also the last one's,
+    // a test hook), the uses refused for a way too short (with this line), and the clicks on the
+    // world made during a charge (they do nothing).
+    public static final String CHARGE_TOO_SHORT = "Too close to charge";
+    private Skill chargeSkill;
+    private SkillStats chargeStats;
+    private Charge charge;
+    private int chargesRefusedShort;
+    private int clicksDuringCharge;
+    // A side to push a monster standing right on the charge's line to (it changes each time).
+    private int pushSide = 1;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
     private boolean lastUseNeededShield;
@@ -618,6 +640,7 @@ public class ZoneScene extends Scene {
 
     @Override
     public void draw(Canvas canvas) {
+        ItemTooltip.forgetDrawn();
         if (treeScreen.isOpen()) {
             // The tree covers the whole screen: no need to draw the zone under it.
             treeScreen.draw(canvas, mouse.getX(), mouse.getY());
@@ -1323,6 +1346,13 @@ public class ZoneScene extends Scene {
         }
         if (inventoryPanel.isOpen()) {
             int x = inventoryPanel.getLeft() - Minimap.MARGIN;
+            // A tooltip drawn this frame over that place (a bag item's, which reaches left of the
+            // panel): the counter goes under the tooltip.
+            Rectangle tip = ItemTooltip.getLastDrawn();
+            if (tip != null && tip.intersects(new Rectangle(x - FPS_WIDTH, FPS_BESIDE_WINDOW_Y - LINE_GAP, FPS_WIDTH,
+                    LINE_GAP))) {
+                return new Point(x, tip.y + tip.height + LINE_GAP);
+            }
             // The talk window reaching that corner (it hangs at the top middle): the line goes
             // under it instead of over its rows.
             Rectangle window = talkPanel.bounds();
@@ -2032,6 +2062,12 @@ public class ZoneScene extends Scene {
                 player.levelUpGem(gemToLevel);
                 clickTaken = true;
             }
+            // A click on the world during a charge does nothing (the charge can't be steered or cut
+            // short); the press stays spent until the button is let go.
+            if (!clickTaken && player.isDashing()) {
+                clickTaken = true;
+                clicksDuringCharge++;
+            }
             if (!clickTaken && inventoryPanel.getHeld() != null) {
                 dropHeldItem();
                 clickTaken = true;
@@ -2496,6 +2532,19 @@ public class ZoneScene extends Scene {
                     continue;
                 }
             }
+            // A charge runs toward the cursor, at most its maximum distance; one whose open way
+            // (before rock or deep water) is shorter than CHARGE_SHORTEST is refused: no mana is
+            // spent, and the line says why.
+            double chargeLength = 0;
+            if (skill.getType().isMovement()) {
+                chargeLength = chargeLength();
+                if (chargeLength <= 0) {
+                    chargesRefusedShort++;
+                    closedLine = CHARGE_TOO_SHORT;
+                    closedLineLeft = CLOSED_LINE_UPDATES;
+                    continue;
+                }
+            }
             SkillStats stats = skill.computeStats(player);
             Player.SkillUse use = player.useSkill(skill, stats);
             if (use == Player.SkillUse.ON_COOLDOWN) {
@@ -2523,6 +2572,11 @@ public class ZoneScene extends Scene {
                 return;
             }
             aim();
+            if (stats.charge) {
+                // No wind-up: the run starts in this update (updateMovement) and plays the run pose.
+                startCharge(skill, stats, chargeLength);
+                return;
+            }
             if (spot != null) {
                 // The cast faces the spot; the totem appears when the cast ends (finishTotemCast).
                 lastTotemRefused = false;
@@ -2624,6 +2678,246 @@ public class ZoneScene extends Scene {
             } else if (target == null) {
                 hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
+        }
+    }
+
+    // How long a charge used now would be: the cursor's distance, at most the maximum distance; 0 when
+    // its open way (before rock, deep water or a standing object) is shorter than CHARGE_SHORTEST.
+    private double chargeLength() {
+        double toX = camera.toWorldX(mouse.getX());
+        double toY = camera.toWorldY(mouse.getY());
+        double length = Math.min(Math.hypot(toX - player.getFeetX(), toY - player.getFeetY()),
+                GemType.CHARGE_MAXIMUM_DISTANCE);
+        double open = Dash.openLength(ground, player.getFeetX(), player.getFeetY(), toX, toY, length, BODY_RADIUS,
+                CHARGE_WAY_CHECK);
+        return length < GemType.CHARGE_SHORTEST || open < GemType.CHARGE_SHORTEST ? 0 : length;
+    }
+
+    // Shield Charge: the player runs toward the cursor at the movement speed raised by the gem's
+    // bonus (90% at level 1). Mana was spent by the use; no cooldown.
+    private void startCharge(Skill skill, SkillStats stats, double length) {
+        double toX = camera.toWorldX(mouse.getX());
+        double toY = camera.toWorldY(mouse.getY());
+        double speed = player.getSpeed() * (1 + stats.chargeSpeedBonus / 100);
+        Dash dash = new Dash(player.getFeetX(), player.getFeetY(), toX, toY, length, speed);
+        player.startDash(dash);
+        chargeSkill = skill;
+        chargeStats = stats;
+        charge = new Charge(dash, toX, toY);
+        hasTarget = false;
+        route = null;
+        attackTarget = null;
+        pickingUp = null;
+        // The table's attack time is not used by the charge (spec 056): only written down.
+        System.out.println(String.format(java.util.Locale.ROOT, "Skill: %s charge of %.0f px at %.2f px per update "
+                        + "(attack time %d ms in the table, not used)", skill.getType().getDisplayName(), length, speed,
+                GemType.CHARGE_ATTACK_TIME_MILLIS));
+    }
+
+    // One update of the charge going on: each living monster the body would touch at the next point
+    // is pushed aside and takes the charge's hit (once per monster per charge); a unique monster,
+    // or one with no room to be pushed to, stops the charge there. A stun (or death) ends it with
+    // nothing more. Clicks and skill keys do nothing meanwhile (Player.canAct, updateKeys).
+    private void updateCharge() {
+        Dash dash = player.getDash();
+        hasTarget = false;
+        route = null;
+        attackTarget = null;
+        pickingUp = null;
+        Creature.State state = player.getState();
+        if (state != Creature.State.WALK && state != Creature.State.IDLE) {
+            dash.stop(Dash.End.INTERRUPTED);
+            finishCharge(false);
+            return;
+        }
+        Dash.Step step = dash.next(player, ground, BODY_RADIUS);
+        double travelledThere = dash.getTravelled() + Math.hypot(step.x() - player.getFeetX(), step.y() - player.getFeetY());
+        for (Monster monster : instance.getMonsters()) {
+            if (monster.isDead() || charge.wasHit(monster)
+                    || Math.hypot(monster.getFeetX() - step.x(), monster.getFeetY() - step.y()) >= CHARGE_CONTACT) {
+                continue;
+            }
+            double[] from = {monster.getFeetX(), monster.getFeetY()};
+            if (monster.isUnique() || !pushAside(monster, dash, step)) {
+                charge.blockedBy = monster;
+                dash.stop(Dash.End.BLOCKED);
+                break;
+            }
+            chargeHit(monster, travelledThere, from, false);
+        }
+        if (!dash.isOver()) {
+            dash.take(player, step);
+            charge.runUpdates += player.getState() == Creature.State.WALK ? 1 : 0;
+        }
+        if (dash.isOver()) {
+            finishCharge(true);
+        }
+    }
+
+    // Moves a monster off the charge's line, to the side it stands on (a monster right on the line:
+    // each side in turn): CHARGE_PUSH px, or less down to CHARGE_PUSH_LEAST where rock is closer, the
+    // other side when that side has no room. False when neither side has room.
+    private boolean pushAside(Monster monster, Dash dash, Dash.Step step) {
+        double sideX = -dash.getDirectionY();
+        double sideY = dash.getDirectionX();
+        double offset = (monster.getFeetX() - step.x()) * sideX + (monster.getFeetY() - step.y()) * sideY;
+        int first = offset > 1e-6 ? 1 : offset < -1e-6 ? -1 : (pushSide = -pushSide);
+        for (int side : new int[]{first, -first}) {
+            for (double amount = GemType.CHARGE_PUSH; amount >= CHARGE_PUSH_LEAST - 1e-9; amount -= CHARGE_PUSH_CHECK) {
+                if (isClearWay(monster.getFeetX(), monster.getFeetY(), sideX * side, sideY * side, amount)) {
+                    monster.placeAt(monster.getFeetX() + sideX * side * amount, monster.getFeetY() + sideY * side * amount);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // True if a monster can stand at every point of the way from (x, y), `length` px along (dx, dy).
+    private boolean isClearWay(double x, double y, double dx, double dy, double length) {
+        for (double along = CHARGE_PUSH_CHECK; along < length + CHARGE_PUSH_CHECK; along += CHARGE_PUSH_CHECK) {
+            double at = Math.min(along, length);
+            if (!ground.canStandAt(x + dx * at, y + dy * at, MONSTER_RADIUS)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // One hit of the charge on a monster: the shield's damage times the distance bonus, and the
+    // monster's stun threshold lowered by the distance share (GemType.chargeDamageMultiplier,
+    // chargeStunReduction), through the usual hit path (the attack roll, the stun roll, bleeding).
+    private void chargeHit(Monster monster, double travelled, double[] from, boolean slam) {
+        SkillStats hitStats = chargeStats.withDamageTimes(GemType.chargeDamageMultiplier(travelled));
+        hitStats.stunThresholdReduction = GemType.chargeStunReduction(travelled);
+        Damage hit = null;
+        if (hits(monster, chargeSkill.getTags())) {
+            hit = hitStats.rollHit(damageRandom);
+            hitMonster(monster, hit, hitStats);
+        }
+        ChargeHit record = new ChargeHit(monster, travelled, GemType.chargeDamageMultiplier(travelled),
+                hitStats.stunThresholdReduction, hit, from[0], from[1], monster.getFeetX(), monster.getFeetY(), slam);
+        (slam ? charge.slamHits : charge.hits).add(record);
+    }
+
+    // The charge is over: at its end (its length run, rock reached, or a monster too big to push) a
+    // slam hits every living monster within CHARGE_SLAM_RADIUS of the player once, with the whole
+    // distance's bonus; a stun ends it with no slam. The player stands in place, facing the same way.
+    private void finishCharge(boolean slam) {
+        Dash dash = player.getDash();
+        player.endDash();
+        charge.endX = player.getFeetX();
+        charge.endY = player.getFeetY();
+        if (slam) {
+            double radius = GemType.CHARGE_SLAM_RADIUS * Math.sqrt(chargeStats.areaMultiplier);
+            effects.addFlash(player.getFeetX(), player.getFeetY(), radius, 0, Math.PI);
+            for (Monster monster : instance.getMonsters()) {
+                if (!monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
+                        monster.getFeetY() - player.getFeetY()) <= radius) {
+                    chargeHit(monster, dash.getTravelled(), new double[]{monster.getFeetX(), monster.getFeetY()}, true);
+                }
+            }
+        }
+        if (player.getState() == Creature.State.WALK) {
+            player.stop();
+        }
+        charge.finished = true;
+        chargeSkill = null;
+        chargeStats = null;
+        System.out.println(String.format(java.util.Locale.ROOT, "Skill: charge over (%s) after %.1f px in %d updates; "
+                + "%d pushed and hit, %d hit by the slam", dash.getEnd(), dash.getTravelled(), dash.getUpdates(),
+                charge.hits.size(), charge.slamHits.size()));
+    }
+
+    // Test hooks: the charge going on or the last one, the uses refused for a way too short, and
+    // the clicks on the world made during a charge.
+    public Charge getCharge() {
+        return charge;
+    }
+
+    public int getChargesRefusedShort() {
+        return chargesRefusedShort;
+    }
+
+    public int getClicksDuringCharge() {
+        return clicksDuringCharge;
+    }
+
+    // One hit of a charge: the monster, how far the charge had gone, the damage multiplier and the
+    // stun threshold reduction (%) of that distance, the hit (null: the attack missed), where the
+    // monster stood before and after its push (the same for the slam's hits).
+    public record ChargeHit(Monster monster, double travelled, double multiplier, double stunReduction, Damage hit,
+                            double fromX, double fromY, double toX, double toY, boolean slam) {
+    }
+
+    // What one charge did: its run (Dash), the cursor point it went for, the monsters pushed and hit
+    // on the way, the ones hit by the end slam, the monster that stopped it (or null), the updates
+    // in the run pose, and where it ended.
+    public static final class Charge {
+        private final Dash dash;
+        private final double targetX;
+        private final double targetY;
+        private final List<ChargeHit> hits = new java.util.ArrayList<>();
+        private final List<ChargeHit> slamHits = new java.util.ArrayList<>();
+        private Monster blockedBy;
+        private int runUpdates;
+        private double endX;
+        private double endY;
+        private boolean finished;
+
+        Charge(Dash dash, double targetX, double targetY) {
+            this.dash = dash;
+            this.targetX = targetX;
+            this.targetY = targetY;
+        }
+
+        boolean wasHit(Monster monster) {
+            for (ChargeHit hit : hits) {
+                if (hit.monster() == monster) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public Dash getDash() {
+            return dash;
+        }
+
+        public double getTargetX() {
+            return targetX;
+        }
+
+        public double getTargetY() {
+            return targetY;
+        }
+
+        public List<ChargeHit> getHits() {
+            return java.util.Collections.unmodifiableList(hits);
+        }
+
+        public List<ChargeHit> getSlamHits() {
+            return java.util.Collections.unmodifiableList(slamHits);
+        }
+
+        public Monster getBlockedBy() {
+            return blockedBy;
+        }
+
+        public int getRunUpdates() {
+            return runUpdates;
+        }
+
+        public double getEndX() {
+            return endX;
+        }
+
+        public double getEndY() {
+            return endY;
+        }
+
+        public boolean isFinished() {
+            return finished;
         }
     }
 
@@ -2960,6 +3254,11 @@ public class ZoneScene extends Scene {
     // Not while it attacks a monster (the walking point is the monster) or Shift holds the
     // player in place.
     private void updateMovement() {
+        // A charge moves the player by itself; the mouse is read again once it is over.
+        if (player.isDashing()) {
+            updateCharge();
+            return;
+        }
         boolean pressed = mouse.isLeftPressed() && !clickTaken;
         boolean held = pressed && attackTarget == null && !gamePad.isStandStillPressed();
         if (held) {

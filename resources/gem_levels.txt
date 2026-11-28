@@ -42,6 +42,8 @@ gem	STEELSKIN	GemProgression4
 gem	VIGILANT_STRIKE	GemProgression4
 #   T:skillgems r161 (SkillGemDecoyTotem)
 gem	DECOY_TOTEM	GemProgression4
+#   T:skillgems r16 (SkillGemShieldCharge)
+gem	SHIELD_CHARGE	GemProgression4
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -90,6 +92,17 @@ active	SHIELD_CRUSH	3	4	7	0	-	6	9	3	5	1
 active	SHIELD_CRUSH	4	7	7	0	-	8	12	5	7	1
 active	SHIELD_CRUSH	5	11	8	0	-	12	17	5	7	1
 active	SHIELD_CRUSH	6	16	8	0	-	17	25	5	7	2
+#   Shield Charge has Shield Crush's three fields (no extra radius: 0): its damage is the shield's
+#   too (BaseResolvedValues off_hand_local_minimum/maximum_added_physical_damage, AdditionalStatsValues
+#   off_hand_minimum/maximum_added_physical_damage_per_15_shield_armour_and_evasion_rating);
+#   DamageEffectiveness 0, AttackSpeedMultiplier 0, AttackTime 500 (GemType.CHARGE_ATTACK_TIME_MILLIS).
+#   Shield Charge: T:grantedeffectsperlevel r2562-r2567, T:grantedeffectstatsetsperlevel r2540-r2545
+active	SHIELD_CHARGE	1	4	6	0	-	9	13	3	5	0
+active	SHIELD_CHARGE	2	6	6	0	-	11	16	3	5	0
+active	SHIELD_CHARGE	3	9	6	0	-	13	20	4	6	0
+active	SHIELD_CHARGE	4	12	6	0	-	17	25	4	7	0
+active	SHIELD_CHARGE	5	16	7	0	-	22	33	5	7	0
+active	SHIELD_CHARGE	6	20	7	0	-	28	42	5	7	0
 #   Steelskin (no damage, instant): T:grantedeffectsperlevel r61260-r61265 (QuickGuard)
 active	STEELSKIN	1	4	4	0	-	-	-
 active	STEELSKIN	2	6	5	0	-	-	-
@@ -149,6 +162,16 @@ totem	DECOY_TOTEM	3	8
 totem	DECOY_TOTEM	4	12
 totem	DECOY_TOTEM	5	16
 totem	DECOY_TOTEM	6	20
+#
+# movement <GemType> <gem level> <more movement speed during the skill, %>
+#   Shield Charge: T:grantedeffectstatsetsperlevel r2540-r2545, AdditionalStatsValues (base_movement_velocity_+%).
+#   No cooldown: T:grantedeffectsperlevel r2562-r2567 Cooldown 0, StoredUses 0 (CooldownGroup 36 only stored there).
+movement	SHIELD_CHARGE	1	90
+movement	SHIELD_CHARGE	2	91
+movement	SHIELD_CHARGE	3	92
+movement	SHIELD_CHARGE	4	93
+movement	SHIELD_CHARGE	5	94
+movement	SHIELD_CHARGE	6	95
 #
 # guard <GemType> <gem level> <damage the guard can take in all>
 #   Steelskin: T:grantedeffectstatsetsperlevel r60629-r60634, BaseResolvedValues

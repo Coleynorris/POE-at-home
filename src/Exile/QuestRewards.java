@@ -27,6 +27,7 @@ public final class QuestRewards {
             Map.entry("Metadata/Items/Gems/SkillGemSteelskin", GemType.STEELSKIN),
             Map.entry("Metadata/Items/Gems/SkillGemVigilantStrike", GemType.VIGILANT_STRIKE),
             Map.entry("Metadata/Items/Gems/SkillGemDecoyTotem", GemType.DECOY_TOTEM),
+            Map.entry("Metadata/Items/Gems/SkillGemShieldCharge", GemType.SHIELD_CHARGE),
             Map.entry("Metadata/Items/Gems/SupportGemAddedFireDamage", GemType.ADDED_FIRE_DAMAGE),
             Map.entry("Metadata/Items/Gems/SupportGemFasterAttack", GemType.FASTER_ATTACKS),
             Map.entry("Metadata/Items/Gems/SupportGemLesserMultipleProjectiles", GemType.MULTIPLE_PROJECTILES),
