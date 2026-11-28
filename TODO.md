@@ -748,7 +748,7 @@ target and the same use with one fitting support linked.
     r520, r12274, r70523: level 8, cost ×300 %, the skill is paid with life instead of mana. Faster Attacks
     (r33, level row r4858, ×110 %) and Added Fire Damage (r32, r4818, ×120 %) exist: both need level 8.
   - Needs: nothing.
-- [ ] F11 Leap Slam
+- [x] F11 Leap Slam (agent loop, 2026-11-27)
   - Values: T:skillgems r5, effect `LeapSlam` r113 (attack time 1400 ms), level row r1592: level 10, 6
     mana. Jumps to the clicked point over obstacles and slams the ground there.
   - Needs: F09.
