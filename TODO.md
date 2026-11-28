@@ -743,7 +743,7 @@ target and the same use with one fitting support linked.
   - Game: the player charges to the clicked point, damaging what is hit; it needs a shield.
   - Values: Shield Charge T:skillgems r16, effect r216, level row r2562: level 4, 6 mana.
   - Needs: E01.
-- [ ] F10 Melee Splash and Lifetap supports
+- [x] F10 Melee Splash and Lifetap supports (agent loop, 2026-11-27)
   - Values: Melee Splash T:skillgems r191, effect r2614, level row r24823: level 8, cost ×130 %; Lifetap
     r520, r12274, r70523: level 8, cost ×300 %, the skill is paid with life instead of mana. Faster Attacks
     (r33, level row r4858, ×110 %) and Added Fire Damage (r32, r4818, ×120 %) exist: both need level 8.
