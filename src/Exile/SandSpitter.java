@@ -59,8 +59,9 @@ public class SandSpitter extends Monster {
     }
 
     @Override
-    protected void fight(Player player, Ground ground, PathFinder paths, List<Monster> crowd,
+    protected void fight(Damageable target, Ground ground, PathFinder paths, List<Monster> crowd,
                          double dx, double dy, double distance) {
+        // target: the player, or a totem that taunted it; the same band rule for both.
         if (distance < MIN_DISTANCE) {
             backingAway = true;
         } else if (distance >= BACK_OFF_TO) {
@@ -72,16 +73,16 @@ public class SandSpitter extends Monster {
             walkingIn = false;
         }
         if (backingAway) {
-            // Straight away from the player, gliding along what is behind it.
+            // Straight away from its target, gliding along what is behind it.
             if (!stepToward(-dx, -dy, getSpeed(), ground, crowd)) {
                 // Cornered: it spits from where it is.
                 backingAway = false;
             }
             return;
         }
-        boolean clear = paths.isClear(getFeetX(), getFeetY(), player.getFeetX(), player.getFeetY());
+        boolean clear = paths.isClear(getFeetX(), getFeetY(), target.getFeetX(), target.getFeetY());
         if (walkingIn || !clear) {
-            walkToward(player.getFeetX(), player.getFeetY(), getSpeed(), ground, paths, crowd);
+            walkToward(target.getFeetX(), target.getFeetY(), getSpeed(), ground, paths, crowd);
             return;
         }
         face(Facing.fromVector(dx, dy));
@@ -96,9 +97,9 @@ public class SandSpitter extends Monster {
         return Math.max(getAttackSpeed(), getStateDuration(State.ATTACK) / (double) getAttackRestUpdates());
     }
 
-    // The contact moment: the ball leaves its mouth toward where the player stands now.
+    // The contact moment: the ball leaves its mouth toward where its target stands now.
     @Override
-    protected void landBlow(Player player, double dx, double dy, double distance) {
+    protected void landBlow(Damageable target, double dx, double dy, double distance) {
         double angle = Math.atan2(dy, dx);
         pendingShot = new double[]{getFeetX() + Math.cos(angle) * MOUTH, getFeetY() + Math.sin(angle) * MOUTH, angle};
     }

@@ -117,6 +117,11 @@ public class Monster extends Creature implements Damageable {
     private boolean hitDone;
     // Rest between two swings (counted from the start of a swing).
     private final Cooldown attackRest = new Cooldown();
+    // The player's totem that taunted it (Decoy Totem), while that totem stands; null otherwise.
+    private Totem taunter;
+    // What it is after now: the player, or its taunter. Chosen when it is free to decide, so a
+    // swing already started still lands on what it was aimed at.
+    private Damageable target;
 
     // A Drowned of the Twilight Strand.
     public Monster(double feetX, double feetY, long seed) {
@@ -163,40 +168,74 @@ public class Monster extends Creature implements Damageable {
         }
         rechargeShield();
         attackRest.tick();
-        double dx = player.getFeetX() - getFeetX();
-        double dy = player.getFeetY() - getFeetY();
-        double distance = Math.hypot(dx, dy);
-
+        if (taunter != null && taunter.isDead()) {
+            // The totem died or ran out: back to the player.
+            taunter = null;
+        }
+        if (getState() == State.ATTACK && target instanceof Totem && target.isDead()) {
+            // A swing at a totem that is gone stops: there is nothing left to hit.
+            setState(State.IDLE);
+        }
         if (getState() == State.ATTACK) {
+            Damageable aimed = target == null ? player : target;
+            double dx = aimed.getFeetX() - getFeetX();
+            double dy = aimed.getFeetY() - getFeetY();
             if (!hitDone && getStateProgress() >= hitMoment) {
                 hitDone = true;
-                landBlow(player, dx, dy, distance);
+                landBlow(aimed, dx, dy, Math.hypot(dx, dy));
             }
             return;
         }
         if (!canAct()) {
             return;
         }
-        if (player.isDead()) {
-            chasing = false;
-            stop();
-            return;
-        }
-        if (!chasing && distance <= noticeRange) {
+        // Free to decide: a taunted monster goes for the totem, any other for the player.
+        target = taunter != null ? taunter : player;
+        double dx = target.getFeetX() - getFeetX();
+        double dy = target.getFeetY() - getFeetY();
+        double distance = Math.hypot(dx, dy);
+        if (taunter != null) {
             chasing = true;
-        } else if (chasing && distance > giveUpRange) {
-            chasing = false;
+        } else {
+            if (player.isDead()) {
+                chasing = false;
+                stop();
+                return;
+            }
+            if (!chasing && distance <= noticeRange) {
+                chasing = true;
+            } else if (chasing && distance > giveUpRange) {
+                chasing = false;
+            }
         }
         if (!chasing) {
             stop();
             return;
         }
-        fight(player, ground, paths, crowd, dx, dy, distance);
+        fight(target, ground, paths, crowd, dx, dy, distance);
     }
 
-    // What it does once it has noticed the player and is free to act: a melee monster swings
-    // when in reach, else walks closer. (dx, dy): from its feet to the player's.
-    protected void fight(Player player, Ground ground, PathFinder paths, List<Monster> crowd,
+    // A standing totem near it taunts it (ZoneScene, each update): it attacks that totem until the
+    // totem is gone. A monster already taunted keeps its totem.
+    public void taunt(Totem totem) {
+        if (!isDead() && (taunter == null || taunter.isDead())) {
+            taunter = totem;
+        }
+    }
+
+    // The totem it is taunted by now, or null.
+    public Totem getTaunter() {
+        return taunter != null && !taunter.isDead() ? taunter : null;
+    }
+
+    // What it went for at its last decision (the player, or a totem), or null before its first.
+    public Damageable getTarget() {
+        return target;
+    }
+
+    // What it does once it has noticed its target and is free to act: a melee monster swings
+    // when in reach, else walks closer. (dx, dy): from its feet to the target's.
+    protected void fight(Damageable target, Ground ground, PathFinder paths, List<Monster> crowd,
                          double dx, double dy, double distance) {
         if (distance <= attackReach) {
             face(Facing.fromVector(dx, dy));
@@ -205,7 +244,7 @@ public class Monster extends Creature implements Damageable {
             }
             return;
         }
-        walkToward(player.getFeetX(), player.getFeetY(), Math.min(getSpeed(), distance - attackReach + 1),
+        walkToward(target.getFeetX(), target.getFeetY(), Math.min(getSpeed(), distance - attackReach + 1),
                 ground, paths, crowd);
     }
 
@@ -256,17 +295,34 @@ public class Monster extends Creature implements Damageable {
         return false;
     }
 
-    // The moment the attack lands (hitMoment of the swing). A melee blow hits the player only
+    // The moment the attack lands (hitMoment of the swing). A melee blow hits its target only
     // if still in reach and in front.
-    protected void landBlow(Player player, double dx, double dy, double distance) {
+    protected void landBlow(Damageable target, double dx, double dy, double distance) {
+        // A totem gone during the swing takes nothing (the swing at the player keeps its old rule).
+        if (target instanceof Totem && target.isDead()) {
+            return;
+        }
         double facingAngle = Math.toRadians(getFacing().degrees());
         boolean inFront = distance == 0
                 || (dx * Math.cos(facingAngle) + dy * Math.sin(facingAngle)) / distance > 0.2;
-        // A blow in reach is an attack: it may miss (the player's evasion against its
-        // accuracy). A miss does nothing at all.
-        if (distance <= hitReach && inFront && rollsToHit(player)) {
-            player.takeHit(rollHit(), random);
+        if (distance > hitReach || !inFront) {
+            return;
         }
+        // A blow in reach is an attack: it may miss (the target's evasion against its
+        // accuracy). A miss does nothing at all. A totem can't evade: the blow always lands.
+        boolean landed = attackLands(target);
+        if (target instanceof Totem totem) {
+            totem.countBlow(landed);
+        }
+        if (landed) {
+            target.takeHit(rollHit(), random);
+        }
+    }
+
+    // Whether one of its attacks lands on this target: a totem is always hit (totems_cannot_evade),
+    // anything else rolls against its evasion.
+    public boolean attackLands(Damageable target) {
+        return !target.canEvade() || rollsToHit(target);
     }
 
     // One roll of an attack of this monster against a target's evasion.

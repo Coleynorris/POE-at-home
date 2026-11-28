@@ -411,9 +411,17 @@ public class Hud {
     // frame centred over its feet, its bottom edge a little above the top of its picture,
     // the fill from the left to the share of life left.
     public void drawMiniLifeBar(Canvas canvas, Monster monster) {
-        Rectangle box = miniLifeBarBox(monster);
+        drawMiniLifeBar(canvas, miniLifeBarBox(monster), miniLifeBarFill(monster));
+    }
+
+    // The same bar over the player's totem (Decoy Totem).
+    public void drawMiniLifeBar(Canvas canvas, Totem totem) {
+        drawMiniLifeBar(canvas, miniLifeBarBox(totem.getFeetX(), totem.getFeetY(), totem.getHeadHeight()),
+                miniLifeBarFill(totem.isDead(), totem.getLife(), totem.getMaximumLife()));
+    }
+
+    private void drawMiniLifeBar(Canvas canvas, Rectangle box, int filled) {
         canvas.drawImage(miniFrame, box.x, box.y);
-        int filled = miniLifeBarFill(monster);
         if (filled > 0) {
             canvas.drawImage(miniFill, miniFillColour, box.x + miniInsideX, box.y + miniInsideY, filled, miniInsideHeight);
         }
@@ -453,18 +461,27 @@ public class Hud {
 
     // Where a monster's small bar frame is now, in world pixels.
     public Rectangle miniLifeBarBox(Monster monster) {
-        int x = (int) Math.round(monster.getFeetX()) - miniFrame.getWidth() / 2;
-        int bottom = (int) Math.round(monster.getFeetY()) - monster.getHeadHeight() - MINI_ABOVE_HEAD;
+        return miniLifeBarBox(monster.getFeetX(), monster.getFeetY(), monster.getHeadHeight());
+    }
+
+    // The bar frame over feet at (feetX, feetY) whose picture is headHeight tall.
+    public Rectangle miniLifeBarBox(double feetX, double feetY, int headHeight) {
+        int x = (int) Math.round(feetX) - miniFrame.getWidth() / 2;
+        int bottom = (int) Math.round(feetY) - headHeight - MINI_ABOVE_HEAD;
         return new Rectangle(x, bottom - miniFrame.getHeight(), miniFrame.getWidth(), miniFrame.getHeight());
     }
 
     // Width in pixels of the red part of a monster's small bar: its share of life of the
     // frame's inside, at least 1 pixel while it lives (an empty bar would read as dead).
     public int miniLifeBarFill(Monster monster) {
-        if (monster.isDead() || monster.getLife() <= 0) {
+        return miniLifeBarFill(monster.isDead(), monster.getLife(), monster.getMaximumLife());
+    }
+
+    public int miniLifeBarFill(boolean dead, double life, double maximumLife) {
+        if (dead || life <= 0) {
             return 0;
         }
-        double share = Math.min(1, monster.getLife() / monster.getMaximumLife());
+        double share = Math.min(1, life / maximumLife);
         return Math.max(1, (int) Math.round(miniInsideWidth * share));
     }
 
@@ -478,7 +495,19 @@ public class Hud {
 
     // top: where the plate starts (lower than usual while a boss bar shows).
     public void drawNamePlate(Canvas canvas, Monster monster, int top) {
-        Rarity rarity = monster.getRarity();
+        drawNamePlate(canvas, monster.getRarity(), monster.getName(), monster.getTypeName(),
+                monster.getLife() / monster.getMaximumLife(), monster.getModifierNames(), top);
+    }
+
+    // The player's totem under the mouse: a normal plate with its name "Totem" (T:monstervarieties
+    // r2344 Name) and its life.
+    public void drawNamePlate(Canvas canvas, Totem totem, int top) {
+        drawNamePlate(canvas, Rarity.NORMAL, Totem.NAME, Totem.NAME, totem.getLife() / totem.getMaximumLife(),
+                java.util.List.of(), top);
+    }
+
+    private void drawNamePlate(Canvas canvas, Rarity rarity, String name, String kind, double lifeShare,
+                               java.util.List<String> modifiers, int top) {
         BufferedImage[] frame = plateFrames.computeIfAbsent(rarity, Hud::loadPlateFrame);
         BufferedImage left = frame[0];
         BufferedImage middle = frame[1];
@@ -490,13 +519,11 @@ public class Hud {
         int y = Math.max(PLATE_TOP, top);
         lastPlateTop = y;
         canvas.setFontSize(PLATE_NAME_SIZE);
-        String name = monster.getName();
         int nameWidth = canvas.getTextWidth(name);
         y += PLATE_NAME_SIZE;
         drawText(canvas, (Config.GAME_WIDTH - nameWidth) / 2, y, name, plateColour(rarity));
         if (rarity == Rarity.RARE) {
             canvas.setFontSize(PLATE_LINE_SIZE);
-            String kind = monster.getTypeName();
             y += PLATE_LINE_SIZE + 4;
             drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(kind)) / 2, y, kind, PLATE_KIND);
         }
@@ -511,7 +538,7 @@ public class Hud {
         int barY = frameTop + plateWindow.y;
         int barWidth = width - plateWindow.x - plateWindow.width;
         canvas.drawRectangle(barX, barY, barWidth, plateWindow.height, PLATE_BAR_BACK);
-        int filled = (int) Math.round(barWidth * Math.max(0, Math.min(1, monster.getLife() / monster.getMaximumLife())));
+        int filled = (int) Math.round(barWidth * Math.max(0, Math.min(1, lifeShare)));
         if (filled > 0) {
             canvas.drawImage(lifeBar, barX, barY, filled, plateWindow.height);
         }
@@ -530,7 +557,7 @@ public class Hud {
         // Modifiers, one per line, under the frame.
         canvas.setFontSize(PLATE_LINE_SIZE);
         y = frameTop + plateWindow.bottom;
-        for (String modifier : monster.getModifierNames()) {
+        for (String modifier : modifiers) {
             y += PLATE_LINE_SIZE + 2;
             drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(modifier)) / 2, y, modifier, PLATE_MODIFIER);
         }

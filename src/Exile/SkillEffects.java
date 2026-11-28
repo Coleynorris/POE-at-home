@@ -382,6 +382,9 @@ public class SkillEffects {
     // Where the last projectile to end was at that moment, or null.
     private double[] lastEnd;
     private MonsterShot lastMonsterShot;
+    private List<Totem> totems = List.of();
+    private MonsterShot lastTotemShot;
+    private int totemShots;
 
     // Asked during an update (from a hit: a split, a chain): the projectile joins at
     // applyChanges and flies from the next update on.
@@ -619,6 +622,12 @@ public class SkillEffects {
             } else if (barrel != null) {
                 hitContainer.accept(barrel, p.stats().rollHit(random));
                 end(p);
+            } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && p.shooter() != null
+                    && totemOnPath(p) != null) {
+                // The player's totem stands on the player's side: a monster's shot reaching it hits it
+                // (always: totems_cannot_evade) and is used up there.
+                hitTotemWith(p.shooter(), totemOnPath(p));
+                end(p);
             } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && !player.isDead()
                     && Math.hypot(player.getFeetX() - p.position()[0], player.getFeetY() - p.position()[1])
                     <= PROJECTILE_HIT) {
@@ -655,6 +664,39 @@ public class SkillEffects {
             addNumber(player.getFeetX(), player.getFeetY() - player.getHeadHeight() - 30,
                     String.valueOf(Math.max(1, Math.round(lost))));
         }
+    }
+
+    // The player's totems standing now, for the monsters' shots (ZoneScene sets them each update).
+    public void setTotems(List<Totem> totems) {
+        this.totems = totems;
+    }
+
+    private Totem totemOnPath(Projectile p) {
+        for (Totem totem : totems) {
+            if (!totem.isDead() && Math.hypot(totem.getFeetX() - p.position()[0], totem.getFeetY() - p.position()[1])
+                    <= PROJECTILE_HIT) {
+                return totem;
+            }
+        }
+        return null;
+    }
+
+    private void hitTotemWith(Monster shooter, Totem totem) {
+        Damage hit = shooter.rollHit();
+        double before = totem.getLife();
+        totem.countBlow(true);
+        totem.takeHit(hit, shooter.getRandom());
+        lastTotemShot = new MonsterShot(shooter, true, hit, before - totem.getLife());
+        totemShots++;
+    }
+
+    // The last monster shot that hit a totem, or null, and how many have.
+    public MonsterShot getLastTotemShot() {
+        return lastTotemShot;
+    }
+
+    public int getTotemShots() {
+        return totemShots;
     }
 
     // The last monster shot that reached the player (hit or missed), or null.

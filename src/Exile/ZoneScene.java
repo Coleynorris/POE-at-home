@@ -316,6 +316,14 @@ public class ZoneScene extends Scene {
     private Boolean forcedAttackRoll;
     private boolean lastStrikeLanded;
     private boolean lastUseFortified;
+    // Decoy Totem: where the totem of the cast going on goes, the last one put down, how many
+    // were, and whether the last use was refused for its spot (with this line).
+    public static final String NO_ROOM_FOR_TOTEM = "Cannot place a totem there";
+    private double totemX;
+    private double totemY;
+    private Totem lastTotem;
+    private int totemsPlaced;
+    private boolean lastTotemRefused;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
     private boolean lastUseNeededShield;
@@ -461,6 +469,8 @@ public class ZoneScene extends Scene {
         // The items' pictures too (once per game): the sell window and the inventory beside it
         // open on the same frame.
         ItemArt.prepareAll();
+        // The totem's picture too, so the first Decoy Totem doesn't stutter.
+        Totem.prepare();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
@@ -471,6 +481,8 @@ public class ZoneScene extends Scene {
         // Stops a key box waiting for a key: the next zone makes its own screen.
         keyBindingPanel.close();
         minimap.forget();
+        // A totem stays in the area it was put in: leaving takes it away.
+        player.removeTotems();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -526,6 +538,8 @@ public class ZoneScene extends Scene {
         catchDeath();
         player.refreshSkills();
         updateAttack();
+        // The player's totems stand in the way of the monsters' shots.
+        effects.setTotems(player.getTotems());
         // Projectiles test the map's tiles (CollisionRules), not the terrain picture's sand,
         // so a Fireball crosses water and stops at rock.
         effects.update(instance.getMonsters(), instance.getContainers(), player, map, this::damage,
@@ -565,8 +579,15 @@ public class ZoneScene extends Scene {
         // A buff with a picture not seen yet: loaded here, never while drawing.
         hud.prepareBuffPictures(player);
         pathFinder.startUpdate(MONSTER_SEARCHES_PER_UPDATE);
+        List<Totem> totems = player.getTotems();
         for (Monster monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {
+                // A standing totem taunts the monsters near it: they attack it instead of the player.
+                for (Totem totem : totems) {
+                    if (totem.taunts(monster)) {
+                        monster.taunt(totem);
+                    }
+                }
                 monster.think(player, ground, pathFinder, instance.getMonsters());
                 // A Sand Spitter's spit leaves at its attack's hit moment; it flies from the next update.
                 monster.releaseShots(effects);
@@ -643,6 +664,12 @@ public class ZoneScene extends Scene {
         }
         for (Npc npc : npcs) {
             drawQueue.add(npc);
+        }
+        // The player's totems, sorted with the characters.
+        for (Totem totem : player.getTotems()) {
+            if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
+                drawQueue.add(totem);
+            }
         }
         // The Portal cast's blue circle at the player's feet, filling as the cast goes on.
         if (isCastingPortal()) {
@@ -1228,6 +1255,8 @@ public class ZoneScene extends Scene {
         pickingUp = null;
         attackTarget = null;
         route = null;
+        // The player's totems fall with the player.
+        player.removeTotems();
         talkTarget = null;
         containerTarget = null;
         portalTarget = null;
@@ -2221,6 +2250,8 @@ public class ZoneScene extends Scene {
     // The animation plays at the skill's speed; part-way through, the skill takes effect.
     // In a town neither is used (W:Town): the press is only counted (refusedInTown).
     private void updateAttack() {
+        // First, so a skill key held down can't start something else over the ended cast.
+        finishTotemCast();
         boolean attackPressed = gamePad.isAttackPressed();
         // Nothing else is used while Portal is cast (the cast goes on, spec 043).
         boolean free = player.canAct() && !isCastingPortal();
@@ -2241,7 +2272,13 @@ public class ZoneScene extends Scene {
             updateClickAttack();
         }
         double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
-        if (!blowLanded && player.getState() == Creature.State.ATTACK && player.getStateProgress() >= moment) {
+        // A totem's cast has no moment part-way: finishTotemCast places it at the end.
+        boolean totemCast = pendingSkill != null && pendingSkill.getType().summonsTotem();
+        if (totemCast) {
+            if (player.getState() != Creature.State.ATTACK) {
+                blowLanded = true;
+            }
+        } else if (!blowLanded && player.getState() == Creature.State.ATTACK && player.getStateProgress() >= moment) {
             blowLanded = true;
             if (pendingSkill == null) {
                 hitMonsters();
@@ -2251,6 +2288,51 @@ public class ZoneScene extends Scene {
         } else if (player.getState() != Creature.State.ATTACK) {
             blowLanded = true;
         }
+    }
+
+    // Decoy Totem: the end of its cast puts the totem down where the cast aimed. A cast cut off
+    // (a stun, death) puts nothing down; its mana and cooldown are spent, as any skill's.
+    private void finishTotemCast() {
+        if (blowLanded || pendingSkill == null || !pendingSkill.getType().summonsTotem()) {
+            return;
+        }
+        Creature.State state = player.getState();
+        if (state == Creature.State.ATTACK && player.getStateProgress() < 1) {
+            return;
+        }
+        blowLanded = true;
+        if (state == Creature.State.ATTACK || state == Creature.State.IDLE || state == Creature.State.WALK) {
+            lastTotem = player.placeTotem(pendingSkill.getGem(), totemX, totemY);
+            totemsPlaced++;
+        }
+    }
+
+    // Where a use of a totem skill now would put the totem: the cursor, or the point at the
+    // placement range on the line to it; null if that point is not open ground (rock, deep water,
+    // a standing object). The game walks the player into range first (reference F7): here the
+    // simple version (spec 055).
+    public double[] totemSpot() {
+        double dx = camera.toWorldX(mouse.getX()) - player.getFeetX();
+        double dy = camera.toWorldY(mouse.getY()) - player.getFeetY();
+        double distance = Math.hypot(dx, dy);
+        double scale = distance > Totem.PLACEMENT_RANGE ? Totem.PLACEMENT_RANGE / distance : 1;
+        double x = player.getFeetX() + dx * scale;
+        double y = player.getFeetY() + dy * scale;
+        return isOpenGround(x, y) ? new double[]{x, y} : null;
+    }
+
+    // Test hooks: the last totem put down, how many were, and whether the last totem use was
+    // refused for its spot.
+    public Totem getLastTotem() {
+        return lastTotem;
+    }
+
+    public int getTotemsPlaced() {
+        return totemsPlaced;
+    }
+
+    public boolean wasLastTotemRefused() {
+        return lastTotemRefused;
     }
 
     private void aim() {
@@ -2402,6 +2484,18 @@ public class ZoneScene extends Scene {
                 closedLineLeft = CLOSED_LINE_UPDATES;
                 continue;
             }
+            // A totem goes where the cursor is, at most the placement range away; on rock or
+            // water nothing is cast and no mana is spent, and the line says why.
+            double[] spot = null;
+            if (skill.getType().summonsTotem() && !player.isOnCooldown(skill.getGem())) {
+                spot = totemSpot();
+                if (spot == null) {
+                    lastTotemRefused = true;
+                    closedLine = NO_ROOM_FOR_TOTEM;
+                    closedLineLeft = CLOSED_LINE_UPDATES;
+                    continue;
+                }
+            }
             SkillStats stats = skill.computeStats(player);
             Player.SkillUse use = player.useSkill(skill, stats);
             if (use == Player.SkillUse.ON_COOLDOWN) {
@@ -2429,6 +2523,17 @@ public class ZoneScene extends Scene {
                 return;
             }
             aim();
+            if (spot != null) {
+                // The cast faces the spot; the totem appears when the cast ends (finishTotemCast).
+                lastTotemRefused = false;
+                totemX = spot[0];
+                totemY = spot[1];
+                if (Math.hypot(totemX - player.getFeetX(), totemY - player.getFeetY()) >= 1) {
+                    aimX = totemX - player.getFeetX();
+                    aimY = totemY - player.getFeetY();
+                    player.face(Facing.fromVector(aimX, aimY));
+                }
+            }
             double wanted = UPDATES_PER_SECOND / Math.max(0.1, stats.usesPerSecond);
             player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
             pendingSkill = skill;
@@ -2991,8 +3096,12 @@ public class ZoneScene extends Scene {
             plateTop = Math.max(plateTop, BANNER_TOP + hud.bannerHeight() + PLATE_UNDER_BANNER);
         }
         Monster target = monsterAt(mouse.getX(), mouse.getY());
+        Totem totemUnder = target == null ? totemAt(mouse.getX(), mouse.getY()) : null;
         if (target != null) {
             hud.drawNamePlate(canvas, target, plateTop);
+        } else if (totemUnder != null) {
+            // The player's totem: its plate as a normal monster's, "Totem" and its life.
+            hud.drawNamePlate(canvas, totemUnder, plateTop);
         }
         // The sell window over the HUD's top left corner (the buff icons), as the game's.
         vendorPanel.draw(canvas, mouse.getX(), mouse.getY());
@@ -3145,6 +3254,31 @@ public class ZoneScene extends Scene {
                 hud.drawBleedMark(canvas, monster);
             }
         }
+        // A totem's bar as a monster's: while it is hurt or under the mouse.
+        Totem hoveredTotem = hovered == null ? totemAt(mouse.getX(), mouse.getY()) : null;
+        for (Totem totem : player.getTotems()) {
+            if (isNearScreen(totem.getFeetX(), totem.getFeetY())
+                    && (totem == hoveredTotem || totem.getLife() < totem.getMaximumLife())) {
+                hud.drawMiniLifeBar(canvas, totem);
+            }
+        }
+    }
+
+    // The player's standing totem under the mouse (its picture's box), or null; none while the
+    // mouse is over an open window.
+    public Totem totemAt(int screenX, int screenY) {
+        if (isOverWindow(screenX, screenY)) {
+            return null;
+        }
+        double x = camera.toWorldX(screenX);
+        double y = camera.toWorldY(screenY);
+        for (Totem totem : player.getTotems()) {
+            if (Math.abs(x - totem.getFeetX()) <= HOVER_HALF_WIDTH && y >= totem.getFeetY() - totem.getHeadHeight()
+                    && y <= totem.getFeetY() + HOVER_BELOW_FEET) {
+                return totem;
+            }
+        }
+        return null;
     }
 
     // True if a monster shows its small life bar now: alive, and hurt or under the mouse;

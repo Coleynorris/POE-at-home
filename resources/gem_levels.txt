@@ -40,6 +40,8 @@ gem	ANCESTRAL_CALL	GemProgression4
 gem	STEELSKIN	GemProgression4
 #   T:skillgems r280 (SkillGemVigilantStrike)
 gem	VIGILANT_STRIKE	GemProgression4
+#   T:skillgems r161 (SkillGemDecoyTotem)
+gem	DECOY_TOTEM	GemProgression4
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -106,6 +108,14 @@ active	VIGILANT_STRIKE	3	9	7	-15	21970	-	-
 active	VIGILANT_STRIKE	4	12	7	-15	23570	-	-
 active	VIGILANT_STRIKE	5	16	8	-15	25320	-	-
 active	VIGILANT_STRIKE	6	20	8	-15	27160	-	-
+#   Decoy Totem (no damage, cast 1000 ms, no attack speed change): T:grantedeffectsperlevel
+#   r20118-r20123 (CostAmounts Mana, PlayerLevelReq, AttackSpeedMultiplier 0)
+active	DECOY_TOTEM	1	4	9	0	-	-	-
+active	DECOY_TOTEM	2	6	10	0	-	-	-
+active	DECOY_TOTEM	3	9	10	0	-	-	-
+active	DECOY_TOTEM	4	12	12	0	-	-	-
+active	DECOY_TOTEM	5	16	14	0	-	-	-
+active	DECOY_TOTEM	6	20	17	0	-	-	-
 #
 # cooldown <GemType> <gem level> <Cooldown ms> <CooldownGroup> <StoredUses>
 #   A skill without these lines has no cooldown.
@@ -123,6 +133,22 @@ cooldown	VIGILANT_STRIKE	3	4000	36	1
 cooldown	VIGILANT_STRIKE	4	4000	36	1
 cooldown	VIGILANT_STRIKE	5	4000	36	1
 cooldown	VIGILANT_STRIKE	6	4000	36	1
+#   Decoy Totem: T:grantedeffectsperlevel r20118-r20123 (group 36 too)
+cooldown	DECOY_TOTEM	1	4000	36	1
+cooldown	DECOY_TOTEM	2	4000	36	1
+cooldown	DECOY_TOTEM	3	4000	36	1
+cooldown	DECOY_TOTEM	4	4000	36	1
+cooldown	DECOY_TOTEM	5	4000	36	1
+cooldown	DECOY_TOTEM	6	4000	36	1
+#
+# totem <GemType> <gem level> <totem life +%>
+#   Decoy Totem: T:grantedeffectstatsetsperlevel r19961-r19966, AdditionalStatsValues (totem_life_+%)
+totem	DECOY_TOTEM	1	0
+totem	DECOY_TOTEM	2	4
+totem	DECOY_TOTEM	3	8
+totem	DECOY_TOTEM	4	12
+totem	DECOY_TOTEM	5	16
+totem	DECOY_TOTEM	6	20
 #
 # guard <GemType> <gem level> <damage the guard can take in all>
 #   Steelskin: T:grantedeffectstatsetsperlevel r60629-r60634, BaseResolvedValues

@@ -43,6 +43,12 @@ public class ActiveSkill implements Skill {
             // guard comes from Player.useGuard.
             return result;
         }
+        if (type.summonsTotem()) {
+            // Decoy Totem: a cast (1000 ms, with the player's cast speed) and no damage; the totem
+            // comes at the end of the cast (ZoneScene.placeTotem).
+            result.usesPerSecond = 1 / type.getCastTime() * stats.get(Stat.CAST_SPEED) / 100;
+            return result;
+        }
         if (type.requiresShield()) {
             // Shield Crush: the gem's own damage plus its per-15 damage for each full 15 of the
             // shield's armour and evasion; the main hand's weapon damage is not used. Its speed

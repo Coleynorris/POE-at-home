@@ -40,6 +40,12 @@ public enum GemType {
     // cooldown that Fortifies the player when it hits (Player.fortify). Numbers per level in gem_levels.txt.
     VIGILANT_STRIKE("Vigilant Strike", SocketColour.RED, "vigilant_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.STRIKE, SkillTag.BUFF, SkillTag.COOLDOWN), 7, 190.2, -15, 0, 0, 0),
+    // A third reward of Breaking Some Eggs (T:questrewards r47, r52, r68; T:skillgems r161, red;
+    // T:grantedeffects r2197 DecoyTotem, CastTime 1000; T:activeskills r281 decoy_totem). A spell
+    // that puts a totem at the cursor which nearby monsters attack instead of the player (Totem,
+    // ZoneScene.placeTotem). It deals no damage (base_deal_no_damage). Numbers per level in gem_levels.txt.
+    DECOY_TOTEM("Decoy Totem", SocketColour.RED, "decoy_totem", tags(SkillTag.SPELL, SkillTag.TOTEM,
+            SkillTag.DURATION, SkillTag.AREA, SkillTag.COOLDOWN), 9, 0, 0, 1.0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -151,6 +157,16 @@ public enum GemType {
     private static final Set<String> NOT_MELEE_WEAPONS = Set.of("Bow", "Wand");
     public static final String REQUIRES_MELEE_WEAPON = "Requires a Melee Weapon";
 
+    // Decoy Totem's constant stats (T:grantedeffectstatsets r2206 DecoyTotem, ConstantStatsValues):
+    // how long its totem stands (base_totem_duration, ms) and how far from the player it can be put
+    // (base_totem_range, units), and the game's description (T:activeskills r281).
+    public static final int TOTEM_DURATION_MILLIS = 8000;
+    public static final int TOTEM_RANGE_UNITS = 60;
+    public static final String DECOY_TOTEM_DESCRIPTION = "Summons a totem that taunts nearby monsters to attack it.";
+    // Its tag line's order (spec 055; T:gemeffects r288 lists totem, spell, area).
+    private static final List<SkillTag> DECOY_TOTEM_TAG_ORDER = List.of(SkillTag.SPELL, SkillTag.TOTEM,
+            SkillTag.DURATION, SkillTag.AREA, SkillTag.COOLDOWN);
+
     private final String displayName;
     private final SocketColour colour;
     private final String picture;
@@ -209,9 +225,10 @@ public enum GemType {
 
     // True if this support gem can support a skill with these tags.
     public boolean supports(Set<SkillTag> skillTags) {
-        // A guard skill deals no damage (base_deal_no_damage): none of the supports here, all
-        // made for damage, works on it (Added Fire Damage would otherwise match its Spell tag).
-        if (!support || skillTags.contains(SkillTag.GUARD)) {
+        // A guard skill or a totem deals no damage (base_deal_no_damage): none of the supports here,
+        // all made for damage, works on it (Added Fire Damage would otherwise match its Spell tag,
+        // Increased Area of Effect Decoy Totem's Area tag, which only sizes its taunt in the game).
+        if (!support || skillTags.contains(SkillTag.GUARD) || skillTags.contains(SkillTag.TOTEM)) {
             return false;
         }
         for (SkillTag tag : tags) {
@@ -273,6 +290,20 @@ public enum GemType {
                     String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds", STEELSKIN_DURATION_MILLIS / 1000.0),
                     String.format(GUARD_ABSORB_LINE, STEELSKIN_ABSORBED_PERCENT),
                     String.format(GUARD_LIMIT_LINE, getGuardLimit(level)), GUARD_COOLDOWN_LINE);
+        }
+        if (this == DECOY_TOTEM) {
+            // The header lines as Steelskin's; the totem lines' wording is poewiki's (the game's
+            // stat texts are not dumped: unverified), the range in the game's units.
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
+                    String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", castTime),
+                    String.format(java.util.Locale.ROOT, "Totem Duration: %.2f sec", TOTEM_DURATION_MILLIS / 1000.0),
+                    "Totem Placement Range: " + TOTEM_RANGE_UNITS));
+            if (getTotemLifeBonus(level) > 0) {
+                lines.add("+" + getTotemLifeBonus(level) + "% to Totem Life");
+            }
+            lines.add(DECOY_TOTEM_DESCRIPTION);
+            return lines;
         }
         if (tags.contains(SkillTag.SPELL)) {
             return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", String.format("Cast Time: %.2f sec", castTime),
@@ -380,7 +411,8 @@ public enum GemType {
     }
 
     // The cooldown group (skills of one group share their cooldown: 10 for the Guard skills, 36 for
-    // Vigilant Strike and Crushing Fist); 0 for none. Only stored: no two skills here share a group.
+    // Vigilant Strike, Decoy Totem and Crushing Fist); 0 for none. Only stored: each skill keeps its
+    // own timer (spec 055 keeps Decoy Totem's apart from Vigilant Strike's).
     public int getCooldownGroup(int level) {
         GemLevels.CooldownRow row = GemLevels.cooldown(this, level);
         return row == null ? 0 : row.group();
@@ -389,6 +421,16 @@ public enum GemType {
     // A guard skill's damage limit at a level (0 for any other skill).
     public int getGuardLimit(int level) {
         return GemLevels.guardLimit(this, level);
+    }
+
+    // A totem skill's more totem life at a level, percent (0 for any other skill).
+    public int getTotemLifeBonus(int level) {
+        return GemLevels.totemLifeBonus(this, level);
+    }
+
+    // A skill that puts a totem on the ground at the end of its cast (Decoy Totem).
+    public boolean summonsTotem() {
+        return !support && tags.contains(SkillTag.TOTEM);
     }
 
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.
@@ -460,7 +502,9 @@ public enum GemType {
 
     public String tagLine() {
         StringBuilder line = new StringBuilder();
-        for (SkillTag tag : shownTags) {
+        // The tags in the gem's own order where it differs from the enum's (Decoy Totem).
+        Iterable<SkillTag> ordered = this == DECOY_TOTEM ? DECOY_TOTEM_TAG_ORDER : shownTags;
+        for (SkillTag tag : ordered) {
             if (line.length() > 0) {
                 line.append(", ");
             }

@@ -359,8 +359,11 @@ public final class ItemTooltip {
         } else {
             lines.add(String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", stats.usesPerSecond));
         }
-        lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f", stats.minPhysical + stats.minFire,
-                stats.maxPhysical + stats.maxFire));
+        // A totem deals no damage: no damage line.
+        if (!type.summonsTotem()) {
+            lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f", stats.minPhysical + stats.minFire,
+                    stats.maxPhysical + stats.maxFire));
+        }
         List<String> mods = new java.util.ArrayList<>();
         String supports = skill.describeSupports();
         if (!supports.isEmpty()) {

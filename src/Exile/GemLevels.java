@@ -34,6 +34,8 @@ public final class GemLevels {
     private static final EnumMap<GemType, List<CooldownRow>> COOLDOWNS = new EnumMap<>(GemType.class);
     // A guard skill's damage limit per gem level (Steelskin: quick_guard_damage_absorb_limit).
     private static final EnumMap<GemType, List<Integer>> GUARD_LIMITS = new EnumMap<>(GemType.class);
+    // A totem skill's more totem life per gem level, percent (Decoy Totem: totem_life_+%).
+    private static final EnumMap<GemType, List<Integer>> TOTEM_LIFE = new EnumMap<>(GemType.class);
     // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
     // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
     private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
@@ -61,6 +63,12 @@ public final class GemLevels {
     public static int guardLimit(GemType type, int level) {
         List<Integer> limits = GUARD_LIMITS.get(type);
         return limits == null || level < 1 || level > limits.size() ? 0 : limits.get(level - 1);
+    }
+
+    // A totem skill's totem life bonus at that level, percent (0 for any other skill).
+    public static int totemLifeBonus(GemType type, int level) {
+        List<Integer> bonuses = TOTEM_LIFE.get(type);
+        return bonuses == null || level < 1 || level > bonuses.size() ? 0 : bonuses.get(level - 1);
     }
 
     // The highest level the gem can reach here (1 for a gem without rows).
@@ -141,6 +149,12 @@ public final class GemLevels {
                     List<Integer> limits = GUARD_LIMITS.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
                     check(limits.size() + 1 == Integer.parseInt(f[2]), line);
                     limits.add(Integer.parseInt(f[3]));
+                }
+                case "totem" -> {
+                    check(f.length == 4, line);
+                    List<Integer> bonuses = TOTEM_LIFE.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(bonuses.size() + 1 == Integer.parseInt(f[2]), line);
+                    bonuses.add(Integer.parseInt(f[3]));
                 }
                 default -> check(false, line);
             }

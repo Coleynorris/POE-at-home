@@ -282,6 +282,10 @@ public class Player extends Creature implements Damageable {
     public static final String FORTIFY_PICTURE = "poe/skills/fortify.png";
     public static final double FORTIFY_DAMAGE_TAKEN = 0.80;
     private Buff fortifyBuff;
+    // The totems the player has put down and still standing (Decoy Totem). One at a time: a new
+    // one takes the oldest away (W:Totem, reference F6, unverified in the tables).
+    public static final int TOTEM_LIMIT = 1;
+    private final java.util.List<Totem> totems = new java.util.ArrayList<>();
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
@@ -432,6 +436,7 @@ public class Player extends Creature implements Damageable {
         updateBuffs();
         updateCooldowns();
         updateMomentum();
+        updateTotems();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
                 + getMaximumLife() * stats.get(Stat.LIFE_REGENERATION_PERCENT) / 100) * perUpdate);
@@ -886,6 +891,41 @@ public class Player extends Creature implements Damageable {
     // Updates left of the flash of a skill that just became ready (0: none).
     public int readyFlashLeft(Item gem) {
         return readyFlashes.getOrDefault(gem, 0);
+    }
+
+    // Decoy Totem: a totem of this player's level and the gem's life bonus, at that spot. The
+    // oldest totems past the limit are taken away.
+    public Totem placeTotem(Item gem, double x, double y) {
+        GemType type = gem.getBase().getGem();
+        Totem totem = new Totem(this, x, y, level, type.getTotemLifeBonus(gem.getGemLevel()),
+                GemType.TOTEM_DURATION_MILLIS);
+        totems.add(totem);
+        while (totems.size() > TOTEM_LIMIT) {
+            totems.remove(0).remove();
+        }
+        return totem;
+    }
+
+    // Each totem's time runs; the ones gone (killed, out of time) leave the list.
+    private void updateTotems() {
+        for (Totem totem : totems) {
+            totem.update();
+        }
+        totems.removeIf(Totem::isDead);
+    }
+
+    // Every totem is taken away at once (the player left the area, or died).
+    public void removeTotems() {
+        for (Totem totem : totems) {
+            totem.remove();
+        }
+        totems.clear();
+    }
+
+    // The totems standing now, oldest first.
+    public java.util.List<Totem> getTotems() {
+        totems.removeIf(Totem::isDead);
+        return java.util.Collections.unmodifiableList(totems);
     }
 
     // Fortifies the player for this long (Vigilant Strike's hit): a Fortify still up is replaced,
