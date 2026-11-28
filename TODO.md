@@ -758,7 +758,7 @@ target and the same use with one fitting support linked.
   - Values: Vitality T:skillgems r130, effect r1990, level row r17223: level 10, reserves 28 mana (flat),
     cooldown 1200 ms; life regeneration per second from the stat rows.
   - Needs: B09.
-- [ ] F13 Warcries: Enduring Cry and Intimidating Cry
+- [x] F13 Warcries: Enduring Cry and Intimidating Cry (agent loop, 2026-11-28)
   - Values: Enduring Cry T:skillgems r17, effect r268 (cast 800 ms), level row r2876: level 10, 13 mana,
     cooldown 8000 ms. Intimidating Cry r487, r9692, r53891: the same cost and cooldown. Both taunt nearby
     monsters; the bonuses come from the stat rows.
