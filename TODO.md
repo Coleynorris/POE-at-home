@@ -777,7 +777,7 @@ target and the same use with one fitting support linked.
 - [x] F16 Flamewood Support (low priority) (agent loop, 2026-11-28)
   - Values: T:skillgems r751, effect r12638, level row r77276: level 8, cost ×140 %, supports totem skills.
   - Needs: F08.
-- [ ] F17 [ART] Skill effect art from the game
+- [x] F17 [ART] Skill effect art from the game (agent loop, 2026-11-28)
   - Game: skills have their own effect pictures; today projectiles and the slam are plain shapes.
   - Values: effect textures and sprite sheets of Fireball, Ground Slam, Heavy Strike, Molten Strike from
     the game files (the paths are in each skill's `.ao` / effect files; **UNVERIFIED** how they unpack:
