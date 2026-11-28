@@ -752,7 +752,7 @@ target and the same use with one fitting support linked.
   - Values: T:skillgems r5, effect `LeapSlam` r113 (attack time 1400 ms), level row r1592: level 10, 6
     mana. Jumps to the clicked point over obstacles and slams the ground there.
   - Needs: F09.
-- [ ] F12 Auras with mana reservation, and Vitality
+- [x] F12 Auras with mana reservation, and Vitality (agent loop, 2026-11-28)
   - Game: an aura is switched on and off; while on it reserves mana (the reserved part of the mana globe
     is greyed out) and gives its bonus.
   - Values: Vitality T:skillgems r130, effect r1990, level row r17223: level 10, reserves 28 mana (flat),
