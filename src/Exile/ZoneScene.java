@@ -47,9 +47,8 @@ public class ZoneScene extends Scene {
     // Ground Slam: a wedge in front of the player.
     private static final double SLAM_RADIUS = 230;
     private static final double SLAM_HALF_ANGLE_DEGREES = 40;
-    // Items a boss drops (other monsters: Monster.getDropChance); how close the player
-    // must be to pick one up.
-    private static final int BOSS_DROPS = 4;
+    // Drops spread this far around a monster's feet when it drops more than one item.
+    private static final double DROP_SPREAD = 50;
     // A boss's life bar shows while it is alive and the player is this close.
     private static final double BOSS_BAR_RANGE = 1400;
     // The player walks up next to a clicked item before picking it up.
@@ -59,6 +58,8 @@ public class ZoneScene extends Scene {
     private static final int GROUND_PICTURE_DROP = 12;
     private static final int LABEL_SIZE = 22;
     private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
+    // Space between two stacked ground labels.
+    private static final int LABEL_GAP = 2;
     // Updates without getting closer to a clicked point before the player gives up.
     private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
@@ -255,6 +256,15 @@ public class ZoneScene extends Scene {
     private int barrelsBroken;
     private boolean levelUpWasPressed;
     private final ItemGenerator itemGenerator = new ItemGenerator(new java.util.Random());
+    // What killed monsters drop (their rarity, level, and the act boss's rare).
+    private final java.util.Random dropRandom = new java.util.Random();
+    private final MonsterDrops monsterDrops = new MonsterDrops(dropRandom);
+    // Time spent in the drop rolls of kills, for capture scenarios.
+    private long dropRollNanos;
+    // Test hook: replaces the chance roll of a kill's last drop (0: it drops, 1: it doesn't), or null.
+    private Double forcedDropRoll;
+    // The items the last kill dropped, for capture scenarios.
+    private List<Item> lastDrops = List.of();
     // Labels of the items on the ground, as last drawn (screen rectangles), for clicks.
     private final List<Object[]> labels = new java.util.ArrayList<>();
     // The ground item the player is walking to, to pick it up on arrival.
@@ -2172,6 +2182,16 @@ public class ZoneScene extends Scene {
         return null;
     }
 
+    // Test hook: the screen box of a ground item's label as last drawn, or null.
+    public Rectangle labelBoxOf(GroundItem item) {
+        for (Object[] label : labels) {
+            if (label[0] == item) {
+                return new Rectangle((Rectangle) label[1]);
+            }
+        }
+        return null;
+    }
+
     // Space: a plain swing toward the cursor (no gem, no mana). Skill bar keys (Q W E R T by
     // default, see SkillBar): the skill in that slot, held to repeat, if there is mana.
     // The animation plays at the skill's speed; part-way through, the skill takes effect.
@@ -2625,7 +2645,7 @@ public class ZoneScene extends Scene {
     }
 
     // What a kill gives, by a hit or by bleeding: the quest flag of a boss, flask charges,
-    // experience and maybe an item.
+    // experience and what it drops (MonsterDrops).
     private void rewardKill(Monster monster) {
         if (monster instanceof Hillock) {
             questFlags.set(KILLED_HILLOCK);
@@ -2633,16 +2653,36 @@ public class ZoneScene extends Scene {
         }
         player.gainFlaskCharges(FlaskCharges.forKill(monster));
         player.gainExperience(Experience.forKill(monster.getExperience(), monster.getLevel(), player.getLevel()));
-        // A boss always drops a few items, spread around where it fell.
-        // TODO: magic and rare monsters should drop more and better items (their rarity's
-        // item quantity / rarity bonus, Mods MonsterMagic3-4 / MonsterRare3-4).
-        int drops = monster.isUnique() ? BOSS_DROPS : damageRandom.nextDouble() < monster.getDropChance() ? 1 : 0;
-        for (int i = 0; i < drops; i++) {
-            double angle = Math.PI * 2 * i / Math.max(1, drops);
-            double spread = drops > 1 ? 50 : 0;
-            instance.addGroundItem(new GroundItem(itemGenerator.random(),
+        // Several drops are spread in a ring around where it fell.
+        long start = System.nanoTime();
+        List<Item> drops = monsterDrops.rollFor(monster, forcedDropRoll);
+        dropRollNanos += System.nanoTime() - start;
+        lastDrops = drops;
+        for (int i = 0; i < drops.size(); i++) {
+            double angle = Math.PI * 2 * i / drops.size();
+            double spread = drops.size() > 1 ? DROP_SPREAD : 0;
+            instance.addGroundItem(new GroundItem(drops.get(i),
                     monster.getFeetX() + Math.cos(angle) * spread, monster.getFeetY() + Math.sin(angle) * spread * 0.6));
         }
+    }
+
+    // Test hooks: the chance roll of each kill's last drop (0: it drops, 1: it doesn't; null:
+    // rolled), the drops' random source started over from a seed, the time spent in drop
+    // rolls so far, and the items the last kill dropped.
+    public void forceDropRoll(Double roll) {
+        forcedDropRoll = roll;
+    }
+
+    public void seedDrops(long seed) {
+        dropRandom.setSeed(seed);
+    }
+
+    public double getDropRollMillis() {
+        return dropRollNanos / 1e6;
+    }
+
+    public List<Item> getLastDrops() {
+        return lastDrops;
     }
 
     private void hitMonsters() {
@@ -3029,11 +3069,29 @@ public class ZoneScene extends Scene {
             String name = item.item().getShownName();
             int width = canvas.getTextWidth(name) + 16;
             Rectangle box = new Rectangle(sx - width / 2, sy - 34, width, 30);
+            // Labels don't cover each other: one that would lies just above the one in its way
+            // (as the game stacks the labels of a pile of loot).
+            moveAboveLabels(box);
             Color colour = item.item().getRarity().getColour();
             canvas.drawRectangle(box, LABEL_BACK);
             canvas.drawRectangleOutline(box.x, box.y, box.width, box.height, 1, colour);
             canvas.drawString(box.x + 8, box.y + 23, name, colour);
             labels.add(new Object[]{item, box});
+        }
+    }
+
+    // Moves a label up until it overlaps none of those already placed this frame.
+    private void moveAboveLabels(Rectangle box) {
+        boolean moved = true;
+        for (int tries = 0; moved && tries <= labels.size(); tries++) {
+            moved = false;
+            for (Object[] placed : labels) {
+                Rectangle other = (Rectangle) placed[1];
+                if (other.intersects(box)) {
+                    box.y = other.y - box.height - LABEL_GAP;
+                    moved = true;
+                }
+            }
         }
     }
 

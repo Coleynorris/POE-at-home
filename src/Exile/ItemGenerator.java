@@ -18,7 +18,8 @@ public class ItemGenerator {
     private static final int RARE_AFFIXES_OF_A_KIND = 3;
 
     private final Random random;
-    // The item level of what random() makes: the level of the area it drops in.
+    // The item level of what random() makes (chests, barrels): the level of the area. Monster
+    // drops have their own item level (MonsterDrops).
     private int areaLevel = 1;
     // Items that got fewer modifiers than their roll asked for (nothing left to pick).
     private int shortItems;
@@ -50,12 +51,12 @@ public class ItemGenerator {
     private static final double GREEN_SOCKET = 0.15;
     private static final double LINK_CHANCE = 0.4;
 
-    // The bases a random item is picked from: all but the currencies other than the Scroll of
-    // Wisdom (currency drops come later; the list stays as it was before they were added).
+    // The bases a random item of a chest or barrel is picked from: all but the currencies other
+    // than the Scroll of Wisdom (the list stays as it was; monsters drop by MonsterDrops).
     private static final List<ItemBase> DROP_BASES = dropBases();
 
     // A random item: sometimes a gem; else any base, 60% normal, 30% magic, 10% rare. This is
-    // the drop path (chests, ground drops), so a magic or rare one comes unidentified.
+    // the drop path of chests and barrels, so a magic or rare one comes unidentified.
     public Item random() {
         Item item = randomIdentified();
         item.makeUnidentified();

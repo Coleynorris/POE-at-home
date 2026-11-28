@@ -34,7 +34,7 @@ public class HungryCorpse extends Monster {
         MonsterStats stats = MonsterStats.of(KIND, level, Rarity.NORMAL);
         useStats(stats);
         evasion = stats.evasion();
-        dropChance = 0;
+        dropsNothing = true;
     }
 
     @Override

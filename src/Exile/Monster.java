@@ -45,8 +45,9 @@ public class Monster extends Creature implements Damageable {
     // Accuracy and armour from the tables (MonsterStats; a level 1 Drowned: 14 and 0).
     private double accuracy;
     private double armour;
-    // Chance that it drops an item when killed (a boss always drops several, see ZoneScene).
-    protected double dropChance = 0.4;
+    // True for a monster that never drops a random item (the Hungry Corpse); what the others
+    // drop is MonsterDrops' roll.
+    protected boolean dropsNothing;
     // Same as the path finder's grid, so every route it finds is wide enough.
     private static final double BODY_RADIUS = 12;
     private static final double UPDATES_PER_SECOND = 60;
@@ -659,7 +660,7 @@ public class Monster extends Creature implements Damageable {
         return experience;
     }
 
-    public double getDropChance() {
-        return dropChance;
+    public boolean dropsNothing() {
+        return dropsNothing;
     }
 }

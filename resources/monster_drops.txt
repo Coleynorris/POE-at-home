@@ -1,0 +1,49 @@
+# What a killed monster drops (spec 049, read by MonsterDrops). Tab-separated.
+# Values marked "unverified" are not in the game's tables: the project's guesses.
+#
+# chance <one drop per normal kill>
+# unverified: no base drop-rate column in the dumped tables (W:Drop_rate, TODO E04).
+chance	0.16
+#
+# rarity <monster rarity> <item quantity +%> <item rarity +%> <higher level gear> <magic factor> <rare factor>
+# quantity: T:mods monster_dropped_item_quantity_+% (r4099 MonsterMagic3 600, r4110 MonsterRare3 1700,
+#   r4122 MonsterUnique3 2850); rarity: monster_dropped_item_rarity_+% (r4100 MonsterMagic4 200,
+#   r4111 MonsterRare4 1000, r4123 MonsterUnique4 1000); higher level gear: monster_drop_higher_level_gear
+#   (r4106 MonsterMagic10 1, r4118 MonsterRare11 2, r4128 MonsterUnique9 2). A normal monster has none.
+# magic / rare factor: what the item rarity bonus multiplies the magic and rare weights of "gear" by.
+#   unverified: the game's formula is unknown. The project's rule (spec 049): +200 % makes both x3
+#   (60 / 90 / 30); +1000 % makes magic x3 and rare x10 (60 / 90 / 100). The +% column is kept for the notes.
+rarity	normal	0	0	0	1	1
+rarity	magic	600	200	1	3	3
+rarity	rare	1700	1000	2	3	10
+rarity	unique	2850	1000	2	3	10
+#
+# gear <normal weight> <magic weight> <rare weight> of a gear drop of a normal monster.
+# unverified (the split ItemGenerator used before). The item rarity bonus multiplies the magic and
+# rare weights only (the project's rule; the game's formula is unknown).
+gear	60	30	10
+#
+# currency_share <share of the drops that are currency>: unverified (TODO E04).
+currency_share	0.20
+#
+# currency <ItemBase> <weight> <DropLevel>: weights unverified (Scrolls of Wisdom commonest, W:Scroll_of_Wisdom);
+# DropLevel from T:baseitemtypes r1 CurrencyIdentification, r17 CurrencyPortal, r11 CurrencyUpgradeToMagic,
+# r16 CurrencyAddModToMagic, r12 CurrencyRerollMagic, r7 CurrencyUpgradeToRare, r13 CurrencyConvertToNormal.
+currency	SCROLL_OF_WISDOM	40	1
+currency	PORTAL_SCROLL	10	2
+currency	ORB_OF_TRANSMUTATION	20	1
+currency	ORB_OF_AUGMENTATION	15	1
+currency	ORB_OF_ALTERATION	10	2
+currency	ORB_OF_ALCHEMY	3	2
+currency	ORB_OF_SCOURING	1	12
+#
+# flask <ItemBase> <DropLevel>: flasks have no line in item_bases.txt; T:baseitemtypes r1396 FlaskLife1,
+# r1397 FlaskLife2, r1398 FlaskLife3, r1411 FlaskMana1, r1412 FlaskMana2, r1413 FlaskMana3,
+# r1434 FlaskUtility6. (Gear bases use their DropLevel of item_bases.txt.)
+flask	SMALL_LIFE_FLASK	1
+flask	MEDIUM_LIFE_FLASK	3
+flask	LARGE_LIFE_FLASK	6
+flask	SMALL_MANA_FLASK	1
+flask	MEDIUM_MANA_FLASK	3
+flask	LARGE_MANA_FLASK	6
+flask	QUICKSILVER_FLASK	4
