@@ -667,7 +667,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: `notes.txt` logs 5 000 simulated kills at area level 1 and at level 10: drop rate, rarity
     split, currency share, "no base above the item level", and that Hillock dropped at least one rare.
   - Needs: E01, D05.
-- [ ] E05 Requirements to equip items and gems
+- [x] E05 Requirements to equip items and gems (agent loop, 2026-11-27)
   - Game: an item or gem needs a level and attributes; a tooltip shows "Requires Level N, X Str" and unmet
     parts are red; an unmet item cannot be equipped; an unmet gem in a socket is switched off.
   - Values: items: E01's data. Gems: `PlayerLevelReq` of the gem level row and the attribute shares of
