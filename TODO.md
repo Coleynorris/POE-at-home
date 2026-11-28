@@ -716,7 +716,7 @@ target and the same use with one fitting support linked.
   - Values: T:skillgems r687, effect `ShieldCrush` r12392, level row r72027: level 1, 7 mana. Needs a
     shield; a wave in front of the player whose damage comes from the shield's armour.
   - Needs: E01.
-- [ ] F04 Ground Slam checked against its rows
+- [x] F04 Ground Slam checked against its rows (agent loop, 2026-11-27)
   - Values: T:skillgems r13, effect `GroundSlam` r9887, level row r55846: level 1, 6 mana, attack speed
     −10 % (already in the game: only check and fix the numbers).
   - Needs: nothing.
