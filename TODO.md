@@ -739,7 +739,7 @@ target and the same use with one fitting support linked.
   - Game: a totem is placed at the cursor, has its own life and a time limit, and monsters attack it.
   - Values: Decoy Totem T:skillgems r161, effect r2197, level row r20118: level 4, 9 mana, cooldown 4000 ms.
   - Needs: F06.
-- [ ] F09 Movement skills, and Shield Charge
+- [x] F09 Movement skills, and Shield Charge (agent loop, 2026-11-27)
   - Game: the player charges to the clicked point, damaging what is hit; it needs a shield.
   - Values: Shield Charge T:skillgems r16, effect r216, level row r2562: level 4, 6 mana.
   - Needs: E01.
