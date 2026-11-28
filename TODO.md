@@ -655,7 +655,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: `notes.txt` logs a Driftwood Club with "+2–4 physical damage" and "20 % increased physical
     damage": damage (6+2)–(8+4) × 1.2 = 9.6–14.4; the tooltip screenshot shows the changed values in blue.
   - Needs: E02.
-- [ ] E04 What monsters drop
+- [x] E04 What monsters drop (agent loop, 2026-11-27)
   - Game: a normal monster drops an item about 16 % of the time (W:Drop_rate); magic, rare and unique
     monsters drop more and better; the item level is the area level (+1 from magic, +2 from rare and unique
     monsters, **UNVERIFIED**); a base can drop only if its `DropLevel` ≤ item level; act bosses always drop
