@@ -157,6 +157,18 @@ public class Creature extends StaticActor {
         playOnce(State.FLINCH);
     }
 
+    // A stun played from its start even over a swing or a flinch already playing, `times` as long as
+    // the flinch animation (1: the usual stun). Not when dead.
+    protected void playStun(double times) {
+        if (isDead()) {
+            return;
+        }
+        // Through IDLE, so a flinch already playing starts over.
+        setState(State.IDLE);
+        setState(State.FLINCH);
+        animationRate = 1 / Math.max(1, times);
+    }
+
     public void special() {
         playOnce(State.SPECIAL);
     }
@@ -199,7 +211,7 @@ public class Creature extends StaticActor {
     public void draw(Canvas canvas) {
         ActorSprite sprite = sprites.get(state);
         int drawX = (int) Math.round(feetX);
-        int drawY = (int) Math.round(feetY);
+        int drawY = (int) Math.round(feetY - getLift());
         if (Config.DEBUG) {
             canvas.drawRectangle(drawX - sprite.getAnchorX(), drawY - sprite.getAnchorY(),
                     sprite.getFrameWidth(), sprite.getFrameHeight(), new Color(255, 255, 255, 30));
@@ -209,6 +221,11 @@ public class Creature extends StaticActor {
         if (Config.DEBUG) {
             canvas.drawCircle(drawX - 3, drawY - 3, 6, Color.RED);
         }
+    }
+
+    // How high above its feet the picture is drawn (px): 0, unless it is in the air (a jump).
+    public double getLift() {
+        return 0;
     }
 
     // How far above the feet the top of its standing picture is (world pixels): the tallest

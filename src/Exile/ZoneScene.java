@@ -60,6 +60,12 @@ public class ZoneScene extends Scene {
     private static final double MONSTER_RADIUS = 12;
     // The way a charge would take is checked for rock every this many px.
     private static final double CHARGE_WAY_CHECK = 4;
+    // Leap Slam's jump in updates (GemType.LEAP_MILLIS at 60 updates a second), and the shadow left
+    // on the ground under the player meanwhile.
+    public static final int LEAP_UPDATES = (int) Math.round(GemType.LEAP_MILLIS * 60 / 1000.0);
+    private static final int AIR_SHADOW_WIDTH = 44;
+    private static final int AIR_SHADOW_HEIGHT = 18;
+    private static final Color AIR_SHADOW = new Color(0, 0, 0, 90);
     // Drops spread this far around a monster's feet when it drops more than one item.
     private static final double DROP_SPREAD = 50;
     // A boss's life bar shows while it is alive and the player is this close.
@@ -346,6 +352,13 @@ public class ZoneScene extends Scene {
     private int clicksDuringCharge;
     // A side to push a monster standing right on the charge's line to (it changes each time).
     private int pushSide = 1;
+    // Leap Slam: the skill and numbers of the jump going on, its report (also the last one's, a test
+    // hook), and the uses refused for want of open ground to land on (with this line).
+    public static final String NO_LANDING = "No room to land there";
+    private Skill leapSkill;
+    private SkillStats leapStats;
+    private Leap leap;
+    private int leapsRefused;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
     private boolean lastUseNeededShield;
@@ -684,6 +697,11 @@ public class ZoneScene extends Scene {
         // The walking point's marker; none on a monster being attacked.
         if (hasTarget && attackTarget == null) {
             canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
+        }
+        // In the air (Leap Slam), a shadow stays on the ground under the player's feet.
+        if (player.isInTheAir()) {
+            canvas.drawArc((int) player.getFeetX() - AIR_SHADOW_WIDTH / 2, (int) player.getFeetY() - AIR_SHADOW_HEIGHT / 2,
+                    AIR_SHADOW_WIDTH, AIR_SHADOW_HEIGHT, 0, 360, AIR_SHADOW);
         }
         for (Creature monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {
@@ -2067,7 +2085,7 @@ public class ZoneScene extends Scene {
                 player.levelUpGem(gemToLevel);
                 clickTaken = true;
             }
-            // A click on the world during a charge does nothing (the charge can't be steered or cut
+            // A click on the world during a charge or a jump does nothing (it can't be steered or cut
             // short); the press stays spent until the button is let go.
             if (!clickTaken && player.isDashing()) {
                 clickTaken = true;
@@ -2541,7 +2559,18 @@ public class ZoneScene extends Scene {
             // (before rock or deep water) is shorter than CHARGE_SHORTEST is refused: no mana is
             // spent, and the line says why.
             double chargeLength = 0;
-            if (skill.getType().isMovement()) {
+            // A jump goes toward the cursor, kept between its shortest and longest length; one with
+            // no open ground to land on (on the line, toward the start) is refused the same way.
+            double[] landing = null;
+            if (skill.getType().isJump()) {
+                landing = leapLanding();
+                if (landing == null) {
+                    leapsRefused++;
+                    closedLine = NO_LANDING;
+                    closedLineLeft = CLOSED_LINE_UPDATES;
+                    continue;
+                }
+            } else if (skill.getType().isMovement()) {
                 chargeLength = chargeLength();
                 if (chargeLength <= 0) {
                     chargesRefusedShort++;
@@ -2584,6 +2613,11 @@ public class ZoneScene extends Scene {
                 return;
             }
             aim();
+            if (stats.leap) {
+                // No wind-up either: the jump starts in this update (updateMovement).
+                startLeap(skill, stats, landing);
+                return;
+            }
             if (stats.charge) {
                 // No wind-up: the run starts in this update (updateMovement) and plays the run pose.
                 startCharge(skill, stats, chargeLength);
@@ -2923,6 +2957,288 @@ public class ZoneScene extends Scene {
 
         public int getRunUpdates() {
             return runUpdates;
+        }
+
+        public double getEndX() {
+            return endX;
+        }
+
+        public double getEndY() {
+            return endY;
+        }
+
+        public boolean isFinished() {
+            return finished;
+        }
+    }
+
+    // Where a jump used now would land: {cursor x, cursor y, wanted length, landing length}. The
+    // wanted length is the cursor's distance kept between GemType.LEAP_SHORTEST and LEAP_LONGEST; the
+    // landing length is that, or (no open ground there) the farthest open point at least
+    // LEAP_LANDING_BACK px nearer. Null when no point of the line is open ground.
+    private double[] leapLanding() {
+        double toX = camera.toWorldX(mouse.getX());
+        double toY = camera.toWorldY(mouse.getY());
+        if (Math.hypot(toX - player.getFeetX(), toY - player.getFeetY()) < 1) {
+            // The cursor on the player's feet: the jump goes the way the player faces.
+            double angle = Math.toRadians(player.getFacing().degrees());
+            toX = player.getFeetX() + Math.cos(angle);
+            toY = player.getFeetY() + Math.sin(angle);
+        }
+        double wanted = Math.max(GemType.LEAP_SHORTEST, Math.min(GemType.LEAP_LONGEST,
+                Math.hypot(toX - player.getFeetX(), toY - player.getFeetY())));
+        double landed = Dash.landingLength(ground, player.getFeetX(), player.getFeetY(), toX, toY, wanted, BODY_RADIUS,
+                GemType.LEAP_LANDING_BACK, CHARGE_WAY_CHECK);
+        return landed <= 0 ? null : new double[]{toX, toY, wanted, landed};
+    }
+
+    // Leap Slam: the player jumps toward the cursor, over monsters, totems, rock and water, to the
+    // landing point, in LEAP_UPDATES whatever the length. Mana was spent by the use; no cooldown.
+    private void startLeap(Skill skill, SkillStats stats, double[] landing) {
+        Dash dash = Dash.jump(player.getFeetX(), player.getFeetY(), landing[0], landing[1], landing[3], LEAP_UPDATES,
+                GemType.LEAP_ARC);
+        player.startDash(dash);
+        leapSkill = skill;
+        leapStats = stats;
+        leap = new Leap(dash, landing[0], landing[1], landing[2], landing[3] < landing[2] - 1e-9);
+        hasTarget = false;
+        route = null;
+        attackTarget = null;
+        pickingUp = null;
+        // The table's cast time and extra weapon time are not used by the jump (spec 058): only written down.
+        System.out.println(String.format(java.util.Locale.ROOT, "Skill: %s jump of %.0f px (wanted %.0f) in %d updates "
+                        + "(cast time %d ms and +%d ms weapon attack time in the tables, not used)",
+                skill.getType().getDisplayName(), landing[3], landing[2], LEAP_UPDATES, GemType.LEAP_CAST_TIME_MILLIS,
+                GemType.LEAP_EXTRA_ATTACK_TIME_MILLIS));
+    }
+
+    // One update of the jump going on: the player moves along its line, over everything; nothing on
+    // the way stops it (only death does). Clicks and skill keys do nothing meanwhile.
+    private void updateLeap() {
+        Dash dash = player.getDash();
+        hasTarget = false;
+        route = null;
+        attackTarget = null;
+        pickingUp = null;
+        if (player.isDead()) {
+            dash.stop(Dash.End.INTERRUPTED);
+            player.endDash();
+            leap.finished = true;
+            leapSkill = null;
+            leapStats = null;
+            return;
+        }
+        dash.take(player, dash.next(player, ground, BODY_RADIUS));
+        leap.runUpdates += player.getState() == Creature.State.WALK ? 1 : 0;
+        leap.highestLift = Math.max(leap.highestLift, player.getLift());
+        if (dash.getUpdates() == LEAP_UPDATES / 2) {
+            leap.middleLift = player.getLift();
+        }
+        if (dash.isOver()) {
+            landLeap();
+        }
+    }
+
+    // The landing: a monster the player would land on is pushed out to GemType.LEAP_PUSH_OUT px, then
+    // every living monster within the slam's radius takes one hit of the skill's numbers through the
+    // usual hit path (the attack roll, armour, the stun roll, bleeding). One on full life before the
+    // hit is always stunned by a damaging hit, for (1 + the level's bonus / 100) times the usual stun;
+    // every one in the radius but a unique is knocked back away from the landing point to
+    // LEAP_KNOCKBACK_PAST px past the radius. Barrels in the radius break.
+    private void landLeap() {
+        Dash dash = player.getDash();
+        player.endDash();
+        double x = player.getFeetX();
+        double y = player.getFeetY();
+        leap.endX = x;
+        leap.endY = y;
+        double radius = leapRadius(leapStats);
+        effects.addFlash(x, y, radius, 0, Math.PI);
+        for (Monster monster : instance.getMonsters()) {
+            if (!monster.isDead() && Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) < GemType.LEAP_PUSH_OUT) {
+                double[] from = {monster.getFeetX(), monster.getFeetY()};
+                pushOut(monster, dash, x, y);
+                leap.pushedOut.add(new LeapPush(monster, from[0], from[1], monster.getFeetX(), monster.getFeetY()));
+            }
+        }
+        double stunTimes = 1 + leapStats.fullLifeStunBonus / 100;
+        for (Monster monster : instance.getMonsters()) {
+            double distance = Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y);
+            if (monster.isDead() || distance > radius) {
+                continue;
+            }
+            double fromX = monster.getFeetX();
+            double fromY = monster.getFeetY();
+            boolean full = monster.isOnFullLife();
+            Damage hit = null;
+            boolean stunned = false;
+            if (hits(monster, leapSkill.getTags())) {
+                double lifeBefore = monster.getLife();
+                hit = leapStats.rollHit(damageRandom);
+                hitMonster(monster, hit, leapStats);
+                if (full && monster.getLife() < lifeBefore && !monster.isDead()) {
+                    stunned = monster.stunFor(stunTimes);
+                }
+            }
+            if (!monster.isDead() && !monster.isUnique()) {
+                knockBack(monster, x, y, radius + GemType.LEAP_KNOCKBACK_PAST);
+            }
+            leap.hits.add(new LeapHit(monster, distance, full, hit, stunned, fromX, fromY, monster.getFeetX(),
+                    monster.getFeetY()));
+        }
+        hitBarrelsInFront(radius, 0, 0, leapStats.rollHit(damageRandom), false);
+        if (player.getState() == Creature.State.WALK) {
+            player.stop();
+        }
+        leap.finished = true;
+        leapSkill = null;
+        leapStats = null;
+        System.out.println(String.format(java.util.Locale.ROOT, "Skill: leap over after %.1f px in %d updates; %d pushed "
+                + "out, %d in the slam's %.0f px", dash.getTravelled(), dash.getUpdates(), leap.pushedOut.size(),
+                leap.hits.size(), radius));
+    }
+
+    // Leap Slam's slam radius for a use's numbers: 15 units, grown by the area multiplier's square
+    // root (Increased Area of Effect).
+    public static double leapRadius(SkillStats stats) {
+        return GemType.LEAP_RADIUS * Math.sqrt(stats.areaMultiplier);
+    }
+
+    // Moves a monster the player lands on out to GemType.LEAP_PUSH_OUT px from the landing point:
+    // straight away from it, or (one right on the point) off the jump's line to a side; the other way
+    // when that place is not open ground (it stays where it is when neither is).
+    private void pushOut(Monster monster, Dash dash, double x, double y) {
+        double dx = monster.getFeetX() - x;
+        double dy = monster.getFeetY() - y;
+        double distance = Math.hypot(dx, dy);
+        double awayX;
+        double awayY;
+        if (distance < 1) {
+            int side = pushSide = -pushSide;
+            awayX = -dash.getDirectionY() * side;
+            awayY = dash.getDirectionX() * side;
+        } else {
+            awayX = dx / distance;
+            awayY = dy / distance;
+        }
+        for (int way : new int[]{1, -1}) {
+            double toX = x + awayX * way * GemType.LEAP_PUSH_OUT;
+            double toY = y + awayY * way * GemType.LEAP_PUSH_OUT;
+            if (ground.canStandAt(toX, toY, MONSTER_RADIUS)) {
+                monster.placeAt(toX, toY);
+                return;
+            }
+        }
+    }
+
+    // Moves a monster straight away from (x, y) until it is `to` px from it, at most GemType.LEAP_RADIUS
+    // px in all, stopping at the last open point before rock or deep water (checked every
+    // CHARGE_PUSH_CHECK px).
+    private void knockBack(Monster monster, double x, double y, double to) {
+        double dx = monster.getFeetX() - x;
+        double dy = monster.getFeetY() - y;
+        double distance = Math.hypot(dx, dy);
+        if (distance >= to) {
+            return;
+        }
+        double awayX = distance < 1e-6 ? 1 : dx / distance;
+        double awayY = distance < 1e-6 ? 0 : dy / distance;
+        double move = Math.min(to - distance, GemType.LEAP_RADIUS);
+        double open = 0;
+        for (double along = CHARGE_PUSH_CHECK; along < move + CHARGE_PUSH_CHECK; along += CHARGE_PUSH_CHECK) {
+            double at = Math.min(along, move);
+            if (!ground.canStandAt(monster.getFeetX() + awayX * at, monster.getFeetY() + awayY * at, MONSTER_RADIUS)) {
+                break;
+            }
+            open = at;
+        }
+        monster.placeAt(monster.getFeetX() + awayX * open, monster.getFeetY() + awayY * open);
+    }
+
+    // Test hooks: the jump going on or the last one, and the uses refused for want of open ground to land on.
+    public Leap getLeap() {
+        return leap;
+    }
+
+    public int getLeapsRefused() {
+        return leapsRefused;
+    }
+
+    // One monster in a leap's slam: how far from the landing point it stood when the slam came, whether
+    // it was on full life, the hit (null: the attack missed), whether the full-life rule stunned it,
+    // and where it stood before and after the knock back.
+    public record LeapHit(Monster monster, double distance, boolean fullLife, Damage hit, boolean stunned,
+                          double fromX, double fromY, double toX, double toY) {
+    }
+
+    // One monster pushed out from under the landing point: where it stood before and after.
+    public record LeapPush(Monster monster, double fromX, double fromY, double toX, double toY) {
+    }
+
+    // What one jump did: its Dash, the cursor point and the length it went for, whether the landing was
+    // moved back (no open ground at the wanted point), the monsters pushed out and slammed, the
+    // updates in the run pose, the lift at the middle and the highest, and where it landed.
+    public static final class Leap {
+        private final Dash dash;
+        private final double targetX;
+        private final double targetY;
+        private final double wanted;
+        private final boolean landingMoved;
+        private final List<LeapHit> hits = new java.util.ArrayList<>();
+        private final List<LeapPush> pushedOut = new java.util.ArrayList<>();
+        private int runUpdates;
+        private double middleLift;
+        private double highestLift;
+        private double endX;
+        private double endY;
+        private boolean finished;
+
+        Leap(Dash dash, double targetX, double targetY, double wanted, boolean landingMoved) {
+            this.dash = dash;
+            this.targetX = targetX;
+            this.targetY = targetY;
+            this.wanted = wanted;
+            this.landingMoved = landingMoved;
+        }
+
+        public Dash getDash() {
+            return dash;
+        }
+
+        public double getTargetX() {
+            return targetX;
+        }
+
+        public double getTargetY() {
+            return targetY;
+        }
+
+        public double getWanted() {
+            return wanted;
+        }
+
+        public boolean isLandingMoved() {
+            return landingMoved;
+        }
+
+        public List<LeapHit> getHits() {
+            return java.util.Collections.unmodifiableList(hits);
+        }
+
+        public List<LeapPush> getPushedOut() {
+            return java.util.Collections.unmodifiableList(pushedOut);
+        }
+
+        public int getRunUpdates() {
+            return runUpdates;
+        }
+
+        public double getMiddleLift() {
+            return middleLift;
+        }
+
+        public double getHighestLift() {
+            return highestLift;
         }
 
         public double getEndX() {
@@ -3326,9 +3642,13 @@ public class ZoneScene extends Scene {
     // Not while it attacks a monster (the walking point is the monster) or Shift holds the
     // player in place.
     private void updateMovement() {
-        // A charge moves the player by itself; the mouse is read again once it is over.
+        // A charge or a jump moves the player by itself; the mouse is read again once it is over.
         if (player.isDashing()) {
-            updateCharge();
+            if (player.getDash().isJump()) {
+                updateLeap();
+            } else {
+                updateCharge();
+            }
             return;
         }
         boolean pressed = mouse.isLeftPressed() && !clickTaken;

@@ -297,6 +297,10 @@ public class Player extends Creature implements Damageable {
     private final java.util.List<Totem> totems = new java.util.ArrayList<>();
     // The movement skill's run going on now, or null (startDash).
     private Dash dash;
+    // How much further down the screen the player counts for the draw order while in the air, and
+    // the melee blows that came then (they did nothing).
+    private static final int AIR_DEPTH = 200;
+    private int blowsPassedInTheAir;
     // Flask effects running.
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
@@ -522,7 +526,7 @@ public class Player extends Creature implements Damageable {
         life = Math.max(0, life - amount);
         if (life == 0) {
             die();
-        } else if (Defences.rolls(Defences.stunChance(amount, getMaximumLife()), random)) {
+        } else if (Defences.rolls(Defences.stunChance(amount, getMaximumLife()), random) && !isInTheAir()) {
             flinch();
         }
     }
@@ -789,16 +793,19 @@ public class Player extends Creature implements Damageable {
     }
 
     // Why a use of a skill was refused, or USED.
-    public enum SkillUse { USED, GEM_DISABLED, ON_COOLDOWN, NO_MANA, NO_LIFE }
+    public enum SkillUse { USED, GEM_DISABLED, ON_COOLDOWN, NO_MANA, NO_LIFE, BUSY }
 
-    // One use of a skill, paid here: refused (nothing spent) while its gem is switched off, while
-    // its cooldown runs, or without the mana (with Lifetap: the life); else the cost is paid, its
-    // cooldown starts, and an instant skill takes effect at once (Steelskin: the guard). ZoneScene
-    // plays the animation of the others.
+    // One use of a skill, paid here: refused (nothing spent) while its gem is switched off, during a
+    // movement skill's run or jump, while its cooldown runs, or without the mana (with Lifetap: the
+    // life); else the cost is paid, its cooldown starts, and an instant skill takes effect at once
+    // (Steelskin: the guard). ZoneScene plays the animation of the others.
     public SkillUse useSkill(Skill skill, SkillStats stats) {
         Item gem = skill.getGem();
         if (!isGemEnabled(gem)) {
             return SkillUse.GEM_DISABLED;
+        }
+        if (dash != null) {
+            return SkillUse.BUSY;
         }
         if (isOnCooldown(gem)) {
             return SkillUse.ON_COOLDOWN;
@@ -929,6 +936,35 @@ public class Player extends Creature implements Damageable {
 
     public void endDash() {
         dash = null;
+    }
+
+    // Leap Slam's jump going on: the player is in the air. Monsters' melee blows don't reach it
+    // (Monster.landBlow; reference F6, unverified reading of leap_slam_cannot_die_during_action), and
+    // a hit that still lands (a spit) can't stop it with a flinch.
+    public boolean isInTheAir() {
+        return dash != null && dash.isJump();
+    }
+
+    // How high the picture is drawn above the feet (the jump's arc; 0 on the ground).
+    @Override
+    public double getLift() {
+        return dash == null ? 0 : dash.getLift();
+    }
+
+    // In the air the player is drawn over what stands near it on the ground (the monsters it jumps over).
+    @Override
+    public int getDepth() {
+        return isInTheAir() ? super.getDepth() + AIR_DEPTH : super.getDepth();
+    }
+
+    // A monster's melee blow that came while the player was in the air, and so did nothing.
+    public void dodgeBlowInTheAir() {
+        blowsPassedInTheAir++;
+    }
+
+    // Test hook: the melee blows that came while the player was in the air.
+    public int getBlowsPassedInTheAir() {
+        return blowsPassedInTheAir;
     }
 
     @Override

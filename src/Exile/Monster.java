@@ -308,6 +308,11 @@ public class Monster extends Creature implements Damageable {
         if (distance > hitReach || !inFront) {
             return;
         }
+        // A player in the air (Leap Slam's jump) is out of a melee blow's way.
+        if (target instanceof Player player && player.isInTheAir()) {
+            player.dodgeBlowInTheAir();
+            return;
+        }
         // A blow in reach is an attack: it may miss (the target's evasion against its
         // accuracy). A miss does nothing at all. A totem can't evade: the blow always lands.
         boolean landed = attackLands(target);
@@ -465,6 +470,22 @@ public class Monster extends Creature implements Damageable {
     // Test hook: an armour rating for a capture scenario.
     public void setArmour(double armour) {
         this.armour = armour;
+    }
+
+    // A stun that doesn't depend on the hit's size (Leap Slam's slam on a monster on full life), `times`
+    // as long as the usual one (the flinch). True if it took (not while it can't be stunned, nor dead).
+    public boolean stunFor(double times) {
+        if (isDead() || !canBeStunned()) {
+            return false;
+        }
+        playStun(times);
+        return true;
+    }
+
+    // True while its life is full (before a hit: a slam's always-stun rule looks at it).
+    public boolean isOnFullLife() {
+        fillLife();
+        return life >= maximumLife - 1e-9;
     }
 
     // False while a hit must not interrupt what it is doing (Hillock pulling his sword out).

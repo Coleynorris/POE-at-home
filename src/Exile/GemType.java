@@ -35,6 +35,13 @@ public enum GemType {
     // (T:grantedeffectstatsetsperlevel r2540, DamageEffectiveness 0). Numbers per level in gem_levels.txt.
     SHIELD_CHARGE("Shield Charge", SocketColour.RED, "shield_charge", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.AREA, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.PHYSICAL), 6, 100, 0, 0, 9, 13),
+    // The Caged Brute's reward from Tarkleigh (T:questrewards r158; T:skillgems r5, strength; T:grantedeffects
+    // r113 LeapSlam, CastTime 1400; T:activeskills r24 leap_slam, ActiveSkillTypes Attack, Area, Melee,
+    // Movement, Travel, Slam, Totemable). The player jumps to the cursor over what is in the way (Dash,
+    // ZoneScene.startLeap) and slams the ground where it lands with the weapon's damage. Numbers per
+    // level in gem_levels.txt (its effectiveness read as Ground Slam's: 3640 = 136.4%).
+    LEAP_SLAM("Leap Slam", SocketColour.RED, "leap_slam", tags(SkillTag.ATTACK, SkillTag.AREA, SkillTag.MELEE,
+            SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.SLAM, SkillTag.TOTEMABLE), 6, 136.4, 0, 1.4, 0, 0),
     // The Marauder's reward of Breaking Some Eggs (T:questrewards r48; T:skillgems r395, strength;
     // T:grantedeffects r10973 QuickGuard, CastTime 0; T:activeskills r1491 steelskin). A guard
     // buff used at once: it deals no damage (base_deal_no_damage), and takes part of the hits'
@@ -228,6 +235,50 @@ public enum GemType {
     private static final List<SkillTag> SHIELD_CHARGE_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.AREA, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.PHYSICAL);
 
+    // Leap Slam's cast time (T:grantedeffects r113 CastTime 1400) and its constant
+    // additional_weapon_base_attack_time_ms (T:grantedeffectstatsets r113 ConstantStatsValues 550):
+    // the tooltip shows the first, both are only logged (the jump lasts LEAP_MILLIS).
+    public static final int LEAP_CAST_TIME_MILLIS = 1400;
+    public static final int LEAP_EXTRA_ATTACK_TIME_MILLIS = 550;
+    // Its slam's radius (active_skill_base_area_of_effect_radius 15, same row), in units and in px
+    // at Player.PIXELS_PER_UNIT (130.5, the spec's 130).
+    public static final int LEAP_RADIUS_UNITS = 15;
+    public static final double LEAP_RADIUS = 130;
+    // The jump's geometry is not in the rows read (reference F4, F5; unverified, the spec's numbers):
+    // a cursor closer than LEAP_SHORTEST px is moved out to it, one further than LEAP_LONGEST px (60
+    // units, as Shield Charge) is brought in to it; the jump lasts LEAP_MILLIS whatever its length and
+    // lifts the picture up to LEAP_ARC px at its middle. A landing point that is not open ground is
+    // moved back toward the start, at least LEAP_LANDING_BACK px.
+    public static final double LEAP_SHORTEST = 70;
+    public static final double LEAP_LONGEST = 520;
+    public static final int LEAP_LONGEST_UNITS = 60;
+    public static final int LEAP_MILLIS = 500;
+    public static final double LEAP_ARC = 60;
+    public static final double LEAP_LANDING_BACK = 40;
+    // The slam's knock back (leap_slam_always_knockback_within_range) throws each monster in the radius
+    // out to LEAP_KNOCKBACK_PAST px past its edge, and a monster closer than LEAP_PUSH_OUT px to the
+    // landing point is first pushed out to it ("Enemies you would land on are pushed out of the way").
+    // Both distances are the spec's (unverified).
+    public static final double LEAP_KNOCKBACK_PAST = 20;
+    public static final double LEAP_PUSH_OUT = 30;
+    // The item classes it can be used with (T:activeskills r24 leap_slam WeaponRestriction_ItemClassesKeys:
+    // no Unarmed), and the last sentence of its description for them.
+    private static final Set<String> LEAP_SLAM_WEAPONS = Set.of("One Hand Sword", "Thrusting One Hand Sword",
+            "One Hand Axe", "One Hand Mace", "Sceptre", "Staff", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace",
+            "Warstaff");
+    public static final String REQUIRES_LEAP_WEAPON = "Requires an Axe, Mace, Sceptre, Sword or Staff";
+    // The game's description (T:activeskills r24 Description), whole.
+    public static final String LEAP_SLAM_DESCRIPTION = "Jump through the air, damaging and knocking back enemies with "
+            + "your weapon where you land. Enemies you would land on are pushed out of the way. " + REQUIRES_LEAP_WEAPON + ".";
+    // Its stat lines in the game's words (as poedb.tw/us/Leap_Slam shows them: the stat descriptions of
+    // stun_duration_+%_vs_enemies_that_are_on_full_life and always_stun_enemies_that_are_on_full_life).
+    private static final String FULL_LIFE_STUN_LINE = "%d%% increased Stun Duration against Enemies that are on Full Life";
+    private static final String ALWAYS_STUN_LINE = "Damaging Hits always Stun Enemies that are on Full Life";
+    // Its tag line's order (T:gemeffects r13 GemTags: attack, area, melee, movement, travel, slam). Totemable
+    // is a skill type, not a gem tag: it is not shown.
+    private static final List<SkillTag> LEAP_SLAM_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.AREA,
+            SkillTag.MELEE, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.SLAM);
+
     private final String displayName;
     private final SocketColour colour;
     private final String picture;
@@ -410,6 +461,16 @@ public enum GemType {
             return lines;
         }
         String damageLine = String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level));
+        if (this == LEAP_SLAM) {
+            // The header lines as the other attacks write them; the attack time is the table's cast
+            // time (spec 058), the radius in the game's units; the stun lines are the game's texts.
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format(java.util.Locale.ROOT, "Attack Time: %.2f sec", LEAP_CAST_TIME_MILLIS / 1000.0),
+                    damageLine, "Area of Effect Radius: " + LEAP_RADIUS_UNITS,
+                    String.format(FULL_LIFE_STUN_LINE, getFullLifeStunBonus(level)), ALWAYS_STUN_LINE));
+            lines.addAll(wrapped(LEAP_SLAM_DESCRIPTION, 68));
+            return lines;
+        }
         if (this == GROUND_SLAM) {
             // The stat lines' wording is the game's (metadata/statdescriptions/
             // skill_stat_descriptions.csd: base_stun_threshold_reduction_+%,
@@ -542,9 +603,20 @@ public enum GemType {
         return Math.max(0, Math.min(1, travelled / CHARGE_MAXIMUM_DISTANCE));
     }
 
-    // A skill that moves the player along a line when used (Shield Charge: Dash).
+    // A skill that moves the player along a line when used (Shield Charge, Leap Slam: Dash).
     public boolean isMovement() {
         return !support && tags.contains(SkillTag.MOVEMENT);
+    }
+
+    // A movement skill that jumps over what is in the way instead of running (Leap Slam).
+    public boolean isJump() {
+        return this == LEAP_SLAM;
+    }
+
+    // Leap Slam: the longer stun against enemies on full life at a level, percent
+    // (stun_duration_+%_vs_enemies_that_are_on_full_life; 0 for any other skill).
+    public int getFullLifeStunBonus(int level) {
+        return GemLevels.fullLifeStunBonus(this, level);
     }
 
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.
@@ -558,10 +630,11 @@ public enum GemType {
     }
 
     // True if the skill can be used with a main hand of this item class (Player.getWeaponClass;
-    // "Unarmed" for none). Only Ground Slam and Vigilant Strike restrict it.
+    // "Unarmed" for none). Only Ground Slam, Vigilant Strike and Leap Slam restrict it.
     public boolean allowsWeaponClass(String itemClass) {
         return switch (this) {
             case GROUND_SLAM -> GROUND_SLAM_WEAPONS.contains(itemClass);
+            case LEAP_SLAM -> LEAP_SLAM_WEAPONS.contains(itemClass);
             case VIGILANT_STRIKE -> !NOT_MELEE_WEAPONS.contains(itemClass);
             default -> true;
         };
@@ -574,7 +647,8 @@ public enum GemType {
             return REQUIRES_SHIELD;
         }
         if (!allowsWeaponClass(player.getWeaponClass())) {
-            return this == VIGILANT_STRIKE ? REQUIRES_MELEE_WEAPON : REQUIRES_SLAM_WEAPON;
+            return this == VIGILANT_STRIKE ? REQUIRES_MELEE_WEAPON : this == LEAP_SLAM ? REQUIRES_LEAP_WEAPON
+                    : REQUIRES_SLAM_WEAPON;
         }
         return null;
     }
@@ -630,6 +704,7 @@ public enum GemType {
         // The tags in the gem's own order where it differs from the enum's (Decoy Totem).
         Iterable<SkillTag> ordered = this == DECOY_TOTEM ? DECOY_TOTEM_TAG_ORDER
                 : this == SHIELD_CHARGE ? SHIELD_CHARGE_TAG_ORDER
+                : this == LEAP_SLAM ? LEAP_SLAM_TAG_ORDER
                 : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {

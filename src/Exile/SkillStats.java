@@ -47,6 +47,11 @@ public class SkillStats {
     // by this much (percent; base_movement_velocity_+%).
     public boolean charge;
     public double chargeSpeedBonus;
+    // Leap Slam: the use is a jump (Dash over what is in the way) toward the aim, ending in a slam
+    // that always stuns a monster on full life, for this much longer (percent;
+    // stun_duration_+%_vs_enemies_that_are_on_full_life).
+    public boolean leap;
+    public double fullLifeStunBonus;
     // Melee Splash: the strike also hits the other monsters within this radius (px) of each monster
     // it hits (0: no splash), for its damage changed by splashDamage percent (-40: 40% less).
     public double splashRadius;
@@ -121,6 +126,8 @@ public class SkillStats {
         copy.fortifyMillis = fortifyMillis;
         copy.charge = charge;
         copy.chargeSpeedBonus = chargeSpeedBonus;
+        copy.leap = leap;
+        copy.fullLifeStunBonus = fullLifeStunBonus;
         copy.splashRadius = splashRadius;
         copy.splashDamage = splashDamage;
         copy.costsLife = costsLife;

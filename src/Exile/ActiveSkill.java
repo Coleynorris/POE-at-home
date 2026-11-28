@@ -95,6 +95,13 @@ public class ActiveSkill implements Skill {
                 result.closeTargetBonus = type.getCloseTargetBonus(level);
                 result.stunThresholdReduction = GemType.GROUND_SLAM_STUN_THRESHOLD_REDUCTION;
             }
+            if (type.isJump()) {
+                // Leap Slam: the weapon's damage times the level's effectiveness, used by a jump that
+                // ends in a slam (ZoneScene.startLeap, landLeap). Its attack speed is not used: the
+                // jump lasts GemType.LEAP_MILLIS.
+                result.leap = true;
+                result.fullLifeStunBonus = type.getFullLifeStunBonus(level);
+            }
         } else {
             double multiplier = stats.multiplier(Stat.SPELL_DAMAGE, Stat.FIRE_DAMAGE, Stat.ELEMENTAL_DAMAGE);
             result.minFire = type.getMinDamage(level) * multiplier;

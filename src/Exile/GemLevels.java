@@ -38,6 +38,9 @@ public final class GemLevels {
     private static final EnumMap<GemType, List<Integer>> TOTEM_LIFE = new EnumMap<>(GemType.class);
     // A movement skill's more movement speed per gem level, percent (Shield Charge: base_movement_velocity_+%).
     private static final EnumMap<GemType, List<Integer>> MOVEMENT_SPEED = new EnumMap<>(GemType.class);
+    // A skill's increased stun duration against enemies on full life per gem level, percent (Leap Slam:
+    // stun_duration_+%_vs_enemies_that_are_on_full_life).
+    private static final EnumMap<GemType, List<Integer>> FULL_LIFE_STUN = new EnumMap<>(GemType.class);
     // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
     // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
     private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
@@ -76,6 +79,12 @@ public final class GemLevels {
     // A movement skill's movement speed bonus at that level, percent (0 for any other skill).
     public static int movementSpeedBonus(GemType type, int level) {
         List<Integer> bonuses = MOVEMENT_SPEED.get(type);
+        return bonuses == null || level < 1 || level > bonuses.size() ? 0 : bonuses.get(level - 1);
+    }
+
+    // A skill's longer stun against enemies on full life at that level, percent (0 for any other skill).
+    public static int fullLifeStunBonus(GemType type, int level) {
+        List<Integer> bonuses = FULL_LIFE_STUN.get(type);
         return bonuses == null || level < 1 || level > bonuses.size() ? 0 : bonuses.get(level - 1);
     }
 
@@ -167,6 +176,12 @@ public final class GemLevels {
                 case "movement" -> {
                     check(f.length == 4, line);
                     List<Integer> bonuses = MOVEMENT_SPEED.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(bonuses.size() + 1 == Integer.parseInt(f[2]), line);
+                    bonuses.add(Integer.parseInt(f[3]));
+                }
+                case "stun" -> {
+                    check(f.length == 4, line);
+                    List<Integer> bonuses = FULL_LIFE_STUN.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
                     check(bonuses.size() + 1 == Integer.parseInt(f[2]), line);
                     bonuses.add(Integer.parseInt(f[3]));
                 }

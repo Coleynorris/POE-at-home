@@ -7,8 +7,10 @@ public enum SkillTag {
     // used at once, with a duration and a cooldown. TOTEM: a skill that puts a totem on the ground
     // (Decoy Totem; T:activeskills decoy_totem SummonsTotem). MOVEMENT and TRAVEL: a skill that moves
     // the player (Shield Charge; T:activeskills r16 shield_charge ActiveSkillTypes Movement, Travel).
+    // TOTEMABLE: a skill a totem could use (Leap Slam; T:activeskills r24 leap_slam Totemable): only
+    // listed, no totem uses a skill here and no support looks for it.
     ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN,
-    TOTEM, MOVEMENT, TRAVEL;
+    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE;
 
     public String getDisplayName() {
         String name = name();

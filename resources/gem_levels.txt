@@ -22,6 +22,13 @@ experience	GemProgression8	3	12800
 experience	GemProgression8	4	40989
 experience	GemProgression8	5	100135
 experience	GemProgression8	6	211327
+#   T:itemexperienceperlevel rows 60-65 (GemProgression10)
+experience	GemProgression10	1	0
+experience	GemProgression10	2	9569
+experience	GemProgression10	3	37758
+experience	GemProgression10	4	96904
+experience	GemProgression10	5	208096
+experience	GemProgression10	6	401896
 #
 # gem <GemType> <ItemExperienceType>   (T:skillgems ItemExperienceType)
 gem	HEAVY_STRIKE	GemProgression1
@@ -44,6 +51,8 @@ gem	VIGILANT_STRIKE	GemProgression4
 gem	DECOY_TOTEM	GemProgression4
 #   T:skillgems r16 (SkillGemShieldCharge)
 gem	SHIELD_CHARGE	GemProgression4
+#   T:skillgems r5 (SkillGemLeapSlam)
+gem	LEAP_SLAM	GemProgression10
 #   T:skillgems r191 (SupportGemMeleeSplash), r520 (SupportGemLifetap)
 gem	MELEE_SPLASH	GemProgression8
 gem	LIFETAP	GemProgression8
@@ -106,6 +115,15 @@ active	SHIELD_CHARGE	3	9	6	0	-	13	20	4	6	0
 active	SHIELD_CHARGE	4	12	6	0	-	17	25	4	7	0
 active	SHIELD_CHARGE	5	16	7	0	-	22	33	5	7	0
 active	SHIELD_CHARGE	6	20	7	0	-	28	42	5	7	0
+#   Leap Slam: T:grantedeffectsperlevel r1592-r1597 (PlayerLevelReq, CostAmounts Mana, AttackSpeedMultiplier 0,
+#   Cooldown 0, StoredUses 0), T:grantedeffectstatsetsperlevel r1576-r1581 (BaseMultiplier = DamageEffectiveness,
+#   read as Ground Slam's: 3640 = 136.4%, as poedb.tw/us/Leap_Slam shows at level 1).
+active	LEAP_SLAM	1	10	6	0	3640	-	-
+active	LEAP_SLAM	2	13	6	0	4250	-	-
+active	LEAP_SLAM	3	17	7	0	4920	-	-
+active	LEAP_SLAM	4	21	7	0	5620	-	-
+active	LEAP_SLAM	5	25	7	0	6340	-	-
+active	LEAP_SLAM	6	29	7	0	7100	-	-
 #   Steelskin (no damage, instant): T:grantedeffectsperlevel r61260-r61265 (QuickGuard)
 active	STEELSKIN	1	4	4	0	-	-	-
 active	STEELSKIN	2	6	5	0	-	-	-
@@ -175,6 +193,17 @@ movement	SHIELD_CHARGE	3	92
 movement	SHIELD_CHARGE	4	93
 movement	SHIELD_CHARGE	5	94
 movement	SHIELD_CHARGE	6	95
+#
+# stun <GemType> <gem level> <increased stun duration against enemies on full life, %>
+#   Leap Slam: T:grantedeffectstatsetsperlevel r1576-r1581, AdditionalStatsValues
+#   (stun_duration_+%_vs_enemies_that_are_on_full_life). No cooldown: T:grantedeffectsperlevel
+#   r1592-r1597 Cooldown 0, StoredUses 0 (CooldownGroup 36 only stored there).
+stun	LEAP_SLAM	1	20
+stun	LEAP_SLAM	2	21
+stun	LEAP_SLAM	3	22
+stun	LEAP_SLAM	4	23
+stun	LEAP_SLAM	5	24
+stun	LEAP_SLAM	6	25
 #
 # guard <GemType> <gem level> <damage the guard can take in all>
 #   Steelskin: T:grantedeffectstatsetsperlevel r60629-r60634, BaseResolvedValues
