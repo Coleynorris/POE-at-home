@@ -735,7 +735,7 @@ target and the same use with one fitting support linked.
     4000 ms, attack speed −15 %; grants Fortify. Crushing Fist r268, r12875, r79431: level 4, 8 mana,
     cooldown 4000 ms, attack speed −30 %; a retaliation skill, usable after being stunned or after blocking.
   - Needs: F06.
-- [ ] F08 Totems, and Decoy Totem
+- [x] F08 Totems, and Decoy Totem (agent loop, 2026-11-27)
   - Game: a totem is placed at the cursor, has its own life and a time limit, and monsters attack it.
   - Values: Decoy Totem T:skillgems r161, effect r2197, level row r20118: level 4, 9 mana, cooldown 4000 ms.
   - Needs: F06.
