@@ -217,9 +217,11 @@ public final class ItemTooltip {
             // What the gem's current level needs, under its numbers.
             requiresIndex = lines.size();
             lines.add(requirements.line());
-            // A skill that needs a shield, while none is worn (Shield Crush).
-            if (base.getGem().requiresShield() && !player.hasShield()) {
-                warnings.add(GemType.REQUIRES_SHIELD);
+            // A skill that needs a shield while none is worn (Shield Crush), or a weapon the
+            // skill doesn't allow (Ground Slam with a sword).
+            String weaponLine = player == null ? null : base.getGem().unmetWeaponLine(player);
+            if (weaponLine != null) {
+                warnings.add(weaponLine);
             }
         }
         // The blue lines under the separator: a utility flask's effect, then the modifiers.

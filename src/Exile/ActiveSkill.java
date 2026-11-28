@@ -65,6 +65,13 @@ public class ActiveSkill implements Skill {
                 result.physicalToFire = GemType.MOLTEN_STRIKE_FIRE_CONVERSION;
                 result.strikeBalls = GemType.MOLTEN_STRIKE_BALLS;
             }
+            if (type == GemType.GROUND_SLAM) {
+                // Its wedge grows with the level; closer monsters take more, and its hits stun
+                // more easily (ZoneScene.release, Monster.takeHit).
+                result.extraRadiusUnits = type.getExtraRadius(level);
+                result.closeTargetBonus = type.getCloseTargetBonus(level);
+                result.stunThresholdReduction = GemType.GROUND_SLAM_STUN_THRESHOLD_REDUCTION;
+            }
         } else {
             double multiplier = stats.multiplier(Stat.SPELL_DAMAGE, Stat.FIRE_DAMAGE, Stat.ELEMENTAL_DAMAGE);
             result.minFire = type.getMinDamage(level) * multiplier;

@@ -47,13 +47,16 @@ active	HEAVY_STRIKE	3	4	7	-15	14490	-	-
 active	HEAVY_STRIKE	4	7	7	-15	15650	-	-
 active	HEAVY_STRIKE	5	11	7	-15	16930	-	-
 active	HEAVY_STRIKE	6	16	8	-15	18310	-	-
+#   Ground Slam has two more fields, its AdditionalStatsValues: <extra radius (units)>
+#   (active_skill_base_radius_+) <more damage to close targets %>
+#   (groundslam_damage_to_close_targets_+%_final).
 #   Ground Slam: T:grantedeffectsperlevel r55846-r55851, T:grantedeffectstatsetsperlevel r55308-r55313
-active	GROUND_SLAM	1	1	6	-10	3230	-	-
-active	GROUND_SLAM	2	2	6	-10	3880	-	-
-active	GROUND_SLAM	3	4	6	-10	4580	-	-
-active	GROUND_SLAM	4	7	7	-10	5350	-	-
-active	GROUND_SLAM	5	11	7	-10	6180	-	-
-active	GROUND_SLAM	6	16	7	-10	7100	-	-
+active	GROUND_SLAM	1	1	6	-10	3230	-	-	0	40
+active	GROUND_SLAM	2	2	6	-10	3880	-	-	1	40
+active	GROUND_SLAM	3	4	6	-10	4580	-	-	1	41
+active	GROUND_SLAM	4	7	7	-10	5350	-	-	2	41
+active	GROUND_SLAM	5	11	7	-10	6180	-	-	2	42
+active	GROUND_SLAM	6	16	7	-10	7100	-	-	3	42
 #   Fireball: T:grantedeffectsperlevel r0-r5, T:grantedeffectstatsetsperlevel r0-r5 (BaseResolvedValues)
 active	FIREBALL	1	1	5	0	-	9	14
 active	FIREBALL	2	2	5	0	-	10	16

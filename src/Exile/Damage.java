@@ -11,4 +11,9 @@ public record Damage(double physical, double fire, double cold, double lightning
     public double total() {
         return physical + fire + cold + lightning;
     }
+
+    // The same hit with every type multiplied by `factor` (a "more" damage multiplier).
+    public Damage times(double factor) {
+        return new Damage(physical * factor, fire * factor, cold * factor, lightning * factor);
+    }
 }

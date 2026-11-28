@@ -44,8 +44,10 @@ public class ZoneScene extends Scene {
     // Fraction of a spell's animation at which it is released.
     private static final double CAST_MOMENT = 0.55;
     private static final double PROJECTILE_SPREAD_DEGREES = 12;
-    // Ground Slam: a wedge in front of the player.
-    private static final double SLAM_RADIUS = 230;
+    // Ground Slam: a wedge in front of the player, this long at gem level 1 (the project's
+    // value: the game's base radius is not in its tables); each level's extra radius
+    // (active_skill_base_radius_+) adds Player.PIXELS_PER_UNIT per unit.
+    public static final double SLAM_RADIUS = 230;
     private static final double SLAM_HALF_ANGLE_DEGREES = 40;
     // Drops spread this far around a monster's feet when it drops more than one item.
     private static final double DROP_SPREAD = 50;
@@ -306,6 +308,10 @@ public class ZoneScene extends Scene {
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
     private boolean lastUseNeededShield;
+    private boolean lastUseRefusedWeapon;
+    // Ground Slam's last use: each monster in its wedge, how far it stood, the hit before and
+    // after the close-target multiplier (null: the attack missed). Test hook.
+    private List<Slammed> lastSlammed = List.of();
     // Test hooks (see forceBleedRolls, getLastStruck, hitOnce).
     private Boolean forcedBleedRoll;
     private boolean lastHitBled;
@@ -2363,11 +2369,14 @@ public class ZoneScene extends Scene {
                 continue;
             }
             lastUseRefusedDisabled = false;
-            // A skill that needs a shield (Shield Crush) is not used without one: no mana is
-            // spent, and the line in the middle of the screen says why.
-            if (skill.getType().requiresShield() && !player.hasShield()) {
-                lastUseNeededShield = true;
-                closedLine = GemType.REQUIRES_SHIELD;
+            // A skill that needs a shield (Shield Crush) is not used without one, nor one with a
+            // weapon it doesn't allow (Ground Slam with a sword): no mana is spent, and the line
+            // in the middle of the screen says why.
+            String weaponLine = skill.getType().unmetWeaponLine(player);
+            if (weaponLine != null) {
+                lastUseNeededShield |= weaponLine.equals(GemType.REQUIRES_SHIELD);
+                lastUseRefusedWeapon |= !weaponLine.equals(GemType.REQUIRES_SHIELD);
+                closedLine = weaponLine;
                 closedLineLeft = CLOSED_LINE_UPDATES;
                 continue;
             }
@@ -2435,17 +2444,30 @@ public class ZoneScene extends Scene {
                 effects.addProjectileNow(player.getFeetX(), player.getFeetY(), angle + offset, stats);
             }
         } else if (tags.contains(SkillTag.AREA)) {
-            double radius = SLAM_RADIUS * Math.sqrt(stats.areaMultiplier);
+            // Ground Slam: every monster in the wedge rolls its own hit, raised the more the
+            // closer it stands (SkillStats.closeTargetMultiplier).
+            double radius = slamRadius(stats);
             double half = Math.toRadians(SLAM_HALF_ANGLE_DEGREES);
             effects.addFlash(player.getFeetX(), player.getFeetY(), radius, angle, half);
+            List<Slammed> slammed = new java.util.ArrayList<>();
             for (Monster monster : instance.getMonsters()) {
                 double dx = monster.getFeetX() - player.getFeetX();
                 double dy = monster.getFeetY() - player.getFeetY();
+                double distance = Math.hypot(dx, dy);
                 double off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle)));
-                if (Math.hypot(dx, dy) <= radius && off <= half && hits(monster, tags)) {
-                    hitMonster(monster, stats.rollHit(damageRandom), stats);
+                if (distance > radius || off > half || monster.isDead()) {
+                    continue;
+                }
+                if (hits(monster, tags)) {
+                    Damage rolled = stats.rollHit(damageRandom);
+                    Damage hit = rolled.times(stats.closeTargetMultiplier(distance, radius));
+                    hitMonster(monster, hit, stats);
+                    slammed.add(new Slammed(monster, distance, rolled, hit));
+                } else {
+                    slammed.add(new Slammed(monster, distance, null, null));
                 }
             }
+            lastSlammed = slammed;
             hitBarrelsInFront(radius, aimX, aimY, stats.rollHit(damageRandom), false);
         } else {
             Monster target = strikeTarget();
@@ -2491,7 +2513,7 @@ public class ZoneScene extends Scene {
     // bleed, once per hit, for a hit with physical damage. The bleed deals 70% of the hit's
     // physical part per second, times the skill's bleeding multipliers (Monster.bleed).
     private void hitMonster(Monster monster, Damage hit, SkillStats stats) {
-        damage(monster, hit);
+        damage(monster, hit, stats.stunThresholdReduction);
         lastHitBled = false;
         if (stats.bleedChance <= 0 || hit.physical() <= 0 || monster.isDead()) {
             return;
@@ -2636,6 +2658,29 @@ public class ZoneScene extends Scene {
 
     public void clearUseNeededShield() {
         lastUseNeededShield = false;
+        lastUseRefusedWeapon = false;
+    }
+
+    // Test hook: whether a use was refused for a weapon the skill doesn't allow (Ground Slam
+    // with a sword) since clearUseNeededShield.
+    public boolean didUseRefuseWeapon() {
+        return lastUseRefusedWeapon;
+    }
+
+    // Ground Slam's wedge radius for a use's numbers: the level 1 radius plus the level's extra
+    // units, all of it grown by the area multiplier's square root (Increased Area of Effect).
+    public static double slamRadius(SkillStats stats) {
+        return (SLAM_RADIUS + stats.extraRadiusUnits * Player.PIXELS_PER_UNIT) * Math.sqrt(stats.areaMultiplier);
+    }
+
+    // Test hook: the monsters in Ground Slam's wedge at its last use.
+    public List<Slammed> getLastSlammed() {
+        return lastSlammed;
+    }
+
+    // One monster in the wedge: its distance (px), the rolled hit and the hit it took after the
+    // close-target multiplier (both null: the attack missed).
+    public record Slammed(Monster monster, double distance, Damage rolled, Damage hit) {
     }
 
     public int countMagmaBallsInFlight() {
@@ -2659,8 +2704,13 @@ public class ZoneScene extends Scene {
     // Called during the update (a hit can come from inside the projectile loop), so the
     // dropped items join the ground at the end of the update.
     private void damage(Monster monster, Damage hit) {
+        damage(monster, hit, 0);
+    }
+
+    // The same for a skill that lowers the stun threshold by this percent (Ground Slam: 25).
+    private void damage(Monster monster, Damage hit, double stunThresholdReduction) {
         boolean wasAlive = !monster.isDead();
-        monster.takeHit(hit, damageRandom);
+        monster.takeHit(hit, damageRandom, stunThresholdReduction);
         if (wasAlive && monster.isDead()) {
             rewardKill(monster);
         }

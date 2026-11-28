@@ -104,6 +104,16 @@ public enum GemType {
     public static final double SHIELD_CRUSH_CRIT_CHANCE = 5;
     public static final String REQUIRES_SHIELD = "Requires a Shield";
 
+    // Ground Slam's constant stat: base_stun_threshold_reduction_+% = 25
+    // (T:grantedeffectstatsets r9871 ConstantStatsValues).
+    public static final int GROUND_SLAM_STUN_THRESHOLD_REDUCTION = 25;
+    // The item classes it can be used with (T:activeskills r6 ground_slam
+    // WeaponRestriction_ItemClassesKeys; "Unarmed" is no weapon at all), and its description's
+    // line for them.
+    private static final Set<String> GROUND_SLAM_WEAPONS = Set.of("One Hand Mace", "Sceptre", "Staff",
+            "Two Hand Mace", "One Hand Axe", "Two Hand Axe", Player.UNARMED_CLASS, "Warstaff");
+    public static final String REQUIRES_SLAM_WEAPON = "Requires an Axe, Mace, Sceptre, Staff or Unarmed";
+
     private final String displayName;
     private final SocketColour colour;
     private final String picture;
@@ -232,6 +242,20 @@ public enum GemType {
             return lines;
         }
         String damageLine = String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level));
+        if (this == GROUND_SLAM) {
+            // The stat lines' wording is the game's (metadata/statdescriptions/
+            // skill_stat_descriptions.csd: base_stun_threshold_reduction_+%,
+            // groundslam_damage_to_close_targets_+%_final, active_skill_base_radius_+ with 10
+            // units to the metre).
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    damageLine, (int) -getAttackSpeedChange(level) + "% less Attack Speed",
+                    GROUND_SLAM_STUN_THRESHOLD_REDUCTION + "% reduced Enemy Stun Threshold",
+                    "Deals up to " + getCloseTargetBonus(level) + "% more Damage with Hits to closer targets"));
+            if (getExtraRadius(level) > 0) {
+                lines.add(String.format(java.util.Locale.ROOT, "+%.1f metres to radius", getExtraRadius(level) / 10.0));
+            }
+            return lines;
+        }
         if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -286,9 +310,33 @@ public enum GemType {
         return row == null ? 0 : row.extraRadius();
     }
 
+    // Ground Slam: more damage (percent) to a monster at the player's feet (0 for any other gem).
+    public int getCloseTargetBonus(int level) {
+        GemLevels.Row row = GemLevels.row(this, level);
+        return row == null ? 0 : row.closeTargetBonus();
+    }
+
     // Skills that can only be used with a shield in the off hand (ActiveSkillTypes RequiresShield).
     public boolean requiresShield() {
         return this == SHIELD_CRUSH;
+    }
+
+    // True if the skill can be used with a main hand of this item class (Player.getWeaponClass;
+    // "Unarmed" for none). Only Ground Slam restricts it.
+    public boolean allowsWeaponClass(String itemClass) {
+        return this != GROUND_SLAM || GROUND_SLAM_WEAPONS.contains(itemClass);
+    }
+
+    // The red line saying why the player can't use this skill now (no shield, a weapon it
+    // doesn't allow), or null when it can be used.
+    public String unmetWeaponLine(Player player) {
+        if (requiresShield() && !player.hasShield()) {
+            return REQUIRES_SHIELD;
+        }
+        if (!allowsWeaponClass(player.getWeaponClass())) {
+            return REQUIRES_SLAM_WEAPON;
+        }
+        return null;
     }
 
     public double getValue(int level) {

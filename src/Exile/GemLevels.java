@@ -14,11 +14,12 @@ public final class GemLevels {
 
     // One level of a gem. Fields a gem doesn't use are 0 (effectiveness: attacks only,
     // damage: spells and Shield Crush, value: supports only, the shield's added damage per 15
-    // armour and the extra radius: Shield Crush only; a second and third value: supports with
-    // more than one number per level, Momentum).
+    // armour: Shield Crush only; the extra radius: Shield Crush and Ground Slam; a second and
+    // third value: supports with more than one number per level, Momentum; the more damage to
+    // close targets: Ground Slam only).
     public record Row(int level, int playerLevel, int manaCost, double attackSpeedChange, double effectiveness,
                       int minDamage, int maxDamage, double value, int minPerArmour, int maxPerArmour,
-                      int extraRadius, double secondValue, double thirdValue) {
+                      int extraRadius, double secondValue, double thirdValue, int closeTargetBonus) {
     }
 
     private static final Map<String, List<Long>> EXPERIENCE = new HashMap<>();
@@ -78,16 +79,19 @@ public final class GemLevels {
                 }
                 case "gem" -> EXPERIENCE_TYPE.put(GemType.valueOf(f[1]), f[2]);
                 case "active" -> {
-                    // 9 fields, or 12 with the shield's three (Shield Crush).
-                    check(f.length == 9 || f.length == 12, line);
+                    // 9 fields, 11 with the extra radius and the close-target bonus (Ground
+                    // Slam), or 12 with the shield's three (Shield Crush).
+                    check(f.length == 9 || f.length == 11 || f.length == 12, line);
                     // The table's effectiveness is how far above the base damage the skill goes
                     // (Ground Slam's 3230 is the 132.3% it deals): 100% plus the value / 100.
                     double effectiveness = f[6].equals("-") ? 0 : 100 + Integer.parseInt(f[6]) / 100.0;
                     boolean shield = f.length == 12;
+                    boolean slam = f.length == 11;
+                    int extraRadius = shield ? number(f[11]) : slam ? number(f[9]) : 0;
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
                             Double.parseDouble(f[5]), effectiveness, number(f[7]), number(f[8]), 0,
-                            shield ? number(f[9]) : 0, shield ? number(f[10]) : 0, shield ? number(f[11]) : 0, 0, 0),
-                            f[1]);
+                            shield ? number(f[9]) : 0, shield ? number(f[10]) : 0, extraRadius, 0, 0,
+                            slam ? number(f[10]) : 0), f[1]);
                 }
                 case "support" -> {
                     // 5 fields, or 7 with a second and third value (Momentum).
@@ -95,7 +99,7 @@ public final class GemLevels {
                     boolean more = f.length == 7;
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), 0, 0, 0, 0, 0,
                             Double.parseDouble(f[4]), 0, 0, 0, more ? Double.parseDouble(f[5]) : 0,
-                            more ? Double.parseDouble(f[6]) : 0), f[1]);
+                            more ? Double.parseDouble(f[6]) : 0, 0), f[1]);
                 }
                 default -> check(false, line);
             }

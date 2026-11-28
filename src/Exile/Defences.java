@@ -38,6 +38,14 @@ public final class Defences {
         return chance <= LOWEST_STUN_CHANCE ? 0 : Math.min(1, chance);
     }
 
+    // The same with the target's stun threshold reduced by this percent (Ground Slam's
+    // base_stun_threshold_reduction_+% = 25): the life the damage is compared with shrinks to
+    // (1 - reduction / 100) of the maximum, as poewiki "Stun" reads a lower threshold
+    // (unverified in the game's files).
+    public static double stunChance(double damage, double maximumLife, double thresholdReductionPercent) {
+        return stunChance(damage, maximumLife * (1 - thresholdReductionPercent / 100));
+    }
+
     // A roll against a chance: true with that probability.
     public static boolean rolls(double chance, java.util.Random random) {
         return chance >= 1 || (chance > 0 && random.nextDouble() < chance);

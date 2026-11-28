@@ -45,6 +45,8 @@ public class Monster extends Creature implements Damageable {
     // Accuracy and armour from the tables (MonsterStats; a level 1 Drowned: 14 and 0).
     private double accuracy;
     private double armour;
+    // The stun threshold reduction (percent) of the hit being taken (0 between hits).
+    private double hitStunThresholdReduction;
     // True for a monster that never drops a random item (the Hungry Corpse); what the others
     // drop is MonsterDrops' roll.
     protected boolean dropsNothing;
@@ -291,6 +293,17 @@ public class Monster extends Creature implements Damageable {
         takeHit(damage, random);
     }
 
+    // A hit whose skill lowers the stun threshold by this percent (Ground Slam: 25). Kept for
+    // the one call, so a subclass's own takeHit (Hillock's) still runs.
+    public void takeHit(Damage damage, Random random, double stunThresholdReduction) {
+        hitStunThresholdReduction = stunThresholdReduction;
+        try {
+            takeHit(damage, random);
+        } finally {
+            hitStunThresholdReduction = 0;
+        }
+    }
+
     // Loses life after its defences (armour, physical damage reduction, resistances); its
     // energy shield, if any, is lost first. A hit may stun it by its share of the maximum
     // life (Defences.stunChance): it flinches, which interrupts a swing. At 0 it dies.
@@ -309,7 +322,8 @@ public class Monster extends Creature implements Damageable {
         if (life <= 0) {
             life = 0;
             die();
-        } else if (canBeStunned() && Defences.rolls(Defences.stunChance(amount, maximumLife), random)) {
+        } else if (canBeStunned() && Defences.rolls(Defences.stunChance(amount, maximumLife,
+                hitStunThresholdReduction), random)) {
             setState(State.FLINCH);
         }
     }

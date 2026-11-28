@@ -36,6 +36,11 @@ public class SkillStats {
     // increased attack speed per stack (0: no Momentum).
     public int momentumStacks;
     public double momentumSpeedPerStack;
+    // Ground Slam: more damage (percent) to a monster at the player's feet, falling to none at
+    // the wedge's edge (groundslam_damage_to_close_targets_+%_final), and how much lower the
+    // target's stun threshold is for its hits (base_stun_threshold_reduction_+%).
+    public double closeTargetBonus;
+    public double stunThresholdReduction;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -81,7 +86,20 @@ public class SkillStats {
         copy.spiritStrikeDamage = spiritStrikeDamage;
         copy.momentumStacks = momentumStacks;
         copy.momentumSpeedPerStack = momentumSpeedPerStack;
+        copy.closeTargetBonus = closeTargetBonus;
+        copy.stunThresholdReduction = stunThresholdReduction;
         return copy;
+    }
+
+    // Ground Slam's multiplier for a monster this far from the player in a wedge of this
+    // radius: 1 + bonus / 100 at the feet, 1 at the edge, in a straight line between (the
+    // fall-off is the spec's reading, unverified in the game's files). 1 for other skills.
+    public double closeTargetMultiplier(double distance, double radius) {
+        if (closeTargetBonus == 0 || radius <= 0) {
+            return 1;
+        }
+        double share = Math.max(0, Math.min(1, distance / radius));
+        return 1 + closeTargetBonus / 100 * (1 - share);
     }
 
     // Average damage of a hit, for display.

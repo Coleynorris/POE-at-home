@@ -519,6 +519,16 @@ public class Player extends Creature implements Damageable {
         return weapon != null && weapon.getBase().getAttackTimeMillis() > 0 ? weapon : null;
     }
 
+    // The main hand's item class (T:itemclasses Id, as item_bases.txt has it: "One Hand Mace"),
+    // or "Unarmed" with bare hands, for skills that only work with some weapons.
+    public static final String UNARMED_CLASS = "Unarmed";
+
+    public String getWeaponClass() {
+        Item weapon = mainHandWeapon();
+        BaseData data = weapon == null ? null : weapon.getBase().getData();
+        return data == null ? UNARMED_CLASS : data.itemClass();
+    }
+
     // The shield in the off hand, or null (none, or a second weapon there).
     public Item getShield() {
         Item item = equipment.get(EquipmentSlot.OFF_HAND);
