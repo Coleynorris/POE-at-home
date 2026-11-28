@@ -23,6 +23,7 @@ gem	VIGILANT_STRIKE	60	0	40	r280 SkillGemVigilantStrike
 gem	DECOY_TOTEM	100	0	0	r161 SkillGemDecoyTotem
 gem	SHIELD_CHARGE	100	0	0	r16 SkillGemShieldCharge
 gem	LEAP_SLAM	100	0	0	r5 SkillGemLeapSlam
+gem	VITALITY	75	0	0	r130 SkillGemVitality
 gem	ADDED_FIRE_DAMAGE	100	0	0	r32 SupportGemAddedFireDamage
 gem	FASTER_ATTACKS	0	100	0	r33 SupportGemFasterAttack
 gem	MULTIPLE_PROJECTILES	0	100	0	r35 SupportGemLesserMultipleProjectiles

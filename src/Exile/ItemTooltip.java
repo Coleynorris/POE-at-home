@@ -355,14 +355,24 @@ public final class ItemTooltip {
         int requiresIndex = lines.size();
         lines.add(requirements.line());
         List<Requirements.Part> unmet = player.isGemEnabled(skill.getGem()) ? List.of() : requirements.unmet(player);
-        lines.add("Cost: " + stats.costText());
-        if (type.getTags().contains(SkillTag.SPELL)) {
+        int gemLevel = skill.getGem().getGemLevel();
+        if (type.isAura()) {
+            // An aura costs nothing: it reserves mana while it is on, and is used at once.
+            lines.add("Mana Reserved: " + type.getManaReservation(gemLevel));
+            lines.add("Cast Time: Instant");
+        } else {
+            lines.add("Cost: " + stats.costText());
+        }
+        if (type.isAura()) {
+            lines.add(String.format(java.util.Locale.ROOT, "Regenerate %.1f Life per second%s",
+                    type.getLifeRegenerationPerSecond(gemLevel), player.isAuraOn(skill.getGem()) ? " (on)" : " (off)"));
+        } else if (type.getTags().contains(SkillTag.SPELL)) {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getCastTime()));
         } else {
             lines.add(String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", stats.usesPerSecond));
         }
-        // A totem deals no damage: no damage line.
-        if (!type.summonsTotem()) {
+        // A totem or an aura deals no damage: no damage line.
+        if (!type.summonsTotem() && !type.isAura()) {
             lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f", stats.minPhysical + stats.minFire,
                     stats.maxPhysical + stats.maxFire));
         }

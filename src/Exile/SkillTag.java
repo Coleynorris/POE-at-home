@@ -9,8 +9,11 @@ public enum SkillTag {
     // the player (Shield Charge; T:activeskills r16 shield_charge ActiveSkillTypes Movement, Travel).
     // TOTEMABLE: a skill a totem could use (Leap Slam; T:activeskills r24 leap_slam Totemable): only
     // listed, no totem uses a skill here and no support looks for it.
+    // AURA and HAS_RESERVATION: a skill switched on and off that reserves mana while on (Vitality;
+    // T:activeskills r241 vitality ActiveSkillTypes Aura, HasReservation). AREA_SPELL: an area spell
+    // (same row): only listed.
     ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN,
-    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE;
+    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL;
 
     public String getDisplayName() {
         String name = name();

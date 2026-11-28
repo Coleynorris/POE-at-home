@@ -61,6 +61,16 @@ public class Hud {
     private final int globeSize = (int) Math.round(GLOBE_PICTURE_SIZE * SCALE);
     private final BufferedImage[] life = globe("OrbLife");
     private final BufferedImage[] mana = globe("OrbMana");
+    // The reserved part of the mana globe (auras): the game's grey globe (OrbReserved) shown over the
+    // top share reserved / maximum, with its edge line (OrbReservedTrim) where the band ends.
+    private final BufferedImage reservedGlobe = load("OrbReserved", GLOBE_PICTURE_SIZE / 314.0);
+    private final BufferedImage reservedTrim = load("OrbReservedTrim", GLOBE_PICTURE_SIZE / 314.0);
+    // The height in px of the reserved band last drawn (capture scenarios).
+    private int lastReservedHeight;
+    // An aura switched on lights its skill bar slot: a warm frame around the icon (the project's look,
+    // close to the game's lit slot; no atlas piece was found for it).
+    private static final Color AURA_ON_FRAME = new Color(255, 214, 120, 235);
+    private static final Color AURA_ON_GLOW = new Color(255, 236, 190, 110);
     private final int frameTop = Config.GAME_HEIGHT - leftFrame.getHeight();
     private final int rightFrameX = Config.GAME_WIDTH - rightFrame.getWidth();
 
@@ -298,6 +308,10 @@ public class Hud {
             String stacks = String.valueOf(buff.getStacks());
             drawText(canvas, x + frameWidth - buffInset - canvas.getTextWidth(stacks) - 2,
                     y + buffInset + canvas.getTextAscent(), stacks, Color.WHITE);
+        }
+        // A lasting buff (an aura) has no time left to show: no number plate.
+        if (buff.isLasting()) {
+            return;
         }
         canvas.drawImage(buffNumber, x + (frameWidth - buffNumber.getWidth()) / 2, numberTop);
         String seconds = String.valueOf(buff.getSecondsShown(Player.getUpdatesPerSecond()));
@@ -640,9 +654,9 @@ public class Hud {
         drawExperienceBar(canvas, player);
         int globeTop = frameTop + (int) Math.round(GLOBE_CENTRE_Y * SCALE) - globeSize / 2;
         drawGlobe(canvas, (int) Math.round(LIFE_CENTRE_X * SCALE) - globeSize / 2, globeTop,
-                life, player.getLife(), player.getMaximumLife());
+                life, player.getLife(), player.getMaximumLife(), 0);
         drawGlobe(canvas, rightFrameX + (int) Math.round(MANA_CENTRE_X * SCALE) - globeSize / 2, globeTop,
-                mana, player.getMana(), player.getMaximumMana());
+                mana, player.getMana(), player.getMaximumMana(), player.getReservedMana());
         canvas.drawImage(leftFrame, 0, frameTop);
         canvas.drawImage(rightFrame, rightFrameX, frameTop);
         drawFlasks(canvas, player);
@@ -1077,11 +1091,22 @@ public class Hud {
                 } else {
                     canvas.drawImage(icon, x + 3, y + 3);
                     SkillStats costs = skill.computeStats(player);
-                    // A skill paid with life (Lifetap) is dimmed when the life is not above its cost.
-                    if (costs.costsLife ? !player.canPayLife(costs) : player.getMana() < costs.shownManaCost()) {
+                    // A skill paid with life (Lifetap) is dimmed when the life is not above its cost; an
+                    // aura that is off, when the mana can't cover its reservation.
+                    Item gem = skill.getGem();
+                    boolean aura = skill.getType().isAura();
+                    boolean dimmed = aura ? !player.isAuraOn(gem)
+                            && player.getMana() < skill.getType().getManaReservation(gem.getGemLevel())
+                            : costs.costsLife ? !player.canPayLife(costs) : player.getMana() < costs.shownManaCost();
+                    if (dimmed) {
                         canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
                     }
-                    drawCooldown(canvas, player, skill.getGem(), slot, x + 3, y + 3, size - 6);
+                    drawCooldown(canvas, player, gem, slot, x + 3, y + 3, size - 6);
+                    if (aura && player.isAuraOn(gem)) {
+                        // The aura is on: its slot is lit.
+                        canvas.drawRectangleOutline(x + 1, y + 1, size - 2, size - 2, 3, AURA_ON_FRAME);
+                        canvas.drawRectangleOutline(x + 4, y + 4, size - 8, size - 8, 2, AURA_ON_GLOW);
+                    }
                 }
             }
             // As in PoE: a small cream letter inside the slot's bottom-left corner.
@@ -1172,8 +1197,11 @@ public class Hud {
         });
     }
 
-    // An empty globe, the liquid up to the current level, then the glass highlight.
-    private void drawGlobe(Canvas canvas, int x, int y, BufferedImage[] layers, double value, int maximum) {
+    // An empty globe, the liquid up to the current level, the reserved band at the top (mana with an
+    // aura on: its height is the reserved share of the maximum, whatever the current mana), then the
+    // glass highlight. The number is the current over the unreserved maximum, as the game writes it.
+    private void drawGlobe(Canvas canvas, int x, int y, BufferedImage[] layers, double value, int maximum,
+                           int reserved) {
         canvas.drawImage(layers[0], x, y);
         double fraction = maximum == 0 ? 0 : Math.max(0, Math.min(1, value / maximum));
         int height = (int) Math.round(globeSize * fraction);
@@ -1181,10 +1209,49 @@ public class Hud {
             canvas.drawImage(layers[1], new Rectangle(0, globeSize - height, globeSize, height),
                     x, y + globeSize - height);
         }
+        if (layers == mana) {
+            lastReservedHeight = reservedHeight(reserved, maximum);
+            drawReservedBand(canvas, x, y, lastReservedHeight);
+        }
         canvas.drawImage(layers[2], x, y);
         canvas.setFontSize(TEXT_SIZE);
-        String text = (int) Math.ceil(value) + " / " + maximum;
+        String text = (int) Math.ceil(value) + " / " + Math.max(0, maximum - reserved);
         drawText(canvas, x + (globeSize - canvas.getTextWidth(text)) / 2, y - 14, text, Color.WHITE);
+    }
+
+    // The reserved band's height in px: the share reserved / maximum of the globe's height.
+    private int reservedHeight(int reserved, int maximum) {
+        return maximum <= 0 || reserved <= 0 ? 0 : (int) Math.round(globeSize * Math.min(1.0, (double) reserved / maximum));
+    }
+
+    // The grey globe's top rows down to the band's height, and the trim line along its lower edge,
+    // cut to the globe's width at that height (the trim is a straight line; the globe is round).
+    private void drawReservedBand(Canvas canvas, int x, int y, int height) {
+        if (height <= 0) {
+            return;
+        }
+        int rows = Math.min(height, reservedGlobe.getHeight());
+        canvas.drawImage(reservedGlobe, new Rectangle(0, 0, Math.min(globeSize, reservedGlobe.getWidth()), rows), x, y);
+        double radius = globeSize / 2.0;
+        double fromCentre = Math.abs(radius - height);
+        int half = (int) Math.floor(Math.sqrt(Math.max(0, radius * radius - fromCentre * fromCentre)));
+        int width = Math.min(reservedTrim.getWidth(), 2 * half);
+        if (width > 0 && height < globeSize) {
+            int from = (reservedTrim.getWidth() - width) / 2;
+            canvas.drawImage(reservedTrim, new Rectangle(from, 0, width, reservedTrim.getHeight()),
+                    x + globeSize / 2 - width / 2, y + height - reservedTrim.getHeight() / 2);
+        }
+    }
+
+    // The reserved band's height last drawn, and the mana globe's box on the screen (capture scenarios).
+    public int getLastReservedHeight() {
+        return lastReservedHeight;
+    }
+
+    public Rectangle manaGlobeBox() {
+        int globeTop = frameTop + (int) Math.round(GLOBE_CENTRE_Y * SCALE) - globeSize / 2;
+        return new Rectangle(rightFrameX + (int) Math.round(MANA_CENTRE_X * SCALE) - globeSize / 2, globeTop,
+                globeSize, globeSize);
     }
 
     private BufferedImage[] globe(String name) {

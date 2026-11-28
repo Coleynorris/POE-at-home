@@ -61,6 +61,7 @@ public class Player extends Creature implements Damageable {
         if (ruthlessGem != null && !hasRuthlessLinked(ruthlessGem)) {
             resetRuthless("Ruthless Support unlinked");
         }
+        checkAuras();
     }
 
     // True if the gem works: always for a gem in the bag or on the ground; for a gem in a
@@ -291,6 +292,11 @@ public class Player extends Creature implements Damageable {
     private double lifetapSpent;
     private double lifetapMoreDamage;
     private Buff lifetapBuff;
+    // The auras switched on (Vitality), by their active gem, in the order they went on: each one's
+    // buff (lasting, with its life regeneration) and the gem level its buff was made for. Their
+    // reservations add up (getReservedMana). A new aura only needs a gem type with reserve rows.
+    public static final String NOT_ENOUGH_MANA = "Not enough mana";
+    private final java.util.Map<Item, Aura> auras = new java.util.LinkedHashMap<>();
     // The totems the player has put down and still standing (Decoy Totem). One at a time: a new
     // one takes the oldest away (W:Totem, reference F6, unverified in the tables).
     public static final int TOTEM_LIMIT = 1;
@@ -365,7 +371,7 @@ public class Player extends Creature implements Damageable {
             passives.addPoints(reached - level);
             setLevel(reached);
             life = getMaximumLife();
-            mana = getMaximumMana();
+            mana = getUnreservedMaximumMana();
             levelUpMessage.start(LEVEL_UP_MESSAGE_UPDATES);
         }
     }
@@ -453,10 +459,12 @@ public class Player extends Creature implements Damageable {
         updateCooldowns();
         updateMomentum();
         updateTotems();
+        checkAuras();
         double perUpdate = 1.0 / UPDATES_PER_SECOND;
         life = Math.min(getMaximumLife(), life + (stats.get(Stat.LIFE_REGENERATION)
                 + getMaximumLife() * stats.get(Stat.LIFE_REGENERATION_PERCENT) / 100) * perUpdate);
-        mana = Math.min(getMaximumMana(),
+        // Mana comes back up to the unreserved part only (the reserved part can't be filled).
+        mana = Math.min(getUnreservedMaximumMana(),
                 mana + getMaximumMana() * stats.get(Stat.MANA_REGENERATION_PERCENT) / 100 * perUpdate);
     }
 
@@ -556,7 +564,10 @@ public class Player extends Creature implements Damageable {
         }
         super.die();
         // The flask buff is cancelled by death (BuffDefinitions flask_utility_sprint:
-        // CancelOnDeath); no buff of this game outlives it.
+        // CancelOnDeath); no buff of this game outlives it. Auras go off too (reference F9).
+        if (!auras.isEmpty()) {
+            System.out.println("Aura: " + auraNames() + " switched off: the player died");
+        }
         clearBuffs();
     }
 
@@ -573,7 +584,7 @@ public class Player extends Creature implements Damageable {
         recoveries.clear();
         clearBuffs();
         life = getMaximumLife();
-        mana = getMaximumMana();
+        mana = getUnreservedMaximumMana();
     }
 
     // Damage of one melee hit: the weapon's roll (or bare hands) times the player's
@@ -721,6 +732,7 @@ public class Player extends Creature implements Damageable {
             stats.removeSource(buff.getSource());
         }
         buffs.clear();
+        auras.clear();
         guardBuff = null;
         guardLeft = 0;
         fortifyBuff = null;
@@ -746,7 +758,7 @@ public class Player extends Creature implements Damageable {
     // W:Flask; full life and mana on entry is the project's rule, unverified in the game).
     public void refillInTown() {
         life = getMaximumLife();
-        mana = getMaximumMana();
+        mana = getUnreservedMaximumMana();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             Item item = equipment.get(slot);
             if (item != null && item.getKind() == Item.Kind.FLASK) {
@@ -769,7 +781,7 @@ public class Player extends Creature implements Damageable {
         for (int i = recoveries.size() - 1; i >= 0; i--) {
             Recovery recovery = recoveries.get(i);
             life = Math.min(getMaximumLife(), life + recovery.lifePerUpdate);
-            mana = Math.min(getMaximumMana(), mana + recovery.manaPerUpdate);
+            mana = Math.min(getUnreservedMaximumMana(), mana + recovery.manaPerUpdate);
             recovery.left.tick();
             if (recovery.left.isReady()) {
                 recoveries.remove(i);
@@ -810,6 +822,9 @@ public class Player extends Creature implements Damageable {
         if (isOnCooldown(gem)) {
             return SkillUse.ON_COOLDOWN;
         }
+        if (skill.getType().isAura()) {
+            return useAura(gem);
+        }
         if (stats.costsLife) {
             if (!payLife(stats)) {
                 return SkillUse.NO_LIFE;
@@ -829,6 +844,132 @@ public class Player extends Creature implements Damageable {
             useGuard(gem);
         }
         return SkillUse.USED;
+    }
+
+    // An aura's use switches it: off -> on when the mana not reserved yet covers its reservation (else
+    // NO_MANA, nothing changes), on -> off at once. Nothing is spent either way: the reservation is
+    // its cost. Each switch starts its cooldown (1200 ms for Vitality).
+    private SkillUse useAura(Item gem) {
+        if (auras.containsKey(gem)) {
+            switchAuraOff(gem, "used again");
+        } else {
+            GemType type = gem.getBase().getGem();
+            int reservation = type.getManaReservation(gem.getGemLevel());
+            if (mana < reservation) {
+                return SkillUse.NO_MANA;
+            }
+            switchAuraOn(gem);
+        }
+        int level = gem.getGemLevel();
+        GemType type = gem.getBase().getGem();
+        int cooldown = Cooldown.seconds(type.getCooldownMillis(level) / 1000.0);
+        if (cooldown > 0) {
+            GemLevels.CooldownRow row = GemLevels.cooldown(type, level);
+            cooldowns.computeIfAbsent(gem, g -> new Cooldown(row.storedUses())).tryUse(cooldown);
+            readyFlashes.remove(gem);
+        }
+        return SkillUse.USED;
+    }
+
+    // The aura goes on: its lasting buff (the life regeneration of its level, flat, added to the
+    // other regeneration), and the mana above the new unreserved maximum is cut to it.
+    private void switchAuraOn(Item gem) {
+        GemType type = gem.getBase().getGem();
+        int level = gem.getGemLevel();
+        Buff buff = new Buff(type.getDisplayName(), "poe/skills/" + type.getPicture() + ".png", false, 1).lasting()
+                .with(Stat.LIFE_REGENERATION, Modifier.Type.FLAT, type.getLifeRegenerationPerSecond(level));
+        auras.put(gem, new Aura(buff, level));
+        addBuff(buff);
+        mana = Math.min(mana, getUnreservedMaximumMana());
+        System.out.println(String.format(java.util.Locale.ROOT, "Aura: %s on (level %d): %d mana reserved, "
+                        + "unreserved maximum %d, regenerate %.1f life per second (radius +%d, no allies: unused)",
+                type.getDisplayName(), level, type.getManaReservation(level), getUnreservedMaximumMana(),
+                type.getLifeRegenerationPerSecond(level), type.getAuraRadiusBonus(level)));
+    }
+
+    // The aura goes off: its buff is taken away and its reservation is released at once.
+    private void switchAuraOff(Item gem, String why) {
+        Aura aura = auras.remove(gem);
+        if (aura == null) {
+            return;
+        }
+        removeBuff(aura.buff);
+        System.out.println("Aura: " + gem.getBase().getGem().getDisplayName() + " off (" + why + "), "
+                + getReservedMana() + " mana reserved, unreserved maximum " + getUnreservedMaximumMana());
+    }
+
+    // An aura whose gem no longer gives a usable skill on the skill bar goes off: its gem taken out of
+    // its socket (no skill), its skill taken off the bar, or its gem switched off (requirements no
+    // longer met). One whose gem changed level keeps going with that level's numbers.
+    private void checkAuras() {
+        if (auras.isEmpty()) {
+            return;
+        }
+        for (Item gem : new java.util.ArrayList<>(auras.keySet())) {
+            if (!hasSkillOf(gem)) {
+                switchAuraOff(gem, "its gem was taken out of its socket");
+            } else if (!skillBar.contains(gem)) {
+                switchAuraOff(gem, "its skill was taken off the skill bar");
+            } else if (!isGemEnabled(gem)) {
+                switchAuraOff(gem, "its gem's requirements are not met");
+            } else if (auras.get(gem).level != gem.getGemLevel()) {
+                removeBuff(auras.remove(gem).buff);
+                switchAuraOn(gem);
+            }
+        }
+    }
+
+    private boolean hasSkillOf(Item gem) {
+        for (Skill skill : skills) {
+            if (skill.getGem() == gem) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True while the aura of this gem is switched on.
+    public boolean isAuraOn(Item gem) {
+        return auras.containsKey(gem);
+    }
+
+    // The buff of this gem's aura while it is on, or null.
+    public Buff getAuraBuff(Item gem) {
+        Aura aura = auras.get(gem);
+        return aura == null ? null : aura.buff;
+    }
+
+    // The mana reserved by the auras on: the sum of their flat reservations at their gem's level.
+    public int getReservedMana() {
+        int reserved = 0;
+        for (Item gem : auras.keySet()) {
+            reserved += gem.getBase().getGem().getManaReservation(gem.getGemLevel());
+        }
+        return reserved;
+    }
+
+    // The most mana the player can hold and spend: the maximum less the reserved part, never below 0.
+    public int getUnreservedMaximumMana() {
+        return Math.max(0, getMaximumMana() - getReservedMana());
+    }
+
+    private String auraNames() {
+        StringBuilder names = new StringBuilder();
+        for (Item gem : auras.keySet()) {
+            names.append(names.length() == 0 ? "" : ", ").append(gem.getBase().getGem().getDisplayName());
+        }
+        return names.toString();
+    }
+
+    // One aura switched on: its buff and the gem level that buff was made for.
+    private static final class Aura {
+        private final Buff buff;
+        private final int level;
+
+        Aura(Buff buff, int level) {
+            this.buff = buff;
+            this.level = level;
+        }
     }
 
     // Steelskin: a guard buff for its duration that takes 70% of each hit until it has taken the
@@ -1163,8 +1304,8 @@ public class Player extends Creature implements Damageable {
         this.level = Math.max(1, Math.min(100, level));
         applyLevel();
         life = Math.min(life, getMaximumLife());
-        mana = Math.min(mana, getMaximumMana());
         refreshSkills();
+        mana = Math.min(mana, getUnreservedMaximumMana());
     }
 
     // Movement per update, from the movement speed stat.

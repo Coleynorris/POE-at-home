@@ -21,6 +21,9 @@ public class Buff {
     private int stacks;
     // The game's line saying what it does (T:buffdefinitions Description), or null.
     private String description;
+    // A buff that lasts until its owner takes it away (an aura while it is switched on): its time
+    // never runs out and its icon shows no seconds.
+    private boolean lasting;
 
     // picture: a resource path (e.g. "poe/items/quicksilver_flask.png"), or null for an empty frame.
     public Buff(String name, String picture, boolean harmful, int updates) {
@@ -42,12 +45,25 @@ public class Buff {
         return this;
     }
 
+    // Makes the buff last until it is taken away (Player.switchAuraOff).
+    public Buff lasting() {
+        lasting = true;
+        return this;
+    }
+
+    public boolean isLasting() {
+        return lasting;
+    }
+
     public String getDescription() {
         return description;
     }
 
     // One update passes; true once the buff is over.
     boolean tick() {
+        if (lasting) {
+            return false;
+        }
         updatesLeft--;
         return updatesLeft <= 0;
     }

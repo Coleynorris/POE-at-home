@@ -60,6 +60,13 @@ public enum GemType {
     // ZoneScene.placeTotem). It deals no damage (base_deal_no_damage). Numbers per level in gem_levels.txt.
     DECOY_TOTEM("Decoy Totem", SocketColour.RED, "decoy_totem", tags(SkillTag.SPELL, SkillTag.TOTEM,
             SkillTag.DURATION, SkillTag.AREA, SkillTag.COOLDOWN), 9, 0, 0, 1.0, 0, 0),
+    // The Caged Brute's other reward from Tarkleigh (T:questrewards r159 for the Marauder; T:skillgems
+    // r130, strength 75%; T:grantedeffects r1990 Vitality, CastTime 0; T:activeskills r241 vitality). An
+    // aura: switched on and off from the skill bar, it costs nothing but reserves mana while on, and
+    // regenerates life (Player.useAura). Numbers per level in gem_levels.txt (reserve lines).
+    VITALITY("Vitality", SocketColour.RED, "vitality", tags(SkillTag.SPELL, SkillTag.AREA, SkillTag.BUFF,
+            SkillTag.HAS_RESERVATION, SkillTag.AURA, SkillTag.INSTANT, SkillTag.COOLDOWN, SkillTag.TOTEMABLE,
+            SkillTag.AREA_SPELL), 0, 0, 0, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -279,6 +286,11 @@ public enum GemType {
     private static final List<SkillTag> LEAP_SLAM_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.AREA,
             SkillTag.MELEE, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.SLAM);
 
+    // Vitality's description (T:activeskills r241 Description, whole) and its tag line's order
+    // (T:gemeffects r245 GemTags: aura, strength, grants_active_skill, spell, area).
+    public static final String VITALITY_DESCRIPTION = "Casts an aura that grants life regeneration to you and your allies.";
+    private static final List<SkillTag> VITALITY_TAG_ORDER = List.of(SkillTag.AURA, SkillTag.SPELL, SkillTag.AREA);
+
     private final String displayName;
     private final SocketColour colour;
     private final String picture;
@@ -337,6 +349,12 @@ public enum GemType {
 
     // True if this support gem can support a skill with these tags.
     public boolean supports(Set<SkillTag> skillTags) {
+        // An aura takes no support here: it deals no damage (Added Fire Damage would match its Spell tag,
+        // Increased Area of Effect its Area tag, which only sizes its effect on allies), and it costs no
+        // mana for Lifetap to turn into life (a life reservation is out of scope, spec 059).
+        if (skillTags.contains(SkillTag.AURA)) {
+            return false;
+        }
         // Lifetap supports any skill that is not a blessing (none here): Steelskin and Decoy Totem too.
         if (this == LIFETAP) {
             return true;
@@ -416,6 +434,16 @@ public enum GemType {
                     String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds", STEELSKIN_DURATION_MILLIS / 1000.0),
                     String.format(GUARD_ABSORB_LINE, STEELSKIN_ABSORBED_PERCENT),
                     String.format(GUARD_LIMIT_LINE, getGuardLimit(level)), GUARD_COOLDOWN_LINE);
+        }
+        if (this == VITALITY) {
+            // The header lines as poewiki writes an aura's (W:Vitality; unverified wording), the
+            // regeneration as the level row's life per minute / 60 with one decimal, then the game's
+            // description (T:activeskills r241).
+            return List.of(levelLine, "Mana Reserved: " + getManaReservation(level),
+                    String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
+                    "Cast Time: Instant",
+                    String.format(java.util.Locale.ROOT, "Regenerate %.1f Life per second", getLifeRegenerationPerSecond(level)),
+                    VITALITY_DESCRIPTION);
         }
         if (this == DECOY_TOTEM) {
             // The header lines as Steelskin's; the totem lines' wording is poewiki's (the game's
@@ -619,6 +647,34 @@ public enum GemType {
         return GemLevels.fullLifeStunBonus(this, level);
     }
 
+    // A skill switched on and off that reserves mana while on (Vitality).
+    public boolean isAura() {
+        return !support && tags.contains(SkillTag.AURA);
+    }
+
+    // An aura's flat mana reservation at a level (0 for any other skill).
+    public int getManaReservation(int level) {
+        GemLevels.ReserveRow row = GemLevels.reserve(this, level);
+        return row == null ? 0 : row.manaReserved();
+    }
+
+    // An aura's life regenerated per minute at a level (base_life_regeneration_rate_per_minute), and
+    // per second as the player gets it (0 for any other skill).
+    public int getLifeRegenerationPerMinute(int level) {
+        GemLevels.ReserveRow row = GemLevels.reserve(this, level);
+        return row == null ? 0 : row.lifePerMinute();
+    }
+
+    public double getLifeRegenerationPerSecond(int level) {
+        return getLifeRegenerationPerMinute(level) / 60.0;
+    }
+
+    // An aura's radius bonus at a level, units (active_skill_base_radius_+; only logged: no allies).
+    public int getAuraRadiusBonus(int level) {
+        GemLevels.ReserveRow row = GemLevels.reserve(this, level);
+        return row == null ? 0 : row.radiusBonus();
+    }
+
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.
     public boolean isInstant() {
         return !support && tags.contains(SkillTag.INSTANT);
@@ -705,6 +761,7 @@ public enum GemType {
         Iterable<SkillTag> ordered = this == DECOY_TOTEM ? DECOY_TOTEM_TAG_ORDER
                 : this == SHIELD_CHARGE ? SHIELD_CHARGE_TAG_ORDER
                 : this == LEAP_SLAM ? LEAP_SLAM_TAG_ORDER
+                : this == VITALITY ? VITALITY_TAG_ORDER
                 : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {

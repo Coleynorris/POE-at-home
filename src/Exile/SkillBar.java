@@ -47,6 +47,16 @@ public class SkillBar {
         gems[slot] = gem;
     }
 
+    // Takes the skill out of a slot (the slot is left empty).
+    public void clear(int slot) {
+        gems[slot] = null;
+    }
+
+    // True if the skill of this active gem is in a slot.
+    public boolean contains(Item gem) {
+        return slotOf(gem) >= 0;
+    }
+
     public int getKey(int slot) {
         return keys[slot];
     }

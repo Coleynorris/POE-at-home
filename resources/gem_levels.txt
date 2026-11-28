@@ -54,6 +54,8 @@ gem	SHIELD_CHARGE	GemProgression4
 #   T:skillgems r5 (SkillGemLeapSlam)
 gem	LEAP_SLAM	GemProgression10
 #   T:skillgems r191 (SupportGemMeleeSplash), r520 (SupportGemLifetap)
+#   T:skillgems r130 (SkillGemVitality)
+gem	VITALITY	GemProgression10
 gem	MELEE_SPLASH	GemProgression8
 gem	LIFETAP	GemProgression8
 #
@@ -150,6 +152,15 @@ active	DECOY_TOTEM	3	9	10	0	-	-	-
 active	DECOY_TOTEM	4	12	12	0	-	-	-
 active	DECOY_TOTEM	5	16	14	0	-	-	-
 active	DECOY_TOTEM	6	20	17	0	-	-	-
+#   Vitality (an aura: no damage, instant, nothing spent: CostAmounts empty, its mana is reserved, see
+#   the reserve lines): T:grantedeffectsperlevel r17223-r17228, PlayerLevelReq from
+#   T:grantedeffectstatsetsperlevel r17066-r17071
+active	VITALITY	1	10	0	0	-	-	-
+active	VITALITY	2	13	0	0	-	-	-
+active	VITALITY	3	17	0	0	-	-	-
+active	VITALITY	4	21	0	0	-	-	-
+active	VITALITY	5	25	0	0	-	-	-
+active	VITALITY	6	29	0	0	-	-	-
 #
 # cooldown <GemType> <gem level> <Cooldown ms> <CooldownGroup> <StoredUses>
 #   A skill without these lines has no cooldown.
@@ -174,6 +185,25 @@ cooldown	DECOY_TOTEM	3	4000	36	1
 cooldown	DECOY_TOTEM	4	4000	36	1
 cooldown	DECOY_TOTEM	5	4000	36	1
 cooldown	DECOY_TOTEM	6	4000	36	1
+#   Vitality: T:grantedeffectsperlevel r17223-r17228 (no CooldownGroup: 0)
+cooldown	VITALITY	1	1200	0	1
+cooldown	VITALITY	2	1200	0	1
+cooldown	VITALITY	3	1200	0	1
+cooldown	VITALITY	4	1200	0	1
+cooldown	VITALITY	5	1200	0	1
+cooldown	VITALITY	6	1200	0	1
+#
+# reserve <GemType> <gem level> <flat mana reserved> <life regenerated per minute> <radius +, units>
+#   An aura's reservation and bonus. Vitality: T:grantedeffectsperlevel r17223-r17228
+#   (ManaReservationFlat; ManaReservationPercent and LifeReservation 0, unused), T:grantedeffectstatsetsperlevel
+#   r17066-r17071 AdditionalStatsValues (base_life_regeneration_rate_per_minute, active_skill_base_radius_+:
+#   only logged, there are no allies)
+reserve	VITALITY	1	28	600	0
+reserve	VITALITY	2	40	725	1
+reserve	VITALITY	3	51	977	2
+reserve	VITALITY	4	63	1184	3
+reserve	VITALITY	5	74	1370	4
+reserve	VITALITY	6	85	1760	5
 #
 # totem <GemType> <gem level> <totem life +%>
 #   Decoy Totem: T:grantedeffectstatsetsperlevel r19961-r19966, AdditionalStatsValues (totem_life_+%)

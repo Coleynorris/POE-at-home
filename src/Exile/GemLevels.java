@@ -41,6 +41,12 @@ public final class GemLevels {
     // A skill's increased stun duration against enemies on full life per gem level, percent (Leap Slam:
     // stun_duration_+%_vs_enemies_that_are_on_full_life).
     private static final EnumMap<GemType, List<Integer>> FULL_LIFE_STUN = new EnumMap<>(GemType.class);
+    // An aura's numbers per gem level: the flat mana it reserves while on, the life it regenerates
+    // per minute, and its radius bonus in units (Vitality).
+    public record ReserveRow(int level, int manaReserved, int lifePerMinute, int radiusBonus) {
+    }
+
+    private static final EnumMap<GemType, List<ReserveRow>> RESERVES = new EnumMap<>(GemType.class);
     // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
     // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
     private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
@@ -86,6 +92,12 @@ public final class GemLevels {
     public static int fullLifeStunBonus(GemType type, int level) {
         List<Integer> bonuses = FULL_LIFE_STUN.get(type);
         return bonuses == null || level < 1 || level > bonuses.size() ? 0 : bonuses.get(level - 1);
+    }
+
+    // An aura's reservation row at that level, or null (not an aura, or no row for the level).
+    public static ReserveRow reserve(GemType type, int level) {
+        List<ReserveRow> rows = RESERVES.get(type);
+        return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
     }
 
     // The highest level the gem can reach here (1 for a gem without rows).
@@ -184,6 +196,13 @@ public final class GemLevels {
                     List<Integer> bonuses = FULL_LIFE_STUN.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
                     check(bonuses.size() + 1 == Integer.parseInt(f[2]), line);
                     bonuses.add(Integer.parseInt(f[3]));
+                }
+                case "reserve" -> {
+                    check(f.length == 6, line);
+                    List<ReserveRow> rows = RESERVES.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(rows.size() + 1 == Integer.parseInt(f[2]), line);
+                    rows.add(new ReserveRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
+                            Integer.parseInt(f[5])));
                 }
                 default -> check(false, line);
             }

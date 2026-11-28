@@ -375,6 +375,12 @@ public class ZoneScene extends Scene {
     private java.util.List<Splashed> lastSplashed = List.of();
     public static final String NOT_ENOUGH_LIFE = "Not enough life";
     private int refusedNoLife;
+    // An aura (Vitality): the skill bar slot whose key switched it and is still held (-1: none): a
+    // held key does not switch it again (T:activeskills r241 InstantNoRepeatWhenHeld); the switches
+    // refused for want of mana (Player.NOT_ENOUGH_MANA shows) and the switches made (test hooks).
+    private int heldAuraSlot = -1;
+    private int auraRefusedNoMana;
+    private int auraSwitches;
     // A bleeding monster near the screen lets a drop of blood fall about once in this many updates.
     private static final int DRIP_EVERY = 5;
     private double bestDistance;
@@ -2496,6 +2502,15 @@ public class ZoneScene extends Scene {
         return usedInstant;
     }
 
+    // Aura switches made from the skill bar, and the ones refused for want of mana (capture scenarios).
+    public int getAuraSwitches() {
+        return auraSwitches;
+    }
+
+    public int getAuraRefusedNoMana() {
+        return auraRefusedNoMana;
+    }
+
     // Skill effects now in the zone (capture scenarios count them).
     public SkillEffects getEffects() {
         return effects;
@@ -2510,10 +2525,17 @@ public class ZoneScene extends Scene {
         SkillBar bar = player.getSkillBar();
         for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
             if (!gamePad.isKeyPressed(bar.getKey(slot))) {
+                if (heldAuraSlot == slot) {
+                    heldAuraSlot = -1;
+                }
                 continue;
             }
             Skill skill = bar.skillIn(slot, player.getSkills());
             if (skill == null) {
+                continue;
+            }
+            boolean aura = skill.getType().isAura();
+            if (aura && heldAuraSlot == slot) {
                 continue;
             }
             // No skill can be used in a town: nothing is cast and no mana is spent.
@@ -2581,6 +2603,20 @@ public class ZoneScene extends Scene {
             }
             SkillStats stats = skill.computeStats(player);
             Player.SkillUse use = player.useSkill(skill, stats);
+            if (aura) {
+                // One switch (or refusal) per press: the key must be let go before the next.
+                heldAuraSlot = slot;
+            }
+            if (aura && use == Player.SkillUse.NO_MANA) {
+                // Not enough mana left to reserve: the aura stays off, the line says why.
+                System.out.println("Skill: " + skill.getType().getDisplayName() + " not switched on: not enough mana ("
+                        + String.format(java.util.Locale.ROOT, "%.1f", player.getMana()) + " of "
+                        + skill.getType().getManaReservation(skill.getGem().getGemLevel()) + ")");
+                auraRefusedNoMana++;
+                closedLine = Player.NOT_ENOUGH_MANA;
+                closedLineLeft = CLOSED_LINE_UPDATES;
+                continue;
+            }
             if (use == Player.SkillUse.ON_COOLDOWN) {
                 // Nothing spent, nothing played: the line says why (once per press in the console).
                 if (!lastUseOnCooldown) {
@@ -2608,8 +2644,10 @@ public class ZoneScene extends Scene {
             player.noteSkillUsed(skill.getGem());
             skill.use(player, stats);
             if (skill.getType().isInstant()) {
-                // An instant skill (Steelskin) has taken effect: no swing, the player keeps walking.
+                // An instant skill (Steelskin, an aura's switch) has taken effect: no swing, the player
+                // keeps walking.
                 usedInstant++;
+                auraSwitches += aura ? 1 : 0;
                 return;
             }
             aim();

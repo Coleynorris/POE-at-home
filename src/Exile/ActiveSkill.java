@@ -43,6 +43,11 @@ public class ActiveSkill implements Skill {
             // guard comes from Player.useGuard.
             return result;
         }
+        if (type.isAura()) {
+            // Vitality: no damage, no cast time and no cost (its mana is reserved instead); switching it
+            // on and off is Player.useAura.
+            return result;
+        }
         if (type.summonsTotem()) {
             // Decoy Totem: a cast (1000 ms, with the player's cast speed) and no damage; the totem
             // comes at the end of the cast (ZoneScene.placeTotem).
