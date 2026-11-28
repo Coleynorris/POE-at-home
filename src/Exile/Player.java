@@ -30,6 +30,8 @@ public class Player extends Creature implements Damageable {
     // Builds the skills from the gems socketed in equipped gear: every active gem with the
     // support gems linked to it that can support it (Decorator: each support wraps the
     // skill). The skill bar then follows (new skills get a free slot by themselves).
+    // A gem whose requirements the character doesn't meet is switched off: an active gem keeps
+    // its skill and skill bar slot but can't be used (isGemEnabled), a support isn't applied.
     public void refreshSkills() {
         skills.clear();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -46,7 +48,8 @@ public class Player extends Creature implements Damageable {
                     Skill skill = new ActiveSkill(gem);
                     for (Item.Socket other : group) {
                         Item support = other.getGem();
-                        if (support != null && support.getBase().getGem().supports(skill.getTags())) {
+                        if (support != null && support.getBase().getGem().supports(skill.getTags())
+                                && meetsGemRequirements(support)) {
                             skill = SupportedSkill.wrap(skill, support);
                         }
                     }
@@ -58,6 +61,47 @@ public class Player extends Creature implements Damageable {
         if (ruthlessGem != null && !hasRuthlessLinked(ruthlessGem)) {
             resetRuthless("Ruthless Support unlinked");
         }
+    }
+
+    // True if the gem works: always for a gem in the bag or on the ground; for a gem in a
+    // socket of worn gear, when the character meets its level and attribute requirements.
+    public boolean isGemEnabled(Item gem) {
+        return !isSocketedInWornGear(gem) || meetsGemRequirements(gem);
+    }
+
+    private boolean meetsGemRequirements(Item gem) {
+        return gem.areRequirementsIgnored() || Requirements.of(gem).isMetBy(this);
+    }
+
+    public boolean isSocketedInWornGear(Item gem) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            Item item = equipment.get(slot);
+            if (item == null) {
+                continue;
+            }
+            for (Item.Socket socket : item.getSockets()) {
+                if (socket.getGem() == gem) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Testing: sets Strength, Dexterity and Intelligence to these totals (a "testing" flat
+    // modifier makes up the difference from class, tree and gear); clearAttributes takes it off.
+    public void setAttributesForTesting(int strength, int dexterity, int intelligence) {
+        stats.removeSource(TESTING_ATTRIBUTES);
+        stats.addAll(List.of(
+                Modifier.flat(Stat.STRENGTH, strength - stats.getInt(Stat.STRENGTH), TESTING_ATTRIBUTES),
+                Modifier.flat(Stat.DEXTERITY, dexterity - stats.getInt(Stat.DEXTERITY), TESTING_ATTRIBUTES),
+                Modifier.flat(Stat.INTELLIGENCE, intelligence - stats.getInt(Stat.INTELLIGENCE), TESTING_ATTRIBUTES)));
+        refreshSkills();
+    }
+
+    public void clearAttributesForTesting() {
+        stats.removeSource(TESTING_ATTRIBUTES);
+        refreshSkills();
     }
 
     private boolean hasRuthlessLinked(Item gem) {
@@ -172,6 +216,7 @@ public class Player extends Creature implements Damageable {
 
     // The character has no name of its own yet (no character creation screen).
     private static final String NAME = "Exile";
+    private static final String TESTING_ATTRIBUTES = "testing:attributes";
     private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
     // Share of the player's experience each socketed gem gets (poewiki Skill_gem; not in the
     // game's tables: unverified).
@@ -180,7 +225,7 @@ public class Player extends Creature implements Damageable {
     private final CharacterClass characterClass;
     private final Stats stats = new Stats();
     private final Inventory inventory = new Inventory();
-    private final Equipment equipment = new Equipment(stats);
+    private final Equipment equipment = new Equipment(stats, this::getLevel);
     private final SkillBar skillBar = new SkillBar();
     // The skills given by the gems in equipped gear (rebuilt by refreshSkills).
     private final java.util.List<Skill> skills = new java.util.ArrayList<>();
@@ -654,11 +699,13 @@ public class Player extends Creature implements Damageable {
         return true;
     }
 
+    // A new level may switch socketed gems on (or off): the skills are built again at once.
     public void setLevel(int level) {
         this.level = Math.max(1, Math.min(100, level));
         applyLevel();
         life = Math.min(life, getMaximumLife());
         mana = Math.min(mana, getMaximumMana());
+        refreshSkills();
     }
 
     // Movement per update, from the movement speed stat.

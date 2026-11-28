@@ -92,7 +92,7 @@ public final class ItemTooltip {
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getShownName(), secondNameOf(item), colour,
                 text.properties, text.augmented, text.warnings, text.mods, footerOf(item), cost, mouseX, mouseY,
-                leftOfMouse);
+                leftOfMouse, text.requiresIndex, text.requirements, text.unmet);
     }
 
     // An identified rare shows its base name under its generated name; an unidentified one
@@ -145,36 +145,52 @@ public final class ItemTooltip {
                 + (footerOf(item) == null ? 0 : 14 + LINE) + PADDING / 2;
     }
 
-    // The red lines of an item's box (requirements not met), for the capture scenarios.
+    // The red lines of an item's box (requirements not met: the "Requires ..." line when a
+    // part of it fails, then the other warnings), for the capture scenarios.
     public static List<String> warningsOf(Item item, Player player) {
-        return linesOf(item, player).warnings;
+        Lines text = linesOf(item, player);
+        List<String> red = new java.util.ArrayList<>();
+        if (text.requiresIndex >= 0 && !text.unmet.isEmpty()) {
+            red.add(text.properties.get(text.requiresIndex));
+        }
+        red.addAll(text.warnings);
+        return red;
+    }
+
+    // The parts of the item's "Requires ..." line the character doesn't meet (drawn red).
+    public static List<Requirements.Part> unmetOf(Item item, Player player) {
+        return linesOf(item, player).unmet;
     }
 
     // One line of an item's box and whether its number is drawn blue (a modifier line, or a
-    // number the item's own modifiers or quality changed), for the capture scenarios.
-    public record ShownLine(String text, boolean blue) {
+    // number the item's own modifiers or quality changed) or red (a requirement not met), for
+    // the capture scenarios.
+    public record ShownLine(String text, boolean blue, boolean red) {
     }
 
-    // Every line under the header, in order, with its colour flag.
+    // Every line under the header, in order, with its colour flags.
     public static List<ShownLine> shownLinesOf(Item item, Player player) {
         Lines text = linesOf(item, player);
         List<ShownLine> all = new java.util.ArrayList<>();
         for (int i = 0; i < text.properties.size(); i++) {
-            all.add(new ShownLine(text.properties.get(i), text.augmented.contains(i)));
+            all.add(new ShownLine(text.properties.get(i), text.augmented.contains(i),
+                    i == text.requiresIndex && !text.unmet.isEmpty()));
         }
         for (String warning : text.warnings) {
-            all.add(new ShownLine(warning, false));
+            all.add(new ShownLine(warning, false, true));
         }
         for (String mod : text.mods) {
-            all.add(new ShownLine(mod, true));
+            all.add(new ShownLine(mod, true, false));
         }
         return all;
     }
 
     // The white lines (the first one, the kind, is drawn grey), the red lines, the blue lines,
-    // and which white lines have their number in blue (indexes into properties).
+    // which white lines have their number in blue (indexes into properties), and the
+    // "Requires ..." line: its index in properties (-1: none), its pieces and the parts unmet.
     private record Lines(List<String> properties, List<String> warnings, List<String> mods,
-                         java.util.Set<Integer> augmented) {
+                         java.util.Set<Integer> augmented, int requiresIndex, Requirements requirements,
+                         List<Requirements.Part> unmet) {
     }
 
     private static Lines linesOf(Item item, Player player) {
@@ -183,6 +199,8 @@ public final class ItemTooltip {
         ItemBase base = item.getBase();
         lines.add(base.getGem() != null ? base.getGem().tagLine() : kindName(item.getKind()));
         List<String> warnings = new java.util.ArrayList<>();
+        int requiresIndex = -1;
+        Requirements requirements = Requirements.of(item);
         if (base.getGem() != null) {
             lines.addAll(base.getGem().describe(item.getGemLevel()));
             // Under "Level: N": the experience toward the next level, while there is one.
@@ -196,6 +214,9 @@ public final class ItemTooltip {
                     warnings.add("Requires Level " + item.nextGemLevelPlayerLevel());
                 }
             }
+            // What the gem's current level needs, under its numbers.
+            requiresIndex = lines.size();
+            lines.add(requirements.line());
             // A skill that needs a shield, while none is worn (Shield Crush).
             if (base.getGem().requiresShield() && !player.hasShield()) {
                 warnings.add(GemType.REQUIRES_SHIELD);
@@ -205,7 +226,7 @@ public final class ItemTooltip {
         List<String> mods = new java.util.ArrayList<>();
         BaseData data = base.getData();
         if (data != null) {
-            gearLines(item, data, lines, mods, augmented);
+            requiresIndex = gearLines(item, data, lines, mods, augmented);
         }
         if (item.getKind() == Item.Kind.FLASK) {
             String seconds = String.format(java.util.Locale.ROOT, "%.2f", base.getRecoverySeconds());
@@ -231,7 +252,10 @@ public final class ItemTooltip {
                 mods.addAll(affix.lines());
             }
         }
-        return new Lines(lines, warnings, mods, augmented);
+        // A testing kit gem works whatever it needs: nothing of it is drawn red.
+        List<Requirements.Part> unmet = requiresIndex < 0 || player == null || item.areRequirementsIgnored()
+                ? List.of() : requirements.unmet(player);
+        return new Lines(lines, warnings, mods, augmented, requiresIndex, requirements, unmet);
     }
 
     // Gear, in the game's order (numbers from item_bases.txt through BaseData): the quality; a
@@ -240,8 +264,9 @@ public final class ItemTooltip {
     // requirements. The numbers are the item's final ones (its own modifiers and quality in
     // them; an unidentified item's hidden modifiers count for nothing), blue where they differ
     // from the base's. The movement speed of a base (IncreasedMovementSpeed) goes with the blue lines.
-    private static void gearLines(Item item, BaseData data, List<String> lines, List<String> mods,
-                                  java.util.Set<Integer> augmented) {
+    // Returns the index of the requirements line (flasks: -1, they have none in Act 1).
+    private static int gearLines(Item item, BaseData data, List<String> lines, List<String> mods,
+                                 java.util.Set<Integer> augmented) {
         if (item.getQuality() > 0) {
             add(lines, augmented, "Quality: +" + item.getQuality() + "%", true);
         }
@@ -283,17 +308,8 @@ public final class ItemTooltip {
                     changed(item.getFinalEnergyShield(), item.getEnergyShield()));
         }
         // The level is the base's DropLevel: the dumped tables have no other level column.
-        StringBuilder requires = new StringBuilder("Requires Level " + data.dropLevel());
-        if (data.reqStr() > 0) {
-            requires.append(", ").append(data.reqStr()).append(" Str");
-        }
-        if (data.reqDex() > 0) {
-            requires.append(", ").append(data.reqDex()).append(" Dex");
-        }
-        if (data.reqInt() > 0) {
-            requires.append(", ").append(data.reqInt()).append(" Int");
-        }
-        lines.add(requires.toString());
+        int requiresIndex = lines.size();
+        lines.add(Requirements.ofBase(data).line());
         // Under the requirements, as in the game's tooltips: the level the modifiers rolled at.
         if (item.getRarity() == Rarity.MAGIC || item.getRarity() == Rarity.RARE) {
             lines.add(itemLevelLine(item));
@@ -303,6 +319,7 @@ public final class ItemTooltip {
         } else if (data.movementSpeed() > 0) {
             mods.add(data.movementSpeed() + "% increased Movement Speed");
         }
+        return requiresIndex;
     }
 
     // Adds a white line, its number blue when it was changed.
@@ -329,6 +346,11 @@ public final class ItemTooltip {
         List<String> lines = new java.util.ArrayList<>();
         lines.add(type.tagLine());
         lines.add("Level: " + skill.getGem().getGemLevel());
+        // What the gem needs: the parts not met are red while the gem is switched off.
+        Requirements requirements = Requirements.of(skill.getGem());
+        int requiresIndex = lines.size();
+        lines.add(requirements.line());
+        List<Requirements.Part> unmet = player.isGemEnabled(skill.getGem()) ? List.of() : requirements.unmet(player);
         lines.add("Cost: " + stats.shownManaCost() + " Mana");
         if (type.getTags().contains(SkillTag.SPELL)) {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getCastTime()));
@@ -360,18 +382,20 @@ public final class ItemTooltip {
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
         drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, java.util.Set.of(), List.of(), mods, null,
-                null, mouseX, mouseY, true);
+                null, mouseX, mouseY, true, requiresIndex, requirements, unmet);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
     // the other lines in white, the requirements not met in red (warnings), then the
     // modifiers in blue under a separator, then the footer (or null) in red under another, then
     // a vendor's price (or null) in white under another. A property line in augmented has the
-    // part after its ": " (the number) in blue.
+    // part after its ": " (the number) in blue. The requirements line (requiresIndex, -1: none)
+    // has each number the character doesn't meet in red, the rest in white.
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
                                 List<String> properties, java.util.Set<Integer> augmented, List<String> warnings,
                                 List<String> mods, String footer, String cost, int mouseX, int mouseY,
-                                boolean leftOfMouse) {
+                                boolean leftOfMouse, int requiresIndex, Requirements requirements,
+                                List<Requirements.Part> unmet) {
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
@@ -428,7 +452,18 @@ public final class ItemTooltip {
             boolean red = i > propertyCount - warnings.size();
             String line = lines.get(i);
             int colon = line.indexOf(": ");
-            if (!red && augmented.contains(i) && colon > 0) {
+            if (i == requiresIndex && !unmet.isEmpty()) {
+                int pieceX = x + (width - canvas.getTextWidth(line)) / 2;
+                for (Requirements.Piece piece : requirements.pieces()) {
+                    canvas.drawString(pieceX, lineY, piece.before(), Color.WHITE);
+                    pieceX += canvas.getTextWidth(piece.before());
+                    canvas.drawString(pieceX, lineY, piece.number(),
+                            unmet.contains(piece.part()) ? REQUIREMENT_NOT_MET : Color.WHITE);
+                    pieceX += canvas.getTextWidth(piece.number());
+                    canvas.drawString(pieceX, lineY, piece.after(), Color.WHITE);
+                    pieceX += canvas.getTextWidth(piece.after());
+                }
+            } else if (!red && augmented.contains(i) && colon > 0) {
                 // The label in white, the changed number in the modifiers' blue, centred together.
                 String label = line.substring(0, colon + 2);
                 int startX = x + (width - canvas.getTextWidth(line)) / 2;

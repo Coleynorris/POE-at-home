@@ -41,6 +41,10 @@ public enum ItemBase {
     WOOL_SHOES("Metadata/Items/Armours/Boots/BootsInt1", Item.Kind.BOOTS, "wool_shoes", false),
     GOATHIDE_BUCKLER("Metadata/Items/Armours/Shields/ShieldDex1", Item.Kind.SHIELD, "goathide_buckler", false),
     TWIG_SPIRIT_SHIELD("Metadata/Items/Armours/Shields/ShieldInt1", Item.Kind.SHIELD, "twig_spirit_shield", false),
+    // The first base that needs a level above 1 (T:baseitemtypes r899 DropLevel 2), for the
+    // requirement scenarios (spec 050). Not dropped and not sold yet: the drop and vendor lists
+    // stay as they were. Picture: T:itemvisualidentity r7966 Art/2DItems/Belts/Belt2.dds.
+    CHAIN_BELT("Metadata/Items/Belts/Belt2", Item.Kind.BELT, "chain_belt", false),
     // Flasks: life and mana recovered, recovery time (seconds), charges held and used
     // per drink: the game's Flasks table (LifePerUse, ManaPerUse, RecoveryTime in tenths of a
     // second) and ComponentCharges (MaxCharges, PerCharge), rows 0-2 and 15-17.

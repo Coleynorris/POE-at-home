@@ -59,7 +59,11 @@ public final class StartingKit {
         Item club = new Item(ItemBase.DRIFTWOOD_CLUB);
         club.setSockets(List.of(SocketColour.RED, SocketColour.RED), new boolean[]{true, false});
         club.getSockets().get(0).setGem(ItemGenerator.gem(GemType.HEAVY_STRIKE));
-        club.getSockets().get(1).setGem(ItemGenerator.gem(GemType.ADDED_FIRE_DAMAGE));
+        // Added Fire Damage needs player level 8 (T:grantedeffectsperlevel r4818): the kit's
+        // gem works anyway, as it always has for testing (Requirements are not enforced on it).
+        Item addedFire = ItemGenerator.gem(GemType.ADDED_FIRE_DAMAGE);
+        addedFire.ignoreRequirements();
+        club.getSockets().get(1).setGem(addedFire);
         equipOrBag(player, EquipmentSlot.MAIN_HAND, club);
         equipOrBag(player, EquipmentSlot.FLASK_1, new Item(ItemBase.SMALL_LIFE_FLASK));
         equipOrBag(player, EquipmentSlot.FLASK_2, new Item(ItemBase.SMALL_LIFE_FLASK));
@@ -75,7 +79,13 @@ public final class StartingKit {
         for (GemType gem : List.of(GemType.GROUND_SLAM, GemType.FIREBALL, GemType.MULTIPLE_PROJECTILES,
                 GemType.FASTER_ATTACKS, GemType.INCREASED_AREA_OF_EFFECT, GemType.MOLTEN_STRIKE,
                 GemType.SHIELD_CRUSH, GemType.CHANCE_TO_BLEED, GemType.MOMENTUM, GemType.ANCESTRAL_CALL)) {
-            bag.add(ItemGenerator.gem(gem));
+            Item item = ItemGenerator.gem(gem);
+            // Ancestral Call needs player level 4 (gem_levels.txt, T:grantedeffectsperlevel): the
+            // kit's copy works at level 1 as before (the other bag gems need level 1).
+            if (gem == GemType.ANCESTRAL_CALL) {
+                item.ignoreRequirements();
+            }
+            bag.add(item);
         }
         player.refreshSkills();
     }

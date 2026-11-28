@@ -45,6 +45,13 @@ public class InventoryPanel extends Window {
     // Two clicks this close in time and place make a double click.
     private static final long DOUBLE_CLICK_MILLIS = 400;
     private static final int DOUBLE_CLICK_DISTANCE = 12;
+    // An item the character can't wear is refused with this line under the cursor for 2 s
+    // (the project's words: the game only refuses the click).
+    private static final String REFUSAL = "You do not meet the requirements for this item";
+    private static final int REFUSAL_UPDATES = 120;
+    private static final int REFUSAL_SIZE = 22;
+    private static final Color REFUSAL_TEXT = new Color(230, 80, 70);
+    private static final Color REFUSAL_BACK = new Color(0, 0, 0, 200);
 
     private static final Color GRID_BACK = new Color(12, 12, 14);
     private static final Color TITLE = new Color(60, 40, 20);
@@ -87,6 +94,9 @@ public class InventoryPanel extends Window {
     private int lastClickX;
     private int lastClickY;
     private Item lastPicked;
+    // Updates the refusal line still shows (0: hidden).
+    private int refusalLeft;
+    private Rectangle lastRefusalBox;
     private int pickedColumn = -1;
     private int pickedRow = -1;
     private EquipmentSlot pickedSlot;
@@ -287,6 +297,8 @@ public class InventoryPanel extends Window {
         lastClickTime = time;
         lastClickX = x;
         lastClickY = y;
+        // The refusal line belongs to the click that was refused: the next one ends it.
+        refusalLeft = 0;
         if (using != null) {
             useOn(itemUnder(x, y));
             return contains(x, y);
@@ -329,7 +341,32 @@ public class InventoryPanel extends Window {
         } else if (equipment.canEquip(slot, held)) {
             held = equipment.equip(slot, held);
             remember(null, -1, -1, null);
+        } else if (equipment.fitsSlot(slot, held) && !equipment.meetsRequirements(held)) {
+            // The slot would take it but the character is too weak or too low: it stays held.
+            refuse(held);
         }
+    }
+
+    // An item the character can't wear: the short line under the cursor says why.
+    private void refuse(Item item) {
+        refusalLeft = REFUSAL_UPDATES;
+        System.out.println("Inventory: " + item.getName() + " refused (" + Requirements.of(item) + " not met)");
+    }
+
+    // Called every update: the refusal line's time runs out.
+    public void update() {
+        if (refusalLeft > 0) {
+            refusalLeft--;
+        }
+    }
+
+    // True while the refusal line shows.
+    public boolean isShowingRefusal() {
+        return refusalLeft > 0;
+    }
+
+    public static String refusalText() {
+        return REFUSAL;
     }
 
     // The orb in use on the item clicked: applied if it can change it (the stack loses one
@@ -424,6 +461,9 @@ public class InventoryPanel extends Window {
     private void autoEquip() {
         EquipmentSlot slot = equipment.bestSlotFor(held);
         if (slot == null) {
+            if (equipment.refusedForRequirements(held)) {
+                refuse(held);
+            }
             putBackInBag(held);
             return;
         }
@@ -512,6 +552,7 @@ public class InventoryPanel extends Window {
     // The item on the cursor; drawn last, above everything else on the screen.
     // An orb in use is drawn the same way, centred on the cursor (it stays in the bag until used).
     public void drawHeld(Canvas canvas, int mouseX, int mouseY) {
+        int below = mouseY + 24;
         if (held != null) {
             BufferedImage picture = ItemArt.of(held.getBase());
             int x = mouseX - picture.getWidth() / 2;
@@ -519,10 +560,32 @@ public class InventoryPanel extends Window {
             canvas.drawImage(picture, x, y);
             drawSockets(canvas, held, new Rectangle(x, y, picture.getWidth(), picture.getHeight()));
             drawCount(canvas, held, x, y);
+            below = y + picture.getHeight() + 6;
         } else if (using != null && isOpen()) {
             BufferedImage orb = ItemArt.of(using.getBase());
             canvas.drawImage(orb, mouseX - orb.getWidth() / 2, mouseY - orb.getHeight() / 2);
         }
+        if (isShowingRefusal() && isOpen()) {
+            drawRefusal(canvas, mouseX, below);
+        }
+    }
+
+    // The refusal line on a dark strip, centred under the cursor (and the item it holds),
+    // kept inside the screen.
+    private void drawRefusal(Canvas canvas, int centreX, int top) {
+        canvas.setFontSize(REFUSAL_SIZE);
+        int width = canvas.getTextWidth(REFUSAL) + 20;
+        int height = REFUSAL_SIZE + 12;
+        int x = Math.max(4, Math.min(centreX - width / 2, Config.GAME_WIDTH - width - 4));
+        int y = Math.max(4, Math.min(top, Config.GAME_HEIGHT - height - 4));
+        lastRefusalBox = new Rectangle(x, y, width, height);
+        canvas.drawRectangle(x, y, width, height, REFUSAL_BACK);
+        canvas.drawString(x + 10, y + height - 9, REFUSAL, REFUSAL_TEXT);
+    }
+
+    // Where the refusal line was last drawn (the scenarios log it), or null.
+    public Rectangle getLastRefusalBox() {
+        return isShowingRefusal() ? lastRefusalBox : null;
     }
 
     // The item under the cursor (for its tooltip), or null. While an orb is in use the

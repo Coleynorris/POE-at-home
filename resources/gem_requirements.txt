@@ -1,0 +1,28 @@
+# Attribute requirements of the project's gems. Fields are separated by tabs.
+#
+# The share of the requirement that goes to each attribute comes from PoE 1's table
+# T:skillgems (StrengthRequirementPercent, DexterityRequirementPercent,
+# IntelligenceRequirementPercent). How big the requirement is at each gem level is NOT in the
+# dumped tables: the project guesses (unverified)
+#   base = round(2.7 x (PlayerLevelReq of the gem's current level - 1))
+#   requirement of an attribute = round(percent / 100 x base)
+# so a level 1 gem needs no attribute and a gem needing level 11 needs 27 of a 100 % attribute.
+# The player level (PlayerLevelReq) is in gem_levels.txt (T:grantedeffectsperlevel).
+#
+# per_level <attribute points per player level above 1>
+per_level	2.7
+#
+# gem <GemType> <Str %> <Dex %> <Int %>   T:skillgems row, BaseItemTypes Id
+gem	HEAVY_STRIKE	100	0	0	r101 SkillGemHeavyStrike
+gem	GROUND_SLAM	100	0	0	r13 SkillGemGroundSlam
+gem	FIREBALL	0	0	100	r0 SkillGemFireball
+gem	MOLTEN_STRIKE	100	0	0	r242 SkillGemMoltenStrike
+gem	SHIELD_CRUSH	100	0	0	r687 SkillGemShieldCrush
+gem	ADDED_FIRE_DAMAGE	100	0	0	r32 SupportGemAddedFireDamage
+gem	FASTER_ATTACKS	0	100	0	r33 SupportGemFasterAttack
+gem	MULTIPLE_PROJECTILES	0	100	0	r35 SupportGemLesserMultipleProjectiles
+gem	INCREASED_AREA_OF_EFFECT	0	0	100	r39 SupportGemIncreasedAreaOfEffect
+gem	RUTHLESS	100	0	0	r340 SupportGemRuthless
+gem	CHANCE_TO_BLEED	100	0	0	r329 SupportGemChanceToBleed
+gem	MOMENTUM	40	60	0	r341 SupportGemOnslaught (named Momentum Support)
+gem	ANCESTRAL_CALL	100	0	0	r351 SupportGemSpiritStrike (named Ancestral Call Support)

@@ -278,6 +278,10 @@ public class ZoneScene extends Scene {
     private int swingCount;
     // Skill and attack uses refused because the zone is a town, for capture scenarios.
     private int refusedInTown;
+    // Updates in which a skill key was pressed for a switched-off gem (capture scenarios), and
+    // whether the last such press was already logged.
+    private int refusedDisabled;
+    private boolean lastUseRefusedDisabled;
     private boolean hasTarget;
     private double targetX;
     private double targetY;
@@ -2058,6 +2062,8 @@ public class ZoneScene extends Scene {
         }
         rightWasPressed = right;
         inventoryPanel.drag(mx, my, left);
+        // The "requirements not met" line's time.
+        inventoryPanel.update();
         characterPanel.drag(mx, my, left);
         keyBindingPanel.drag(mx, my, left);
         // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
@@ -2316,6 +2322,11 @@ public class ZoneScene extends Scene {
         return refusedInTown;
     }
 
+    // Updates in which a skill key was pressed but its gem is switched off (requirements).
+    public int getRefusedDisabled() {
+        return refusedDisabled;
+    }
+
     // Skill effects now in the zone (capture scenarios count them).
     public SkillEffects getEffects() {
         return effects;
@@ -2341,6 +2352,17 @@ public class ZoneScene extends Scene {
                 refusedInTown++;
                 return;
             }
+            // A gem whose requirements are not met is switched off: the key does nothing.
+            if (!player.isGemEnabled(skill.getGem())) {
+                if (!lastUseRefusedDisabled) {
+                    System.out.println("Skill: " + skill.getType().getDisplayName() + " not used: gem disabled ("
+                            + Requirements.of(skill.getGem()).unmet(player) + " not met)");
+                }
+                lastUseRefusedDisabled = true;
+                refusedDisabled++;
+                continue;
+            }
+            lastUseRefusedDisabled = false;
             // A skill that needs a shield (Shield Crush) is not used without one: no mana is
             // spent, and the line in the middle of the screen says why.
             if (skill.getType().requiresShield() && !player.hasShield()) {

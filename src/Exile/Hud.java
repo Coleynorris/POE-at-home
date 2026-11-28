@@ -38,6 +38,9 @@ public class Hud {
     private static final int SKILL_KEY_SIZE = 13;
     private static final Color SKILL_KEY = new Color(230, 220, 190);
     private final java.util.EnumMap<GemType, BufferedImage> skillIcons = new java.util.EnumMap<>(GemType.class);
+    // The same icons in grey, for a skill whose gem is switched off (requirements not met).
+    private final java.util.EnumMap<GemType, BufferedImage> greyIcons = new java.util.EnumMap<>(GemType.class);
+    private static final Color GEM_DISABLED = new Color(0, 0, 0, 120);
     // Where the liquid is in the full flask picture (fraction of its height).
     private static final double LIQUID_TOP = 0.335;
     private static final double LIQUID_BOTTOM = 0.915;
@@ -1004,7 +1007,8 @@ public class Hud {
     }
 
     // The skill bar in the bottom row of the right frame: each slot shows its skill's icon
-    // (dimmed when there is not enough mana) and its key.
+    // (dimmed when there is not enough mana, grey and darkened when its gem is switched off)
+    // and its key.
     private void drawSkillBar(Canvas canvas, Player player) {
         SkillBar bar = player.getSkillBar();
         int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
@@ -1016,9 +1020,14 @@ public class Hud {
             if (skill != null) {
                 BufferedImage icon = skillIcons.computeIfAbsent(skill.getType(), type -> ImageLoader.scaled(
                         ImageLoader.load("poe/skills/" + type.getPicture() + ".png"), size - 6, size - 6));
-                canvas.drawImage(icon, x + 3, y + 3);
-                if (player.getMana() < skill.computeStats(player).shownManaCost()) {
-                    canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
+                if (!player.isGemEnabled(skill.getGem())) {
+                    canvas.drawImage(greyIcons.computeIfAbsent(skill.getType(), type -> grey(icon)), x + 3, y + 3);
+                    canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, GEM_DISABLED);
+                } else {
+                    canvas.drawImage(icon, x + 3, y + 3);
+                    if (player.getMana() < skill.computeStats(player).shownManaCost()) {
+                        canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
+                    }
                 }
             }
             // As in PoE: a small cream letter inside the slot's bottom-left corner.
@@ -1027,6 +1036,20 @@ public class Hud {
             canvas.drawString(x + 7, y + size - 6, key, SHADOW);
             canvas.drawString(x + 6, y + size - 7, key, SKILL_KEY);
         }
+    }
+
+    // A grey copy of an icon (its brightness kept, its colour taken out; see-through stays).
+    private static BufferedImage grey(BufferedImage icon) {
+        BufferedImage grey = new BufferedImage(icon.getWidth(), icon.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int py = 0; py < icon.getHeight(); py++) {
+            for (int px = 0; px < icon.getWidth(); px++) {
+                int argb = icon.getRGB(px, py);
+                int light = (int) Math.round(0.299 * (argb >> 16 & 0xff) + 0.587 * (argb >> 8 & 0xff)
+                        + 0.114 * (argb & 0xff));
+                grey.setRGB(px, py, (argb & 0xff000000) | light << 16 | light << 8 | light);
+            }
+        }
+        return grey;
     }
 
     // The skill bar slot under a screen point, or -1.

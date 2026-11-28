@@ -91,6 +91,8 @@ public class Item {
     // a tenth of what the player earns).
     private int gemLevel = 1;
     private double gemExperience;
+    // Testing kit gems: requirements not enforced (ignoreRequirements).
+    private boolean requirementsIgnored;
     // Armour pieces: armour, evasion and energy shield, each rolled once when the item is made,
     // anywhere between its base's minimum and maximum (ArmourTypes; a Plate Vest 19 to 27), as in
     // the game. 0 when the base has none. Currency orbs don't change them.
@@ -514,6 +516,16 @@ public class Item {
     public void setGemLevelAndExperience(int level, double experience) {
         gemLevel = level;
         gemExperience = experience;
+    }
+
+    // Testing only (the testing kit): a gem that works whatever its requirements, so the
+    // kit's Added Fire Damage (player level 8) still supports at level 1. Never set in play.
+    public void ignoreRequirements() {
+        requirementsIgnored = true;
+    }
+
+    public boolean areRequirementsIgnored() {
+        return requirementsIgnored;
     }
 
     public Kind getKind() {
