@@ -357,6 +357,11 @@ public class ZoneScene extends Scene {
     private Boolean forcedBleedRoll;
     private boolean lastHitBled;
     private java.util.List<Struck> lastStruck = List.of();
+    // Melee Splash: the monsters the last strike use splashed (test hook), and Lifetap: the uses
+    // refused because the life was not above the cost, with the line that says why.
+    private java.util.List<Splashed> lastSplashed = List.of();
+    public static final String NOT_ENOUGH_LIFE = "Not enough life";
+    private int refusedNoLife;
     // A bleeding monster near the screen lets a drop of blood fall about once in this many updates.
     private static final int DRIP_EVERY = 5;
     private double bestDistance;
@@ -2561,6 +2566,13 @@ public class ZoneScene extends Scene {
                 continue;
             }
             lastUseOnCooldown = false;
+            if (use == Player.SkillUse.NO_LIFE) {
+                // Lifetap: the life is not above the cost; nothing is spent, no swing, the line says why.
+                refusedNoLife++;
+                closedLine = NOT_ENOUGH_LIFE;
+                closedLineLeft = CLOSED_LINE_UPDATES;
+                continue;
+            }
             if (use != Player.SkillUse.USED) {
                 continue;
             }
@@ -2615,6 +2627,7 @@ public class ZoneScene extends Scene {
         } else if (tags.contains(SkillTag.STRIKE)) {
             Monster target = strikeTarget();
             lastStruck = new java.util.ArrayList<>();
+            lastSplashed = new java.util.ArrayList<>();
             if (target != null && hits(target, tags)) {
                 lastStrikeLanded = true;
                 Damage hit = stats.rollHit(damageRandom);
@@ -2624,6 +2637,10 @@ public class ZoneScene extends Scene {
                     // Ancestral Call: the same swing strikes other monsters at once.
                     effects.addStrikeMark(target.getFeetX(), target.getFeetY(), false);
                     spiritStrikes(target, stats, tags);
+                }
+                if (stats.splashRadius > 0) {
+                    // Melee Splash: each monster the swing hit splashes the ones around it.
+                    splash(stats, tags);
                 }
                 if (stats.strikeBalls > 0) {
                     // The molten strike splashes fire on the monster it hits.
@@ -2966,6 +2983,61 @@ public class ZoneScene extends Scene {
                 lastStruck.add(new Struck(monster, null, true));
             }
         }
+    }
+
+    // Melee Splash: around each monster the swing hit (the main target, then Ancestral Call's extra
+    // ones), every other living monster within the splash radius of it (centre: that monster) is hit
+    // once by the same swing for the splash's less damage. Each rolls its own hit chance and damage;
+    // a monster the swing struck itself, or one already splashed, is not splashed again. No extra
+    // mana or time: it is part of the same release.
+    private void splash(SkillStats stats, Set<SkillTag> tags) {
+        SkillStats splashStats = stats.withDamageTimes(1 + stats.splashDamage / 100);
+        java.util.Set<Monster> done = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (Struck struck : lastStruck) {
+            done.add(struck.monster());
+        }
+        for (Struck struck : List.copyOf(lastStruck)) {
+            Monster centre = struck.monster();
+            if (struck.hit() == null) {
+                continue;
+            }
+            effects.addSplashRing(centre.getFeetX(), centre.getFeetY(), stats.splashRadius);
+            for (Monster monster : instance.getMonsters()) {
+                if (monster.isDead() || done.contains(monster)) {
+                    continue;
+                }
+                double distance = Math.hypot(monster.getFeetX() - centre.getFeetX(), monster.getFeetY() - centre.getFeetY());
+                if (distance > stats.splashRadius) {
+                    continue;
+                }
+                done.add(monster);
+                Damage hit = null;
+                if (hits(monster, tags)) {
+                    hit = splashStats.rollHit(damageRandom);
+                    hitMonster(monster, hit, splashStats);
+                }
+                lastSplashed.add(new Splashed(monster, centre, distance, hit));
+            }
+        }
+    }
+
+    // Test hook: the monsters the last strike use splashed (Melee Splash), in order.
+    public java.util.List<Splashed> getLastSplashed() {
+        return lastSplashed;
+    }
+
+    public int countSplashRings() {
+        return effects.countSplashRings();
+    }
+
+    // Test hook: the skill uses refused because the life was not above a Lifetap skill's cost.
+    public int getRefusedNoLife() {
+        return refusedNoLife;
+    }
+
+    // One monster splashed by a strike: the monster struck at the centre, how far from it, and the
+    // hit (null: the hit missed).
+    public record Splashed(Monster monster, Monster around, double distance, Damage hit) {
     }
 
     private double distanceToPlayer(Monster monster) {

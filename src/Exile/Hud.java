@@ -1076,7 +1076,9 @@ public class Hud {
                     canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, GEM_DISABLED);
                 } else {
                     canvas.drawImage(icon, x + 3, y + 3);
-                    if (player.getMana() < skill.computeStats(player).shownManaCost()) {
+                    SkillStats costs = skill.computeStats(player);
+                    // A skill paid with life (Lifetap) is dimmed when the life is not above its cost.
+                    if (costs.costsLife ? !player.canPayLife(costs) : player.getMana() < costs.shownManaCost()) {
                         canvas.drawRectangle(x + 3, y + 3, size - 6, size - 6, NO_MANA);
                     }
                     drawCooldown(canvas, player, skill.getGem(), slot, x + 3, y + 3, size - 6);

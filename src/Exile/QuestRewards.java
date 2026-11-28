@@ -35,7 +35,9 @@ public final class QuestRewards {
             Map.entry("Metadata/Items/Gems/SupportGemRuthless", GemType.RUTHLESS),
             Map.entry("Metadata/Items/Gems/SupportGemChanceToBleed", GemType.CHANCE_TO_BLEED),
             Map.entry("Metadata/Items/Gems/SupportGemOnslaught", GemType.MOMENTUM),
-            Map.entry("Metadata/Items/Gems/SupportGemSpiritStrike", GemType.ANCESTRAL_CALL));
+            Map.entry("Metadata/Items/Gems/SupportGemSpiritStrike", GemType.ANCESTRAL_CALL),
+            Map.entry("Metadata/Items/Gems/SupportGemMeleeSplash", GemType.MELEE_SPLASH),
+            Map.entry("Metadata/Items/Gems/SupportGemLifetap", GemType.LIFETAP));
     public static final String NOT_BUILT = "Not built yet in this game";
 
     // One T:questrewards row. characters: the T:characters Id it is for, or null for every

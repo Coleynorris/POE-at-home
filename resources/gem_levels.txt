@@ -44,6 +44,9 @@ gem	VIGILANT_STRIKE	GemProgression4
 gem	DECOY_TOTEM	GemProgression4
 #   T:skillgems r16 (SkillGemShieldCharge)
 gem	SHIELD_CHARGE	GemProgression4
+#   T:skillgems r191 (SupportGemMeleeSplash), r520 (SupportGemLifetap)
+gem	MELEE_SPLASH	GemProgression8
+gem	LIFETAP	GemProgression8
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -227,3 +230,21 @@ support	ANCESTRAL_CALL	3	9	-17
 support	ANCESTRAL_CALL	4	12	-16
 support	ANCESTRAL_CALL	5	16	-15
 support	ANCESTRAL_CALL	6	20	-14
+#   Melee Splash: T:grantedeffectsperlevel r24823-r24828, T:grantedeffectstatsetsperlevel r24664-r24669
+#   (melee_splash_area_of_effect_+%_final)
+support	MELEE_SPLASH	1	8	0
+support	MELEE_SPLASH	2	10	3
+support	MELEE_SPLASH	3	13	6
+support	MELEE_SPLASH	4	17	9
+support	MELEE_SPLASH	5	21	12
+support	MELEE_SPLASH	6	25	15
+#   Lifetap has one more field: support <GemType> <gem level> <PlayerLevelReq> <more damage while
+#   buffed %> <life spent threshold>.
+#   Lifetap: T:grantedeffectsperlevel r70523-r70528, T:grantedeffectstatsetsperlevel r69785-r69790
+#   (support_lifetap_damage_+%_final_while_buffed, support_lifetap_spent_life_threshold)
+support	LIFETAP	1	8	10	23
+support	LIFETAP	2	10	10	27
+support	LIFETAP	3	13	11	31
+support	LIFETAP	4	17	11	37
+support	LIFETAP	5	21	12	44
+support	LIFETAP	6	25	12	51

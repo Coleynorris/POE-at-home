@@ -84,7 +84,34 @@ public enum GemType {
     // molten_strike r453, not to ground_slam r6 or shield_crush r1747). Value:
     // support_spirit_strike_damage_+%_final (negative: less damage). Its tags as the gem shows them.
     ANCESTRAL_CALL("Ancestral Call Support", SocketColour.RED, "ancestral_call", 130, tags(SkillTag.STRIKE),
-            tags(SkillTag.MELEE, SkillTag.STRIKE), -19);
+            tags(SkillTag.MELEE, SkillTag.STRIKE), -19),
+    // Melee Splash: T:grantedeffects r2614 SupportMeleeSplash, STRENGTH, allowed types MeleeSingleTarget
+    // (our Strike tag, as Ancestral Call); cost multiplier 130 (T:grantedeffectsperlevel r24823). Value:
+    // melee_splash_area_of_effect_+%_final (more splash area). Tags as T:gemeffects r337 shows them.
+    MELEE_SPLASH("Melee Splash Support", SocketColour.RED, "melee_splash", 130, tags(SkillTag.STRIKE),
+            tags(SkillTag.MELEE, SkillTag.ATTACK, SkillTag.STRIKE, SkillTag.AREA), 0),
+    // Lifetap: T:grantedeffects r12274 SupportLifetap, STRENGTH, no allowed types (any skill; its only
+    // excluded type, Blessing, is on no skill here); cost multiplier 300 (T:grantedeffectsperlevel
+    // r70523). Value: support_lifetap_damage_+%_final_while_buffed; second value:
+    // support_lifetap_spent_life_threshold. Tags as T:gemeffects r891 shows them.
+    LIFETAP("Lifetap Support", SocketColour.RED, "lifetap", 300, tags(SkillTag.ATTACK, SkillTag.SPELL),
+            tags(SkillTag.DURATION), 10);
+
+    // Melee Splash's constant stat (T:grantedeffectstatsets r2623
+    // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
+    public static final int MELEE_SPLASH_DAMAGE = -40;
+    // The splash's radius around the struck monster at level 1, in px: not in the tables (the base
+    // area comes from the skill's own area stat, which a single-target strike lacks; reference F4,
+    // unverified: the spec's 90 px). Each level's area of effect % multiplies it.
+    public static final double MELEE_SPLASH_RADIUS = 90;
+    // Lifetap's constant stat (T:grantedeffectstatsets r12223 support_base_lifetap_buff_duration), and
+    // its buff's name (T:buffdefinitions r1853 lifetap_buff). The buff's flask bonus is left out: its
+    // size is not in the tables.
+    public static final int LIFETAP_BUFF_MILLIS = 4000;
+    public static final String LIFETAP_BUFF_NAME = "Lifetap";
+    // Its tag line's order (T:gemeffects r337: melee, attack, strike, area).
+    private static final List<SkillTag> MELEE_SPLASH_TAG_ORDER = List.of(SkillTag.MELEE, SkillTag.ATTACK,
+            SkillTag.STRIKE, SkillTag.AREA);
 
     // Chance to Bleed's constant chance to cause bleeding with attack hits (T:grantedeffectstatsets
     // r6976 bleed_on_hit_with_attacks_% = 25).
@@ -259,6 +286,10 @@ public enum GemType {
 
     // True if this support gem can support a skill with these tags.
     public boolean supports(Set<SkillTag> skillTags) {
+        // Lifetap supports any skill that is not a blessing (none here): Steelskin and Decoy Totem too.
+        if (this == LIFETAP) {
+            return true;
+        }
         // A guard skill or a totem deals no damage (base_deal_no_damage): none of the supports here,
         // all made for damage, works on it (Added Fire Damage would otherwise match its Spell tag,
         // Increased Area of Effect Decoy Totem's Area tag, which only sizes its taunt in the game).
@@ -312,6 +343,16 @@ public enum GemType {
             if (this == ANCESTRAL_CALL) {
                 return List.of(levelLine, cost, "Supported Skills strike " + SPIRIT_STRIKES + " additional enemies",
                         "Supported Skills deal " + -value + "% less Damage");
+            }
+            if (this == MELEE_SPLASH) {
+                return List.of(levelLine, cost, "Supported Skills deal splash damage around each target hit",
+                        -MELEE_SPLASH_DAMAGE + "% less Damage with splash", value + "% more Area of Effect");
+            }
+            if (this == LIFETAP) {
+                return List.of(levelLine, cost, "Supported Skills cost Life instead of Mana",
+                        "Gain Lifetap for " + LIFETAP_BUFF_MILLIS / 1000 + " seconds when you spend "
+                                + lifetapThreshold(level) + " Life",
+                        value + "% more Damage while you have Lifetap");
             }
             return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
         }
@@ -561,6 +602,17 @@ public enum GemType {
         return stacks > 0 ? stacks : 3;
     }
 
+    // Lifetap's life to spend for its buff at a level (23 at level 1, and when the file has no row).
+    public int lifetapThreshold(int level) {
+        int threshold = (int) getSecondValue(level);
+        return threshold > 0 ? threshold : 23;
+    }
+
+    // Melee Splash's radius at a level, px: the level 1 radius times (1 + the level's more area %).
+    public static double meleeSplashRadius(int level) {
+        return MELEE_SPLASH_RADIUS * (1 + MELEE_SPLASH.getValue(level) / 100);
+    }
+
     // Ruthless Blows' more damage with ailments: the same number as its more melee damage in
     // the table at every level (T:grantedeffectstatsetsperlevel r50739-r50744).
     public int ruthlessAilmentDamage(int level) {
@@ -577,7 +629,8 @@ public enum GemType {
         StringBuilder line = new StringBuilder();
         // The tags in the gem's own order where it differs from the enum's (Decoy Totem).
         Iterable<SkillTag> ordered = this == DECOY_TOTEM ? DECOY_TOTEM_TAG_ORDER
-                : this == SHIELD_CHARGE ? SHIELD_CHARGE_TAG_ORDER : shownTags;
+                : this == SHIELD_CHARGE ? SHIELD_CHARGE_TAG_ORDER
+                : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {
                 line.append(", ");

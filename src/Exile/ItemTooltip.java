@@ -355,7 +355,7 @@ public final class ItemTooltip {
         int requiresIndex = lines.size();
         lines.add(requirements.line());
         List<Requirements.Part> unmet = player.isGemEnabled(skill.getGem()) ? List.of() : requirements.unmet(player);
-        lines.add("Cost: " + stats.shownManaCost() + " Mana");
+        lines.add("Cost: " + stats.costText());
         if (type.getTags().contains(SkillTag.SPELL)) {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getCastTime()));
         } else {
@@ -386,6 +386,14 @@ public final class ItemTooltip {
         if (stats.spiritStrikes > 0) {
             mods.add(String.format(java.util.Locale.ROOT, "Strikes %d additional enemies, %.0f%% less Damage",
                     stats.spiritStrikes, -stats.spiritStrikeDamage));
+        }
+        if (stats.splashRadius > 0) {
+            mods.add(String.format(java.util.Locale.ROOT, "Splashes around each target hit, %.0f%% less Damage with splash",
+                    -stats.splashDamage));
+        }
+        if (stats.costsLife) {
+            mods.add(String.format(java.util.Locale.ROOT, "Lifetap after %d Life spent (%.0f now), %.0f%% more Damage",
+                    stats.lifetapThreshold, player.getLifetapSpent(), stats.lifetapDamage));
         }
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
         drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, java.util.Set.of(), List.of(), mods, null,

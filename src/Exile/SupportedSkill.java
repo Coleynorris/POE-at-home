@@ -28,6 +28,8 @@ public abstract class SupportedSkill implements Skill {
             case CHANCE_TO_BLEED -> new ChanceToBleed(skill, supportGem);
             case MOMENTUM -> new Momentum(skill, supportGem);
             case ANCESTRAL_CALL -> new AncestralCall(skill, supportGem);
+            case MELEE_SPLASH -> new MeleeSplash(skill, supportGem);
+            case LIFETAP -> new Lifetap(skill, supportGem);
             default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
@@ -226,6 +228,58 @@ public abstract class SupportedSkill implements Skill {
             stats.maxFire *= less;
             stats.spiritStrikes += GemType.SPIRIT_STRIKES;
             stats.spiritStrikeDamage = value();
+        }
+    }
+
+    // Each monster the strike hits splashes: the other monsters around it are hit too, for less
+    // damage (ZoneScene.splash). The radius grows with the level's more area of effect.
+    private static class MeleeSplash extends SupportedSkill {
+        MeleeSplash(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            stats.splashRadius = Math.max(stats.splashRadius, GemType.meleeSplashRadius(level()));
+            stats.splashDamage = GemType.MELEE_SPLASH_DAMAGE;
+        }
+    }
+
+    // The skill is paid with life (its cost already multiplied by 3 above); Player.useSkill pays it
+    // and keeps the life spent toward the Lifetap buff. While the buff is on, the skill deals more
+    // damage: in the numbers at once when the buff was already on, or for this use's hit when the
+    // use's own payment gave the buff (it comes before the damage is rolled).
+    private static class Lifetap extends SupportedSkill {
+        Lifetap(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+        }
+
+        @Override
+        protected void change(SkillStats stats, Player player) {
+            stats.costsLife = true;
+            stats.lifetapThreshold = GemType.LIFETAP.lifetapThreshold(level());
+            stats.lifetapDamage = value();
+            if (player.hasLifetap()) {
+                applyMoreDamage(stats);
+            }
+        }
+
+        @Override
+        protected void used(Player player, SkillStats stats) {
+            if (player.hasLifetap()) {
+                applyMoreDamage(stats);
+            }
+        }
+
+        private void applyMoreDamage(SkillStats stats) {
+            if (!stats.lifetapApplied) {
+                stats.multiplyDamage(1 + value() / 100);
+                stats.lifetapApplied = true;
+            }
         }
     }
 

@@ -263,6 +263,22 @@ public class SkillEffects {
     private final List<Drip> drips = new ArrayList<>();
     private final List<DamageNumber> numbers = new ArrayList<>();
 
+    // Melee Splash's area around a struck monster: a pale disc with a bright rim on the ground,
+    // gone after a moment (placeholder look: the game's splash effect is not extracted).
+    private record SplashRing(double x, double y, double radius, int[] left) {
+    }
+
+    private static final int SPLASH_UPDATES = 16;
+    private final List<SplashRing> splashRings = new ArrayList<>();
+
+    public void addSplashRing(double feetX, double feetY, double radius) {
+        splashRings.add(new SplashRing(feetX, feetY, radius, new int[]{SPLASH_UPDATES}));
+    }
+
+    public int countSplashRings() {
+        return splashRings.size();
+    }
+
     // A strike's mark over a monster's body (spirit: Ancestral Call's extra strikes).
     public void addStrikeMark(double feetX, double feetY, boolean spirit) {
         strikeMarks.add(new StrikeMark(feetX, feetY - STRIKE_MARK_HEIGHT, spirit, new int[]{STRIKE_MARK_UPDATES}));
@@ -305,6 +321,11 @@ public class SkillEffects {
 
     // The marks, drips and numbers age one update.
     public void updateMarks() {
+        for (int i = splashRings.size() - 1; i >= 0; i--) {
+            if (--splashRings.get(i).left()[0] <= 0) {
+                splashRings.remove(i);
+            }
+        }
         for (int i = strikeMarks.size() - 1; i >= 0; i--) {
             if (--strikeMarks.get(i).left()[0] <= 0) {
                 strikeMarks.remove(i);
@@ -756,6 +777,14 @@ public class SkillEffects {
                     new Color(240, 220, 170, (int) (120 * fade)));
             canvas.drawArcOutline(wave.x, wave.y, Math.max(1, front - 6), start, WAVE_ANGLE_DEGREES, 12f,
                     new Color(255, 250, 225, (int) (240 * fade)));
+        }
+        for (SplashRing ring : splashRings) {
+            double fade = ring.left()[0] / (double) SPLASH_UPDATES;
+            int size = (int) Math.round(ring.radius() * 2);
+            canvas.drawArc((int) Math.round(ring.x() - ring.radius()), (int) Math.round(ring.y() - ring.radius()), size,
+                    size, 0, 360, new Color(255, 200, 120, (int) (70 * fade)));
+            canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
+                    new Color(255, 235, 190, (int) (230 * fade)));
         }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;

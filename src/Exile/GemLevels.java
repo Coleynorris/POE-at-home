@@ -138,12 +138,12 @@ public final class GemLevels {
                             slam ? number(f[10]) : 0), f[1]);
                 }
                 case "support" -> {
-                    // 5 fields, or 7 with a second and third value (Momentum).
-                    check(f.length == 5 || f.length == 7, line);
-                    boolean more = f.length == 7;
+                    // 5 fields, 6 with a second value (Lifetap), or 7 with a second and third
+                    // value (Momentum).
+                    check(f.length >= 5 && f.length <= 7, line);
                     add(line, new Row(Integer.parseInt(f[2]), Integer.parseInt(f[3]), 0, 0, 0, 0, 0,
-                            Double.parseDouble(f[4]), 0, 0, 0, more ? Double.parseDouble(f[5]) : 0,
-                            more ? Double.parseDouble(f[6]) : 0, 0), f[1]);
+                            Double.parseDouble(f[4]), 0, 0, 0, f.length > 5 ? Double.parseDouble(f[5]) : 0,
+                            f.length > 6 ? Double.parseDouble(f[6]) : 0, 0), f[1]);
                 }
                 case "cooldown" -> {
                     check(f.length == 6, line);

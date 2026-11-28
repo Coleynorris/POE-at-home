@@ -47,11 +47,35 @@ public class SkillStats {
     // by this much (percent; base_movement_velocity_+%).
     public boolean charge;
     public double chargeSpeedBonus;
+    // Melee Splash: the strike also hits the other monsters within this radius (px) of each monster
+    // it hits (0: no splash), for its damage changed by splashDamage percent (-40: 40% less).
+    public double splashRadius;
+    public double splashDamage;
+    // Lifetap: the use is paid with life, not mana (the cost is still manaCost); the life spent adds
+    // up to lifetapThreshold for the Lifetap buff, which gives lifetapDamage percent more damage.
+    // lifetapApplied: the buff's more damage is already in these numbers.
+    public boolean costsLife;
+    public int lifetapThreshold;
+    public double lifetapDamage;
+    public boolean lifetapApplied;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
     public int shownManaCost() {
         return (int) Math.round(manaCost);
+    }
+
+    // The cost line as the tooltip writes it: "21 Life" with Lifetap, else "7 Mana".
+    public String costText() {
+        return shownManaCost() + (costsLife ? " Life" : " Mana");
+    }
+
+    // Every damage part multiplied by `factor` (a "more" or "less" of a support).
+    public void multiplyDamage(double factor) {
+        minPhysical *= factor;
+        maxPhysical *= factor;
+        minFire *= factor;
+        maxFire *= factor;
     }
 
     // One damage roll of a hit.
@@ -97,6 +121,12 @@ public class SkillStats {
         copy.fortifyMillis = fortifyMillis;
         copy.charge = charge;
         copy.chargeSpeedBonus = chargeSpeedBonus;
+        copy.splashRadius = splashRadius;
+        copy.splashDamage = splashDamage;
+        copy.costsLife = costsLife;
+        copy.lifetapThreshold = lifetapThreshold;
+        copy.lifetapDamage = lifetapDamage;
+        copy.lifetapApplied = lifetapApplied;
         return copy;
     }
 

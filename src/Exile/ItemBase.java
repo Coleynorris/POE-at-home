@@ -95,6 +95,11 @@ public enum ItemBase {
     CHANCE_TO_BLEED_GEM(GemType.CHANCE_TO_BLEED),
     MOMENTUM_GEM(GemType.MOMENTUM),
     ANCESTRAL_CALL_GEM(GemType.ANCESTRAL_CALL),
+    // The Caged Brute's support gems (T:questrewards r96, r98): T:baseitemtypes r1819 SupportGemMeleeSplash
+    // and r2168 SupportGemLifetap (DropLevel 8), pictures T:itemvisualidentity r9623
+    // Art/2DItems/Gems/Support/Splash.dds and r9872 Art/2DItems/Gems/Support/LifeTap.dds.
+    MELEE_SPLASH_GEM(GemType.MELEE_SPLASH),
+    LIFETAP_GEM(GemType.LIFETAP),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

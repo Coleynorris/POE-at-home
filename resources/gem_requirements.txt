@@ -30,3 +30,5 @@ gem	RUTHLESS	100	0	0	r340 SupportGemRuthless
 gem	CHANCE_TO_BLEED	100	0	0	r329 SupportGemChanceToBleed
 gem	MOMENTUM	40	60	0	r341 SupportGemOnslaught (named Momentum Support)
 gem	ANCESTRAL_CALL	100	0	0	r351 SupportGemSpiritStrike (named Ancestral Call Support)
+gem	MELEE_SPLASH	100	0	0	r191 SupportGemMeleeSplash
+gem	LIFETAP	100	0	0	r520 SupportGemLifetap

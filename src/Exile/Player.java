@@ -282,6 +282,15 @@ public class Player extends Creature implements Damageable {
     public static final String FORTIFY_PICTURE = "poe/skills/fortify.png";
     public static final double FORTIFY_DAMAGE_TAKEN = 0.80;
     private Buff fortifyBuff;
+    // Lifetap Support: the life spent by its skills since the last buff, the buff (T:buffdefinitions
+    // r1853 lifetap_buff, CancelOnDeath; icon T:buffvisuals r1588 Art/2DArt/BuffIcons/LifeTapBuff.dds)
+    // and the more damage (%) it gives. Its flask bonus (flask_life_to_recover_+%) is left out: the
+    // amount is not in the tables. Neither is kept by the instance or the save.
+    private static final String LIFETAP_PICTURE = "poe/skills/lifetap.png";
+    private static final String LIFETAP_DESCRIPTION = "Skills supported by Lifetap deal more Damage";
+    private double lifetapSpent;
+    private double lifetapMoreDamage;
+    private Buff lifetapBuff;
     // The totems the player has put down and still standing (Decoy Totem). One at a time: a new
     // one takes the oldest away (W:Totem, reference F6, unverified in the tables).
     public static final int TOTEM_LIMIT = 1;
@@ -436,6 +445,7 @@ public class Player extends Creature implements Damageable {
         }
         recover();
         updateBuffs();
+        updateLifetap();
         updateCooldowns();
         updateMomentum();
         updateTotems();
@@ -714,6 +724,8 @@ public class Player extends Creature implements Damageable {
         momentumUpdatesLeft = 0;
         momentumBuff = null;
         momentumSpeedBuff = null;
+        lifetapBuff = null;
+        lifetapSpent = 0;
     }
 
     // True while this flask is still giving back life or mana.
@@ -777,12 +789,12 @@ public class Player extends Creature implements Damageable {
     }
 
     // Why a use of a skill was refused, or USED.
-    public enum SkillUse { USED, GEM_DISABLED, ON_COOLDOWN, NO_MANA }
+    public enum SkillUse { USED, GEM_DISABLED, ON_COOLDOWN, NO_MANA, NO_LIFE }
 
     // One use of a skill, paid here: refused (nothing spent) while its gem is switched off, while
-    // its cooldown runs, or without the mana; else the mana is spent, its cooldown starts, and an
-    // instant skill takes effect at once (Steelskin: the guard). ZoneScene plays the animation
-    // of the others.
+    // its cooldown runs, or without the mana (with Lifetap: the life); else the cost is paid, its
+    // cooldown starts, and an instant skill takes effect at once (Steelskin: the guard). ZoneScene
+    // plays the animation of the others.
     public SkillUse useSkill(Skill skill, SkillStats stats) {
         Item gem = skill.getGem();
         if (!isGemEnabled(gem)) {
@@ -791,7 +803,11 @@ public class Player extends Creature implements Damageable {
         if (isOnCooldown(gem)) {
             return SkillUse.ON_COOLDOWN;
         }
-        if (!spendMana(stats.shownManaCost())) {
+        if (stats.costsLife) {
+            if (!payLife(stats)) {
+                return SkillUse.NO_LIFE;
+            }
+        } else if (!spendMana(stats.shownManaCost())) {
             return SkillUse.NO_MANA;
         }
         GemType type = skill.getType();
@@ -1016,6 +1032,85 @@ public class Player extends Creature implements Damageable {
         java.util.List<double[]> hits = new java.util.ArrayList<>(guardedHits);
         guardedHits.clear();
         return hits;
+    }
+
+    // True if a skill paid with life (Lifetap) can be paid now: the life must be above its cost
+    // (at exactly the cost it is refused: the wiki's rule, reference F7, unverified).
+    public boolean canPayLife(SkillStats stats) {
+        return life > stats.shownManaCost();
+    }
+
+    // Lifetap: pays a use's cost with life, false (nothing paid) when the life is not above it. The
+    // life paid is a plain loss (not a hit: no armour, no stun, no number). It adds up toward the
+    // skill's threshold: reaching it gives the Lifetap buff, and the total starts again from what is
+    // left over. A use while the buff is on renews it to its full time.
+    private boolean payLife(SkillStats stats) {
+        if (isDead() || !canPayLife(stats)) {
+            return false;
+        }
+        int cost = stats.shownManaCost();
+        life -= cost;
+        lifetapSpent += cost;
+        boolean reached = false;
+        while (stats.lifetapThreshold > 0 && lifetapSpent >= stats.lifetapThreshold) {
+            lifetapSpent -= stats.lifetapThreshold;
+            reached = true;
+        }
+        if (reached || hasLifetap()) {
+            startLifetap(stats.lifetapDamage);
+        }
+        return true;
+    }
+
+    // The Lifetap buff for its full 4000 ms, started or renewed (its icon keeps its place).
+    private void startLifetap(double moreDamage) {
+        int updates = GemType.LIFETAP_BUFF_MILLIS * UPDATES_PER_SECOND / 1000;
+        lifetapMoreDamage = moreDamage;
+        if (hasLifetap()) {
+            lifetapBuff.setUpdatesLeft(updates);
+            return;
+        }
+        lifetapBuff = new Buff(GemType.LIFETAP_BUFF_NAME, LIFETAP_PICTURE, false, updates)
+                .describedAs(LIFETAP_DESCRIPTION);
+        addBuff(lifetapBuff);
+    }
+
+    // The buff has run out: the running total starts again from nothing (what is left over only
+    // carries while the buff is renewed). Not in the tables (reference F7): the spec's reading, so a
+    // use after the buff ended is not buffed (spec 057 AC5).
+    private void updateLifetap() {
+        if (lifetapBuff != null && !buffs.contains(lifetapBuff)) {
+            lifetapBuff = null;
+            lifetapSpent = 0;
+        }
+    }
+
+    // Testing: sets the current life (at most the maximum), as no flask or regeneration would in time.
+    public void setLifeForTesting(double amount) {
+        life = Math.max(1, Math.min(getMaximumLife(), amount));
+    }
+
+    // True while the Lifetap buff is on.
+    public boolean hasLifetap() {
+        return lifetapBuff != null && buffs.contains(lifetapBuff);
+    }
+
+    // Test hooks: the life spent toward the next Lifetap buff, the buff's updates left (0: off), and
+    // what it multiplies the supported skills' damage by (1 when off).
+    public double getLifetapSpent() {
+        return lifetapSpent;
+    }
+
+    public int getLifetapUpdatesLeft() {
+        return hasLifetap() ? lifetapBuff.getUpdatesLeft() : 0;
+    }
+
+    public double getLifetapMultiplier() {
+        return hasLifetap() ? 1 + lifetapMoreDamage / 100 : 1;
+    }
+
+    public Buff getLifetapBuff() {
+        return hasLifetap() ? lifetapBuff : null;
     }
 
     // Spends mana; false (and nothing spent) if there is not enough.
