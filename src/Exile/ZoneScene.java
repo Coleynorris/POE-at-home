@@ -419,7 +419,7 @@ public class ZoneScene extends Scene {
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         inventoryPanel.setPortalUse(this::startPortalCast);
         inventoryPanel.setPassives(player.getPassives());
-        characterPanel = new CharacterPanel(player);
+        characterPanel = new CharacterPanel(player, area.getLevel());
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
         worldPanel = new WorldPanel(questFlags, graph, cache.getWaypoints(), area.getId());

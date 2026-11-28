@@ -7,7 +7,7 @@ import java.util.List;
 
 // The player's character: a class, a level and a full set of stats, plus current life
 // and mana. Every stat of the game is there (see Stat) so the skill tree and items can
-// change any of them; the character menu only shows a few.
+// change any of them; the character panel shows the offence and defence ones (CharacterSheet).
 public class Player extends Creature implements Damageable {
     private static final int UPDATES_PER_SECOND = 60;
     // World pixels per update at 100% movement speed.
@@ -102,6 +102,15 @@ public class Player extends Creature implements Damageable {
     public void clearAttributesForTesting() {
         stats.removeSource(TESTING_ATTRIBUTES);
         refreshSkills();
+    }
+
+    // Testing: a flat resistance modifier (+30 % fire...); clearResistancesForTesting takes them off.
+    public void addResistanceForTesting(Stat resistance, double percent) {
+        stats.add(Modifier.flat(resistance, percent, TESTING_RESISTANCES));
+    }
+
+    public void clearResistancesForTesting() {
+        stats.removeSource(TESTING_RESISTANCES);
     }
 
     private boolean hasRuthlessLinked(Item gem) {
@@ -217,6 +226,7 @@ public class Player extends Creature implements Damageable {
     // The character has no name of its own yet (no character creation screen).
     private static final String NAME = "Exile";
     private static final String TESTING_ATTRIBUTES = "testing:attributes";
+    private static final String TESTING_RESISTANCES = "testing:resistances";
     private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
     // Share of the player's experience each socketed gem gets (poewiki Skill_gem; not in the
     // game's tables: unverified).

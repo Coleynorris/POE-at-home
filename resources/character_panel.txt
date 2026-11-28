@@ -1,0 +1,27 @@
+# The character panel's tabs and lines (spec 051), in the order the panel shows them.
+# Copied from the game's tables CharacterPanelTabs (characterpaneltabs.datc64, rows 0-1) and
+# CharacterPanelStats (characterpanelstats.datc64): the Id and Text columns, and the row's
+# CharacterPanelDescriptionModesKey (mode). The last column but one is how this game writes the value.
+# Life and Mana are on the Summary tab in the table; this game shows them at the top of Defence.
+# tab <tab Id> <Text> <table row>
+tab	Offence	Offence	r0
+tab	Defence	Defence	r1
+# line <tab> <Id> <Text> <mode> <format> <table row>
+line	Offence	DPS	Damage per Second	FlatValue	decimal1	r10
+line	Offence	DamagePerUse	Damage per Use	FlatValue	decimal1	r11
+line	Offence	MH_HitChance	Main Hand Chance to Hit	PercentageValue	percent	r12
+line	Offence	APS	Attacks per Second	FlatValue	decimal2	r16
+line	Offence	MH_PhysicalDamage	Main Hand Physical Damage	Range	range	r19
+line	Offence	MH_Accuracy	Main Hand Accuracy Rating	FlatValue	whole	r24
+line	Offence	MH_CritChance	Main Hand Critical Strike Chance	PercentageValue	percent2	r26
+line	Offence	MH_CritMulti	Main Hand Critical Strike Multiplier	PercentageValue	plusPercent	r27
+line	Defence	Life	Life	FlatValue	whole	r0
+line	Defence	Mana	Mana	FlatValue	whole	r1
+line	Defence	Armour	Armour	FlatValue	whole	r161
+line	Defence	ArmourEstimateReduction	Estimated Physical Damage reduction	PercentageValue	percent	r164
+line	Defence	Evasion	Evasion Rating	FlatValue	whole	r167
+line	Defence	EvadeChance	Estimated chance to Evade Attacks	PercentageValue	percent	r168
+line	Defence	FireResist	Fire Resistance	Resistance	resistance	r180
+line	Defence	ColdResist	Cold Resistance	Resistance	resistance	r182
+line	Defence	LightningResist	Lightning Resistance	Resistance	resistance	r184
+line	Defence	ChaosResist	Chaos Resistance	Resistance	resistance	r186
