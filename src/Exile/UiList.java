@@ -37,6 +37,7 @@ public class UiList extends UiControl {
     // The selected line of a selectable list: a faint gold band with a gold rim.
     private static final Color SELECTED_BAND = new Color(232, 188, 128, 45);
     private static final Color SELECTED_RIM = new Color(232, 188, 128, 150);
+    private static final Color HOVER_BAND = new Color(232, 188, 128, 20);
     // Room between a line and its suffix.
     private static final String SUFFIX_GAP = "   ";
 
@@ -68,9 +69,14 @@ public class UiList extends UiControl {
     private final Map<Integer, Color> lineColours = new HashMap<>();
     private final Map<Integer, String> suffixes = new HashMap<>();
     private final Map<Integer, Color> suffixColours = new HashMap<>();
+    // Per line: a text drawn against the right end of the line (the title screen's
+    // "Level 12 Marauder" beside the name), and its colour.
+    private final Map<Integer, String> rightTexts = new HashMap<>();
+    private final Map<Integer, Color> rightColours = new HashMap<>();
     // A selectable list: a click on a line selects it (drawn on a gold band) and tells this.
     private IntConsumer onSelect;
     private int selected = -1;
+    private boolean hoverShown;
 
     // entries: each is wrapped to the list's text width (one entry may take several lines).
     public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries) {
@@ -111,6 +117,32 @@ public class UiList extends UiControl {
             suffixes.put(line, suffix);
             suffixColours.put(line, suffixColour);
         }
+    }
+
+    // A selectable list that also marks the line under the mouse with a faint band (the title
+    // screen's character list; the game's other lists don't).
+    public void showHover() {
+        hoverShown = true;
+    }
+
+    // A text drawn right-aligned at the end of a line, in its own colour.
+    public void setRightText(int line, String text, Color colour) {
+        rightTexts.put(line, text);
+        rightColours.put(line, colour);
+    }
+
+    // The right-aligned text of a line (0 = the first), or null.
+    public String getRightText(int line) {
+        return rightTexts.get(line);
+    }
+
+    // The box of a shown line on the screen (0 = the first line of the list), or null if hidden.
+    public Rectangle lineBounds(int line) {
+        if (line < first || line >= first + visible) {
+            return null;
+        }
+        return new Rectangle(screenX() + TEXT_LEFT / 2, screenY() + PAD + (line - first) * UiText.LINE_HEIGHT,
+                textWidth() + TEXT_LEFT, UiText.LINE_HEIGHT);
     }
 
     // Makes the lines selectable: a click on one selects it and calls back with its index.
@@ -284,9 +316,15 @@ public class UiList extends UiControl {
             canvas.drawImage(thumb, barX(), thumbY());
         }
         canvas.setFontSize(UiText.TEXT_SIZE);
+        int bandWidth = textWidth() + TEXT_LEFT;
+        // The line under the mouse of a selectable list: a fainter band than the selected one's.
+        int hovered = onSelect == null || !hoverShown ? -1 : lineAt(mouseX, mouseY);
+        if (hovered >= 0 && hovered != selected) {
+            int bandY = top + PAD + (hovered - first) * UiText.LINE_HEIGHT;
+            canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, HOVER_BAND);
+        }
         if (selected >= first && selected < first + visible) {
             int bandY = top + PAD + (selected - first) * UiText.LINE_HEIGHT;
-            int bandWidth = textWidth() + TEXT_LEFT;
             canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, SELECTED_BAND);
             canvas.drawRectangleOutline(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, 1, SELECTED_RIM);
         }
@@ -299,6 +337,11 @@ public class UiList extends UiControl {
             if (suffix != null) {
                 UiText.drawShadowed(canvas, suffix, left + TEXT_LEFT + UiText.width(text + SUFFIX_GAP), baseline,
                         suffixColours.get(line));
+            }
+            String right = rightTexts.get(line);
+            if (right != null) {
+                UiText.drawShadowed(canvas, right, left + TEXT_LEFT + textWidth() - UiText.width(right), baseline,
+                        rightColours.get(line));
             }
         }
     }

@@ -11,8 +11,7 @@ import java.util.List;
 // screen with four of the game's generic buttons stacked under its title, Resume, Options,
 // Exit to Character Selection and Exit Game. The world keeps running around it: PoE 1 never
 // pauses. It has no close button (the game's menu has none); Escape or Resume closes it.
-// "Exit to Character Selection" stays greyed until the title screen exists (G05), as
-// "Resurrect in Town" was before the town.
+// "Exit to Character Selection" goes back to the title screen's character list (G05).
 public class EscapeMenu extends UiPanel {
     public static final String TITLE = "Menu";
     public static final String RESUME = "Resume";
@@ -34,6 +33,7 @@ public class EscapeMenu extends UiPanel {
     private final Runnable onOptions;
     private int exitRequests;
     private boolean exitWaiting;
+    private boolean characterSelectionWaiting;
 
     // onOptions: what Options opens once the menu has closed (the key binding screen).
     public EscapeMenu(Runnable onOptions) {
@@ -45,7 +45,10 @@ public class EscapeMenu extends UiPanel {
             close();
             this.onOptions.run();
         });
-        addButton(CHARACTER_SELECTION, null).setEnabled(false);
+        addButton(CHARACTER_SELECTION, () -> {
+            close();
+            characterSelectionWaiting = true;
+        });
         addButton(EXIT_GAME, () -> {
             close();
             exitRequests++;
@@ -75,6 +78,13 @@ public class EscapeMenu extends UiPanel {
     public boolean takeExitRequest() {
         boolean waiting = exitWaiting;
         exitWaiting = false;
+        return waiting;
+    }
+
+    // True once after Exit to Character Selection was clicked: the game goes back to the title screen.
+    public boolean takeCharacterSelectionRequest() {
+        boolean waiting = characterSelectionWaiting;
+        characterSelectionWaiting = false;
         return waiting;
     }
 

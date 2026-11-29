@@ -15,6 +15,12 @@ public interface CaptureScenario {
         return false;
     }
 
+    // True for scenarios of the title screen (G05): the run opens on it, as the game does.
+    // The others start straight in the first zone with a character made for them.
+    default boolean startsOnTitleScreen() {
+        return false;
+    }
+
     // The instance cache the game should use, or null for the normal one. A scenario gives
     // its own to move the cache's clock by hand (expiry tests).
     default InstanceCache makeInstanceCache() {

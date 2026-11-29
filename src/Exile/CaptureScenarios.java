@@ -188,6 +188,10 @@ public final class CaptureScenarios {
         SCENARIOS.put("skill_tooltip_heavy_strike", SkillTooltipHeavyStrike::new);
         SCENARIOS.put("skill_tooltip_numbers", SkillTooltipNumbers::new);
         SCENARIOS.put("skill_tooltip_frame_time", SkillTooltipFrameTime::new);
+        SCENARIOS.put("title_screen_list", TitleScreenList::new);
+        SCENARIOS.put("title_screen_create", TitleScreenCreate::new);
+        SCENARIOS.put("title_screen_flow", TitleScreenFlow::new);
+        SCENARIOS.put("title_screen_frame_time", TitleScreenFrameTime::new);
     }
 
     private CaptureScenarios() {
@@ -33661,8 +33665,9 @@ public final class CaptureScenarios {
                         button.getLabel().equals(button.getShownLabel()), UiText.TEXT_SIZE, AreaBannerScript.box(box),
                         button.isEnabled(), button.getLook()));
             }
-            note(label + ": labels in order " + labels + "; enabled " + enabled + " (true, true, false, true = "
-                    + enabled.equals(java.util.List.of(true, true, false, true)) + "); no two boxes overlap = " + !overlap
+            // Exit to Character Selection is enabled since the title screen exists (spec 067).
+            note(label + ": labels in order " + labels + "; enabled " + enabled + " (all four enabled = "
+                    + enabled.equals(java.util.List.of(true, true, true, true)) + "); no two boxes overlap = " + !overlap
                     + ", all inside the panel = " + inside + ", no label cut = " + whole);
         }
 
@@ -33903,14 +33908,15 @@ public final class CaptureScenarios {
                             + " target %s", menu().isOpen(), xBefore, yBefore, player.getFeetX(), player.getFeetY(),
                     xBefore == player.getFeetX() && yBefore == player.getFeetY(), manaBefore, player.getMana(),
                     manaBefore == player.getMana(), zone.getWalkTarget())));
-            // AC6: the greyed button, then the ground beside the menu.
+            // AC6: "Exit to Character Selection" (enabled since spec 067: a click goes back to the
+            // title screen, which title_screen_flow tests, so it is not clicked here), then the
+            // ground beside the menu.
             escape();
             then(1, () -> note("AC6 menu opened again: menu open = " + menu().isOpen()));
-            clickButton(EscapeMenu.CHARACTER_SELECTION);
-            then(1, () -> note("AC6 after a click on the greyed \"" + EscapeMenu.CHARACTER_SELECTION + "\": menu open = "
-                    + menu().isOpen() + ", enabled = " + menu().button(EscapeMenu.CHARACTER_SELECTION).isEnabled()
-                    + ", clicks taken = " + menu().button(EscapeMenu.CHARACTER_SELECTION).getClicks()
-                    + ", exit requests = " + menu().getExitRequests() + ", game stopped = " + game.isStopped()));
+            then(1, () -> note("AC6 \"" + EscapeMenu.CHARACTER_SELECTION + "\" enabled = "
+                    + menu().button(EscapeMenu.CHARACTER_SELECTION).isEnabled() + " (greyed before spec 067; not clicked:"
+                    + " title_screen_flow clicks it), exit requests = " + menu().getExitRequests() + ", game stopped = "
+                    + game.isStopped()));
             then(1, () -> {
                 ground = groundBesideMenu();
                 note("AC6 click on the ground at screen " + ground.x + "," + ground.y + " (over a window = "
@@ -34306,6 +34312,686 @@ public final class CaptureScenarios {
                 note(frameLimits("AC7", measured));
                 note("AC7 frames with the tooltip drawn: " + drawn + " of " + measured.size());
             });
+        }
+    }
+
+    // Spec 067: the title screen and the creation screen. The run opens on the title screen
+    // (startsOnTitleScreen) with its own temporary characters folder, given to the game by the
+    // system property CharacterList.FOLDER_PROPERTY, holding the characters a scenario lists.
+    private abstract static class TitleScript implements CaptureScenario {
+        private static final int WAIT_LIMIT = 900;
+        protected static final java.awt.Point MOUSE_AWAY = new java.awt.Point(1000, 40);
+        protected ExileGame game;
+        protected final java.nio.file.Path folder;
+        // The real home folder's characters before the run (null: no such folder).
+        private final java.util.List<String> homeBefore;
+        private final java.util.List<Runnable> actions = new java.util.ArrayList<>();
+        private final java.util.List<Integer> waits = new java.util.ArrayList<>();
+        private final java.util.List<java.util.function.BooleanSupplier> conditions = new java.util.ArrayList<>();
+        private boolean started;
+        private int index;
+        private int waitLeft;
+        private int waited;
+        protected int updates;
+        protected int updatesInZone = -1;
+        protected java.util.List<Double> gathering;
+
+        protected TitleScript(CharacterList.Entry... entries) {
+            homeBefore = homeListing();
+            try {
+                folder = java.nio.file.Files.createTempDirectory("exile-characters-" + name());
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+            System.setProperty(CharacterList.FOLDER_PROPERTY, folder.toString());
+            CharacterList list = new CharacterList(folder);
+            for (CharacterList.Entry entry : entries) {
+                list.add(entry);
+            }
+        }
+
+        @Override
+        public boolean startsOnTitleScreen() {
+            return true;
+        }
+
+        @Override
+        public boolean startsWithTestingKit() {
+            return false;
+        }
+
+        protected abstract String name();
+
+        protected abstract void script();
+
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            this.game = game;
+            this.updatesInZone = updatesInZone;
+            updates++;
+            if (gathering != null && updates > 1) {
+                gathering.add(game.getLastFrameMillis());
+            }
+            if (!started) {
+                started = true;
+                FrameCapture.allowFrames(9000);
+                game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
+                note("characters folder (system property " + CharacterList.FOLDER_PROPERTY + "): " + folder
+                        + "; the game's list reads " + game.getCharacters().getFolder() + " (same = "
+                        + folder.equals(game.getCharacters().getFolder()) + ")");
+                script();
+            }
+            if (waitLeft > 0) {
+                waitLeft--;
+                return;
+            }
+            if (index >= actions.size()) {
+                game.stop();
+                return;
+            }
+            java.util.function.BooleanSupplier condition = conditions.get(index);
+            if (condition != null && !condition.getAsBoolean()) {
+                if (++waited < WAIT_LIMIT) {
+                    return;
+                }
+                note("waited " + WAIT_LIMIT + " updates for step " + index + ", running it anyway  <-- WRONG");
+            }
+            waited = 0;
+            waitLeft = waits.get(index) - 1;
+            actions.get(index++).run();
+        }
+
+        protected void then(int wait, Runnable step) {
+            thenWhen(null, wait, step);
+        }
+
+        protected void thenWhen(java.util.function.BooleanSupplier condition, int wait, Runnable step) {
+            actions.add(step);
+            waits.add(wait);
+            conditions.add(condition);
+        }
+
+        protected void note(String text) {
+            FrameCapture.note(name() + ": " + text);
+        }
+
+        // Steps: a press on a point given when the step runs, let go 2 updates later, then the
+        // mouse away.
+        protected void clickOn(java.util.function.Supplier<java.awt.Point> at) {
+            then(1, () -> {
+                java.awt.Point point = at.get();
+                game.getMouse().placeAt(point.x, point.y);
+                game.getMouse().setLeftPressed(true);
+            });
+            then(2, () -> game.getMouse().setLeftPressed(false));
+            then(2, () -> game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y));
+        }
+
+        protected void clickButton(java.util.function.Supplier<UiButton> button) {
+            clickOn(() -> centre(button.get().bounds()));
+        }
+
+        // Steps: a key pressed and let go (Escape).
+        protected void tap(int key) {
+            then(2, () -> pressKey(game, key, true));
+            then(2, () -> pressKey(game, key, false));
+        }
+
+        // Steps: each character typed, one per update, as the keyboard gives them.
+        protected void type(String text) {
+            for (char character : text.toCharArray()) {
+                then(1, () -> game.getGamePad().type(character));
+            }
+            then(2, () -> {
+            });
+        }
+
+        protected static java.awt.Point centre(java.awt.Rectangle box) {
+            return new java.awt.Point(box.x + box.width / 2, box.y + box.height / 2);
+        }
+
+        protected static String box(java.awt.Rectangle box) {
+            return box == null ? "none" : "x " + box.x + "-" + (box.x + box.width) + ", y " + box.y + "-"
+                    + (box.y + box.height);
+        }
+
+        protected static boolean onScreen(java.awt.Rectangle box) {
+            return box.x >= 0 && box.y >= 0 && box.x + box.width <= Engine.Config.GAME_WIDTH
+                    && box.y + box.height <= Engine.Config.GAME_HEIGHT;
+        }
+
+        protected String scene() {
+            Engine.Scene scene = game.getCurrentScene();
+            return scene == null ? "none" : scene.getClass().getSimpleName();
+        }
+
+        protected String list() {
+            java.util.List<String> rows = new java.util.ArrayList<>();
+            for (CharacterList.Entry entry : game.getCharacters().getEntries()) {
+                rows.add(entry.name() + " (" + entry.characterClass().getDisplayName() + ", level " + entry.level() + ")");
+            }
+            return rows.toString();
+        }
+
+        protected boolean homeUntouched() {
+            return java.util.Objects.equals(homeBefore, homeListing());
+        }
+
+        private static java.util.List<String> homeListing() {
+            java.nio.file.Path home = CharacterList.homeFolder();
+            if (!java.nio.file.Files.isDirectory(home)) {
+                return null;
+            }
+            try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.list(home)) {
+                return files.map(file -> file.getFileName().toString()).sorted().toList();
+            } catch (java.io.IOException e) {
+                return java.util.List.of("unreadable");
+            }
+        }
+
+        // The rows, the buttons and their boxes of the title screen, and whether any overlap.
+        protected void noteTitle(String label) {
+            TitleScreen title = game.getTitleScreen();
+            if (title == null) {
+                note(label + ": not on the title screen (" + scene() + ")  <-- WRONG");
+                return;
+            }
+            UiList rows = title.getRows();
+            java.util.List<java.awt.Rectangle> boxes = new java.util.ArrayList<>();
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (int i = 0; i < rows.getLineCount(); i++) {
+                java.awt.Rectangle line = rows.lineBounds(i);
+                String right = rows.getRightText(i);
+                note(String.format(java.util.Locale.ROOT, "%s: row %d \"%s\" | \"%s\", box %s, selected = %b", label, i + 1,
+                        rows.getLine(i + 1), right, box(line), rows.getSelected() == i));
+                names.add(rows.getLine(i + 1));
+                if (right != null) {
+                    int nameEnd = UiText.width(rows.getLine(i + 1));
+                    int rightStart = rows.textWidth() - UiText.width(right);
+                    note(label + ": row " + (i + 1) + " name and level text apart = " + (nameEnd < rightStart)
+                            + " (name ends at " + nameEnd + " px, level text starts at " + rightStart + " px)");
+                }
+                boxes.add(line);
+            }
+            note(label + ": rows in order " + names + "; selected " + (title.getSelected() == null ? "none"
+                    : title.getSelected().name()));
+            boolean inside = true;
+            for (UiButton button : title.getButtons()) {
+                note(String.format(java.util.Locale.ROOT, "%s: button \"%s\" (drawn \"%s\"), box %s, enabled = %b, look %s",
+                        label, button.getLabel(), button.getShownLabel(), box(button.bounds()), button.isEnabled(),
+                        button.getLook()));
+                boxes.add(button.bounds());
+                inside &= onScreen(button.bounds());
+            }
+            java.awt.Rectangle panel = new java.awt.Rectangle(title.getListPanel().getLeft(), title.getListPanel().getTop(),
+                    title.getListPanel().getWidth(), title.getListPanel().getHeight());
+            java.awt.Rectangle named = title.selectedNameBox();
+            boolean overlap = false;
+            for (int i = 0; i < boxes.size(); i++) {
+                for (int j = 0; j < i; j++) {
+                    overlap |= boxes.get(i).intersects(boxes.get(j));
+                }
+            }
+            note(label + ": list panel " + box(panel) + ", on the screen = " + onScreen(panel)
+                    + "; selected character's name under the sprite " + box(named) + ", clear of the list panel = "
+                    + (named == null || !named.intersects(panel)) + "; no two rows or buttons overlap = " + !overlap
+                    + ", all buttons on the screen = " + inside + "; text size " + UiText.TEXT_SIZE + " px (the game's name "
+                    + "72 px)");
+        }
+    }
+
+    // AC1: three Marauders in the list, the mouse on the second row.
+    private static class TitleScreenList extends TitleScript {
+        TitleScreenList() {
+            super(new CharacterList.Entry("Karhor", CharacterClass.MARAUDER, 7),
+                    new CharacterList.Entry("Dunmoss", CharacterClass.MARAUDER, 3),
+                    new CharacterList.Entry("Brannoc", CharacterClass.MARAUDER, 12));
+        }
+
+        @Override
+        protected String name() {
+            return "title_screen_list";
+        }
+
+        @Override
+        protected void script() {
+            then(10, () -> {
+                java.awt.Rectangle second = game.getTitleScreen().getRows().lineBounds(1);
+                game.getMouse().placeAt(second.x + 60, second.y + second.height / 2);
+            });
+            then(3, () -> {
+                FrameCapture.request("title_screen_list");
+                note("scene = " + scene() + "; characters " + list() + "; mouse on the second row at ("
+                        + game.getMouse().getX() + ", " + game.getMouse().getY() + "), line under it = "
+                        + game.getTitleScreen().getRows().lineAt(game.getMouse().getX(), game.getMouse().getY()));
+                noteTitle("AC1");
+            });
+        }
+    }
+
+    // AC2-AC4: the creation screen from a list holding Karhor.
+    private static class TitleScreenCreate extends TitleScript {
+        TitleScreenCreate() {
+            super(new CharacterList.Entry("Karhor", CharacterClass.MARAUDER, 7));
+        }
+
+        @Override
+        protected String name() {
+            return "title_screen_create";
+        }
+
+        private CharacterCreationScreen creation() {
+            return game.getCreationScreen();
+        }
+
+        @Override
+        protected void script() {
+            then(5, () -> note("scene = " + scene() + ", characters " + list()));
+            clickButton(() -> game.getTitleScreen().getCreateButton());
+            thenWhen(() -> creation() != null, 2, () -> note("Create pressed: scene = " + scene() + ", picked at the start = "
+                    + creation().getPicked().getDisplayName()));
+            type("Karhor2");
+            then(1, () -> {
+                java.awt.Rectangle witch = creation().getClassButtons().get(
+                        CharacterCreationScreen.ORDER.indexOf(CharacterClass.WITCH)).bounds();
+                game.getMouse().placeAt(witch.x + witch.width / 2, witch.y + witch.height / 2);
+            });
+            then(10, () -> {
+                FrameCapture.request("title_screen_create");
+                noteScreen("AC2");
+            });
+            then(1, this::noteClasses);
+            for (CharacterClass each : CharacterCreationScreen.ORDER) {
+                if (CharacterCreationScreen.isSelectable(each)) {
+                    continue;
+                }
+                clickButton(() -> creation().getClassButtons().get(CharacterCreationScreen.ORDER.indexOf(each)));
+                then(1, () -> note("AC3 simulated click on " + each.getDisplayName() + " (greyed): picked after click = "
+                        + creation().getPicked().getDisplayName() + ", clicks taken by the entry = "
+                        + creation().getClassButtons().get(CharacterCreationScreen.ORDER.indexOf(each)).getClicks()));
+            }
+            // AC4: each input typed into an emptied field.
+            check("empty", "");
+            check("too short", "Ab");
+            check("already used (Karhor is in the list)", "Karhor");
+            check("free", "Karhor2");
+            check("24 characters", "Abcdefghijklmnopqrstuvwx");
+            check("with a %", "Bad%Name");
+            check("a Windows device name (the file could not be written)", "Con");
+            check("BackSpace", "Karhor2\b");
+        }
+
+        // Steps: the field emptied with BackSpace, the input typed, the result logged.
+        private void check(String label, String input) {
+            then(1, () -> {
+                int length = creation().getNameField().getText().length();
+                for (int i = 0; i < length; i++) {
+                    game.getGamePad().type('\b');
+                }
+            });
+            then(2, () -> {
+            });
+            type(input);
+            then(1, () -> {
+                CharacterCreationScreen screen = creation();
+                String message = screen.getMessage();
+                note("AC4 " + label + ": typed \"" + input.replace("\b", "<BackSpace>") + "\" (" + input.length()
+                        + " keys), field holds \"" + screen.getNameField().getText() + "\" (" + screen.getNameField().getText()
+                        .length() + " characters), message " + (message == null ? "none" : "\"" + message + "\" in red")
+                        + ", create enabled = " + screen.getCreateButton().isEnabled());
+            });
+        }
+
+        private void noteScreen(String label) {
+            CharacterCreationScreen screen = creation();
+            java.util.List<String> entries = new java.util.ArrayList<>();
+            for (int i = 0; i < CharacterCreationScreen.ORDER.size(); i++) {
+                UiButton button = screen.getClassButtons().get(i);
+                entries.add(button.getLabel() + (button.isEnabled() ? "" : " (greyed)") + " " + box(button.bounds()));
+            }
+            ClassTexts.Text text = ClassTexts.of(screen.getPicked());
+            note(label + ": scene = " + scene() + "; class entries in order " + entries);
+            note(label + ": picked " + screen.getPicked().getDisplayName() + " (framed in gold), traits \"" + text.traits()
+                    + "\", \"" + text.attributes() + "\"; name field \"" + screen.getNameField().getText() + "\"; Create "
+                    + "enabled = " + screen.getCreateButton().isEnabled() + ", Back enabled = "
+                    + screen.getBackButton().isEnabled() + "; mouse over "
+                    + screen.hoveredClass(game.getMouse().getX(), game.getMouse().getY()) + ", hover line \""
+                    + CharacterCreationScreen.hoverLine(CharacterClass.WITCH) + "\"");
+            UiList description = screen.getDescription();
+            note(label + ": description lines in the panel (" + description.getLineCount() + ", shown "
+                    + description.getFirstVisible() + "-" + description.getLastVisible() + "): " + description.getLines());
+            UiPanel info = screen.getInfoPanel();
+            java.awt.Rectangle panel = new java.awt.Rectangle(info.getLeft(), info.getTop(), info.getWidth(), info.getHeight());
+            java.awt.Rectangle sprite = screen.spriteBox();
+            java.awt.Rectangle field = screen.getNameField().bounds();
+            note(label + ": info panel " + box(panel) + " on the screen = " + onScreen(panel) + "; description list "
+                    + box(description.bounds()) + " inside the panel = " + panel.contains(description.bounds())
+                    + "; sprite " + box(sprite) + " beside the panel (left of it) = " + (sprite.x + sprite.width <= panel.x)
+                    + "; name field " + box(field) + " below the panel = " + (field.y >= panel.y + panel.height)
+                    + "; Create " + box(screen.getCreateButton().bounds()) + ", Back " + box(screen.getBackButton().bounds())
+                    + ", both on the screen = " + (onScreen(screen.getCreateButton().bounds())
+                    && onScreen(screen.getBackButton().bounds())) + "; message box " + box(screen.messageBox()));
+        }
+
+        // AC3: each class's texts against the table's row (T:characters, read from the dump).
+        private void noteClasses() {
+            java.util.List<java.util.List<String>> table;
+            try {
+                table = CsvTable.read("characters");
+            } catch (RuntimeException e) {
+                // The dump lives on this PC only: say so loudly rather than stop the run.
+                note("AC3 the table dump " + CsvTable.FOLDER + "characters.csv can't be read (" + e.getMessage()
+                        + "): matches table row not checked  <-- WRONG");
+                return;
+            }
+            int descriptionColumn = table.get(0).indexOf("Description");
+            int traitsColumn = table.get(0).indexOf("TraitDescription");
+            int nameColumn = table.get(0).indexOf("Name");
+            int allMatch = 0;
+            for (CharacterClass each : CharacterCreationScreen.ORDER) {
+                ClassTexts.Text text = ClassTexts.of(each);
+                java.util.List<String> row = table.get(text.tableRow() + 1);
+                String joined = String.join(ClassTexts.PARAGRAPH_BREAK, text.paragraphs());
+                boolean matches = row.get(nameColumn).equals(each.getDisplayName())
+                        && joined.equals(row.get(descriptionColumn).replace("\r\n", "\n"))
+                        && text.traits().equals(row.get(traitsColumn));
+                allMatch += matches ? 1 : 0;
+                note(String.format(java.util.Locale.ROOT, "AC3 class = %s, selectable = %b, traits = \"%s\", str/dex/int = "
+                                + "%d/%d/%d (equal to CharacterClass = %b), description length = %d (%d paragraphs), matches "
+                                + "table row = %b (T:characters r%d)", each.getDisplayName(),
+                        CharacterCreationScreen.isSelectable(each), text.traits(), text.strength(), text.dexterity(),
+                        text.intelligence(), ClassTexts.matchesCharacterClass(each), joined.length(),
+                        text.paragraphs().size(), matches, text.tableRow()));
+            }
+            note("AC3 classes matching their table row: " + allMatch + " of 7");
+        }
+    }
+
+    // AC5-AC7: the whole way through, from an empty list.
+    private static class TitleScreenFlow extends TitleScript {
+        private long monstersBefore;
+        private int playerItems;
+
+        TitleScreenFlow() {
+            super();
+        }
+
+        @Override
+        protected String name() {
+            return "title_screen_flow";
+        }
+
+        private boolean inZone(int updatesAfter) {
+            return game.getCurrentZone() != null && updatesInZone >= updatesAfter;
+        }
+
+        @Override
+        protected void script() {
+            then(30, () -> monstersBefore = ZoneScene.getMonsterUpdates());
+            then(1, () -> {
+                TitleScreen title = game.getTitleScreen();
+                FrameCapture.request("title_screen_empty");
+                note("AC5 start: scene = " + scene() + ", characters = " + game.getCharacters().size() + ", rows "
+                        + title.getRows().getLines() + ", Play enabled = " + title.getPlayButton().isEnabled()
+                        + ", Delete enabled = " + title.getDeleteButton().isEnabled() + ", ZoneScene made = "
+                        + ZoneScene.getZonesMade() + ", zones alive = " + ZoneScene.getZonesAlive());
+                note("AC7 on the title screen for " + updates + " updates: monsters updated = "
+                        + (ZoneScene.getMonsterUpdates() - monstersBefore) + ", player made = " + (game.getPlayer() != null));
+            });
+            clickButton(() -> game.getTitleScreen().getCreateButton());
+            thenWhen(() -> game.getCreationScreen() != null, 2, () -> note("AC5 Create pressed: scene = " + scene()));
+            type("Exile1");
+            clickButton(() -> game.getCreationScreen().getCreateButton());
+            thenWhen(() -> inZone(20), 1, () -> {
+                Player player = game.getPlayer();
+                note("AC5 Exile1 typed and Create pressed: scene = " + scene() + ", player name = " + player.getName()
+                        + ", player class = " + player.getCharacterClass().getDisplayName() + ", level " + player.getLevel()
+                        + ", list = " + list() + ", the area is " + game.getCurrentZone().getArea().getName() + " ("
+                        + game.getCurrentAreaId() + ")");
+                java.nio.file.Path file = game.getCharacters().fileOf("Exile1");
+                String json = "";
+                try {
+                    json = java.nio.file.Files.readString(file);
+                } catch (java.io.IOException e) {
+                    json = "unreadable: " + e.getMessage();
+                }
+                java.util.List<String> keys = CharacterList.keysOf(json);
+                note("AC6 list file " + file + ": file exists = " + java.nio.file.Files.exists(file) + ", keys " + keys
+                        + " (exactly name, class, level = " + keys.equals(java.util.List.of("name", "class", "level"))
+                        + "), content " + json.replace("\n", " ").replace("\r", ""));
+                note("AC6 written in the folder of the capture property = " + file.getParent().equals(folder)
+                        + " (" + folder + "); real home folder " + CharacterList.homeFolder() + ": home folder untouched = "
+                        + homeUntouched());
+                // A level gained in the game, so the list shows the level it was left at.
+                player.gainLevel();
+                player.gainLevel();
+                note("two levels gained in the game (test key N): level " + player.getLevel());
+            });
+            tap(java.awt.event.KeyEvent.VK_ESCAPE);
+            then(3, () -> {
+                UiButton button = game.getCurrentZone().getEscapeMenu().button(EscapeMenu.CHARACTER_SELECTION);
+                note("AC5/AC7 Escape menu open = " + game.getCurrentZone().getEscapeMenu().isOpen() + "; \""
+                        + EscapeMenu.CHARACTER_SELECTION + "\" button enabled = " + button.isEnabled()
+                        + " (disabled before this item)");
+            });
+            clickButton(() -> game.getCurrentZone().getEscapeMenu().button(EscapeMenu.CHARACTER_SELECTION));
+            thenWhen(() -> game.getTitleScreen() != null, 1, () -> monstersBefore = ZoneScene.getMonsterUpdates());
+            then(20, () -> {
+                TitleScreen title = game.getTitleScreen();
+                FrameCapture.request("title_screen_back");
+                note("AC5 after Exit to Character Selection: scene = " + scene() + ", zones alive = "
+                        + ZoneScene.getZonesAlive() + ", player kept = " + (game.getPlayer() != null) + ", list still "
+                        + "holds Exile1 = " + game.getCharacters().isUsed("Exile1") + ", list = " + list()
+                        + ", selected " + (title.getSelected() == null ? "none" : title.getSelected().name())
+                        + ", row text \"" + title.getRows().getLine(1) + "\" | \"" + title.getRows().getRightText(0) + "\"");
+                note("AC7 title screen for 20 updates after the zone: monsters updated = "
+                        + (ZoneScene.getMonsterUpdates() - monstersBefore));
+                noteTitle("AC5 back");
+            });
+            clickButton(() -> game.getTitleScreen().getPlayButton());
+            thenWhen(() -> inZone(20), 1, () -> {
+                Player player = game.getPlayer();
+                Player fresh = new Player(CharacterClass.MARAUDER, 0, 0);
+                StartingKit.give(fresh);
+                String items = carried(player);
+                String kit = carried(fresh);
+                playerItems = player.getInventory().getItems().size();
+                note("AC5 Play with Exile1 selected: scene = " + scene() + ", player name = " + player.getName()
+                        + ", class = " + player.getCharacterClass().getDisplayName() + ", level " + player.getLevel()
+                        + " (a fresh player: the saved state is loaded by S01), inventory items " + playerItems + ": "
+                        + items + "; the starting kit's: " + kit + "; equal = " + items.equals(kit) + "; area "
+                        + game.getCurrentZone().getArea().getName());
+            });
+            tap(java.awt.event.KeyEvent.VK_ESCAPE);
+            clickButton(() -> game.getCurrentZone().getEscapeMenu().button(EscapeMenu.CHARACTER_SELECTION));
+            thenWhen(() -> game.getTitleScreen() != null, 5, () -> note("back on the title screen after the fresh level 1"
+                    + " game: scene = " + scene() + ", list = " + list() + "; level 3 kept (a lower level never"
+                    + " overwrites the list's) = " + (game.getCharacters().find("Exile1").level() == 3)));
+            clickButton(() -> game.getTitleScreen().getDeleteButton());
+            then(2, () -> {
+                TitleScreen title = game.getTitleScreen();
+                FrameCapture.request("title_screen_delete");
+                note("AC5 Delete pressed: question \"" + title.getQuestion() + "\", Yes " + box(title.getYesButton().bounds())
+                        + ", No " + box(title.getNoButton().bounds()));
+            });
+            // Enter while the question shows does nothing (only a click on Yes deletes).
+            then(1, () -> game.getGamePad().type('\n'));
+            then(2, () -> note("Enter pressed on the question: question still showing = "
+                    + (game.getTitleScreen().getQuestion() != null) + ", list size = " + game.getCharacters().size()));
+            clickButton(() -> game.getTitleScreen().getNoButton());
+            then(1, () -> note("AC5 Delete then No: question showing = " + (game.getTitleScreen().getQuestion() != null)
+                    + ", list size = " + game.getCharacters().size() + " " + list()));
+            clickButton(() -> game.getTitleScreen().getDeleteButton());
+            clickButton(() -> game.getTitleScreen().getYesButton());
+            then(1, () -> {
+                TitleScreen title = game.getTitleScreen();
+                note("AC5 Delete then Yes: list size = " + game.getCharacters().size() + ", file exists = "
+                        + java.nio.file.Files.exists(game.getCharacters().fileOf("Exile1")) + ", rows "
+                        + title.getRows().getLines() + ", Play enabled = " + title.getPlayButton().isEnabled());
+                note("AC6 at the end: home folder untouched = " + homeUntouched());
+            });
+        }
+
+        // The flasks worn and the bag's items with their stack sizes.
+        private static String carried(Player player) {
+            java.util.List<String> items = new java.util.ArrayList<>();
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                Item item = player.getEquipment().get(slot);
+                if (item != null) {
+                    items.add(slot + " " + item.getName());
+                }
+            }
+            for (Inventory.Placed placed : player.getInventory().getItems()) {
+                items.add("bag " + placed.item().getName() + " x" + placed.item().getStackSize());
+            }
+            return items.toString();
+        }
+    }
+
+    // AC8: 300 updates on the title screen with the mouse moving over the rows, then 300 on the
+    // creation screen typing a name.
+    private static class TitleScreenFrameTime extends TitleScript {
+        private static final int SAMPLE = 300;
+        private static final int WARM_UP = 60;
+        private final java.util.List<Double> titleFrames = new java.util.ArrayList<>();
+        private final java.util.List<Double> creationFrames = new java.util.ArrayList<>();
+        private long collectorStart;
+
+        // Milliseconds the garbage collectors have run since the game started.
+        private static long collectorMillis() {
+            long total = 0;
+            for (java.lang.management.GarbageCollectorMXBean collector
+                    : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+                total += Math.max(0, collector.getCollectionTime());
+            }
+            return total;
+        }
+
+        TitleScreenFrameTime() {
+            super(new CharacterList.Entry("Karhor", CharacterClass.MARAUDER, 7),
+                    new CharacterList.Entry("Dunmoss", CharacterClass.MARAUDER, 3),
+                    new CharacterList.Entry("Brannoc", CharacterClass.MARAUDER, 12));
+        }
+
+        @Override
+        protected String name() {
+            return "title_screen_frame_time";
+        }
+
+        @Override
+        protected void script() {
+            // A warm-up first: the same motion for one second, not measured (the first frames
+            // of a hover pay for the code being compiled), then the sample.
+            for (int i = -WARM_UP; i < SAMPLE; i++) {
+                int step = i + WARM_UP;
+                boolean start = i == 0;
+                then(1, () -> {
+                    if (start) {
+                        gathering = titleFrames;
+                        collectorStart = collectorMillis();
+                    }
+                    // Down and up the three rows, a few pixels a frame.
+                    java.awt.Rectangle first = game.getTitleScreen().getRows().lineBounds(0);
+                    int span = 3 * UiText.LINE_HEIGHT;
+                    int offset = (step * 3) % (2 * span);
+                    int y = first.y + (offset < span ? offset : 2 * span - offset);
+                    game.getMouse().placeAt(first.x + 80 + step % 200, y);
+                });
+            }
+            then(1, () -> {
+                gathering = null;
+                note("on the title screen with " + game.getCharacters().size() + " characters, the mouse moving over the rows");
+                note(frameTimeSummary("AC8 title screen", titleFrames));
+                note(frameLimits("AC8 title screen", titleFrames));
+                note("AC8 title screen slowest frame: number " + (titleFrames.indexOf(java.util.Collections.max(titleFrames)) + 1)
+                        + " of " + titleFrames.size() + "; garbage collector time during the sample "
+                        + (collectorMillis() - collectorStart) + " ms");
+                FrameCapture.request("title_screen_frame_time");
+            });
+            clickButton(() -> game.getTitleScreen().getCreateButton());
+            thenWhen(() -> game.getCreationScreen() != null, 5, () -> {
+            });
+            String name = "Brannoc the Second";
+            for (int i = -WARM_UP; i < SAMPLE; i++) {
+                int step = i + WARM_UP;
+                boolean start = i == 0;
+                then(1, () -> {
+                    if (start) {
+                        gathering = creationFrames;
+                    }
+                    // A key every 6 updates: the name typed, then rubbed out, again and again.
+                    if (step % 6 == 0) {
+                        int at = (step / 6) % (2 * name.length());
+                        game.getGamePad().type(at < name.length() ? name.charAt(at) : '\b');
+                    }
+                });
+            }
+            then(1, () -> {
+                gathering = null;
+                note("on the creation screen typing \"" + name + "\" and rubbing it out (field now \""
+                        + game.getCreationScreen().getNameField().getText() + "\")");
+                note(frameTimeSummary("AC8 creation screen", creationFrames));
+                note(frameLimits("AC8 creation screen", creationFrames));
+                note("AC8 creation screen slowest frame: number " + (creationFrames.indexOf(
+                        java.util.Collections.max(creationFrames)) + 1) + " of " + creationFrames.size());
+                FrameCapture.request("title_screen_frame_time_create");
+            });
+        }
+    }
+
+    // Test only: a table dumped as CSV by an older poe_data_tools (characters.csv), read straight
+    // from the extraction folder; quoted fields may hold commas and line breaks.
+    private static final class CsvTable {
+        private static final String FOLDER = "C:/Projects/poe-extract/out/tables/data/";
+
+        private CsvTable() {
+        }
+
+        // The rows, the header first.
+        static java.util.List<java.util.List<String>> read(String table) {
+            String text;
+            try {
+                text = java.nio.file.Files.readString(java.nio.file.Path.of(FOLDER + table + ".csv"));
+            } catch (java.io.IOException e) {
+                throw new RuntimeException("Unable to read table " + table, e);
+            }
+            java.util.List<java.util.List<String>> rows = new java.util.ArrayList<>();
+            java.util.List<String> row = new java.util.ArrayList<>();
+            StringBuilder field = new StringBuilder();
+            boolean quoted = false;
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (quoted) {
+                    if (c == '"' && i + 1 < text.length() && text.charAt(i + 1) == '"') {
+                        field.append('"');
+                        i++;
+                    } else if (c == '"') {
+                        quoted = false;
+                    } else {
+                        field.append(c);
+                    }
+                } else if (c == '"') {
+                    quoted = true;
+                } else if (c == ',') {
+                    row.add(field.toString());
+                    field.setLength(0);
+                } else if (c == '\n' || c == '\r') {
+                    if (c == '\r' && i + 1 < text.length() && text.charAt(i + 1) == '\n') {
+                        i++;
+                    }
+                    row.add(field.toString());
+                    field.setLength(0);
+                    rows.add(row);
+                    row = new java.util.ArrayList<>();
+                } else {
+                    field.append(c);
+                }
+            }
+            if (!field.isEmpty() || !row.isEmpty()) {
+                row.add(field.toString());
+                rows.add(row);
+            }
+            return rows;
         }
     }
 }

@@ -156,6 +156,32 @@ public class ExileGamePad extends GamePad {
         return key;
     }
 
+    // Characters typed (the name field of the creation screen reads them); BackSpace comes as
+    // '\b' and Enter as '\n', as the window gives them.
+    private final java.util.concurrent.ConcurrentLinkedQueue<Character> typed = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+        if (e.getKeyChar() != KeyEvent.CHAR_UNDEFINED) {
+            typed.add(e.getKeyChar());
+        }
+    }
+
+    // Scripted runs: a character typed, as the keyboard gives it.
+    public void type(char character) {
+        typed.add(character);
+    }
+
+    // The characters typed since the last call, in order.
+    public String takeTyped() {
+        StringBuilder text = new StringBuilder();
+        Character next;
+        while ((next = typed.poll()) != null) {
+            text.append(next);
+        }
+        return text.toString();
+    }
+
     @Override
     public synchronized void press(int keyCode) {
         if (keyCode == swallowedKey) {

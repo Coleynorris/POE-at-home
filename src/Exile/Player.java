@@ -224,8 +224,9 @@ public class Player extends Creature implements Damageable {
         return skillBar;
     }
 
-    // The character has no name of its own yet (no character creation screen).
-    private static final String NAME = "Exile";
+    // The name of a character made without the creation screen (capture runs that start in a zone).
+    private static final String DEFAULT_NAME = "Exile";
+    private String name = DEFAULT_NAME;
     private static final String TESTING_ATTRIBUTES = "testing:attributes";
     private static final String TESTING_RESISTANCES = "testing:resistances";
     private static final int LEVEL_UP_MESSAGE_UPDATES = 4 * UPDATES_PER_SECOND;
@@ -597,7 +598,12 @@ public class Player extends Creature implements Damageable {
     }
 
     public String getName() {
-        return NAME;
+        return name;
+    }
+
+    // The name typed on the creation screen.
+    public void setName(String name) {
+        this.name = name;
     }
 
     // Comes back to life at (x, y) with full life and mana. Flask charges and experience
@@ -1522,7 +1528,7 @@ public class Player extends Creature implements Damageable {
     // its name and class), the same every time after.
     public VendorStock getWeaponStock() {
         if (weaponStock == null) {
-            weaponStock = new VendorStock(level, (NAME + "|" + characterClass.name()).hashCode());
+            weaponStock = new VendorStock(level, (name + "|" + characterClass.name()).hashCode());
         }
         return weaponStock;
     }

@@ -1,0 +1,16 @@
+# The texts and start values the character creation screen shows for each class, from PoE 1's
+# Characters table (dumped with poe_data_tools, T:characters rows 0-6), in the order of the game's
+# creation screen. Fields are separated by tabs.
+#
+# class <Name> <row> <TraitDescription> <BaseMaxLife> <BaseMaxMana> <BaseStrength> <BaseDexterity>
+#       <BaseIntelligence> <Description>
+#   Description is the table's text as it is, each line break written \n: the table separates
+#   its paragraphs with a line holding one space ("\n \n"). Some lines end with a space in the
+#   table (Ranger, Templar); it is kept.
+class	Marauder	0	Traits: Strength, Melee	38	34	32	14	14	Do you think you are savage enough to face the land of the damned, Marauder?\n \nWe offered you truth yet still you clasped your superstitious lies. We offered you service, yet you wasted your strength in defiance.\n \nWraeclast offers you something else: an education in true savagery.
+class	Ranger	3	Traits: Dexterity, Ranged	38	34	14	32	14	Swift and silent you stole the bounty of others. \n \nA crow that plunders our crops. A stray dog that slaughters our sheep. \n \nOriath is a land of men, not animals. Think on that, Ranger, when Wraeclast shows you how to truly live like an animal.
+class	Witch	1	Traits: Intelligence, Spells	38	34	14	14	32	Why do the keen of mind seek to satiate their curiosity in darkness and depravity?\n \nInnocence is our Father, Oriath is our Mother. When a daughter strays from the light, she makes herself an orphan.\n \nLearn well the lessons that Wraeclast will teach you, Witch. It is your only hope of finding your way home.
+class	Duelist	4	Traits: Strength, Dexterity	38	34	23	23	14	You were born to be swift and strong. What did you do with your gifts, Duelist? You squandered them on self-indulgence.\n \nSin has led you here, your path inked in the blood of gratuitous murder.\n \nYou have betrayed the Grand Arena. Now Wraeclast shall be your audience... and your foe.
+class	Templar	6	Traits: Strength, Intelligence	38	34	23	14	23	You swore, sinew and soul, to serve God and the Order of the Templar. For years you built a life upon Faith, only to smite it asunder with one sinful blow. \n \nAnd is that not the greatest folly of all? To lose Faith when it's all you have left?\n \nYou were once the chosen of God. A Templar. You are now the chosen of Wraeclast. An exile.
+class	Shadow	5	Traits: Dexterity, Intelligence	38	34	14	23	23	You were born with quickness of body and sharpness of mind. How have you paid for these gifts? With innocent blood.\n \nYours is a predatory profession. The business of butchery. You have stolen many a life to fill your purse.\n \nNow you will earn your redemption in Wraeclast.
+class	Scion	2	Traits: Strength, Dexterity, Intelligence	38	34	20	20	20	A Scion is perfection in mind, body, and grace. The crowning glory of our civilization, offering us hope, offering us light.\n \nBut you gave us only murder and darkness.\n \nMay Wraeclast embrace you as we cannot, for your very presence has become too painful to bear.

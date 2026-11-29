@@ -253,6 +253,11 @@ public class ZoneScene extends Scene {
     private EscapeMenu escapeMenu;
     // Updates of this zone so far (capture runs check the world keeps running under the menu).
     private int updateCount;
+    // Test hooks: zones made, zones loaded and not unloaded (a zone loads on the loader thread),
+    // and monster updates of all zones.
+    private static final java.util.concurrent.atomic.AtomicInteger ZONES_MADE = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger ZONES_ALIVE = new java.util.concurrent.atomic.AtomicInteger();
+    private static long monsterUpdates;
     // The world panel (U): the act's map with the quest journal under it, and the character's
     // quest flags it reads.
     private final QuestFlags questFlags;
@@ -434,6 +439,7 @@ public class ZoneScene extends Scene {
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
                      ExileGamePad gamePad, MouseController mouse, Player player, Stash stash, Minimap minimap,
                      OverlayMap overlayMap) {
+        ZONES_MADE.incrementAndGet();
         this.player = player;
         this.stash = stash;
         this.minimap = minimap;
@@ -557,10 +563,12 @@ public class ZoneScene extends Scene {
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
         // Its picture is made now, under the loading screen.
         areaBanner.show(area.getName());
+        ZONES_ALIVE.incrementAndGet();
     }
 
     @Override
     public void unload() {
+        ZONES_ALIVE.decrementAndGet();
         // Stops a key box waiting for a key: the next zone makes its own screen.
         keyBindingPanel.close();
         minimap.forget();
@@ -681,6 +689,7 @@ public class ZoneScene extends Scene {
                 // A Sand Spitter's spit leaves at its attack's hit moment; it flies from the next update.
                 monster.releaseShots(effects);
                 monster.update();
+                monsterUpdates++;
             }
         }
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
@@ -2021,6 +2030,26 @@ public class ZoneScene extends Scene {
     // True once after the menu's Exit Game was clicked (the game then stops).
     public boolean takeExitRequest() {
         return escapeMenu.takeExitRequest();
+    }
+
+    // True once after the menu's Exit to Character Selection was clicked.
+    public boolean takeCharacterSelectionRequest() {
+        return escapeMenu.takeCharacterSelectionRequest();
+    }
+
+    // Zones made since the game started, and zones loaded and not unloaded yet (test hooks:
+    // the title screen runs with no zone).
+    public static int getZonesMade() {
+        return ZONES_MADE.get();
+    }
+
+    public static int getZonesAlive() {
+        return ZONES_ALIVE.get();
+    }
+
+    // Monster updates of every zone since the game started (test hook).
+    public static long getMonsterUpdates() {
+        return monsterUpdates;
     }
 
     // Updates of this zone since it was loaded.
