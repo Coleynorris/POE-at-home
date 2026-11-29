@@ -1189,7 +1189,7 @@ Rules for every item of this phase:
 
 ### Phase S — Saving, sound, last checks
 
-- [ ] S01 Save and load the character (one basic JSON file per character, OD8)
+- [x] S01 Save and load the character (one basic JSON file per character, OD8) (agent loop, 2026-11-28)
   - Game: everything about the character is kept between sessions: class, name, level, experience, passive
     tree, items with sockets and gems (level and experience), flasks, stash, quest flags, waypoints.
     Zone instances are not kept. A character that logs in appears in the town.
