@@ -259,6 +259,9 @@ public class ZoneScene extends Scene {
     // The quest tracker and objective banner (kept by the game session), and its switch (V).
     private final QuestTracker questTracker;
     private boolean questTrackerWasPressed;
+    // The area's name shown large for a few seconds on every arrival (each arrival is a new
+    // ZoneScene loaded): not again on a panel opening or a checkpoint resurrection.
+    private final AreaBanner areaBanner = new AreaBanner();
     // Updates until the next look for a living Hillock near the player.
     private int questCheckIn;
     private PassiveTreeScreen treeScreen;
@@ -542,6 +545,8 @@ public class ZoneScene extends Scene {
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
+        // Its picture is made now, under the loading screen.
+        areaBanner.show(area.getName());
     }
 
     @Override
@@ -675,6 +680,7 @@ public class ZoneScene extends Scene {
         updateExitLocks();
         // After every flag this update may have set: the tracker sees them this frame.
         questTracker.update(1 / UPDATES_PER_SECOND);
+        areaBanner.update();
         camera.centerOn(player.getFeetX(), player.getFeetY());
         // Monsters, projectiles and ground items added or removed during this update join or
         // leave now, once, after every loop over them is done.
@@ -3908,6 +3914,10 @@ public class ZoneScene extends Scene {
             levelUpBelow = Math.max(levelUpBelow, hud.bossBarBottom() + LEVEL_UP_UNDER_BOSS_BAR);
         }
         hud.setLevelUpBelow(levelUpBelow);
+        // The area's name after an arrival: over the world and the overlay map, under the HUD's
+        // frames and every window. It moves itself clear of the objective banner, never the
+        // other way round. Under the see-through talk window it is left out (as the NPCs' labels).
+        areaBanner.draw(canvas, bannerShown ? objectiveBannerBox() : null, talkPanel.bounds());
         // The objective banner stays at one place, as in the game: over the world, under the
         // HUD's frames and every window (the inventory too).
         hud.drawQuestBanner(canvas, questTracker, BANNER_TOP);
@@ -4047,6 +4057,17 @@ public class ZoneScene extends Scene {
 
     public QuestTracker getQuestTracker() {
         return questTracker;
+    }
+
+    // The area name banner (capture scenarios: its text, opacity, updates left, drawn box).
+    public AreaBanner getAreaBanner() {
+        return areaBanner;
+    }
+
+    // The objective banner's plate on the screen (it shows from BANNER_TOP, centred).
+    public Rectangle objectiveBannerBox() {
+        return new Rectangle((Config.GAME_WIDTH - hud.bannerWidth()) / 2, BANNER_TOP, hud.bannerWidth(),
+                hud.bannerHeight());
     }
 
     // The exit label's box as last drawn (null: the mouse is not on an exit), and the key help
@@ -4270,8 +4291,10 @@ public class ZoneScene extends Scene {
             avoid.add(new Rectangle(0, CLOSED_LINE_BASELINE - TITLE_SIZE, Config.GAME_WIDTH, lines * (TITLE_SIZE + 8) + 4));
         }
         if (questTracker.getBanner() != null) {
-            avoid.add(new Rectangle((Config.GAME_WIDTH - hud.bannerWidth()) / 2, BANNER_TOP, hud.bannerWidth(),
-                    hud.bannerHeight()));
+            avoid.add(objectiveBannerBox());
+        }
+        if (areaBanner.isVisible() && areaBanner.getLastBox() != null && !areaBanner.isLastHidden()) {
+            avoid.add(areaBanner.getLastBox());
         }
         int gap = EXIT_LABEL_FROM_CURSOR;
         int[][] corners = {{gap, -gap - height}, {gap, gap}, {-gap - width, -gap - height}, {-gap - width, gap}};

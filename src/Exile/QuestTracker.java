@@ -119,6 +119,11 @@ public class QuestTracker {
         queued.add(request);
     }
 
+    // Test hook: asks for a banner with this text, as a quest's new state would.
+    public void showBanner(String name, String message) {
+        request(new Banner(name, message));
+    }
+
     private void start(Banner next) {
         banner = next;
         bannerTime = 0;
