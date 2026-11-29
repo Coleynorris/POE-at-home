@@ -186,6 +186,48 @@ public class Canvas {
                 null);
     }
 
+    // Draws one part of an image stretched along the line from (x1, y1) to (x2, y2) and turned
+    // to its angle: the part's width runs along the line, its height (thickness pixels) across,
+    // centred on the line. Smoothed (bilinear), as a turned picture is jagged otherwise.
+    public void drawImageAlong(Image image, Rectangle source, double x1, double y1, double x2, double y2,
+                               double thickness) {
+        double length = Math.hypot(x2 - x1, y2 - y1);
+        if (length < 0.5 || source.width <= 0 || source.height <= 0) {
+            return;
+        }
+        java.awt.geom.AffineTransform oldTransform = graphics.getTransform();
+        Object oldInterpolation = smooth();
+        graphics.translate(x1, y1);
+        graphics.rotate(Math.atan2(y2 - y1, x2 - x1));
+        graphics.translate(0, -thickness / 2);
+        graphics.scale(length / source.width, thickness / source.height);
+        graphics.drawImage(image, 0, 0, source.width, source.height,
+                source.x, source.y, source.x + source.width, source.y + source.height, null);
+        graphics.setTransform(oldTransform);
+        restoreInterpolation(oldInterpolation);
+    }
+
+    // Draws an image placed by a transform (moved, turned, scaled), only inside the clip shape.
+    public void drawImage(Image image, java.awt.geom.AffineTransform transform, Shape clip) {
+        Shape oldClip = graphics.getClip();
+        Object oldInterpolation = smooth();
+        graphics.clip(clip);
+        graphics.drawImage(image, transform, null);
+        graphics.setClip(oldClip);
+        restoreInterpolation(oldInterpolation);
+    }
+
+    private Object smooth() {
+        Object old = graphics.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        return old;
+    }
+
+    private void restoreInterpolation(Object old) {
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                old != null ? old : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+    }
+
     // Shifts everything drawn afterwards by (dx, dy). Used by Camera to draw the world.
     public void translate(int dx, int dy) {
         graphics.translate(dx, dy);

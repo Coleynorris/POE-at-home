@@ -6,6 +6,9 @@ import Engine.ImageLoader;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
 import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
 import java.awt.image.RescaleOp;
@@ -19,7 +22,9 @@ import java.util.Set;
 // The passive skill tree screen (P), drawn full screen over the game with the game's own
 // pictures: the points bar (unspent passive points, and refund points on a second bar under it),
 // group backgrounds, class start medallions, node frames (normal, notable,
-// keystone, jewel socket; each plain / can be taken / taken) and every node's icon.
+// keystone, jewel socket; each plain / can be taken / taken), every node's icon, the links (the
+// game's strand and ring pictures, in its three looks) and the player's attributes in the
+// sockets of the class medallion.
 //   left click a node:    takes it, and every node on the shortest way to it, if there are
 //                         enough points (the way is shown while hovering)
 //   right click a node:   gives it back for one refund point (if nothing taken depends on it)
@@ -53,14 +58,44 @@ public class PassiveTreeScreen {
             "JewelSocketNormal", "JewelSocketCanAllocate", "JewelSocketActive",
             "GroupBackgroundSmall", "GroupBackgroundMedium", "GroupBackgroundLargeHalf",
             "StartNodeBackgroundInactive", "StartNode_str", "StartNode_dex", "StartNode_int",
-            "StartNode_strdex", "StartNode_strint", "StartNode_dexint", "StartNode_strdexint"};
+            "StartNode_strdex", "StartNode_strint", "StartNode_dexint", "StartNode_strdexint",
+            "LineNormal", "LineIntermediate", "LineActive", "LineActiveBlue",
+            "CurvesNormal", "CurvesIntermediate", "CurvesActive", "CurvesActiveBlue"};
+    // The looks of a link, as named in the game's pictures (PassiveSkillScreenLine<look> and
+    // PassiveSkillScreenCurves<look>): not taken, one end taken and the other can be taken now,
+    // both ends taken. The way to the hovered node uses the blue Active pictures (the brightest
+    // blue strand, so the way reads clearly over the tree).
+    public static final String NORMAL = "Normal";
+    public static final String INTERMEDIATE = "Intermediate";
+    public static final String ACTIVE = "Active";
+    private static final String PATH = "ActiveBlue";
+    // Links leave from under a class start: a straight link to a start begins this many tree units
+    // from its centre (the medallion's rim, measured on StartNode_str.png: radius ~123 picture
+    // pixels = 246 units). In the tiles the medallions are also drawn over the links.
+    private static final double START_RIM = 240;
+    // Shrunk to a few pixels across, the Active strand's thin light core and gold glow average out
+    // and it reads close to the Intermediate one: below this height (pixels) it is brightened.
+    private static final int SMALL_STRAND = 10;
+    private static final float ACTIVE_BOOST = 1.3f;
+    // The curve pictures are a quarter of the six orbit rings around their bottom right corner,
+    // at 1 game pixel per tree unit (ring radii 82 ... 846 = PassiveTree.ORBIT_RADII). An arc is
+    // the part of its ring between the two nodes: the picture turned to each quarter the arc
+    // crosses, cut to a band this many tree units on each side of the ring (the next ring is at
+    // least 80 units away).
+    private static final double RING_BAND = 35;
+    // Attribute bubbles: the medallion's own three sockets (red lower left, green lower right,
+    // blue at the top), measured on StartNode_str.png, in tree units from the start node; the
+    // disc and number sizes are in tree units too, so they scale with the zoom.
+    private static final double[][] BUBBLES = {{-120, 58}, {107, 58}, {-12, -137}};
+    private static final double BUBBLE_RADIUS = 40;
+    private static final double BUBBLE_TEXT = 50;
+    private static final Color[] BUBBLE_COLOURS = {new Color(150, 32, 22, 230), new Color(30, 120, 40, 230),
+            new Color(28, 70, 160, 230)};
+    private static final Color BUBBLE_EDGE = new Color(0, 0, 0, 160);
 
     private static final Color BACKGROUND = new Color(9, 10, 13);
-    private static final Color LINK_NORMAL = new Color(62, 54, 40);
-    private static final Color LINK_REACHABLE = new Color(120, 104, 70);
-    private static final Color LINK_TAKEN = new Color(214, 170, 82);
-    private static final Color LINK_PATH = new Color(110, 190, 255);
     private static final Color TEXT = new Color(200, 200, 200);
+    private static final Color TEXT_BRIGHT = new Color(240, 236, 226);
     private static final Color GOLD = new Color(220, 190, 130);
     private static final Color MOD = new Color(136, 136, 255);
     private static final Color GREY = new Color(150, 150, 150);
@@ -104,6 +139,10 @@ public class PassiveTreeScreen {
     private int pathVersion = -1;
     // The two lines of the points bar as last drawn (the scenarios read them).
     private List<String> lastBarLines = List.of();
+    // The bubbles as last drawn: Strength, Dexterity, Intelligence, and the start node they were
+    // drawn on (null: not drawn, the start out of view). The scenarios read them.
+    private int[] lastBubbles = new int[0];
+    private PassiveTree.Node lastBubbleNode;
 
     public PassiveTreeScreen(Player player) {
         this.player = player;
@@ -149,6 +188,20 @@ public class PassiveTreeScreen {
         Map<String, BufferedImage[]> art = new HashMap<>();
         for (String name : PICTURES) {
             BufferedImage source = ImageLoader.load(ART + name + ".png");
+            if (name.startsWith("Line") || name.startsWith("Curves")) {
+                BufferedImage[] steps = allZoomsSmooth(source);
+                if (name.endsWith("Active")) {
+                    // The strand's thickness at that zoom: the line piece's height.
+                    BufferedImage line = ImageLoader.load(ART + "LineActive.png");
+                    for (int z = 0; z < ZOOMS.length; z++) {
+                        if (line.getHeight() * ART_UNITS * ZOOMS[z] < SMALL_STRAND) {
+                            steps[z] = brightened(steps[z], ACTIVE_BOOST);
+                        }
+                    }
+                }
+                art.put(name, steps);
+                continue;
+            }
             art.put(name, allZooms(source, ART_UNITS));
             if (name.equals("GroupBackgroundLargeHalf")) {
                 art.put(name + "Flipped", allZooms(flipped(source), ART_UNITS));
@@ -249,6 +302,9 @@ public class PassiveTreeScreen {
         int originX = (int) Math.round(centreX * z - Config.GAME_WIDTH / 2.0);
         int originY = (int) Math.round(centreY * z - Config.GAME_HEIGHT / 2.0);
         drawHoveredPath(canvas, originX, originY);
+        // Over the tiles (the attributes change with gear too, not only with the tree), under
+        // the bar and the tooltip.
+        drawBubbles(canvas, originX, originY);
         drawTopBar(canvas);
         if (hovered != null && hovered.getKind() != PassiveTree.Kind.START) {
             drawTooltip(canvas, hovered, mouseX, mouseY);
@@ -303,25 +359,24 @@ public class PassiveTreeScreen {
                 default -> { }
             }
         }
+        // Links only need the tile itself plus half a strand's width around it.
+        double tileLeft = originX / z;
+        double tileTop = originY / z;
+        double tileRight = (originX + TILE) / z;
+        double tileBottom = (originY + TILE) / z;
+        for (PassiveTree.Link link : tree.getLinks()) {
+            if (crosses(link, tileLeft, tileTop, tileRight, tileBottom, 40)) {
+                drawLink(canvas, link.a(), link.b(), linkLook(link.a(), link.b()), originX, originY);
+            }
+        }
+        // The class medallions go over the links (which leave from under them, as in the game),
+        // and under the node frames.
         for (PassiveTree.Node node : tree.getNodes()) {
             if (node.getKind() == PassiveTree.Kind.START && isInside(node, left, right, top, bottom)) {
                 drawCentred(canvas, node == passives.getStart()
                         ? "StartNode_" + attributes(player.getCharacterClass()) : "StartNodeBackgroundInactive",
                         node.getX(), node.getY(), originX, originY);
             }
-        }
-        float thickness = (float) Math.max(2, 9 * z);
-        for (PassiveTree.Link link : tree.getLinks()) {
-            PassiveTree.Node a = link.a();
-            PassiveTree.Node b = link.b();
-            if ((a.getX() < left && b.getX() < left) || (a.getX() > right && b.getX() > right)
-                    || (a.getY() < top && b.getY() < top) || (a.getY() > bottom && b.getY() > bottom)) {
-                continue;
-            }
-            boolean takenA = passives.isTaken(a);
-            boolean takenB = passives.isTaken(b);
-            Color colour = takenA && takenB ? LINK_TAKEN : takenA || takenB ? LINK_REACHABLE : LINK_NORMAL;
-            drawLink(canvas, a, b, thickness, colour, originX, originY);
         }
         for (PassiveTree.Node node : tree.getNodes()) {
             if (node.getKind() != PassiveTree.Kind.START && isInside(node, left, right, top, bottom)) {
@@ -336,26 +391,50 @@ public class PassiveTreeScreen {
             return;
         }
         Set<PassiveTree.Node> path = new HashSet<>(hoveredPath);
-        float thickness = (float) Math.max(2, 9 * ZOOMS[zoom]);
+        Set<PassiveTree.Node> takenEnds = new HashSet<>();
         for (PassiveTree.Node node : hoveredPath) {
             for (PassiveTree.Node other : node.getNeighbours()) {
                 // Each link once: between two path nodes, or from the path to a taken node.
                 if ((path.contains(other) && other.getId() < node.getId()) || passives.isTaken(other)) {
-                    drawLink(canvas, node, other, thickness, LINK_PATH, originX, originY);
+                    drawLink(canvas, node, other, PATH, originX, originY);
+                    if (passives.isTaken(other) && other.getKind() != PassiveTree.Kind.START) {
+                        takenEnds.add(other);
+                    }
                 }
             }
+        }
+        // The links stay under the frames: the taken node the way leaves from is drawn again.
+        for (PassiveTree.Node node : takenEnds) {
+            drawNode(canvas, node, false, originX, originY);
         }
         for (PassiveTree.Node node : hoveredPath) {
             drawNode(canvas, node, true, originX, originY);
         }
     }
 
-    // Same group and same ring: an arc around the group's centre, as in the game.
-    // Otherwise a straight line.
-    private void drawLink(Canvas canvas, PassiveTree.Node a, PassiveTree.Node b, float thickness, Color colour,
+    // The look of the link between two nodes (NORMAL, INTERMEDIATE or ACTIVE). The class start
+    // counts as taken.
+    private String linkLook(PassiveTree.Node a, PassiveTree.Node b) {
+        boolean takenA = passives.isTaken(a);
+        boolean takenB = passives.isTaken(b);
+        if (takenA && takenB) {
+            return ACTIVE;
+        }
+        if ((takenA && passives.isReachable(b)) || (takenB && passives.isReachable(a))) {
+            return INTERMEDIATE;
+        }
+        return NORMAL;
+    }
+
+    // Same group and same ring: an arc of the game's ring picture around the group's centre.
+    // Otherwise the game's straight strand stretched from one node centre to the other (the
+    // strand is the same all along, so stretching it looks like repeating it).
+    private void drawLink(Canvas canvas, PassiveTree.Node a, PassiveTree.Node b, String look,
                           int originX, int originY) {
-        if (a.getGroup() == b.getGroup() && a.getOrbit() == b.getOrbit() && a.getOrbit() > 0) {
+        double z = ZOOMS[zoom];
+        if (isArc(a, b)) {
             PassiveTree.Group group = tree.getGroup(a.getGroup());
+            // Angles as Graphics2D measures them: counter-clockwise from 3 o'clock.
             double angleA = Math.toDegrees(Math.atan2(-(a.getY() - group.y()), a.getX() - group.x()));
             double angleB = Math.toDegrees(Math.atan2(-(b.getY() - group.y()), b.getX() - group.x()));
             double extent = angleB - angleA;
@@ -365,13 +444,121 @@ public class PassiveTreeScreen {
             while (extent < -180) {
                 extent += 360;
             }
-            double z = ZOOMS[zoom];
-            canvas.drawArcOutline(group.x() * z - originX, group.y() * z - originY,
-                    PassiveTree.ORBIT_RADII[a.getOrbit()] * z, angleA, extent, thickness, colour);
+            double centreX = group.x() * z - originX;
+            double centreY = group.y() * z - originY;
+            double ring = PassiveTree.ORBIT_RADII[a.getOrbit()] * z;
+            double outer = ring + RING_BAND * z;
+            double inner = Math.max(0, ring - RING_BAND * z);
+            Area band = new Area(new Arc2D.Double(centreX - outer, centreY - outer, outer * 2, outer * 2,
+                    angleA, extent, Arc2D.PIE));
+            band.subtract(new Area(new Ellipse2D.Double(centreX - inner, centreY - inner, inner * 2, inner * 2)));
+            BufferedImage curves = scaledArt.get("Curves" + look)[zoom];
+            // Quarter k of the circle is the picture turned k * 90 degrees clockwise; it covers
+            // the angles 90 - 90k to 180 - 90k.
+            double low = Math.min(angleA, angleA + extent);
+            double high = Math.max(angleA, angleA + extent);
+            for (int k = 0; k < 4; k++) {
+                double quarter = 90 - 90 * k;
+                if (!overlaps(low, high, quarter, quarter + 90)) {
+                    continue;
+                }
+                AffineTransform place = AffineTransform.getTranslateInstance(centreX, centreY);
+                place.rotate(k * Math.PI / 2);
+                place.translate(-curves.getWidth(), -curves.getHeight());
+                canvas.drawImage(curves, place, band);
+            }
         } else {
-            canvas.drawLine(px(a.getX(), originX), px(a.getY(), originY), px(b.getX(), originX), px(b.getY(), originY),
-                    thickness, colour);
+            BufferedImage line = scaledArt.get("Line" + look)[zoom];
+            // The piece's first and last columns fade out: only its middle is stretched.
+            int inset = line.getWidth() > 4 ? 1 : 0;
+            double[] ends = {a.getX(), a.getY(), b.getX(), b.getY()};
+            trimAtStart(ends, a, 0);
+            trimAtStart(ends, b, 2);
+            canvas.drawImageAlong(line, new Rectangle(inset, 0, line.getWidth() - inset * 2, line.getHeight()),
+                    ends[0] * z - originX, ends[1] * z - originY, ends[2] * z - originX, ends[3] * z - originY,
+                    line.getHeight());
         }
+    }
+
+    // If the node is a class start, moves its end of the line (ends[at], ends[at + 1]) to the
+    // medallion's rim, toward the other end. The hovered way is drawn over the tiles, so this is
+    // what keeps it off the medallion.
+    private static void trimAtStart(double[] ends, PassiveTree.Node node, int at) {
+        if (node.getKind() != PassiveTree.Kind.START) {
+            return;
+        }
+        int other = 2 - at;
+        double dx = ends[other] - ends[at];
+        double dy = ends[other + 1] - ends[at + 1];
+        double length = Math.hypot(dx, dy);
+        double cut = Math.min(START_RIM, length);
+        if (length > 0) {
+            ends[at] += dx / length * cut;
+            ends[at + 1] += dy / length * cut;
+        }
+    }
+
+    private static boolean isArc(PassiveTree.Node a, PassiveTree.Node b) {
+        return a.getGroup() == b.getGroup() && a.getOrbit() == b.getOrbit() && a.getOrbit() > 0;
+    }
+
+    // True if the angle ranges (degrees) overlap, one turn either way included.
+    private static boolean overlaps(double low, double high, double from, double to) {
+        for (int turn = -720; turn <= 720; turn += 360) {
+            if (low < to + turn && high > from + turn) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True if the link (its ring's box for an arc) comes within margin tree units of the box.
+    private boolean crosses(PassiveTree.Link link, double left, double top, double right, double bottom,
+                            double margin) {
+        PassiveTree.Node a = link.a();
+        PassiveTree.Node b = link.b();
+        double minX = Math.min(a.getX(), b.getX());
+        double maxX = Math.max(a.getX(), b.getX());
+        double minY = Math.min(a.getY(), b.getY());
+        double maxY = Math.max(a.getY(), b.getY());
+        if (isArc(a, b)) {
+            PassiveTree.Group group = tree.getGroup(a.getGroup());
+            double radius = PassiveTree.ORBIT_RADII[a.getOrbit()];
+            minX = Math.min(minX, group.x() - radius);
+            maxX = Math.max(maxX, group.x() + radius);
+            minY = Math.min(minY, group.y() - radius);
+            maxY = Math.max(maxY, group.y() + radius);
+        }
+        return maxX >= left - margin && minX <= right + margin && maxY >= top - margin && minY <= bottom + margin;
+    }
+
+    // The player's Strength, Dexterity and Intelligence (the character panel's totals) in the
+    // three sockets of the class medallion. Only on the player's own start.
+    private void drawBubbles(Canvas canvas, int originX, int originY) {
+        PassiveTree.Node start = passives.getStart();
+        double z = ZOOMS[zoom];
+        int radius = (int) Math.round(BUBBLE_RADIUS * z);
+        int x = px(start.getX(), originX);
+        int y = px(start.getY(), originY);
+        int reach = (int) Math.round(200 * z);
+        if (x < -reach || y < -reach || x > Config.GAME_WIDTH + reach || y > Config.GAME_HEIGHT + reach) {
+            lastBubbleNode = null;
+            return;
+        }
+        Stats stats = player.getStats();
+        int[] values = {stats.getInt(Stat.STRENGTH), stats.getInt(Stat.DEXTERITY), stats.getInt(Stat.INTELLIGENCE)};
+        canvas.setFontSize(Math.max(1, (int) Math.round(BUBBLE_TEXT * z)));
+        for (int i = 0; i < 3; i++) {
+            int bx = x + (int) Math.round(BUBBLES[i][0] * z);
+            int by = y + (int) Math.round(BUBBLES[i][1] * z);
+            canvas.drawCircle(bx - radius - 1, by - radius - 1, radius * 2 + 2, BUBBLE_EDGE);
+            canvas.drawCircle(bx - radius, by - radius, radius * 2, BUBBLE_COLOURS[i]);
+            String text = String.valueOf(values[i]);
+            int baseline = by + (canvas.getTextAscent() - canvas.getTextDescent()) / 2;
+            shadowed(canvas, text, bx - canvas.getTextWidth(text) / 2, baseline, TEXT_BRIGHT, Math.max(1, radius / 8));
+        }
+        lastBubbles = values;
+        lastBubbleNode = start;
     }
 
     private void drawNode(Canvas canvas, PassiveTree.Node node, boolean onPath, int originX, int originY) {
@@ -505,17 +692,38 @@ public class PassiveTreeScreen {
         return steps;
     }
 
+    // Like allZooms, but shrunk by halves first: one bicubic step to a small zoom skips most
+    // pixels of the thin rings and strands, and they come out dotted.
+    private static BufferedImage[] allZoomsSmooth(BufferedImage source) {
+        BufferedImage[] steps = new BufferedImage[ZOOMS.length];
+        for (int z = 0; z < ZOOMS.length; z++) {
+            int width = Math.max(1, (int) Math.round(source.getWidth() * ART_UNITS * ZOOMS[z]));
+            int height = Math.max(1, (int) Math.round(source.getHeight() * ART_UNITS * ZOOMS[z]));
+            BufferedImage image = source;
+            while (image.getWidth() / 2 >= width && image.getHeight() / 2 >= height) {
+                image = ImageLoader.scaled(image, image.getWidth() / 2, image.getHeight() / 2);
+            }
+            steps[z] = ImageLoader.scaled(image, width, height);
+        }
+        return steps;
+    }
+
     private static BufferedImage scale(BufferedImage source, double factor) {
         return ImageLoader.scaled(source, Math.max(1, (int) Math.round(source.getWidth() * factor)),
                 Math.max(1, (int) Math.round(source.getHeight() * factor)));
     }
 
     private static BufferedImage darkened(BufferedImage image) {
+        return brightened(image, 0.42f);
+    }
+
+    // The colours times a factor (above 1 brighter, below 1 darker), alpha kept.
+    private static BufferedImage brightened(BufferedImage image, float factor) {
         BufferedImage copy = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = copy.createGraphics();
         g.drawImage(image, 0, 0, null);
         g.dispose();
-        RescaleOp op = new RescaleOp(new float[]{0.42f, 0.42f, 0.42f, 1f}, new float[4], null);
+        RescaleOp op = new RescaleOp(new float[]{factor, factor, factor, 1f}, new float[4], null);
         return ImageLoader.toCompatibleImage(op.filter(copy, null));
     }
 
@@ -571,7 +779,60 @@ public class PassiveTreeScreen {
     }
 
     private static void shadowed(Canvas canvas, String text, int x, int y, Color colour) {
-        canvas.drawString(x + 2, y + 2, text, SHADOW);
+        shadowed(canvas, text, x, y, colour, 2);
+    }
+
+    private static void shadowed(Canvas canvas, String text, int x, int y, Color colour, int offset) {
+        canvas.drawString(x + offset, y + offset, text, SHADOW);
         canvas.drawString(x, y, text, colour);
+    }
+
+    // For the scenarios: the bubbles' numbers (Strength, Dexterity, Intelligence) as last drawn,
+    // and the start node they were drawn on (null if they weren't drawn last frame).
+    public int[] getLastBubbles() {
+        return lastBubbles.clone();
+    }
+
+    public PassiveTree.Node getLastBubbleNode() {
+        return lastBubbleNode;
+    }
+
+    // For the scenarios: shows the tree at a zoom step (0-7), centred on a tree point.
+    public void showAt(int zoomStep, double treeX, double treeY) {
+        zoom = Math.max(0, Math.min(ZOOMS.length - 1, zoomStep));
+        centreX = treeX;
+        centreY = treeY;
+        clampCentre();
+    }
+
+    public double getZoom() {
+        return ZOOMS[zoom];
+    }
+
+    // The links inside the current view, by look (the same rule the drawing uses), and the
+    // links with both ends taken / exactly one end taken counted straight from the taken nodes.
+    public Map<String, Integer> countLinksInView() {
+        double z = ZOOMS[zoom];
+        double left = centreX - Config.GAME_WIDTH / 2.0 / z;
+        double right = centreX + Config.GAME_WIDTH / 2.0 / z;
+        double top = centreY - Config.GAME_HEIGHT / 2.0 / z;
+        double bottom = centreY + Config.GAME_HEIGHT / 2.0 / z;
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String look : List.of(ACTIVE, INTERMEDIATE, NORMAL, "both ends taken", "one end taken")) {
+            counts.put(look, 0);
+        }
+        for (PassiveTree.Link link : tree.getLinks()) {
+            if (!crosses(link, left, top, right, bottom, 0)) {
+                continue;
+            }
+            counts.merge(linkLook(link.a(), link.b()), 1, Integer::sum);
+            int ends = (passives.isTaken(link.a()) ? 1 : 0) + (passives.isTaken(link.b()) ? 1 : 0);
+            if (ends == 2) {
+                counts.merge("both ends taken", 1, Integer::sum);
+            } else if (ends == 1) {
+                counts.merge("one end taken", 1, Integer::sum);
+            }
+        }
+        return counts;
     }
 }
