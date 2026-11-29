@@ -795,7 +795,7 @@ target and the same use with one fitting support linked.
   - Matches when: screenshots with the overlay on (the beach's explored strip across the screen, HUD still
     readable) and off; `notes.txt` logs the toggle.
   - Needs: nothing.
-- [ ] G02 Area name and level when entering a zone
+- [x] G02 Area name and level when entering a zone (agent loop, 2026-11-28)
   - Game: on arrival the area's name shows in large letters for a few seconds; the top right shows the
     area name and, with the overlay map, "Monster Level: N". **UNVERIFIED** placement and timing (about
     3 s, upper middle).
