@@ -1211,7 +1211,7 @@ Rules for every item of this phase:
     as S02.
   - Matches when: `notes.txt` logs each sound event fired in a 60 s fight.
   - Needs: S02.
-- [ ] S04 Check every number against the tables (replaces the old "balancing pass")
+- [x] S04 Check every number against the tables (replaces the old "balancing pass") (agent loop, 2026-11-29)
   - Game: there is nothing to balance by hand: every value comes from a table row.
   - Values: one scenario that walks the data files (monsters, gems, flasks, item bases, quests) and prints
     each value next to the table value read at build time.
