@@ -231,6 +231,7 @@ The planner takes the first unchecked item of this list that doesn't wait for th
 **Needs** something not done yet, the needed item comes first, wherever it is in the steps, unless it is
 paused.
 
+0. Playtest bugs first (user, 2026-11-29): C11, C10, C12.
 1. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
 2. The Strand: C01, C02, C09.
 3. Town systems: D06, D07, D08, D09, D10, D11, D12.
@@ -466,7 +467,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
 - [x] C08 Zone exits: walk into the next zone, arrive at the matching entrance (agent loop, 2026-11-20)
   - Game: an exit shows the next area's name when hovered; clicking it walks there and loads the next area;
     the player arrives at the door that leads back. The gate from The Twilight Strand to the town is closed
-    until Hillock is dead, and the Strand cannot be entered again from the town.
+    until Hillock is dead, and the Strand cannot be entered again from the town (reversed by C11).
   - Values: `E` tiles get a target area id in the map's `.properties`; loading screen picture per area:
     T:worldareas `LoadingScreens` (`Act1.dds`, town `LionEyesWatch.dds`); the Strand has the area mod
     `MapNoPortals` (r5). When the gate opens the gatekeeper calls "You finally got the biggun!" (W:Hillock).
@@ -483,6 +484,46 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: before and after screenshots of the same three places (start, mid beach, Hillock's gate)
     show weeds in colour, obstacles as objects, cliffs with a lit top and dark side.
   - Needs: nothing.
+- [ ] C10 [ART] Zone exits drawn in the world (playtest bug, user 2026-11-29)
+  - Game: every area transition is a visible object on the ground: the Strand's gate past Hillock, and in
+    Lioneye's Watch the way down to the beach and the path up to The Coast. The player sees where an exit is
+    without hovering. Today an exit is only invisible `E` tiles: a label on hover and a diamond on the
+    overlay map (C08), nothing in the world.
+  - Values: the transition objects and their art from the game files (T:areatransitioninfo, the area's
+    `.tgr`/doodad data, rendered with the Blender pipeline as for C09); where no game art is found, say so
+    in the spec and mark it **UNVERIFIED**. Each object stands on its exit's tiles (ZoneMap.Exit centre) and
+    is drawn in the world layer, sorted by depth like other objects. A closed exit (the Strand's gate while
+    Hillock lives) looks closed, and open after.
+  - Matches when: screenshots, without hovering, show the Strand's gate closed and then open after Hillock,
+    and both of the town's exits; `notes.txt` logs each exit's area, position and the art used.
+  - Needs: C08, C09.
+- [ ] C11 Walk back from Lioneye's Watch to The Twilight Strand (playtest bug, user 2026-11-29)
+  - Game: the town's beach exit leads back to The Twilight Strand. Today `lioneyes_watch.properties` sets
+    `exitNoReturn.1_1_1=true` (from a wiki reading marked unverified in C08), and The Coast has no map yet,
+    so a player who enters the town is stuck there with no usable exit.
+  - Values: T:worldareas r4 (1_1_town) `Connections` lists 1_1_1, as `resources/areas/act1.areas` does;
+    game data beats the wiki. Remove the no-return mark; the player arrives at the Strand's gate (the
+    entrance that leads back to town), in the same instance within 10 minutes (D13). Hillock stays dead and
+    the gate stays open on return. Check W:Lioneye's_Watch / W:The_Twilight_Strand through web-cache.py and
+    note what they say; if they contradict the table, keep the table and log it.
+  - Matches when: a scenario walks from the town's beach exit to the Strand and back to town; screenshots
+    show the player at the Strand's gate and back in town; `notes.txt` logs the area ids each way, "same
+    instance = true" and "gate open on return = true".
+  - Needs: C08, Z01-MAP.
+- [ ] C12 [ART] The waypoint in Lioneye's Watch (playtest bug, user 2026-11-29)
+  - Game: a stone ring stands in the town at the waypoint; stepping to it and clicking it opens the world
+    panel (D08 "Game" line). Today `lioneyes_watch.properties` has `waypoint=2509,2000` with the comment
+    "nothing is drawn or made there yet": only the overlay map shows its icon, the town's waypoint is
+    activated just by entering, and the panel opens only with the U key.
+  - Values: the waypoint object and its art from the game files (rendered with the Blender pipeline, as
+    for C09), placed at the map's `waypoint=` mark; hover shows "Waypoint"; a click walks the player to it
+    and opens the world panel; it blocks walking like other solid objects. Any value not in the tables
+    (ring size on screen, glow) is **UNVERIFIED**. The same object is used later by every area that has a
+    waypoint (Z02-MAP onward).
+  - Matches when: screenshots show the ring in town, the hover label, and the world panel opened by
+    clicking it; `notes.txt` logs the ring's position equal to the `waypoint=` mark and "panel opened by
+    click = true".
+  - Needs: D08, Z01-MAP.
 
 ### Phase D — Town systems (each can be shown by a scenario that opens the panel)
 
