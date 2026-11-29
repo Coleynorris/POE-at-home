@@ -49,6 +49,7 @@ public class ExileGame extends Game {
     private OverlayMap overlayMap;
     private boolean overlayWasPressed;
     private boolean quitWasPressed;
+    private boolean stopped;
     // Scripted screenshot run (only with -Dcapture.dir, see Engine.FrameCapture).
     private CaptureScenario captureScenario;
     private int updatesInZone = -1;
@@ -110,20 +111,24 @@ public class ExileGame extends Game {
     @Override
     public void update() {
         frameStart = System.nanoTime();
-        // Escape quits, unless it closes the key binding screen. Once per press, so the
-        // press that closed the screen doesn't quit on the next update.
+        // Escape closes the open panel or opens the menu (ZoneScene.takeEscape); it never
+        // quits. Once per press, so a held key doesn't close one panel after another.
         boolean quitPressed = gamePad.isQuitPressed();
-        if (quitPressed && !quitWasPressed) {
-            ZoneScene zone = getCurrentZone();
-            if (zone == null || !zone.takeEscape()) {
-                stop();
-            }
+        if (quitPressed && !quitWasPressed && getCurrentZone() != null) {
+            getCurrentZone().takeEscape();
         }
         quitWasPressed = quitPressed;
         updateToggles();
         scenes.update();
-        // A zone exit the player reached: on to the area behind it, at its entrance back.
         ZoneScene zone = getCurrentZone();
+        // The menu's Exit Game: nothing is saved yet (S01).
+        if (zone != null && zone.takeExitRequest()) {
+            System.out.println("Exit Game chosen in the menu: the game stops");
+            FrameCapture.note("exit requested");
+            stop();
+            return;
+        }
+        // A zone exit the player reached: on to the area behind it, at its entrance back.
         String travel = zone == null ? null : zone.takeTravelRequest();
         if (travel != null) {
             enter(travel, false, zone.getArea().getId());
@@ -156,7 +161,13 @@ public class ExileGame extends Game {
         if (captureScenario != null && captureScenario.takeStop()) {
             return;
         }
+        stopped = true;
         super.stop();
+    }
+
+    // True once the game was told to stop (capture runs check Escape no longer quits).
+    public boolean isStopped() {
+        return stopped;
     }
 
     // The zone being played, or null while the loading screen shows.

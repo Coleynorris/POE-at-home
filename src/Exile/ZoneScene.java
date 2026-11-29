@@ -249,6 +249,10 @@ public class ZoneScene extends Scene {
     // The UI kit's test panel (Y), drawn over the other windows.
     private UiKitTestPanel uiKitPanel;
     private boolean uiKitWasPressed;
+    // The menu Escape opens when nothing else is open (Resume, Options, Exit...).
+    private EscapeMenu escapeMenu;
+    // Updates of this zone so far (capture runs check the world keeps running under the menu).
+    private int updateCount;
     // The world panel (U): the act's map with the quest journal under it, and the character's
     // quest flags it reads.
     private final QuestFlags questFlags;
@@ -518,6 +522,12 @@ public class ZoneScene extends Scene {
         characterPanel = new CharacterPanel(player, area.getLevel());
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
+        // Options opens the key binding screen (the game's options window, here).
+        escapeMenu = new EscapeMenu(() -> {
+            if (!keyBindingPanel.isOpen()) {
+                keyBindingPanel.toggle();
+            }
+        });
         worldPanel = new WorldPanel(questFlags, graph, cache.getWaypoints(), area.getId());
         // Its map and icons are read now, under the loading screen (once per game).
         worldPanel.prepare();
@@ -587,9 +597,12 @@ public class ZoneScene extends Scene {
     public void update() {
         java.util.Arrays.fill(stageNanos, 0);
         stageStart = System.nanoTime();
+        updateCount++;
         boolean treePressed = gamePad.isPassiveTreePressed();
         if (treePressed && !treeWasPressed) {
             treeScreen.toggle();
+            // The tree covers the whole screen: the menu would wait hidden under it.
+            escapeMenu.close();
         }
         treeWasPressed = treePressed;
         boolean levelUpPressed = gamePad.isLevelUpPressed();
@@ -817,6 +830,8 @@ public class ZoneScene extends Scene {
         }
         endStage(4);
         drawHud(canvas);
+        // The menu over every window, the HUD and the tooltips (only the loading screen covers it).
+        escapeMenu.draw(canvas, mouse.getX(), mouse.getY());
         endStage(6);
     }
 
@@ -1347,6 +1362,8 @@ public class ZoneScene extends Scene {
         vendorPanel.close();
         buyPanel.close();
         stashPanel.close();
+        // The death panel takes every click from now on.
+        escapeMenu.close();
     }
 
     // "Resurrect at Checkpoint": back at the checkpoint with full life and mana; flasks keep
@@ -1441,7 +1458,7 @@ public class ZoneScene extends Scene {
     // True if an open window covers a screen point: a click there is the window's, the
     // mouse there points at no monster or ground item.
     public boolean isOverWindow(int x, int y) {
-        return talkPanel.contains(x, y) || worldPanel.contains(x, y) || uiKitPanel.contains(x, y)
+        return escapeMenu.contains(x, y) || talkPanel.contains(x, y) || worldPanel.contains(x, y) || uiKitPanel.contains(x, y)
                 || keyBindingPanel.contains(x, y) || vendorPanel.contains(x, y) || buyPanel.contains(x, y)
                 || stashPanel.contains(x, y)
                 || inventoryPanel.contains(x, y) || characterPanel.contains(x, y);
@@ -1933,11 +1950,21 @@ public class ZoneScene extends Scene {
         return treeScreen;
     }
 
-    // Escape closes the key binding screen if it is open (then it doesn't quit the game).
+    // A new Escape press, as in PoE 1: it stops a currency orb in use, else closes one open
+    // panel (the topmost kind first, the inventory last), else opens the menu. It never quits
+    // the game. Returns true if it closed something, false if it opened the menu or did
+    // nothing (the player is dead: the death panel stays, alone).
     public boolean takeEscape() {
+        if (player.isDead()) {
+            return false;
+        }
         // Escape stops using a currency orb first (nothing is spent).
         if (inventoryPanel.isUsing()) {
             inventoryPanel.stopUsing();
+            return true;
+        }
+        if (escapeMenu.isOpen()) {
+            escapeMenu.close();
             return true;
         }
         // The sell window and the inventory beside it close together.
@@ -1971,7 +1998,34 @@ public class ZoneScene extends Scene {
             uiKitPanel.close();
             return true;
         }
+        if (treeScreen.isOpen()) {
+            treeScreen.toggle();
+            return true;
+        }
+        if (characterPanel.isOpen()) {
+            characterPanel.close();
+            return true;
+        }
+        if (inventoryPanel.isOpen()) {
+            inventoryPanel.toggle();
+            return true;
+        }
+        escapeMenu.open();
         return false;
+    }
+
+    public EscapeMenu getEscapeMenu() {
+        return escapeMenu;
+    }
+
+    // True once after the menu's Exit Game was clicked (the game then stops).
+    public boolean takeExitRequest() {
+        return escapeMenu.takeExitRequest();
+    }
+
+    // Updates of this zone since it was loaded.
+    public int getUpdateCount() {
+        return updateCount;
     }
 
     // A hit on a monster from outside the player's swing (capture scenarios), through the
@@ -2108,7 +2162,9 @@ public class ZoneScene extends Scene {
             // test panel, then the key binding screen); a click anywhere on an open window is
             // used up by it, even on its empty stone, so it never walks the player.
             // The sell window comes before the inventory: its Ctrl + click takes a bag item.
-            clickTaken = talkPanel.press(mx, my, now) || worldPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
+            // The escape menu is drawn over everything, so it is asked first; a click beside it
+            // is a normal world click and leaves it open.
+            clickTaken = escapeMenu.press(mx, my, now) || talkPanel.press(mx, my, now) || worldPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
                     || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now) || buyPanel.press(mx, my, now)
                     || stashPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
                     || isOverWindow(mx, my);
@@ -2214,6 +2270,8 @@ public class ZoneScene extends Scene {
         inventoryPanel.update();
         characterPanel.drag(mx, my, left);
         keyBindingPanel.drag(mx, my, left);
+        // The menu's button looks and releases (Resume, Options and Exit Game act on release).
+        escapeMenu.update(mx, my, left);
         // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
         uiKitPanel.update(mx, my, left, wheel);
         // The world panel's quest list selection and refusal line; its content follows the flags.
@@ -4031,7 +4089,7 @@ public class ZoneScene extends Scene {
                 "Left click (hold): move, or attack the monster clicked", "Shift: attack in place",
                 "Space: attack", "H: hurt (test)", skillKeyNames() + ": skills", "1-5: flasks", "C: character",
                 "I: inventory", "P: passive tree", "M: minimap", "Tab: overlay map", "T / J: test item / kit", "N: +1 level (test)",
-                "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: quit",
+                "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: close / menu",
                 "U: world panel", "V: quest tracker", "Y: UI test panel"}
                 : new String[] {"Click: move / attack", "Space: attack", skillKeyNames() + ": skills",
                 "1-5: flasks", "F1: all keys"};

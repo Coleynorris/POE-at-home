@@ -29,6 +29,7 @@ public class UiButton extends UiControl {
 
     private final String label;
     private final Runnable onClick;
+    private String shownLabel;
     // One picture per look, drawn when the button is made (no scaling or text while playing).
     private final BufferedImage[] looks = new BufferedImage[Look.values().length];
     private boolean enabled = true;
@@ -64,6 +65,11 @@ public class UiButton extends UiControl {
 
     public String getLabel() {
         return label;
+    }
+
+    // The label as drawn: shorter than getLabel when it had to be cut to fit (test hook).
+    public String getShownLabel() {
+        return shownLabel;
     }
 
     public void setEnabled(boolean enabled) {
@@ -161,6 +167,7 @@ public class UiButton extends UiControl {
         while (text.length() > 1 && canvas.getTextWidth(text) > width - 2 * LABEL_MARGIN) {
             text = text.substring(0, text.length() - 1);
         }
+        shownLabel = text;
         int textX = (width - canvas.getTextWidth(text)) / 2;
         FontMetrics font = graphics.getFontMetrics();
         int baseline = (height - font.getAscent() - font.getDescent()) / 2 + font.getAscent();

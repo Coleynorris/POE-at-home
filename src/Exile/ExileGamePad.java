@@ -129,7 +129,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_SPACE -> "Attack";
             case KeyEvent.VK_SHIFT -> "Stand still";
             case KeyEvent.VK_CONTROL -> "Move item (Ctrl + click)";
-            case KeyEvent.VK_ESCAPE -> "Quit";
+            case KeyEvent.VK_ESCAPE -> "Menu";
             default -> null;
         };
     }
