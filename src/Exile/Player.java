@@ -10,8 +10,14 @@ import java.util.List;
 // change any of them; the character panel shows the offence and defence ones (CharacterSheet).
 public class Player extends Creature implements Damageable {
     private static final int UPDATES_PER_SECOND = 60;
-    // World pixels per update at 100% movement speed.
-    private static final double BASE_SPEED = 4.5;
+    // World pixels per update at 100% movement speed: 420 px/s, 3.5 of the Marauder's
+    // standing heights (120 px) a second, as the level 1 Marauder walks in gameplay video
+    // (spec 079: YouTube EQYAeIBkVTA, about 440 px/s at 125 px tall). Was 4.5 (2.25 heights/s).
+    public static final double BASE_SPEED = 7.0;
+    // The player's base speed in the game files (metadata/characters/character.ot,
+    // Pathfinding base_speed); a monster's is its MonsterVarieties MovementSpeed (the
+    // Drowned's 8, row 1219), in the same unit: monsters walk at BASE_SPEED x theirs / 37.
+    public static final int BASE_SPEED_UNITS = 37;
     // Base values every character has (PoE 1). Starting life, mana and attributes come
     // from the class's row of the Characters table (CharacterClass).
     private static final double LIFE_PER_LEVEL = 12;

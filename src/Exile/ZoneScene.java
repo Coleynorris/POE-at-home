@@ -31,8 +31,10 @@ public class ZoneScene extends Scene {
     private static final double ATTACK_REACH = 130;
     // A click this close to a monster's feet also counts as a click on it (besides its body box).
     private static final double FEET_CLICK_RADIUS = 30;
-    // Fraction of the player's swing at which the blow lands.
-    private static final double HIT_MOMENT = 0.45;
+    // Fraction of the player's swing at which the blow lands: the start of frame 7 of the
+    // Marauder's 9-frame swing (marauder_attack1_unarmed), where the fist comes down on the
+    // target. At 0.45 the blow landed while the fist was still going up (spec 079).
+    static final double HIT_MOMENT = 7 / 9.0;
     // The player can't walk closer than this to a monster.
     private static final double MONSTER_SPACING = 40;
     // Largest search for the player's path (cells), and how often it is found again
@@ -325,6 +327,8 @@ public class ZoneScene extends Scene {
     private boolean swungAtTarget;
     // Plain swings started (Space, a click on a monster, Shift + click), for capture scenarios.
     private int swingCount;
+    // Their blows that came down (at HIT_MOMENT of the swing), for capture scenarios.
+    private int plainBlows;
     // Skill and attack uses refused because the zone is a town, for capture scenarios.
     private int refusedInTown;
     // Updates in which a skill key was pressed for a switched-off gem (capture scenarios), and
@@ -2599,6 +2603,7 @@ public class ZoneScene extends Scene {
                 SoundEffects.fire("swing");
             }
             if (pendingSkill == null) {
+                plainBlows++;
                 hitMonsters();
             } else {
                 release(pendingSkill, pendingStats);
@@ -2795,6 +2800,11 @@ public class ZoneScene extends Scene {
     // Plain swings started since the zone was made (capture scenarios count them).
     public int getSwingCount() {
         return swingCount;
+    }
+
+    // Blows of plain swings that came down (hit or miss) since the zone was made.
+    public int getPlainBlowCount() {
+        return plainBlows;
     }
 
     // Updates in which a skill or attack was asked for in a town and refused (capture scenarios).

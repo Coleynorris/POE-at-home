@@ -115,6 +115,8 @@ public class Monster extends Creature implements Damageable {
     private double life;
     private boolean chasing;
     private boolean hitDone;
+    // Blows that came down (at hitMoment of a swing, hit or miss), for capture scenarios.
+    private int blowCount;
     // Rest between two swings (counted from the start of a swing).
     private final Cooldown attackRest = new Cooldown();
     // What taunted it: the player's totem (Decoy Totem), while that totem stands, or the player for a
@@ -184,6 +186,7 @@ public class Monster extends Creature implements Damageable {
             double dy = aimed.getFeetY() - getFeetY();
             if (!hitDone && getStateProgress() >= hitMoment) {
                 hitDone = true;
+                blowCount++;
                 landBlow(aimed, dx, dy, Math.hypot(dx, dy));
             }
             return;
@@ -314,7 +317,9 @@ public class Monster extends Creature implements Damageable {
     }
 
     // Speed of the attack animation: magic and rare monsters swing faster (their rarity's
-    // attack speed bonus).
+    // attack speed bonus). A normal monster plays its swing at the game clip's own length
+    // (the Drowned's: 1.2 s, 72 updates), then waits out the rest of its attack time
+    // (MonsterVarieties r1219 AttackSpeed 2400 ms = 144 updates between two swings).
     protected double attackAnimationRate() {
         return attackSpeed;
     }
@@ -708,6 +713,14 @@ public class Monster extends Creature implements Damageable {
     // Updates between the starts of two swings (with its rarity's attack speed).
     public int getAttackRestUpdates() {
         return attackRestUpdates();
+    }
+
+    public int getBlowCount() {
+        return blowCount;
+    }
+
+    public double getHitMoment() {
+        return hitMoment;
     }
 
     public double getEnergyShield() {

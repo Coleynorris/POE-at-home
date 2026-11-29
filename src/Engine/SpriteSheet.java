@@ -74,6 +74,12 @@ public class SpriteSheet {
         return right < 0 ? null : new int[]{left, right};
     }
 
+    // Opacity (0 to 255) of one pixel of a frame, (x, y) from the frame's top left corner.
+    public int getAlpha(int column, int row, int x, int y) {
+        Rectangle bounds = getFrameBounds(column, row);
+        return image.getRGB(bounds.x + x, bounds.y + y) >>> 24;
+    }
+
     public Rectangle getFrameBounds(int column, int row) {
         if (column < 0 || column >= getColumns() || row < 0 || row >= getRows()) {
             throw new IndexOutOfBoundsException("No frame at column " + column + ", row " + row

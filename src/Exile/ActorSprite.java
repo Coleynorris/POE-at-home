@@ -116,6 +116,28 @@ public class ActorSprite {
         return tallestHeadHeight;
     }
 
+    // The highest and lowest mostly opaque rows of one frame (from the frame's top), as
+    // {top, bottom}, or null if the frame is empty: how tall the drawn body is in that frame.
+    public int[] getOpaqueRows(Facing facing, int frame) {
+        int top = sheet.getTopRow(frame, facing.ordinal(), OPAQUE);
+        if (top >= frameHeight) {
+            return null;
+        }
+        for (int y = frameHeight - 1; y >= top; y--) {
+            for (int x = 0; x < frameWidth; x++) {
+                if (sheet.getAlpha(frame, facing.ordinal(), x, y) >= OPAQUE) {
+                    return new int[]{top, y};
+                }
+            }
+        }
+        return null;
+    }
+
+    // True if the pixel (x, y) of a frame (from the frame's top left) is part of the body.
+    public boolean isOpaque(Facing facing, int frame, int x, int y) {
+        return sheet.getAlpha(frame, facing.ordinal(), x, y) >= OPAQUE;
+    }
+
     public void setFacing(Facing facing) {
         animation.setFacing(facing);
     }

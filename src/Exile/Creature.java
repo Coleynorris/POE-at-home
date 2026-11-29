@@ -21,8 +21,15 @@ public class Creature extends StaticActor {
     // Sprite sheets of each state, in State order (IDLE, WALK, ATTACK, FLINCH, DEATH[, SPECIAL]).
     public static final String[] ZOMBIE_SHEETS = {"poe/zombie/zombie_idle", "poe/zombie/zombie_walk1",
             "poe/zombie/zombie_attack1", "poe/zombie/zombie_flinch", "poe/zombie/zombie_death"};
-    // World pixels per update that match the walk animation without the feet sliding.
-    public static final double WALK_SPEED = 1.0;
+    // World pixels per update of a Drowned: the player's base speed scaled by the game
+    // files' speeds (MonsterVarieties r1219 MovementSpeed 8 against the player's
+    // Pathfinding base_speed 37, Player.BASE_SPEED_UNITS). Other kinds set their own.
+    public static final int DROWNED_SPEED_UNITS = 8;
+    public static final double WALK_SPEED = Player.BASE_SPEED * DROWNED_SPEED_UNITS / Player.BASE_SPEED_UNITS;
+    // A stun lasts 350 ms (TODO rule R2, poewiki "Stun"): the flinch sheet is played at the
+    // speed that fits it in that time, whatever its frame count (the Drowned's 11 frames
+    // would last 1.1 s as rendered, the Marauder's 5 frames 0.5 s).
+    public static final int STUN_UPDATES = 21;
     // How fast the facing follows a change of direction (1 = at once).
     private static final double TURN_RATE = 0.15;
     // The facing only changes once the heading is this many degrees past the middle
@@ -166,7 +173,12 @@ public class Creature extends StaticActor {
         // Through IDLE, so a flinch already playing starts over.
         setState(State.IDLE);
         setState(State.FLINCH);
-        animationRate = 1 / Math.max(1, times);
+        animationRate = flinchRate() / Math.max(1, times);
+    }
+
+    // Speed of the flinch animation that makes it last one stun (STUN_UPDATES).
+    private double flinchRate() {
+        return sprites.get(State.FLINCH).getDuration() / (double) STUN_UPDATES;
     }
 
     public void special() {
@@ -252,7 +264,7 @@ public class Creature extends StaticActor {
         }
         this.state = state;
         stateUpdates = 0;
-        animationRate = 1;
+        animationRate = state == State.FLINCH ? flinchRate() : 1;
         animationCarry = 0;
         ActorSprite sprite = sprites.get(state);
         sprite.reset();
@@ -288,6 +300,11 @@ public class Creature extends StaticActor {
 
     public int getFrameCount(State state) {
         return sprites.get(state).getFrameCount();
+    }
+
+    // The animation a state plays (capture scenarios measure its frames).
+    public ActorSprite getSprite(State state) {
+        return sprites.get(state);
     }
 
     public int getSlideSide() {
