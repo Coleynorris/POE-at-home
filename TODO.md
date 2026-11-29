@@ -1292,7 +1292,7 @@ list as allowed.
   death effects, name plates and life bars (Zombies, Drowned, Sand Spitter, Hillock, magic and rare packs)
   - Matches when: frame sequences of walking, attacking, a kill and the Hillock fight next to frames of
     the same moments; speeds measured in both (pixels per second, attacks per second).
-- [ ] QA05 The HUD: life and mana globes, flasks, skill bar, XP bar, minimap, buff icons, ground labels
+- [x] QA05 The HUD: life and mana globes, flasks, skill bar, XP bar, minimap, buff icons, ground labels (agent loop, 2026-11-29)
   of items and currency (colours, fonts, sizes)
   - Matches when: the full HUD at the same resolution next to a frame, and a ground full of labelled
     drops next to one.
