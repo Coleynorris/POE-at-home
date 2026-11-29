@@ -1196,7 +1196,7 @@ Rules for every item of this phase:
   - Matches when: a scenario saves, restarts the game and loads; `notes.txt` logs a checksum of the listed
     state before and after (equal), and the inventory screenshots match.
   - Needs: the systems to save (at least C06, D08, D10, D12).
-- [ ] S02 Music per area
+- [x] S02 Music per area (agent loop, 2026-11-28)
   - Values: T:music r4–19, one row per area, column `SoundFile` (file names without the folder): Strand,
     Coast, Tidal Island, Mud Flats = `Act1_SandBeach`; town = `Act1_Encampment`; Fetid Pool =
     `Act3_Sewers`; Submerged Passage, Flooded Depths = `Act1_Cave`; Ledge, Climb, Prisoner's Gate =
