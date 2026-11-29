@@ -23,6 +23,8 @@ public class ExileGamePad extends GamePad {
     private final int passiveTreeKey = KeyEvent.VK_P;
     private final int levelUpKey = KeyEvent.VK_N;
     private final int minimapKey = KeyEvent.VK_M;
+    // The overlay map, on Tab as in PoE (the window lets Tab through, see RenderingEngine).
+    private final int overlayMapKey = KeyEvent.VK_TAB;
     private final int keyBindingKey = KeyEvent.VK_O;
     // Testing: adds the testing kit (StartingKit.giveTesting) on top of what the player has;
     // with Shift held, puts the stash's sample items in the stash (StartingKit.fillStash).
@@ -67,6 +69,7 @@ public class ExileGamePad extends GamePad {
         bindKey(passiveTreeKey);
         bindKey(levelUpKey);
         bindKey(minimapKey);
+        bindKey(overlayMapKey);
         bindKey(keyBindingKey);
         bindKey(testingKitKey);
         bindKey(journalKey);
@@ -112,6 +115,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_N -> "Level up (test)";
             case KeyEvent.VK_O -> "Key Bindings";
             case KeyEvent.VK_M -> "Minimap";
+            case KeyEvent.VK_TAB -> "Overlay map";
             case KeyEvent.VK_F -> "Full screen";
             case KeyEvent.VK_G -> "Debug boxes";
             case KeyEvent.VK_L -> "Leave and come back";
@@ -258,6 +262,15 @@ public class ExileGamePad extends GamePad {
 
     public boolean isMinimapPressed() {
         return isKeyPressed(minimapKey);
+    }
+
+    public boolean isOverlayMapPressed() {
+        return isKeyPressed(overlayMapKey);
+    }
+
+    // The overlay map's key, for the key binding screen.
+    public int getOverlayMapKey() {
+        return overlayMapKey;
     }
 
     public boolean isReloadPressed() {

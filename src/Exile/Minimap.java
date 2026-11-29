@@ -31,8 +31,8 @@ public class Minimap {
     private static final Color MARKER = new Color(255, 255, 255);
     private static final Color MARKER_EDGE = new Color(0, 0, 0, 220);
     private static final Color MARKER_POINT = new Color(255, 240, 150);
-    private static final Color EXIT_MARK = new Color(0xFF, 0xC5, 0x3C);
-    private static final Color EXIT_EDGE = new Color(0, 0, 0, 200);
+    static final Color EXIT_MARK = new Color(0xFF, 0xC5, 0x3C);
+    static final Color EXIT_EDGE = new Color(0, 0, 0, 200);
     // Half the exit diamond's width (an 8 px diamond).
     private static final int EXIT_HALF = 4;
 
@@ -63,6 +63,11 @@ public class Minimap {
 
     public boolean isVisible() {
         return visible;
+    }
+
+    // The panel's place on the screen (the overlay map leaves it clear).
+    public static Rectangle bounds() {
+        return new Rectangle(Config.GAME_WIDTH - SIZE - MARGIN, TOP, SIZE, SIZE);
     }
 
     // Lowest screen line the minimap uses, so texts can go under it.
@@ -141,13 +146,13 @@ public class Minimap {
         graphics.fillPolygon(diamond(x, y, EXIT_HALF));
     }
 
-    private static Polygon diamond(int x, int y, int half) {
+    static Polygon diamond(int x, int y, int half) {
         return new Polygon(new int[]{x, x + half, x, x - half}, new int[]{y - half, y, y + half, y}, 4);
     }
 
     // A small bright dot with a dark outline, and an arrow 8 px long and 3 px wide from its
-    // edge toward where the player faces.
-    private void drawPlayer(Canvas canvas, int x, int y, Facing facing) {
+    // edge toward where the player faces. The overlay map (OverlayMap) uses it too.
+    static void drawPlayer(Canvas canvas, int x, int y, Facing facing) {
         double angle = Math.toRadians(facing.degrees());
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);

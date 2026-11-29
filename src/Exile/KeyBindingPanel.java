@@ -30,7 +30,11 @@ public class KeyBindingPanel extends Window {
     private static final int KEY_BOX_X = 550;
     private static final int KEY_BOX_WIDTH = 360;
     private static final int KEY_BOX_HEIGHT = 56;
-    private static final int MESSAGE_Y = ROWS_TOP + SkillBar.SLOTS * ROW_HEIGHT + 45;
+    // Under the skill rows, the game keys shown for information (not changed here): the
+    // overlay map's key.
+    private static final int FIXED_ROWS_TOP = ROWS_TOP + SkillBar.SLOTS * ROW_HEIGHT;
+    private static final int FIXED_ROW_HEIGHT = 90;
+    private static final int MESSAGE_Y = FIXED_ROWS_TOP + FIXED_ROW_HEIGHT + 45;
     // The game's panel bottom (970 x 316, two ornate bands) closes the window; the reset
     // button sits between its bands.
     private static final int BOTTOM_TOP = MESSAGE_Y + 32;
@@ -247,6 +251,7 @@ public class KeyBindingPanel extends Window {
         for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
             drawRow(canvas, bar, slot, mouseX, mouseY);
         }
+        drawFixedRow(canvas, "Overlay map", KeyEvent.getKeyText(gamePad.getOverlayMapKey()));
         if (message != null) {
             canvas.setFontSize(TEXT_SIZE);
             centred(canvas, message, x(WIDTH / 2.0), y(MESSAGE_Y), messageColour);
@@ -302,6 +307,24 @@ public class KeyBindingPanel extends Window {
             centred(canvas, bar.getKeyName(slot), box.x + box.width / 2, box.y + box.height / 2 + KEY_SIZE / 3,
                     Color.WHITE);
         }
+    }
+
+    // A game key's row: its action's name and its key in a box like the skills' (the box
+    // takes no click: these keys are fixed).
+    private void drawFixedRow(Canvas canvas, String action, String key) {
+        int middle = y(FIXED_ROWS_TOP + FIXED_ROW_HEIGHT / 2.0);
+        canvas.setFontSize(TEXT_SIZE);
+        shadowed(canvas, action, x(NAME_X), middle + TEXT_SIZE / 3, LABEL);
+        int boxTop = middle - keyBox.getHeight() / 2;
+        canvas.drawImage(keyBox, x(KEY_BOX_X), boxTop);
+        canvas.setFontSize(KEY_SIZE);
+        centred(canvas, key, x(KEY_BOX_X) + keyBox.getWidth() / 2, boxTop + keyBox.getHeight() / 2 + KEY_SIZE / 3,
+                Color.WHITE);
+    }
+
+    // The overlay map's line as the panel shows it, e.g. "Overlay map  Tab" (test hook).
+    public String overlayMapLine() {
+        return "Overlay map  " + KeyEvent.getKeyText(gamePad.getOverlayMapKey());
     }
 
     private static void centred(Canvas canvas, String text, int centreX, int baseline, Color colour) {

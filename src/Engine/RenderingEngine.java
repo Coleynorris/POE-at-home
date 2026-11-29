@@ -24,6 +24,8 @@ public class RenderingEngine {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.BLACK);
         mainPanel.setFocusable(true);
+        // Tab reaches the key listeners (a game key), instead of moving the focus.
+        mainPanel.setFocusTraversalKeysEnabled(false);
         mainPanel.setDoubleBuffered(true);
         screen.setPanel(mainPanel);
     }

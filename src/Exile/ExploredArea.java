@@ -38,6 +38,17 @@ public class ExploredArea {
     private long exitColumns;
     private long exitRows;
     private int exitCount;
+    // The block of tiles revealed since the last takeRevealed (end excluded; empty when
+    // fromColumn > toColumn), so the overlay map scales only that part again.
+    private int revealedFromColumn = Integer.MAX_VALUE;
+    private int revealedFromRow = Integer.MAX_VALUE;
+    private int revealedToColumn = Integer.MIN_VALUE;
+    private int revealedToRow = Integer.MIN_VALUE;
+    // The block of all explored tiles (end excluded), the same way.
+    private int exploredFromColumn = Integer.MAX_VALUE;
+    private int exploredFromRow = Integer.MAX_VALUE;
+    private int exploredToColumn = Integer.MIN_VALUE;
+    private int exploredToRow = Integer.MIN_VALUE;
 
     public ExploredArea(ZoneMap map) {
         this.map = map;
@@ -80,6 +91,14 @@ public class ExploredArea {
         }
         explored[index] = true;
         count++;
+        revealedFromColumn = Math.min(revealedFromColumn, column);
+        revealedFromRow = Math.min(revealedFromRow, row);
+        revealedToColumn = Math.max(revealedToColumn, column + 1);
+        revealedToRow = Math.max(revealedToRow, row + 1);
+        exploredFromColumn = Math.min(exploredFromColumn, column);
+        exploredFromRow = Math.min(exploredFromRow, row);
+        exploredToColumn = Math.max(exploredToColumn, column + 1);
+        exploredToRow = Math.max(exploredToRow, row + 1);
         if (map.tileAtCell(column, row) == ZoneMap.EXIT) {
             exitColumns += column;
             exitRows += row;
@@ -137,6 +156,30 @@ public class ExploredArea {
     // The zone at PIXELS_PER_TILE pixels per tile; unexplored tiles are see-through.
     public BufferedImage getPicture() {
         return picture;
+    }
+
+    // The block of tiles (x, y = first column and row) revealed since the last call, or null
+    // if none; the next call starts afresh.
+    public Rectangle takeRevealed() {
+        if (revealedToColumn <= revealedFromColumn) {
+            return null;
+        }
+        Rectangle block = new Rectangle(revealedFromColumn, revealedFromRow, revealedToColumn - revealedFromColumn,
+                revealedToRow - revealedFromRow);
+        revealedFromColumn = Integer.MAX_VALUE;
+        revealedFromRow = Integer.MAX_VALUE;
+        revealedToColumn = Integer.MIN_VALUE;
+        revealedToRow = Integer.MIN_VALUE;
+        return block;
+    }
+
+    // The block of tiles holding every explored tile, or null if none is.
+    public Rectangle getExploredBounds() {
+        if (exploredToColumn <= exploredFromColumn) {
+            return null;
+        }
+        return new Rectangle(exploredFromColumn, exploredFromRow, exploredToColumn - exploredFromColumn,
+                exploredToRow - exploredFromRow);
     }
 
     public boolean hasExploredExit() {

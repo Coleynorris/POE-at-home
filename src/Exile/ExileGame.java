@@ -45,6 +45,9 @@ public class ExileGame extends Game {
     private boolean minimapWasPressed;
     // One minimap for the whole game, so hiding it lasts from zone to zone.
     private Minimap minimap;
+    // The overlay map (Tab), one for the whole game too.
+    private OverlayMap overlayMap;
+    private boolean overlayWasPressed;
     private boolean quitWasPressed;
     // Scripted screenshot run (only with -Dcapture.dir, see Engine.FrameCapture).
     private CaptureScenario captureScenario;
@@ -73,6 +76,7 @@ public class ExileGame extends Game {
             }
         }
         minimap = new Minimap();
+        overlayMap = new OverlayMap();
         player = new Player(CharacterClass.MARAUDER, 0, 0);
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
@@ -200,6 +204,10 @@ public class ExileGame extends Game {
         return minimap;
     }
 
+    public OverlayMap getOverlayMap() {
+        return overlayMap;
+    }
+
     // The character's activated waypoints and entered areas (test hook).
     public WaypointState getWaypoints() {
         return instances.getWaypoints();
@@ -290,7 +298,7 @@ public class ExileGame extends Game {
         AreaDefinition area = act1.get(areaId);
         // The area counts as entered (and a town's waypoint as activated) from now on.
         instances.getWaypoints().enter(area);
-        ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, stash, minimap);
+        ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, stash, minimap, overlayMap);
         if (newGame) {
             zone.placeStartingItems();
         }
@@ -369,5 +377,11 @@ public class ExileGame extends Game {
             minimap.toggle();
         }
         minimapWasPressed = minimapPressed;
+
+        boolean overlayPressed = gamePad.isOverlayMapPressed();
+        if (overlayPressed && !overlayWasPressed) {
+            overlayMap.toggle();
+        }
+        overlayWasPressed = overlayPressed;
     }
 }

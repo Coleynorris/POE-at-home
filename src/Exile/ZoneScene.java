@@ -224,6 +224,11 @@ public class ZoneScene extends Scene {
     // The player was dead at the last update (to catch the moment of death).
     private boolean wasDead;
     private final Minimap minimap;
+    // The overlay map (Tab), one for the whole game like the minimap.
+    private final OverlayMap overlayMap;
+    // Where the map's waypoint stands (world px), or NaN where the map has none.
+    private double waypointX = Double.NaN;
+    private double waypointY = Double.NaN;
     private boolean menuWasPressed;
     private boolean hurtWasPressed;
     private boolean inventoryWasPressed;
@@ -420,10 +425,12 @@ public class ZoneScene extends Scene {
 
     // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
-                     ExileGamePad gamePad, MouseController mouse, Player player, Stash stash, Minimap minimap) {
+                     ExileGamePad gamePad, MouseController mouse, Player player, Stash stash, Minimap minimap,
+                     OverlayMap overlayMap) {
         this.player = player;
         this.stash = stash;
         this.minimap = minimap;
+        this.overlayMap = overlayMap;
         this.graph = graph;
         this.area = area;
         // Drops here roll their modifiers at the area's level.
@@ -447,6 +454,13 @@ public class ZoneScene extends Scene {
         deathPanel = new DeathPanel();
         instance = cache.enter(area);
         map = instance.getMap();
+        // The town's waypoint, for the overlay map's icon (the map's waypoint= mark).
+        String waypointMark = map.getSettings().getProperty("waypoint");
+        if (waypointMark != null && !waypointMark.isBlank()) {
+            String[] parts = waypointMark.split(",");
+            waypointX = Double.parseDouble(parts[0].trim());
+            waypointY = Double.parseDouble(parts[1].trim());
+        }
         terrain = Terrain.load(map);
         objects = ZoneObjects.load(map);
         ground = new Ground(terrain, objects);
@@ -535,6 +549,7 @@ public class ZoneScene extends Scene {
         // Stops a key box waiting for a key: the next zone makes its own screen.
         keyBindingPanel.close();
         minimap.forget();
+        overlayMap.forget();
         // A totem stays in the area it was put in: leaving takes it away.
         player.removeTotems();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
@@ -1432,6 +1447,11 @@ public class ZoneScene extends Scene {
 
     public List<Npc> getNpcs() {
         return npcs;
+    }
+
+    // The map's waypoint in world px (x, y), or null where it has none (test hook).
+    public double[] getWaypointSpot() {
+        return Double.isNaN(waypointX) ? null : new double[]{waypointX, waypointY};
     }
 
     public List<Engine.StaticActor> getFigures() {
@@ -3846,6 +3866,10 @@ public class ZoneScene extends Scene {
     private void drawHud(Canvas canvas) {
         // The minimap first: the windows are drawn over it.
         minimap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing());
+        // The overlay map next, under the HUD and every window, so they stay readable. It
+        // leaves the minimap's corner alone, so the minimap isn't dimmed.
+        overlayMap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing(),
+                npcs, waypointX, waypointY, minimap.isVisible() ? Minimap.bounds() : null);
         endStage(5);
         // The gems' "+" entries sit at the right edge (left of the inventory while it is open).
         hud.setGemEntryRight(inventoryPanel.isOpen() ? inventoryPanel.getLeft() : Config.GAME_WIDTH);
@@ -3996,7 +4020,7 @@ public class ZoneScene extends Scene {
         String[] entries = gamePad.isHelpPressed() ? new String[] {
                 "Left click (hold): move, or attack the monster clicked", "Shift: attack in place",
                 "Space: attack", "H: hurt (test)", skillKeyNames() + ": skills", "1-5: flasks", "C: character",
-                "I: inventory", "P: passive tree", "M: minimap", "T / J: test item / kit", "N: +1 level (test)",
+                "I: inventory", "P: passive tree", "M: minimap", "Tab: overlay map", "T / J: test item / kit", "N: +1 level (test)",
                 "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: quit",
                 "U: world panel", "V: quest tracker", "Y: UI test panel"}
                 : new String[] {"Click: move / attack", "Space: attack", skillKeyNames() + ": skills",
