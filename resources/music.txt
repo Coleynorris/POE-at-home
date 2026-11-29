@@ -1,0 +1,26 @@
+# area id;table row id;wav file;loop   (S02; the wav files are in resources/poe/music)
+# Copied from T:music (Id, SoundFile, BankFile Music1.bank): r4 Act1_TwilightStrand and r6 Act1_SandBeach both name
+# Audio/Music/Act1_SandBeach/Act1_SandBeach.ogg, so the Strand and the Coast share one file (no restart between them);
+# r5 Act1_Encampment names Audio/Music/Act1_Encampment/Act1_Encampment.ogg.
+# An area with no line plays nothing (the track before it fades out). Lines starting with # are skipped.
+1_1_1;Act1_TwilightStrand;act1_twilight_strand.wav;true
+1_1_town;Act1_Encampment;act1_encampment.wav;true
+# The other Act 1 areas (paused zone items Z02-Z16): un-comment a line once its zone is built and its file extracted.
+# T:music row, SoundFile, BankFile after each line.
+#1_1_2;Act1_SandBeach;act1_twilight_strand.wav;true              r6  Act1_SandBeach.ogg, Music1.bank
+#1_1_2a;Act1_TidalIsland;act1_twilight_strand.wav;true           r7  Act1_SandBeach.ogg, Music1.bank
+#1_1_3;Act1_MudFlats;act1_twilight_strand.wav;true               r8  Act1_SandBeach.ogg, Music1.bank
+#1_1_3a;Act1_FetidPool;act3_sewers.wav;true                      r9  Act3_Sewers.ogg, Music6.bank
+#1_1_4_1;Act1_Cave;act1_cave.wav;true                            r10 Act1_Cave.ogg, Music1.bank
+#1_1_4_0;Act1_FloodedDepths;act1_cave.wav;true                   r11 Act1_Cave.ogg, Music1.bank
+#1_1_5;Act1_Cliff;act1_cliff.wav;true                            r12 Act1_Cliff.ogg, Music2.bank
+#1_1_6;Act1_Climb;act1_cliff.wav;true                            r13 Act1_Cliff.ogg, Music2.bank
+#1_1_7_1;Act1_Prison;act6_prison.wav;true                        r14 Act6_Prison (no .ogg in the table), Music23.bank
+#1_1_7_2;Act1_Prison;act6_prison.wav;true                        r14 Act6_Prison (no .ogg in the table), Music23.bank
+#brutus;Act1_Brutus;act1_brutus.wav;true                         r15 Act1_Brutus.ogg, Music2.bank (boss fight, later item)
+#1_1_8;Act1_PrisonersGate;act1_cliff.wav;true                    r16 Act1_Cliff.ogg, Music2.bank
+#1_1_9;Act1_DarkBeach;act1_dark_beach.wav;true                   r17 Act1_DarkBeach.ogg, Music2.bank
+#1_1_9a;Act1_DarkBeach;act1_dark_beach.wav;true                  r17 (unverified: no row names the cave; the graveyard's track)
+#1_1_11_1;Act1_CaveVocal;act1_cave_vocal.wav;true                r18 Act1_CaveVocal.ogg, Music1.bank
+#1_1_11_2;Act1_CaveVocal;act1_cave_vocal.wav;true                r18 Act1_CaveVocal.ogg, Music1.bank
+#merveil;Act1_BossFight;act1_bossfight.wav;true                  r19 Act1_Bossfight.ogg, Music3.bank (boss fight, later item)

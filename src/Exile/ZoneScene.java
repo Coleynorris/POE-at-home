@@ -434,6 +434,9 @@ public class ZoneScene extends Scene {
     private TownPortal hoveredPortal;
     private String lastPortalLabel;
     private int expiryCheckIn = EXPIRY_CHECK_UPDATES;
+    // The game's music (null: none), and the time load spent asking it for the area's track.
+    private Music music;
+    private long musicNanos;
 
     // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
@@ -459,6 +462,16 @@ public class ZoneScene extends Scene {
     // ground next to the spawn (StartingKit.groundWeapon), unless it already had it.
     public void placeStartingItems() {
         placeStartingItems = true;
+    }
+
+    // The music the zone asks for its area's track on loading (call before load).
+    public void setMusic(Music music) {
+        this.music = music;
+    }
+
+    // Nanoseconds load spent in Music.playFor (test hook).
+    public long getMusicNanos() {
+        return musicNanos;
     }
 
     @Override
@@ -518,9 +531,16 @@ public class ZoneScene extends Scene {
             System.out.println("Entered the town " + area.getName() + ": life, mana and flasks full, "
                     + instance.countLivingMonsters() + " monsters, the instance never expires");
         }
-        String music = map.getSettings().getProperty("music");
-        if (music != null && !music.isBlank()) {
-            System.out.println("Music of " + area.getName() + ": " + music.trim() + " (not played: no sound yet)");
+        // Every arrival (new game, exit, portal, waypoint, cached instance) asks for the area's
+        // track: the area id picks it in music.txt; the map's music= line only names it for the log.
+        if (music != null) {
+            long musicStart = System.nanoTime();
+            music.playFor(area.getId());
+            musicNanos = System.nanoTime() - musicStart;
+            String named = map.getSettings().getProperty("music");
+            MusicTable.Line line = music.getTable().lineFor(area.getId());
+            System.out.println("Music of " + area.getName() + ": " + (line == null ? "none" : line.trackId())
+                    + (named == null || named.isBlank() ? "" : " (map names " + named.trim() + ")"));
         }
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         inventoryPanel.setPortalUse(this::startPortalCast);

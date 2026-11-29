@@ -54,4 +54,10 @@ public interface CaptureScenario {
     default String testMapFor(String areaId) {
         return null;
     }
+
+    // The music table the game should use instead of resources/music.txt, or null. The music
+    // scenarios add test-tone lines (loop and play-once checks) to the game's table (S02).
+    default MusicTable musicTable() {
+        return null;
+    }
 }

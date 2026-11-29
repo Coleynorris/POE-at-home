@@ -61,6 +61,8 @@ public class ExileGame extends Game {
     private Minimap minimap;
     // The overlay map (Tab), one for the whole game too.
     private OverlayMap overlayMap;
+    // The area's music, one for the whole game so a track carries over a zone change (S02).
+    private Music music;
     private boolean overlayWasPressed;
     private boolean quitWasPressed;
     private boolean stopped;
@@ -92,9 +94,14 @@ public class ExileGame extends Game {
         }
         minimap = new Minimap();
         overlayMap = new OverlayMap();
+        music = Music.forGame();
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
             captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
+            MusicTable tones = captureScenario.musicTable();
+            if (tones != null) {
+                music.useTable(tones);
+            }
             InstanceCache own = captureScenario.makeInstanceCache();
             if (own != null) {
                 instances = own;
@@ -165,6 +172,8 @@ public class ExileGame extends Game {
         if (selected != null) {
             title.select(selected);
         }
+        // The title screen plays no music yet (T:music r3 MainMenu is a later item): the zone's fades out.
+        music.playFor(null);
         scenes.changeTo(title);
     }
 
@@ -436,6 +445,13 @@ public class ExileGame extends Game {
             enter(portal.getTargetAreaId(), false, null, portal);
         }
         saveOnTriggers();
+        // The music's fade moves once per update, not under the loading screen (the new zone's
+        // fade starts as it shows); the Escape menu pauses it, the other panels don't.
+        ZoneScene shown = getCurrentZone();
+        music.setPaused(shown != null && shown.getEscapeMenu().isOpen());
+        if (!scenes.isLoading()) {
+            music.update();
+        }
         scenarioStart = System.nanoTime();
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
@@ -456,6 +472,7 @@ public class ExileGame extends Game {
             saveCharacter("the game stops");
         }
         stopped = true;
+        music.stop();
         super.stop();
     }
 
@@ -503,6 +520,10 @@ public class ExileGame extends Game {
             titles.add(option.title());
         }
         return titles;
+    }
+
+    public Music getMusic() {
+        return music;
     }
 
     public Minimap getMinimap() {
@@ -606,6 +627,7 @@ public class ExileGame extends Game {
         // The area counts as entered (and a town's waypoint as activated) from now on.
         instances.getWaypoints().enter(area);
         ZoneScene zone = new ZoneScene(act1, area, instances, gamePad, mouse, player, stash, minimap, overlayMap);
+        zone.setMusic(music);
         if (newGame) {
             zone.placeStartingItems();
         }
