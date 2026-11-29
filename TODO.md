@@ -801,7 +801,7 @@ target and the same use with one fitting support linked.
     3 s, upper middle).
   - Matches when: a screenshot 1 s after loading shows "The Twilight Strand"; one 6 s later does not.
   - Needs: C08.
-- [ ] G03 Escape menu
+- [x] G03 Escape menu (agent loop, 2026-11-28)
   - Game: Escape closes the open panel; with none open it shows a menu: Resume, Options, Exit to
     character selection, Exit game.
   - Values: buttons from D01; "Options" opens the existing key binding screen.
