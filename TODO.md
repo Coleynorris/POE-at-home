@@ -497,7 +497,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: screenshots, without hovering, show the Strand's gate closed and then open after Hillock,
     and both of the town's exits; `notes.txt` logs each exit's area, position and the art used.
   - Needs: C08, C09.
-- [ ] C11 Walk back from Lioneye's Watch to The Twilight Strand (playtest bug, user 2026-11-29)
+- [x] C11 Walk back from Lioneye's Watch to The Twilight Strand (playtest bug, user 2026-11-29) (agent loop, 2026-11-29)
   - Game: the town's beach exit leads back to The Twilight Strand. Today `lioneyes_watch.properties` sets
     `exitNoReturn.1_1_1=true` (from a wiki reading marked unverified in C08), and The Coast has no map yet,
     so a player who enters the town is stuck there with no usable exit.
