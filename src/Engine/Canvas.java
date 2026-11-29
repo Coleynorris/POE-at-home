@@ -164,6 +164,15 @@ public class Canvas {
         graphics.setFont(graphics.getFont().deriveFont((float) size));
     }
 
+    // The font of the text drawn afterwards (family, style and size), and setting it back.
+    public Font getFont() {
+        return graphics.getFont();
+    }
+
+    public void setFont(Font font) {
+        graphics.setFont(font);
+    }
+
     public void drawImage(Image image, int x, int y) {
         graphics.drawImage(image, x, y, null);
     }

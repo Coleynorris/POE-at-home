@@ -79,8 +79,29 @@ public class ZoneScene extends Scene {
     private static final int GROUND_PICTURE_DROP = 12;
     private static final int LABEL_SIZE = 22;
     private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
+    // Items' ground labels as the game draws them (spec 080, measured on YouTube _by-r2rX5WY at
+    // 11:30, native 1080p, three stacked magic labels): the name in small capitals (GameFont,
+    // capitals 12.5 px high) on a dark box 29 px high with no edge, 12 px of box each side of the
+    // text, the labels of a pile stacked 1 px apart. The box is about 86 % opaque (the sand reads
+    // through at about a seventh of its brightness).
+    public static final int ITEM_LABEL_SIZE = 19;
+    public static final int ITEM_LABEL_HEIGHT = 29;
+    private static final int ITEM_LABEL_PAD = 12;
+    private static final int ITEM_LABEL_BASELINE = 20;
+    public static final Color ITEM_LABEL_BACK = new Color(0, 0, 0, 220);
+    // The label under the mouse: a lighter, opaque box with an edge in its text colour (the
+    // project's reading of the game's highlight; no frame shows a hovered label: unverified).
+    public static final Color ITEM_LABEL_HOVER_BACK = new Color(40, 40, 54, 240);
+    // The box's bottom is this far above the item's spot (its picture lies GROUND_PICTURE_DROP under it).
+    public static final int ITEM_LABEL_ABOVE_SPOT = 4;
+    // Label text colours by kind (PoE's default item filter colours; currency, gems and quest
+    // items have their own, the rest the colour of their rarity).
+    public static final Color CURRENCY_LABEL = new Color(170, 158, 130);
+    public static final Color GEM_LABEL = new Color(27, 162, 155);
+    public static final Color QUEST_LABEL = new Color(74, 230, 58);
+    private static final Color LABEL_SHADOW = new Color(0, 0, 0, 160);
     // Space between two stacked ground labels.
-    private static final int LABEL_GAP = 2;
+    private static final int LABEL_GAP = 1;
     // Updates without getting closer to a clicked point before the player gives up.
     private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
@@ -92,10 +113,19 @@ public class ZoneScene extends Scene {
     private static final double HOVER_BELOW_FEET = 15;
     private static final int PLATE_UNDER_BOSS_BAR = 12;
     // The zone's name and monster count, then the FPS counter (ExileGame), right-aligned
-    // with the minimap, just under it. As in PoE the area's details stay in the same place
-    // whether the map shows or not, so M doesn't move them.
-    private static final int CORNER_LINE_Y = Minimap.bottom() + 36;
+    // with the minimap. In the game the quest tracker sits right under the minimap (spec 080),
+    // so these lines go under the tracker (the first baseline 56 px under its plate's bottom:
+    // the 40 px name's capitals then stand clear of the plate by about 27 px), or under the
+    // minimap while no quest shows. A tracker so tall that the lines would reach the right
+    // frame (its top less CORNER_CLEAR) puts them beside it instead, left of its plate.
+    // M doesn't move them.
+    private static final int CORNER_UNDER = 56;
     private static final int LINE_GAP = 36;
+    private static final int CORNER_CLEAR = 16;
+    private static final int CORNER_BESIDE = 16;
+    // The first corner line's baseline and the lines' right edge, as last drawn.
+    private int cornerLineY = Minimap.bottom() + CORNER_UNDER;
+    private int cornerRight = Config.GAME_WIDTH - Minimap.MARGIN;
     // The key help: entries wrapped to lines no wider than HELP_WIDTH, centred between the
     // HUD's left frame (ends near x 555) and right frame (starts near x 1360), the last line's
     // baseline just above the experience bar. PoE shows no key list on screen, so only the
@@ -137,9 +167,8 @@ public class ZoneScene extends Scene {
     // Room the zone's name and monster line take at the right edge (their longest line,
     // "Monster level: 1    Monsters left: 99", is about 440 px at 28 px).
     private static final int CORNER_INFO_WIDTH = 460;
-    // The quest tracker's top: under the corner lines and the FPS counter (their box ends at
-    // CORNER_LINE_Y + 2 LINE_GAP + 12), 4 px further down.
-    public static final int QUEST_TRACKER_TOP = CORNER_LINE_Y + 2 * LINE_GAP + 16;
+    // The quest tracker's plate top: 8 px under the minimap (y 285 on the real HUD, spec 080).
+    public static final int QUEST_TRACKER_TOP = Minimap.bottom() + 8;
     // The objective banner's top, the same in every frame (spec 025: about 150; 170 keeps it
     // under the boss bar at the top edge and under the FPS line drawn at y 160 beside an open
     // inventory).
@@ -846,8 +875,8 @@ public class ZoneScene extends Scene {
         // The same for the zone's name, monster count and FPS lines under the minimap.
         Npc hoveredNpc = npcAt(mouse.getX(), mouse.getY());
         Rectangle window = talkPanel.bounds();
-        Rectangle corner = inventoryPanel.isOpen() ? null : new Rectangle(Config.GAME_WIDTH - CORNER_INFO_WIDTH,
-                Minimap.bottom(), CORNER_INFO_WIDTH, CORNER_LINE_Y + 2 * LINE_GAP + 12 - Minimap.bottom());
+        Rectangle corner = inventoryPanel.isOpen() ? null : new Rectangle(cornerRight + Minimap.MARGIN - CORNER_INFO_WIDTH,
+                Minimap.bottom(), CORNER_INFO_WIDTH, cornerLineY + 2 * LINE_GAP + 12 - Minimap.bottom());
         // And the quest tracker's lines (where the last frame drew them).
         Rectangle tracker = inventoryPanel.isOpen() ? null : hud.getLastTrackerBox();
         // And the FPS line left of the open inventory (fpsPlace), which a label would cross.
@@ -1493,7 +1522,7 @@ public class ZoneScene extends Scene {
             }
             return new Point(x, FPS_BESIDE_WINDOW_Y);
         }
-        return new Point(Config.GAME_WIDTH - Minimap.MARGIN, CORNER_LINE_Y + 2 * LINE_GAP);
+        return new Point(cornerRight, cornerLineY + 2 * LINE_GAP);
     }
 
     // Where the player is walking to (world pixels), or null (capture scenarios).
@@ -4130,17 +4159,25 @@ public class ZoneScene extends Scene {
         hud.setGemEntryRight(inventoryPanel.isOpen() ? inventoryPanel.getLeft() : Config.GAME_WIDTH);
         canvas.setFontSize(TEXT_SIZE);
         if (!inventoryPanel.isOpen()) {
-            int right = Config.GAME_WIDTH - Minimap.MARGIN;
-            int nameY = CORNER_LINE_Y;
+            // The quest tracker right under the minimap, as in the game; it hides while the
+            // inventory covers the right of the screen. While gem entries show it moves left of
+            // their column, so every quest stays whole beside them.
+            Rectangle trackerBox = hud.drawQuestTracker(canvas, questTracker, QUEST_TRACKER_TOP,
+                    hud.trackerRight(player));
+            // The zone's name and monster line under it (and the FPS counter under those).
+            cornerLineY = (trackerBox == null ? Minimap.bottom() : trackerBox.y + trackerBox.height) + CORNER_UNDER;
+            int right = Math.min(Config.GAME_WIDTH - Minimap.MARGIN, hud.trackerRight(player));
+            cornerRight = Config.GAME_WIDTH - Minimap.MARGIN;
+            if (trackerBox != null && cornerLineY + 2 * LINE_GAP > hud.rightFrameBox().y - CORNER_CLEAR) {
+                cornerLineY = Minimap.bottom() + CORNER_UNDER;
+                right = trackerBox.x - CORNER_BESIDE;
+                cornerRight = right;
+            }
             canvas.setFontSize(TITLE_SIZE);
-            drawText(canvas, right - canvas.getTextWidth(area.getName()), nameY, area.getName());
+            drawText(canvas, right - canvas.getTextWidth(area.getName()), cornerLineY, area.getName());
             canvas.setFontSize(TEXT_SIZE);
             String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
-            drawText(canvas, right - canvas.getTextWidth(info), nameY + LINE_GAP, info);
-            // The quest tracker under those lines and the FPS counter; like them it hides
-            // while the inventory covers the right of the screen. While gem entries show it
-            // moves left of their column, so every quest stays whole beside them.
-            hud.drawQuestTracker(canvas, questTracker, QUEST_TRACKER_TOP, hud.trackerRight(player));
+            drawText(canvas, right - canvas.getTextWidth(info), cornerLineY + LINE_GAP, info);
         }
         // The entries after the tracker: opaque art over the HUD, as in the game.
         hud.drawGemLevelUps(canvas, player, mouse.getX(), mouse.getY());
@@ -4447,10 +4484,10 @@ public class ZoneScene extends Scene {
         }
     }
 
-    // Item names on the ground, in a dark box with the colour of their rarity, as in PoE.
+    // Item names on the ground, in the game's dark box and small capitals, coloured by kind
+    // (labelColour). The label under the mouse is highlighted.
     private void drawGroundItems(Canvas canvas) {
         labels.clear();
-        canvas.setFontSize(LABEL_SIZE);
         for (GroundItem item : instance.getGroundItems()) {
             int sx = camera.toScreenX(item.x());
             int sy = camera.toScreenY(item.y());
@@ -4459,17 +4496,38 @@ public class ZoneScene extends Scene {
             }
             // An unidentified item shows its base name (in its rarity's colour).
             String name = item.item().getShownName();
-            int width = canvas.getTextWidth(name) + 16;
-            Rectangle box = new Rectangle(sx - width / 2, sy - 34, width, 30);
+            int width = GameFont.smallCapsWidth(canvas, name, ITEM_LABEL_SIZE) + 2 * ITEM_LABEL_PAD;
+            Rectangle box = new Rectangle(sx - width / 2, sy - ITEM_LABEL_ABOVE_SPOT - ITEM_LABEL_HEIGHT, width,
+                    ITEM_LABEL_HEIGHT);
             // Labels don't cover each other: one that would lies just above the one in its way
             // (as the game stacks the labels of a pile of loot).
             moveAboveLabels(box);
-            Color colour = item.item().getRarity().getColour();
-            canvas.drawRectangle(box, LABEL_BACK);
-            canvas.drawRectangleOutline(box.x, box.y, box.width, box.height, 1, colour);
-            canvas.drawString(box.x + 8, box.y + 23, name, colour);
+            Color colour = labelColour(item.item());
+            boolean hovered = box.contains(mouse.getX(), mouse.getY());
+            canvas.drawRectangle(box, hovered ? ITEM_LABEL_HOVER_BACK : ITEM_LABEL_BACK);
+            if (hovered) {
+                canvas.drawRectangleOutline(box.x, box.y, box.width - 1, box.height - 1, 1, colour);
+            }
+            GameFont.drawSmallCaps(canvas, box.x + ITEM_LABEL_PAD, box.y + ITEM_LABEL_BASELINE, name, ITEM_LABEL_SIZE,
+                    colour, LABEL_SHADOW);
             labels.add(new Object[]{item, box});
         }
+    }
+
+    // A ground label's text colour: currency, gems and quest items have their own (PoE's default
+    // filter colours), other items the colour of their rarity.
+    public static Color labelColour(Item item) {
+        ItemBase base = item.getBase();
+        if (base.isCurrency()) {
+            return CURRENCY_LABEL;
+        }
+        if (base.getGem() != null) {
+            return GEM_LABEL;
+        }
+        if (base.isQuestBook()) {
+            return QUEST_LABEL;
+        }
+        return item.getRarity().getColour();
     }
 
     // Moves a label up until it overlaps none of those already placed this frame.

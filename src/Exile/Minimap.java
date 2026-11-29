@@ -15,19 +15,21 @@ import java.awt.image.BufferedImage;
 // M shows or hides it; the game keeps one for every zone, so the choice stays.
 public class Minimap {
     private static final String ART = "poe/ui/hud/";
-    // The art is 402 x 402, but the game's corner minimap shows about 250 px wide at 1080p,
-    // about 26 px from the right edge of the screen and almost touching its top: the art is
-    // scaled once to that size.
-    public static final int SIZE = 250;
+    // The art is 402 x 402, scaled once to the size the game shows: measured on the real HUD
+    // (C:\Projects\poe-extract\HUD screenshot.png scaled to 1080p, and YouTube Sg2dehWquGg at 2:50,
+    // native 1080p) the corner minimap is a square of about 272 x 270 px from x 1642 to 1914 and
+    // y 7 to 277, 6 px from the right edge (spec 080; it was 250 px, 26 px from the edge).
+    public static final int SIZE = 270;
     // Room between the minimap and the right edge of the screen, and its top.
-    public static final int MARGIN = 26;
-    public static final int TOP = 6;
+    public static final int MARGIN = 6;
+    public static final int TOP = 7;
     // Screen pixels per tile (32 world px): the panel shows about 60 x 60 tiles, a bit
     // under two screens of the zone, and the patch revealed at the spawn fills about two
     // thirds of it.
     private static final int TILE_PIXELS = ExploredArea.PIXELS_PER_TILE;
     // Width of the panel's soft edge: the whole panel fades out over this many pixels.
-    private static final int FADE = 26;
+    // The real minimap's square has a firm edge (the frames above): only a short fade.
+    private static final int FADE = 8;
     private static final Color MARKER = new Color(255, 255, 255);
     private static final Color MARKER_EDGE = new Color(0, 0, 0, 220);
     private static final Color MARKER_POINT = new Color(255, 240, 150);

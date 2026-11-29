@@ -14,6 +14,24 @@ public class Hud {
     private static final String ART = "poe/ui/hud/";
     // Size of the game's UI pictures at 1080p (they are made for 4K-ready screens).
     private static final double SCALE = 0.625;
+    // The two bottom frames (and the globes, flasks, skill slots and XP bar drawn with them) are
+    // larger in the game: measured on the real HUD (C:\Projects\poe-extract\HUD screenshot.png
+    // scaled to 1080p, and YouTube Sg2dehWquGg at 2:50, native 1080p), the flask arches are
+    // 46.4 px apart where the picture has 68.5, and the skill slots 56.9 px where it has 83.3:
+    // 0.677 of the picture (spec 080; it was SCALE, 0.625, 8 % smaller).
+    private static final double FRAME_SCALE = 0.677;
+    // The left frame starts 40 px left of the screen (its statue is cut by the edge, as in the
+    // game) and the right frame ends 46 px past the right edge (the same measures).
+    private static final int LEFT_FRAME_X = -40;
+    private static final int RIGHT_FRAME_PAST_EDGE = 46;
+    // The game's key digits and letters (Fontin, a white serif; GameFont): digits 8 px high under
+    // the flask's left side (x 312 for the arch at 328, baseline 1066), letters 10 px high in the
+    // skill slot's bottom-left corner (x 1420 for the slot at 1410, baseline 3 px over its bottom).
+    private static final int FLASK_DIGIT_SIZE = 13;
+    private static final int FLASK_DIGIT_LEFT_OF_CENTRE = 16;
+    private static final int FLASK_DIGIT_ABOVE_BOTTOM = 6;
+    private static final Color KEY_TEXT = new Color(240, 236, 226);
+    private static final Color KEY_SHADOW = new Color(0, 0, 0, 200);
     // Where the globe sits inside each frame picture (picture pixels): centre and size.
     private static final int LIFE_CENTRE_X = 218;
     private static final int MANA_CENTRE_X = 692;
@@ -33,10 +51,10 @@ public class Hud {
     private static final int SKILL_SLOT_Y = 241;
     private static final int SKILL_SLOT_SIZE = 78;
     private static final Color NO_MANA = new Color(20, 30, 90, 150);
-    // Skill hotkey letters: PoE's small cream letters (compared with the game's skill bar in
-    // https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/6d65ee65891d3e467ee0318a75db3591329d6ef5/ss_6d65ee65891d3e467ee0318a75db3591329d6ef5.1920x1080.jpg).
-    private static final int SKILL_KEY_SIZE = 13;
-    private static final Color SKILL_KEY = new Color(230, 220, 190);
+    // Skill hotkey letters (Q W E R T): the game's white serif, 10 px capitals (see KEY_TEXT).
+    private static final int SKILL_KEY_SIZE = 15;
+    private static final int SKILL_KEY_LEFT = 9;
+    private static final int SKILL_KEY_ABOVE_BOTTOM = 4;
     private final java.util.EnumMap<GemType, BufferedImage> skillIcons = new java.util.EnumMap<>(GemType.class);
     // The same icons in grey, for a skill whose gem is switched off (requirements not met).
     private final java.util.EnumMap<GemType, BufferedImage> greyIcons = new java.util.EnumMap<>(GemType.class);
@@ -52,19 +70,25 @@ public class Hud {
     // Where the liquid is in the full flask picture (fraction of its height).
     private static final double LIQUID_TOP = 0.335;
     private static final double LIQUID_BOTTOM = 0.915;
-    private static final int FLASK_GLOW_WIDTH = 38;
+    // An arch's inside at FRAME_SCALE (61 picture px).
+    private static final int FLASK_GLOW_WIDTH = 41;
     private static final Color FLASK_GLOW = new Color(255, 230, 150, 200);
     private final java.util.EnumMap<ItemBase, BufferedImage[]> flaskPictures = new java.util.EnumMap<>(ItemBase.class);
 
-    private final BufferedImage leftFrame = load("MainLeft", 1);
-    private final BufferedImage rightFrame = load("MainRight", 1);
-    private final int globeSize = (int) Math.round(GLOBE_PICTURE_SIZE * SCALE);
+    private final BufferedImage leftFrame = loadAt("MainLeft", FRAME_SCALE);
+    private final BufferedImage rightFrame = loadAt("MainRight", FRAME_SCALE);
+    private final int globeSize = (int) Math.round(GLOBE_PICTURE_SIZE * FRAME_SCALE);
     private final BufferedImage[] life = globe("OrbLife");
     private final BufferedImage[] mana = globe("OrbMana");
     // The reserved part of the mana globe (auras): the game's grey globe (OrbReserved) shown over the
     // top share reserved / maximum, with its edge line (OrbReservedTrim) where the band ends.
-    private final BufferedImage reservedGlobe = load("OrbReserved", GLOBE_PICTURE_SIZE / 314.0);
-    private final BufferedImage reservedTrim = load("OrbReservedTrim", GLOBE_PICTURE_SIZE / 314.0);
+    private final BufferedImage reservedGlobe = loadAt("OrbReserved", FRAME_SCALE * GLOBE_PICTURE_SIZE / 314.0);
+    private final BufferedImage reservedTrim = loadAt("OrbReservedTrim", FRAME_SCALE * GLOBE_PICTURE_SIZE / 314.0);
+    // The life and mana numbers over the globes: the game's "Life: 69/78" in its white serif
+    // (shown always with the game's option on; YouTube _by-r2rX5WY at 6:30), 8 px over the globe.
+    private static final int GLOBE_TEXT_SIZE = 19;
+    private static final int GLOBE_TEXT_ABOVE = 8;
+    private static final Color GLOBE_TEXT = new Color(235, 230, 220);
     // The height in px of the reserved band last drawn (capture scenarios).
     private int lastReservedHeight;
     // An aura switched on lights its skill bar slot: a warm frame around the icon (the project's look,
@@ -72,23 +96,28 @@ public class Hud {
     private static final Color AURA_ON_FRAME = new Color(255, 214, 120, 235);
     private static final Color AURA_ON_GLOW = new Color(255, 236, 190, 110);
     private final int frameTop = Config.GAME_HEIGHT - leftFrame.getHeight();
-    private final int rightFrameX = Config.GAME_WIDTH - rightFrame.getWidth();
+    private final int rightFrameX = Config.GAME_WIDTH + RIGHT_FRAME_PAST_EDGE - rightFrame.getWidth();
 
-    // Experience bar between the two frames: the game's bar pictures, tiled and stretched.
-    private static final int XP_MARKERS = 10;
+    // Experience bar between the two frames: the game's bar pictures, tiled and stretched, at the
+    // frames' scale. The real bar shows from x 552 to 1370 with 19 beads, one every 5 % (20 parts;
+    // HUD screenshot.png and YouTube Sg2dehWquGg at 0:56): where the left frame's picture ends at
+    // its x 874 and the right frame's begins at its x 44.
+    private static final int XP_MARKERS = 20;
+    private static final int XP_LEFT_IN_FRAME = 874;
+    private static final int XP_RIGHT_IN_FRAME = 44;
     private static final Color XP_TEXT = new Color(230, 220, 190);
-    private final BufferedImage xpBackground = load("ExperienceBarBackground", 1);
-    private final BufferedImage xpFill = load("ExperienceBarFill", 1);
-    private final BufferedImage xpMarker = load("ExperienceBarMarker", 1);
-    private final int xpLeft = leftFrame.getWidth() - 12;
-    private final int xpRight = rightFrameX + 12;
+    private final BufferedImage xpBackground = loadAt("ExperienceBarBackground", FRAME_SCALE);
+    private final BufferedImage xpFill = loadAt("ExperienceBarFill", FRAME_SCALE);
+    private final BufferedImage xpMarker = loadAt("ExperienceBarMarker", FRAME_SCALE);
+    private final int xpLeft = LEFT_FRAME_X + (int) Math.round(XP_LEFT_IN_FRAME * FRAME_SCALE);
+    private final int xpRight = rightFrameX + (int) Math.round(XP_RIGHT_IN_FRAME * FRAME_SCALE);
     private final int xpTop = Config.GAME_HEIGHT - xpBackground.getHeight();
     // The square slot left of the flasks (picture pixels): the "passive points to spend"
     // button shows there, as in the game.
     private static final int POINTS_SLOT_X = 447;
     private static final int POINTS_SLOT_Y = 214;
     private static final int POINTS_SLOT_WIDTH = 68;
-    private final BufferedImage[] pointsButton = gemLevelupButton((int) Math.round(POINTS_SLOT_WIDTH * SCALE));
+    private final BufferedImage[] pointsButton = gemLevelupButton((int) Math.round(POINTS_SLOT_WIDTH * FRAME_SCALE));
 
     // A gem that can level up gets an entry at the right edge, as in the game: the game's
     // GemLevelupBackground (60 x 100 in the 1080p atlas) with the gem's picture in its upper
@@ -165,17 +194,18 @@ public class Hud {
     // The player's timed effects at the top left, one icon each in the order they started,
     // as in PoE: the game's Buff frame (Debuff, red, for a harmful one) at 1080p size with
     // the effect's picture inside, and the seconds left on the game's BuffNumber plate under
-    // it. Start corner and gap are estimates (no table gives the UI layout).
-    private static final int BUFF_LEFT = 10;
-    private static final int BUFF_TOP = 10;
+    // it. Start corner measured on a real 1080p frame (YouTube Sg2dehWquGg at 2:50: the frame's
+    // corner at x 12, y 7); the gap between two icons is an estimate (no frame shows two).
+    private static final int BUFF_LEFT = 12;
+    private static final int BUFF_TOP = 7;
     private static final int BUFF_GAP = 6;
     // The number plate keeps the game's shape (BuffNumber 84x28 at 62.5% = 53x18), centred
     // under the frame with its top 1 px over the frame's bottom edge, so the frame's corner
-    // wings still show. The number keeps the project's 28 px text and overhangs the plate a little.
+    // wings still show. The seconds are the game's small white text (9 px digits, the same frame).
     private static final int BUFF_NUMBER_OVERLAP = 1;
-    // Where the 28 px digits' baseline sits under the plate's top, so they look centred on
-    // the 18 px plate (as much above it as below) and leave the frame's bottom ornament clear.
-    private static final int BUFF_NUMBER_BASELINE = 22;
+    private static final int BUFF_TEXT_SIZE = 15;
+    // Where the digits' baseline sits under the plate's top: centred on the 18 px plate.
+    private static final int BUFF_NUMBER_BASELINE = 14;
     private static final Color BUFF_BACK = new Color(0, 0, 0, 200);
     // The bleed mark over a bleeding monster's life bar.
     private static final Color BLEED_DARK = new Color(70, 0, 0);
@@ -194,20 +224,51 @@ public class Hud {
     private static final int LEVEL_UP_UNDER_BANNER = 44;
     private int levelUpBelow;
 
-    // The quest tracker (C07): positions are estimates (spec 025: under the minimap, no lower
-    // than y 760 so it keeps clear of the flasks and the chat). Text 28 px or larger (the
-    // Phase 1 rule): names at 30 px, objectives at UiText's 28 px (the width they wrap to is
-    // measured in that font).
-    // The quest name clearly larger than its objective (34 px over 28 px), as in the game where
-    // the name leads and the objective is a smaller grey line under it.
-    public static final int TRACKER_NAME_SIZE = 34;
+    // The quest tracker (C07), laid out as the game's (spec 080, measured on HUD screenshot.png
+    // scaled to 1080p and on YouTube Sg2dehWquGg at 2:50, native 1080p): a dark plate right under
+    // the minimap reaching the screen's right edge, the quest's name in gold small capitals
+    // (capitals 12.5 px high), under it each objective after the game's bullet in white (capitals
+    // 11.6 px), one every 20 px, the "!" button at the plate's top right. The name's baseline is
+    // 27 px under the plate's top, its left 13 px in from the plate's left; the objective text
+    // starts 25 px right of the name with the bullet in between; the plate ends 13 px under the
+    // last baseline and 63 px right of the widest line. No quest goes below y 760 (spec 025).
+    public static final int TRACKER_NAME_SIZE = 19;
+    // The objective's size: the serif stand-in is narrower than Fontin, so the size is set by the
+    // line's width, "Enter town for your reward" 212 px in the game (x 1645-1857), 210 px at 19.
+    public static final int TRACKER_MESSAGE_SIZE = 19;
     public static final int TRACKER_LOWEST = 760;
-    private static final int TRACKER_NAME_LINE = 38;
-    private static final int TRACKER_MESSAGE_LINE = 30;
-    // From a line's bottom up to the text's baseline (the font's descent).
-    private static final int TRACKER_NAME_DESCENT = 6;
-    private static final int TRACKER_DESCENT = 7;
-    private static final int TRACKER_GAP = 12;
+    private static final int TRACKER_NAME_BASELINE = 27;
+    private static final int TRACKER_MESSAGE_LINE = 20;
+    private static final int TRACKER_BOTTOM_PAD = 13;
+    private static final int TRACKER_TEXT_LEFT = 13;
+    private static final int TRACKER_MESSAGE_INDENT = 25;
+    private static final int TRACKER_BULLET_INDENT = 2;
+    private static final int TRACKER_RIGHT_PAD = 63;
+    // Objectives wrap to this width (the game's longest Act 1 objectives fit on one line).
+    private static final int TRACKER_TEXT_WIDTH = 300;
+    // Between two quests: the next name's baseline this far under the last objective's.
+    private static final int TRACKER_QUEST_GAP = 28;
+    // The "!" button's middle: this far left of the plate's right edge, and under its top.
+    private static final int TRACKER_BUTTON_FROM_RIGHT = 22;
+    private static final int TRACKER_BUTTON_FROM_TOP = 23;
+    private static final Color TRACKER_SHADOW = new Color(0, 0, 0, 200);
+    // The plate: the game's quest list backing (WorldPanelQuestListBackground, 946 x 131; the
+    // tracker's own backing is not in the atlas index) cut to its body and right ornament at the
+    // plate's height, its left side fading in over this many px, as the real plate does.
+    public static final String TRACKER_PLATE_PIECE = "WorldPanelQuestListBackground";
+    public static final String TRACKER_BUTTON_PIECE = "QuestTrackerButtonNormal";
+    public static final String TRACKER_BULLET_PIECE = "BulletPoint";
+    private static final int PLATE_BODY_FROM = 70;
+    private static final int PLATE_ORNAMENT_FROM = 886;
+    private static final int TRACKER_PLATE_FADE = 40;
+    // The game's tracker backing lets the ground read through (HUD screenshot.png and YouTube
+    // Sg2dehWquGg at 2:50: the sand and the minimap's edge show under it); the world panel's
+    // piece is opaque, so the plate is drawn at this share of its alpha (set by eye on those).
+    private static final double TRACKER_PLATE_OPACITY = 0.6;
+    private final BufferedImage trackerPlatePiece = ImageLoader.load(ART + TRACKER_PLATE_PIECE + ".png");
+    private final BufferedImage trackerButton = load(TRACKER_BUTTON_PIECE, 1);
+    private final BufferedImage trackerBullet = load(TRACKER_BULLET_PIECE, 1);
+    private final java.util.Map<Long, BufferedImage> trackerPlates = new java.util.HashMap<>();
     // The glow is a faint halo behind the start of the name, not a dot beside it: the piece at
     // 125 % (61 x 61), its rim softened by a blur, at most this opaque, fading to nothing over
     // the flash.
@@ -216,8 +277,9 @@ public class Hud {
     private static final int TRACKER_GLOW_BLUR = 8;
     // The halo's centre: this far right of the name's first letter.
     private static final int TRACKER_GLOW_INTO_NAME = 14;
-    private static final Color TRACKER_NAME = new Color(240, 226, 190);
-    private static final Color TRACKER_MESSAGE = new Color(190, 188, 182);
+    // Gold names and near-white objectives, read off the same frames.
+    private static final Color TRACKER_NAME = new Color(228, 180, 112);
+    private static final Color TRACKER_MESSAGE = new Color(236, 234, 228);
     public static final String GLOW_PIECE = "QuestTrackerGlow";
     public static final String BANNER_PIECE = "QuestMessageBackgroundHalf";
     // 49 x 49 in the atlas, scaled and softened once.
@@ -278,7 +340,6 @@ public class Hud {
             return 0;
         }
         long start = System.nanoTime();
-        canvas.setFontSize(TEXT_SIZE);
         int x = BUFF_LEFT;
         for (Buff buff : buffs) {
             drawBuffIcon(canvas, buff, x, BUFF_TOP);
@@ -308,8 +369,8 @@ public class Hud {
         // A buff with stacks (Momentum) shows their count in its top right corner, as in PoE.
         if (buff.getStacks() > 0) {
             String stacks = String.valueOf(buff.getStacks());
-            drawText(canvas, x + frameWidth - buffInset - canvas.getTextWidth(stacks) - 2,
-                    y + buffInset + canvas.getTextAscent(), stacks, Color.WHITE);
+            GameFont.draw(canvas, x + frameWidth - buffInset - GameFont.width(canvas, stacks, BUFF_TEXT_SIZE, true) - 2,
+                    y + buffInset + BUFF_TEXT_SIZE, stacks, BUFF_TEXT_SIZE, true, Color.WHITE, KEY_SHADOW);
         }
         // A lasting buff (an aura) has no time left to show: no number plate.
         if (buff.isLasting()) {
@@ -317,8 +378,19 @@ public class Hud {
         }
         canvas.drawImage(buffNumber, x + (frameWidth - buffNumber.getWidth()) / 2, numberTop);
         String seconds = String.valueOf(buff.getSecondsShown(Player.getUpdatesPerSecond()));
-        drawText(canvas, x + (frameWidth - canvas.getTextWidth(seconds)) / 2, numberTop + BUFF_NUMBER_BASELINE,
-                seconds, Color.WHITE);
+        GameFont.draw(canvas, x + (frameWidth - GameFont.width(canvas, seconds, BUFF_TEXT_SIZE, true)) / 2,
+                numberTop + BUFF_NUMBER_BASELINE, seconds, BUFF_TEXT_SIZE, true, Color.WHITE, KEY_SHADOW);
+    }
+
+    // The seconds' text size and the number plate's box under the i-th icon (capture scenarios).
+    public int buffTextSize() {
+        return BUFF_TEXT_SIZE;
+    }
+
+    public Rectangle buffNumberBox(int index) {
+        Rectangle frame = buffFrameBox(index);
+        return new Rectangle(frame.x + (frame.width - buffNumber.getWidth()) / 2,
+                frame.y + frame.height - BUFF_NUMBER_OVERLAP, buffNumber.getWidth(), buffNumber.getHeight());
     }
 
     // Draws every kind of icon once on a throw-away picture, so the first real icon in play
@@ -616,7 +688,8 @@ public class Hud {
         String kind = switch (rarity) {
             case NORMAL -> "Normal";
             case MAGIC -> "Magic";
-            case RARE -> "Rare";
+            // No monster has the item rarity Unique (Rarity); a unique boss's plate is its rare one.
+            case RARE, UNIQUE -> "Rare";
         };
         String[] parts = {"Left", "Middle", "Right", "Repeat"};
         BufferedImage[] pictures = new BufferedImage[parts.length];
@@ -680,12 +753,12 @@ public class Hud {
 
     public void draw(Canvas canvas, Player player, int mouseX, int mouseY) {
         drawExperienceBar(canvas, player);
-        int globeTop = frameTop + (int) Math.round(GLOBE_CENTRE_Y * SCALE) - globeSize / 2;
-        drawGlobe(canvas, (int) Math.round(LIFE_CENTRE_X * SCALE) - globeSize / 2, globeTop,
-                life, player.getLife(), player.getMaximumLife(), 0);
-        drawGlobe(canvas, rightFrameX + (int) Math.round(MANA_CENTRE_X * SCALE) - globeSize / 2, globeTop,
-                mana, player.getMana(), player.getMaximumMana(), player.getReservedMana());
-        canvas.drawImage(leftFrame, 0, frameTop);
+        Rectangle lifeBox = lifeGlobeBox();
+        Rectangle manaBox = manaGlobeBox();
+        drawGlobe(canvas, lifeBox.x, lifeBox.y, life, "Life", player.getLife(), player.getMaximumLife(), 0);
+        drawGlobe(canvas, manaBox.x, manaBox.y, mana, "Mana", player.getMana(), player.getMaximumMana(),
+                player.getReservedMana());
+        canvas.drawImage(leftFrame, LEFT_FRAME_X, frameTop);
         canvas.drawImage(rightFrame, rightFrameX, frameTop);
         drawFlasks(canvas, player);
         drawSkillBar(canvas, player);
@@ -705,20 +778,31 @@ public class Hud {
         return box.contains(x, y);
     }
 
+    // The bar's background runs on under the frames' ends (they are drawn over it), so no gap
+    // shows where they meet; the fill and the beads use the part between them.
     private void drawExperienceBar(Canvas canvas, Player player) {
-        for (int x = xpLeft; x < xpRight; x += xpBackground.getWidth()) {
-            int width = Math.min(xpBackground.getWidth(), xpRight - x);
+        int under = 20;
+        for (int x = xpLeft - under; x < xpRight + under; x += xpBackground.getWidth()) {
+            int width = Math.min(xpBackground.getWidth(), xpRight + under - x);
             canvas.drawImage(xpBackground, new Rectangle(0, 0, width, xpBackground.getHeight()), x, xpTop);
         }
-        int inside = xpRight - xpLeft - 8;
+        int inside = xpRight - xpLeft;
         int filled = (int) Math.round(inside * player.getLevelProgress());
         if (filled > 0) {
-            canvas.drawImage(xpFill, xpLeft + 4, xpTop + 1, filled, xpBackground.getHeight() - 2);
+            canvas.drawImage(xpFill, xpLeft, xpTop + 1, filled, xpBackground.getHeight() - 2);
         }
         for (int i = 1; i < XP_MARKERS; i++) {
-            int x = xpLeft + 4 + inside * i / XP_MARKERS - xpMarker.getWidth() / 2;
-            canvas.drawImage(xpMarker, x, xpTop + 1, xpMarker.getWidth(), xpBackground.getHeight() - 2);
+            canvas.drawImage(xpMarker, xpLeft + inside * i / XP_MARKERS - xpMarker.getWidth() / 2, xpTop);
         }
+    }
+
+    // The experience bar's box between the frames, and the share filled (capture scenarios).
+    public Rectangle experienceBarBox() {
+        return new Rectangle(xpLeft, xpTop, xpRight - xpLeft, xpBackground.getHeight());
+    }
+
+    public int experienceBarMarkers() {
+        return XP_MARKERS;
     }
 
     private void drawExperienceTooltip(Canvas canvas, Player player, int mouseX) {
@@ -775,75 +859,147 @@ public class Hud {
         levelUpBelow = bottom;
     }
 
-    // The quest tracker (QuestTracker) on the right, under the minimap's corner lines (the
-    // zone's name, monster level and FPS: in PoE too the tracker is under the area's details):
-    // per quest its name right aligned in gold-white (34 px), and under it its objective in
-    // light grey (28 px), wrapped to 360 px; 12 px between two quests. A quest just updated has
-    // the game's glow (QuestTrackerGlow, softened) as a faint halo behind the name's first
-    // letters, fading out over its flash. Quests that
-    // would reach below TRACKER_LOWEST (the flasks and the chat are under it) are left out.
-    // Returns the box drawn (null if nothing).
+    // The quest tracker (QuestTracker) right under the minimap, as in the game (see
+    // TRACKER_NAME_SIZE): per quest its name in gold small capitals and its objective after the
+    // game's bullet, wrapped to TRACKER_TEXT_WIDTH, all on one plate that ends at the right
+    // edge given, with the game's "!" button at its top right. A quest just updated has the
+    // game's glow (QuestTrackerGlow, softened) as a faint halo behind the name's first letters,
+    // fading out over its flash. Quests that would reach below TRACKER_LOWEST (the flasks and
+    // the chat are under it) are left out. Returns the plate's box (null if nothing).
     public Rectangle drawQuestTracker(Canvas canvas, QuestTracker tracker, int top) {
-        return drawQuestTracker(canvas, tracker, top, Config.GAME_WIDTH - Minimap.MARGIN);
+        return drawQuestTracker(canvas, tracker, top, Config.GAME_WIDTH);
     }
 
-    // The same with the text right-aligned on another edge (left of the gem entries).
+    // The same with the plate ending on another edge (left of the gem entries).
     public Rectangle drawQuestTracker(Canvas canvas, QuestTracker tracker, int top, int right) {
         lastTrackerBox = null;
         trackerEntries.clear();
+        trackerLinesDrawn = 0;
         if (!tracker.isVisible() || tracker.getLines().isEmpty()) {
             return null;
         }
-        int y = top;
-        int left = right;
-        int bottom = top;
-        int boxTop = top;
-        int glowBottom = top;
-        trackerLinesDrawn = 0;
+        // First what fits and how wide it is, so the plate goes under the text.
+        java.util.List<QuestTracker.Line> shown = new java.util.ArrayList<>();
+        java.util.List<java.util.List<String>> wrapped = new java.util.ArrayList<>();
+        int widest = 0;
+        int lastBaseline = top + TRACKER_NAME_BASELINE;
+        int baseline = lastBaseline;
         for (QuestTracker.Line line : tracker.getLines()) {
-            int height = TRACKER_NAME_LINE + line.messageLines().size() * TRACKER_MESSAGE_LINE;
-            if (y + height > TRACKER_LOWEST) {
+            java.util.List<String> lines = wrapTracker(canvas, line.message());
+            int last = baseline + lines.size() * TRACKER_MESSAGE_LINE;
+            if (last + TRACKER_BOTTOM_PAD > TRACKER_LOWEST) {
                 break;
             }
-            canvas.setFontSize(TRACKER_NAME_SIZE);
-            int nameWidth = canvas.getTextWidth(line.name());
-            int nameBaseline = y + TRACKER_NAME_LINE - TRACKER_NAME_DESCENT;
+            shown.add(line);
+            wrapped.add(lines);
+            widest = Math.max(widest, GameFont.smallCapsWidth(canvas, line.name(), TRACKER_NAME_SIZE));
+            for (String text : lines) {
+                widest = Math.max(widest, TRACKER_MESSAGE_INDENT
+                        + GameFont.width(canvas, text, TRACKER_MESSAGE_SIZE, false));
+            }
+            lastBaseline = last;
+            baseline = last + TRACKER_QUEST_GAP;
+        }
+        if (shown.isEmpty()) {
+            return null;
+        }
+        int left = right - TRACKER_RIGHT_PAD - widest - TRACKER_TEXT_LEFT;
+        int plateHeight = lastBaseline + TRACKER_BOTTOM_PAD - top;
+        canvas.drawImage(trackerPlate(right - left, plateHeight), left, top);
+        canvas.drawImage(trackerButton, right - TRACKER_BUTTON_FROM_RIGHT - trackerButton.getWidth() / 2,
+                top + TRACKER_BUTTON_FROM_TOP - trackerButton.getHeight() / 2);
+        int textLeft = left + TRACKER_TEXT_LEFT;
+        int boxTop = top;
+        baseline = top + TRACKER_NAME_BASELINE;
+        for (int i = 0; i < shown.size(); i++) {
+            QuestTracker.Line line = shown.get(i);
+            int nameTop = baseline - TRACKER_NAME_SIZE;
             double flash = tracker.flashLeft(line.questId());
             if (flash > 0) {
                 // A soft patch behind the name's first letters (drawn before the text).
                 canvas.setOpacity((float) (TRACKER_GLOW_ALPHA * flash / QuestTracker.FLASH_SECONDS));
-                int glowX = right - nameWidth + TRACKER_GLOW_INTO_NAME - trackerGlow.getWidth() / 2;
-                int glowY = y + (TRACKER_NAME_LINE - trackerGlow.getHeight()) / 2;
-                canvas.drawImage(trackerGlow, glowX, glowY);
+                int glowY = baseline - TRACKER_NAME_SIZE / 2 - trackerGlow.getHeight() / 2;
+                canvas.drawImage(trackerGlow, textLeft + TRACKER_GLOW_INTO_NAME - trackerGlow.getWidth() / 2, glowY);
                 canvas.resetOpacity();
-                left = Math.min(left, glowX);
                 boxTop = Math.min(boxTop, glowY);
-                glowBottom = Math.max(glowBottom, glowY + trackerGlow.getHeight());
             }
-            drawText(canvas, right - nameWidth, nameBaseline, line.name(), TRACKER_NAME);
-            int entryLeft = right - nameWidth;
-            y += TRACKER_NAME_LINE;
-            canvas.setFontSize(UiText.TEXT_SIZE);
-            for (String message : line.messageLines()) {
-                int width = canvas.getTextWidth(message);
-                drawText(canvas, right - width, y + TRACKER_MESSAGE_LINE - TRACKER_DESCENT, message, TRACKER_MESSAGE);
-                entryLeft = Math.min(entryLeft, right - width);
-                y += TRACKER_MESSAGE_LINE;
+            GameFont.drawSmallCaps(canvas, textLeft, baseline, line.name(), TRACKER_NAME_SIZE, TRACKER_NAME,
+                    TRACKER_SHADOW);
+            int entryRight = textLeft + GameFont.smallCapsWidth(canvas, line.name(), TRACKER_NAME_SIZE);
+            java.util.List<String> lines = wrapped.get(i);
+            for (int row = 0; row < lines.size(); row++) {
+                baseline += TRACKER_MESSAGE_LINE;
+                if (row == 0) {
+                    // The game's bullet before the objective, its middle on the letters' middle.
+                    canvas.drawImage(trackerBullet, textLeft + TRACKER_BULLET_INDENT,
+                            baseline - TRACKER_MESSAGE_SIZE / 3 - trackerBullet.getHeight() / 2);
+                }
+                GameFont.draw(canvas, textLeft + TRACKER_MESSAGE_INDENT, baseline, lines.get(row), TRACKER_MESSAGE_SIZE,
+                        false, TRACKER_MESSAGE, TRACKER_SHADOW);
+                entryRight = Math.max(entryRight, textLeft + TRACKER_MESSAGE_INDENT
+                        + GameFont.width(canvas, lines.get(row), TRACKER_MESSAGE_SIZE, false));
             }
-            left = Math.min(left, entryLeft);
-            bottom = y;
-            trackerEntries.add(new Rectangle(entryLeft, bottom - height, right - entryLeft, height));
+            trackerEntries.add(new Rectangle(textLeft, nameTop, entryRight - textLeft, baseline + 5 - nameTop));
             trackerLinesDrawn++;
-            y += TRACKER_GAP;
+            baseline += TRACKER_QUEST_GAP;
         }
-        if (trackerLinesDrawn == 0) {
-            return null;
-        }
-        // The text's shadow reaches 2 px further right and down; the first quest's glow may
-        // reach a little above the top.
-        bottom = Math.max(bottom + 2, glowBottom);
-        lastTrackerBox = new Rectangle(left, boxTop, right + 2 - left, bottom - boxTop);
+        lastTrackerBox = new Rectangle(left, boxTop, right - left, top + plateHeight - boxTop);
         return lastTrackerBox;
+    }
+
+    // An objective cut into lines no wider than TRACKER_TEXT_WIDTH in the tracker's font.
+    private static java.util.List<String> wrapTracker(Canvas canvas, String text) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        if (text == null || text.isEmpty()) {
+            return lines;
+        }
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            String tried = line.length() == 0 ? word : line + " " + word;
+            if (line.length() > 0 && GameFont.width(canvas, tried, TRACKER_MESSAGE_SIZE, false) > TRACKER_TEXT_WIDTH) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(tried);
+            }
+        }
+        lines.add(line.toString());
+        return lines;
+    }
+
+    // The tracker's plate at a size, made once per size: the backing piece's body stretched and
+    // its right ornament, both at the plate's height, the left side fading in.
+    private BufferedImage trackerPlate(int width, int height) {
+        long key = (long) width << 32 | height;
+        BufferedImage cached = trackerPlates.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        if (trackerPlates.size() > 32) {
+            trackerPlates.clear();
+        }
+        BufferedImage piece = trackerPlatePiece;
+        double scale = (double) height / piece.getHeight();
+        int ornamentWidth = Math.min(width, (int) Math.round((piece.getWidth() - PLATE_ORNAMENT_FROM) * scale));
+        BufferedImage plate = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = plate.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        graphics.drawImage(piece, 0, 0, width - ornamentWidth, height,
+                PLATE_BODY_FROM, 0, PLATE_ORNAMENT_FROM, piece.getHeight(), null);
+        graphics.drawImage(piece, width - ornamentWidth, 0, width, height,
+                PLATE_ORNAMENT_FROM, 0, piece.getWidth(), piece.getHeight(), null);
+        graphics.dispose();
+        int fade = Math.min(TRACKER_PLATE_FADE, width / 2);
+        for (int x = 0; x < width; x++) {
+            double share = TRACKER_PLATE_OPACITY * (x < fade ? (x + 0.5) / fade : 1);
+            for (int y = 0; y < height; y++) {
+                int argb = plate.getRGB(x, y);
+                int alpha = (int) Math.round((argb >>> 24) * share);
+                plate.setRGB(x, y, alpha << 24 | (argb & 0xFFFFFF));
+            }
+        }
+        trackerPlates.put(key, plate);
+        return plate;
     }
 
     // The box of the tracker last drawn (null: none), and how many quests it held.
@@ -946,9 +1102,22 @@ public class Hud {
 
     private Rectangle pointsButtonBox() {
         int size = pointsButton[0].getWidth();
-        int centreX = (int) Math.round(POINTS_SLOT_X * SCALE);
-        int centreY = frameTop + (int) Math.round(POINTS_SLOT_Y * SCALE);
+        int centreX = leftFrameX(POINTS_SLOT_X);
+        int centreY = frameY(POINTS_SLOT_Y);
         return new Rectangle(centreX - size / 2, centreY - pointsButton[0].getHeight() / 2, size, pointsButton[0].getHeight());
+    }
+
+    // Screen places of picture pixels of the bottom frames (at FRAME_SCALE).
+    private static int leftFrameX(int pictureX) {
+        return LEFT_FRAME_X + (int) Math.round(pictureX * FRAME_SCALE);
+    }
+
+    private int rightFrameX(int pictureX) {
+        return rightFrameX + (int) Math.round(pictureX * FRAME_SCALE);
+    }
+
+    private int frameY(int pictureY) {
+        return frameTop + (int) Math.round(pictureY * FRAME_SCALE);
     }
 
     // The game's "+" button, normal and hovered, at a width (0: the atlas size). The passive
@@ -991,11 +1160,11 @@ public class Hud {
         return new Rectangle(centreX - width / 2, bottom - height, width, height);
     }
 
-    // The quest tracker's right edge: at the minimap's edge, or left of the gem entries while
-    // any shows (the two share the right of the screen).
+    // The quest tracker plate's right edge: the screen's edge, as in the game, or left of the gem
+    // entries while any shows (the two share the right of the screen).
     public int trackerRight(Player player) {
         if (player.gemsToLevelUp().isEmpty()) {
-            return Config.GAME_WIDTH - Minimap.MARGIN;
+            return Config.GAME_WIDTH;
         }
         return gemEntryBox(0).x - TRACKER_BESIDE_GEM_ENTRIES;
     }
@@ -1038,10 +1207,10 @@ public class Hud {
 
     // The flask slot (FLASK_1 to FLASK_5) whose arch is under the point, or null.
     public EquipmentSlot flaskSlotAt(int x, int y) {
-        int top = frameTop + (int) Math.round(FLASK_TOP * SCALE);
-        int bottom = frameTop + (int) Math.round(FLASK_BOTTOM * SCALE);
+        int top = frameY(FLASK_TOP);
+        int bottom = frameY(FLASK_BOTTOM);
         for (int i = 0; i < FLASK_SLOTS.length; i++) {
-            int centreX = (int) Math.round(FLASK_CENTRE_X[i] * SCALE);
+            int centreX = leftFrameX(FLASK_CENTRE_X[i]);
             if (Math.abs(x - centreX) <= FLASK_GLOW_WIDTH / 2 && y >= top && y <= bottom) {
                 return FLASK_SLOTS[i];
             }
@@ -1051,29 +1220,42 @@ public class Hud {
 
     // The top of the flask arches on the screen: a flask's tooltip sits above it.
     public int flaskArchTop() {
-        return frameTop + (int) Math.round(FLASK_TOP * SCALE);
+        return frameY(FLASK_TOP);
     }
 
     // The middle of a flask slot's arch on the screen (to point the mouse at it).
     public Point flaskSlotCentre(EquipmentSlot slot) {
         for (int i = 0; i < FLASK_SLOTS.length; i++) {
             if (FLASK_SLOTS[i] == slot) {
-                int top = frameTop + (int) Math.round(FLASK_TOP * SCALE);
-                int bottom = frameTop + (int) Math.round(FLASK_BOTTOM * SCALE);
-                return new Point((int) Math.round(FLASK_CENTRE_X[i] * SCALE), (top + bottom) / 2);
+                return new Point(leftFrameX(FLASK_CENTRE_X[i]), (frameY(FLASK_TOP) + frameY(FLASK_BOTTOM)) / 2);
             }
         }
         throw new IllegalArgumentException(slot + " is not a flask slot");
     }
 
+    // A flask slot's arch on the screen (capture scenarios), and where its key digit is drawn.
+    public Rectangle flaskSlotBox(int index) {
+        int top = frameY(FLASK_TOP);
+        return new Rectangle(leftFrameX(FLASK_CENTRE_X[index]) - FLASK_GLOW_WIDTH / 2, top, FLASK_GLOW_WIDTH,
+                frameY(FLASK_BOTTOM) - top);
+    }
+
+    public Point flaskDigitPlace(int index) {
+        return new Point(leftFrameX(FLASK_CENTRE_X[index]) - FLASK_DIGIT_LEFT_OF_CENTRE,
+                frameY(FLASK_BOTTOM) - FLASK_DIGIT_ABOVE_BOTTOM);
+    }
+
+    public int flaskDigitSize() {
+        return FLASK_DIGIT_SIZE;
+    }
+
     // The flasks in the five arches of the left frame: the liquid up to the flask's charges,
     // the glass bottle over it, a glow while it is working, and the key that drinks it.
     private void drawFlasks(Canvas canvas, Player player) {
-        canvas.setFontSize(FLASK_KEY_SIZE);
         for (int i = 0; i < FLASK_SLOTS.length; i++) {
-            int centreX = (int) Math.round(FLASK_CENTRE_X[i] * SCALE);
-            int top = frameTop + (int) Math.round(FLASK_TOP * SCALE);
-            int bottom = frameTop + (int) Math.round(FLASK_BOTTOM * SCALE);
+            int centreX = leftFrameX(FLASK_CENTRE_X[i]);
+            int top = frameY(FLASK_TOP);
+            int bottom = frameY(FLASK_BOTTOM);
             Item flask = player.getEquipment().get(FLASK_SLOTS[i]);
             if (flask != null) {
                 BufferedImage[] pictures = flaskPictures(flask.getBase());
@@ -1092,9 +1274,9 @@ public class Hud {
                             2, FLASK_GLOW);
                 }
             }
-            String key = String.valueOf(i + 1);
-            canvas.drawString(centreX - FLASK_GLOW_WIDTH / 2 + 3, bottom - 1, key, SHADOW);
-            canvas.drawString(centreX - FLASK_GLOW_WIDTH / 2 + 2, bottom - 2, key, Color.WHITE);
+            // The key under the flask's left side, as in the game (FLASK_DIGIT_SIZE).
+            Point digit = flaskDigitPlace(i);
+            GameFont.draw(canvas, digit.x, digit.y, String.valueOf(i + 1), FLASK_DIGIT_SIZE, true, KEY_TEXT, KEY_SHADOW);
         }
     }
 
@@ -1103,11 +1285,11 @@ public class Hud {
     // and its key.
     private void drawSkillBar(Canvas canvas, Player player) {
         SkillBar bar = player.getSkillBar();
-        int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
-        int y = frameTop + (int) Math.round(SKILL_SLOT_Y * SCALE);
+        int size = (int) Math.round(SKILL_SLOT_SIZE * FRAME_SCALE);
+        int y = frameY(SKILL_SLOT_Y);
         canvas.setFontSize(FLASK_KEY_SIZE);
         for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
-            int x = rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE);
+            int x = rightFrameX(SKILL_SLOT_X[slot]);
             Skill skill = bar.skillIn(slot, player.getSkills());
             sweepDrawn[slot] = 0;
             if (skill != null) {
@@ -1137,12 +1319,38 @@ public class Hud {
                     }
                 }
             }
-            // As in PoE: a small cream letter inside the slot's bottom-left corner.
-            canvas.setFontSize(SKILL_KEY_SIZE);
-            String key = bar.getKeyName(slot);
-            canvas.drawString(x + 7, y + size - 6, key, SHADOW);
-            canvas.drawString(x + 6, y + size - 7, key, SKILL_KEY);
+            // As in PoE: a small white serif letter inside the slot's bottom-left corner.
+            GameFont.draw(canvas, x + SKILL_KEY_LEFT, y + size - SKILL_KEY_ABOVE_BOTTOM, bar.getKeyName(slot),
+                    SKILL_KEY_SIZE, true, KEY_TEXT, KEY_SHADOW);
         }
+    }
+
+    // A skill slot's box on the screen, and its key letter's size (capture scenarios).
+    public Rectangle skillSlotBox(int slot) {
+        int size = (int) Math.round(SKILL_SLOT_SIZE * FRAME_SCALE);
+        return new Rectangle(rightFrameX(SKILL_SLOT_X[slot]), frameY(SKILL_SLOT_Y), size, size);
+    }
+
+    public Point skillKeyPlace(int slot) {
+        Rectangle box = skillSlotBox(slot);
+        return new Point(box.x + SKILL_KEY_LEFT, box.y + box.height - SKILL_KEY_ABOVE_BOTTOM);
+    }
+
+    public int skillKeySize() {
+        return SKILL_KEY_SIZE;
+    }
+
+    public Color keyTextColour() {
+        return KEY_TEXT;
+    }
+
+    // The bottom frames' boxes on the screen (capture scenarios).
+    public Rectangle leftFrameBox() {
+        return new Rectangle(LEFT_FRAME_X, frameTop, leftFrame.getWidth(), leftFrame.getHeight());
+    }
+
+    public Rectangle rightFrameBox() {
+        return new Rectangle(rightFrameX, frameTop, rightFrame.getWidth(), rightFrame.getHeight());
     }
 
     // A skill on cooldown: a dark clock-style sweep over its icon, the uncovered part growing
@@ -1188,11 +1396,8 @@ public class Hud {
 
     // The skill bar slot under a screen point, or -1.
     public int skillSlotAt(int x, int y) {
-        int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
-        int top = frameTop + (int) Math.round(SKILL_SLOT_Y * SCALE);
         for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
-            int left = rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE);
-            if (x >= left && x < left + size && y >= top && y < top + size) {
+            if (skillSlotBox(slot).contains(x, y)) {
                 return slot;
             }
         }
@@ -1201,9 +1406,8 @@ public class Hud {
 
     // The middle of a skill bar slot on the screen (to point the mouse at it).
     public Point skillSlotCentre(int slot) {
-        int size = (int) Math.round(SKILL_SLOT_SIZE * SCALE);
-        return new Point(rightFrameX + (int) Math.round(SKILL_SLOT_X[slot] * SCALE) + size / 2,
-                frameTop + (int) Math.round(SKILL_SLOT_Y * SCALE) + size / 2);
+        Rectangle box = skillSlotBox(slot);
+        return new Point(box.x + box.width / 2, box.y + box.height / 2);
     }
 
     // An empty skill slot as the HUD shows it (cut from the right frame picture), at a size
@@ -1219,7 +1423,7 @@ public class Hud {
         return flaskPictures.computeIfAbsent(base, b -> {
             BufferedImage empty = ImageLoader.load("poe/items/" + b.getPicture() + "_empty.png");
             BufferedImage full = ImageLoader.load("poe/items/" + b.getPicture() + "_liquid.png");
-            int height = (int) Math.round((FLASK_BOTTOM - FLASK_TOP) * SCALE);
+            int height = (int) Math.round((FLASK_BOTTOM - FLASK_TOP) * FRAME_SCALE);
             int width = (int) Math.round(full.getWidth() * (double) height / full.getHeight());
             return new BufferedImage[]{ImageLoader.scaled(empty, width, height), ImageLoader.scaled(full, width, height)};
         });
@@ -1228,23 +1432,45 @@ public class Hud {
     // An empty globe, the liquid up to the current level, the reserved band at the top (mana with an
     // aura on: its height is the reserved share of the maximum, whatever the current mana), then the
     // glass highlight. The number is the current over the unreserved maximum, as the game writes it.
-    private void drawGlobe(Canvas canvas, int x, int y, BufferedImage[] layers, double value, int maximum,
-                           int reserved) {
+    // The number reads as the game's: "Life: 69/78", in its white serif, centred over the globe.
+    private void drawGlobe(Canvas canvas, int x, int y, BufferedImage[] layers, String label, double value,
+                           int maximum, int reserved) {
         canvas.drawImage(layers[0], x, y);
         double fraction = maximum == 0 ? 0 : Math.max(0, Math.min(1, value / maximum));
         int height = (int) Math.round(globeSize * fraction);
         if (height > 0) {
             canvas.drawImage(layers[1], new Rectangle(0, globeSize - height, globeSize, height),
                     x, y + globeSize - height);
+            // The liquid's bright surface line (the game's OrbLifeTrim / OrbManaTrim), as in the
+            // game where the liquid has a flat top with a light edge.
+            if (height < globeSize) {
+                drawChordTrim(canvas, layers[3], x, y, globeSize - height);
+            }
         }
         if (layers == mana) {
             lastReservedHeight = reservedHeight(reserved, maximum);
             drawReservedBand(canvas, x, y, lastReservedHeight);
+            lastManaLiquidTop = height > 0 ? y + globeSize - height : -1;
+        } else {
+            lastLifeLiquidTop = height > 0 ? y + globeSize - height : -1;
         }
         canvas.drawImage(layers[2], x, y);
-        canvas.setFontSize(TEXT_SIZE);
-        String text = (int) Math.ceil(value) + " / " + Math.max(0, maximum - reserved);
-        drawText(canvas, x + (globeSize - canvas.getTextWidth(text)) / 2, y - 14, text, Color.WHITE);
+        String text = label + ": " + (int) Math.ceil(value) + "/" + Math.max(0, maximum - reserved);
+        int width = GameFont.width(canvas, text, GLOBE_TEXT_SIZE, false);
+        GameFont.draw(canvas, x + (globeSize - width) / 2, y - GLOBE_TEXT_ABOVE, text, GLOBE_TEXT_SIZE, false,
+                GLOBE_TEXT, KEY_SHADOW);
+    }
+
+    // The liquid's top line last drawn in the life and mana globes (-1: no liquid; capture scenarios).
+    private int lastLifeLiquidTop = -1;
+    private int lastManaLiquidTop = -1;
+
+    public int getLastLifeLiquidTop() {
+        return lastLifeLiquidTop;
+    }
+
+    public int getLastManaLiquidTop() {
+        return lastManaLiquidTop;
     }
 
     // The reserved band's height in px: the share reserved / maximum of the globe's height.
@@ -1260,14 +1486,22 @@ public class Hud {
         }
         int rows = Math.min(height, reservedGlobe.getHeight());
         canvas.drawImage(reservedGlobe, new Rectangle(0, 0, Math.min(globeSize, reservedGlobe.getWidth()), rows), x, y);
+        if (height < globeSize) {
+            drawChordTrim(canvas, reservedTrim, x, y, height);
+        }
+    }
+
+    // A trim line (a straight piece) across the globe at lineY under its top, cut to the globe's
+    // width at that height (the globe is round).
+    private void drawChordTrim(Canvas canvas, BufferedImage trim, int x, int y, int lineY) {
         double radius = globeSize / 2.0;
-        double fromCentre = Math.abs(radius - height);
+        double fromCentre = Math.abs(radius - lineY);
         int half = (int) Math.floor(Math.sqrt(Math.max(0, radius * radius - fromCentre * fromCentre)));
-        int width = Math.min(reservedTrim.getWidth(), 2 * half);
-        if (width > 0 && height < globeSize) {
-            int from = (reservedTrim.getWidth() - width) / 2;
-            canvas.drawImage(reservedTrim, new Rectangle(from, 0, width, reservedTrim.getHeight()),
-                    x + globeSize / 2 - width / 2, y + height - reservedTrim.getHeight() / 2);
+        int width = Math.min(trim.getWidth(), 2 * half);
+        if (width > 0) {
+            int from = (trim.getWidth() - width) / 2;
+            canvas.drawImage(trim, new Rectangle(from, 0, width, trim.getHeight()),
+                    x + globeSize / 2 - width / 2, y + lineY - trim.getHeight() / 2);
         }
     }
 
@@ -1277,22 +1511,31 @@ public class Hud {
     }
 
     public Rectangle manaGlobeBox() {
-        int globeTop = frameTop + (int) Math.round(GLOBE_CENTRE_Y * SCALE) - globeSize / 2;
-        return new Rectangle(rightFrameX + (int) Math.round(MANA_CENTRE_X * SCALE) - globeSize / 2, globeTop,
+        return new Rectangle(rightFrameX(MANA_CENTRE_X) - globeSize / 2, frameY(GLOBE_CENTRE_Y) - globeSize / 2,
+                globeSize, globeSize);
+    }
+
+    public Rectangle lifeGlobeBox() {
+        return new Rectangle(leftFrameX(LIFE_CENTRE_X) - globeSize / 2, frameY(GLOBE_CENTRE_Y) - globeSize / 2,
                 globeSize, globeSize);
     }
 
     private BufferedImage[] globe(String name) {
-        return new BufferedImage[]{load(name + "Background", GLOBE_PICTURE_SIZE / 314.0),
-                load(name + "Content", GLOBE_PICTURE_SIZE / 314.0),
-                load(name + "Foreground", GLOBE_PICTURE_SIZE / 314.0)};
+        double scale = FRAME_SCALE * GLOBE_PICTURE_SIZE / 314.0;
+        return new BufferedImage[]{loadAt(name + "Background", scale), loadAt(name + "Content", scale),
+                loadAt(name + "Foreground", scale), loadAt(name + "Trim", scale)};
     }
 
     // Loads a UI picture at 1080p size; extra: further scaling of this picture.
     private static BufferedImage load(String name, double extra) {
+        return loadAt(name, SCALE * extra);
+    }
+
+    // Loads a UI picture scaled to a share of its atlas size.
+    private static BufferedImage loadAt(String name, double scale) {
         BufferedImage image = ImageLoader.load(ART + name + ".png");
-        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * SCALE * extra),
-                (int) Math.round(image.getHeight() * SCALE * extra));
+        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * scale),
+                (int) Math.round(image.getHeight() * scale));
     }
 
     private void drawText(Canvas canvas, int x, int y, String text, Color colour) {

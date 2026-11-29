@@ -1451,6 +1451,17 @@ public class Player extends Creature implements Damageable {
         life = Math.max(1, Math.min(getMaximumLife(), amount));
     }
 
+    // Testing: any life from 0 to the maximum, for one frame of the HUD's globe (the empty globe):
+    // only a hit kills, so 0 set here does not; the next update's regeneration lifts it again.
+    public void setLifeShownForTesting(double amount) {
+        life = Math.max(0, Math.min(getMaximumLife(), amount));
+    }
+
+    // Testing: the current mana (0 to the unreserved maximum).
+    public void setManaForTesting(double amount) {
+        mana = Math.max(0, Math.min(getUnreservedMaximumMana(), amount));
+    }
+
     // True while the Lifetap buff is on.
     public boolean hasLifetap() {
         return lifetapBuff != null && buffs.contains(lifetapBuff);

@@ -248,7 +248,8 @@ public class VendorSellPanel extends UiPanel {
             ItemBase payment = switch (item.getRarity()) {
                 case NORMAL -> ItemBase.SCROLL_FRAGMENT;
                 case MAGIC -> ItemBase.TRANSMUTATION_SHARD;
-                case RARE -> ItemBase.ALTERATION_SHARD;
+                // No unique item drops in this project, so none is ever sold; it pays as a rare.
+                case RARE, UNIQUE -> ItemBase.ALTERATION_SHARD;
             };
             int amount = item.getRarity() != Rarity.NORMAL && !item.isIdentified() ? 2 : 1;
             counts.merge(payment, amount, Integer::sum);
