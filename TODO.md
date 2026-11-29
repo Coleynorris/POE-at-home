@@ -787,7 +787,7 @@ target and the same use with one fitting support linked.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
-- [ ] G01 The overlay map (Tab)
+- [x] G01 The overlay map (Tab) (agent loop, 2026-11-28)
   - Game: Tab draws the explored map large over the middle of the screen, see-through, the player at the
     centre, with icons for exits, the waypoint, NPCs and quest objects; the corner minimap stays (W:Minimap).
   - Values: uses `ExploredArea`; same colours as the minimap at about 40 % opacity, scale 6 px per tile.
