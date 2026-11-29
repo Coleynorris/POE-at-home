@@ -1288,7 +1288,7 @@ list as allowed.
     town exit) next to frames of the same spots.
 - [x] QA03 Lioneye's Watch: buildings, walls, NPC places and poses, waypoint, stash, lighting (agent loop, 2026-11-29)
   - Matches when: the town's entrance, each NPC, the waypoint and the stash next to frames.
-- [ ] QA04 The Marauder and the monsters: size on screen, animations, walking and attack speed, hit and
+- [x] QA04 The Marauder and the monsters: size on screen, animations, walking and attack speed, hit and (agent loop, 2026-11-29)
   death effects, name plates and life bars (Zombies, Drowned, Sand Spitter, Hillock, magic and rare packs)
   - Matches when: frame sequences of walking, attacking, a kill and the Hillock fight next to frames of
     the same moments; speeds measured in both (pixels per second, attacks per second).
