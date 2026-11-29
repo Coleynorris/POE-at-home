@@ -97,6 +97,12 @@ public abstract class SupportedSkill implements Skill {
         return rest.isEmpty() ? name : name + ", " + rest;
     }
 
+    @Override
+    public String describeSupportGems() {
+        String rest = inner.describeSupportGems();
+        return rest.isEmpty() ? support.getDisplayName() : support.getDisplayName() + ", " + rest;
+    }
+
     // Gain a share of physical damage as extra fire damage.
     private static class AddedFireDamage extends SupportedSkill {
         AddedFireDamage(Skill inner, Item gem) {

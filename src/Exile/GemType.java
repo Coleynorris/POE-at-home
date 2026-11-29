@@ -263,10 +263,12 @@ public enum GemType {
     // unverified: not in the tables).
     public static final double CHARGE_PUSH = 60;
     public static final double CHARGE_SLAM_RADIUS = 70;
-    // The game's description (T:activeskills r16 Description), shortened to its first and last sentence.
+    // The game's description (T:activeskills r16 shield_charge Description, the row of the gem's
+    // T:grantedeffects r216), whole.
     public static final String SHIELD_CHARGE_DESCRIPTION = "Charges at a targeted location or enemy, pushing away "
-            + "enemies in your path. The further you travel, the more damage you deal, and the greater your chance "
-            + "of stunning enemies.";
+            + "enemies in your path and repeatedly dealing off-hand damage in a small area in front of you. You deal "
+            + "damage in a larger area when you reach the target. The further you travel, the more damage you deal, "
+            + "and the greater your chance of stunning enemies.";
     // Its tag line's order (T:gemeffects r38 GemTags: attack, melee, area, movement, travel, physical).
     private static final List<SkillTag> SHIELD_CHARGE_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.AREA, SkillTag.MOVEMENT, SkillTag.TRAVEL, SkillTag.PHYSICAL);
@@ -331,6 +333,31 @@ public enum GemType {
             + "speed.";
     private static final List<SkillTag> ENDURING_CRY_TAG_ORDER = List.of(SkillTag.WARCRY, SkillTag.AREA,
             SkillTag.DURATION);
+
+    // The other skills' descriptions, whole (T:activeskills Description of heavy_strike r189,
+    // ground_slam r6, molten_strike r453, vigilant_strike r618, steelskin r1491, shield_crush r1747,
+    // fireball r84).
+    public static final String HEAVY_STRIKE_DESCRIPTION = "Attacks enemies with a forceful blow. Requires a Mace, "
+            + "Sceptre, Axe, Sword or Staff.";
+    public static final String GROUND_SLAM_DESCRIPTION = "Slams the ground in front of you, creating a wave that "
+            + "travels forward and damages enemies with an increased chance to stun. The wave deals more damage to "
+            + "closer enemies. " + REQUIRES_SLAM_WEAPON + ".";
+    public static final String MOLTEN_STRIKE_DESCRIPTION = "Infuses your melee weapon with molten energies to attack "
+            + "with physical and fire damage. This attack causes balls of molten magma to launch forth from the "
+            + "enemies you hit, divided amongst all enemies hit by the strike. These will deal area attack damage to "
+            + "enemies where they land.";
+    public static final String VIGILANT_STRIKE_DESCRIPTION = "Attacks enemies with a powerful melee strike which "
+            + "grants Fortification, reducing damage you take from hits. The cooldown can be bypassed by expending "
+            + "an Endurance Charge. " + REQUIRES_MELEE_WEAPON + ".";
+    public static final String STEELSKIN_DESCRIPTION = "Applies a buff which can take some of the damage from hits "
+            + "for you before being depleted. Shares a cooldown with other Guard skills.";
+    public static final String SHIELD_CRUSH_DESCRIPTION = "Swipe your shield, dealing area damage in three waves in "
+            + "front of you. Enemies can be hit by two of the waves where they overlap.";
+    public static final String FIREBALL_DESCRIPTION = "Unleashes a ball of fire towards a target which explodes, "
+            + "damaging nearby foes.";
+    // The tooltip box doesn't wrap its lines: a description is cut into lines of at most this
+    // many characters.
+    public static final int DESCRIPTION_WIDTH = 68;
     private static final List<SkillTag> INTIMIDATING_CRY_TAG_ORDER = List.of(SkillTag.WARCRY, SkillTag.AREA,
             SkillTag.DURATION, SkillTag.PHYSICAL);
 
@@ -487,22 +514,25 @@ public enum GemType {
         if (this == STEELSKIN) {
             // The header lines as PoE's gem tooltips write them (the duration's wording is
             // poewiki's, unverified); the three stat lines are the game's own texts.
-            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
                     String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
                     "Cast Time: Instant",
                     String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds", STEELSKIN_DURATION_MILLIS / 1000.0),
                     String.format(GUARD_ABSORB_LINE, STEELSKIN_ABSORBED_PERCENT),
-                    String.format(GUARD_LIMIT_LINE, getGuardLimit(level)), GUARD_COOLDOWN_LINE);
+                    String.format(GUARD_LIMIT_LINE, getGuardLimit(level)), GUARD_COOLDOWN_LINE));
+            lines.addAll(descriptionLines());
+            return lines;
         }
         if (this == VITALITY) {
             // The header lines as poewiki writes an aura's (W:Vitality; unverified wording), the
             // regeneration as the level row's life per minute / 60 with one decimal, then the game's
             // description (T:activeskills r241).
-            return List.of(levelLine, "Mana Reserved: " + getManaReservation(level),
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Mana Reserved: " + getManaReservation(level),
                     String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
                     "Cast Time: Instant",
-                    String.format(java.util.Locale.ROOT, "Regenerate %.1f Life per second", getLifeRegenerationPerSecond(level)),
-                    VITALITY_DESCRIPTION);
+                    String.format(java.util.Locale.ROOT, "Regenerate %.1f Life per second", getLifeRegenerationPerSecond(level))));
+            lines.addAll(descriptionLines());
+            return lines;
         }
         if (isWarcry()) {
             // The header lines as Decoy Totem's, the cast time shortened by the level's warcry speed; the
@@ -520,13 +550,12 @@ public enum GemType {
                 lines.add("Gain 1 Endurance Charge per " + Warcry.POWER_PER_ENDURANCE_CHARGE + " Power");
                 lines.add(String.format(java.util.Locale.ROOT, "Regenerate %.0f%% of Life per second per 5 Power, "
                         + "up to %d Power", Warcry.ENDURING_REGENERATION_PER_MINUTE / 60.0, Warcry.ENDURING_POWER_CAP));
-                lines.addAll(wrapped(ENDURING_CRY_DESCRIPTION, 68));
             } else {
                 lines.add(Warcry.INTIMIDATING_SPEED_PER_5_POWER + "% increased Movement Speed per 5 Power, up to "
                         + Warcry.INTIMIDATING_POWER_CAP + " Power");
                 lines.add("Empowers your next " + Warcry.EMPOWERED_ATTACKS + " Melee Attacks to deal Double Damage");
-                lines.addAll(wrapped(INTIMIDATING_CRY_DESCRIPTION, 68));
             }
+            lines.addAll(descriptionLines());
             return lines;
         }
         if (this == DECOY_TOTEM) {
@@ -540,12 +569,15 @@ public enum GemType {
             if (getTotemLifeBonus(level) > 0) {
                 lines.add("+" + getTotemLifeBonus(level) + "% to Totem Life");
             }
-            lines.add(DECOY_TOTEM_DESCRIPTION);
+            lines.addAll(descriptionLines());
             return lines;
         }
         if (tags.contains(SkillTag.SPELL)) {
-            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", String.format("Cast Time: %.2f sec", castTime),
-                    "Deals " + getMinDamage(level) + " to " + getMaxDamage(level) + " Fire Damage");
+            List<String> lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    String.format("Cast Time: %.2f sec", castTime),
+                    "Deals " + getMinDamage(level) + " to " + getMaxDamage(level) + " Fire Damage"));
+            lines.addAll(descriptionLines());
+            return lines;
         }
         if (this == SHIELD_CRUSH) {
             // The game's stat texts are not dumped: wording close to poewiki's (unverified).
@@ -557,6 +589,7 @@ public enum GemType {
             if (getExtraRadius(level) > 0) {
                 lines.add("+" + getExtraRadius(level) + " to radius");
             }
+            lines.addAll(descriptionLines());
             return lines;
         }
         if (this == SHIELD_CHARGE) {
@@ -569,7 +602,7 @@ public enum GemType {
                     "Added Physical Damage: " + getMinDamage(level) + "-" + getMaxDamage(level) + " (shield)",
                     "Adds " + getMinPerArmour(level) + " to " + getMaxPerArmour(level)
                             + " Physical Damage per 15 Armour or Evasion Rating on Shield"));
-            lines.addAll(wrapped(SHIELD_CHARGE_DESCRIPTION, 68));
+            lines.addAll(descriptionLines());
             return lines;
         }
         String damageLine = String.format(java.util.Locale.ROOT, "Attack Damage: %.1f%% of Base", getEffectiveness(level));
@@ -580,7 +613,7 @@ public enum GemType {
                     String.format(java.util.Locale.ROOT, "Attack Time: %.2f sec", LEAP_CAST_TIME_MILLIS / 1000.0),
                     damageLine, "Area of Effect Radius: " + LEAP_RADIUS_UNITS,
                     String.format(FULL_LIFE_STUN_LINE, getFullLifeStunBonus(level)), ALWAYS_STUN_LINE));
-            lines.addAll(wrapped(LEAP_SLAM_DESCRIPTION, 68));
+            lines.addAll(descriptionLines());
             return lines;
         }
         if (this == GROUND_SLAM) {
@@ -595,24 +628,56 @@ public enum GemType {
             if (getExtraRadius(level) > 0) {
                 lines.add(String.format(java.util.Locale.ROOT, "+%.1f metres to radius", getExtraRadius(level) / 10.0));
             }
+            lines.addAll(descriptionLines());
             return lines;
         }
+        List<String> lines;
         if (this == VIGILANT_STRIKE) {
             // The header lines as the other gems write them ("Cooldown Time" as Steelskin's,
             // unverified wording); the Fortify line is the game's own text.
-            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
                     String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
                     damageLine, (int) -getAttackSpeedChange(level) + "% less Attack Speed",
-                    String.format(FORTIFY_LINE, VIGILANT_STRIKE_FORTIFY_MILLIS / 1000));
-        }
-        if (this == MOLTEN_STRIKE) {
+                    String.format(FORTIFY_LINE, VIGILANT_STRIKE_FORTIFY_MILLIS / 1000)));
+        } else if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
-            return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
                     MOLTEN_STRIKE_FIRE_CONVERSION + "% of Physical Damage Converted to Fire Damage",
-                    "Fires " + MOLTEN_STRIKE_BALLS + " Projectiles");
+                    "Fires " + MOLTEN_STRIKE_BALLS + " Projectiles"));
+        } else {
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+                    (int) -getAttackSpeedChange(level) + "% less Attack Speed"));
         }
-        return List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
-                (int) -getAttackSpeedChange(level) + "% less Attack Speed");
+        lines.addAll(descriptionLines());
+        return lines;
+    }
+
+    // The game's description of an active skill (T:activeskills Description, rows in the
+    // constants' comments), or null for a support.
+    public String getDescription() {
+        return switch (this) {
+            case HEAVY_STRIKE -> HEAVY_STRIKE_DESCRIPTION;
+            case GROUND_SLAM -> GROUND_SLAM_DESCRIPTION;
+            case FIREBALL -> FIREBALL_DESCRIPTION;
+            case MOLTEN_STRIKE -> MOLTEN_STRIKE_DESCRIPTION;
+            case SHIELD_CRUSH -> SHIELD_CRUSH_DESCRIPTION;
+            case SHIELD_CHARGE -> SHIELD_CHARGE_DESCRIPTION;
+            case LEAP_SLAM -> LEAP_SLAM_DESCRIPTION;
+            case STEELSKIN -> STEELSKIN_DESCRIPTION;
+            case VIGILANT_STRIKE -> VIGILANT_STRIKE_DESCRIPTION;
+            case DECOY_TOTEM -> DECOY_TOTEM_DESCRIPTION;
+            case VITALITY -> VITALITY_DESCRIPTION;
+            case ENDURING_CRY -> ENDURING_CRY_DESCRIPTION;
+            case INTIMIDATING_CRY -> INTIMIDATING_CRY_DESCRIPTION;
+            default -> null;
+        };
+    }
+
+    // The description cut into the tooltip's lines (none for a support): the gem's tooltip and
+    // the skill bar's end their white lines with these.
+    public List<String> descriptionLines() {
+        String description = getDescription();
+        return description == null ? List.of() : wrapped(description, DESCRIPTION_WIDTH);
     }
 
     // The numbers at a gem level: the level's row of resources/gem_levels.txt, or the level 1

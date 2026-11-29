@@ -345,6 +345,41 @@ public final class ItemTooltip {
     // A skill of the skill bar, as its gem's tooltip but with the numbers of the skill as it
     // is now (its supports applied): the mana cost shown is the one a use takes.
     public static void drawSkill(Canvas canvas, Skill skill, Player player, int mouseX, int mouseY) {
+        SkillLines text = skillLinesOf(skill, player);
+        // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
+        drawBox(canvas, Rarity.NORMAL, skill.getType().getDisplayName(), null, GEM, text.lines, java.util.Set.of(),
+                List.of(), text.mods, null, null, mouseX, mouseY, true, text.requiresIndex, text.requirements, text.unmet);
+    }
+
+    // Every line of a skill's bar tooltip from the top: the name, the white lines (the tags line
+    // first), then the blue lines under the separator.
+    public static List<String> skillTextOf(Skill skill, Player player) {
+        SkillLines text = skillLinesOf(skill, player);
+        List<String> all = new java.util.ArrayList<>();
+        all.add(skill.getType().getDisplayName());
+        all.addAll(text.lines);
+        all.addAll(text.mods);
+        return all;
+    }
+
+    // ... only the white lines (tags line first) and only the blue ones.
+    public static List<String> skillWhiteLinesOf(Skill skill, Player player) {
+        return skillLinesOf(skill, player).lines;
+    }
+
+    public static List<String> skillBlueLinesOf(Skill skill, Player player) {
+        return skillLinesOf(skill, player).mods;
+    }
+
+    // A skill's tooltip: the white lines, the blue ones, and the "Requires ..." line (its index,
+    // its pieces, the parts unmet).
+    private record SkillLines(List<String> lines, List<String> mods, int requiresIndex, Requirements requirements,
+                              List<Requirements.Part> unmet) {
+    }
+
+    // The lines of the skill as it is now: the numbers of Skill.computeStats (the weapon in hand,
+    // each linked support applied), then the game's description, then the supports in blue.
+    private static SkillLines skillLinesOf(Skill skill, Player player) {
         GemType type = skill.getType();
         SkillStats stats = skill.computeStats(player);
         List<String> lines = new java.util.ArrayList<>();
@@ -371,18 +406,23 @@ public final class ItemTooltip {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getWarcryCastMillis(gemLevel) / 1000));
             lines.add(String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
                     type.getWarcryDurationMillis(gemLevel) / 1000.0));
+        } else if (type.isInstant()) {
+            // Steelskin: used at once, as its gem's tooltip says.
+            lines.add("Cast Time: Instant");
         } else if (type.getTags().contains(SkillTag.SPELL)) {
             lines.add(String.format(java.util.Locale.ROOT, "Cast Time: %.2f sec", type.getCastTime()));
         } else {
             lines.add(String.format(java.util.Locale.ROOT, "Attacks per Second: %.2f", stats.usesPerSecond));
         }
-        // A totem, an aura or a warcry deals no damage: no damage line.
-        if (!type.summonsTotem() && !type.isAura() && !type.isWarcry()) {
+        // A totem, an aura, a warcry or a guard deals no damage (base_deal_no_damage): no damage line.
+        if (!type.summonsTotem() && !type.isAura() && !type.isWarcry() && !type.getTags().contains(SkillTag.GUARD)) {
             lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f", stats.minPhysical + stats.minFire,
                     stats.maxPhysical + stats.maxFire));
         }
+        // The game's text last, as in the gem's tooltip (the same lines).
+        lines.addAll(type.descriptionLines());
         List<String> mods = new java.util.ArrayList<>();
-        String supports = skill.describeSupports();
+        String supports = skill.describeSupportGems();
         if (!supports.isEmpty()) {
             mods.add("Supported by: " + supports);
         }
@@ -410,9 +450,7 @@ public final class ItemTooltip {
             mods.add(String.format(java.util.Locale.ROOT, "Lifetap after %d Life spent (%.0f now), %.0f%% more Damage",
                     stats.lifetapThreshold, player.getLifetapSpent(), stats.lifetapDamage));
         }
-        // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
-        drawBox(canvas, Rarity.NORMAL, type.getDisplayName(), null, GEM, lines, java.util.Set.of(), List.of(), mods, null,
-                null, mouseX, mouseY, true, requiresIndex, requirements, unmet);
+        return new SkillLines(lines, mods, requiresIndex, requirements, unmet);
     }
 
     // The box of the tooltip drawn last since forgetDrawn, or null (a new frame starts with none).
