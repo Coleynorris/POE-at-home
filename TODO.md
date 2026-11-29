@@ -822,7 +822,7 @@ target and the same use with one fitting support linked.
   - Only the Marauder can be picked until Act 1 is finished (OD11); the other six are shown greyed out.
   - Matches when: screenshots of the list and the creation screen with the Marauder picked.
   - Needs: D01.
-- [ ] G06 Passive tree: link line art and class start art
+- [x] G06 Passive tree: link line art and class start art (agent loop, 2026-11-28)
   - Game: links between nodes are drawn with line textures in three states (not taken, can be taken,
     taken); each class start shows its own medallion when it is the player's class. In the middle of the
     start, the three coloured bubbles (red, green, blue) show the player's current Strength, Dexterity
