@@ -58,6 +58,20 @@ public class PassiveAllocation {
         return taken.size();
     }
 
+    // The ids of the taken nodes, in the order they were taken (the save file keeps them).
+    public List<Integer> getTakenIds() {
+        return List.copyOf(taken);
+    }
+
+    // Loading a saved character (CharacterSave): the node counts as taken with its modifiers,
+    // without a point spent or a path checked (the file's nodes were taken in play already).
+    public void take(PassiveTree.Node node) {
+        if (node != start && taken.add(node.getId())) {
+            stats.addAll(node.getModifiers());
+            version++;
+        }
+    }
+
     // Taken: the node is allocated (the class start always counts as taken).
     public boolean isTaken(PassiveTree.Node node) {
         return node == start || taken.contains(node.getId());

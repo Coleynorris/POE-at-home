@@ -14,9 +14,9 @@ import java.util.regex.Pattern;
 
 // The characters the title screen lists: one small JSON file per character (OD8) in
 // <user home>/.exile/characters, or in the folder the system property exile.characters.dir
-// names (capture runs never write in the real home folder). Each file only holds the
-// character's name, class and level for now; S01 adds the rest of the character to the same
-// file, under other keys.
+// names (capture runs never write in the real home folder). The list reads the first three keys
+// of each file, the character's name, class and level; the rest of the file is the saved
+// character (CharacterSave), written over the same file.
 public class CharacterList {
     public static final String FOLDER_PROPERTY = "exile.characters.dir";
     // The game's rule (reference F6): 3 to 23 characters.
@@ -94,14 +94,24 @@ public class CharacterList {
         write(entry);
     }
 
-    // The character's level as it is now (back from a game). Only a higher level is kept: until
-    // S01 loads the saved character, Play starts it again at level 1, and leaving that game must
-    // not write the lower level over the one it had.
+    // The character's level as it is now (back from a game, whatever it is): the list row shows
+    // it. Only the list changes: the file is the save, written by CharacterSave.
     public void setLevel(String name, int level) {
         Entry entry = find(name);
-        if (entry != null && level > entry.level()) {
-            add(new Entry(entry.name(), entry.characterClass(), level));
+        if (entry != null) {
+            update(new Entry(entry.name(), entry.characterClass(), level));
         }
+    }
+
+    // A character just saved (CharacterSave wrote its file): its row, added or replaced, without
+    // writing anything.
+    public void update(Entry entry) {
+        Entry old = find(entry.name());
+        if (old != null) {
+            entries.remove(old);
+        }
+        entries.add(entry);
+        sort();
     }
 
     public void remove(String name) {
@@ -156,7 +166,8 @@ public class CharacterList {
         entries.sort(Comparator.comparing((Entry entry) -> entry.name().toLowerCase(Locale.ROOT)));
     }
 
-    // name, class and level of a file; null if one is missing.
+    // name, class and level of a file (the first of each: the saved items further down have names
+    // of their own); null if one is missing.
     private static Entry parse(String json) {
         String name = null;
         String className = null;
@@ -164,14 +175,14 @@ public class CharacterList {
         Matcher strings = STRING_FIELD.matcher(json);
         while (strings.find()) {
             String value = strings.group(2).replace("\\\"", "\"").replace("\\\\", "\\");
-            switch (strings.group(1)) {
-                case "name" -> name = value;
-                case "class" -> className = value;
-                default -> { }
+            if (strings.group(1).equals("name") && name == null) {
+                name = value;
+            } else if (strings.group(1).equals("class") && className == null) {
+                className = value;
             }
         }
         Matcher numbers = NUMBER_FIELD.matcher(json);
-        while (numbers.find()) {
+        while (numbers.find() && level == null) {
             if (numbers.group(1).equals("level")) {
                 level = Integer.parseInt(numbers.group(2));
             }

@@ -25,6 +25,9 @@ public class TitleScreen extends MenuScreen {
     public static final String YES = "Yes";
     public static final String NO = "No";
     public static final String NO_CHARACTERS = "You have no characters.";
+    // Under the list when the selected character's save file can't be read (S01).
+    public static final String LOAD_FAILED = "This character could not be loaded";
+    private static final Color ERROR_TEXT = new Color(220, 60, 50);
 
     private static final int TITLE_SIZE = 72;
     private static final int TITLE_BASELINE = 120;
@@ -74,6 +77,8 @@ public class TitleScreen extends MenuScreen {
     private CharacterList.Entry playRequest;
     private boolean createRequest;
     private boolean exitRequest;
+    // The character whose file could not be loaded (the red line shows while it is selected), or null.
+    private String loadFailed;
     private static SpriteSheet idle;
     private static int idleFrames;
     private static int idleAnchorX;
@@ -223,6 +228,28 @@ public class TitleScreen extends MenuScreen {
         rebuildRows();
     }
 
+    // Play found the character's file unreadable: the red line shows under the list while that
+    // character is selected, and the game does not start.
+    public void showLoadFailure(String name) {
+        loadFailed = name;
+    }
+
+    // The red line's text now, or null.
+    public String getLoadMessage() {
+        CharacterList.Entry entry = getSelected();
+        return entry != null && entry.name().equalsIgnoreCase(loadFailed) ? LOAD_FAILED : null;
+    }
+
+    // Where the red line is written (test hook: overlaps), or null.
+    public Rectangle loadMessageBox() {
+        String message = getLoadMessage();
+        if (message == null) {
+            return null;
+        }
+        return new Rectangle(LIST_LEFT + (LIST_WIDTH - UiText.width(message)) / 2, LIST_TOP + LIST_HEIGHT + 14,
+                UiText.width(message), UiText.LINE_HEIGHT);
+    }
+
     // The character to play, once (null if Play was not chosen).
     public CharacterList.Entry takePlayRequest() {
         CharacterList.Entry request = playRequest;
@@ -301,6 +328,10 @@ public class TitleScreen extends MenuScreen {
     @Override
     protected void drawUnderPanels(Canvas canvas) {
         drawHeading(canvas, GAME_NAME, Config.GAME_WIDTH / 2, TITLE_BASELINE, TITLE_SIZE);
+        Rectangle message = loadMessageBox();
+        if (message != null) {
+            UiText.drawShadowed(canvas, LOAD_FAILED, message.x, message.y + UiText.baseline(0), ERROR_TEXT);
+        }
         CharacterList.Entry entry = getSelected();
         if (entry == null) {
             return;

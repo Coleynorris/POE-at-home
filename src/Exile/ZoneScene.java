@@ -2392,6 +2392,21 @@ public class ZoneScene extends Scene {
         return null;
     }
 
+    // Before a save (CharacterSave): the item on the cursor goes back into the inventory, or falls
+    // at the player's feet when there is no room (the ground is not saved). What happened, or null
+    // when the cursor was empty.
+    public String putAwayHeldItem() {
+        if (inventoryPanel == null || inventoryPanel.getHeld() == null) {
+            return null;
+        }
+        Item item = inventoryPanel.takeHeld();
+        if (player.getInventory().add(item)) {
+            return item.getShownName() + " on the cursor put back in the inventory";
+        }
+        dropAtFeet(item);
+        return item.getShownName() + " on the cursor dropped at the player's feet (inventory full)";
+    }
+
     private void dropAtFeet(Item item) {
         double angle = damageRandom.nextDouble() * Math.PI * 2;
         instance.addGroundItem(new GroundItem(item, player.getFeetX() + Math.cos(angle) * 30,

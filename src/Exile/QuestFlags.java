@@ -8,7 +8,7 @@ import java.util.Set;
 // The quest flags of a character (ids of T:questflags, such as "a1q1-SeenHillock"): what the
 // player has seen, killed or been given. The journal (QuestLog) shows for each quest the
 // text of the first state whose flags fit. Kept with the area instances of the game session
-// (InstanceCache), so it lasts from zone to zone; not saved to disk yet.
+// (InstanceCache), so it lasts from zone to zone, and kept in the save file (CharacterSave).
 public class QuestFlags {
     // Tutorial flags taken as set in this build: the tutorials are not in the plan, so the
     // table's tutorial states (T:queststates r2, the passive point one) never show.

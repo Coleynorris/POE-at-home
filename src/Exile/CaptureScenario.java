@@ -21,6 +21,13 @@ public interface CaptureScenario {
         return false;
     }
 
+    // True for the scenarios of the save file (S01): the game writes the character on its own
+    // triggers (town arrival, level up, exits). The others never write a save, so they leave no
+    // file behind and take no time for it.
+    default boolean savesCharacter() {
+        return false;
+    }
+
     // The instance cache the game should use, or null for the normal one. A scenario gives
     // its own to move the cache's clock by hand (expiry tests).
     default InstanceCache makeInstanceCache() {

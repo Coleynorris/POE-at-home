@@ -34,11 +34,23 @@ public class ExileGame extends Game {
     private String lastWaypointTravel;
     // The character, made once and carried from zone to zone.
     private Player player;
-    // The characters the title screen lists (name, class, level: S01 saves the rest).
+    // The characters the title screen lists (name, class, level; the rest of each file is the
+    // saved character, CharacterSave).
     private CharacterList characters;
-    // The stash (D10), kept by the game for the whole session: no zone, death or instance
-    // cache resets it. The one place the save file (S01) will read it from.
-    private final Stash stash = new Stash();
+    // The stash (D10) of the character being played: no zone, death or instance cache resets it.
+    // The one place the save file reads it from; a new or loaded character gets its own.
+    private Stash stash = new Stash();
+    // The save's triggers (S01): the town zone whose arrival was saved, and the level of the last save.
+    private ZoneScene savedArrival;
+    private int savedLevel;
+    private CharacterSave.Written lastSave;
+    private int saves;
+    // The last load: what it read, the checksum and the dump of the game right after it (before the
+    // first zone loads and a town refills the flasks), and the reason of the last failed load.
+    private CharacterSave.Loaded lastLoaded;
+    private long lastLoadedChecksum;
+    private List<String> lastLoadedDump = List.of();
+    private String lastLoadFailure;
     private ExileGamePad gamePad;
     private MouseController mouse;
     private boolean fullScreenWasPressed;
@@ -106,6 +118,13 @@ public class ExileGame extends Game {
             }
         }
         characters = new CharacterList();
+        // Closing the window ends the program without ExileGame.stop (the frame's EXIT_ON_CLOSE):
+        // the character is saved on the way out.
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (!stopped && player != null) {
+                saveCharacter("the window closes");
+            }
+        }, "save-on-close"));
         // The game opens on the character list; a capture run starts straight in the first zone
         // with a character made for it, unless its scenario is about the title screen.
         if (captureScenario != null && !captureScenario.startsOnTitleScreen()) {
@@ -122,6 +141,9 @@ public class ExileGame extends Game {
         if (name != null) {
             player.setName(name);
         }
+        stash = new Stash();
+        savedArrival = null;
+        savedLevel = player.getLevel();
         // Scenarios written for the old kit (an equipped club with gems, a vest) start with
         // the testing kit instead of the real one, and no weapon on the ground.
         boolean testingStart = captureScenario != null && captureScenario.startsWithTestingKit();
@@ -150,19 +172,172 @@ public class ExileGame extends Game {
         scenes.changeTo(new CharacterCreationScreen(characters, mouse, gamePad));
     }
 
-    // Exit to Character Selection: the list entry gets the character's level (if higher), the zone and its
-    // instances and the player are dropped (loading the saved character is S01: Play starts a
-    // fresh game of it).
+    // Exit to Character Selection: the character is saved, its list row gets its level, and the
+    // zone, its instances and the player are dropped (Play loads the file again).
     private void backToTitle() {
         String name = player.getName();
+        saveCharacter("exit to character selection");
         characters.setLevel(name, player.getLevel());
-        System.out.println("Back to the character list: " + name + " level " + player.getLevel()
-                + " (the game is not saved yet, S01)");
+        System.out.println("Back to the character list: " + name + " level " + player.getLevel());
         showTitle(name);
         player = null;
         instances = new InstanceCache();
+        savedArrival = null;
         waypointTravels = 0;
         lastWaypointTravel = null;
+    }
+
+    // Play on the title screen: the character's file is loaded (a character with no file yet
+    // starts fresh). A file that can't be read leaves the title screen with its red line.
+    private void playCharacter(CharacterList.Entry entry, TitleScreen title) {
+        if (!java.nio.file.Files.exists(characters.fileOf(entry.name()))) {
+            System.out.println("No save file for " + entry.name() + ": a new game");
+            startCharacter(entry.characterClass(), entry.name());
+        } else if (!loadCharacter(characters.fileOf(entry.name()))) {
+            title.showLoadFailure(entry.name());
+        }
+    }
+
+    // Loads a save file into a new game: a new player, stash and instance cache from the file, in
+    // Lioneye's Watch (in The Twilight Strand for a character that never reached the town). False,
+    // with nothing changed and the file untouched, when the file can't be read.
+    public boolean loadCharacter(java.nio.file.Path file) {
+        long start = System.nanoTime();
+        CharacterSave.Loaded loaded;
+        try {
+            loaded = CharacterSave.read(java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8));
+        } catch (CharacterSave.BadFile | java.io.IOException | RuntimeException e) {
+            lastLoadFailure = e.getClass().getSimpleName() + ": " + e.getMessage();
+            System.out.println("The character file " + file + " could not be loaded (" + lastLoadFailure
+                    + "); the file is left as it is");
+            return false;
+        }
+        lastLoadFailure = null;
+        player = loaded.player();
+        stash = loaded.stash();
+        instances = loaded.instances();
+        waypointTravels = 0;
+        lastWaypointTravel = null;
+        if (loaded.legacy()) {
+            if (captureScenario != null && captureScenario.startsWithTestingKit()) {
+                StartingKit.giveTesting(player);
+            } else {
+                StartingKit.give(player);
+            }
+        }
+        gamePad.watchSkillKeys(player.getSkillBar().getKeys());
+        lastLoaded = loaded;
+        lastLoadedChecksum = CharacterSave.checksum(this);
+        lastLoadedDump = CharacterSave.describe(this);
+        savedArrival = null;
+        savedLevel = player.getLevel();
+        for (String note : loaded.notes()) {
+            System.out.println("Load: " + note);
+        }
+        if (!loaded.dropped().isEmpty()) {
+            System.out.println("Load: left out of " + file.getFileName() + " (unknown to this game): " + loaded.dropped());
+        }
+        // A character always logs in in the town (TODO S01); one that never reached it is still on
+        // the Strand, where the town is not open yet (its gate, C08), at the Strand's start.
+        boolean town = loaded.legacy() || getQuestFlags().has(QuestFlags.visitedFlag(CharacterSave.TOWN));
+        String area = town ? CharacterSave.TOWN : FIRST_AREA;
+        System.out.printf(java.util.Locale.ROOT, "Loaded %s, level %d %s from %s in %.1f ms: to %s%n", player.getName(),
+                player.getLevel(), player.getCharacterClass().getDisplayName(), file, (System.nanoTime() - start) / 1e6,
+                town ? "Lioneye's Watch" : "The Twilight Strand (no " + QuestFlags.visitedFlag(CharacterSave.TOWN) + " flag)");
+        // The Strand's club lies on the beach again for a character that has no weapon anywhere.
+        enter(area, !town && !ownsWeapon());
+        return true;
+    }
+
+    private boolean ownsWeapon() {
+        List<Item> items = new ArrayList<>();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            items.add(player.getEquipment().get(slot));
+        }
+        for (Inventory.Placed placed : player.getInventory().getItems()) {
+            items.add(placed.item());
+        }
+        for (Inventory.Placed placed : stash.getItems()) {
+            items.add(placed.item());
+        }
+        for (Item item : items) {
+            if (item != null && (item.getKind() == Item.Kind.ONE_HAND_WEAPON || item.getKind() == Item.Kind.TWO_HAND_WEAPON)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True when the game writes the character on its triggers: always in play; in a capture run
+    // only for the scenarios that ask (CaptureScenario.savesCharacter).
+    public boolean savesCharacters() {
+        return captureScenario == null || captureScenario.savesCharacter();
+    }
+
+    // Writes the character's file now (why: for the log). The item on the cursor goes back to the
+    // inventory first. Null when nothing was written (no character, saving off, a write error).
+    public synchronized CharacterSave.Written saveCharacter(String why) {
+        if (player == null || !savesCharacters()) {
+            return null;
+        }
+        ZoneScene zone = getCurrentZone();
+        String held = zone == null ? null : zone.putAwayHeldItem();
+        if (held != null) {
+            System.out.println("Save: " + held);
+        }
+        try {
+            CharacterSave.Written written = CharacterSave.save(CharacterSave.write(this), characters.fileOf(player.getName()));
+            characters.update(new CharacterList.Entry(player.getName(), player.getCharacterClass(), player.getLevel()));
+            savedLevel = player.getLevel();
+            lastSave = written;
+            saves++;
+            System.out.printf(java.util.Locale.ROOT, "Character saved (%s): %s level %d, %d characters in %.2f ms,"
+                            + " through %s%n", why, player.getName(), player.getLevel(), written.text().length(),
+                    written.millis(), written.temporary().getFileName());
+            return written;
+        } catch (java.io.IOException | RuntimeException e) {
+            System.err.println("Unable to save the character " + player.getName() + " (" + why + "): " + e);
+            return null;
+        }
+    }
+
+    // The save triggers checked every update (S01): every arrival in a town, and a new level.
+    private void saveOnTriggers() {
+        if (player == null || !savesCharacters()) {
+            return;
+        }
+        ZoneScene zone = getCurrentZone();
+        if (zone != null && zone.getArea().isTown() && zone != savedArrival) {
+            savedArrival = zone;
+            saveCharacter("arrival in " + zone.getArea().getName());
+        } else if (player.getLevel() != savedLevel) {
+            saveCharacter("level up to " + player.getLevel());
+        }
+    }
+
+    // Test hooks: the last write, the number of writes, the last load and its reason of failure.
+    public CharacterSave.Written getLastSave() {
+        return lastSave;
+    }
+
+    public int getSaves() {
+        return saves;
+    }
+
+    public CharacterSave.Loaded getLastLoaded() {
+        return lastLoaded;
+    }
+
+    public long getLastLoadedChecksum() {
+        return lastLoadedChecksum;
+    }
+
+    public List<String> getLastLoadedDump() {
+        return lastLoadedDump;
+    }
+
+    public String getLastLoadFailure() {
+        return lastLoadFailure;
     }
 
     // The menu screen showing (title or creation), or null.
@@ -219,7 +394,7 @@ public class ExileGame extends Game {
             if (title.takeCreateRequest()) {
                 showCreation();
             } else if (play != null) {
-                startCharacter(play.characterClass(), play.name());
+                playCharacter(play, title);
             }
         } else if (menu instanceof CharacterCreationScreen creation) {
             CharacterList.Entry created = creation.takeCreated();
@@ -235,7 +410,7 @@ public class ExileGame extends Game {
             backToTitle();
             zone = null;
         }
-        // The menu's Exit Game: nothing is saved yet (S01).
+        // The menu's Exit Game: stop() saves the character first.
         if (zone != null && zone.takeExitRequest()) {
             System.out.println("Exit Game chosen in the menu: the game stops");
             FrameCapture.note("exit requested");
@@ -260,6 +435,7 @@ public class ExileGame extends Game {
         if (portal != null) {
             enter(portal.getTargetAreaId(), false, null, portal);
         }
+        saveOnTriggers();
         scenarioStart = System.nanoTime();
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
@@ -274,6 +450,10 @@ public class ExileGame extends Game {
     public void stop() {
         if (captureScenario != null && captureScenario.takeStop()) {
             return;
+        }
+        // The game's end (Exit Game, or a capture run's) saves the character being played.
+        if (!stopped && player != null) {
+            saveCharacter("the game stops");
         }
         stopped = true;
         super.stop();

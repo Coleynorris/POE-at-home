@@ -337,7 +337,7 @@ public class Player extends Creature implements Damageable {
     private final PassiveAllocation passives;
     private int level = 1;
     // Gold (TODO OD10): what vendors are paid with. Not an item: it takes no cell. A new
-    // character has none; it is not saved yet (S01).
+    // character has none; the save file keeps it (CharacterSave).
     private int gold;
     // Tarkleigh's stock for this character, made the first time his shop opens, then kept.
     private VendorStock weaponStock;
@@ -1528,9 +1528,37 @@ public class Player extends Creature implements Damageable {
     // its name and class), the same every time after.
     public VendorStock getWeaponStock() {
         if (weaponStock == null) {
-            weaponStock = new VendorStock(level, (name + "|" + characterClass.name()).hashCode());
+            restoreWeaponStock(level);
         }
         return weaponStock;
+    }
+
+    // The save file (CharacterSave) keeps the level the stock was made at: with the seed taken
+    // from the character, that makes the same stock again after a load.
+    public boolean hasWeaponStock() {
+        return weaponStock != null;
+    }
+
+    public int getWeaponStockLevel() {
+        return weaponStock == null ? 0 : weaponStock.getHighestLevel() - VendorStock.LEVELS_ABOVE;
+    }
+
+    public void restoreWeaponStock(int madeAtLevel) {
+        weaponStock = new VendorStock(madeAtLevel, (name + "|" + characterClass.name()).hashCode());
+    }
+
+    // Loading a saved character (CharacterSave): its total experience and the level it gives.
+    // Passive points are restored by the loader, not given here.
+    public void restoreProgress(int savedLevel, long savedExperience) {
+        experience = Math.max(0, savedExperience);
+        setLevel(savedLevel);
+    }
+
+    // Loading a saved character: the saved life and mana, kept within the maxima the restored
+    // level, passives and gear give (at least 1 life).
+    public void restoreLifeAndMana(double savedLife, double savedMana) {
+        life = Math.max(1, Math.min(getMaximumLife(), savedLife));
+        mana = Math.max(0, Math.min(getUnreservedMaximumMana(), savedMana));
     }
 
     @Override
