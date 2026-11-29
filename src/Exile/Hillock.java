@@ -41,6 +41,15 @@ public class Hillock extends Monster {
 
     private enum Form { UNARMED, EXTRACTING, SWORD }
 
+    // The two guesses above, for the table audit's list of values no table gives.
+    static double swordAttackTimeShare() {
+        return SWORD_ATTACK_TIME;
+    }
+
+    static int unhurtUpdates() {
+        return UNHURT_UPDATES;
+    }
+
     private Form form = Form.UNARMED;
     private boolean swordLoading;
     private int nextAttack;

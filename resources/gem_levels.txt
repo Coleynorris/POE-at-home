@@ -205,13 +205,13 @@ cooldown	DECOY_TOTEM	3	4000	36	1
 cooldown	DECOY_TOTEM	4	4000	36	1
 cooldown	DECOY_TOTEM	5	4000	36	1
 cooldown	DECOY_TOTEM	6	4000	36	1
-#   Vitality: T:grantedeffectsperlevel r17223-r17228 (no CooldownGroup: 0)
-cooldown	VITALITY	1	1200	0	1
-cooldown	VITALITY	2	1200	0	1
-cooldown	VITALITY	3	1200	0	1
-cooldown	VITALITY	4	1200	0	1
-cooldown	VITALITY	5	1200	0	1
-cooldown	VITALITY	6	1200	0	1
+#   Vitality: T:grantedeffectsperlevel r17223-r17228 (CooldownGroup 36; only stored, Vitality keeps its own timer)
+cooldown	VITALITY	1	1200	36	1
+cooldown	VITALITY	2	1200	36	1
+cooldown	VITALITY	3	1200	36	1
+cooldown	VITALITY	4	1200	36	1
+cooldown	VITALITY	5	1200	36	1
+cooldown	VITALITY	6	1200	36	1
 #   Enduring Cry and Intimidating Cry: T:grantedeffectsperlevel r2876-r2881 and r53891-r53896 (CooldownGroup 1:
 #   the warcries; only stored, each skill keeps its own timer)
 cooldown	ENDURING_CRY	1	8000	1	1

@@ -27,6 +27,9 @@ public final class MonsterModifiers {
     private record Word(String tag, int weight, String text) {
     }
 
+    // The Mods Level of every modifier of monster_mods.txt: only the ones that roll at area level 1
+    // are in the file (its header), so the file has no level column.
+    public static final int MOD_LEVEL = 1;
     private static final String MODS_FILE = "monster_mods.txt";
     private static final String NAMES_FILE = "monster_names.txt";
     private static final Map<Rarity, RarityRules> RULES = new EnumMap<>(Rarity.class);

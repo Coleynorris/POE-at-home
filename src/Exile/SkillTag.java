@@ -20,6 +20,10 @@ public enum SkillTag {
     TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER;
 
     public String getDisplayName() {
+        // T:gemtags r14 Id "area" shows as "AoE" on PoE 1's gem tag lines (spec 072 audit fix).
+        if (this == AREA) {
+            return "AoE";
+        }
         String name = name();
         return name.charAt(0) + name.substring(1).toLowerCase();
     }

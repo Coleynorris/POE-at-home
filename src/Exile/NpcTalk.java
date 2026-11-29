@@ -153,6 +153,11 @@ public final class NpcTalk {
         return field.equals("-") ? null : field;
     }
 
+    // A table text as the game keeps it: the game's markup (<italic>{...}) taken out.
+    public static String withoutMarkup(String text) {
+        return text.replaceAll(MARKUP, "$1");
+    }
+
     public String nameOf(String npcId) {
         String name = names.get(npcId);
         if (name == null) {
