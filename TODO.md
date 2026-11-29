@@ -1234,7 +1234,7 @@ exported, a sound bank that can't be unpacked) is written in the item's notes, n
 shown next to its reference frame, and the reviewers find no difference left that the spec didn't
 list as allowed.
 
-- [ ] QA01 Chests and the stash with the game's own art
+- [x] QA01 Chests and the stash with the game's own art (agent loop, 2026-11-29)
   - Game: the Large Chest on the Strand and the town stash are drawn rectangles
     (`Container.chestPicture`), not the game's models. Take their meshes and textures from the game
     files (T:chests row of the Strand's Large Chest; the town stash's object) and render them like the
