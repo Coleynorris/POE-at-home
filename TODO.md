@@ -1206,7 +1206,7 @@ Rules for every item of this phase:
     Tracks cross-fade over about 2 s on a zone change.
   - Matches when: `notes.txt` logs the track playing in each built area and the change at a boss.
   - Needs: nothing.
-- [ ] S03 Sound effects for hits, skills, pick-up and UI
+- [x] S03 Sound effects for hits, skills, pick-up and UI (agent loop, 2026-11-29)
   - Values: tables `soundeffects`, `impactsounddata`, `footstepaudio` (not dumped); same `.bank` question
     as S02.
   - Matches when: `notes.txt` logs each sound event fired in a 60 s fight.
