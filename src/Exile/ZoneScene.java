@@ -1819,7 +1819,9 @@ public class ZoneScene extends Scene {
         List<Item> items = chest.rollDrops(itemGenerator, damageRandom);
         // Clear of the chest's front, so its label doesn't cover the chest and the player can
         // walk up to it.
-        double front = Math.min(chest.getFrontY() - chest.getFootY() + 46, CHEST_DROP_REACH - 8);
+        // The Large Chest's model reaches 48 px below its ground point and a label stands 34 px
+        // above its item, so the item goes as far out as the reach allows (78 of 80 px).
+        double front = Math.min(chest.getFrontY() - chest.getFootY() + 46, CHEST_DROP_REACH - 2);
         for (int i = 0; i < items.size(); i++) {
             double offset = (i - (items.size() - 1) / 2.0) * 60;
             instance.addGroundItem(new GroundItem(items.get(i), chest.getFootX() + offset, chest.getFootY() + front));

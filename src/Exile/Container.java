@@ -42,17 +42,30 @@ public class Container extends StaticActor {
     private static final int BARREL_FOOT_RADIUS_X = 24;
     private static final int BARREL_FOOT_RADIUS_Y = 14;
     private static final java.util.Map<Color, BufferedImage[]> BARREL_PICTURES = new java.util.HashMap<>();
-    // The Large Chest's placeholder picture (world pixels) and the ground it covers.
-    private static final int CHEST_WIDTH = 132;
-    private static final int CHEST_BODY = 62;
-    private static final int CHEST_LID = 30;
-    private static final int CHEST_FOOT_RADIUS_X = 58;
-    private static final int CHEST_FOOT_RADIUS_Y = 26;
-    private static final Color WOOD = new Color(104, 64, 30);
-    private static final Color WOOD_DARK = new Color(62, 36, 16);
-    private static final Color COPPER = new Color(184, 115, 51);
-    private static final Color COPPER_DARK = new Color(112, 64, 28);
-    private static final Color INSIDE = new Color(20, 12, 6);
+    // The Large Chest's pictures: the game's model (Art/Models/Chests/CopperChests/
+    // CopperChestEpic3.sm, mesh CopperChest3_epic, texture chestepic7_colour.dds) rendered like
+    // the barrel (make_sprites.py, 80 px per metre, camera 45 degrees above the ground), turned
+    // with its long banded side to the lower right as in the game. The first frame of its
+    // "open" animation is closed, the last has both lids thrown out to the sides. Both are cut
+    // from the same frame rectangle, so they share the pixel on the chest's ground point.
+    public static final String CHEST_CLOSED_ART = BARREL_ART + "copperchestepic3_closed.png";
+    public static final String CHEST_OPEN_ART = BARREL_ART + "copperchestepic3_open.png";
+    private static final int[] CHEST_ANCHOR = {81, 125};
+    // The ground it covers: the 1.64 x 1.00 m model (its .sm bounding box) turned 45 degrees,
+    // seen from 45 degrees above (an ellipse inside that diamond).
+    private static final int CHEST_FOOT_RADIUS_X = 56;
+    private static final int CHEST_FOOT_RADIUS_Y = 36;
+    // The town stash: Metadata/MiscellaneousObjects/Stash.ot animates Metadata/Terrain/Doodads/
+    // Encampment/chest_v01_01.ao, whose skin is Art/Models/Chests/StashChest/Stash.sm (mesh
+    // Chests_7514f965.smd, texture ChestStash_colour_DXT5.dds); rendered the same way, the first
+    // frame of its "open" animation, its rounded end to the lower right as in Lioneye's Watch.
+    public static final String STASH_ART = BARREL_ART + "stash_closed.png";
+    private static final int[] STASH_ANCHOR = {53, 79};
+    // The 0.95 x 0.72 m model turned 45 degrees, as the chest.
+    private static final int STASH_FOOT_RADIUS_X = 36;
+    private static final int STASH_FOOT_RADIUS_Y = 26;
+    private static final java.util.Map<Color, BufferedImage[]> CHEST_PICTURES = new java.util.HashMap<>();
+    private static final java.util.Map<Color, BufferedImage[]> STASH_PICTURES = new java.util.HashMap<>();
     // The name label while the mouse is over a closed chest, as the NPCs' labels (D02).
     private static final int LABEL_PAD_X = 8;
     private static final int LABEL_GAP = 8;
@@ -132,48 +145,63 @@ public class Container extends StaticActor {
         if (!id.equals(LARGE_CHEST_ID)) {
             throw new IllegalArgumentException("Unknown chest: " + id);
         }
-        BufferedImage closed = chestPicture(false);
-        BufferedImage open = chestPicture(true);
-        if (ambient != null) {
-            closed = ImageLoader.tint(closed, ambient);
-            open = ImageLoader.tint(open, ambient);
-        }
-        int anchorY = CHEST_LID + CHEST_BODY;
-        Container chest = new Container(Kind.CHEST, id, "Large Chest", groundX, groundY, new BufferedImage[]{closed, open},
-                new int[][]{{CHEST_WIDTH / 2, anchorY}, {CHEST_WIDTH / 2, anchorY}}, 0, -CHEST_FOOT_RADIUS_Y / 2,
-                CHEST_FOOT_RADIUS_X, CHEST_FOOT_RADIUS_Y, List.of(GemType.RUTHLESS), 0);
+        BufferedImage[] pictures = chestPictures(ambient);
+        Container chest = new Container(Kind.CHEST, id, "Large Chest", groundX, groundY, pictures,
+                new int[][]{CHEST_ANCHOR, CHEST_ANCHOR}, 0, 0, CHEST_FOOT_RADIUS_X, CHEST_FOOT_RADIUS_Y,
+                List.of(GemType.RUTHLESS), 0);
         chest.label = drawLabel(chest.name);
         return chest;
     }
 
-    // The town's stash at its map mark ("stash", Lioneye's Watch): the Large Chest's closed
-    // picture (no stash model has been rendered: which one the game uses is unverified), named
+    // The town's stash at its map mark ("stash", Lioneye's Watch): the game's stash model, named
     // "Stash" on hover like the other chests. It stays closed, so it stays clickable; while the
-    // mouse is over it the zone draws it brighter (hoveredPicture).
+    // mouse is over it the zone draws it brighter (hovered).
     public static Container stash(int groundX, int groundY, Color ambient) {
-        BufferedImage closed = chestPicture(false);
-        if (ambient != null) {
-            closed = ImageLoader.tint(closed, ambient);
-        }
-        int anchorY = CHEST_LID + CHEST_BODY;
-        int[] anchor = {CHEST_WIDTH / 2, anchorY};
+        BufferedImage[] pictures = stashPictures(ambient);
         Container stash = new Container(Kind.STASH, STASH_ID, "Stash", groundX, groundY,
-                new BufferedImage[]{closed, closed}, new int[][]{anchor, anchor}, 0, -CHEST_FOOT_RADIUS_Y / 2,
-                CHEST_FOOT_RADIUS_X, CHEST_FOOT_RADIUS_Y, List.of(), 0);
+                new BufferedImage[]{pictures[0], pictures[0]}, new int[][]{STASH_ANCHOR, STASH_ANCHOR}, 0, 0,
+                STASH_FOOT_RADIUS_X, STASH_FOOT_RADIUS_Y, List.of(), 0);
         stash.label = drawLabel(stash.name);
-        stash.hovered = brighter(closed);
+        stash.hovered = pictures[1];
         return stash;
     }
 
-    // The picture with its colours lifted (the hovered stash), its see-through parts kept.
-    // One RescaleOp on a plain ARGB copy (colours x 1.3 + 12, alpha unchanged).
-    private static BufferedImage brighter(BufferedImage picture) {
+    // Loaded and tinted once per zone light, like the barrel's.
+    private static synchronized BufferedImage[] chestPictures(Color ambient) {
+        return CHEST_PICTURES.computeIfAbsent(ambient == null ? Color.WHITE : ambient, light -> new BufferedImage[]{
+                lit(ImageLoader.load(CHEST_CLOSED_ART), ambient), lit(ImageLoader.load(CHEST_OPEN_ART), ambient)});
+    }
+
+    // The stash's picture and its brighter copy for the hover. In the game's Lioneye's Watch the
+    // stash stands beside a torch, and its dark wood and iron read warm orange (gameplay frames
+    // Vu88XNjYXPQ 2:30-2:40); the zone's cold evening tint alone turns them blue-grey. So the
+    // stash gets the torch's warm light over the zone's tint: red kept up, blue taken down.
+    private static synchronized BufferedImage[] stashPictures(Color ambient) {
+        return STASH_PICTURES.computeIfAbsent(ambient == null ? Color.WHITE : ambient, light -> {
+            BufferedImage closed = rescale(lit(ImageLoader.load(STASH_ART), ambient), TORCH_LIGHT);
+            return new BufferedImage[]{closed, rescale(closed, HOVER_LIGHT)};
+        });
+    }
+
+    // Red, green, blue factors of the torch's warm light on the stash.
+    private static final float[] TORCH_LIGHT = {1.10f, 0.85f, 0.60f};
+    // The hovered stash: every colour times 1.35, no added grey, so the wood stays dark brown
+    // instead of washing out.
+    private static final float[] HOVER_LIGHT = {1.35f, 1.35f, 1.35f};
+
+    private static BufferedImage lit(BufferedImage picture, Color ambient) {
+        return ambient == null ? picture : ImageLoader.tint(picture, ambient);
+    }
+
+    // The picture with each colour multiplied (red, green, blue), its see-through parts kept.
+    // One RescaleOp on a plain ARGB copy (alpha unchanged).
+    private static BufferedImage rescale(BufferedImage picture, float[] factors) {
         BufferedImage copy = new BufferedImage(picture.getWidth(), picture.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = copy.createGraphics();
         graphics.drawImage(picture, 0, 0, null);
         graphics.dispose();
-        java.awt.image.RescaleOp lift = new java.awt.image.RescaleOp(new float[]{1.3f, 1.3f, 1.3f, 1f},
-                new float[]{12f, 12f, 12f, 0f}, null);
+        java.awt.image.RescaleOp lift = new java.awt.image.RescaleOp(
+                new float[]{factors[0], factors[1], factors[2], 1f}, new float[]{0f, 0f, 0f, 0f}, null);
         BufferedImage bright = lift.filter(copy, null);
         BufferedImage result = ImageLoader.createCompatibleImage(picture.getWidth(), picture.getHeight(),
                 Transparency.TRANSLUCENT);
@@ -181,55 +209,6 @@ public class Container extends StaticActor {
         target.drawImage(bright, 0, 0, null);
         target.dispose();
         return result;
-    }
-
-    // Placeholder chest: a wooden box with copper bands, its lid shut or thrown open.
-    private static BufferedImage chestPicture(boolean open) {
-        int height = CHEST_LID + CHEST_BODY;
-        BufferedImage picture = ImageLoader.createCompatibleImage(CHEST_WIDTH, height, Transparency.TRANSLUCENT);
-        Graphics2D graphics = picture.createGraphics();
-        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        int bodyTop = CHEST_LID;
-        if (open) {
-            // The lid stands up behind the box, the dark inside shows over the front.
-            graphics.setColor(WOOD_DARK);
-            graphics.fillRect(6, 0, CHEST_WIDTH - 12, CHEST_LID + 6);
-            graphics.setColor(COPPER_DARK);
-            graphics.fillRect(6, 0, CHEST_WIDTH - 12, 5);
-            graphics.fillRect(22, 0, 8, CHEST_LID + 6);
-            graphics.fillRect(CHEST_WIDTH - 30, 0, 8, CHEST_LID + 6);
-            graphics.setColor(INSIDE);
-            graphics.fillRect(4, bodyTop, CHEST_WIDTH - 8, 14);
-        } else {
-            // The rounded lid on top of the box.
-            graphics.setColor(WOOD);
-            graphics.fillRoundRect(2, 4, CHEST_WIDTH - 4, CHEST_LID + 14, 30, 26);
-            graphics.setColor(COPPER);
-            graphics.fillRect(22, 6, 8, CHEST_LID);
-            graphics.fillRect(CHEST_WIDTH - 30, 6, 8, CHEST_LID);
-            graphics.setColor(COPPER_DARK);
-            graphics.drawRoundRect(2, 4, CHEST_WIDTH - 5, CHEST_LID + 14, 30, 26);
-        }
-        int frontTop = bodyTop + (open ? 14 : 8);
-        graphics.setColor(WOOD);
-        graphics.fillRect(2, frontTop, CHEST_WIDTH - 4, height - frontTop - 2);
-        graphics.setColor(WOOD_DARK);
-        for (int plank = frontTop + 16; plank < height - 4; plank += 16) {
-            graphics.drawLine(4, plank, CHEST_WIDTH - 5, plank);
-        }
-        graphics.setColor(COPPER);
-        graphics.fillRect(2, frontTop, CHEST_WIDTH - 4, 6);
-        graphics.fillRect(2, height - 8, CHEST_WIDTH - 4, 6);
-        graphics.fillRect(22, frontTop, 8, height - frontTop - 2);
-        graphics.fillRect(CHEST_WIDTH - 30, frontTop, 8, height - frontTop - 2);
-        // The lock plate in the middle.
-        graphics.fillRect(CHEST_WIDTH / 2 - 10, frontTop + 2, 20, 22);
-        graphics.setColor(INSIDE);
-        graphics.fillOval(CHEST_WIDTH / 2 - 3, frontTop + 9, 6, 8);
-        graphics.setColor(COPPER_DARK);
-        graphics.drawRect(2, frontTop, CHEST_WIDTH - 5, height - frontTop - 3);
-        graphics.dispose();
-        return picture;
     }
 
     private static BufferedImage drawLabel(String text) {
