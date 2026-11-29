@@ -808,7 +808,7 @@ target and the same use with one fitting support linked.
   - Matches when: screenshots of the menu and of the key binding screen reached from it; `notes.txt` logs
     that the game is not paused (the real game never pauses) while the menu is open.
   - Needs: D01.
-- [ ] G04 Skill tooltips on the skill bar
+- [x] G04 Skill tooltips on the skill bar (agent loop, 2026-11-28)
   - Game: hovering a skill slot shows the skill's name, tags, mana cost, cast or attack time, damage with
     the present weapon and supports, and the description.
   - Values: the same texts and numbers as the gem tooltip, with supports applied.
