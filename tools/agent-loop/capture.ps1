@@ -3,6 +3,7 @@
 # No window opens: the game plays the scenario off-screen and saves its own frames, so a capture never
 # pulls you out of a full-screen program. To watch it play, add -Dcapture.window=true to the java
 # arguments below (EXILE_CAPTURE_MONITOR then picks the monitor: 1 = the first one that isn't the main one).
+# Captures are silent (-Daudio.mute=true); set EXILE_CAPTURE_SOUND=1 to hear one.
 # Exit code 0 = the game ended normally and wrote at least one PNG.
 param(
     [Parameter(Mandatory = $true)][string]$Scenario,
@@ -21,6 +22,9 @@ $javaArgs = @(
     "-Dcapture.dir=`"$OutDir`"",
     "-Dcapture.scenario=$Scenario",
     "-Dscreen.monitor=$(if ($env:EXILE_CAPTURE_MONITOR) { $env:EXILE_CAPTURE_MONITOR } else { 0 })",
+    # Silent captures: the sound device is still opened and fed (same checks), at zero volume.
+    # Set EXILE_CAPTURE_SOUND=1 to hear a capture.
+    "-Daudio.mute=$(if ($env:EXILE_CAPTURE_SOUND) { 'false' } else { 'true' })",
     '-cp', "`"$classpath`"",
     'Exile.App'
 )

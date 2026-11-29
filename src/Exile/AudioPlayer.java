@@ -18,6 +18,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class AudioPlayer {
     // Set to "none" to play without a device (capture runs check the bookkeeping is the same).
     public static final String DEVICE_PROPERTY = "audio.device";
+    // Set to "true" to keep the device and every line open but write silence (capture runs pass it,
+    // so tests aren't heard while the device path, positions, gains and events stay the same).
+    public static final String MUTE_PROPERTY = "audio.mute";
+    private static final boolean MUTED = Boolean.getBoolean(MUTE_PROPERTY);
     // Samples are written in pieces this long; the line holds a quarter of a second ahead, so a
     // gain change or a pause is heard within about that time.
     private static final int CHUNK_FRAMES = 1024;
@@ -355,7 +359,8 @@ public final class AudioPlayer {
             }
             double target = track.gain;
             if (line != null) {
-                applyGain(buffer, got, track.format.getChannels(), track.appliedGain, target);
+                // Muted, the samples are scaled to silence on the way out; the track's own gain is kept.
+                applyGain(buffer, got, track.format.getChannels(), MUTED ? 0 : track.appliedGain, MUTED ? 0 : target);
                 line.write(buffer, 0, got * frameSize);
             }
             track.appliedGain = target;
