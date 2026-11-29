@@ -510,7 +510,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     show the player at the Strand's gate and back in town; `notes.txt` logs the area ids each way, "same
     instance = true" and "gate open on return = true".
   - Needs: C08, Z01-MAP.
-- [ ] C12 [ART] The waypoint in Lioneye's Watch (playtest bug, user 2026-11-29)
+- [x] C12 [ART] The waypoint in Lioneye's Watch (playtest bug, user 2026-11-29) (agent loop, 2026-11-29)
   - Game: a stone ring stands in the town at the waypoint; stepping to it and clicking it opens the world
     panel (D08 "Game" line). Today `lioneyes_watch.properties` has `waypoint=2509,2000` with the comment
     "nothing is drawn or made there yet": only the overlay map shows its icon, the town's waypoint is
