@@ -156,6 +156,9 @@ public class ZoneScene extends Scene {
     // A click on a chest walks the player until its feet are this close to the chest's edge,
     // then opens it; its items fall within CHEST_DROP_REACH of it, in front (spec 023).
     public static final double CHEST_OPEN_RANGE = 60;
+    // A clicked waypoint opens the world panel once the player stands at its ring's edge: his
+    // body (BODY_RADIUS) touches the blocked ring there, this leaves a little slack.
+    public static final double WAYPOINT_USE_RANGE = 30;
     public static final double CHEST_DROP_REACH = 80;
     // A chest is placed where this much ground around it is open (its size and room to walk up).
     private static final double CHEST_ROOM = 75;
@@ -229,6 +232,9 @@ public class ZoneScene extends Scene {
     // Where the map's waypoint stands (world px), or NaN where the map has none.
     private double waypointX = Double.NaN;
     private double waypointY = Double.NaN;
+    // Clicks on the waypoint stone that reached it (useWaypoint), for the capture notes.
+    private int waypointUses;
+    private double lastWaypointUseDistance = Double.NaN;
     private boolean menuWasPressed;
     private boolean hurtWasPressed;
     private boolean inventoryWasPressed;
@@ -486,7 +492,8 @@ public class ZoneScene extends Scene {
         deathPanel = new DeathPanel();
         instance = cache.enter(area);
         map = instance.getMap();
-        // The town's waypoint, for the overlay map's icon (the map's waypoint= mark).
+        // The area's waypoint (the map's waypoint= mark): the overlay map's icon and the
+        // waypoint stone (makeContainers) stand there.
         String waypointMark = map.getSettings().getProperty("waypoint");
         if (waypointMark != null && !waypointMark.isBlank()) {
             String[] parts = waypointMark.split(",");
@@ -762,8 +769,9 @@ public class ZoneScene extends Scene {
                 drawQueue.add(decoration);
             }
         }
-        // Broken barrels lie flat like those objects; standing barrels and chests are sorted
-        // with the characters. The stash under the mouse lights up.
+        // Broken barrels and the waypoint's stone floor lie flat like those objects; standing
+        // barrels and chests are sorted with the characters. The stash or waypoint under the
+        // mouse lights up.
         Container hoveredContainer = containerAt(mouse.getX(), mouse.getY());
         for (Container container : instance.getContainers()) {
             container.setMouseOver(container == hoveredContainer);
@@ -1671,6 +1679,15 @@ public class ZoneScene extends Scene {
             System.out.println("Stash placed at the mark stash=" + mark + " (" + chest.getGroundX() + ", "
                     + chest.getGroundY() + ")");
         }
+        // The waypoint stone at the map's mark ("waypoint=x,y", world pixels), in any area whose
+        // map has one (the same spot as the overlay map's icon).
+        if (!Double.isNaN(waypointX)) {
+            WaypointObject waypoint = WaypointObject.at((int) Math.round(waypointX), (int) Math.round(waypointY),
+                    map.getAmbient());
+            made.add(waypoint);
+            System.out.println("Waypoint placed at the mark waypoint=" + Math.round(waypointX) + ","
+                    + Math.round(waypointY) + " (" + waypoint.getGroundX() + ", " + waypoint.getGroundY() + ")");
+        }
         String list = map.getSettings().getProperty("chests", "").trim();
         if (list.isEmpty()) {
             return made;
@@ -1788,12 +1805,16 @@ public class ZoneScene extends Scene {
             return;
         }
         double distance = target.edgeDistance(player.getFeetX(), player.getFeetY());
-        double reach = target.getKind() == Container.Kind.BARREL ? player.getReach() : CHEST_OPEN_RANGE;
+        double reach = target.getKind() == Container.Kind.BARREL ? player.getReach()
+                : target.getKind() == Container.Kind.WAYPOINT ? WAYPOINT_USE_RANGE : CHEST_OPEN_RANGE;
         if (distance <= reach) {
             hasTarget = false;
             route = null;
             player.stop();
-            if (target.getKind() == Container.Kind.STASH) {
+            if (target.getKind() == Container.Kind.WAYPOINT) {
+                containerTarget = null;
+                useWaypoint(target);
+            } else if (target.getKind() == Container.Kind.STASH) {
                 containerTarget = null;
                 openStashWindow(target);
             } else if (target.getKind() == Container.Kind.CHEST) {
@@ -2117,16 +2138,8 @@ public class ZoneScene extends Scene {
         boolean journalPressed = gamePad.isJournalPressed();
         if (journalPressed && !journalWasPressed) {
             worldPanel.toggle();
-            // As in the game, opening a panel closes the talk window; the character panel and
-            // the sell window, docked to the same left edge, close too (the sell window gives
-            // its offered items back to the bag).
             if (worldPanel.isOpen()) {
-                talkPanel.close();
-                vendorPanel.close();
-                buyPanel.close();
-                // The stash window gives its place; the inventory beside it stays open.
-                stashPanel.closeAlone();
-                characterPanel.close();
+                closeBesideWorldPanel();
             }
         }
         journalWasPressed = journalPressed;
@@ -2292,7 +2305,8 @@ public class ZoneScene extends Scene {
                 updatesWithoutProgress = 0;
             }
             // A click on a standing barrel walks up to it and attacks it; on a closed chest,
-            // walks up to it and opens it (updateContainerTarget). The press is spent on it.
+            // walks up to it and opens it; on the waypoint, walks to its ring's edge and opens the
+            // world panel (updateContainerTarget). The press is spent on it.
             Container container = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null
                     : containerAt(mx, my);
             if (container != null) {
@@ -2391,6 +2405,52 @@ public class ZoneScene extends Scene {
 
     public VendorBuyPanel getBuyPanel() {
         return buyPanel;
+    }
+
+    // As in the game, opening the world panel closes the talk window; the character panel and
+    // the sell window, docked to the same left edge, close too (the sell window gives its
+    // offered items back to the bag).
+    private void closeBesideWorldPanel() {
+        talkPanel.close();
+        vendorPanel.close();
+        buyPanel.close();
+        // The stash window gives its place; the inventory beside it stays open.
+        stashPanel.closeAlone();
+        characterPanel.close();
+    }
+
+    // The player reached the waypoint he clicked: the world panel opens, a click on an
+    // activated waypoint's pin travels there. Already open, it stays as it is.
+    private void useWaypoint(Container waypoint) {
+        if (!worldPanel.isOpen() || !worldPanel.isTravelMode()) {
+            worldPanel.openForTravel();
+            closeBesideWorldPanel();
+        }
+        waypointUses++;
+        lastWaypointUseDistance = Math.hypot(waypoint.getGroundX() - player.getFeetX(),
+                waypoint.getGroundY() - player.getFeetY());
+        System.out.println("Waypoint used at (" + waypoint.getGroundX() + ", " + waypoint.getGroundY()
+                + "): world panel open, the player " + Math.round(lastWaypointUseDistance) + " px from the mark");
+    }
+
+    // How many times a click on a waypoint opened (or kept) the world panel, and the player's
+    // distance to its mark the last time (capture scenarios read them).
+    public int getWaypointUses() {
+        return waypointUses;
+    }
+
+    public double getLastWaypointUseDistance() {
+        return lastWaypointUseDistance;
+    }
+
+    // The zone's waypoint stone, or null where the map has none.
+    public WaypointObject getWaypointObject() {
+        for (Container container : instance.getContainers()) {
+            if (container instanceof WaypointObject waypoint) {
+                return waypoint;
+            }
+        }
+        return null;
     }
 
     // The stash window docked left and the inventory open on the right, the player beside the

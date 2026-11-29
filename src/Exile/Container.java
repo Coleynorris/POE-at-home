@@ -13,11 +13,14 @@ import java.util.Random;
 // Something in a zone that holds items: a barrel, broken by a hit, or a chest, opened by a
 // click. Its id and name are the game's (T:chests). A barrel blocks the way while it stands;
 // a chest always does. Each instance of a zone has its own (AreaInstance), so a broken barrel
-// or an open chest stays that way when the player comes back.
+// or an open chest stays that way when the player comes back. The town's stash and an area's
+// waypoint (WaypointObject) are clicked the same way, so they are made from this class too.
 public class Container extends StaticActor {
     // STASH: the town's stash chest (D10): it never opens or drops anything; a click opens the
     // stash window (ZoneScene), whose items the game keeps (Stash).
-    public enum Kind { BARREL, CHEST, STASH }
+    // WAYPOINT: an area's waypoint stone (WaypointObject): like the stash, it only answers a click
+    // (the world panel opens).
+    public enum Kind { BARREL, CHEST, STASH, WAYPOINT }
 
     public enum State { INTACT, BROKEN, CLOSED, OPEN }
 
@@ -97,7 +100,7 @@ public class Container extends StaticActor {
     private BufferedImage hovered;
     private boolean mouseOver;
 
-    private Container(Kind kind, String id, String name, int groundX, int groundY, BufferedImage[] pictures,
+    protected Container(Kind kind, String id, String name, int groundX, int groundY, BufferedImage[] pictures,
                       int[][] anchors, int footX, int footY, int footRadiusX, int footRadiusY, List<GemType> gems,
                       double randomDropChance) {
         this.kind = kind;
@@ -186,16 +189,28 @@ public class Container extends StaticActor {
     // Red, green, blue factors of the torch's warm light on the stash.
     private static final float[] TORCH_LIGHT = {1.10f, 0.85f, 0.60f};
     // The hovered stash: every colour times 1.35, no added grey, so the wood stays dark brown
-    // instead of washing out.
-    private static final float[] HOVER_LIGHT = {1.35f, 1.35f, 1.35f};
+    // instead of washing out. The waypoint lights up the same way.
+    static final float[] HOVER_LIGHT = {1.35f, 1.35f, 1.35f};
 
-    private static BufferedImage lit(BufferedImage picture, Color ambient) {
+    static BufferedImage lit(BufferedImage picture, Color ambient) {
         return ambient == null ? picture : ImageLoader.tint(picture, ambient);
+    }
+
+    // The name shown while the mouse is over it, and the brighter picture drawn then (null:
+    // none), for the kinds made outside this class (the waypoint).
+    protected void setHoverLook(BufferedImage hoveredPicture) {
+        label = drawLabel(name);
+        hovered = hoveredPicture;
+    }
+
+    // The picture of its current state (the waypoint's hover test reads its pixels).
+    protected BufferedImage currentPicture() {
+        return picture();
     }
 
     // The picture with each colour multiplied (red, green, blue), its see-through parts kept.
     // One RescaleOp on a plain ARGB copy (alpha unchanged).
-    private static BufferedImage rescale(BufferedImage picture, float[] factors) {
+    static BufferedImage rescale(BufferedImage picture, float[] factors) {
         BufferedImage copy = new BufferedImage(picture.getWidth(), picture.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = copy.createGraphics();
         graphics.drawImage(picture, 0, 0, null);
