@@ -815,7 +815,7 @@ target and the same use with one fitting support linked.
   - Matches when: a screenshot of Heavy Strike's bar tooltip with Ruthless linked; `notes.txt` logs the
     shown mana cost (8).
   - Needs: nothing.
-- [ ] G05 Title screen and character creation (Marauder only, OD11)
+- [x] G05 Title screen and character creation (Marauder only, OD11) (agent loop, 2026-11-28)
   - Game: the game opens on a character list; "Create" shows the seven classes on the deck of a ship with
     their description; the player picks one and types a name.
   - Values: class texts from T:characters `Description` and `TraitDescription`; start values rows 0–6.
