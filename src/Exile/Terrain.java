@@ -95,6 +95,13 @@ public class Terrain {
     private final int[] water;
     // The zone's ambient tint (red, green, blue, strength 0-1), or null.
     private final double[] ambient;
+    private final int sandZoom;
+    // The zone's torch light (the town), or null.
+    private final TorchLight torchLight;
+    // How far (pixels) the floor's edge may wander from the tiles' straight lines (0: not at
+    // all), and the size of the bumps it makes.
+    private final int edgeJitter;
+    private static final int JITTER_CELL = 40;
     // The look of the rock, per terrain picture pixel (0-255 each), worked out once when the
     // ground loads (see shapeRock): how much of the pixel is a cliff's dark side wall, how
     // dark that wall is, how bright the lit top is (128 = normal), and whether the pixel is
@@ -194,7 +201,16 @@ public class Terrain {
         }
 
         String set = "poe/terrain/" + settings.getProperty("groundSet", "beach") + "_";
-        sand = texture(set + "sand.png");
+        // The walkable ground's texture; a map may name its own ("groundTexture", e.g. the town's
+        // cobblestones) and keep the set's rock and water.
+        String groundTexture = settings.getProperty("groundTexture");
+        sand = texture(groundTexture == null ? set + "sand.png" : "poe/terrain/" + groundTexture.trim() + ".png");
+        // The ground texture drawn this many times smaller (the town's paving stones at the
+        // size of the real town's, about half a man's height).
+        sandZoom = Integer.parseInt(settings.getProperty("groundTextureZoom", "1").trim());
+        // The torches' light, painted into the ground round each torch.
+        torchLight = TorchLight.load(map);
+        edgeJitter = Integer.parseInt(settings.getProperty("edgeJitter", "0").trim());
         rockFace = texture(set + "rock.png");
         rockTop = texture(set + "rock_top.png");
         water = texture(set + "water.png");
@@ -794,9 +810,17 @@ public class Terrain {
 
     // flat: the rock as before C09 (one wall rule for every edge, obstacles as rock).
     private int colourAt(int worldX, int worldY, boolean flat) {
-        // Read the terrain picture between its pixels, so edges come out smooth.
-        double fx = clamp((worldX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
-        double fy = clamp((worldY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
+        // Read the terrain picture between its pixels, so edges come out smooth. A map made of
+        // tiles may ask for its edges to be shaken ("edgeJitter", pixels), so the line between
+        // floor and rock or water wanders instead of following the tiles (walking still does).
+        double sampleX = worldX;
+        double sampleY = worldY;
+        if (edgeJitter > 0) {
+            sampleX += edgeJitter * (valueNoise(worldX, worldY, 0) * 2 - 1);
+            sampleY += edgeJitter * (valueNoise(worldX, worldY, 1) * 2 - 1);
+        }
+        double fx = clamp((sampleX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
+        double fy = clamp((sampleY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
         int x0 = (int) fx;
         int y0 = (int) fy;
         double tx = fx - x0;
@@ -811,6 +835,8 @@ public class Terrain {
         double waterShare = Math.max(0, 1 - sandShare - rockShare);
 
         int texel = (worldY & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + (worldX & (TEXTURE_SIZE - 1));
+        int sandTexel = sandZoom == 1 ? texel
+                : ((worldY * sandZoom) & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + ((worldX * sandZoom) & (TEXTURE_SIZE - 1));
         double red = 0;
         double green = 0;
         double blue = 0;
@@ -818,7 +844,7 @@ public class Terrain {
         if (sandShare > 0) {
             // Sand gets darker and cooler close to the water.
             double wet = 0.75 * clamp(1 - distance / 5, 0, 1);
-            int colour = sand[texel];
+            int colour = sand[sandTexel];
             red += sandShare * channel(colour, 16) * SAND_TINT[0] * (1 - 0.45 * wet);
             green += sandShare * channel(colour, 8) * SAND_TINT[1] * (1 - 0.38 * wet);
             blue += sandShare * channel(colour, 0) * SAND_TINT[2] * (1 - 0.28 * wet);
@@ -845,7 +871,7 @@ public class Terrain {
             // streaks running down it.
             int face = rockFace[((worldY / WALL_STRETCH) & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + (worldX & (TEXTURE_SIZE - 1))];
             int plain = rockTop[texel];
-            int ground = sand[texel];
+            int ground = sand[sandTexel];
             // Cliff: dark side wall where it faces the viewer, lit top elsewhere.
             double cliff = rockShare * (1 - obstacleShare);
             red += cliff * (channel(face, 16) * shade * wallPart + channel(plain, 16) * 0.9 * light * (1 - wallPart));
@@ -874,6 +900,14 @@ public class Terrain {
             green += (ambient[1] - green) * ambient[3];
             blue += (ambient[2] - blue) * ambient[3];
         }
+        if (torchLight != null) {
+            double amount = torchLight.amountAt(worldX, worldY);
+            if (amount > 0) {
+                red = torchLight.lit(red, 0, amount);
+                green = torchLight.lit(green, 1, amount);
+                blue = torchLight.lit(blue, 2, amount);
+            }
+        }
         return pack(red, green, blue);
     }
 
@@ -900,6 +934,27 @@ public class Terrain {
 
     private static double clamp(double value, double low, double high) {
         return Math.max(low, Math.min(high, value));
+    }
+
+    // Smooth noise between 0 and 1 (a random value at each corner of a JITTER_CELL grid, blended
+    // between them), the same for a point every time; seed picks one of several fields.
+    private static double valueNoise(int worldX, int worldY, int seed) {
+        double gx = worldX / (double) JITTER_CELL;
+        double gy = worldY / (double) JITTER_CELL;
+        int x0 = (int) Math.floor(gx);
+        int y0 = (int) Math.floor(gy);
+        double tx = smooth(gx - x0);
+        double ty = smooth(gy - y0);
+        double top = corner(x0, y0, seed) * (1 - tx) + corner(x0 + 1, y0, seed) * tx;
+        double bottom = corner(x0, y0 + 1, seed) * (1 - tx) + corner(x0 + 1, y0 + 1, seed) * tx;
+        return top * (1 - ty) + bottom * ty;
+    }
+
+    private static double corner(int x, int y, int seed) {
+        long h = x * 73856093L ^ y * 19349663L ^ seed * 83492791L;
+        h = (h ^ (h >>> 13)) * 0x5bd1e995L;
+        h ^= h >>> 15;
+        return (h & 0xFFFF) / 65535.0;
     }
 
     private static double smooth(double t) {

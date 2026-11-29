@@ -182,6 +182,11 @@ public class Npc extends StaticActor {
         return feetX;
     }
 
+    // The way the figure faces as drawn (its own sheet's row, or the placeholder's).
+    public Facing getFacing() {
+        return ownSprite != null ? ownSprite.getFacing() : FACING;
+    }
+
     public double getFeetY() {
         return feetY;
     }

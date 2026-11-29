@@ -18,13 +18,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ZoneObjects {
     // The zone is cut into squares of this size, to find quickly what is on screen.
     private static final int CELL_SIZE = 512;
-    // Largest distance a picture can reach from its ground position.
-    private static final int REACH = 320;
+    // Largest distance a picture can reach from its ground position (the town's stone ruin,
+    // ruin01, reaches 415 px above its ground point).
+    private static final int REACH = 480;
 
     private static final ConcurrentHashMap<String, ZoneObjects> LOADED = new ConcurrentHashMap<>();
 
     // Sprites whose name starts with this are barrels (Container), not decorations.
     private static final String BARREL_PREFIX = "barrel_";
+    // The zone's torches' light (they also light the ground, Terrain), or null.
+    private final TorchLight torchLight;
+    // An object's torch light is rounded to steps of this much, and kept under this, so that
+    // pieces close together share one lit copy of their picture and a wall right beside a torch
+    // isn't burnt white.
+    private static final double LIGHT_STEP = 0.1;
+    private static final double MAX_OBJECT_LIGHT = 0.3;
 
     // Where a barrel stands (the ground point of its sprite) and the zone's light.
     public record BarrelSpot(int x, int y, java.awt.Color ambient) {
@@ -53,6 +61,7 @@ public class ZoneObjects {
     // Forgets a zone's decorations and their pictures once no kept instance uses them.
     static void release(String mapName) {
         LOADED.remove(mapName);
+        TorchLight.release(mapName);
     }
 
     static int loadedCount() {
@@ -62,6 +71,7 @@ public class ZoneObjects {
     private ZoneObjects(ZoneMap map) {
         String placements = "maps/" + map.getName() + ".objects";
         String set = map.getSettings().getProperty("objectSet");
+        torchLight = TorchLight.load(map);
         if (set == null || !GameFiles.exists(placements)) {
             return;
         }
@@ -73,6 +83,12 @@ public class ZoneObjects {
             }
         }
         Map<String, BufferedImage> images = new HashMap<>();
+        java.util.function.Function<String, BufferedImage> picture = name -> images.computeIfAbsent(name, n -> {
+            BufferedImage loaded = ImageLoader.load(set + "/" + n + ".png");
+            return map.getAmbient() == null ? loaded : ImageLoader.tint(loaded, map.getAmbient());
+        });
+        // Lit copies of the pictures, by sprite and light step.
+        Map<String, BufferedImage> litImages = new HashMap<>();
         boolean lookSection = false;
         for (String line : GameFiles.readLines(placements)) {
             if (line.startsWith(StrandLookPlacer.MARKER)) {
@@ -91,10 +107,18 @@ public class ZoneObjects {
                 barrelSpots.add(new BarrelSpot(Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), map.getAmbient()));
                 continue;
             }
-            BufferedImage image = images.computeIfAbsent(fields[0], name -> {
-                BufferedImage picture = ImageLoader.load(set + "/" + name + ".png");
-                return map.getAmbient() == null ? picture : ImageLoader.tint(picture, map.getAmbient());
-            });
+            BufferedImage image = picture.apply(fields[0]);
+            if (torchLight != null) {
+                // The light at the object's footprint, in steps of LIGHT_STEP (so copies are shared).
+                double amount = torchLight.amountAt(Integer.parseInt(fields[1]) + Integer.parseInt(sprite[4]),
+                        Integer.parseInt(fields[2]) + Integer.parseInt(sprite[5]));
+                long step = Math.round(Math.min(amount, MAX_OBJECT_LIGHT) / LIGHT_STEP);
+                if (step > 0) {
+                    BufferedImage plain = image;
+                    image = litImages.computeIfAbsent(fields[0] + "@" + step,
+                            k -> torchLight.lit(plain, step * LIGHT_STEP));
+                }
+            }
             Decoration decoration = new Decoration(image,
                     Integer.parseInt(fields[1]), Integer.parseInt(fields[2]),
                     Integer.parseInt(sprite[1]), Integer.parseInt(sprite[2]),
@@ -110,6 +134,11 @@ public class ZoneObjects {
             decoration.setKind(kindOf(fields[0]));
             countsByKind.merge(decoration.getKind(), 1, Integer::sum);
         }
+    }
+
+    // The light of the zone's torches, or null when it has none.
+    public TorchLight getTorchLight() {
+        return torchLight;
     }
 
     // The decorations the camera can see (plus a margin for large pictures).
@@ -169,15 +198,41 @@ public class ZoneObjects {
         return java.util.Collections.unmodifiableMap(countsByKind);
     }
 
+    // Every decoration of the zone, for capture scenarios' checks.
+    List<Decoration> all() {
+        List<Decoration> list = new ArrayList<>();
+        for (List<Decoration> cell : cells.values()) {
+            list.addAll(cell);
+        }
+        return list;
+    }
+
     // The objects StrandLookPlacer added, for capture scenarios' checks.
     java.util.Set<Decoration> lookObjectsForCheck() {
         return java.util.Collections.unmodifiableSet(lookObjects);
     }
 
-    // Kind of a sprite by its name: weeds, rocks (stones or rock), or anything else.
+    // Kind of a sprite by its name: weeds, rocks (stones or rock), the town's pieces (wall,
+    // hut, notice board, letter poles, chimney, ruin, torch), or anything else.
     static String kindOf(String sprite) {
-        return sprite.contains("weed") ? "weed" : sprite.contains("stones") || sprite.contains("rock") ? "rock" : "other";
+        if (sprite.contains("weed")) {
+            return "weed";
+        }
+        if (sprite.contains("stones") || sprite.contains("rock")) {
+            return "rock";
+        }
+        for (String[] town : TOWN_KINDS) {
+            if (sprite.startsWith(town[0])) {
+                return town[1];
+            }
+        }
+        return "other";
     }
+
+    // Name start of the town's sprites (resources/poe/doodads/town) and their kind.
+    private static final String[][] TOWN_KINDS = {{"beachtownwall", "wall"}, {"v2_hutdoodads", "hut"},
+            {"v2_noticeboard", "noticeboard"}, {"v2_letterpoles", "letterpoles"}, {"letterpoles", "letterpoles"},
+            {"fireplace", "chimney"}, {"ruin", "ruin"}, {"bodybag", "bodybag"}, {TorchLight.TORCH_PREFIX, "torch"}};
 
     // The barrels the map places (the same spots in every instance).
     public List<BarrelSpot> getBarrelSpots() {

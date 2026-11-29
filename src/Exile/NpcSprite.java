@@ -30,6 +30,7 @@ public class NpcSprite {
     private final int anchorY;
     private final int frameCount;
     private final int updatesPerFrame;
+    private final Facing facing;
     // getTallestHeadHeight's answer (-1: not measured yet).
     private int tallestHeadHeight = -1;
     // How far the body reaches left and right of the feet in any frame (-1: not measured yet).
@@ -54,6 +55,7 @@ public class NpcSprite {
     }
 
     public NpcSprite(String path, Facing facing) {
+        this.facing = facing;
         Properties settings = settingsOf(path);
         frameWidth = ActorSprite.number(settings, "frameWidth");
         frameHeight = ActorSprite.number(settings, "frameHeight");
@@ -70,6 +72,11 @@ public class NpcSprite {
 
     public void update() {
         animation.update();
+    }
+
+    // The way the drawn row of the sheet faces.
+    public Facing getFacing() {
+        return facing;
     }
 
     public void draw(Canvas canvas, int feetX, int feetY) {

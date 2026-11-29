@@ -78,6 +78,11 @@ public class Decoration extends StaticActor {
         return flat;
     }
 
+    // The footprint's centre and radii (world pixels), for capture scenarios.
+    public int[] getFootprint() {
+        return new int[]{footX, footY, footRadiusX, footRadiusY};
+    }
+
     public int getGroundX() {
         return groundX;
     }

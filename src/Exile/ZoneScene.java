@@ -219,6 +219,8 @@ public class ZoneScene extends Scene {
     private ZoneMap map;
     private Terrain terrain;
     private ZoneObjects objects;
+    // The light of the zone's torches (the town), or null: the scene draws their flames.
+    private TorchLight torchLight;
     private Player player;
     // Made in load, under the loading screen: they read and scale their pictures, which held
     // the frame that takes an exit for about 100 ms when they were made with the zone.
@@ -502,6 +504,7 @@ public class ZoneScene extends Scene {
         }
         terrain = Terrain.load(map);
         objects = ZoneObjects.load(map);
+        torchLight = objects.getTorchLight();
         ground = new Ground(terrain, objects);
         pathFinder = PathFinder.load(map, ground);
         if (placeStartingItems) {
@@ -826,6 +829,10 @@ public class ZoneScene extends Scene {
         drawQueue.addAll(figures);
         drawQueue.add(player);
         drawQueue.draw(canvas);
+        // The torches' flames (their light on the ground and objects is painted in already).
+        if (torchLight != null) {
+            torchLight.drawFlames(canvas, camera);
+        }
         effects.draw(canvas, camera);
         drawLifeBars(canvas);
         effects.drawNumbers(canvas);
