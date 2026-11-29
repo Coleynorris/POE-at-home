@@ -121,6 +121,7 @@ public class UiButton extends UiControl {
             armed = false;
             if (hovered && enabled) {
                 clicks++;
+                SoundEffects.fire("ui_click");
                 if (onClick != null) {
                     onClick.run();
                 }

@@ -281,6 +281,15 @@ public class Creature extends StaticActor {
         return sprites.get(state).getDuration();
     }
 
+    // The frame of the current animation shown now, and the frame count of a state's sheet.
+    public int getCurrentFrame() {
+        return sprites.get(state).getCurrentFrame();
+    }
+
+    public int getFrameCount(State state) {
+        return sprites.get(state).getFrameCount();
+    }
+
     public int getSlideSide() {
         return slideSide;
     }

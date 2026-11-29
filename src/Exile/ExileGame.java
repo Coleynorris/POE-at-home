@@ -63,6 +63,8 @@ public class ExileGame extends Game {
     private OverlayMap overlayMap;
     // The area's music, one for the whole game so a track carries over a zone change (S02).
     private Music music;
+    // The short sounds (S03), on their own audio thread beside the music's.
+    private SoundEffects soundEffects;
     private boolean overlayWasPressed;
     private boolean quitWasPressed;
     private boolean stopped;
@@ -95,6 +97,8 @@ public class ExileGame extends Game {
         minimap = new Minimap();
         overlayMap = new OverlayMap();
         music = Music.forGame();
+        soundEffects = SoundEffects.forGame();
+        SoundEffects.setCurrent(soundEffects);
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
             captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
@@ -452,6 +456,13 @@ public class ExileGame extends Game {
         if (!scenes.isLoading()) {
             music.update();
         }
+        // What this update asked for starts now, heard from where the player stands; nothing
+        // while the Escape menu is open.
+        soundEffects.setPaused(shown != null && shown.getEscapeMenu().isOpen());
+        if (player != null) {
+            soundEffects.setListener(player.getFeetX(), player.getFeetY());
+        }
+        soundEffects.update();
         scenarioStart = System.nanoTime();
         if (captureScenario != null) {
             updatesInZone = getCurrentZone() == null ? -1 : updatesInZone + 1;
@@ -473,6 +484,7 @@ public class ExileGame extends Game {
         }
         stopped = true;
         music.stop();
+        soundEffects.stop();
         super.stop();
     }
 
@@ -524,6 +536,16 @@ public class ExileGame extends Game {
 
     public Music getMusic() {
         return music;
+    }
+
+    public SoundEffects getSoundEffects() {
+        return soundEffects;
+    }
+
+    // Test hook: other effects (the no-device run) take the game's place for the hooks.
+    void useSoundEffects(SoundEffects effects) {
+        soundEffects = effects;
+        SoundEffects.setCurrent(effects);
     }
 
     public Minimap getMinimap() {

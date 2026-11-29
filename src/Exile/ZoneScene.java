@@ -348,6 +348,12 @@ public class ZoneScene extends Scene {
     private boolean blowLanded = true;
     // Test hooks (see forceAttackRolls, didLastStrikeLand).
     private Boolean forcedAttackRoll;
+    // Test hooks (see getHitsLanded, forceCriticalStrikes).
+    private int hitsLanded;
+    private int attacksMissed;
+    private boolean forcedCritical;
+    // The player's walk frame at the last update (-1: not walking), for the footsteps.
+    private int lastWalkFrame = -1;
     private boolean lastStrikeLanded;
     private boolean lastUseFortified;
     // Decoy Totem: where the totem of the cast going on goes, the last one put down, how many
@@ -690,6 +696,7 @@ public class ZoneScene extends Scene {
         // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
         instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient());
         player.update();
+        updateFootsteps();
         for (Npc npc : npcs) {
             npc.update();
         }
@@ -2433,14 +2440,27 @@ public class ZoneScene extends Scene {
                 player.getFeetY() + Math.sin(angle) * 20));
     }
 
+    // A footstep each time a foot of the walking player touches the ground: two per walk cycle,
+    // at the sheet's first frame and its middle one (a charge or a jump in the air makes none).
+    private void updateFootsteps() {
+        int frame = player.getState() == Creature.State.WALK && !player.isDashing() ? player.getCurrentFrame() : -1;
+        if (frame >= 0 && frame != lastWalkFrame
+                && (frame == 0 || frame == player.getFrameCount(Creature.State.WALK) / 2)) {
+            SoundEffects.fire("footstep");
+        }
+        lastWalkFrame = frame;
+    }
+
     // Picks up the ground item walked to, once close enough (if the bag has room).
     private void updatePickUp() {
         if (pickingUp == null) {
             return;
         }
         if (Math.hypot(pickingUp.x() - player.getFeetX(), pickingUp.y() - player.getFeetY()) <= PICK_UP_REACH) {
-            if (player.getInventory().add(pickingUp.item())) {
+            Item taken = pickingUp.item();
+            if (player.getInventory().add(taken)) {
                 instance.removeGroundItem(pickingUp);
+                SoundEffects.fire(SoundEffects.pickUpSound(taken));
             }
             pickingUp = null;
             hasTarget = false;
@@ -2504,6 +2524,11 @@ public class ZoneScene extends Scene {
             }
         } else if (!blowLanded && player.getState() == Creature.State.ATTACK && player.getStateProgress() >= moment) {
             blowLanded = true;
+            // The weapon's swing at the moment the blow lands, hit or miss (the club or bare hands:
+            // a blunt swing). A spell's cast makes none (skill sounds are a later item).
+            if (moment == HIT_MOMENT) {
+                SoundEffects.fire("swing");
+            }
             if (pendingSkill == null) {
                 hitMonsters();
             } else {
@@ -3740,11 +3765,29 @@ public class ZoneScene extends Scene {
         if (!tags.contains(SkillTag.ATTACK)) {
             return true;
         }
-        if (forcedAttackRoll != null) {
-            return forcedAttackRoll;
-        }
-        return Defences.rolls(Defences.chanceToHit(player.getStats().get(Stat.ACCURACY), monster.getEvasion()),
+        boolean hit = forcedAttackRoll != null ? forcedAttackRoll
+                : Defences.rolls(Defences.chanceToHit(player.getStats().get(Stat.ACCURACY), monster.getEvasion()),
                 damageRandom);
+        if (!hit) {
+            attacksMissed++;
+        }
+        return hit;
+    }
+
+    // Test hooks: the player's hits that landed on a living monster and the player's attack rolls
+    // that missed, since the zone was made; and every hit from now on made a critical strike
+    // (true) or not (false). The game has no critical strikes yet (GemType), so only a forced one
+    // plays the critical impact.
+    public int getHitsLanded() {
+        return hitsLanded;
+    }
+
+    public int getAttacksMissed() {
+        return attacksMissed;
+    }
+
+    public void forceCriticalStrikes(boolean critical) {
+        forcedCritical = critical;
     }
 
     // Test hook: every attack roll of the player hits (true), misses (false), or is rolled (null).
@@ -3835,6 +3878,11 @@ public class ZoneScene extends Scene {
     // The same for a skill that lowers the stun threshold by this percent (Ground Slam: 25).
     private void damage(Monster monster, Damage hit, double stunThresholdReduction) {
         boolean wasAlive = !monster.isDead();
+        // Every hit of the player that lands on a living monster sounds where the monster stands.
+        if (wasAlive) {
+            hitsLanded++;
+            SoundEffects.fire(forcedCritical ? "hit_crit" : "hit_flesh", monster.getFeetX(), monster.getFeetY());
+        }
         monster.takeHit(hit, damageRandom, stunThresholdReduction);
         if (wasAlive && monster.isDead()) {
             rewardKill(monster);

@@ -1,0 +1,25 @@
+# event id;table;row id;file(s);gain   (S03; the wav files are in resources/poe/sfx, 22 050 Hz mono)
+# A line's files are the variants of one sound group: one is picked at random, never the last one again.
+# gain: the clip's share of the effects' volume (SoundEffects.MASTER_VOLUME), picked for this game
+# (unverified: the tables hold no plain volume for these sounds). Lines starting with # are skipped.
+#
+# T:impactsounddata r0 CritFlesh, Sound "WeaponImpacts/Critical/Critical_Flesh_$(#).oggSG": WeaponImpacts.bank
+# samples Critical_Flesh_01..03. The table has no plain normal-hit row; the normal flesh hit is the same bank's
+# flesh_hit_01..03 (the first sample of each name: the bank keeps no folder and holds several sets of them).
+hit_flesh;impactsounddata;r0 CritFlesh;hit_flesh_1.wav,hit_flesh_2.wav,hit_flesh_3.wav;0.8
+hit_crit;impactsounddata;r0 CritFlesh;hit_crit_1.wav,hit_crit_2.wav,hit_crit_3.wav;1.0
+# No table row: WeaponSwinging.bank 2H_Blunt_Swing_1..3, the bank's only blunt (mace-like) swings.
+swing;-;-;swing_1.wav,swing_2.wav,swing_3.wav;0.6
+# T:footstepaudio r5 DrySand (the sand-like row; r0 Default otherwise): Footstep.bank DrySand_01..03.
+footstep;footstepaudio;r5 DrySand;footstep_1.wav,footstep_2.wav,footstep_3.wav;0.35
+# T:soundeffects SoundFile "Audio/Sound Effects/ItemSounds/<name>.ogg": ItemDrops.bank sample <name>.
+item_drop_small;soundeffects;r13 ItemDropSmall;item_drop_small.wav;0.8
+item_drop_large;soundeffects;r12 ItemDropLarge;item_drop_large.wav;0.8
+gem;soundeffects;r30 Gem;gem.wav;0.8
+scroll;soundeffects;r27 Scroll;scroll.wav;0.8
+flask;soundeffects;r9 Flask;flask.wav;0.8
+gold_drop;soundeffects;r10 GoldDrop;gold_drop.wav;0.8
+# T:soundeffects r28 UseFlask: SoundFile empty, SoundFile_2D "Audio/Sound Effects/ItemSounds/flaskdrink.ogg".
+flask_drink;soundeffects;r28 UseFlask;flask_drink.wav;0.8
+# No table row: UI_General.bank Click.
+ui_click;-;-;ui_click.wav;0.6

@@ -234,6 +234,7 @@ public class PassiveTreeScreen {
     public void toggle() {
         open = !open;
         dragging = false;
+        SoundEffects.fire("ui_click");
         // A press still held (the click that opened the tree) is not a click on the tree.
         leftWasPressed = true;
         rightWasPressed = true;

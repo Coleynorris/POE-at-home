@@ -503,6 +503,10 @@ public class Player extends Creature implements Damageable {
     // up (Steelskin), it takes its share of the rest, up to what it can still take.
     @Override
     public void takeHit(Damage damage, java.util.Random random) {
+        // A blow that lands on the player sounds too (a miss never gets here).
+        if (!isDead()) {
+            SoundEffects.fire("hit_flesh", getFeetX(), getFeetY());
+        }
         double amount = afterDefences(damage) * hitDamageTakenMultiplier();
         double absorbed = absorbByGuard(amount);
         double lifeBefore = life;
@@ -719,6 +723,8 @@ public class Player extends Creature implements Damageable {
         int updates = Math.max(1, (int) Math.round(base.getRecoverySeconds() * UPDATES_PER_SECOND));
         recoveries.add(new Recovery(flask, (double) base.getLifePerUse() / updates,
                 (double) base.getManaPerUse() / updates, updates));
+        // The flasks' use sound, T:soundeffects r28 UseFlask (its SoundFile_2D flaskdrink.ogg).
+        SoundEffects.fire("flask_drink");
         // A Quicksilver Flask: its buff (flask_utility_sprint) gives increased movement speed
         // for the flask's time, with its icon at the top left.
         if (base.getMovementSpeedPercent() > 0) {

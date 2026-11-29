@@ -271,9 +271,11 @@ public class AreaInstance {
         return groundItems.items();
     }
 
-    // Asked during an update (a loot drop, a pick-up): done when the update ends.
+    // Asked during an update (a loot drop, an item let go by the player): done when the update
+    // ends. The item makes its drop sound where it lands.
     public void addGroundItem(GroundItem item) {
         groundItems.add(item);
+        SoundEffects.fire(SoundEffects.dropSound(item.item()), item.x(), item.y());
     }
 
     public void removeGroundItem(GroundItem item) {

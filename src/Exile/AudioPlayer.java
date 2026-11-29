@@ -26,6 +26,15 @@ public final class AudioPlayer {
 
     private final boolean deviceAllowed;
     private final List<Track> tracks = new CopyOnWriteArrayList<>();
+    // Short clips (the sound effects, S03): each file is read and decoded once, on the audio
+    // thread, and kept in memory; every play of it reads from there.
+    private final java.util.Map<String, Clip> clips = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Queue<String> clipsToLoad = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private final List<String> clipLoads = new CopyOnWriteArrayList<>();
+
+    // A clip in memory: its 16-bit samples and their format.
+    private record Clip(byte[] data, AudioFormat format) {
+    }
     // Null until the audio thread has tried to open a line.
     private volatile Boolean devicePresent;
     private volatile boolean running = true;
@@ -43,6 +52,29 @@ public final class AudioPlayer {
         Track track = new Track(resourcePath, loop);
         tracks.add(track);
         return track;
+    }
+
+    // Plays a short clip once from memory (loaded there first if it isn't yet).
+    public Track startClip(String resourcePath, double gain) {
+        Track track = new Track(resourcePath, false);
+        track.clip = true;
+        track.setGain(gain);
+        tracks.add(track);
+        return track;
+    }
+
+    // Asks the audio thread to load a clip into memory before its first play.
+    public void preload(String resourcePath) {
+        clipsToLoad.add(resourcePath);
+    }
+
+    // Test hooks: whether a clip is in memory, and one line per clip load (file, thread, time).
+    public boolean isClipLoaded(String resourcePath) {
+        return clips.containsKey(resourcePath);
+    }
+
+    public List<String> getClipLoads() {
+        return List.copyOf(clipLoads);
     }
 
     // A track that is never played (loads the class before the first real one is needed).
@@ -73,6 +105,8 @@ public final class AudioPlayer {
     public static final class Track {
         private final String resourcePath;
         private final boolean loop;
+        // Played from the clip memory rather than read from the file.
+        private volatile boolean clip;
         private volatile double gain;
         private volatile boolean paused;
         private volatile boolean stopped;
@@ -160,6 +194,13 @@ public final class AudioPlayer {
     private void run() {
         devicePresent = deviceAllowed && probeDevice();
         while (running) {
+            for (String path = clipsToLoad.poll(); path != null; path = clipsToLoad.poll()) {
+                try {
+                    clip(path);
+                } catch (IOException | RuntimeException e) {
+                    System.out.println("Audio: clip " + path + " not loaded: " + e);
+                }
+            }
             for (Track track : tracks) {
                 try {
                     if (track.stopped) {
@@ -203,9 +244,31 @@ public final class AudioPlayer {
         }
     }
 
+    // The clip in memory, read and decoded now if it is not there yet (audio thread only).
+    private Clip clip(String resourcePath) throws IOException {
+        Clip clip = clips.get(resourcePath);
+        if (clip != null) {
+            return clip;
+        }
+        long start = System.nanoTime();
+        try (AudioInputStream stream = openStream(resourcePath)) {
+            clip = new Clip(stream.readAllBytes(), stream.getFormat());
+        }
+        clips.put(resourcePath, clip);
+        clipLoads.add(String.format(java.util.Locale.ROOT, "%s loaded on thread \"%s\" in %.2f ms (%d bytes of samples)",
+                resourcePath, Thread.currentThread().getName(), (System.nanoTime() - start) / 1e6, clip.data().length));
+        return clip;
+    }
+
     private void open(Track track) throws IOException {
         track.opened = true;
-        track.stream = openStream(track.resourcePath);
+        if (track.clip) {
+            Clip clip = clip(track.resourcePath);
+            track.stream = new AudioInputStream(new java.io.ByteArrayInputStream(clip.data()), clip.format(),
+                    clip.data().length / clip.format().getFrameSize());
+        } else {
+            track.stream = openStream(track.resourcePath);
+        }
         track.format = track.stream.getFormat();
         track.rate = track.format.getFrameRate();
         track.lastNanos = System.nanoTime();

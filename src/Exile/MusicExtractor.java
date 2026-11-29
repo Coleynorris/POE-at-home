@@ -89,6 +89,7 @@ public final class MusicExtractor {
         byte[] dll = Files.readAllBytes(path);
         int headers = 0;
         int next = 1;
+        java.util.List<int[]> found = new java.util.ArrayList<>();
         for (int at = indexOf(dll, CODEBOOK_SYNC, next); at >= 0; at = indexOf(dll, CODEBOOK_SYNC, next)) {
             next = at + 1;
             // FMOD keeps each header with "\x05vorbis" in front, then its codebook count, then "BCV".
@@ -103,6 +104,7 @@ public final class MusicExtractor {
                 continue;
             }
             headers++;
+            found.add(new int[]{start, length});
             byte[] header = java.util.Arrays.copyOfRange(dll, start, start + length);
             if (crc32(header) == crc) {
                 lines.add(String.format(java.util.Locale.ROOT, "%s: the setup header at byte %d (%d bytes) has CRC-32"
@@ -131,7 +133,82 @@ public final class MusicExtractor {
         }
         lines.add(String.format(java.util.Locale.ROOT, "%s: %d setup headers, none gives CRC-32 %08x", SETUP_FILE, headers,
                 crc));
+        return searchResidueEnds(dll, found, crc, channels, lines);
+    }
+
+    // The vgmstream header of bec759ec showed how FMOD's copies in fmod.dll differ from the banks'
+    // headers: only in the residues' end values. So for another CRC each copy is tried with other
+    // end values (whole partitions, from one partition up to the copy's own end); the header kept is
+    // the one whose CRC-32 is exactly the bank's id, which a wrong guess can't give by chance.
+    private static Setup searchResidueEnds(byte[] dll, java.util.List<int[]> headers, long crc, int channels,
+                                           List<String> lines) {
+        long tries = 0;
+        for (int[] place : headers) {
+            byte[] header = java.util.Arrays.copyOfRange(dll, place[0], place[0] + place[1]);
+            int[][] ends;
+            try {
+                ends = new VorbisDecoder(channels, 256, 2048, header).residueEnds();
+            } catch (RuntimeException e) {
+                continue;
+            }
+            // Every residue's end is tried with every other's (a header with too many choices is skipped).
+            int[][] options = new int[ends.length][];
+            long combinations = 1;
+            for (int i = 0; i < ends.length; i++) {
+                int steps = Math.max(1, ends[i][1] / ends[i][2]);
+                options[i] = new int[steps];
+                for (int s = 0; s < steps; s++) {
+                    options[i][s] = (s + 1) * ends[i][2];
+                }
+                combinations *= steps;
+            }
+            if (combinations > 2_000_000) {
+                continue;
+            }
+            int[] index = new int[ends.length];
+            byte[] trial = header.clone();
+            while (true) {
+                for (int i = 0; i < ends.length; i++) {
+                    writeBits(trial, ends[i][0], 24, options[i][index[i]]);
+                }
+                tries++;
+                if (crc32(trial) == crc) {
+                    StringBuilder changed = new StringBuilder();
+                    for (int i = 0; i < ends.length; i++) {
+                        changed.append(changed.length() == 0 ? "" : ", ").append(ends[i][1]).append(" -> ")
+                                .append(options[i][index[i]]);
+                    }
+                    lines.add(String.format(java.util.Locale.ROOT, "%s: the setup header at byte %d (%d bytes) with its"
+                                    + " residue ends %s has CRC-32 %08x = the bank's setup id (%d headers tried in all)",
+                            SETUP_FILE, place[0], place[1], changed, crc, tries));
+                    return new Setup(trial, 256, 2048, place[0]);
+                }
+                int i = 0;
+                while (i < ends.length && ++index[i] == options[i].length) {
+                    index[i] = 0;
+                    i++;
+                }
+                if (i == ends.length) {
+                    break;
+                }
+            }
+        }
+        lines.add(String.format(java.util.Locale.ROOT, "%s: no header with other residue ends gives CRC-32 %08x either"
+                + " (%d tried)", SETUP_FILE, crc, tries));
         return null;
+    }
+
+    // Writes a value into data, least significant bit first, from that bit on (Vorbis' packing).
+    private static void writeBits(byte[] data, int bit, int count, int value) {
+        for (int i = 0; i < count; i++) {
+            int at = (bit + i) >> 3;
+            int mask = 1 << ((bit + i) & 7);
+            if (((value >> i) & 1) == 1) {
+                data[at] |= (byte) mask;
+            } else {
+                data[at] &= (byte) ~mask;
+            }
+        }
     }
 
     private static long crc32(byte[] data) {
@@ -182,11 +259,73 @@ public final class MusicExtractor {
         if (sample == null) {
             throw new IOException("no sample named " + sampleName + " in " + bankName);
         }
+        Decoded decoded = decode(bank, sample, lines);
+        float[][] pcm = decoded.pcm();
+        int filled = decoded.frames();
+        int channels = sample.channels;
+        Setup setup = decoded.setup();
+        int packets = decoded.packets();
+        int bad = decoded.badPackets();
+        float[][] samples = pcm;
+        int frames = filled;
+        if (outRate != sample.rate) {
+            if (outRate * 2 != sample.rate) {
+                throw new IOException("only halving the rate is supported");
+            }
+            samples = new float[channels][];
+            for (int c = 0; c < channels; c++) {
+                samples[c] = halve(pcm[c], filled);
+            }
+            frames = samples[0].length;
+        }
+        double peak = 0;
+        int clipped = 0;
+        byte[] bytes = new byte[frames * channels * 2];
+        for (int i = 0; i < frames; i++) {
+            for (int c = 0; c < channels; c++) {
+                float value = samples[c][i];
+                peak = Math.max(peak, Math.abs(value));
+                int s = Math.round(value * 32767);
+                if (s > 32767 || s < -32768) {
+                    clipped++;
+                    s = Math.max(-32768, Math.min(32767, s));
+                }
+                int at = (i * channels + c) * 2;
+                bytes[at] = (byte) s;
+                bytes[at + 1] = (byte) (s >> 8);
+            }
+        }
+        AudioFormat format = new AudioFormat(outRate, 16, channels, true, false);
+        Files.createDirectories(wav.toAbsolutePath().getParent());
+        AudioSystem.write(new AudioInputStream(new ByteArrayInputStream(bytes), format, frames),
+                AudioFileFormat.Type.WAVE, wav.toFile());
+        return new Result(sample.name, sample.rate, channels, sample.frames, sample.seconds(),
+                setup.header().length + " bytes at fmod.dll byte " + setup.place() + ", blocks " + setup.shortBlock()
+                        + "/" + setup.longBlock(), packets, bad, peak, clipped, wav, Files.size(wav), outRate, channels,
+                (System.nanoTime() - start) / 1e6);
+    }
+
+    // A sample's decoded samples (per channel, frames long) with the setup header and packet counts.
+    record Decoded(float[][] pcm, int frames, Setup setup, int packets, int badPackets) {
+    }
+
+    private static final java.util.Map<Long, Setup> SETUPS = new java.util.HashMap<>();
+
+    // Decodes one Vorbis sample of a bank; lines gets the setup search and how the packets ended.
+    static Decoded decode(FmodBank bank, FmodBank.Sample sample, List<String> lines) throws IOException {
+        String sampleName = sample.name;
         if (!"VORBIS".equals(sample.codec)) {
             throw new IOException(sampleName + " is " + sample.codec + ", not Vorbis");
         }
         byte[] data = bank.read(sample);
-        Setup setup = findSetup(sample.vorbisCrc, sample.channels, lines);
+        // Many effect clips share one header: it is looked up in fmod.dll once per CRC.
+        Setup setup = SETUPS.get(sample.vorbisCrc);
+        if (setup == null) {
+            setup = findSetup(sample.vorbisCrc, sample.channels, lines);
+            if (setup != null) {
+                SETUPS.put(sample.vorbisCrc, setup);
+            }
+        }
         if (setup == null) {
             throw new IOException("no setup header for " + sampleName);
         }
@@ -238,43 +377,7 @@ public final class MusicExtractor {
         lines.add(fit + " of " + packets + " packets end in their last byte, " + ranOut + " run out early, the rest leave "
                 + bytesLeft + " bytes unread in all; " + filled + " frames decoded (the bank says " + sample.frames + ")");
         lines.add(describeSignal(pcm, filled, sample.rate));
-        float[][] samples = pcm;
-        int frames = filled;
-        if (outRate != sample.rate) {
-            if (outRate * 2 != sample.rate) {
-                throw new IOException("only halving the rate is supported");
-            }
-            samples = new float[channels][];
-            for (int c = 0; c < channels; c++) {
-                samples[c] = halve(pcm[c], filled);
-            }
-            frames = samples[0].length;
-        }
-        double peak = 0;
-        int clipped = 0;
-        byte[] bytes = new byte[frames * channels * 2];
-        for (int i = 0; i < frames; i++) {
-            for (int c = 0; c < channels; c++) {
-                float value = samples[c][i];
-                peak = Math.max(peak, Math.abs(value));
-                int s = Math.round(value * 32767);
-                if (s > 32767 || s < -32768) {
-                    clipped++;
-                    s = Math.max(-32768, Math.min(32767, s));
-                }
-                int at = (i * channels + c) * 2;
-                bytes[at] = (byte) s;
-                bytes[at + 1] = (byte) (s >> 8);
-            }
-        }
-        AudioFormat format = new AudioFormat(outRate, 16, channels, true, false);
-        Files.createDirectories(wav.toAbsolutePath().getParent());
-        AudioSystem.write(new AudioInputStream(new ByteArrayInputStream(bytes), format, frames),
-                AudioFileFormat.Type.WAVE, wav.toFile());
-        return new Result(sample.name, sample.rate, channels, sample.frames, sample.seconds(),
-                setup.header().length + " bytes at fmod.dll byte " + setup.place() + ", blocks " + setup.shortBlock()
-                        + "/" + setup.longBlock(), packets, bad, peak, clipped, wav, Files.size(wav), outRate, channels,
-                (System.nanoTime() - start) / 1e6);
+        return new Decoded(pcm, filled, setup, packets, bad);
     }
 
     // Checks that the decoded samples are music, not noise from a wrong header: peak, RMS, the
@@ -310,7 +413,7 @@ public final class MusicExtractor {
 
     // Half the rate: a 63-tap low-pass (windowed sinc, cut at a quarter of the input rate) then every
     // second sample, so nothing above the new Nyquist folds back.
-    private static float[] halve(float[] in, int length) {
+    static float[] halve(float[] in, int length) {
         int taps = 63;
         int middle = taps / 2;
         double[] filter = new double[taps];

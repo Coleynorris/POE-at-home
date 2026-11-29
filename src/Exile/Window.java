@@ -55,12 +55,17 @@ public abstract class Window {
         }
     }
 
+    // Opening or closing a panel clicks (its close button, its key, or another panel taking its place).
     public void toggle() {
         open = !open;
         dragging = false;
+        SoundEffects.fire("ui_click");
     }
 
     public void close() {
+        if (open) {
+            SoundEffects.fire("ui_click");
+        }
         open = false;
         dragging = false;
     }

@@ -180,6 +180,16 @@ public final class VorbisDecoder {
         return text.toString();
     }
 
+    // Each residue's {bit of its end value in the setup header, end value, partition size}: FMOD's
+    // copies of a header in fmod.dll differ from the banks' only there (see MusicExtractor.findSetup).
+    public int[][] residueEnds() {
+        int[][] ends = new int[residues.length][];
+        for (int i = 0; i < residues.length; i++) {
+            ends[i] = new int[]{(int) residues[i].endBit, residues[i].end, residues[i].partitionSize};
+        }
+        return ends;
+    }
+
     public boolean didLastPacketFit() {
         return lastPacketFit;
     }
@@ -556,6 +566,8 @@ public final class VorbisDecoder {
         final int type;
         final int begin;
         final int end;
+        // Where the 24-bit end value sits in the setup header (bits from its first byte).
+        final long endBit;
         final int partitionSize;
         final int classifications;
         final int classbook;
@@ -567,6 +579,7 @@ public final class VorbisDecoder {
                 throw new IllegalArgumentException("residue type " + type);
             }
             begin = bits.read(24);
+            endBit = bits.position;
             end = bits.read(24);
             partitionSize = bits.read(24) + 1;
             classifications = bits.read(6) + 1;
