@@ -1286,7 +1286,7 @@ list as allowed.
 - [ ] QA02 The Twilight Strand: ground, water, cliffs, decorations, darkness and light, camera zoom
   - Matches when: five or more spots along the beach (start, the exile, the Large Chest, Hillock, the
     town exit) next to frames of the same spots.
-- [ ] QA03 Lioneye's Watch: buildings, walls, NPC places and poses, waypoint, stash, lighting
+- [x] QA03 Lioneye's Watch: buildings, walls, NPC places and poses, waypoint, stash, lighting (agent loop, 2026-11-29)
   - Matches when: the town's entrance, each NPC, the waypoint and the stash next to frames.
 - [ ] QA04 The Marauder and the monsters: size on screen, animations, walking and attack speed, hit and
   death effects, name plates and life bars (Zombies, Drowned, Sand Spitter, Hillock, magic and rare packs)
