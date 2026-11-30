@@ -54,29 +54,46 @@ public class InventoryPanel extends Window {
     private static final Color REFUSAL_BACK = new Color(0, 0, 0, 200);
 
     private static final Color GRID_BACK = new Color(12, 12, 14);
+    // The thin lines between the bag's cells, as measured on the real picture (inventory.png).
+    private static final Color GRID_LINE = new Color(64, 52, 37);
     private static final Color TITLE = new Color(60, 40, 20);
     private static final Color CAN_PLACE = new Color(60, 200, 80, 70);
     private static final Color CANNOT_PLACE = new Color(220, 50, 40, 80);
     private static final Color HOVER = new Color(255, 255, 255, 30);
-    // Solid colours (cheaper to draw than see-through ones) close to the game's.
-    private static final Color NORMAL_BACK = new Color(26, 26, 32);
-    private static final Color MAGIC_BACK = new Color(26, 26, 64);
-    private static final Color RARE_BACK = new Color(58, 52, 20);
-    private static final int TEXT_SIZE = 28;
-    // Stack counts: white with a dark shadow at the cell's top left, as in the game.
-    private static final int COUNT_SIZE = 22;
+    // Solid colours (cheaper to draw than see-through ones) measured on the real picture
+    // (inventory.png, spec 081): every item in the bag lies on the same dark blue, whatever its
+    // rarity, or on dark red when the character can't use it; an equipped item on a near black
+    // that hides the slot's silhouette.
+    private static final Color ITEM_BACK = new Color(4, 4, 29);
+    private static final Color UNUSABLE_BACK = new Color(43, 4, 4);
+    private static final Color EQUIPPED_BACK = new Color(8, 8, 10);
+    // The title: the game's small capitals on the gold plaque (capitals 18 px high).
+    private static final int TEXT_SIZE = 26;
+    // Stack counts: white with a dark shadow at the cell's top left, as in the game (its serif,
+    // digits 12 px high).
+    private static final int COUNT_SIZE = 18;
+    private static final int COUNT_LEFT = 4;
     private static final Color COUNT_SHADOW = new Color(0, 0, 0, 220);
 
-    // The gold count under the equipment, at the bottom left of the upper part (picture pixels,
-    // placed as in the user's screenshot tarkleigh_shop.png: a coin and the number right-aligned
-    // on a dark strip just above the bag). The coin: UI atlas InGame/Market/MarketIconGold.
-    private static final int GOLD_LEFT = 20;
-    private static final int GOLD_RIGHT = 196;
+    // The gold count under the equipment, at the bottom left of the upper part (picture pixels):
+    // a coin pile and the number right-aligned on a dark strip just above the bag, placed and
+    // coloured as in the real picture (inventory.png). The coin: the Gold item's own picture
+    // (ItemVisualIdentity CurrencyGoldCoin, Art/2DItems/Currency/Ruthless/CoinPileTier2.dds).
+    private static final int GOLD_LEFT = 9;
+    private static final int GOLD_RIGHT = 192;
     private static final int GOLD_TOP = 804;
     private static final int GOLD_BOTTOM = 838;
-    private static final int GOLD_TEXT_SIZE = 20;
+    private static final int GOLD_TEXT_SIZE = 18;
     private static final Color GOLD_STRIP = new Color(0, 0, 0, 150);
-    private static final Color GOLD_TEXT = new Color(220, 214, 200);
+    // The strip's 1 px edge, read on inventory.png (the brightest row of its top edge).
+    static final Color GOLD_FRAME = new Color(74, 64, 45);
+    private static final int COIN_INSET = 6;
+    private static final int COIN_SIZE = 22;
+    private static final Color GOLD_TEXT = new Color(205, 176, 88);
+    // The close button as in the real picture: 30 px, 21 px from the right edge, 52 px from the top.
+    private static final double CLOSE_SCALE = 0.75;
+    private static final int CLOSE_RIGHT = 31;
+    private static final int CLOSE_TOP = 76;
 
     private static final String SOCKETS = "poe/ui/sockets/ItemsSocket";
     // Socket pictures by colour, and the link pictures (across and up/down).
@@ -112,9 +129,16 @@ public class InventoryPanel extends Window {
     private PassiveAllocation passives;
     // The character's gold (set by the zone), or null: then no count is drawn.
     private java.util.function.IntSupplier gold;
-    private final BufferedImage coin = scaledPicture(ImageLoader.load("poe/ui/hud/MarketIconGold.png"));
-    // The count as last drawn (the scenarios read it).
+    private final BufferedImage coin = ImageLoader.scaled(ImageLoader.load("poe/ui/hud/CoinPileTier2.png"), COIN_SIZE,
+            COIN_SIZE);
+    // The coins' own pixels inside that picture (its edges are see-through), for measuring.
+    private final Rectangle coinVisible = visibleBounds(coin);
+    // The item under the mouse: only its sockets are drawn, as in the game.
+    private Item hovered;
+    // The count as last drawn, its box and the title's box (the scenarios read them).
     private String lastGoldText = "";
+    private Rectangle lastGoldTextBox;
+    private Rectangle lastTitleBox;
 
     public InventoryPanel(Inventory inventory, Equipment equipment) {
         this(inventory, equipment, new ItemGenerator(new java.util.Random()));
@@ -511,25 +535,58 @@ public class InventoryPanel extends Window {
         }
         canvas.drawImage(title, left, top);
         canvas.drawImage(body, left, y(TITLE_HEIGHT));
-        canvas.setFontSize(TEXT_SIZE);
         String name = "Inventory";
-        canvas.drawString(x(TITLE_X) - canvas.getTextWidth(name) / 2, y(TITLE_Y), name, TITLE);
+        int titleWidth = GameFont.smallCapsWidth(canvas, name, TEXT_SIZE);
+        GameFont.drawSmallCaps(canvas, x(TITLE_X) - titleWidth / 2, y(TITLE_Y), name, TEXT_SIZE, TITLE, null);
+        int capitals = (int) Math.round(TEXT_SIZE * 0.66);
+        lastTitleBox = new Rectangle(x(TITLE_X) - titleWidth / 2, y(TITLE_Y) - capitals, titleWidth, capitals);
         drawCloseButton(canvas, mouseX, mouseY);
         drawGold(canvas);
 
+        // As in the game, an item's sockets show only while the mouse is over it.
+        hovered = held == null ? itemUnder(mouseX, mouseY) : null;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             Item item = equipment.get(slot);
             if (item != null) {
                 Rectangle frame = screenFrame(slot);
-                drawItem(canvas, item, frame.x, frame.y, frame.width, frame.height);
+                drawItem(canvas, item, frame.x, frame.y, frame.width, frame.height, EQUIPPED_BACK, item == hovered);
             }
         }
         for (Inventory.Placed placed : inventory.getItems()) {
-            drawItem(canvas, placed.item(), cellX(placed.column()), cellY(placed.row()),
-                    cellX(placed.column() + placed.item().getWidth()) - cellX(placed.column()),
-                    cellY(placed.row() + placed.item().getHeight()) - cellY(placed.row()));
+            Item item = placed.item();
+            // The backing cell by cell, so the grid's lines run across the item as in the game.
+            Color back = backOf(item);
+            for (int column = placed.column(); column < placed.column() + item.getWidth(); column++) {
+                for (int row = placed.row(); row < placed.row() + item.getHeight(); row++) {
+                    canvas.drawRectangle(cellX(column) + 1, cellY(row) + 1, cellX(column + 1) - cellX(column) - 1,
+                            cellY(row + 1) - cellY(row) - 1, back);
+                }
+            }
+            drawItem(canvas, item, cellX(placed.column()), cellY(placed.row()),
+                    cellX(placed.column() + item.getWidth()) - cellX(placed.column()),
+                    cellY(placed.row() + item.getHeight()) - cellY(placed.row()), null, item == hovered);
         }
         drawPlacement(canvas, mouseX, mouseY);
+    }
+
+    // The bag's backing of an item: dark blue, or dark red when the character can't use it.
+    private Color backOf(Item item) {
+        return equipment.meetsRequirements(item) ? ITEM_BACK : UNUSABLE_BACK;
+    }
+
+    @Override
+    protected int closeOffsetX() {
+        return CLOSE_RIGHT;
+    }
+
+    @Override
+    protected int closeOffsetY() {
+        return CLOSE_TOP;
+    }
+
+    @Override
+    protected double closeScale() {
+        return CLOSE_SCALE;
     }
 
     // The gold count: the coin at the strip's left, the number at its right.
@@ -542,11 +599,19 @@ public class InventoryPanel extends Window {
         int stripWidth = x(GOLD_RIGHT) - stripLeft;
         int stripHeight = y(GOLD_BOTTOM) - stripTop;
         canvas.drawRectangle(stripLeft, stripTop, stripWidth, stripHeight, GOLD_STRIP);
-        canvas.drawImage(coin, stripLeft + 4, stripTop + (stripHeight - coin.getHeight()) / 2);
+        // Its thin dull-gold edge, as on the real strip (no atlas piece holds it).
+        canvas.drawRectangle(stripLeft, stripTop, stripWidth, 1, GOLD_FRAME);
+        canvas.drawRectangle(stripLeft, stripTop + stripHeight - 1, stripWidth, 1, GOLD_FRAME);
+        canvas.drawRectangle(stripLeft, stripTop + 1, 1, stripHeight - 2, GOLD_FRAME);
+        canvas.drawRectangle(stripLeft + stripWidth - 1, stripTop + 1, 1, stripHeight - 2, GOLD_FRAME);
+        canvas.drawImage(coin, stripLeft + COIN_INSET, stripTop + (stripHeight - coin.getHeight()) / 2);
         lastGoldText = goldText(gold.getAsInt());
-        canvas.setFontSize(GOLD_TEXT_SIZE);
-        canvas.drawString(stripLeft + stripWidth - 6 - canvas.getTextWidth(lastGoldText),
-                stripTop + stripHeight / 2 + GOLD_TEXT_SIZE / 2 - 3, lastGoldText, GOLD_TEXT);
+        int textWidth = GameFont.width(canvas, lastGoldText, GOLD_TEXT_SIZE, false);
+        int textX = stripLeft + stripWidth - 6 - textWidth;
+        int digitHeight = (int) Math.round(GOLD_TEXT_SIZE * 0.66);
+        int baseline = stripTop + (stripHeight + digitHeight) / 2;
+        GameFont.draw(canvas, textX, baseline, lastGoldText, GOLD_TEXT_SIZE, false, GOLD_TEXT, null);
+        lastGoldTextBox = new Rectangle(textX, baseline - digitHeight, textWidth, digitHeight);
     }
 
     // The item on the cursor; drawn last, above everything else on the screen.
@@ -644,24 +709,39 @@ public class InventoryPanel extends Window {
         }
     }
 
-    // An item in a cell area or slot frame: a background tinted by rarity, and its picture centred.
-    // (The vendor's grid draws its items this way too.)
+    // An item in a cell area on the game's dark blue backing (red when the character can't use it),
+    // its picture centred, its sockets and stack count over it. (The stash's grid draws its items
+    // this way too.)
     void drawItem(Canvas canvas, Item item, int x, int y, int width, int height) {
-        Color back = switch (item.getRarity()) {
-            case MAGIC -> MAGIC_BACK;
-            case RARE -> RARE_BACK;
-            default -> NORMAL_BACK;
-        };
-        drawItem(canvas, item, x, y, width, height, back);
+        drawItem(canvas, item, x, y, width, height, backOf(item));
     }
 
     // The same on a backing of another colour (the vendor's blue and red cells).
     void drawItem(Canvas canvas, Item item, int x, int y, int width, int height, Color back) {
-        canvas.drawRectangle(x + 1, y + 1, width - 2, height - 2, back);
+        drawItem(canvas, item, x, y, width, height, back, true);
+    }
+
+    private void drawItem(Canvas canvas, Item item, int x, int y, int width, int height, Color back,
+                          boolean sockets) {
+        if (back != null) {
+            canvas.drawRectangle(x + 1, y + 1, width - 2, height - 2, back);
+        }
         BufferedImage picture = ItemArt.of(item.getBase());
         canvas.drawImage(picture, x + (width - picture.getWidth()) / 2, y + (height - picture.getHeight()) / 2);
-        drawSockets(canvas, item, new Rectangle(x, y, width, height));
+        if (sockets) {
+            drawSockets(canvas, item, new Rectangle(x, y, width, height));
+        }
         drawCount(canvas, item, x, y);
+    }
+
+    // The stack count's font, for the capture scenarios' notes.
+    public static String countFontText() {
+        return "Java serif " + COUNT_SIZE + " px, white, a 1 px dark outline, at +" + COUNT_LEFT + ",+"
+                + countBaseline() + " (baseline) from the cell's corner";
+    }
+
+    private static int countBaseline() {
+        return (int) Math.round(COUNT_SIZE * 0.66) + 4;
     }
 
     // A stack of 2 or more: its count at the top left of the cell.
@@ -669,16 +749,18 @@ public class InventoryPanel extends Window {
         if (item.getStackSize() < 2) {
             return;
         }
-        canvas.setFontSize(COUNT_SIZE);
+        Font old = canvas.getFont();
+        canvas.setFont(GameFont.serif(COUNT_SIZE, false));
         String count = String.valueOf(item.getStackSize());
-        int textX = x + 4;
-        int textY = y + COUNT_SIZE - 1;
+        int textX = x + COUNT_LEFT;
+        int textY = y + countBaseline();
         // A dark outline all round, so the digits read over the item's picture too.
         canvas.drawString(textX + 1, textY + 1, count, COUNT_SHADOW);
         canvas.drawString(textX - 1, textY + 1, count, COUNT_SHADOW);
         canvas.drawString(textX + 1, textY - 1, count, COUNT_SHADOW);
         canvas.drawString(textX - 1, textY - 1, count, COUNT_SHADOW);
         canvas.drawString(textX, textY, count, Color.WHITE);
+        canvas.setFont(old);
     }
 
     // The sockets of an item drawn over it, with their links and the gems in them.
@@ -804,6 +886,26 @@ public class InventoryPanel extends Window {
                 Math.max(0, Math.min(Inventory.ROWS - item.getHeight(), r)));
     }
 
+    // The screen box of the item under the cursor (its equipment slot, or its cells in the bag),
+    // which its tooltip sits over; null when no item is there.
+    public Rectangle itemBoxAt(int mouseX, int mouseY) {
+        if (!isOpen()) {
+            return null;
+        }
+        EquipmentSlot slot = slotAt(mouseX, mouseY);
+        if (slot != null) {
+            return equipment.get(slot) == null ? null : screenFrame(slot);
+        }
+        Inventory.Placed placed = isOverGrid(mouseX, mouseY) ? inventory.at(columnAt(mouseX), rowAt(mouseY)) : null;
+        if (placed == null) {
+            return null;
+        }
+        Item item = placed.item();
+        return new Rectangle(cellX(placed.column()), cellY(placed.row()),
+                cellX(placed.column() + item.getWidth()) - cellX(placed.column()),
+                cellY(placed.row() + item.getHeight()) - cellY(placed.row()));
+    }
+
     // Where the bottom of a tooltip goes for the bag item under the cursor: above the item's
     // cells, so the tooltip doesn't hide it (or its stack count).
     public int tooltipBottom(int mouseX, int mouseY) {
@@ -814,6 +916,65 @@ public class InventoryPanel extends Window {
             }
         }
         return mouseY;
+    }
+
+    // Boxes on the screen (game pixels), for the capture scenarios' measurements: an
+    // equipment slot, a bag cell, the whole grid, the title bar, the gold strip and coin.
+    public Rectangle slotBox(EquipmentSlot slot) {
+        return screenFrame(slot);
+    }
+
+    public Rectangle cellBox(int column, int row) {
+        return new Rectangle(cellX(column), cellY(row), cellX(column + 1) - cellX(column), cellY(row + 1) - cellY(row));
+    }
+
+    public Rectangle gridBox() {
+        return new Rectangle(cellX(0), cellY(0), cellX(Inventory.COLUMNS) - cellX(0), cellY(Inventory.ROWS) - cellY(0));
+    }
+
+    public Rectangle titleBarBox() {
+        return new Rectangle(left, top, title.getWidth(), title.getHeight());
+    }
+
+    public Rectangle goldStripBox() {
+        return new Rectangle(x(GOLD_LEFT), y(GOLD_TOP), x(GOLD_RIGHT) - x(GOLD_LEFT), y(GOLD_BOTTOM) - y(GOLD_TOP));
+    }
+
+    // The coins as seen: their own pixels, not the picture's see-through edges.
+    public Rectangle coinBox() {
+        Rectangle strip = goldStripBox();
+        return new Rectangle(strip.x + COIN_INSET + coinVisible.x,
+                strip.y + (strip.height - coin.getHeight()) / 2 + coinVisible.y, coinVisible.width, coinVisible.height);
+    }
+
+    // The box of a picture's pixels that are not (nearly) see-through.
+    private static Rectangle visibleBounds(BufferedImage image) {
+        int left = image.getWidth();
+        int top = image.getHeight();
+        int right = -1;
+        int bottom = -1;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if ((image.getRGB(x, y) >>> 24) > 64) {
+                    left = Math.min(left, x);
+                    top = Math.min(top, y);
+                    right = Math.max(right, x);
+                    bottom = Math.max(bottom, y);
+                }
+            }
+        }
+        return right < 0 ? new Rectangle(0, 0, image.getWidth(), image.getHeight())
+                : new Rectangle(left, top, right - left + 1, bottom - top + 1);
+    }
+
+    // The gold number's box as last drawn (left edge to right edge, digits' top to baseline), or null.
+    public Rectangle getLastGoldTextBox() {
+        return lastGoldTextBox;
+    }
+
+    // The title's box as last drawn (left edge to right edge, capitals' top to baseline), or null.
+    public Rectangle getLastTitleBox() {
+        return lastTitleBox;
     }
 
     // The middle of a bag cell on the screen (for scripted clicks).
@@ -881,15 +1042,6 @@ public class InventoryPanel extends Window {
         g.setColor(GRID_BACK);
         g.fillRect(0, TITLE_HEIGHT, WIDTH, HEIGHT);
         g.drawImage(load("InventoryPanelUpperBackground"), 0, UPPER_TOP, null);
-        BufferedImage square = load("InventorySquare");
-        for (int row = 0; row < Inventory.ROWS; row++) {
-            for (int column = 0; column < Inventory.COLUMNS; column++) {
-                int cx = (int) Math.round(GRID_LEFT + column * CELL);
-                int cy = (int) Math.round(GRID_TOP + row * CELL);
-                int next = (int) Math.round(GRID_LEFT + (column + 1) * CELL);
-                g.drawImage(square, cx, cy, next - cx, (int) Math.round(GRID_TOP + (row + 1) * CELL) - cy, null);
-            }
-        }
         g.drawImage(load("12x5_InventoryBorderTop"), GRID_LEFT, GRID_BLOCK_TOP, null);
         g.drawImage(load("12x5_InventoryBorderBottom"), GRID_LEFT, GRID_BLOCK_BOTTOM - 14, null);
         g.drawImage(load("12x5_InventoryBorderLeft"), GRID_LEFT - 16, GRID_BLOCK_TOP, null);
@@ -900,6 +1052,29 @@ public class InventoryPanel extends Window {
                 (int) Math.round(height * INVENTORY_SCALE), Transparency.OPAQUE);
         Graphics2D sg = scaled.createGraphics();
         sg.drawImage(ImageLoader.scaled(full, scaled.getWidth(), scaled.getHeight()), 0, 0, null);
+        // The bag's cells (InventorySquare) at their screen size, each picture pixel taken whole:
+        // shrinking the whole panel at once blurred the cells' 1 px edge lines to half their colour
+        // (rgb 29,22,13 against the real picture's 64,52,37).
+        // Even so the piece's own edge stays darker than the real picture's lines: the squares are
+        // laid 1 px apart on a backing of the real lines' colour, which shows between them.
+        sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        BufferedImage square = load("InventorySquare");
+        int bodyTop = (int) Math.round(TITLE_HEIGHT * INVENTORY_SCALE);
+        int gridLeft = (int) Math.round(GRID_LEFT * INVENTORY_SCALE);
+        int gridTop = (int) Math.round(GRID_TOP * INVENTORY_SCALE) - bodyTop;
+        int gridRight = (int) Math.round((GRID_LEFT + Inventory.COLUMNS * CELL) * INVENTORY_SCALE);
+        int gridBottom = (int) Math.round((GRID_TOP + Inventory.ROWS * CELL) * INVENTORY_SCALE) - bodyTop;
+        sg.setColor(GRID_LINE);
+        sg.fillRect(gridLeft, gridTop, gridRight - gridLeft, gridBottom - gridTop);
+        for (int row = 0; row < Inventory.ROWS; row++) {
+            for (int column = 0; column < Inventory.COLUMNS; column++) {
+                int cx = (int) Math.round((GRID_LEFT + column * CELL) * INVENTORY_SCALE);
+                int cy = (int) Math.round((GRID_TOP + row * CELL) * INVENTORY_SCALE) - bodyTop;
+                int nextX = (int) Math.round((GRID_LEFT + (column + 1) * CELL) * INVENTORY_SCALE);
+                int nextY = (int) Math.round((GRID_TOP + (row + 1) * CELL) * INVENTORY_SCALE) - bodyTop;
+                sg.drawImage(square, cx + 1, cy + 1, nextX - cx - 1, nextY - cy - 1, null);
+            }
+        }
         sg.dispose();
         return scaled;
     }

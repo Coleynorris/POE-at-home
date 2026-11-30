@@ -4209,6 +4209,8 @@ public class ZoneScene extends Scene {
         hud.drawQuestBanner(canvas, questTracker, BANNER_TOP);
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
+        // The mana number sits over the bag's last row while the inventory is open: left out then.
+        hud.setManaTextCovered(inventoryPanel.isOpen());
         hud.draw(canvas, player, mouse.getX(), mouse.getY());
         int plateTop = 0;
         if (boss != null) {
@@ -4279,6 +4281,11 @@ public class ZoneScene extends Scene {
         if (gemEntry != null) {
             Item gem = hud.gemButtonAt(player, mouse.getX(), mouse.getY());
             ItemTooltip.draw(canvas, gem, gemEntry.x, gemEntry.y + gemEntry.height + 12, player, true);
+        } else if (hovered != null && inStash == null && inventoryPanel.itemAt(mouse.getX(), mouse.getY()) == hovered
+                && inventoryPanel.itemBoxAt(mouse.getX(), mouse.getY()) != null) {
+            // An item of the inventory (or a gem in one of its sockets): the tooltip centred above
+            // the item, as in the game.
+            ItemTooltip.drawOver(canvas, hovered, inventoryPanel.itemBoxAt(mouse.getX(), mouse.getY()), player);
         } else if (hovered != null) {
             ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom, player);
         } else if (inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {

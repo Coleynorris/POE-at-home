@@ -148,6 +148,11 @@ public abstract class Window {
         return new java.awt.Point(closeX() + closeSize() / 2, closeY() + closeSize() / 2);
     }
 
+    // The close button's box on the screen (the capture scenarios measure it).
+    public java.awt.Rectangle closeButtonBox() {
+        return new java.awt.Rectangle(closeX(), closeY(), closeSize(), closeSize());
+    }
+
     protected boolean isOverClose(int x, int y) {
         return x >= closeX() && x < closeX() + closeSize() && y >= closeY() && y < closeY() + closeSize();
     }
@@ -172,7 +177,13 @@ public abstract class Window {
     }
 
     private int closeSize() {
-        return (int) Math.round(closeNormal.getWidth() * scale);
+        return (int) Math.round(closeNormal.getWidth() * closeScale());
+    }
+
+    // The close button's size against its picture: the window's scale, unless the window's own
+    // picture says otherwise (the inventory's real button is a little larger).
+    protected double closeScale() {
+        return scale;
     }
 
     // Picture pixels to screen pixels.

@@ -16,9 +16,25 @@ public final class ItemTooltip {
     private static final String ART = "poe/ui/common/";
     // The box drawn last since forgetDrawn (null: none), so the FPS counter can keep off it.
     private static Rectangle lastDrawn;
-    private static final int NAME_SIZE = 30;
-    private static final int TEXT_SIZE = 26;
-    private static final int LINE = 34;
+    // Gear, gem, skill and buff boxes at the game's 1080p size, measured on real frames (YouTube
+    // 5JIktdFO2Ek at 2:00, a magic belt; y-sWDickAD8 at 2:35, a normal one): the header 32 px high
+    // (its pictures at 32/55 of their size), the name in small capitals 13 px high, the lines in
+    // small capitals 11.5 px high, 23.5 px apart, 6 px more across a separator; the first line's
+    // baseline 26 px under the header, the last one 12 px above the box's bottom; at least 290 px
+    // wide, 8 px clear of the longest line on each side. Java's serif is narrower than the game's
+    // Fontin: the lines are drawn at 19 (capitals 12.5 px) so a line is as wide as the game's.
+    private static final double HEADER_SCALE = 32.0 / 55;
+    // The rare and unique two-line header is 59 px high in the game (a real identified rare,
+    // YouTube Y0Vw2i-m2uc at 2:00, native 1080p): its 88 px pictures at 59/88.
+    private static final double TWO_LINE_HEADER_SCALE = 59.0 / 88;
+    private static final int NAME_SIZE = 20;
+    private static final int TEXT_SIZE = 19;
+    private static final int LINE = 23;
+    private static final int SECTION_GAP = 6;
+    private static final int FIRST_BASELINE = 26;
+    private static final int LAST_BASELINE = 12;
+    private static final int SIDE = 8;
+    private static final int MIN_WIDTH = 290;
     private static final int PADDING = 20;
     private static final Color BACK = new Color(0, 0, 0, 225);
     private static final Color GREY = new Color(127, 127, 127);
@@ -66,13 +82,20 @@ public final class ItemTooltip {
 
     // leftOfMouse: the box ends left of the point (a gem's level-up entry at the right edge).
     public static void draw(Canvas canvas, Item item, int mouseX, int mouseY, Player player, boolean leftOfMouse) {
-        draw(canvas, item, mouseX, mouseY, player, leftOfMouse, null);
+        draw(canvas, item, mouseX, mouseY, player, leftOfMouse, null, null);
+    }
+
+    // An item of the inventory (its box on the screen given): the tooltip centred above it, its
+    // bottom on the item's top edge, as in the game (real frames: YouTube 5JIktdFO2Ek at 2:00,
+    // y-sWDickAD8 at 2:35 and 2:56); below the item when there is no room above.
+    public static void drawOver(Canvas canvas, Item item, Rectangle over, Player player) {
+        draw(canvas, item, over.x, over.y, player, false, null, over);
     }
 
     // A vendor's item: its box with the price line ("Cost: 36 Gold") last, under a separator,
     // in the white of the other lines.
     public static void drawForSale(Canvas canvas, Item item, int mouseX, int mouseY, Player player, int price) {
-        draw(canvas, item, mouseX, mouseY, player, false, costLine(price));
+        draw(canvas, item, mouseX, mouseY, player, false, costLine(price), null);
     }
 
     // "Cost: 36 Gold" (thousands separated, as the gold count).
@@ -81,20 +104,58 @@ public final class ItemTooltip {
     }
 
     private static void draw(Canvas canvas, Item item, int mouseX, int mouseY, Player player, boolean leftOfMouse,
-                             String cost) {
+                             String cost, Rectangle over) {
         if (item.getBase().isCurrency()) {
-            drawCurrency(canvas, item, mouseX, mouseY);
+            drawCurrency(canvas, item, mouseX, mouseY, over);
             return;
         }
         if (item.getBase().isQuestBook()) {
-            drawQuest(canvas, item, mouseX, mouseY);
+            drawQuest(canvas, item, mouseX, mouseY, over);
             return;
         }
         Lines text = linesOf(item, player);
         Color colour = item.getKind() == Item.Kind.GEM ? GEM : item.getRarity().getColour();
         drawBox(canvas, item.getRarity(), item.getShownName(), secondNameOf(item), colour,
                 text.properties, text.augmented, text.warnings, text.mods, footerOf(item), cost, mouseX, mouseY,
-                leftOfMouse, text.requiresIndex, text.requirements, text.unmet);
+                leftOfMouse, over, text.requiresIndex, text.requirements, text.unmet, kindLineShown(item, text));
+    }
+
+    // Whether the box shows the grey kind line first. The game writes a class line for weapons
+    // and the gem's tags, none for armour, jewellery and flasks (their boxes start with their
+    // properties: the real Heavy Belt, Spiny Leather Belt and Triumphant Lamellar tooltips). Kept
+    // when it is the box's only line, so a box never has an empty body.
+    private static boolean kindLineShown(Item item, Lines text) {
+        if (item.getBase().getGem() != null || text.properties.size() + text.warnings.size() <= 1) {
+            return true;
+        }
+        return switch (item.getKind()) {
+            case HELMET, BODY_ARMOUR, GLOVES, BOOTS, SHIELD, BELT, AMULET, RING, FLASK -> false;
+            default -> true;
+        };
+    }
+
+    // Whether an item's box shows its kind line (the capture scenarios log the lines drawn).
+    public static boolean kindLineShown(Item item, Player player) {
+        return kindLineShown(item, linesOf(item, player));
+    }
+
+    // Where a box goes: beside the mouse (right of it, or left), or over an inventory item (see
+    // drawOver). Always kept inside the screen.
+    private static Point placeBox(int width, int height, int mouseX, int mouseY, boolean leftOfMouse, Rectangle over) {
+        int x;
+        int y;
+        if (over != null) {
+            x = over.x + over.width / 2 - width / 2;
+            y = over.y - height;
+            if (y < 4) {
+                y = over.y + over.height;
+            }
+        } else {
+            x = leftOfMouse ? mouseX - width - 24 : mouseX + 24;
+            y = mouseY - height - 12;
+        }
+        return new Point(Math.max(4, Math.min(x, Config.GAME_WIDTH - width - 4)),
+                Math.max(4, Math.min(y, Config.GAME_HEIGHT - height - 4)));
     }
 
     // An identified rare shows its base name under its generated name; an unidentified one
@@ -141,10 +202,37 @@ public final class ItemTooltip {
             return questHeader()[0].getHeight() + QUEST_BODY_HEIGHT;
         }
         Lines text = linesOf(item, player);
-        int propertyCount = text.properties.size() + text.warnings.size() - 1;
-        return header(item.getRarity())[0].getHeight() + PADDING + LINE * (1 + propertyCount)
-                + (text.mods.isEmpty() ? 0 : 14 + LINE * text.mods.size())
-                + (footerOf(item) == null ? 0 : 14 + LINE) + PADDING / 2;
+        int propertyCount = text.properties.size() + text.warnings.size() - 1 - (kindLineShown(item, text) ? 0 : 1);
+        return header(item.getRarity())[0].getHeight()
+                + bodyHeight(propertyCount, text.mods.size(), footerOf(item) != null, false);
+    }
+
+    // The box's height under the header: the first line, the other white and red lines, the blue
+    // ones after a separator, then the footer and the price each after another.
+    private static int bodyHeight(int propertyCount, int modCount, boolean footer, boolean cost) {
+        return FIRST_BASELINE + LINE * propertyCount
+                + (modCount == 0 ? 0 : SECTION_GAP + LINE * modCount)
+                + (footer ? SECTION_GAP + LINE : 0) + (cost ? SECTION_GAP + LINE : 0) + LAST_BASELINE;
+    }
+
+    // The width drawBox gives a one-line-named box of these lines (the capture scenarios set it
+    // beside a real tooltip of the same text).
+    public static int boxWidthFor(Canvas canvas, Rarity rarity, String name, List<String> lines) {
+        int width = textWidth(canvas, name, NAME_SIZE) + 2 * header(rarity)[0].getWidth();
+        for (String line : lines) {
+            width = Math.max(width, textWidth(canvas, line, TEXT_SIZE) + 2 * SIDE);
+        }
+        return Math.max(width, MIN_WIDTH);
+    }
+
+    // How wide one body line is drawn, for the capture scenarios.
+    public static int lineWidth(Canvas canvas, String line) {
+        return textWidth(canvas, line, TEXT_SIZE);
+    }
+
+    // The height of an item's header (its rarity's header picture), for the capture scenarios.
+    public static int headerHeightOf(Item item) {
+        return header(item.getRarity())[0].getHeight();
     }
 
     // The red lines of an item's box (requirements not met: the "Requires ..." line when a
@@ -348,7 +436,8 @@ public final class ItemTooltip {
         SkillLines text = skillLinesOf(skill, player);
         // Left of the mouse: the skill bar is at the right edge, by the mana globe and its text.
         drawBox(canvas, Rarity.NORMAL, skill.getType().getDisplayName(), null, GEM, text.lines, java.util.Set.of(),
-                List.of(), text.mods, null, null, mouseX, mouseY, true, text.requiresIndex, text.requirements, text.unmet);
+                List.of(), text.mods, null, null, mouseX, mouseY, true, null, text.requiresIndex, text.requirements,
+                text.unmet, true);
     }
 
     // Every line of a skill's bar tooltip from the top: the name, the white lines (the tags line
@@ -467,7 +556,7 @@ public final class ItemTooltip {
     public static void drawBuff(Canvas canvas, Buff buff, int mouseX, int mouseY) {
         List<String> lines = List.of(buff.getDescription() == null ? "" : buff.getDescription());
         drawBox(canvas, Rarity.NORMAL, buff.getName(), null, Color.WHITE, lines, java.util.Set.of(), List.of(),
-                List.of(), null, null, mouseX, mouseY, false, -1, null, List.of());
+                List.of(), null, null, mouseX, mouseY, false, null, -1, null, List.of(), true);
     }
 
     // The box: the header with the name (two lines: name and base), the first line in grey,
@@ -479,38 +568,49 @@ public final class ItemTooltip {
     private static void drawBox(Canvas canvas, Rarity rarity, String name, String secondName, Color colour,
                                 List<String> properties, java.util.Set<Integer> augmented, List<String> warnings,
                                 List<String> mods, String footer, String cost, int mouseX, int mouseY,
-                                boolean leftOfMouse, int requiresIndex, Requirements requirements,
-                                List<Requirements.Part> unmet) {
+                                boolean leftOfMouse, Rectangle over, int requiresIndex, Requirements requirements,
+                                List<Requirements.Part> unmet, boolean kindShown) {
+        if (!kindShown) {
+            // The kind line left out: the indexes into the properties move up by one.
+            properties = properties.subList(1, properties.size());
+            java.util.Set<Integer> moved = new java.util.HashSet<>();
+            for (int index : augmented) {
+                if (index > 0) {
+                    moved.add(index - 1);
+                }
+            }
+            augmented = moved;
+            requiresIndex = requiresIndex > 0 ? requiresIndex - 1 : -1;
+        }
         BufferedImage[] header = header(rarity);
         boolean twoLines = secondName != null;
         List<String> lines = new java.util.ArrayList<>(properties);
         lines.addAll(warnings);
         int propertyCount = lines.size() - 1;
         lines.addAll(mods);
-        canvas.setFontSize(NAME_SIZE);
-        int width = canvas.getTextWidth(name);
+        // The name clears the header's two end pictures; the lines clear the box's sides.
+        int width = textWidth(canvas, name, NAME_SIZE);
         if (twoLines) {
-            width = Math.max(width, canvas.getTextWidth(secondName));
+            width = Math.max(width, textWidth(canvas, secondName, NAME_SIZE));
         }
-        canvas.setFontSize(TEXT_SIZE);
+        width += 2 * header[0].getWidth();
         for (String line : lines) {
-            width = Math.max(width, canvas.getTextWidth(line));
+            width = Math.max(width, textWidth(canvas, line, TEXT_SIZE) + 2 * SIDE);
         }
         if (footer != null) {
-            width = Math.max(width, canvas.getTextWidth(footer));
+            width = Math.max(width, textWidth(canvas, footer, TEXT_SIZE) + 2 * SIDE);
         }
         if (cost != null) {
-            width = Math.max(width, canvas.getTextWidth(cost));
+            width = Math.max(width, textWidth(canvas, cost, TEXT_SIZE) + 2 * SIDE);
         }
-        width = Math.max(width + 2 * PADDING + header[0].getWidth(), 320);
+        width = Math.max(width, MIN_WIDTH);
         int headerHeight = header[0].getHeight();
-        int bodyHeight = PADDING + LINE * (1 + propertyCount)
-                + (mods.isEmpty() ? 0 : 14 + LINE * mods.size())
-                + (footer == null ? 0 : 14 + LINE) + (cost == null ? 0 : 14 + LINE) + PADDING / 2;
+        int bodyHeight = bodyHeight(propertyCount, mods.size(), footer != null, cost != null);
         int height = headerHeight + bodyHeight;
 
-        int x = Math.max(4, Math.min(leftOfMouse ? mouseX - width - 24 : mouseX + 24, Config.GAME_WIDTH - width - 4));
-        int y = Math.max(4, Math.min(mouseY - height - 12, Config.GAME_HEIGHT - height - 4));
+        Point corner = placeBox(width, height, mouseX, mouseY, leftOfMouse, over);
+        int x = corner.x;
+        int y = corner.y;
         lastDrawn = new Rectangle(x, y, width, height);
 
         // Header: left end, middle repeated, right end.
@@ -521,70 +621,91 @@ public final class ItemTooltip {
             canvas.drawImage(header[1], new Rectangle(0, 0, piece, header[1].getHeight()), mx, y);
         }
         canvas.drawImage(header[2], right, y);
-        canvas.setFontSize(NAME_SIZE);
+        // The name's capitals centred in the header (two lines: the header's halves).
+        int capitals = (int) Math.round(NAME_SIZE * 0.66);
         if (twoLines) {
-            centred(canvas, name, x, width, y + headerHeight / 2 - 6, colour);
-            centred(canvas, secondName, x, width, y + headerHeight / 2 + 28, colour);
+            centredText(canvas, name, NAME_SIZE, x, width, y + headerHeight / 4 + capitals / 2 + 2, colour);
+            centredText(canvas, secondName, NAME_SIZE, x, width, y + headerHeight * 3 / 4 + capitals / 2 - 2, colour);
         } else {
-            centred(canvas, name, x, width, y + headerHeight / 2 + 10, colour);
+            centredText(canvas, name, NAME_SIZE, x, width, y + (headerHeight + capitals) / 2, colour);
         }
 
         canvas.drawRectangle(x, y + headerHeight, width, bodyHeight, BACK);
-        canvas.setFontSize(TEXT_SIZE);
-        int lineY = y + headerHeight + PADDING + 22;
-        centred(canvas, lines.get(0), x, width, lineY, GREY);
-        for (int i = 1; i <= propertyCount; i++) {
-            lineY += LINE;
+        int lineY = y + headerHeight + FIRST_BASELINE;
+        if (kindShown) {
+            centredText(canvas, lines.get(0), TEXT_SIZE, x, width, lineY, GREY);
+        }
+        for (int i = kindShown ? 1 : 0; i <= propertyCount; i++) {
+            if (i > 0) {
+                lineY += LINE;
+            }
             boolean red = i > propertyCount - warnings.size();
             String line = lines.get(i);
             int colon = line.indexOf(": ");
-            if (i == requiresIndex && !unmet.isEmpty()) {
-                int pieceX = x + (width - canvas.getTextWidth(line)) / 2;
+            if (i == requiresIndex && requirements != null) {
+                // As in the game: the words in grey, each number in white (red when not met).
+                int pieceX = x + (width - textWidth(canvas, line, TEXT_SIZE)) / 2;
                 for (Requirements.Piece piece : requirements.pieces()) {
-                    canvas.drawString(pieceX, lineY, piece.before(), Color.WHITE);
-                    pieceX += canvas.getTextWidth(piece.before());
-                    canvas.drawString(pieceX, lineY, piece.number(),
+                    pieceX = text(canvas, pieceX, lineY, piece.before(), GREY);
+                    pieceX = text(canvas, pieceX, lineY, piece.number(),
                             unmet.contains(piece.part()) ? REQUIREMENT_NOT_MET : Color.WHITE);
-                    pieceX += canvas.getTextWidth(piece.number());
-                    canvas.drawString(pieceX, lineY, piece.after(), Color.WHITE);
-                    pieceX += canvas.getTextWidth(piece.after());
+                    pieceX = text(canvas, pieceX, lineY, piece.after(), GREY);
                 }
             } else if (!red && augmented.contains(i) && colon > 0) {
                 // The label in white, the changed number in the modifiers' blue, centred together.
                 String label = line.substring(0, colon + 2);
-                int startX = x + (width - canvas.getTextWidth(line)) / 2;
-                canvas.drawString(startX, lineY, label, Color.WHITE);
-                canvas.drawString(startX + canvas.getTextWidth(label), lineY, line.substring(colon + 2), MOD);
+                int startX = x + (width - textWidth(canvas, line, TEXT_SIZE)) / 2;
+                int numberX = text(canvas, startX, lineY, label, Color.WHITE);
+                text(canvas, numberX, lineY, line.substring(colon + 2), MOD);
             } else {
-                centred(canvas, line, x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
+                centredText(canvas, line, TEXT_SIZE, x, width, lineY, red ? REQUIREMENT_NOT_MET : Color.WHITE);
             }
         }
+        // The separators span the box (less its sides), at the header's scale.
         BufferedImage separator = SEPARATORS.get(rarity);
-        int sepWidth = Math.min(separator.getWidth(), width - 20);
+        int sepWidth = width - 2 * SIDE;
+        int sepY = (LINE + SECTION_GAP) / 2 - separator.getHeight() / 2 + 4;
         if (!mods.isEmpty()) {
-            canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
-            lineY += 14;
+            canvas.drawImage(separator, x + SIDE, lineY + sepY, sepWidth, separator.getHeight());
+            lineY += SECTION_GAP;
             for (String mod : mods) {
                 lineY += LINE;
-                centred(canvas, mod, x, width, lineY, MOD);
+                centredText(canvas, mod, TEXT_SIZE, x, width, lineY, MOD);
             }
         }
         if (footer != null) {
-            canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
-            lineY += 14 + LINE;
-            centred(canvas, footer, x, width, lineY, REQUIREMENT_NOT_MET);
+            canvas.drawImage(separator, x + SIDE, lineY + sepY, sepWidth, separator.getHeight());
+            lineY += SECTION_GAP + LINE;
+            centredText(canvas, footer, TEXT_SIZE, x, width, lineY, REQUIREMENT_NOT_MET);
         }
         if (cost != null) {
-            canvas.drawImage(separator, x + (width - sepWidth) / 2, lineY + 12, sepWidth, separator.getHeight());
-            lineY += 14 + LINE;
-            centred(canvas, cost, x, width, lineY, Color.WHITE);
+            canvas.drawImage(separator, x + SIDE, lineY + sepY, sepWidth, separator.getHeight());
+            lineY += SECTION_GAP + LINE;
+            centredText(canvas, cost, TEXT_SIZE, x, width, lineY, Color.WHITE);
         }
+    }
+
+    // Tooltip text in the game's small capitals (GameFont), at the body's size unless given.
+    private static int textWidth(Canvas canvas, String text, int size) {
+        return GameFont.smallCapsWidth(canvas, text, size);
+    }
+
+    // Draws a piece of a body line from x; returns where the next piece starts.
+    private static int text(Canvas canvas, int x, int baseline, String text, Color colour) {
+        GameFont.drawSmallCaps(canvas, x, baseline, text, TEXT_SIZE, colour, null);
+        return x + textWidth(canvas, text, TEXT_SIZE);
+    }
+
+    private static void centredText(Canvas canvas, String text, int size, int x, int width, int baseline,
+                                    Color colour) {
+        GameFont.drawSmallCaps(canvas, x + (width - textWidth(canvas, text, size)) / 2, baseline, text, size, colour,
+                null);
     }
 
     // Currency, as in the game: the currency header with the name, "Stack Size: n / max", then
     // the description in blue and the directions in grey, each under a separator (texts from
     // the CurrencyItems table). Long lines are wrapped.
-    private static void drawCurrency(Canvas canvas, Item item, int mouseX, int mouseY) {
+    private static void drawCurrency(Canvas canvas, Item item, int mouseX, int mouseY, Rectangle over) {
         Currency currency = item.getBase().getCurrency();
         BufferedImage[] header = currencyHeader();
         String label = "Stack Size: ";
@@ -606,8 +727,10 @@ public final class ItemTooltip {
         int bodyHeight = PADDING / 2 + CURRENCY_LINE + sections * SEPARATOR_GAP
                 + CURRENCY_LINE * (description.size() + directions.size()) + PADDING / 2;
         int height = header[0].getHeight() + bodyHeight;
-        int x = Math.max(4, Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4));
-        int y = Math.max(4, Math.min(mouseY - height - 12, Config.GAME_HEIGHT - height - 4));
+        Point corner = placeBox(width, height, mouseX, mouseY, false, over);
+        int x = corner.x;
+        int y = corner.y;
+        lastDrawn = new Rectangle(x, y, width, height);
 
         drawHeader(canvas, header, x, y, width);
         canvas.setFontSize(CURRENCY_NAME_SIZE);
@@ -625,7 +748,7 @@ public final class ItemTooltip {
 
     // A quest book, laid out like currency: the green quest header with the name, the line for
     // what the book gives in blue, then "Right click to use" in grey under the quest separator.
-    private static void drawQuest(Canvas canvas, Item item, int mouseX, int mouseY) {
+    private static void drawQuest(Canvas canvas, Item item, int mouseX, int mouseY, Rectangle over) {
         BufferedImage[] header = questHeader();
         String effect = item.getBase().getQuestEffect();
         canvas.setFontSize(CURRENCY_TEXT_SIZE);
@@ -635,8 +758,10 @@ public final class ItemTooltip {
         width = Math.max(width + 2 * PADDING, 240);
         int bodyHeight = QUEST_BODY_HEIGHT;
         int height = header[0].getHeight() + bodyHeight;
-        int x = Math.max(4, Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4));
-        int y = Math.max(4, Math.min(mouseY - height - 12, Config.GAME_HEIGHT - height - 4));
+        Point corner = placeBox(width, height, mouseX, mouseY, false, over);
+        int x = corner.x;
+        int y = corner.y;
+        lastDrawn = new Rectangle(x, y, width, height);
 
         drawHeader(canvas, header, x, y, width);
         canvas.setFontSize(CURRENCY_NAME_SIZE);
@@ -720,6 +845,15 @@ public final class ItemTooltip {
         return currencyHeader;
     }
 
+    private static BufferedImage atHeaderScale(BufferedImage image) {
+        return scaled(image, HEADER_SCALE);
+    }
+
+    private static BufferedImage scaled(BufferedImage image, double scale) {
+        return ImageLoader.scaled(image, Math.max(1, (int) Math.round(image.getWidth() * scale)),
+                Math.max(1, (int) Math.round(image.getHeight() * scale)));
+    }
+
     private static BufferedImage smaller(BufferedImage image) {
         return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * CURRENCY_HEADER_SCALE),
                 (int) Math.round(image.getHeight() * CURRENCY_HEADER_SCALE));
@@ -737,9 +871,12 @@ public final class ItemTooltip {
     private static synchronized BufferedImage[] header(Rarity rarity) {
         return HEADERS.computeIfAbsent(rarity, r -> {
             String name = ART + "ItemsHeader" + r.getArt();
-            SEPARATORS.put(r, ImageLoader.load(ART + "ItemsSeparator" + (r == Rarity.NORMAL ? "White" : r.getArt()) + ".png"));
-            return new BufferedImage[]{ImageLoader.load(name + "Left.png"), ImageLoader.load(name + "Middle.png"),
-                    ImageLoader.load(name + "Right.png")};
+            SEPARATORS.put(r, atHeaderScale(ImageLoader.load(ART + "ItemsSeparator"
+                    + (r == Rarity.NORMAL ? "White" : r.getArt()) + ".png")));
+            double scale = r == Rarity.RARE || r == Rarity.UNIQUE ? TWO_LINE_HEADER_SCALE : HEADER_SCALE;
+            return new BufferedImage[]{scaled(ImageLoader.load(name + "Left.png"), scale),
+                    scaled(ImageLoader.load(name + "Middle.png"), scale),
+                    scaled(ImageLoader.load(name + "Right.png"), scale)};
         });
     }
 

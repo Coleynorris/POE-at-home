@@ -84,6 +84,13 @@ public class Hud {
     // top share reserved / maximum, with its edge line (OrbReservedTrim) where the band ends.
     private final BufferedImage reservedGlobe = loadAt("OrbReserved", FRAME_SCALE * GLOBE_PICTURE_SIZE / 314.0);
     private final BufferedImage reservedTrim = loadAt("OrbReservedTrim", FRAME_SCALE * GLOBE_PICTURE_SIZE / 314.0);
+    // True while a panel lies where the mana number goes (the inventory's bag): the number is left out.
+    private boolean manaTextCovered;
+
+    public void setManaTextCovered(boolean covered) {
+        manaTextCovered = covered;
+    }
+
     // The life and mana numbers over the globes: the game's "Life: 69/78" in its white serif
     // (shown always with the game's option on; YouTube _by-r2rX5WY at 6:30), 8 px over the globe.
     private static final int GLOBE_TEXT_SIZE = 19;
@@ -1455,6 +1462,9 @@ public class Hud {
             lastLifeLiquidTop = height > 0 ? y + globeSize - height : -1;
         }
         canvas.drawImage(layers[2], x, y);
+        if (layers == mana && manaTextCovered) {
+            return;
+        }
         String text = label + ": " + (int) Math.ceil(value) + "/" + Math.max(0, maximum - reserved);
         int width = GameFont.width(canvas, text, GLOBE_TEXT_SIZE, false);
         GameFont.draw(canvas, x + (globeSize - width) / 2, y - GLOBE_TEXT_ABOVE, text, GLOBE_TEXT_SIZE, false,

@@ -4,17 +4,19 @@ import java.awt.*;
 
 // The places an item can be equipped, the kinds of item each one takes, and where its
 // frame is in the game's inventory picture (InventoryPanelUpperBackground, picture pixels).
+// The gear slots' boxes are the frames' outer edges in that picture (a click on the frame counts,
+// as in the game); the flask slots lie between the thin dividers of the flask frame.
 public enum EquipmentSlot {
-    MAIN_HAND("Main Hand", new Rectangle(100, 50, 153, 308), Item.Kind.ONE_HAND_WEAPON, Item.Kind.TWO_HAND_WEAPON),
-    OFF_HAND("Off Hand", new Rectangle(712, 50, 153, 308), Item.Kind.ONE_HAND_WEAPON, Item.Kind.SHIELD),
-    HELMET("Helmet", new Rectangle(406, 31, 153, 152), Item.Kind.HELMET),
-    BODY_ARMOUR("Body Armour", new Rectangle(406, 206, 153, 230), Item.Kind.BODY_ARMOUR),
-    AMULET("Amulet", new Rectangle(598, 187, 75, 74), Item.Kind.AMULET),
-    LEFT_RING("Ring", new Rectangle(292, 284, 75, 74), Item.Kind.RING),
-    RIGHT_RING("Ring", new Rectangle(598, 284, 75, 74), Item.Kind.RING),
-    GLOVES("Gloves", new Rectangle(214, 381, 153, 152), Item.Kind.GLOVES),
-    BOOTS("Boots", new Rectangle(598, 381, 153, 152), Item.Kind.BOOTS),
-    BELT("Belt", new Rectangle(406, 459, 153, 74), Item.Kind.BELT),
+    MAIN_HAND("Main Hand", new Rectangle(93, 42, 167, 323), Item.Kind.ONE_HAND_WEAPON, Item.Kind.TWO_HAND_WEAPON),
+    OFF_HAND("Off Hand", new Rectangle(705, 42, 167, 323), Item.Kind.ONE_HAND_WEAPON, Item.Kind.SHIELD),
+    HELMET("Helmet", new Rectangle(399, 22, 168, 166), Item.Kind.HELMET),
+    BODY_ARMOUR("Body Armour", new Rectangle(399, 200, 168, 242), Item.Kind.BODY_ARMOUR),
+    AMULET("Amulet", new Rectangle(591, 178, 89, 89), Item.Kind.AMULET),
+    LEFT_RING("Ring", new Rectangle(285, 275, 90, 90), Item.Kind.RING),
+    RIGHT_RING("Ring", new Rectangle(591, 275, 89, 90), Item.Kind.RING),
+    GLOVES("Gloves", new Rectangle(208, 373, 167, 167), Item.Kind.GLOVES),
+    BOOTS("Boots", new Rectangle(592, 373, 166, 167), Item.Kind.BOOTS),
+    BELT("Belt", new Rectangle(400, 450, 167, 90), Item.Kind.BELT),
     FLASK_1("Flask", new Rectangle(300, 556, 74, 150), Item.Kind.FLASK),
     FLASK_2("Flask", new Rectangle(378, 556, 74, 150), Item.Kind.FLASK),
     FLASK_3("Flask", new Rectangle(456, 556, 74, 150), Item.Kind.FLASK),
