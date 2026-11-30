@@ -1296,7 +1296,7 @@ list as allowed.
   of items and currency (colours, fonts, sizes)
   - Matches when: the full HUD at the same resolution next to a frame, and a ground full of labelled
     drops next to one.
-- [ ] QA06 Every panel: inventory, character panel, passive tree, stash, vendors, world panel, quest
+- [x] QA06 Every panel: inventory, character panel, passive tree, stash, vendors, world panel, quest (agent loop, 2026-11-29)
   journal, Escape menu, tooltips, speech panels
   - Matches when: each panel open next to a frame of the same panel.
 - [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
