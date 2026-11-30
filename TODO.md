@@ -1299,7 +1299,7 @@ list as allowed.
 - [x] QA06 Every panel: inventory, character panel, passive tree, stash, vendors, world panel, quest (agent loop, 2026-11-29)
   journal, Escape menu, tooltips, speech panels
   - Matches when: each panel open next to a frame of the same panel.
-- [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
+- [x] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting (agent loop, 2026-11-29)
   - Matches when: each skill's frames next to frames of the same skill in a video.
 - [ ] QA08 The first ten minutes as one run: from waking on the beach to talking to Nessa, compared
   with one full video of the same run (monster count and spacing, drops, pace, sounds and music cues)
