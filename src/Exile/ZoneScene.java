@@ -31,10 +31,15 @@ public class ZoneScene extends Scene {
     private static final double ATTACK_REACH = 130;
     // A click this close to a monster's feet also counts as a click on it (besides its body box).
     private static final double FEET_CLICK_RADIUS = 30;
-    // Fraction of the player's swing at which the blow lands: the start of frame 7 of the
-    // Marauder's 9-frame swing (marauder_attack1_unarmed), where the fist comes down on the
-    // target. At 0.45 the blow landed while the fist was still going up (spec 079).
-    static final double HIT_MOMENT = 7 / 9.0;
+    // Fraction of the player's swing at which the blow lands, and the frame of the Marauder's
+    // 9-frame swing (marauder_attack1_unarmed) shown then: frame 7, where the fist comes down on
+    // the target (spec 079: before it the blow landed with the fist still going up). The game's
+    // blow lands half way through the swing (spec 082: YouTube EQYAeIBkVTA, the Heavy Strike at
+    // 1:07.4-1:07.8, wind-up start to the weapon down, of a 0.8 s swing; reference F8: 40-60 %),
+    // so the sheet plays its wind-up (frames 0-6) over the first half and its follow-through
+    // over the second (Creature.setAttackContact). Before spec 082 the blow landed at 7/9.
+    static final double HIT_MOMENT = 0.5;
+    static final int HIT_FRAME = 7;
     // The player can't walk closer than this to a monster.
     private static final double MONSTER_SPACING = 40;
     // Largest search for the player's path (cells), and how often it is found again
@@ -3059,6 +3064,12 @@ public class ZoneScene extends Scene {
                 Damage hit = stats.rollHit(damageRandom);
                 hitMonster(target, hit, stats);
                 lastStruck.add(new Struck(target, hit, false));
+                if (skill.getType() == GemType.HEAVY_STRIKE) {
+                    // The game's hit on the body (HeavyStrikeArt, spec 082), the blow going from the player.
+                    effects.addStrikeImpact(target.getFeetX(),
+                            target.getFeetY() - HeavyStrikeArt.BODY_SHARE * target.getHeadHeight(),
+                            Math.atan2(target.getFeetY() - player.getFeetY(), target.getFeetX() - player.getFeetX()));
+                }
                 if (stats.spiritStrikes > 0) {
                     // Ancestral Call: the same swing strikes other monsters at once.
                     effects.addStrikeMark(target.getFeetX(), target.getFeetY(), false);
@@ -3093,7 +3104,12 @@ public class ZoneScene extends Scene {
             // closer it stands (SkillStats.closeTargetMultiplier).
             double radius = slamRadius(stats);
             double half = Math.toRadians(SLAM_HALF_ANGLE_DEGREES);
-            effects.addFlash(player.getFeetX(), player.getFeetY(), radius, angle, half);
+            if (skill.getType() == GemType.GROUND_SLAM) {
+                // The game's dust, shock wave and rubble (GroundSlamArt, spec 082).
+                effects.addSlam(player.getFeetX(), player.getFeetY(), radius, angle, half);
+            } else {
+                effects.addFlash(player.getFeetX(), player.getFeetY(), radius, angle, half);
+            }
             List<Slammed> slammed = new java.util.ArrayList<>();
             for (Monster monster : instance.getMonsters()) {
                 double dx = monster.getFeetX() - player.getFeetX();

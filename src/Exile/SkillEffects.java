@@ -35,6 +35,10 @@ public class SkillEffects {
     // The Fireball's pictures (loaded once for the whole game), the explosions playing where a
     // Fireball ended (x, y on the ground, age in updates), and what the last Fireball drawn used.
     private final FireballArt fireballArt = FireballArt.get();
+    // Loaded with the zone, not on the first slam or hit: their pictures take a while to prepare, which made the
+    // first use's frame slow (40 ms in qa_skill_frame_time).
+    private final GroundSlamArt groundSlamArt = GroundSlamArt.get();
+    private final HeavyStrikeArt heavyStrikeArt = HeavyStrikeArt.get();
 
     private record Explosion(double x, double y, int[] age) {
     }
@@ -492,6 +496,18 @@ public class SkillEffects {
 
     // The marks, drips and numbers age one update.
     public void updateMarks() {
+        for (int i = slams.size() - 1; i >= 0; i--) {
+            slams.get(i).age();
+            if (slams.get(i).isOver()) {
+                slams.remove(i);
+            }
+        }
+        for (int i = impacts.size() - 1; i >= 0; i--) {
+            impacts.get(i).age();
+            if (impacts.get(i).isOver()) {
+                impacts.remove(i);
+            }
+        }
         for (int i = warcryRings.size() - 1; i >= 0; i--) {
             if (--warcryRings.get(i).left()[0] <= 0) {
                 warcryRings.remove(i);
@@ -621,6 +637,55 @@ public class SkillEffects {
 
     public void addFlash(double x, double y, double radius, double angle, double halfAngle) {
         flashes.add(new Flash(x, y, radius, angle, halfAngle, new int[]{FLASH_UPDATES}));
+    }
+
+    // Ground Slam's effect from the game's textures (GroundSlamArt, spec 082): the shock wave, dust and
+    // rubble from the feet towards `angle`, out to the slam's radius. Without its pictures, the old flash.
+    private final List<GroundSlamArt.Slam> slams = new ArrayList<>();
+    private GroundSlamArt.Slam lastSlam;
+    private final List<HeavyStrikeArt.Impact> impacts = new ArrayList<>();
+    private HeavyStrikeArt.Impact lastImpact;
+
+    public void addSlam(double x, double y, double radius, double angle, double halfAngle) {
+        GroundSlamArt art = groundSlamArt;
+        if (!art.isLoaded()) {
+            addFlash(x, y, radius, angle, halfAngle);
+            return;
+        }
+        lastSlam = art.start(x, y, angle, radius);
+        slams.add(lastSlam);
+    }
+
+    // Heavy Strike's hit on a monster (HeavyStrikeArt): at (x, y) on its body, the blow going `blowAngle`.
+    public void addStrikeImpact(double x, double y, double blowAngle) {
+        HeavyStrikeArt art = heavyStrikeArt;
+        if (!art.isLoaded()) {
+            return;
+        }
+        lastImpact = art.start(x, y, blowAngle);
+        impacts.add(lastImpact);
+    }
+
+    // Test hooks: whether a slam or a strike's hit is playing, the newest of each (or null), and how many
+    // pictures the two effects hold.
+    public boolean isSlamPlaying() {
+        return !slams.isEmpty();
+    }
+
+    public GroundSlamArt.Slam getLastSlam() {
+        return lastSlam;
+    }
+
+    public boolean isStrikeImpactPlaying() {
+        return !impacts.isEmpty();
+    }
+
+    public HeavyStrikeArt.Impact getLastImpact() {
+        return lastImpact;
+    }
+
+    public int countSkillPictures() {
+        return groundSlamArt.countPictures() + heavyStrikeArt.countPictures();
     }
 
     // A filled fire burst on the ground, fading over 14 updates.
@@ -917,6 +982,12 @@ public class SkillEffects {
             canvas.drawArc((int) (f.x() - f.radius()), (int) (f.y() - f.radius()), size, size, start,
                     (int) Math.round(Math.toDegrees(2 * f.halfAngle())), new Color(230, 190, 120, alpha));
         }
+        for (GroundSlamArt.Slam slam : slams) {
+            groundSlamArt.drawAir(canvas, slam);
+        }
+        for (HeavyStrikeArt.Impact impact : impacts) {
+            heavyStrikeArt.draw(canvas, impact);
+        }
         // A ball of magma rises and falls on its way (a parabola over the straight line),
         // with a short fading trail behind it.
         for (MagmaBall ball : balls) {
@@ -1014,6 +1085,9 @@ public class SkillEffects {
     // bursts, bright in the middle, orange, then a red edge fading out; the whole burst fades
     // as it ends.
     public void drawGround(Canvas canvas) {
+        for (GroundSlamArt.Slam slam : slams) {
+            groundSlamArt.drawGround(canvas, slam);
+        }
         // Shield Crush's waves: a pale band of dust that sweeps from its inner edge to its
         // reach, with a brighter crest at the front, then fades.
         for (Wave wave : waves) {

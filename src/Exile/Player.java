@@ -359,6 +359,7 @@ public class Player extends Creature implements Damageable {
     public Player(CharacterClass characterClass, double feetX, double feetY) {
         super(feetX, feetY, characterClass.getSheets());
         this.characterClass = characterClass;
+        setAttackContact(ZoneScene.HIT_FRAME, ZoneScene.HIT_MOMENT);
         stats.addAll(List.of(
                 Modifier.flat(Stat.STRENGTH, characterClass.getStrength(), "class"),
                 Modifier.flat(Stat.DEXTERITY, characterClass.getDexterity(), "class"),

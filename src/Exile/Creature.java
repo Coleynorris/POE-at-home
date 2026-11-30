@@ -57,6 +57,12 @@ public class Creature extends StaticActor {
     // match the attack or cast speed of the skill.
     private double animationRate = 1;
     private double animationCarry;
+    // A swing played unevenly (the player's): the attack sheet's frame on which the blow is down,
+    // and the share of the swing's time the blow lands at; -1 = the sheet plays evenly. Steps
+    // the attack sheet has taken since the swing began.
+    private int contactFrame = -1;
+    private double contactTimeShare;
+    private int sheetSteps;
     // Which way (1 or -1) the creature last turned to glide along an obstacle.
     private int slideSide = 1;
 
@@ -205,13 +211,35 @@ public class Creature extends StaticActor {
         }
     }
 
+    // The swing lands its blow at `timeShare` of its time with `frame` of the attack sheet shown:
+    // the wind-up (the frames before it) plays over that share, the follow-through over the rest.
+    protected void setAttackContact(int frame, double timeShare) {
+        contactFrame = frame;
+        contactTimeShare = timeShare;
+    }
+
     public void update() {
         stateUpdates++;
         ActorSprite sprite = sprites.get(state);
-        animationCarry += animationRate;
-        while (animationCarry >= 1) {
-            sprite.update();
-            animationCarry -= 1;
+        if (state == State.ATTACK && contactFrame > 0 && contactFrame < sprite.getFrameCount()) {
+            // The sheet is stepped to where this share of the swing's time puts it, so the frame
+            // with the blow down starts on the very update the blow lands.
+            int duration = sprite.getDuration();
+            double time = Math.min(1, stateUpdates * animationRate / duration);
+            double frameShare = contactFrame / (double) sprite.getFrameCount();
+            double shown = time < contactTimeShare ? time / contactTimeShare * frameShare
+                    : frameShare + (time - contactTimeShare) / (1 - contactTimeShare) * (1 - frameShare);
+            int wanted = (int) Math.floor(shown * duration + 1e-9);
+            while (sheetSteps < wanted) {
+                sprite.update();
+                sheetSteps++;
+            }
+        } else {
+            animationCarry += animationRate;
+            while (animationCarry >= 1) {
+                sprite.update();
+                animationCarry -= 1;
+            }
         }
         boolean playedOnce = state == State.ATTACK || state == State.FLINCH || state == State.SPECIAL;
         if (playedOnce && sprite.isFinished()) {
@@ -266,6 +294,7 @@ public class Creature extends StaticActor {
         stateUpdates = 0;
         animationRate = state == State.FLINCH ? flinchRate() : 1;
         animationCarry = 0;
+        sheetSteps = 0;
         ActorSprite sprite = sprites.get(state);
         sprite.reset();
         sprite.setFacing(facing);

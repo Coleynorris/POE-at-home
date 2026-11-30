@@ -226,6 +226,13 @@ public class Canvas {
         restoreInterpolation(oldInterpolation);
     }
 
+    // Draws an image placed by a transform (moved, turned, scaled), smoothed (bilinear).
+    public void drawImage(Image image, java.awt.geom.AffineTransform transform) {
+        Object oldInterpolation = smooth();
+        graphics.drawImage(image, transform, null);
+        restoreInterpolation(oldInterpolation);
+    }
+
     private Object smooth() {
         Object old = graphics.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);

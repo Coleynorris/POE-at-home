@@ -136,7 +136,8 @@ public final class FireballArt {
     // the colour is kept at full strength: over the dark ground it reads the same, and the black around
     // it is fully see-through. A picture with its own alpha (smoke) is only tinted. Glow raises the alpha
     // (up to full): added light stays bright over the mid-grey sand, where a see-through colour fades out.
-    private static BufferedImage toGlow(BufferedImage source, double[] tint, boolean additive, double gain) {
+    // Also used for the other skills' effect pictures (GroundSlamArt, HeavyStrikeArt).
+    static BufferedImage toGlow(BufferedImage source, double[] tint, boolean additive, double gain) {
         int width = source.getWidth();
         int height = source.getHeight();
         BufferedImage glow = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
