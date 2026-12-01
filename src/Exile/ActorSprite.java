@@ -100,6 +100,17 @@ public class ActorSprite {
         animation.draw(canvas, feetX - anchorX, feetY - anchorY);
     }
 
+    // One whole frame, picked by the caller, its feet at (feetX, feetY).
+    public void drawFrame(Canvas canvas, Facing facing, int frame, int feetX, int feetY) {
+        sheet.draw(canvas, frame, facing.ordinal(), feetX - anchorX, feetY - anchorY);
+    }
+
+    // One frame, picked by the caller, cut at the feet: what is below the ground line is not drawn
+    // (a totem rising out of the sand or sinking into it).
+    public void drawAboveFeet(Canvas canvas, Facing facing, int frame, int feetX, int feetY) {
+        sheet.drawTop(canvas, frame, facing.ordinal(), feetX - anchorX, feetY - anchorY, anchorY);
+    }
+
     // How far above the feet the top (highest mostly opaque row) of the tallest frame of
     // this animation is, in any direction: one height for the whole animation, so what is
     // drawn over a character's head stays still while it moves. Measured once.
@@ -131,6 +142,12 @@ public class ActorSprite {
             }
         }
         return null;
+    }
+
+    // The leftmost and rightmost mostly opaque columns of one frame (from the frame's left), as
+    // {left, right}, or null if the frame is empty.
+    public int[] getOpaqueSides(Facing facing, int frame) {
+        return sheet.getOpaqueSides(frame, facing.ordinal(), OPAQUE);
     }
 
     // True if the pixel (x, y) of a frame (from the frame's top left) is part of the body.

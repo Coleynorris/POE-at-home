@@ -308,6 +308,8 @@ public class Player extends Creature implements Damageable {
     // one takes the oldest away (W:Totem, reference F6, unverified in the tables).
     public static final int TOTEM_LIMIT = 1;
     private final java.util.List<Totem> totems = new java.util.ArrayList<>();
+    // Totems gone (killed, out of time, replaced) while their sink into the ground still plays.
+    private final java.util.List<Totem> sinkingTotems = new java.util.ArrayList<>();
     // Endurance charges (gained from Enduring Cry here): how many the player holds, at most
     // MAX_ENDURANCE_CHARGES (3), all lost ENDURANCE_CHARGE_MILLIS after the last one gained (each gain
     // renews the time); each takes ENDURANCE_PHYSICAL_REDUCTION % off the physical damage of hits. The
@@ -1313,31 +1315,54 @@ public class Player extends Creature implements Damageable {
                 GemType.TOTEM_DURATION_MILLIS);
         totems.add(totem);
         while (totems.size() > TOTEM_LIMIT) {
-            totems.remove(0).remove();
+            totems.get(0).remove();
+            dropGoneTotems();
         }
         return totem;
     }
 
-    // Each totem's time runs; the ones gone (killed, out of time) leave the list.
+    // Each totem's time runs; the ones gone (killed, out of time, replaced) leave the list, and
+    // only sink (drawn, no longer a target) until their sink is over.
     private void updateTotems() {
+        for (Totem totem : sinkingTotems) {
+            totem.update();
+        }
+        sinkingTotems.removeIf(Totem::isSinkOver);
         for (Totem totem : totems) {
             totem.update();
+        }
+        dropGoneTotems();
+    }
+
+    // Moves the totems gone since the last look from the standing list to the sinking one.
+    private void dropGoneTotems() {
+        for (Totem totem : totems) {
+            if (totem.isDead() && !totem.isSinkOver()) {
+                sinkingTotems.add(totem);
+            }
         }
         totems.removeIf(Totem::isDead);
     }
 
-    // Every totem is taken away at once (the player left the area, or died).
+    // Every totem is taken away at once, sinking ones too (the player left the area, or died).
     public void removeTotems() {
         for (Totem totem : totems) {
             totem.remove();
         }
         totems.clear();
+        sinkingTotems.clear();
     }
 
     // The totems standing now, oldest first.
     public java.util.List<Totem> getTotems() {
-        totems.removeIf(Totem::isDead);
+        dropGoneTotems();
         return java.util.Collections.unmodifiableList(totems);
+    }
+
+    // The totems gone whose sink still plays: only drawn.
+    public java.util.List<Totem> getSinkingTotems() {
+        dropGoneTotems();
+        return java.util.Collections.unmodifiableList(sinkingTotems);
     }
 
     // Fortifies the player for this long (Vigilant Strike's hit): a Fortify still up is replaced,

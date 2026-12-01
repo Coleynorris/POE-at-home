@@ -32,6 +32,15 @@ public class SpriteSheet {
         canvas.drawImage(image, getFrameBounds(column, row), x, y, width, height);
     }
 
+    // Only the top `rows` rows of a frame, at their size (what stands above a ground line).
+    public void drawTop(Canvas canvas, int column, int row, int x, int y, int rows) {
+        Rectangle bounds = getFrameBounds(column, row);
+        bounds.height = Math.max(0, Math.min(frameHeight, rows));
+        if (bounds.height > 0) {
+            canvas.drawImage(image, bounds, x, y);
+        }
+    }
+
     // The first row of a frame (from its top) with a pixel at least this opaque, or the
     // frame's height if it is empty. Measured once per frame, when first asked (so ask a
     // sheet always with the same alpha).

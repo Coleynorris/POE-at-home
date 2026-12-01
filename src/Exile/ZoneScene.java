@@ -409,6 +409,8 @@ public class ZoneScene extends Scene {
     private double totemY;
     private Totem lastTotem;
     private int totemsPlaced;
+    // Totems put in the draw queue on the last frame (standing and sinking; test hook).
+    private int totemsDrawn;
     private boolean lastTotemRefused;
     // Flamewood: the last Avenging Flames launched in this zone (test hook; one per second at most per totem).
     private final List<SkillEffects.AvengingFlame> avengingFlames = new java.util.ArrayList<>();
@@ -630,8 +632,8 @@ public class ZoneScene extends Scene {
         // The items' pictures too (once per game): the sell window and the inventory beside it
         // open on the same frame.
         ItemArt.prepareAll();
-        // The totem's picture too, so the first Decoy Totem doesn't stutter.
-        Totem.prepare();
+        // The totem's sheets too, in the zone's light, so the first Decoy Totem doesn't stutter.
+        Totem.prepare(map.getAmbient());
         camera.centerOn(player.getFeetX(), player.getFeetY());
         terrain.prepareAround(player.getFeetX(), player.getFeetY());
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
@@ -847,10 +849,14 @@ public class ZoneScene extends Scene {
         for (Npc npc : npcs) {
             drawQueue.add(npc);
         }
-        // The player's totems, sorted with the characters.
-        for (Totem totem : player.getTotems()) {
-            if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
-                drawQueue.add(totem);
+        // The player's totems, sorted with the characters: the standing ones and those still sinking.
+        totemsDrawn = 0;
+        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
+            for (Totem totem : totems) {
+                if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
+                    drawQueue.add(totem);
+                    totemsDrawn++;
+                }
             }
         }
         // The Portal cast's blue circle at the player's feet, filling as the cast goes on.
@@ -2759,6 +2765,10 @@ public class ZoneScene extends Scene {
         return totemsPlaced;
     }
 
+    public int getTotemsDrawn() {
+        return totemsDrawn;
+    }
+
     public boolean wasLastTotemRefused() {
         return lastTotemRefused;
     }
@@ -4425,10 +4435,11 @@ public class ZoneScene extends Scene {
                 hud.drawTauntMark(canvas, monster);
             }
         }
-        // A totem's bar as a monster's: while it is hurt or under the mouse.
+        // A totem's bar as a monster's: while it is hurt or under the mouse; not once it sinks (the
+        // bar would float over the sand where its head was).
         Totem hoveredTotem = hovered == null ? totemAt(mouse.getX(), mouse.getY()) : null;
         for (Totem totem : player.getTotems()) {
-            if (isNearScreen(totem.getFeetX(), totem.getFeetY())
+            if (isNearScreen(totem.getFeetX(), totem.getFeetY()) && !totem.isSinking()
                     && (totem == hoveredTotem || totem.getLife() < totem.getMaximumLife())) {
                 hud.drawMiniLifeBar(canvas, totem);
             }
@@ -4444,7 +4455,7 @@ public class ZoneScene extends Scene {
         double x = camera.toWorldX(screenX);
         double y = camera.toWorldY(screenY);
         for (Totem totem : player.getTotems()) {
-            if (Math.abs(x - totem.getFeetX()) <= HOVER_HALF_WIDTH && y >= totem.getFeetY() - totem.getHeadHeight()
+            if (Math.abs(x - totem.getFeetX()) <= totem.getHalfWidth() && y >= totem.getFeetY() - totem.getHeadHeight()
                     && y <= totem.getFeetY() + HOVER_BELOW_FEET) {
                 return totem;
             }

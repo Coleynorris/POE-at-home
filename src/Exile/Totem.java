@@ -1,11 +1,10 @@
 package Exile;
 
 import Engine.Canvas;
+import Engine.Facing;
 import Engine.StaticActor;
 
 import java.awt.*;
-import java.awt.geom.Path2D;
-import java.awt.image.BufferedImage;
 import java.util.Random;
 
 // A totem the player put on the ground (Decoy Totem): it stands where it was put, has life and a
@@ -18,7 +17,10 @@ import java.util.Random;
 // r2344 Metadata/Monsters/Totems/TauntTotem, Name "Totem") x (1 + the gem's totem_life_+% / 100).
 // Its level is the player's when it is cast: the tables don't say (reference F3, unverified).
 //
-// Its picture is the project's own drawing: a carved wooden pole on a stone foot.
+// Its picture is the game's totem model (red.ao -> Art/Models/Effects/totems/totem_red.sm, rig.ast),
+// rendered to sheets like the monsters': it rises out of the ground when put down (clip "emerge"),
+// stands (clip "passive", the action Idle of totem_strength.act) and sinks back (clip "submerge",
+// the action Death) for its last half second of time or once its life is gone.
 public class Totem extends StaticActor implements Damageable {
     public static final String NAME = "Totem";
     public static final double LIFE_MULTIPLIER = 1.20;
@@ -28,21 +30,28 @@ public class Totem extends StaticActor implements Damageable {
     // How far from the player it can be put: base_totem_range in pixels (8.7 px per unit is
     // TODO R1's scale, unverified for this stat: reference F4).
     public static final double PLACEMENT_RANGE = GemType.TOTEM_RANGE_UNITS * Player.PIXELS_PER_UNIT;
-    // Its last half second it fades out (the project's choice; the game's totem sinks).
-    private static final int FADE_UPDATES = 30;
+    public static final String RISE_SHEET = "poe/totem/totem_rise";
+    public static final String IDLE_SHEET = "poe/totem/totem_idle";
+    public static final String SINK_SHEET = "poe/totem/totem_sink";
+    // The sink plays in the last half second of its time, or in the half second after its life is
+    // gone (the game's 1.5 s clip played 3 times as fast).
+    public static final int SINK_UPDATES = 30;
     private static final int UPDATES_PER_SECOND = 60;
-    // Its picture, in world pixels, and its feet in it: drawn on a 56 x 128 grid, then scaled so
-    // it stands a little taller than a Drowned.
-    private static final double SCALE = 1.25;
-    private static final int PICTURE_WIDTH = (int) Math.round(56 * SCALE);
-    private static final int PICTURE_HEIGHT = (int) Math.round(128 * SCALE);
-    private static final int GRID_FOOT_Y = 118;
-    private static final int FOOT_Y = (int) Math.round(GRID_FOOT_Y * SCALE);
+    // The sheets show the totem from the front; it does not turn.
+    private static final Facing FACING = Facing.DOWN;
     private static final int FOOTPRINT_WIDTH = 40;
     private static final int FOOTPRINT_HEIGHT = 20;
-    private static BufferedImage picture;
 
     private final Player owner;
+    // Its three sheets, tinted with the zone's light as its owner's (shared by every totem).
+    private final ActorSprite rise;
+    private final ActorSprite idle;
+    private final ActorSprite sink;
+    // Updates since it was put down, and the update its sink began on (-1: not sinking).
+    private int age;
+    private int sinkStart = -1;
+    // getHalfWidth's answer (-1: not measured yet).
+    private int halfWidth = -1;
     private final double feetX;
     private final double feetY;
     private final int level;
@@ -83,6 +92,10 @@ public class Totem extends StaticActor implements Damageable {
         life = maximumLife;
         duration = durationMillis * UPDATES_PER_SECOND / 1000;
         updatesLeft = duration;
+        Color light = owner == null ? null : owner.getLight();
+        rise = new ActorSprite(RISE_SHEET, light);
+        idle = new ActorSprite(IDLE_SHEET, light);
+        sink = new ActorSprite(SINK_SHEET, light);
         setDimensions(FOOTPRINT_WIDTH, FOOTPRINT_HEIGHT);
         moveTo((int) Math.round(feetX) - FOOTPRINT_WIDTH / 2, (int) Math.round(feetY) - FOOTPRINT_HEIGHT / 2);
     }
@@ -131,8 +144,10 @@ public class Totem extends StaticActor implements Damageable {
         launcher.launch(this, attacker);
     }
 
-    // One update: its trigger cools down, its time runs down; at 0 it expires.
+    // One update: its trigger cools down, its time runs down; at 0 it expires. Its sink begins
+    // SINK_UPDATES before that, and goes on (only drawn) after it is gone.
     public void update() {
+        age++;
         if (triggerUpdatesLeft > 0) {
             triggerUpdatesLeft--;
         }
@@ -140,15 +155,25 @@ public class Totem extends StaticActor implements Damageable {
             return;
         }
         updatesLeft--;
+        if (updatesLeft <= SINK_UPDATES) {
+            startSink();
+        }
         if (updatesLeft <= 0) {
             updatesLeft = 0;
             expired = true;
         }
     }
 
-    // Taken away at once (a newer totem of the player replaces it, or the player left the area).
+    // Taken away (a newer totem of the player replaces it): gone at once, its sink still plays.
     public void remove() {
         removed = true;
+        startSink();
+    }
+
+    private void startSink() {
+        if (sinkStart < 0) {
+            sinkStart = age;
+        }
     }
 
     // Every hit landed on it loses its whole damage: it has no armour, resistances or stun.
@@ -163,6 +188,7 @@ public class Totem extends StaticActor implements Damageable {
         if (life <= 0) {
             life = 0;
             died = true;
+            startSink();
         }
     }
 
@@ -203,21 +229,68 @@ public class Totem extends StaticActor implements Damageable {
                 && Math.hypot(monster.getFeetX() - feetX, monster.getFeetY() - feetY) <= TAUNT_RADIUS;
     }
 
+    // The frame of the rise, the stand or the sink for its age; what is under the ground line is
+    // not drawn, so it comes out of the sand and goes back into it. Nothing once the sink is over.
     @Override
     public void draw(Canvas canvas) {
-        if (isDead()) {
+        if (isSinkOver()) {
             return;
         }
-        BufferedImage image = picture();
-        int x = (int) Math.round(feetX) - PICTURE_WIDTH / 2;
-        int y = (int) Math.round(feetY) - FOOT_Y;
-        if (updatesLeft < FADE_UPDATES) {
-            canvas.setOpacity(Math.max(0.05f, updatesLeft / (float) FADE_UPDATES));
-            canvas.drawImage(image, x, y);
-            canvas.resetOpacity();
-        } else {
-            canvas.drawImage(image, x, y);
+        int x = (int) Math.round(feetX);
+        int y = (int) Math.round(feetY);
+        currentSprite().drawAboveFeet(canvas, FACING, currentFrame(), x, y);
+    }
+
+    // The sheet showing now: the sink once it began, else the rise until it played once, else the stand.
+    public ActorSprite currentSprite() {
+        if (sinkStart >= 0) {
+            return sink;
         }
+        return age < rise.getDuration() ? rise : idle;
+    }
+
+    // The path of currentSprite()'s sheet.
+    public String currentSheet() {
+        if (sinkStart >= 0) {
+            return SINK_SHEET;
+        }
+        return age < rise.getDuration() ? RISE_SHEET : IDLE_SHEET;
+    }
+
+    // Its frame in currentSprite(): the rise once at the sheet's speed, the stand looping after it,
+    // the sink spread over SINK_UPDATES.
+    public int currentFrame() {
+        if (sinkStart >= 0) {
+            int into = Math.min(age - sinkStart, SINK_UPDATES - 1);
+            return into * sink.getFrameCount() / SINK_UPDATES;
+        }
+        if (age < rise.getDuration()) {
+            return age / rise.getUpdatesPerFrame();
+        }
+        return (age - rise.getDuration()) / idle.getUpdatesPerFrame() % idle.getFrameCount();
+    }
+
+    // Its sink played to the end: nothing of it is left to draw.
+    public boolean isSinkOver() {
+        return sinkStart >= 0 && age - sinkStart >= SINK_UPDATES;
+    }
+
+    public boolean isSinking() {
+        return sinkStart >= 0 && !isSinkOver();
+    }
+
+    // How fast the sink plays next to the game's clip (its frames at the sheet's own speed).
+    public static double sinkSpeedUp(ActorSprite sink) {
+        return sink.getDuration() / (double) SINK_UPDATES;
+    }
+
+    // Updates since it was put down, and the one its sink began on (-1: none yet).
+    public int getAge() {
+        return age;
+    }
+
+    public int getSinkStart() {
+        return sinkStart;
     }
 
     // Draw order follows the feet, as the creatures'.
@@ -226,96 +299,28 @@ public class Totem extends StaticActor implements Damageable {
         return (int) Math.round(feetY);
     }
 
-    // Makes its picture now (the zone calls this under the loading screen).
-    public static void prepare() {
-        picture();
+    // Loads its sheets now, tinted with the zone's light (the zone calls this under the loading
+    // screen), so the first Decoy Totem doesn't stutter. Loaded once, shared by every totem.
+    public static void prepare(Color light) {
+        ActorSprite.preload(RISE_SHEET, light);
+        ActorSprite.preload(IDLE_SHEET, light);
+        ActorSprite.preload(SINK_SHEET, light);
     }
 
-    private static synchronized BufferedImage picture() {
-        if (picture == null) {
-            picture = drawPicture();
-        }
-        return picture;
-    }
-
-    // A wooden pole with a carved face and two side horns, on a flat stone, with a shadow; dark
-    // outlines so it reads on the light sand.
-    private static BufferedImage drawPicture() {
-        BufferedImage image = new BufferedImage(PICTURE_WIDTH, PICTURE_HEIGHT, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.scale(SCALE, SCALE);
-        // Grid coordinates from here on (56 x 128, the feet at GRID_FOOT_Y).
-        int middle = 28;
-        int foot = GRID_FOOT_Y;
-        Color outline = new Color(30, 18, 10);
-        // Shadow and stone foot.
-        g.setColor(new Color(0, 0, 0, 90));
-        g.fillOval(middle - 26, foot - 8, 52, 18);
-        g.setColor(new Color(92, 88, 80));
-        g.fillOval(middle - 19, foot - 9, 38, 15);
-        g.setColor(outline);
-        g.setStroke(new BasicStroke(2f));
-        g.drawOval(middle - 19, foot - 9, 38, 15);
-        // The pole: a little wider at the bottom, its top rounded.
-        Path2D pole = new Path2D.Double();
-        pole.moveTo(middle - 13, foot - 2);
-        pole.lineTo(middle - 10, 22);
-        pole.quadTo(middle, 8, middle + 10, 22);
-        pole.lineTo(middle + 13, foot - 2);
-        pole.closePath();
-        g.setPaint(new GradientPaint(middle - 13, 0, new Color(96, 58, 30), middle + 13, 0, new Color(150, 96, 52)));
-        g.fill(pole);
-        // Grain lines down the wood.
-        g.setColor(new Color(70, 42, 22));
-        g.setStroke(new BasicStroke(1f));
-        g.drawLine(middle - 5, 60, middle - 6, foot - 6);
-        g.drawLine(middle + 4, 64, middle + 5, foot - 8);
-        // Bands of rope.
-        g.setColor(new Color(190, 160, 100));
-        g.fillRect(middle - 12, 74, 24, 4);
-        g.fillRect(middle - 12, 94, 25, 4);
-        g.setColor(outline);
-        g.setStroke(new BasicStroke(2f));
-        g.draw(pole);
-        // Horns either side of the head.
-        g.setColor(new Color(210, 196, 160));
-        Path2D left = new Path2D.Double();
-        left.moveTo(middle - 9, 30);
-        left.quadTo(middle - 26, 26, middle - 25, 8);
-        left.quadTo(middle - 18, 22, middle - 8, 24);
-        left.closePath();
-        Path2D right = new Path2D.Double();
-        right.moveTo(middle + 9, 30);
-        right.quadTo(middle + 26, 26, middle + 25, 8);
-        right.quadTo(middle + 18, 22, middle + 8, 24);
-        right.closePath();
-        g.fill(left);
-        g.fill(right);
-        g.setColor(outline);
-        g.setStroke(new BasicStroke(1.5f));
-        g.draw(left);
-        g.draw(right);
-        // The carved face: brow, glowing eyes, open mouth.
-        g.setColor(new Color(60, 34, 16));
-        g.fillRect(middle - 9, 32, 18, 3);
-        g.setColor(new Color(255, 120, 40));
-        g.fillOval(middle - 8, 37, 6, 5);
-        g.fillOval(middle + 2, 37, 6, 5);
-        g.setColor(new Color(40, 20, 10));
-        g.fillRoundRect(middle - 6, 47, 12, 12, 4, 4);
-        g.setColor(new Color(230, 220, 190));
-        g.fillRect(middle - 5, 48, 2, 3);
-        g.fillRect(middle - 1, 48, 2, 3);
-        g.fillRect(middle + 3, 48, 2, 3);
-        g.dispose();
-        return image;
-    }
-
-    // How far above its feet the top of its picture is (for its small life bar; the horn tips
-    // start a little below the picture's top).
+    // How far above its feet the top of the standing model is (its small life bar, its name plate's
+    // hover box).
     public int getHeadHeight() {
-        return FOOT_Y - (int) Math.round(8 * SCALE);
+        return idle.getTallestHeadHeight();
+    }
+
+    // How far left or right of its feet the standing model reaches (its hover box), measured once.
+    public int getHalfWidth() {
+        if (halfWidth < 0) {
+            int[] sides = idle.getOpaqueSides(FACING, 0);
+            halfWidth = sides == null ? FOOTPRINT_WIDTH / 2
+                    : Math.max(idle.getAnchorX() - sides[0], sides[1] - idle.getAnchorX());
+        }
+        return halfWidth;
     }
 
     // Updates of its time left, and seconds.
