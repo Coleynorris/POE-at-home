@@ -234,15 +234,16 @@ paused.
 
 0. Playtest bugs first (user, 2026-11-29): C11, C10, C12.
 1. The other classes (user, 2026-11-29): G07, before everything below.
-2. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
-3. The Strand: C01, C02, C09.
-4. Town systems: D06, D07, D08, D09, D10, D11, D12.
-5. Items: E02, E03, E04, E05, E06.
-6. Gems from the act's quests and Nessa's shop: F04, F06, F07, F08, F09, F10, F11, F12, F13, F16, F17.
-7. Screens: G01, G02, G03, G04, G05, G06.
-8. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
-9. QA against the real game, only once 1–8 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
-   QA05, QA06, QA07, QA08. When these are done the loop stops.
+2. Real game art for totems and skill effects (user, 2026-12-01): F18, T02, F19, F20.
+3. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
+4. The Strand: C01, C02, C09.
+5. Town systems: D06, D07, D08, D09, D10, D11, D12.
+6. Items: E02, E03, E04, E05, E06.
+7. Gems from the act's quests and Nessa's shop: F04, F06, F07, F08, F09, F10, F11, F12, F13, F16, F17.
+8. Screens: G01, G02, G03, G04, G05, G06.
+9. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
+10. QA against the real game, only once 1–9 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
+    QA05, QA06, QA07, QA08. When these are done the loop stops.
 
 ## Steps (to do)
 
@@ -827,6 +828,47 @@ target and the same use with one fitting support linked.
     test on Fireball first and report).
   - Matches when: before and after screenshots of Fireball in flight and on impact.
   - Needs: nothing.
+- [ ] F18 [ART] The Decoy Totem's own model from the game files (user, 2026-12-01)
+  - Game: the totem is a 3D model that rises out of the ground when placed, idles, and sinks back when its
+    time runs out or it dies. Today `Totem.java` draws its own carved pole (the project's drawing).
+  - Values: the totem monster is T:monstervarieties r2344 `Metadata/Monsters/Totems/TauntTotem`; follow its
+    `.ao` / `.aoc` to the model (`.sm` / `.smd`) and rig (`.ast`) under `art/models/...` and its animations
+    (**UNVERIFIED** paths: log the ones found). Render it with the Blender pipeline as Hillock was
+    (`make_sprites.py` / `render_frames.py`, same camera and scale as the monsters), every animation it has
+    (rise, idle, sink or death), in the directions the game shows. The skill's own ground effects
+    (`metadata/effects/spells/warcry_new/decoytotem.ao`, `decoytotem_circ.pet`, `decoytotem_midline.pet`)
+    come with F20. Keep its life, time limit and taunt as they are. The Grinning Totem (M16) can reuse the
+    script later.
+  - Matches when: screenshots of the totem rising, standing and sinking next to the Marauder, beside the
+    old drawing; its height against the player matches the real game (W:Decoy_Totem picture or video,
+    measured and logged in `notes.txt`); the frame time stays under the limit with two totems up.
+  - Needs: F08.
+- [ ] F19 Skill effects played from the game's particle data: Fireball, Heavy Strike, Ground Slam (user, 2026-12-01)
+  - Game: each skill's effect is a set of particle emitters (`.pet`), trails (`.trl`) and models, joined by
+    the skill's effect file (`.ao` / `.epk`). Today the project uses the game's textures (F17) but moves,
+    sizes and colours them with numbers tuned by eye (`GroundSlamArt` and the others).
+  - Values: the emitter data T02 exports for each of the three skills (e.g. `metadata/particles/groundslam.pet`,
+    `groundslammiddle.pet`, `ground_slam_shocksmoke.pet`; Fireball's and Heavy Strike's from their `.ao`).
+    One Java particle player reads `resources/poe/skills/<skill>/<skill>_particles.txt` and plays every
+    emitter as the file says (count, rate, lifetime, speed, direction, gravity, size and colour over life,
+    rotation, blending, texture and its frames); the eye-tuned numbers go away. Anything the game does that
+    the player can't do yet (3D models in the effect, a curve type it doesn't read) is listed in `notes.txt`.
+  - Matches when: before and after screenshots of each skill at the same moments (Fireball in flight and on
+    impact; Heavy Strike's hit; Ground Slam at +0, +250 and +600 ms) next to the real game's (videos already
+    used by spec 082 and F17); `notes.txt` lists each emitter with the values read; the frame time stays
+    under the limit with three Ground Slams at once.
+  - Needs: T02, F17.
+- [ ] F20 The other skills' effects from the game's particle data (user, 2026-12-01)
+  - Game: as F19, for every other skill the player can use in scope: Molten Strike, Leap Slam, Shield Charge,
+    Enduring Cry, Intimidating Cry, Decoy Totem (its circle and line), Steelskin, Vigilant Strike, Shield
+    Crush, Vitality's aura, and the supports that change the look (Melee Splash, Added Fire Damage,
+    Flamewood). One spec may cover a few skills; split it if a run gets too large.
+  - Values: each skill's `.ao` / `.epk` and the `.pet` / `.trl` files it names, exported by T02. Effect parts
+    that are 3D models (`art/models/effects/...`, e.g. spikes or rocks) are rendered with the Blender
+    pipeline into sprite sheets, as `[ART]` work, and played at the time the effect file gives.
+  - Matches when: one screenshot per skill at its main moment next to the real game's (W:<Skill> video or
+    picture), and `notes.txt` lists the files and emitters used per skill.
+  - Needs: F19.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
@@ -1242,6 +1284,22 @@ Rules for every item of this phase:
     drawn at a fixed scale) and writes one PNG; no un-rotation (D16).
   - Matches when: two overlapping halves cut from `C:\Projects\poe-extract\map_screenshot.png` join back to
     a picture equal to the original within 2 px, and `overlay_to_map.py` gives the same 455×300 grid.
+  - Needs: nothing.
+- [ ] T02 Read the game's particle effect files (`.pet`, `.trl`, `.ao` / `.epk`) (user, 2026-12-01)
+  - Game: about 40,000 `.pet` files (`C:\Projects\poe-extract\outll_files.txt`) describe the particle
+    emitters of every effect; `.trl` the trails; a skill's `.ao` / `.epk` says which of them it plays,
+    where (bone or point) and when.
+  - Values: extract the raw files with `poe_data_tools.exe` (PoE closed) and write a script
+    `C:\Projects\poe-extract\scripts\export_particles.py <effect .ao or .pet> <out file>` that writes a plain
+    text file the Java code reads: per emitter its texture (and flip-book frames), blending, count / rate,
+    lifetime, speed, direction / spread, gravity, size, rotation and colour / alpha over life (the curves as
+    key points), and its start time and position from the `.ao` / `.epk`. **UNVERIFIED** how the files are
+    stored (believed to be UTF-16 text with a version line, curves as key lists): test on
+    `metadata/particles/groundslam.pet` first and log the format found in GAME_DATA.md. Fields not
+    understood are kept by name in the output, not dropped. The textures it names are dumped to PNG as
+    `export_effect_art.py` does.
+  - Matches when: the script runs on Fireball's, Heavy Strike's and Ground Slam's effects and `notes.txt`
+    shows each emitter's values next to the raw file lines they came from; GAME_DATA.md documents the format.
   - Needs: nothing.
 
 ### Phase S — Saving, sound, last checks
