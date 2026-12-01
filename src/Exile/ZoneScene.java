@@ -2233,6 +2233,14 @@ public class ZoneScene extends Scene {
             // Shift + J (testing): the scenarios' sample items into the stash instead.
             if (gamePad.isStandStillPressed()) {
                 StartingKit.fillStash(stash);
+            } else if (gamePad.isMoveItemPressed()) {
+                // Ctrl + J (testing): one of every skill and support gem; what doesn't fit the bag
+                // lands at the player's feet.
+                for (Item gem : StartingKit.allGems()) {
+                    if (!player.getInventory().add(gem)) {
+                        dropAtFeet(gem);
+                    }
+                }
             } else {
                 StartingKit.giveTesting(player);
             }
@@ -4339,7 +4347,7 @@ public class ZoneScene extends Scene {
         String[] entries = gamePad.isHelpPressed() ? new String[] {
                 "Left click (hold): move, or attack the monster clicked", "Shift: attack in place",
                 "Space: attack", "H: hurt (test)", skillKeyNames() + ": skills", "1-5: flasks", "C: character",
-                "I: inventory", "P: passive tree", "M: minimap", "Tab: overlay map", "T / J: test item / kit", "N: +1 level (test)",
+                "I: inventory", "P: passive tree", "M: minimap", "Tab: overlay map", "T / J: test item / kit", "Ctrl+J: every gem (test)", "N: +1 level (test)",
                 "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: close / menu",
                 "U: world panel", "V: quest tracker", "Y: UI test panel"}
                 : new String[] {"Click: move / attack", "Space: attack", skillKeyNames() + ": skills",

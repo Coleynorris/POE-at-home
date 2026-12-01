@@ -90,6 +90,18 @@ public final class StartingKit {
         player.refreshSkills();
     }
 
+    // Testing (Ctrl + J, not a game feature): one gem of every GemType, skills then supports in
+    // the enum's order, requirements not enforced so each can be tried at once.
+    public static List<Item> allGems() {
+        List<Item> gems = new java.util.ArrayList<>();
+        for (GemType type : GemType.values()) {
+            Item item = ItemGenerator.gem(type);
+            item.ignoreRequirements();
+            gems.add(item);
+        }
+        return gems;
+    }
+
     // Testing (Shift + J, not a game feature: the stash starts empty): the stash scenarios'
     // sample items put in the stash's first free spots: a body armour, a shield, a sword, a
     // ring, a stack of Scrolls of Wisdom and a Portal Scroll.
