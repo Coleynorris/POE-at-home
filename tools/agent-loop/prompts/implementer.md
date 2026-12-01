@@ -22,8 +22,14 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
      existing folder such as `resources/poe/ui/hud`)
    - any other script in `C:/Projects/poe-extract/scripts` (each prints its usage when run
      without arguments; GAME_DATA.md lists what each does), run the same way:
-     `python -X utf8 C:/Projects/poe-extract/scripts/<script>.py ...`. The sprite scripts
-     call Blender themselves (`C:\Program Files (x86)\Steam\steamapps\common\Blenderlender.exe`).
+     `python -X utf8 C:/Projects/poe-extract/scripts/<script>.py ...`.
+     **A script you write during this feature** (a new exporter the spec asks for) is not
+     allowed by that form: the permission list only knows the scripts that existed when the
+     loop started. Run it, and any script that gets "requires approval", through the runner,
+     which is always allowed: `python -X utf8 tools/agent-loop/run-script.py <script>.py ...`
+     (a bare file name from `C:/Projects/poe-extract/scripts`, then the script's own arguments).
+     Never write a stand-in copy of a script in Java or elsewhere because it "could not run".
+     The sprite scripts call Blender themselves (`C:\Program Files (x86)\Steam\steamapps\common\Blenderlender.exe`).
    - extract game textures and files: `C:/Projects/poe-extract/tool/poe_data_tools.exe -p 1
      --steam "C:\Program Files (x86)\Steam\steamapps\common\Path of Exile" dump-art
      C:/Projects/poe-extract/out/icons <path in the game, e.g. art/2ditems/flasks/sprint.dds>`
@@ -31,7 +37,8 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
    - cut a piece out of an extracted PNG (and lay layers on top, or scale it):
      `python -X utf8 C:/Projects/poe-extract/scripts/crop.py <in.png> <out.png> <x> <y> <w> <h> [--over <png> <x> <y>] [--scale <w> <h>]`
    - `C:\Projects\poe-extract` is open to you: read anything there, and write new files
-     under its `out` folder (and only there). Never delete, move or overwrite files that are
+     under its `out` folder (and only there; the one exception is a new script the spec asks
+     for, which goes in its `scripts` folder). Never delete, move or overwrite files that are
      already in `C:\Projects\poe-extract` (it has no git history; a lost file is lost). To put
      a picture into the game, copy or cut it into `resources/poe/...` in the repo. Don't
      write throwaway Python scripts to run: use the scripts above, or add a cut you need to

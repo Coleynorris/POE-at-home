@@ -93,6 +93,55 @@ topologies, weapontypes, words, worldareas.
   | `make_doodad_sprites.py`, `render_doodads.py` | decoration .obj files into sprites (Blender) |
   | `trim_sheet.py`, `splice_sheets.py` | crop / join sprite sheets |
   | `make_blend.py`, `blender_check.py` | Blender helpers for checking exports |
+  | `export_particles.py <effect file>... <out file>` | a skill's particle effect files into one text file (below) |
+
+## Particle effect files
+A skill's look is a set of emitters (`.pet`), trails (`.trl`) and models, tied together by its effect file
+(`.ao`, or `.epk` for newer ones). `export_particles.py` follows that chain from the effect file(s) given
+(`translate` to JSON; every visited file logged, never twice; depth 8 at most), reads each emitter's `.mat`
+(`extract`) for its texture, tint and shader graphs, dumps the textures (`dump-art`) next to the out file as
+PNG, and writes one plain UTF-8 text file per skill: `resources/poe/skills/<skill>/<skill>_particles.txt`.
+`--trace <file.pet>#<index>` prints each value next to the raw line it came from (`--trace-out <file>` also
+appends it to a file: `resources/poe/skills/particle_trace.txt`); `--read <file>` and `--check-doc
+GAME_DATA.md` parse a file / the example below with the script's own reader. The tool's output is kept in
+`X\out\t02\<skill>` (json/, raw/, png/), so a second run does not call the tool again.
+
+Which start files the three exported skills use, and what is **unverified**: the Fireball's come from
+`projectiles` r0; Ground Slam's impact is `miscanimated` r367 `GroundSlamImpact`, but no table row says
+which effect the Marauder's skill plays (unverified); Heavy Strike's `heavy_strike_onehand.epk` is `melee` r35
+MeleeTrailsKey3, taken for a one-hand mace by the slots' order, which the table does not name (unverified).
+Each file's `note` lines repeat this.
+
+Format: one `key value` per line; `#` starts a comment. The header holds `skill`, `writer` (the program that
+wrote the file), `from` (start files), `note`, `visited <ao|epk|pet|trl|mat> <path>`, `unread <what> <path> <why>` (missing files, `.epk` features,
+fields not read) and `count <what> <n>`. Then one block per emitter (`emitter` ... `end`) or trail
+(`trail` ... `end`): `source` (game file) and `index` (0 = first in the file), `material`, `texture` (the PNG
+next to the file, `-` if none) and `texture_game`, `tint r g b` (the material's RGB multiplier), `graph`
+(shader graph names), `mesh` / `unread mesh|distortion ...` (emitters not drawable as a flat picture),
+`type`, `frames <columns> <rows>` (flip-book), `blend`, `lifetime` and `emitter_duration` (seconds), `rate`
+(particles per second), `speed`, `speed_up`, `spread` (cone, radians), `gravity` (up acceleration), `size`,
+`rotation_speed`, `stretch`, `opacity`, and `colour t r g b` / `alpha t a` (also `emit_` ones: over the
+emitter's life). Curves are written one key point per line, `<key> <time> <value...> [interpolation]`, with
+time from 0 (birth) to 1 (end of life); older files give 7 evenly spaced points and `AARRGGBB` colours, newer
+ones `"Linear"` / `"Smooth"` points; trail curves given in seconds are divided by the trail's `lifetime`.
+Sizes and speeds are in the game's world units. Each `start <time s> <animation> <bone group> [end=<s>]
+[attach=<point>] <file naming it>` says when the effect file plays the emitter (`start 0 - - -`: the `.pet`
+was given directly), followed by `bone <group> <bones...>`. A field the script does not read is kept as
+`raw <name> <value>`. Example (the Fireball's flame, shortened):
+```
+emitter
+source metadata/particles/fireball_new2/point.pet
+texture fire_bits_2x2_dxt5.png
+frames 2 2
+blend AlphaTest
+lifetime 0.5
+size 0 23.495 Linear
+size 1 73.2492 Smooth
+alpha 1 0.111842 Smooth
+raw priority Cosmetic
+start 0 fireball midline metadata/effects/spells/fireball/fireball_new2.ao
+end
+```
 
 ## Real gameplay frames (QA items, and any look that no wiki picture shows)
 `python -X utf8 tools/agent-loop/video-frames.py search "<query>"` lists YouTube videos;

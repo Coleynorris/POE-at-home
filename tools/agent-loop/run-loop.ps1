@@ -374,6 +374,9 @@ foreach ($shell in 'Bash', 'PowerShell') {
         "${shell}(python -X utf8 C:/Projects/poe-extract/scripts/lookup.py:*)",
         "${shell}(python -X utf8 C:/Projects/poe-extract/scripts/cut_ui_piece.py:*)",
         "${shell}(python -X utf8 tools/agent-loop/video-frames.py:*)", "${shell}(python -X utf8 tools/agent-loop/web-cache.py:*)",
+        # Any pipeline script by name, including one written during this run (the per-script rules
+        # below only know the scripts that existed when the loop started).
+        "${shell}(python -X utf8 tools/agent-loop/run-script.py:*)", "${shell}(python tools/agent-loop/run-script.py:*)",
         "${shell}(git status:*)", "${shell}(git diff:*)", "${shell}(git log:*)", "${shell}(git show:*)")
 }
 $implementerTools += @('Bash(ls:*)', 'Bash(cat:*)', 'PowerShell(Get-ChildItem:*)', 'PowerShell(Get-Content:*)')

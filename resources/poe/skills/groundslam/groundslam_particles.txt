@@ -1,0 +1,1896 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill groundslam
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/groundslam/rig.ao
+from metadata/particles/groundslam.pet
+from metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+note rig.ao: the older Ground Slam effect (animation Str_groundslam_maul, skin groundslam.sm)
+note groundslam.pet: named by the spec, not by rig.ao, so exported on its own (start - -)
+note the current impact: T:miscanimated r367 GroundSlamImpact = ground_slam_02/groundslam_impact.ao
+note ground_slam_new/groundslam_impact.ao is T:miscanimated r1314 CoralSlamImpact and r3905 AfflictionDemonPhysSlam1 (monsters), not exported
+note which row the Marauder's skill plays is not in the dumped tables (no melee row for ground_slam): unverified
+visited ao metadata/effects/spells/groundslam/rig.ao
+visited pet metadata/particles/groundslam.pet
+visited ao metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+visited pet metadata/particles/groundslamsteam.pet
+visited pet metadata/particles/shockwave_smokewavefire2.pet
+visited pet metadata/particles/ground_slam_shocksmoke.pet
+visited pet metadata/particles/shockwave_smokewavefire.pet
+visited pet metadata/particles/shockwave_smokewave.pet
+visited pet metadata/particles/groundslammiddle2.pet
+visited pet metadata/particles/groundslammiddle.pet
+visited pet metadata/particles/shockwave_smokewavewhite.pet
+visited pet metadata/particles/ground_slam_2/wave.pet
+visited pet metadata/particles/ground_slam_2/ground_slam.pet
+visited pet metadata/particles/ground_slam_2/ground_slam_dust_ring.pet
+visited mat art/particles/cleavedistortiontest2.mat
+visited mat art/particles/distortion/warp_cirlce_3d.mat
+visited mat art/particles/fireball_flame.mat
+visited mat art/particles/fireball_flameblur.mat
+visited mat art/particles/fireball_smoke_explosion_colored.mat
+visited mat art/particles/fireball_smoke_idle.mat
+visited mat art/particles/ground_slam_2/debris_rock_prtcl.mat
+visited mat art/particles/ground_slam_2/dirt_charge.mat
+visited mat art/particles/ground_slam_2/dust_particles.mat
+visited mat art/particles/ground_slam_2/flash1.mat
+visited mat art/particles/ground_slam_2/round_shockwave.mat
+visited mat art/particles/novafire10.mat
+visited mat art/particles/novafire9.mat
+visited mat art/particles/smoke5.mat
+visited mat art/particles/smoke_velocity.mat
+visited mat art/particles/warp_cirlce.mat
+count emitters 18
+count trails 0
+count raw 59
+count mesh 4
+count distortion 3
+count unknown_curve 0
+count epk_unread 0
+count textures_named 16
+count textures_found 16
+
+emitter
+source metadata/particles/groundslam.pet
+index 0
+material Art/particles/smoke5.mat
+texture smoke5.png
+texture_game Art/particles/smoke5.dds
+graph BasicColour
+type CircleEmitter
+frames 1 1
+blend AdditiveBlend
+locked_to_parent 1
+spread 0 1
+lifetime 1
+infinite 0
+rate 0 383.836
+rate 0.166667 383.836
+rate 0.333333 383.836
+rate 0.5 383.836
+rate 0.666667 383.836
+rate 0.833333 383.836
+rate 1 383.836
+opacity 0 0.608696
+opacity 0.166667 0.495652
+opacity 0.333333 0.347826
+opacity 0.5 0.217391
+opacity 0.666667 0.104348
+opacity 0.833333 0.0434783
+opacity 1 0
+speed 0 612.742
+speed 0.166667 272.066
+speed 0.333333 74.8797
+speed 0.5 61.8362
+speed 0.666667 53.1406
+speed 0.833333 54.8797
+speed 1 61.8362
+speed_variance 89.9437
+speed_up 0 494.783
+speed_up 0.166667 87.3146
+speed_up 0.333333 17.463
+speed_up 0.5 -29.1049
+speed_up 0.666667 -55.932
+speed_up 0.833333 -55.932
+speed_up 1 21.5123
+speed_up_variance 0
+size 0 0
+size 0.166667 80.0614
+size 0.333333 117.299
+size 0.5 139.642
+size 0.666667 150.813
+size 0.833333 161.985
+size 1 169.432
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - -
+end
+emitter
+source metadata/particles/shockwave_smokewavefire2.pet
+index 0
+material Art/particles/fireball_flame.mat
+texture fireball_flame.png
+texture_game Art/particles/fireball_flame.dds
+graph BasicColour
+graph DisableLighting
+graph IndirectLightMult
+graph HDR
+type LineEmitter
+frames 1 1
+blend AdditiveBlend
+raw lock_flat 0
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+locked_to_parent 0
+spread 0 1.66504
+lifetime 1
+infinite 0
+rate 0 95.652
+rate 0.166667 36.5218
+rate 0.333333 17.3913
+rate 0.5 17.3913
+rate 0.666667 12.1739
+rate 0.833333 6.9566
+rate 1 3.4783
+opacity 0 0
+opacity 0.166667 0.173913
+opacity 0.333333 0.26087
+opacity 0.5 0.243478
+opacity 0.666667 0.173913
+opacity 0.833333 0.0521739
+opacity 1 0
+speed 0 90.718
+speed 0.166667 13.6698
+speed 0.333333 4.98138
+speed 0.5 4.98138
+speed 0.666667 4.98138
+speed 0.833333 4.98138
+speed 1 4.98138
+speed_variance 21.7081
+speed_up 0 46.3287
+speed_up 0.166667 81.9662
+speed_up 0.333333 103.349
+speed_up 0.5 115.063
+speed_up 0.666667 124.731
+speed_up 0.833333 123.802
+speed_up 1 132.54
+speed_up_variance 13.0452
+size 0 20.4348
+size 0.166667 30
+size 0.333333 33.4783
+size 0.5 32.6087
+size 0.666667 26.087
+size 0.833333 18.6358
+size 1 9.13043
+size_variance 11.3043
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 3.56522
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.406964 Str_groundslam_maul cracksteam metadata/effects/spells/groundslam/rig.ao
+bone cracksteam joint34 joint33 root joint22 joint23 joint18 joint19 joint20
+start 0.529611 Str_groundslam_maul root metadata/effects/spells/groundslam/rig.ao
+bone root root root
+end
+emitter
+source metadata/particles/ground_slam_shocksmoke.pet
+index 0
+material art/particles/smoke_velocity.mat
+texture smoke_velocity.png
+texture_game Art/particles/smoke_velocity.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1.07826
+stretch 0.333333 1.18261
+stretch 0.5 1.23478
+stretch 0.666667 1.30435
+stretch 0.833333 1.4087
+stretch 1 1.53043
+stretch_variance 0
+face XYLock
+locked_to_parent 0
+spread 0 0.219911
+lifetime 0.66
+infinite 0
+rate 0 52.1739
+rate 0.166667 52.1739
+rate 0.333333 52.1739
+rate 0.5 52.1739
+rate 0.666667 52.1739
+rate 0.833333 52.1739
+rate 1 52.1739
+opacity 0 0
+opacity 0.166667 0.0373226
+opacity 0.333333 0.100991
+opacity 0.5 0.11466
+opacity 0.666667 0.0938125
+opacity 0.833333 0.0387163
+opacity 1 0
+speed 0 955.263
+speed 0.166667 955.263
+speed 0.333333 837.737
+speed 0.5 654.071
+speed 0.666667 377.703
+speed 0.833333 138.184
+speed 1 82.9103
+speed_variance 13.3811
+speed_up 0 36.9565
+speed_up 0.166667 36.9565
+speed_up 0.333333 36.9565
+speed_up 0.5 36.9565
+speed_up 0.666667 36.9565
+speed_up 0.833333 36.9565
+speed_up 1 36.9565
+speed_up_variance 0
+size 0 347.826
+size 0.166667 378.261
+size 0.333333 386.957
+size 0.5 400
+size 0.666667 408.696
+size 0.833333 404.348
+size 1 417.391
+size_variance 79.4552
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.434497 Str_groundslam_maul snoke_wave metadata/effects/spells/groundslam/rig.ao
+bone snoke_wave joint_41 root
+end
+emitter
+source metadata/particles/ground_slam_shocksmoke.pet
+index 1
+material Art/particles/cleavedistortiontest2.mat
+texture cleavedistortiontest2.png
+texture_game Art/particles/cleavedistortiontest2.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1.07826
+stretch 0.333333 1.18261
+stretch 0.5 1.23478
+stretch 0.666667 1.30435
+stretch 0.833333 1.4087
+stretch 1 1.53043
+stretch_variance 0
+face XYLock
+locked_to_parent 0
+spread 0 0.219911
+lifetime 0.66
+infinite 0
+rate 0 52.1739
+rate 0.166667 52.1739
+rate 0.333333 52.1739
+rate 0.5 52.1739
+rate 0.666667 52.1739
+rate 0.833333 52.1739
+rate 1 52.1739
+opacity 0 0.0899365
+opacity 0.166667 0.0795935
+opacity 0.333333 0.0762675
+opacity 0.5 0.0899365
+opacity 0.666667 0.0690885
+opacity 0.833333 0.0139925
+opacity 1 0
+speed 0 955.263
+speed 0.166667 955.263
+speed 0.333333 837.737
+speed 0.5 654.071
+speed 0.666667 377.703
+speed 0.833333 138.184
+speed 1 82.9103
+speed_variance 13.3811
+speed_up 0 36.9565
+speed_up 0.166667 36.9565
+speed_up 0.333333 36.9565
+speed_up 0.5 36.9565
+speed_up 0.666667 36.9565
+speed_up 0.833333 36.9565
+speed_up 1 36.9565
+speed_up_variance 0
+size 0 347.826
+size 0.166667 378.261
+size 0.333333 386.957
+size 0.5 400
+size 0.666667 408.696
+size 0.833333 404.348
+size 1 417.391
+size_variance 79.4552
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.434497 Str_groundslam_maul snoke_wave metadata/effects/spells/groundslam/rig.ao
+bone snoke_wave joint_41 root
+end
+emitter
+source metadata/particles/shockwave_smokewavefire.pet
+index 0
+material Art/particles/fireball_flameblur.mat
+texture fireball_flameblur.png
+texture_game Art/particles/fireball_flameblur.dds
+graph BasicColour
+graph DisableLighting
+graph IndirectLightMult
+graph HDR
+type LineEmitter
+frames 1 1
+blend AdditiveBlend
+raw lock_flat 0
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+locked_to_parent 0
+spread 0 1.66504
+lifetime 0.8
+infinite 0
+rate 0 99.1302
+rate 0.166667 40
+rate 0.333333 20.8695
+rate 0.5 20.8695
+rate 0.666667 15.6521
+rate 0.833333 10.4348
+rate 1 6.9565
+opacity 0 0
+opacity 0.166667 0.173913
+opacity 0.333333 0.26087
+opacity 0.5 0.243478
+opacity 0.666667 0.173913
+opacity 0.833333 0.0521739
+opacity 1 0
+speed 0 90.718
+speed 0.166667 13.6698
+speed 0.333333 4.98138
+speed 0.5 4.98138
+speed 0.666667 4.98138
+speed 0.833333 4.98138
+speed 1 4.98138
+speed_variance 21.7081
+speed_up 0 46.3287
+speed_up 0.166667 81.9662
+speed_up 0.333333 103.349
+speed_up 0.5 115.063
+speed_up 0.666667 124.731
+speed_up 0.833333 123.802
+speed_up 1 132.54
+speed_up_variance 13.0452
+size 0 85.6777
+size 0.166667 95.2429
+size 0.333333 89.8363
+size 0.5 77.0025
+size 0.666667 52.3222
+size 0.833333 37.5141
+size 1 18.757
+size_variance 11.3043
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 3.56522
+emitter_duration 0.5
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.485012 Str_groundslam_maul cracksteam metadata/effects/spells/groundslam/rig.ao
+bone cracksteam joint34 joint33 root joint22 joint23 joint18 joint19 joint20
+start 0.551911 Str_groundslam_maul line metadata/effects/spells/groundslam/rig.ao
+bone line joint38 joint39
+start 0.557485 Str_groundslam_maul root metadata/effects/spells/groundslam/rig.ao
+bone root root root
+start 0.557485 Str_groundslam_maul cracksteam metadata/effects/spells/groundslam/rig.ao
+bone cracksteam joint34 joint33 root joint22 joint23 joint18 joint19 joint20
+start 0.646683 Str_groundslam_maul cracksteam metadata/effects/spells/groundslam/rig.ao
+bone cracksteam joint34 joint33 root joint22 joint23 joint18 joint19 joint20
+end
+emitter
+source metadata/particles/shockwave_smokewave.pet
+index 0
+material Art/particles/fireball_smoke_explosion_colored.mat
+texture fireball_smoke_explosion_colored.png
+texture_game Art/particles/fireball_smoke_explosion_colored.dds
+graph BasicColour
+type LineEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 1.66504
+lifetime 2
+infinite 0
+rate 0 13.913
+rate 0.166667 34.783
+rate 0.333333 40
+rate 0.5 40
+rate 0.666667 31.304
+rate 0.833333 22.165
+rate 1 13.913
+opacity 0 0.069565
+opacity 0.166667 0.173913
+opacity 0.333333 0.2
+opacity 0.5 0.147826
+opacity 0.666667 0.113043
+opacity 0.833333 0.0521739
+opacity 1 0
+speed 0 142.912
+speed 0.166667 23.5171
+speed 0.333333 4.98138
+speed 0.5 4.98138
+speed 0.666667 4.98138
+speed 0.833333 4.98138
+speed 1 4.98138
+speed_variance 21.7081
+speed_up 0 166.688
+speed_up 0.166667 52.9325
+speed_up 0.333333 15.9441
+speed_up 0.5 7.24731
+speed_up 0.666667 4.3484
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 13.0452
+size 0 0
+size 0.166667 12.479
+size 0.333333 18.4197
+size 0.5 23.4851
+size 0.666667 28.5505
+size 0.833333 31.774
+size 1 34.0764
+size_variance 9.20984
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.869565
+emitter_duration 1.5
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.518461 Str_groundslam_maul cracksteam metadata/effects/spells/groundslam/rig.ao
+bone cracksteam joint34 joint33 root joint22 joint23 joint18 joint19 joint20
+end
+emitter
+source metadata/particles/groundslammiddle2.pet
+index 0
+material Art/particles/novafire9.mat
+texture novafire9.png
+texture_game Art/particles/novafire9.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+locked_to_parent 0
+spread 0 1
+lifetime 0.6
+infinite 0
+rate 0 242.251
+rate 0.166667 242.251
+rate 0.333333 242.251
+rate 0.5 242.251
+rate 0.666667 242.251
+rate 0.833333 242.251
+rate 1 242.251
+opacity 0 0.121739
+opacity 0.166667 0.2
+opacity 0.333333 0.243478
+opacity 0.5 0.104348
+opacity 0.666667 0.0608696
+opacity 0.833333 0.0173913
+opacity 1 0
+speed 0 -1.30435
+speed 0.166667 -1.30435
+speed 0.333333 -1.30435
+speed 0.5 -1.30435
+speed 0.666667 -1.30435
+speed 0.833333 -1.30435
+speed 1 -1.30435
+speed_variance 21.7391
+speed_up 0 33.4783
+speed_up 0.166667 33.4783
+speed_up 0.333333 33.4783
+speed_up 0.5 33.4783
+speed_up 0.666667 33.4783
+speed_up 0.833333 33.4783
+speed_up 1 33.4783
+speed_up_variance 8.26087
+size 0 0
+size 0.166667 88.4143
+size 0.333333 151.281
+size 0.5 202.718
+size 0.666667 245.582
+size 0.833333 274.158
+size 1 291.304
+size_variance 27.5237
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 0.501961 0.25098
+colour 0.833333 1 0 0
+colour 1 1 0.501961 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.529611 Str_groundslam_maul root metadata/effects/spells/groundslam/rig.ao
+bone root root root
+end
+emitter
+source metadata/particles/groundslammiddle2.pet
+index 1
+material Art/particles/warp_cirlce.mat
+texture warp_cirlce.png
+texture_game Art/particles/warp_cirlce.dds
+graph BasicColour
+graph Shimmer
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+locked_to_parent 0
+spread 0 1
+lifetime 0.6
+infinite 0
+rate 0 242.251
+rate 0.166667 242.251
+rate 0.333333 242.251
+rate 0.5 242.251
+rate 0.666667 242.251
+rate 0.833333 242.251
+rate 1 242.251
+opacity 0 0.204113
+opacity 0.166667 0.288573
+opacity 0.333333 0.288573
+opacity 0.5 0.190036
+opacity 0.666667 0.147806
+opacity 0.833333 0.0914987
+opacity 1 0
+speed 0 -1.30435
+speed 0.166667 -1.30435
+speed 0.333333 -1.30435
+speed 0.5 -1.30435
+speed 0.666667 -1.30435
+speed 0.833333 -1.30435
+speed 1 -1.30435
+speed_variance 21.7391
+speed_up 0 33.4783
+speed_up 0.166667 33.4783
+speed_up 0.333333 33.4783
+speed_up 0.5 33.4783
+speed_up 0.666667 33.4783
+speed_up 0.833333 33.4783
+speed_up 1 33.4783
+speed_up_variance 8.26087
+size 0 38.8648
+size 0.166667 127.279
+size 0.333333 190.146
+size 0.5 241.583
+size 0.666667 284.447
+size 0.833333 313.023
+size 1 330.169
+size_variance 27.5237
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 0.501961 0.25098
+colour 0.833333 1 0 0
+colour 1 1 0.501961 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.529611 Str_groundslam_maul root metadata/effects/spells/groundslam/rig.ao
+bone root root root
+end
+emitter
+source metadata/particles/groundslammiddle.pet
+index 0
+material Art/particles/novafire10.mat
+texture novafire10.png
+texture_game Art/particles/novafire10.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+raw lock_flat 0
+rotation_lock 0
+stretch 0 0
+stretch 0.166667 0
+stretch 0.333333 0
+stretch 0.5 0
+stretch 0.666667 0
+stretch 0.833333 0
+stretch 1 0
+stretch_variance 0
+locked_to_parent 0
+spread 0 1
+lifetime 0.2
+infinite 0
+rate 0 1500.05
+rate 0.166667 1500.05
+rate 0.333333 1500.05
+rate 0.5 1500.05
+rate 0.666667 1500.05
+rate 0.833333 1500.05
+rate 1 1500.05
+opacity 0 0.173913
+opacity 0.166667 0.486957
+opacity 0.333333 0.530435
+opacity 0.5 0.408696
+opacity 0.666667 0.0869565
+opacity 0.833333 0.0521739
+opacity 1 0
+speed 0 -1.30435
+speed 0.166667 -1.30435
+speed 0.333333 -1.30435
+speed 0.5 -1.30435
+speed 0.666667 -1.30435
+speed 0.833333 -1.30435
+speed 1 -1.30435
+speed_variance 21.7391
+speed_up 0 36.9565
+speed_up 0.166667 36.9565
+speed_up 0.333333 36.9565
+speed_up 0.5 36.9565
+speed_up 0.666667 36.9565
+speed_up 0.833333 36.9565
+speed_up 1 36.9565
+speed_up_variance 2.17391
+size 0 0
+size 0.166667 60.9159
+size 0.333333 114.522
+size 0.5 148.635
+size 0.666667 173.001
+size 0.833333 190.058
+size 1 199.804
+size_variance 27.5237
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 0.501961 0.25098
+colour 0.833333 1 0 0
+colour 1 1 0.501961 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.535186 Str_groundslam_maul root metadata/effects/spells/groundslam/rig.ao
+bone root root root
+end
+emitter
+source metadata/particles/shockwave_smokewavewhite.pet
+index 0
+material Art/particles/fireball_smoke_idle.mat
+texture fireball_smoke_idle.png
+texture_game Art/particles/fireball_smoke_idle.dds
+graph BasicColour
+graph IndirectLightMult
+type LineEmitter
+frames 1 1
+blend AlphaBlend
+raw lock_flat 0
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+locked_to_parent 0
+spread 0 1.66504
+lifetime 2
+infinite 0
+rate 0 27.826
+rate 0.166667 48.696
+rate 0.333333 53.913
+rate 0.5 53.913
+rate 0.666667 45.217
+rate 0.833333 36.078
+rate 1 27.826
+opacity 0 0
+opacity 0.166667 0.173913
+opacity 0.333333 0.26087
+opacity 0.5 0.243478
+opacity 0.666667 0.173913
+opacity 0.833333 0.0521739
+opacity 1 0
+speed 0 142.912
+speed 0.166667 23.5171
+speed 0.333333 4.98138
+speed 0.5 4.98138
+speed 0.666667 4.98138
+speed 0.833333 4.98138
+speed 1 4.98138
+speed_variance 21.7081
+speed_up 0 409.831
+speed_up 0.166667 52.9325
+speed_up 0.333333 15.9441
+speed_up 0.5 7.24731
+speed_up 0.666667 4.3484
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 13.0452
+size 0 49.873
+size 0.166667 62.352
+size 0.333333 74.2609
+size 0.5 85.4096
+size 0.666667 92.3776
+size 0.833333 97.952
+size 1 102.83
+size_variance 16.3747
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.869565
+emitter_duration 3
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0.804144 Str_groundslam_maul cracksteam metadata/effects/spells/groundslam/rig.ao
+bone cracksteam joint34 joint33 root joint22 joint23 joint18 joint19 joint20
+end
+emitter
+source metadata/particles/ground_slam_2/wave.pet
+index 0
+material Art/particles/ground_slam_2/flash1.mat
+texture flash2_dxt5.png
+texture_game Art/particles/ground_slam_2/flash2_DXT5.dds
+tint 2 1.2547 0.5714
+graph BasicColour
+graph NoLighting
+graph GrayScale
+graph Col_RGB_Mult
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Velocity
+stretch 0 0.466403 Linear
+stretch 1 1.48781 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.2
+emitter_duration_max 0.01
+infinite 0
+rate 0 63.3924 Linear
+rate 0.166667 63.3924 Linear
+rate 0.333333 63.3924 Linear
+rate 0.5 63.3924 Linear
+rate 0.666667 63.3924 Linear
+rate 0.833333 63.3924 Linear
+rate 1 63.3924 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 4.02553 Linear
+speed 0.166667 4.02553 Linear
+speed 0.333333 4.02553 Linear
+speed 0.5 4.02553 Linear
+speed 0.666667 4.02553 Linear
+speed 0.833333 4.02553 Linear
+speed 1 4.02553 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 291.587 Linear
+size 1 478.084 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 0.869565 Linear
+alpha 0.5 0.678261 Linear
+alpha 0.666667 0.469565 Linear
+alpha 0.833333 0.234783 Linear
+alpha 1 0 Linear
+start 0 animate wave metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone wave wave wave1
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam.pet
+index 0
+material Art/particles/distortion/warp_cirlce_3d.mat
+texture warp_cirlce_3d.png
+texture_game Art/particles/distortion/warp_cirlce_3d.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/mid_sphere_TD.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face YZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.2
+emitter_duration_max 0.1
+infinite 0
+rate 0 2.43478 Linear
+rate 0.166667 2.43478 Linear
+rate 0.333333 2.43478 Linear
+rate 0.5 2.43478 Linear
+rate 0.666667 2.43478 Linear
+rate 0.833333 2.43478 Linear
+rate 1 2.43478 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0.26087 Linear
+speed 0.166667 0.26087 Linear
+speed 0.333333 0.26087 Linear
+speed 0.5 0.26087 Linear
+speed 0.666667 0.26087 Linear
+speed 0.833333 0.26087 Linear
+speed 1 0.26087 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 160.18 Linear
+size 0.333333 284.32 Linear
+size 0.5 372.419 Linear
+size 0.666667 424.477 Linear
+size 0.833333 448.504 Linear
+size 1 460.518 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.529603 Linear
+alpha 0.166667 0.414472 Linear
+alpha 0.333333 0.331578 Linear
+alpha 0.5 0.233951 Linear
+alpha 0.666667 0.151973 Linear
+alpha 0.833333 0.0690787 Linear
+alpha 1 0 Linear
+start 0 animate mid metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone mid root up
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam.pet
+index 1
+material Art/particles/distortion/warp_cirlce_3d.mat
+texture warp_cirlce_3d.png
+texture_game Art/particles/distortion/warp_cirlce_3d.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/mid_sphere_TD.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face YZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.2
+emitter_duration_max 0.01
+infinite 0
+rate 0 4.69565 Linear
+rate 0.166667 4.69565 Linear
+rate 0.333333 4.69565 Linear
+rate 0.5 4.69565 Linear
+rate 0.666667 4.69565 Linear
+rate 0.833333 4.69565 Linear
+rate 1 4.69565 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.26087 Linear
+speed 0.166667 0.26087 Linear
+speed 0.333333 0.26087 Linear
+speed 0.5 0.26087 Linear
+speed 0.666667 0.26087 Linear
+speed 0.833333 0.26087 Linear
+speed 1 0.26087 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 69.0361 Linear
+size 0.166667 142.327 Linear
+size 0.333333 215.617 Linear
+size 0.5 284.596 Linear
+size 0.666667 375.131 Linear
+size 0.833333 461.355 Linear
+size 1 564.824 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.189397 Linear
+alpha 0.166667 0.164477 Linear
+alpha 0.333333 0.135049 Linear
+alpha 0.5 0.107051 Linear
+alpha 0.666667 0.0839936 Linear
+alpha 0.833333 0.0510549 Linear
+alpha 1 0 Linear
+start 0 animate mid metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone mid root up
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam.pet
+index 2
+material Art/particles/ground_slam_2/round_shockwave.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+tint 2 1.2547 0.5714
+graph round_shockwave
+graph NoLighting
+graph ScaleMoveUV
+graph UVOffset
+graph ScaleY_ByAlpha
+graph LuminanceAlpha
+graph DisableZWrites
+graph HeightFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex
+graph ColorTransition_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+blend AdditiveBlend
+rotation_lock Velocity
+stretch 0 1.21739 Linear
+stretch 0.166667 1.21739 Linear
+stretch 0.333333 1.21739 Linear
+stretch 0.5 1.21739 Linear
+stretch 0.666667 1.21739 Linear
+stretch 0.833333 1.21739 Linear
+stretch 1 1.21739 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 8
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1.74118 Linear
+emit_scale 0.166667 1.74118 Linear
+emit_scale 0.333333 1.74118 Linear
+emit_scale 0.5 1.74118 Linear
+emit_scale 0.666667 1.74118 Linear
+emit_scale 0.833333 1.74118 Linear
+emit_scale 1 1.74118 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 0.4
+emitter_duration_max 0.1
+infinite 0
+rate 0 10.087 Linear
+rate 0.166667 10.087 Linear
+rate 0.333333 10.087 Linear
+rate 0.5 10.087 Linear
+rate 0.666667 10.087 Linear
+rate 0.833333 10.087 Linear
+rate 1 10.087 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 -0.086956 Linear
+speed 0.166667 -0.086956 Linear
+speed 0.333333 -0.086956 Linear
+speed 0.5 -0.086956 Linear
+speed 0.666667 -0.086956 Linear
+speed 0.833333 -0.086956 Linear
+speed 1 -0.086956 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 135.68 Linear
+size 0.333333 157.304 Linear
+size 0.5 171.298 Linear
+size 0.666667 182.746 Linear
+size 0.833333 191.65 Linear
+size 1 198.01 Linear
+size_variance 35.0906
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.311411 Linear
+alpha 0.166667 0.318639 Linear
+alpha 0.333333 0.262337 Linear
+alpha 0.5 0.190957 Linear
+alpha 0.666667 0.132204 Linear
+alpha 0.833333 0.0661006 Linear
+alpha 1 0 Linear
+start 0 animate mid metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone mid root up
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam.pet
+index 3
+material Art/particles/ground_slam_2/Dirt_Charge.mat
+texture dirt_charge_dxt5.png
+texture_game Art/Microtransactions/spell/shotgun_totem/textures/Dirt_Charge_DXT5.dds
+graph BasicColour
+graph MuddleTex_ByAlpha
+graph Col_SmoothStep
+graph SoftAlphaParticle
+graph AddAlbedoColToEmissive
+graph Emissive_Mult
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1.04041 Linear
+stretch 1 2.65882 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0.43478 Linear
+gravity 0.166667 0.43478 Linear
+gravity 0.333333 0.43478 Linear
+gravity 0.5 0.43478 Linear
+gravity 0.666667 0.43478 Linear
+gravity 0.833333 0.43478 Linear
+gravity 1 0.43478 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.596903 Linear
+spread 1 0.596903 Linear
+lifetime 0.32
+emitter_duration_max 0.01
+infinite 0
+rate 0 1124.66 Linear
+rate 0.166667 1124.66 Linear
+rate 0.333333 1124.66 Linear
+rate 0.5 1124.66 Linear
+rate 0.666667 1124.66 Linear
+rate 0.833333 1124.66 Linear
+rate 1 1124.66 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 651.592 Linear
+speed 0.166667 509.427 Linear
+speed 0.333333 225.095 Linear
+speed 0.5 59.2356 Linear
+speed 0.666667 59.2357 Linear
+speed 0.833333 106.624 Linear
+speed 1 65.1796 Linear
+speed_variance 24.9494
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 133.847 Linear
+size 1 253.912 Linear
+size_variance 22.82
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.678261 Linear
+alpha 0.333333 0.452174 Linear
+alpha 0.5 0.286957 Linear
+alpha 0.666667 0.156522 Linear
+alpha 0.833333 0.0608696 Linear
+alpha 1 0 Linear
+start 0 animate mid metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone mid root up
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam.pet
+index 4
+material Art/particles/ground_slam_2/dust_particles.mat
+texture dust_particles_dxt5.png
+texture_game Art/Microtransactions/spell/shotgun_totem/textures/dust_particles_DXT5.dds
+tint 0.1739 0.1242 0.0994
+graph BasicColour
+graph LuminanceAlpha
+graph MuddleTex_ByAlpha
+graph GrayScale
+graph Col_RGB_Mult
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 2 Linear
+stretch 0.166667 1.51304 Linear
+stretch 0.333333 1.28696 Linear
+stretch 0.5 1.11304 Linear
+stretch 0.666667 0.991304 Linear
+stretch 0.833333 0.991304 Linear
+stretch 1 0.991304 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -782.609 Linear
+gravity 0.166667 -782.609 Linear
+gravity 0.333333 -782.609 Linear
+gravity 0.5 -782.609 Linear
+gravity 0.666667 -782.609 Linear
+gravity 0.833333 -782.609 Linear
+gravity 1 -747.826 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1.31765 Linear
+emit_scale 0.166667 1.31765 Linear
+emit_scale 0.333333 1.31765 Linear
+emit_scale 0.5 1.31765 Linear
+emit_scale 0.666667 1.31765 Linear
+emit_scale 0.833333 1.31765 Linear
+emit_scale 1 1.31765 Linear
+spread 0 0.565487 Linear
+spread 1 0.565487 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 460.996 Linear
+rate 0.166667 460.996 Linear
+rate 0.333333 460.996 Linear
+rate 0.5 460.996 Linear
+rate 0.666667 460.996 Linear
+rate 0.833333 460.996 Linear
+rate 1 460.996 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 1531.76 Linear
+speed 0.166667 972.338 Linear
+speed 0.333333 537.589 Linear
+speed 0.5 347.041 Linear
+speed 0.666667 213.657 Linear
+speed 0.833333 137.438 Linear
+speed 1 119.877 Linear
+speed_variance 0
+speed_up 0 -11.865 Linear
+speed_up 0.166667 -11.865 Linear
+speed_up 0.333333 -11.865 Linear
+speed_up 0.5 -11.865 Linear
+speed_up 0.666667 -11.865 Linear
+speed_up 0.833333 -11.865 Linear
+speed_up 1 -11.865 Linear
+speed_up_variance 0
+size 0 70.2582 Linear
+size 0.166667 99.8406 Linear
+size 0.333333 107.236 Linear
+size 0.5 108.165 Linear
+size 0.666667 114.928 Linear
+size 0.833333 121.691 Linear
+size 1 125.38 Linear
+size_variance 22.7487
+rotation_speed 0 0.086956 Linear
+rotation_speed 0.166667 0.086956 Linear
+rotation_speed 0.333333 0.086956 Linear
+rotation_speed 0.5 0.086956 Linear
+rotation_speed 0.666667 0.086956 Linear
+rotation_speed 0.833333 0.086956 Linear
+rotation_speed 1 0.086956 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.721739 Linear
+alpha 0.333333 0.495652 Linear
+alpha 0.5 0.33913 Linear
+alpha 0.666667 0.217391 Linear
+alpha 0.833333 0.113043 Linear
+alpha 1 0.0608696 Linear
+start 0 animate mid metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone mid root up
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam.pet
+index 5
+material Art/particles/ground_slam_2/debris_rock_prtcl.mat
+texture rocks_colour_dxt1.png
+texture_game Art/particles/monster_particles/AtlasExiles/Adjudicator/Hallway_Projectile/Rocks_colour_DXT1.dds
+tint 0.3975 0.5217 0.5093
+graph SpecGloss
+graph AddVertexColourAlpha
+graph Col_RGB_Mult
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/monster_effects/AtlasExiles/Adjudicator/Hallway_Projectile/debris_rock9.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face NoLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -886.956 Linear
+gravity 0.166667 -1026.09 Linear
+gravity 0.333333 -1165.22 Linear
+gravity 0.5 -1304.35 Linear
+gravity 0.666667 -1339.13 Linear
+gravity 0.833333 -1408.7 Linear
+gravity 1 -1617.39 Linear
+gravity_variance 121.739
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.84823 Linear
+spread 1 0.84823 Linear
+lifetime 0.35
+emitter_duration_max 0.1
+infinite 0
+rate 0 33.7457 Linear
+rate 0.166667 33.7457 Linear
+rate 0.333333 33.7457 Linear
+rate 0.5 33.7457 Linear
+rate 0.666667 33.7457 Linear
+rate 0.833333 33.7457 Linear
+rate 1 33.7457 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 1860.87 Linear
+speed 0.166667 1652.17 Linear
+speed 0.333333 1130.43 Linear
+speed 0.5 852.174 Linear
+speed 0.666667 504.348 Linear
+speed 0.833333 469.565 Linear
+speed 1 86.9565 Linear
+speed_variance 0
+speed_up 0 48.4123 Linear
+speed_up 0.166667 11.776 Linear
+speed_up 0.333333 6.54219 Linear
+speed_up 0.5 -19.6266 Linear
+speed_up 0.666667 -56.2629 Linear
+speed_up 0.833333 -85.0486 Linear
+speed_up 1 -140.003 Linear
+speed_up_variance 3.45962
+size 0 25.2452 Linear
+size 0.166667 13.6764 Linear
+size 0.333333 9.30537 Linear
+size 0.5 9.30537 Linear
+size 0.666667 9.30537 Linear
+size 0.833333 9.30537 Linear
+size 1 9.30537 Linear
+size_variance 5.89424
+rotation_speed 0 -0.0869541 Linear
+rotation_speed 0.166667 -0.0869541 Linear
+rotation_speed 0.333333 -0.0869541 Linear
+rotation_speed 0.5 -0.0869541 Linear
+rotation_speed 0.666667 -0.0869541 Linear
+rotation_speed 0.833333 -0.0869541 Linear
+rotation_speed 1 -0.260869 Linear
+rotation_speed_variance 4
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 animate mid metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone mid root up
+end
+emitter
+source metadata/particles/ground_slam_2/ground_slam_dust_ring.pet
+index 0
+material Art/particles/ground_slam_2/Dirt_Charge.mat
+texture dirt_charge_dxt5.png
+texture_game Art/Microtransactions/spell/shotgun_totem/textures/Dirt_Charge_DXT5.dds
+graph BasicColour
+graph MuddleTex_ByAlpha
+graph Col_SmoothStep
+graph SoftAlphaParticle
+graph AddAlbedoColToEmissive
+graph Emissive_Mult
+type CylinderEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock Random
+stretch 0 0.93913 Linear
+stretch 0.166667 0.93913 Linear
+stretch 0.333333 0.93913 Linear
+stretch 0.5 0.93913 Linear
+stretch 0.666667 0.93913 Linear
+stretch 0.833333 0.93913 Linear
+stretch 1 0.93913 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0.43478 Linear
+gravity 0.166667 0.43478 Linear
+gravity 0.333333 0.43478 Linear
+gravity 0.5 0.43478 Linear
+gravity 0.666667 0.43478 Linear
+gravity 0.833333 0.43478 Linear
+gravity 1 0.43478 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.5
+emitter_duration_max 0.1
+infinite 0
+rate 0 217.473 Linear
+rate 0.166667 217.473 Linear
+rate 0.333333 217.473 Linear
+rate 0.5 217.473 Linear
+rate 0.666667 217.473 Linear
+rate 0.833333 217.473 Linear
+rate 1 217.473 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 169.823 Linear
+speed 0.166667 169.823 Linear
+speed 0.333333 169.823 Linear
+speed 0.5 169.823 Linear
+speed 0.666667 169.823 Linear
+speed 0.833333 169.823 Linear
+speed 1 169.823 Linear
+speed_variance 0
+speed_up 0 -0.086956 Linear
+speed_up 0.166667 -0.086956 Linear
+speed_up 0.333333 -0.086956 Linear
+speed_up 0.5 -0.086956 Linear
+speed_up 0.666667 -0.086956 Linear
+speed_up 0.833333 -0.086956 Linear
+speed_up 1 -0.086956 Linear
+speed_up_variance 0
+size 0 286.391 Linear
+size 0.166667 286.391 Linear
+size 0.333333 286.391 Linear
+size 0.5 286.391 Linear
+size 0.666667 286.391 Linear
+size 0.833333 286.391 Linear
+size 1 286.391 Linear
+size_variance 22.8061
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.678261 Linear
+alpha 0.333333 0.452174 Linear
+alpha 0.5 0.286957 Linear
+alpha 0.666667 0.156522 Linear
+alpha 0.833333 0.0608696 Linear
+alpha 1 0 Linear
+start 0 animate cyl metadata/effects/spells/ground_slam_02/groundslam_impact.ao
+bone cyl root cyl root
+end

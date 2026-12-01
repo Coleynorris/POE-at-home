@@ -1,0 +1,1014 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill heavystrike
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/heavy_strike_02/heavy_strike_onehand.epk
+from metadata/effects/spells/melee_trails/heavy_strike/heavy_strike_1h.ao
+from metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+note T:melee r35 (ActiveSkill heavy_strike) MeleeTrailsKey1..7 = claw, claw, onehand, onehandoff, twohand, staffmain, staffoff .epk
+note a Marauder with a Driftwood Club (one-hand mace, main hand): MeleeTrailsKey3 = heavy_strike_onehand.epk by the slots' order (the table does not name the slots: unverified)
+note T:meleetrails r37 EPKFile1 heavy_strike_onehand.epk, AOFile melee_trails/heavy_strike/heavy_strike_1H.ao (the swing trail)
+note the hit: T:miscanimated r66 HeavyStrikeEffect = heavy_strike_02/heavy_strike_hit.ao
+visited epk metadata/effects/spells/heavy_strike_02/heavy_strike_onehand.epk
+visited ao metadata/effects/spells/melee_trails/heavy_strike/heavy_strike_1h.ao
+visited ao metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+visited ao metadata/effects/spells/heavy_strike_02/hs_one_hand.ao
+visited trl metadata/particles/heavy_strike_02/trail_slash.trl
+visited pet metadata/particles/heavy_strike_02/impact_back.pet
+visited pet metadata/particles/heavy_strike_02/core_impact.pet
+visited mat art/particles/heavy_strike_02/fx/blade_edge.mat
+visited mat art/particles/heavy_strike_02/fx/blade_edge2.mat
+visited mat art/particles/heavy_strike_02/fx/flash.mat
+visited mat art/particles/heavy_strike_02/fx/glow_head_grad.mat
+visited mat art/particles/heavy_strike_02/fx/impact.mat
+visited mat art/particles/heavy_strike_02/fx/slash_distort_colour.mat
+visited mat art/particles/heavy_strike_02/fx/spark.mat
+visited mat art/particles/heavy_strike_02/fx/warp_circle_multi.mat
+count emitters 6
+count trails 3
+count raw 24
+count mesh 0
+count distortion 0
+count unknown_curve 0
+count epk_unread 0
+count textures_named 8
+count textures_found 8
+
+trail
+source metadata/particles/heavy_strike_02/trail_slash.trl
+index 0
+material Art/particles/heavy_strike_02/fx/blade_edge.mat
+texture blade_edge.png
+texture_game Art/particles/heavy_strike_02/fx/blade_edge.dds
+graph ForceAdditive
+graph BasicColour_Clamp
+graph DarkenTex
+type Trail
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+locked_to_parent 0
+segment_distance_max 800
+opacity 0 1
+opacity 0.166667 0.652174
+opacity 0.333333 0.391304
+opacity 0.5 0.217391
+opacity 0.666667 0.0956522
+opacity 0.833333 0.0347826
+opacity 1 0
+size 0 1.04348
+size 0.142857 1.04348
+size 0.285714 0.973913
+size 0.428571 0.852174
+size 0.571429 0.643478
+size 0.714286 0.382609
+size 0.857143 0.052174
+size 1 0
+segment_distance 40
+lifetime 0.12
+segment_period 0.001
+start_distance 1
+texture_stretch 0.85
+uv_mode 0
+velocity_x 0 0
+velocity_x 0.142857 0
+velocity_x 0.285714 0
+velocity_x 0.428571 0
+velocity_x 0.571429 0
+velocity_x 0.714286 0
+velocity_x 0.857143 0
+velocity_x 1 0
+velocity_y 0 0
+velocity_y 0.142857 0
+velocity_y 0.285714 0
+velocity_y 0.428571 0
+velocity_y 0.571429 0
+velocity_y 0.714286 0
+velocity_y 0.857143 0
+velocity_y 1 0
+velocity_z 0 0
+velocity_z 0.142857 0
+velocity_z 0.285714 0
+velocity_z 0.428571 0
+velocity_z 0.571429 0
+velocity_z 0.714286 0
+velocity_z 0.857143 0
+velocity_z 1 0
+colour 0 2 2 2
+colour 0.166667 2 1.6 1.02609
+colour 0.333333 2 0.869565 0.452174
+colour 0.5 2 0.365217 0.0173913
+colour 0.666667 2 0.365217 0
+colour 0.833333 2 0.365217 0
+colour 1 2 0.365217 0
+emit_colour 0 1 1 1
+emit_colour 0.166667 1 1 1
+emit_colour 0.333333 1 1 1
+emit_colour 0.5 1 1 1
+emit_colour 0.666667 1 1 1
+emit_colour 0.833333 1 1 1
+emit_colour 1 1 1 1
+emit_opacity 0 1
+emit_opacity 0.166667 1
+emit_opacity 0.333333 1
+emit_opacity 0.5 1
+emit_opacity 0.666667 1
+emit_opacity 0.833333 1
+emit_opacity 1 1
+start 0 animate sword_1H_blade end=1 metadata/effects/spells/melee_trails/heavy_strike/heavy_strike_1h.ao
+bone sword_1H_blade aux_sword1H_edge02 aux_sword1H_edge01
+start 0 animate oneh_sword metadata/effects/spells/heavy_strike_02/hs_one_hand.ao
+bone oneh_sword aux_onehand_sword aux_slash_onehand02
+end
+trail
+source metadata/particles/heavy_strike_02/trail_slash.trl
+index 1
+material Art/particles/heavy_strike_02/fx/slash_distort_colour.mat
+texture slash_distort_colour.png
+texture_game Art/particles/heavy_strike_02/fx/slash_distort_colour.dds
+graph BasicColourNormalSpec
+graph RefractionAlpha
+type Trail
+emit_scale 0 0.834783
+emit_scale 0.166667 0.834783
+emit_scale 0.333333 0.834783
+emit_scale 0.5 0.834783
+emit_scale 0.666667 0.834783
+emit_scale 0.833333 0.834783
+emit_scale 1 0.834783
+locked_to_parent 0
+segment_distance_max 800
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 0.93913
+opacity 0.5 0.834783
+opacity 0.666667 0.678261
+opacity 0.833333 0.443478
+opacity 1 0
+size 0 1.16522
+size 0.142857 1.14783
+size 0.285714 1.07826
+size 0.428571 0.956522
+size 0.571429 0.713043
+size 0.714286 0.417391
+size 0.857143 0.052174
+size 1 0
+segment_distance 40
+lifetime 0.12
+segment_period 0.001
+start_distance 1
+texture_stretch 0.3
+uv_mode 1
+velocity_x 0 0
+velocity_x 0.142857 0
+velocity_x 0.285714 0
+velocity_x 0.428571 0
+velocity_x 0.571429 0
+velocity_x 0.714286 0
+velocity_x 0.857143 0
+velocity_x 1 0
+velocity_y 0 0
+velocity_y 0.142857 0
+velocity_y 0.285714 0
+velocity_y 0.428571 0
+velocity_y 0.571429 0
+velocity_y 0.714286 0
+velocity_y 0.857143 0
+velocity_y 1 0
+velocity_z 0 0
+velocity_z 0.142857 0
+velocity_z 0.285714 0
+velocity_z 0.428571 0
+velocity_z 0.571429 0
+velocity_z 0.714286 0
+velocity_z 0.857143 0
+velocity_z 1 0
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+emit_colour 0 1 1 1
+emit_colour 0.166667 1 1 1
+emit_colour 0.333333 1 1 1
+emit_colour 0.5 1 1 1
+emit_colour 0.666667 1 1 1
+emit_colour 0.833333 1 1 1
+emit_colour 1 1 1 1
+emit_opacity 0 1
+emit_opacity 0.166667 1
+emit_opacity 0.333333 1
+emit_opacity 0.5 1
+emit_opacity 0.666667 1
+emit_opacity 0.833333 1
+emit_opacity 1 1
+start 0 animate sword_1H_blade end=1 metadata/effects/spells/melee_trails/heavy_strike/heavy_strike_1h.ao
+bone sword_1H_blade aux_sword1H_edge02 aux_sword1H_edge01
+start 0 animate oneh_sword metadata/effects/spells/heavy_strike_02/hs_one_hand.ao
+bone oneh_sword aux_onehand_sword aux_slash_onehand02
+end
+trail
+source metadata/particles/heavy_strike_02/trail_slash.trl
+index 2
+material Art/particles/heavy_strike_02/fx/blade_edge2.mat
+texture blade_sharp_dxt5.png
+texture_game Art/particles/heavy_strike_02/fx/blade_sharp_DXT5.dds
+tint 0.236 0.0373 0.0124
+graph BasicColour_Clamp
+graph ForceAlphaBlendNoGI
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+type Trail
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+locked_to_parent 0
+segment_distance_max 1000
+opacity 0 1
+opacity 0.166667 0.756522
+opacity 0.333333 0.556522
+opacity 0.5 0.382609
+opacity 0.666667 0.226087
+opacity 0.833333 0.104348
+opacity 1 0
+size 0 0
+size 0.142857 1.11304
+size 0.285714 1.18261
+size 0.428571 1.23478
+size 0.571429 1.28696
+size 0.714286 1.33913
+size 0.857143 1.3913
+size 1 0
+segment_distance 5
+lifetime 0.21
+segment_period 0.001
+start_distance 0.001
+texture_stretch 0.75
+uv_mode 0
+velocity_x 0 0
+velocity_x 0.142857 0
+velocity_x 0.285714 0
+velocity_x 0.428571 0
+velocity_x 0.571429 0
+velocity_x 0.714286 0
+velocity_x 0.857143 0
+velocity_x 1 0
+velocity_y 0 0
+velocity_y 0.142857 0
+velocity_y 0.285714 0
+velocity_y 0.428571 0
+velocity_y 0.571429 0
+velocity_y 0.714286 0
+velocity_y 0.857143 0
+velocity_y 1 0
+velocity_z 0 0
+velocity_z 0.142857 0
+velocity_z 0.285714 0
+velocity_z 0.428571 0
+velocity_z 0.571429 0
+velocity_z 0.714286 0
+velocity_z 0.857143 0
+velocity_z 1 0
+colour 0 2 1.26957 0.556522
+colour 0.166667 2 1.26957 0.556522
+colour 0.333333 2 1.26957 0.556522
+colour 0.5 2 1.26957 0.556522
+colour 0.666667 2 1.26957 0.556522
+colour 0.833333 2 1.26957 0.556522
+colour 1 2 1.26957 0.556522
+emit_colour 0 2 2 2
+emit_colour 0.166667 2 2 2
+emit_colour 0.333333 1 1 1
+emit_colour 0.5 1 1 1
+emit_colour 0.666667 1 1 1
+emit_colour 0.833333 1 1 1
+emit_colour 1 1 1 1
+emit_opacity 0 0
+emit_opacity 0.166667 0
+emit_opacity 0.333333 0.0695652
+emit_opacity 0.5 1
+emit_opacity 0.666667 1
+emit_opacity 0.833333 0.495652
+emit_opacity 1 0
+start 0 animate sword_1H_blade end=1 metadata/effects/spells/melee_trails/heavy_strike/heavy_strike_1h.ao
+bone sword_1H_blade aux_sword1H_edge02 aux_sword1H_edge01
+start 0 animate oneh_sword metadata/effects/spells/heavy_strike_02/hs_one_hand.ao
+bone oneh_sword aux_onehand_sword aux_slash_onehand02
+end
+emitter
+source metadata/particles/heavy_strike_02/impact_back.pet
+index 0
+material Art/particles/heavy_strike_02/fx/impact.mat
+texture impact.png
+texture_game Art/particles/heavy_strike_02/fx/impact.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.70435
+stretch 0.166667 1.70435
+stretch 0.333333 1.70435
+stretch 0.5 1.70435
+stretch 0.666667 1.70435
+stretch 0.833333 1.70435
+stretch 1 1.70435
+stretch_variance 0.486957
+face FaceCamera
+offset 0 -0.45
+locked_to_parent 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 0.930435
+emit_scale 0.166667 0.930435
+emit_scale 0.333333 0.930435
+emit_scale 0.5 0.930435
+emit_scale 0.666667 0.930435
+emit_scale 0.833333 0.930435
+emit_scale 1 0.930435
+spread 0 0.534071
+lifetime 0.3
+infinite 0
+rate 0 580.963
+rate 0.166667 580.963
+rate 0.333333 580.963
+rate 0.5 580.963
+rate 0.666667 580.963
+rate 0.833333 580.963
+rate 1 580.963
+opacity 0 1
+opacity 0.166667 0.86087
+opacity 0.333333 0.747826
+opacity 0.5 0.643478
+opacity 0.666667 0.565217
+opacity 0.833333 0.521739
+opacity 1 0.513044
+speed 0 361.176
+speed 0.166667 113.077
+speed 0.333333 59.4133
+speed 0.5 32.5815
+speed 0.666667 17.249
+speed 0.833333 9.58278
+speed 1 9.58278
+speed_variance 3.83312
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 60.1209
+size 0.166667 60.1209
+size 0.333333 60.1209
+size 0.5 60.1209
+size 0.666667 60.1209
+size 0.833333 60.1209
+size 1 60.1209
+size_variance 9.41022
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.933333 0.733333
+colour 0.333333 1 0.811765 0.466667
+colour 0.5 1 0.647059 0.258824
+colour 0.666667 0.94902 0.0941176 0
+colour 0.833333 0.984314 0 0
+colour 1 0.690196 0 0
+alpha 0 1
+alpha 0.166667 0.858824
+alpha 0.333333 0.745098
+alpha 0.5 0.643137
+alpha 0.666667 0.564706
+alpha 0.833333 0.521569
+alpha 1 0.509804
+start 0 animate impact_back metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/heavy_strike_02/core_impact.pet
+index 0
+material Art/particles/heavy_strike_02/fx/impact.mat
+texture impact.png
+texture_game Art/particles/heavy_strike_02/fx/impact.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.70435
+stretch 0.166667 1.70435
+stretch 0.333333 1.70435
+stretch 0.5 1.70435
+stretch 0.666667 1.70435
+stretch 0.833333 1.70435
+stretch 1 1.70435
+stretch_variance 0.486957
+face FaceCamera
+offset 0 -0.45
+locked_to_parent 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 3.14159
+lifetime 0.3
+infinite 0
+rate 0 742.342
+rate 0.166667 742.342
+rate 0.333333 742.342
+rate 0.5 742.342
+rate 0.666667 742.342
+rate 0.833333 742.342
+rate 1 742.342
+opacity 0 1
+opacity 0.166667 0.86087
+opacity 0.333333 0.747826
+opacity 0.5 0.643478
+opacity 0.666667 0.565217
+opacity 0.833333 0.521739
+opacity 1 0.513044
+speed 0 361.176
+speed 0.166667 113.077
+speed 0.333333 59.4133
+speed 0.5 32.5815
+speed 0.666667 17.249
+speed 0.833333 9.58278
+speed 1 9.58278
+speed_variance 3.83312
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 36.0693
+size 0.166667 36.0693
+size 0.333333 36.0693
+size 0.5 36.0693
+size 0.666667 36.0693
+size 0.833333 36.0693
+size 1 36.0693
+size_variance 5.17516
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.858824
+alpha 0.333333 0.745098
+alpha 0.5 0.643137
+alpha 0.666667 0.564706
+alpha 0.833333 0.521569
+alpha 1 0.509804
+start 0 animate impact_back metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/heavy_strike_02/core_impact.pet
+index 1
+material Art/particles/heavy_strike_02/fx/glow_head_grad.mat
+texture glow_head_grad.png
+texture_game Art/particles/heavy_strike_02/fx/glow_head_grad.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+graph SoftAlphaParticle
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.4
+infinite 0
+rate 0 247.552
+rate 0.166667 247.552
+rate 0.333333 247.552
+rate 0.5 247.552
+rate 0.666667 247.552
+rate 0.833333 247.552
+rate 1 247.552
+opacity 0 1
+opacity 0.166667 0.678261
+opacity 0.333333 0.452174
+opacity 0.5 0.269565
+opacity 0.666667 0.121739
+opacity 0.833333 0.0347826
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 206.935
+size 0.166667 219.167
+size 0.333333 234.11
+size 0.5 249.054
+size 0.666667 259.016
+size 0.833333 275.995
+size 1 293.883
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.67451
+alpha 0.333333 0.45098
+alpha 0.5 0.266667
+alpha 0.666667 0.121569
+alpha 0.833333 0.0313725
+alpha 1 0
+start 0 animate impact_back metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/heavy_strike_02/core_impact.pet
+index 2
+material Art/particles/heavy_strike_02/fx/flash.mat
+texture flash.png
+texture_game Art/particles/heavy_strike_02/fx/flash.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.1
+infinite 0
+rate 0 247.552
+rate 0.166667 247.552
+rate 0.333333 247.552
+rate 0.5 247.552
+rate 0.666667 247.552
+rate 0.833333 247.552
+rate 1 247.552
+opacity 0 1
+opacity 0.166667 0.678261
+opacity 0.333333 0.452174
+opacity 0.5 0.269565
+opacity 0.666667 0.121739
+opacity 0.833333 0.0347826
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 131.359
+size 0.166667 131.359
+size 0.333333 131.359
+size 0.5 131.359
+size 0.666667 131.359
+size 0.833333 131.359
+size 1 131.359
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.67451
+alpha 0.333333 0.45098
+alpha 0.5 0.266667
+alpha 0.666667 0.121569
+alpha 0.833333 0.0313725
+alpha 1 0
+start 0 animate impact_back metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/heavy_strike_02/core_impact.pet
+index 3
+material Art/particles/heavy_strike_02/fx/warp_circle_multi.mat
+texture warp_circle_multi.png
+texture_game Art/particles/heavy_strike_02/fx/warp_circle_multi.dds
+graph BasicColour
+graph DarkenTex
+graph DisableLighting
+graph MuddleTexVariance
+type PointEmitter
+frames 1 1
+blend Multiplicitive
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0.382609
+face NoLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.12
+flip_x 1
+flip_y 1
+emit_scale 0 1.07693
+emit_scale 0.166667 1.07693
+emit_scale 0.333333 1.07693
+emit_scale 0.5 1.07693
+emit_scale 0.666667 1.07693
+emit_scale 0.833333 1.07693
+emit_scale 1 1.07693
+spread 0 0
+lifetime 0.35
+infinite 0
+rate 0 62.4266
+rate 0.166667 62.4266
+rate 0.333333 62.4266
+rate 0.5 62.4266
+rate 0.666667 62.4266
+rate 0.833333 62.4266
+rate 1 62.4266
+opacity 0 1
+opacity 0.166667 0.765217
+opacity 0.333333 0.565217
+opacity 0.5 0.391304
+opacity 0.666667 0.234783
+opacity 0.833333 0.0956522
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 44.7192
+size 0.333333 71.1442
+size 0.5 85.3731
+size 0.666667 91.4711
+size 0.833333 96.5529
+size 1 108.749
+size_variance 40.6627
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.764706
+alpha 0.333333 0.564706
+alpha 0.5 0.388235
+alpha 0.666667 0.231373
+alpha 0.833333 0.0941176
+alpha 1 0
+start 0 animate impact_back metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/heavy_strike_02/core_impact.pet
+index 4
+material Art/particles/heavy_strike_02/fx/spark.mat
+texture spark.png
+texture_game Art/particles/heavy_strike_02/fx/spark.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 4.64655
+stretch 0.166667 4.64655
+stretch 0.333333 4.64655
+stretch 0.5 4.64655
+stretch 0.666667 4.64655
+stretch 0.833333 4.64655
+stretch 1 4.64655
+stretch_variance 2.86537
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -329.841
+gravity 0.166667 -329.841
+gravity 0.333333 -329.841
+gravity 0.5 -329.841
+gravity 0.666667 -329.841
+gravity 0.833333 -329.841
+gravity 1 -329.841
+gravity_variance 133.34
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.15
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 3.14159
+lifetime 0.3
+infinite 0
+rate 0 607.637
+rate 0.166667 607.637
+rate 0.333333 607.637
+rate 0.5 607.637
+rate 0.666667 607.637
+rate 0.833333 607.637
+rate 1 607.637
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 1040.12
+speed 0.166667 381.984
+speed 0.333333 242.102
+speed 0.5 177.542
+speed 0.666667 134.501
+speed 0.833333 134.501
+speed 1 134.501
+speed_variance 21.5202
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 3.04348
+size 0.166667 3.04348
+size 0.333333 3.04348
+size 0.5 3.04348
+size 0.666667 3.04348
+size 0.833333 3.04348
+size 1 0
+size_variance 1.95652
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 animate impact_back metadata/effects/spells/heavy_strike_02/heavy_strike_hit.ao
+bone impact_back root aux_hit_back
+end
