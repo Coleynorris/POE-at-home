@@ -1285,7 +1285,7 @@ Rules for every item of this phase:
   - Matches when: two overlapping halves cut from `C:\Projects\poe-extract\map_screenshot.png` join back to
     a picture equal to the original within 2 px, and `overlay_to_map.py` gives the same 455×300 grid.
   - Needs: nothing.
-- [ ] T02 Read the game's particle effect files (`.pet`, `.trl`, `.ao` / `.epk`) (user, 2026-12-01)
+- [x] T02 Read the game's particle effect files (`.pet`, `.trl`, `.ao` / `.epk`) (user, 2026-12-01) (agent loop, 2026-12-01)
   - Game: about 40,000 `.pet` files (`C:\Projects\poe-extract\outll_files.txt`) describe the particle
     emitters of every effect; `.trl` the trails; a skill's `.ao` / `.epk` says which of them it plays,
     where (bone or point) and when.
