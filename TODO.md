@@ -828,7 +828,7 @@ target and the same use with one fitting support linked.
     test on Fireball first and report).
   - Matches when: before and after screenshots of Fireball in flight and on impact.
   - Needs: nothing.
-- [ ] F18 [ART] The Decoy Totem's own model from the game files (user, 2026-12-01)
+- [x] F18 [ART] The Decoy Totem's own model from the game files (user, 2026-12-01) (agent loop, 2026-12-01)
   - Game: the totem is a 3D model that rises out of the ground when placed, idles, and sinks back when its
     time runs out or it dies. Today `Totem.java` draws its own carved pole (the project's drawing).
   - Values: the totem monster is T:monstervarieties r2344 `Metadata/Monsters/Totems/TauntTotem`; follow its
