@@ -919,7 +919,7 @@ target and the same use with one fitting support linked.
     screenshot after taking a +10 Strength node shows the red bubble 10 higher.
   - Needs: nothing.
 
-- [ ] G07 [ART] The other six classes playable (user, 2026-11-29)
+- [x] G07 [ART] The other six classes playable (user, 2026-11-29) (agent loop, 2026-12-01)
   - Game: Duelist, Ranger, Shadow, Witch, Templar and Scion can be picked on the creation screen (G05). Each
     starts in its own place on the passive tree, with its own start medallion and its own first links
     (Marauder bottom left, Duelist bottom, Ranger bottom right, Shadow right, Witch top, Templar top left,
