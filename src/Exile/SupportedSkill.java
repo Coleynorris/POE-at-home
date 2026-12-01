@@ -31,6 +31,7 @@ public abstract class SupportedSkill implements Skill {
             case MELEE_SPLASH -> new MeleeSplash(skill, supportGem);
             case LIFETAP -> new Lifetap(skill, supportGem);
             case FLAMEWOOD -> new Flamewood(skill, supportGem);
+            case ARCANE_SURGE -> new ArcaneSurge(skill, supportGem);
             default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
@@ -113,6 +114,20 @@ public abstract class SupportedSkill implements Skill {
         protected void change(SkillStats stats) {
             stats.minFire += stats.minPhysical * value() / 100;
             stats.maxFire += stats.maxPhysical * value() / 100;
+        }
+    }
+
+    // Arcane Surge: only its cost multiplier so far (computeStats). Its buff (more spell damage,
+    // cast speed and mana regeneration after spending the threshold's mana) is not built yet.
+    private static class ArcaneSurge extends SupportedSkill {
+        ArcaneSurge(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            // TODO (TODO.md G07, the Witch's start gems): the Arcane Surge buff; it needs a count of
+            // the mana spent on the supported spell and a timed buff on the player.
         }
     }
 

@@ -17,7 +17,8 @@ public enum SkillTag {
     // TRIGGER: a gem whose skill is set off by something else (Flamewood Support's Avenging Flame;
     // T:gemeffects SupportFlamewood GemTags trigger): only shown on its tag line.
     ATTACK, SPELL, MELEE, STRIKE, PROJECTILE, AREA, FIRE, SLAM, PHYSICAL, BUFF, INSTANT, DURATION, GUARD, COOLDOWN,
-    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER;
+    // ARCANE: Arcane Surge Support's gem tag (T:gemeffects r605 GemTags arcane): only shown on its tag line.
+    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER, ARCANE;
 
     public String getDisplayName() {
         // T:gemtags r14 Id "area" shows as "AoE" on PoE 1's gem tag lines (spec 072 audit fix).

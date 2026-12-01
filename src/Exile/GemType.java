@@ -126,7 +126,16 @@ public enum GemType {
     // totem's maximum life; second value: its extra radius in units (T:grantedeffectstatsetsperlevel
     // AvengingFlame r78313-r78318). Tags as T:gemeffects SupportFlamewood shows them.
     FLAMEWOOD("Flamewood Support", SocketColour.RED, "flamewood", 140, tags(SkillTag.TOTEM),
-            tags(SkillTag.TOTEM, SkillTag.SPELL, SkillTag.AREA, SkillTag.FIRE, SkillTag.PROJECTILE, SkillTag.TRIGGER), 80);
+            tags(SkillTag.TOTEM, SkillTag.SPELL, SkillTag.AREA, SkillTag.FIRE, SkillTag.PROJECTILE, SkillTag.TRIGGER), 80),
+    // The Witch's first support gem (T:characters r1 StartSupportGem -> T:skillgems r342
+    // SupportGemArcaneSurge, Intelligence 100%, GemColour 3 = blue). T:gemeffects r605 SupportArcaneSurge ->
+    // T:grantedeffects r8771: allowed types Spell (its excluded types: totems, traps, mines, reservation
+    // skills, none of which is a spell here). Cost multiplier 130 at every level (T:grantedeffectsperlevel
+    // r51210-r51215). Value: support_arcane_surge_spell_damage_+%_final_while_you_have_arcane_surge; second
+    // value: support_arcane_surge_gain_buff_on_mana_use_threshold (T:grantedeffectstatsetsperlevel
+    // r50819-r50824). Its effect (the buff) is not built yet: linked, it only multiplies the mana cost.
+    ARCANE_SURGE("Arcane Surge Support", SocketColour.BLUE, "arcane_surge", 130, tags(SkillTag.SPELL),
+            tags(SkillTag.ARCANE, SkillTag.SPELL, SkillTag.DURATION), 14);
 
     // Avenging Flame's constants: its base radius (T:grantedeffectstatsets AvengingFlame ConstantStatsValues
     // [13], active_skill_base_area_of_effect_radius, units) and the cooldown between two bolts of one totem
@@ -139,6 +148,19 @@ public enum GemType {
     // trigger; strength and grants_active_skill are not shown).
     private static final List<SkillTag> FLAMEWOOD_TAG_ORDER = List.of(SkillTag.TOTEM, SkillTag.SPELL, SkillTag.AREA,
             SkillTag.FIRE, SkillTag.PROJECTILE, SkillTag.TRIGGER);
+
+    // Arcane Surge's constant stats (T:grantedeffectstatsets r8759 SupportArcaneSurge ConstantStatsValues
+    // [4000, 20, 30]: support_arcane_surge_base_duration_ms, support_arcane_surge_cast_speed_+%,
+    // support_arcane_surge_mana_regeneration_rate_+%), and its level 1 mana threshold (r50819). Only shown
+    // on the tooltip: the buff is not built yet.
+    public static final int ARCANE_SURGE_DURATION_MILLIS = 4000;
+    public static final int ARCANE_SURGE_CAST_SPEED = 20;
+    public static final int ARCANE_SURGE_MANA_REGENERATION = 30;
+    public static final int ARCANE_SURGE_THRESHOLD = 15;
+    // Its tag line's order (T:gemeffects r605 GemTags: arcane, intelligence, support, spell, duration;
+    // the attribute and "support" are not shown as tags).
+    private static final List<SkillTag> ARCANE_SURGE_TAG_ORDER = List.of(SkillTag.ARCANE, SkillTag.SPELL,
+            SkillTag.DURATION);
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -508,6 +530,18 @@ public enum GemType {
                         String.format(java.util.Locale.ROOT, "Avenging Flame has a %.2f second Cooldown",
                                 FLAMEWOOD_COOLDOWN_MILLIS / 1000.0),
                         "Avenging Flame Area of Effect Radius: " + flamewoodRadiusUnits(level));
+            }
+            if (this == ARCANE_SURGE) {
+                // The threshold, duration and buff lines are the game's texts
+                // (metadata/statdescriptions/skill_stat_descriptions.csd: support_arcane_surge_chance,
+                // support_arcane_surge_duration, support_arcane_surge_damage); the more spell damage line's
+                // stat has no text there: poewiki's wording (unverified).
+                return List.of(levelLine, cost, "Gain Arcane Surge after Spending a total of " + arcaneSurgeThreshold(level)
+                                + " Mana on Upfront Costs and Effects of this Spell",
+                        "Arcane Surge grants " + value + "% more Spell Damage",
+                        "Arcane Surge lasts " + ARCANE_SURGE_DURATION_MILLIS / 1000 + " seconds",
+                        "Arcane Surge grants " + ARCANE_SURGE_CAST_SPEED + "% increased Cast Speed",
+                        "Arcane Surge grants " + ARCANE_SURGE_MANA_REGENERATION + "% increased Mana Regeneration rate");
             }
             return List.of(levelLine, "Cost & Reservation Multiplier: " + costMultiplier + "%", effect);
         }
@@ -903,6 +937,12 @@ public enum GemType {
         return stacks > 0 ? stacks : 3;
     }
 
+    // Arcane Surge's mana to spend for its buff at a level (15 at level 1, and when the file has no row).
+    public int arcaneSurgeThreshold(int level) {
+        int threshold = (int) getSecondValue(level);
+        return threshold > 0 ? threshold : ARCANE_SURGE_THRESHOLD;
+    }
+
     // Lifetap's life to spend for its buff at a level (23 at level 1, and when the file has no row).
     public int lifetapThreshold(int level) {
         int threshold = (int) getSecondValue(level);
@@ -951,7 +991,8 @@ public enum GemType {
                 : this == ENDURING_CRY ? ENDURING_CRY_TAG_ORDER
                 : this == INTIMIDATING_CRY ? INTIMIDATING_CRY_TAG_ORDER
                 : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER
-                : this == FLAMEWOOD ? FLAMEWOOD_TAG_ORDER : shownTags;
+                : this == FLAMEWOOD ? FLAMEWOOD_TAG_ORDER
+                : this == ARCANE_SURGE ? ARCANE_SURGE_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {
                 line.append(", ");

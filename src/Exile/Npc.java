@@ -18,7 +18,7 @@ import java.awt.image.BufferedImage;
 // darker, with no label and no clicks.
 public class Npc extends StaticActor {
     // The placeholder look: the Marauder standing.
-    private static final String SHEET = "poe/marauder/marauder_idle_unarmed";
+    private static final String SHEET = CharacterClass.MARAUDER.getIdleSheet();
     // Town NPCs stand facing the camera.
     private static final Facing FACING = Facing.DOWN;
     // A click this close to the feet counts as a click on the NPC, as does one on its body

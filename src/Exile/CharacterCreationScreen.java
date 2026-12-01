@@ -10,11 +10,11 @@ import java.util.List;
 
 // The creation screen (G05): the seven classes in a row in the order of the game's screen
 // (Marauder, Ranger, Witch, Duelist, Templar, Shadow, Scion), the picked one framed in gold. Only
-// the Marauder can be picked (OD11): the six others are greyed and a click on them does nothing,
-// but the mouse over one still shows its traits and attributes on the line under the row. The
-// picked class's panel shows its name in large gold letters, its trait line, its start
-// Strength / Dexterity / Intelligence and the judge's farewell (T:characters Description), with
-// the Marauder's sprite beside it. The name field takes letters, digits, apostrophes, hyphens and
+// the classes whose sprite sheets exist can be picked (OD11, isSelectable): the others are greyed
+// and a click on them does nothing, but the mouse over one still shows its traits and attributes
+// on the line under the row. The picked class's panel shows its name in large gold letters, its
+// trait line, its start Strength / Dexterity / Intelligence and the judge's farewell
+// (T:characters Description), with the class's own idle sprite beside it. The name field takes letters, digits, apostrophes, hyphens and
 // spaces, 3 to 23 of them (reference F6); a name that is empty, too short or already in the list
 // shows a red message and Create stays greyed. Create (or Enter) starts the game; Back (or
 // Escape) goes back to the list.
@@ -111,9 +111,10 @@ public class CharacterCreationScreen extends MenuScreen {
         check();
     }
 
-    // Only the Marauder until Act 1 is finished (OD11).
+    // A class whose sprite sheets exist (all five in resources/poe/<class>/); the others stay
+    // greyed until theirs are rendered (OD11).
     public static boolean isSelectable(CharacterClass characterClass) {
-        return characterClass == CharacterClass.MARAUDER;
+        return characterClass.hasSprites();
     }
 
     // Letters, digits, apostrophe, hyphen and space (ASCII only: the name is also the file's name).
@@ -284,10 +285,10 @@ public class CharacterCreationScreen extends MenuScreen {
 
     // The sprite's box on the screen (test hook: beside the panel, not over it).
     public Rectangle spriteBox() {
-        int width = TitleScreen.idleWidth() * SPRITE_SCALE;
-        int height = TitleScreen.idleHeight() * SPRITE_SCALE;
-        return new Rectangle(SPRITE_CENTRE_X - TitleScreen.idleAnchorX() * SPRITE_SCALE,
-                spriteFeetY - TitleScreen.idleAnchorY() * SPRITE_SCALE, width, height);
+        int width = TitleScreen.idleWidth(picked) * SPRITE_SCALE;
+        int height = TitleScreen.idleHeight(picked) * SPRITE_SCALE;
+        return new Rectangle(SPRITE_CENTRE_X - TitleScreen.idleAnchorX(picked) * SPRITE_SCALE,
+                spriteFeetY - TitleScreen.idleAnchorY(picked) * SPRITE_SCALE, width, height);
     }
 
     @Override
@@ -295,7 +296,7 @@ public class CharacterCreationScreen extends MenuScreen {
         drawHeading(canvas, "Choose a Class", Config.GAME_WIDTH / 2, HEADING_BASELINE, HEADING_SIZE);
         if (isSelectable(picked)) {
             TitleScreen.drawPool(canvas, SPRITE_CENTRE_X, spriteFeetY, POOL_RADIUS);
-            TitleScreen.drawIdle(canvas, getUpdates(), SPRITE_CENTRE_X, spriteFeetY, SPRITE_SCALE);
+            TitleScreen.drawIdle(canvas, picked, getUpdates(), SPRITE_CENTRE_X, spriteFeetY, SPRITE_SCALE);
         }
     }
 

@@ -143,17 +143,25 @@ public class Container extends StaticActor {
     }
 
     // A chest of the map's settings, by its T:chests id. Only the Large Chest so far: it holds
-    // the Marauder's first support gem, Ruthless Support (T:characters r0 StartSupportGem).
-    public static Container chest(String id, int groundX, int groundY, Color ambient) {
+    // the player's class's first support gem (T:characters StartSupportGem, ClassStartItems:
+    // Marauder Ruthless Support r340, Witch Arcane Surge Support r342).
+    public static Container chest(String id, int groundX, int groundY, Color ambient, CharacterClass characterClass) {
         if (!id.equals(LARGE_CHEST_ID)) {
             throw new IllegalArgumentException("Unknown chest: " + id);
         }
         BufferedImage[] pictures = chestPictures(ambient);
         Container chest = new Container(Kind.CHEST, id, "Large Chest", groundX, groundY, pictures,
                 new int[][]{CHEST_ANCHOR, CHEST_ANCHOR}, 0, 0, CHEST_FOOT_RADIUS_X, CHEST_FOOT_RADIUS_Y,
-                List.of(GemType.RUTHLESS), 0);
+                List.of(startSupportGem(characterClass)), 0);
         chest.label = drawLabel(chest.name);
         return chest;
+    }
+
+    // The class's start support gem; Ruthless Support for a class whose gem is not built (none can
+    // be picked yet).
+    public static GemType startSupportGem(CharacterClass characterClass) {
+        GemType gem = ClassStartItems.supportGem(characterClass);
+        return gem == null ? GemType.RUTHLESS : gem;
     }
 
     // The town's stash at its map mark ("stash", Lioneye's Watch): the game's stash model, named

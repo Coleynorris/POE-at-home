@@ -1,0 +1,30 @@
+# What each class starts with in PoE 1, from the game's Characters table (dumped with
+# poe_data_tools), rows 0-6. Fields are separated by tabs.
+#
+# class <Name> <StartWeapons (T:baseitemtypes row)> <StartSkillGem (T:skillgems row)>
+#       <StartSupportGem (T:skillgems row)>
+#   The weapon lies on the beach by the spawn of The Twilight Strand, the skill gem drops from the
+#   Hungry Corpse and the support gem is in the Large Chest.
+class	Marauder	561	101	340
+class	Witch	389	0	342
+class	Scion	507	209	735
+class	Ranger	617	139	341
+class	Duelist	507	18	329
+class	Shadow	418	80	330
+class	Templar	589	744	854
+#
+# weapon <T:baseitemtypes row> <ItemBase>   (the row is the first source row of the base's line in
+#   item_bases.txt)
+weapon	561	DRIFTWOOD_CLUB
+weapon	389	DRIFTWOOD_WAND
+weapon	507	RUSTED_SWORD
+weapon	617	CRUDE_BOW
+weapon	418	GLASS_SHANK
+weapon	589	DRIFTWOOD_SCEPTRE
+#
+# gem <T:skillgems row> <GemType>   (only the gems the game has built; the rows are in
+#   gem_requirements.txt)
+gem	101	HEAVY_STRIKE
+gem	340	RUTHLESS
+gem	0	FIREBALL
+gem	342	ARCANE_SURGE

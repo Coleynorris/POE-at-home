@@ -49,8 +49,7 @@ public class TitleScreen extends MenuScreen {
     private static final int CORNER_TOP = Config.GAME_HEIGHT - CORNER_MARGIN - UiButton.buttonHeight();
     private static final int CONFIRM_WIDTH = 640;
     private static final Color LEVEL_TEXT = new Color(150, 146, 138);
-    // The selected character, drawn large on the right (the Marauder's idle sprite, facing down).
-    private static final String IDLE = "poe/marauder/marauder_idle_unarmed";
+    // The selected character, drawn large on the right (its class's idle sprite, facing down).
     private static final int SPRITE_SCALE = 2;
     private static final int SPRITE_CENTRE_X = 1420;
     private static final int SPRITE_FEET_Y = 700;
@@ -79,11 +78,6 @@ public class TitleScreen extends MenuScreen {
     private boolean exitRequest;
     // The character whose file could not be loaded (the red line shows while it is selected), or null.
     private String loadFailed;
-    private static SpriteSheet idle;
-    private static int idleFrames;
-    private static int idleAnchorX;
-    private static int idleAnchorY;
-    private static int idleUpdatesPerFrame;
 
     public TitleScreen(CharacterList characters, MouseController mouse, ExileGamePad gamePad) {
         super(mouse, gamePad);
@@ -338,17 +332,28 @@ public class TitleScreen extends MenuScreen {
         }
         // The selected character, standing on a faint pool of light, its name and level under it.
         drawPool(canvas, SPRITE_CENTRE_X, SPRITE_FEET_Y, POOL_RADIUS);
-        drawIdle(canvas, getUpdates(), SPRITE_CENTRE_X, SPRITE_FEET_Y, SPRITE_SCALE);
+        drawIdle(canvas, spriteClass(entry.characterClass()), getUpdates(), SPRITE_CENTRE_X, SPRITE_FEET_Y,
+                SPRITE_SCALE);
         drawHeading(canvas, entry.name(), SPRITE_CENTRE_X, NAME_BASELINE, 44);
         String line = entry.describe();
         UiText.drawShadowed(canvas, line, SPRITE_CENTRE_X - UiText.width(line) / 2, NAME_BASELINE + 46, LEVEL_TEXT);
     }
 
+    // The class whose sprite stands for a character: its own, or the Marauder's for a class with
+    // no sheets yet (none can be created, but an old list could hold one).
+    static CharacterClass spriteClass(CharacterClass characterClass) {
+        return characterClass.hasSprites() ? characterClass : CharacterClass.MARAUDER;
+    }
+
     // A faint warm pool of light on the ground under a character's feet: flat ellipses, the
     // inner ones brighter.
-    // Makes the sprite's frames at that scale and the pool of that size.
+    // Makes the frames of every playable class's sprite at that scale and the pool of that size.
     static void prepare(int scale, int poolRadius) {
-        idleFrames(scale);
+        for (CharacterClass each : CharacterClass.values()) {
+            if (each.hasSprites()) {
+                idleFrames(each, scale);
+            }
+        }
         POOLS.computeIfAbsent(poolRadius, TitleScreen::makePool);
     }
 
@@ -375,66 +380,72 @@ public class TitleScreen extends MenuScreen {
     private static final java.util.Map<Integer, java.awt.image.BufferedImage> POOLS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    // The idle sheet of the Marauder (the only class with sprites), read once.
-    static synchronized void loadSprite() {
-        if (idle != null) {
-            return;
-        }
-        java.util.Properties settings = GameFiles.readProperties(IDLE + ".properties");
-        idleFrames = GameFiles.number(settings, "frameCount");
-        idleAnchorX = GameFiles.number(settings, "anchorX");
-        idleAnchorY = GameFiles.number(settings, "anchorY");
-        idleUpdatesPerFrame = GameFiles.number(settings, "updatesPerFrame");
-        idle = new SpriteSheet(IDLE + ".png", GameFiles.number(settings, "frameWidth"),
-                GameFiles.number(settings, "frameHeight"));
+    // A class's idle sheet (facing down) and its settings, read once per class.
+    private record Idle(SpriteSheet sheet, int frames, int anchorX, int anchorY, int updatesPerFrame) {
+    }
+
+    private static Idle idle(CharacterClass characterClass) {
+        return IDLES.computeIfAbsent(characterClass, each -> {
+            String path = each.getIdleSheet();
+            java.util.Properties settings = GameFiles.readProperties(path + ".properties");
+            return new Idle(new SpriteSheet(path + ".png", GameFiles.number(settings, "frameWidth"),
+                    GameFiles.number(settings, "frameHeight")), GameFiles.number(settings, "frameCount"),
+                    GameFiles.number(settings, "anchorX"), GameFiles.number(settings, "anchorY"),
+                    GameFiles.number(settings, "updatesPerFrame"));
+        });
     }
 
     // The idle sheet's frame size and anchor (the feet), in sheet pixels.
-    static int idleWidth() {
-        loadSprite();
-        return idle.getFrameWidth();
+    static int idleWidth(CharacterClass characterClass) {
+        return idle(characterClass).sheet().getFrameWidth();
     }
 
-    static int idleHeight() {
-        loadSprite();
-        return idle.getFrameHeight();
+    static int idleHeight(CharacterClass characterClass) {
+        return idle(characterClass).sheet().getFrameHeight();
     }
 
-    static int idleAnchorX() {
-        loadSprite();
-        return idleAnchorX;
+    static int idleAnchorX(CharacterClass characterClass) {
+        return idle(characterClass).anchorX();
     }
 
-    static int idleAnchorY() {
-        loadSprite();
-        return idleAnchorY;
+    static int idleAnchorY(CharacterClass characterClass) {
+        return idle(characterClass).anchorY();
     }
 
-    // The Marauder's idle animation, facing down, scaled, its feet at (centreX, feetY).
-    static void drawIdle(Canvas canvas, int frameUpdates, int centreX, int feetY, int scale) {
-        java.awt.image.BufferedImage[] frames = idleFrames(scale);
-        int frame = (frameUpdates / idleUpdatesPerFrame) % idleFrames;
-        canvas.drawImage(frames[frame], centreX - idleAnchorX * scale, feetY - idleAnchorY * scale);
+    // The class's idle animation, facing down, scaled, its feet at (centreX, feetY).
+    static void drawIdle(Canvas canvas, CharacterClass characterClass, int frameUpdates, int centreX, int feetY,
+                         int scale) {
+        Idle sheet = idle(characterClass);
+        java.awt.image.BufferedImage[] frames = idleFrames(characterClass, scale);
+        int frame = (frameUpdates / sheet.updatesPerFrame()) % sheet.frames();
+        canvas.drawImage(frames[frame], centreX - sheet.anchorX() * scale, feetY - sheet.anchorY() * scale);
     }
 
     // The idle frames at that scale, made once (scaling out of the big sheet every frame cost
     // up to tens of milliseconds now and then).
-    static java.awt.image.BufferedImage[] idleFrames(int scale) {
-        loadSprite();
-        return SCALED_IDLE.computeIfAbsent(scale, size -> {
-            java.awt.image.BufferedImage[] frames = new java.awt.image.BufferedImage[idleFrames];
-            for (int i = 0; i < idleFrames; i++) {
-                frames[i] = Engine.ImageLoader.createCompatibleImage(idle.getFrameWidth() * size,
-                        idle.getFrameHeight() * size, Transparency.TRANSLUCENT);
+    static java.awt.image.BufferedImage[] idleFrames(CharacterClass characterClass, int scale) {
+        Idle sheet = idle(characterClass);
+        return SCALED_IDLE.computeIfAbsent(new ScaledKey(characterClass, scale), key -> {
+            int width = sheet.sheet().getFrameWidth();
+            int height = sheet.sheet().getFrameHeight();
+            java.awt.image.BufferedImage[] frames = new java.awt.image.BufferedImage[sheet.frames()];
+            for (int i = 0; i < frames.length; i++) {
+                frames[i] = Engine.ImageLoader.createCompatibleImage(width * scale, height * scale,
+                        Transparency.TRANSLUCENT);
                 Graphics2D graphics = UiPanel.prepare(frames[i]);
-                idle.draw(new Canvas(graphics), i, 0, 0, 0, idle.getFrameWidth() * size, idle.getFrameHeight() * size);
+                sheet.sheet().draw(new Canvas(graphics), i, 0, 0, 0, width * scale, height * scale);
                 graphics.dispose();
             }
             return frames;
         });
     }
 
-    // Both caches are concurrent maps, as the pools' are.
-    private static final java.util.Map<Integer, java.awt.image.BufferedImage[]> SCALED_IDLE =
+    // The caches are concurrent maps, as the pools' are.
+    private static final java.util.Map<CharacterClass, Idle> IDLES = new java.util.concurrent.ConcurrentHashMap<>();
+    // A class's idle frames at one scale (a record: no string built on every draw).
+    private record ScaledKey(CharacterClass characterClass, int scale) {
+    }
+
+    private static final java.util.Map<ScaledKey, java.awt.image.BufferedImage[]> SCALED_IDLE =
             new java.util.concurrent.ConcurrentHashMap<>();
 }

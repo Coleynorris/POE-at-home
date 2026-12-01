@@ -63,6 +63,8 @@ gem	MELEE_SPLASH	GemProgression8
 gem	LIFETAP	GemProgression8
 #   T:skillgems r751 (SupportGemFlamewood)
 gem	FLAMEWOOD	GemProgression8
+#   T:skillgems r342 (SupportGemArcaneSurge)
+gem	ARCANE_SURGE	GemProgression1
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -368,3 +370,14 @@ support	FLAMEWOOD	3	13	86	0
 support	FLAMEWOOD	4	17	89	1
 support	FLAMEWOOD	5	21	92	1
 support	FLAMEWOOD	6	25	95	1
+#   Arcane Surge has one more field: support <GemType> <gem level> <PlayerLevelReq> <more spell damage while
+#   you have Arcane Surge %> <mana spent threshold>.
+#   Arcane Surge: T:grantedeffectsperlevel r51210-r51215 (PlayerLevelReq; CostMultiplier 130),
+#   T:grantedeffectstatsetsperlevel r50819-r50824 (support_arcane_surge_spell_damage_+%_final_while_you_have_arcane_surge,
+#   support_arcane_surge_gain_buff_on_mana_use_threshold)
+support	ARCANE_SURGE	1	1	14	15
+support	ARCANE_SURGE	2	2	14	16
+support	ARCANE_SURGE	3	4	15	17
+support	ARCANE_SURGE	4	7	17	19
+support	ARCANE_SURGE	5	11	18	22
+support	ARCANE_SURGE	6	16	18	26

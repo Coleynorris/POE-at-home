@@ -12,8 +12,9 @@ import java.util.Set;
 // r174) and sets the flag TalkedToWoundedExile; clicked with a weapon in hand he starts
 // WoundedExileBeachWeapon (r175, its script "FinishNPCChat(); Transition();"), cut short when a
 // Hungry Corpse rises beside him (2 s after the speech opens, or when it is closed) and kills
-// him (flag WoundedExileDied). Killing that corpse drops the class skill gem (Marauder:
-// Heavy Strike, T:characters r0 StartSkillGem -> T:skillgems r101) at its feet, once.
+// him (flag WoundedExileDied). Killing that corpse drops the player's class skill gem
+// (T:characters StartSkillGem, ClassStartItems: Marauder Heavy Strike r101, Witch Fireball r0)
+// at its feet, once.
 //
 // Kept in the AreaInstance, so the cache's kept copy of the Strand remembers it: no second
 // corpse and no second gem on the way back.
@@ -70,7 +71,7 @@ public class DyingExileScene {
         boolean armed = hasWeapon(player);
         boolean weaponSpeech = armed || weaponSpeechUpdates >= 0;
         String key = weaponSpeech ? WEAPON_TEXT : NO_WEAPON_TEXT;
-        panel.openSpeech(exile, exile.getName(), NpcTalk.get().text(key));
+        panel.openSpeech(exile, exile.getName(), speechFor(key, player.getCharacterClass()));
         setFlag(TALKED_FLAG);
         if (weaponSpeech) {
             if (weaponSpeechUpdates < 0) {
@@ -82,6 +83,18 @@ public class DyingExileScene {
         }
     }
 
+    // What he says to that class: the key's text written for the class or for every class
+    // (T:npctextaudio r154-r156 name no class: every class hears them); else the text anyway, logged.
+    public static String speechFor(String key, CharacterClass characterClass) {
+        String text = NpcTalk.get().textFor(key, characterClass);
+        if (text == null) {
+            System.out.println("Dying Exile: no " + key + " text for the " + characterClass.getDisplayName()
+                    + ", the Marauder's is used");
+            text = NpcTalk.get().textFor(key, CharacterClass.MARAUDER);
+        }
+        return text;
+    }
+
     // Any weapon in the weapon slot (the slot takes nothing else).
     public static boolean hasWeapon(Player player) {
         return player.getEquipment().get(EquipmentSlot.MAIN_HAND) != null;
@@ -89,7 +102,9 @@ public class DyingExileScene {
 
     // One update of the scene (ZoneScene.update): the corpse rises, the exile dies, the gem
     // drops. Changes to the monsters and ground items join at the update's end.
-    public void update(Npc exile, NpcTalkPanel panel, AreaInstance instance, Ground ground, Color light) {
+    // characterClass: the player's, whose start skill gem drops (ClassStartItems).
+    public void update(Npc exile, NpcTalkPanel panel, AreaInstance instance, Ground ground, Color light,
+                       CharacterClass characterClass) {
         if (exile == null) {
             return;
         }
@@ -111,12 +126,22 @@ public class DyingExileScene {
             moveTo(State.EXILE_DEAD);
         }
         if (state == State.EXILE_DEAD && corpse.isDead()) {
-            Item item = ItemGenerator.gem(GemType.HEAVY_STRIKE);
+            GemType type = startGem(characterClass);
+            Item item = ItemGenerator.gem(type);
+            System.out.println("Dying Exile: the corpse drops the " + characterClass.getDisplayName() + "'s gem "
+                    + type.getDisplayName() + " (T:skillgems r" + ClassStartItems.rowsOf(characterClass).skillGemRow() + ")");
             gem = new GroundItem(item, corpse.getFeetX(), corpse.getFeetY());
             instance.addGroundItem(gem);
             gemsDropped++;
             moveTo(State.GEM_DROPPED);
         }
+    }
+
+    // The class's start skill gem (T:characters StartSkillGem); Heavy Strike for a class whose gem
+    // is not built (none can be picked yet).
+    public static GemType startGem(CharacterClass characterClass) {
+        GemType gem = ClassStartItems.skillGem(characterClass);
+        return gem == null ? GemType.HEAVY_STRIKE : gem;
     }
 
     private void raiseCorpse(Npc exile, AreaInstance instance, Ground ground, Color light) {

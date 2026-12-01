@@ -546,7 +546,7 @@ public class ZoneScene extends Scene {
         ground = new Ground(terrain, objects);
         pathFinder = PathFinder.load(map, ground);
         if (placeStartingItems) {
-            instance.placeStartingItems(() -> StartingKit.groundWeapon(map, ground));
+            instance.placeStartingItems(() -> StartingKit.groundWeapon(player.getCharacterClass(), map, ground));
         }
         // The route a new instance's chest is placed on ignores containers (another instance's
         // may still be on the shared grid).
@@ -742,7 +742,8 @@ public class ZoneScene extends Scene {
         updatePortalTarget();
         updatePortals();
         // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
-        instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient());
+        instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient(),
+                player.getCharacterClass());
         player.update();
         updateFootsteps();
         for (Npc npc : npcs) {
@@ -1743,7 +1744,7 @@ public class ZoneScene extends Scene {
             double[] along = pointAlong(route, Double.parseDouble(parts[1].trim()));
             double[] spot = openGroundNear(along[0], along[1], CHEST_ROOM);
             Container chest = Container.chest(parts[0].trim(), (int) Math.round(spot[0]), (int) Math.round(spot[1]),
-                    map.getAmbient());
+                    map.getAmbient(), player.getCharacterClass());
             System.out.println(chest.getName() + " (" + chest.getId() + ") placed at (" + chest.getGroundX() + ", "
                     + chest.getGroundY() + "), " + String.format(java.util.Locale.ROOT, "%.2f",
                     shareAlong(route, spot[0], spot[1])) + " of the way from the spawn to the exit");

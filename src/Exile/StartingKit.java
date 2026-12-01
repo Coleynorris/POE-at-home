@@ -6,7 +6,8 @@ import java.util.List;
 // - give: the real start of a PoE 1 character: 3 Scrolls of Wisdom, a Small Life Flask in
 //   flask slots 1 and 2, a Small Mana Flask in slot 5, no weapon and no gem.
 // - groundWeapon: the class weapon, lying on the beach next to where the character wakes
-//   (Characters row 0 StartWeapons = Driftwood Club), with two linked red sockets.
+//   (T:characters StartWeapons: the Marauder's Driftwood Club, the Witch's Driftwood Wand), with two
+//   linked sockets of its start gem's colour.
 // - giveTesting: the old kit for trying things out (a key in game, and most capture
 //   scenarios): the club with Heavy Strike linked to Added Fire Damage, three flasks, a body
 //   armour with linked sockets of each colour, a Splintered Tower Shield and some gems in the
@@ -32,10 +33,11 @@ public final class StartingKit {
         player.refreshSkills();
     }
 
-    // The Driftwood Club on open ground near the spawn point of the map, sockets empty.
-    public static GroundItem groundWeapon(ZoneMap map, Ground ground) {
-        Item club = new Item(ItemBase.DRIFTWOOD_CLUB);
-        club.setSockets(List.of(SocketColour.RED, SocketColour.RED), new boolean[]{true, false});
+    // The class's start weapon (ClassStartItems) on open ground near the spawn point of the map,
+    // sockets empty. In the game its sockets are random; here two linked sockets of the colour of
+    // the class's start skill gem (red for the Marauder's Heavy Strike, blue for the Witch's Fireball).
+    public static GroundItem groundWeapon(CharacterClass characterClass, ZoneMap map, Ground ground) {
+        Item weapon = startWeapon(characterClass);
         double spawnX = map.getSpawnX();
         double spawnY = map.getSpawnY();
         // Down and to the right first (in front of the waking character), then around.
@@ -45,11 +47,23 @@ public final class StartingKit {
                 double x = spawnX + Math.cos(angle) * distance;
                 double y = spawnY + Math.sin(angle) * distance;
                 if (ground.canStandAt(x, y, ITEM_RADIUS)) {
-                    return new GroundItem(club, x, y);
+                    return new GroundItem(weapon, x, y);
                 }
             }
         }
-        return new GroundItem(club, spawnX + GROUND_DISTANCES[0], spawnY);
+        return new GroundItem(weapon, spawnX + GROUND_DISTANCES[0], spawnY);
+    }
+
+    // The class's start weapon with its two linked sockets.
+    public static Item startWeapon(CharacterClass characterClass) {
+        ItemBase base = ClassStartItems.weapon(characterClass);
+        GemType gem = ClassStartItems.skillGem(characterClass);
+        if (base == null || gem == null) {
+            throw new IllegalStateException("No start weapon or gem built for the " + characterClass.getDisplayName());
+        }
+        Item weapon = new Item(base);
+        weapon.setSockets(List.of(gem.getColour(), gem.getColour()), new boolean[]{true, false});
+        return weapon;
     }
 
     // Adds the testing items on top of what the player has. Each piece of gear goes into its

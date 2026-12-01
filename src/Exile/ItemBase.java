@@ -103,6 +103,9 @@ public enum ItemBase {
     // The Caged Brute's last support gem (T:questrewards r99): T:baseitemtypes r2399 SupportGemFlamewood
     // (DropLevel 8), picture T:itemvisualidentity SupportFlamewood Art/2DItems/Gems/Support/Flamewood.dds.
     FLAMEWOOD_GEM(GemType.FLAMEWOOD),
+    // The Witch's first support gem (T:characters r1 StartSupportGem 342): T:baseitemtypes r1989
+    // SupportGemArcaneSurge, picture T:itemvisualidentity r10110 Art/2DItems/Gems/Support/ArcaneSurge.dds.
+    ARCANE_SURGE_GEM(GemType.ARCANE_SURGE),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),
