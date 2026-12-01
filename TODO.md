@@ -147,6 +147,7 @@ flags than the gems: league content, left out (base game only, user 2026-11-19).
 | D15 | Zones must be textured and decorated (ground textures, objects, debris), not plain | 2026-11-16 |
 | D17 | Passive tree = PoE 1's whole main tree from the game files (every node, real names, icons and description text, game art); masteries, ascendancies and jewels left out for now; refunds are free until quests give refund points | 2026-11-17 |
 | D16 | Layouts come from one screenshot of the full-screen map overlay per zone; the game's 2D world keeps the overlay's diagonal view (no 45° un-rotation), stretched vertically to match the sprites' camera | 2026-11-16 |
+| D18 | Item sockets always show in the inventory and equipment slots, not only on hover (a deliberate change from the game; reviewers must not flag it). The HUD text uses Java's Dialog font, not the serif stand-in for Fontin (user found it closer) | 2026-11-30 |
 
 ## Open decisions (to settle)
 
@@ -208,7 +209,7 @@ flags than the gems: league content, left out (base game only, user 2026-11-19).
   Settled by the user's screenshot (`C:\Projects\poe-extract\tarkleigh_shop.png`, 2560x1440): the inventory shows a gold
   count (coin icon, "70") under the equipment, and the shop has no barter prices on its items. Use the gold
   price tables (dump `goldbasetypeprices`, `goldpricefromitemlevel`, `goldmodprices` first).
-- [x] OD11 Which classes can be played. **Decided 2026-11-19 (user): Marauder only until Act 1 is finished.** All 7 exist in `CharacterClass` but only the Marauder has sprites.
+- [x] OD11 Which classes can be played. **Decided 2026-11-19 (user): Marauder only until Act 1 is finished.** **Changed 2026-11-29 (user): all seven classes, item G07, now first after the playtest bugs.** All 7 exist in `CharacterClass` but only the Marauder has sprites.
   The real game has a class choice screen. Recommendation: Marauder only until Act 1 is complete, then one
   `[ART]` item per extra class (the pipeline is known to work for all 7 folders).
 - [ ] OD12 The end of the act. In the real game the exit of Merveil's Lair leads to The Southern Forest
@@ -232,14 +233,15 @@ The planner takes the first unchecked item of this list that doesn't wait for th
 paused.
 
 0. Playtest bugs first (user, 2026-11-29): C11, C10, C12.
-1. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
-2. The Strand: C01, C02, C09.
-3. Town systems: D06, D07, D08, D09, D10, D11, D12.
-4. Items: E02, E03, E04, E05, E06.
-5. Gems from the act's quests and Nessa's shop: F04, F06, F07, F08, F09, F10, F11, F12, F13, F16, F17.
-6. Screens: G01, G02, G03, G04, G05, G06.
-7. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
-8. QA against the real game, only once 1–7 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
+1. The other classes (user, 2026-11-29): G07, before everything below.
+2. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
+3. The Strand: C01, C02, C09.
+4. Town systems: D06, D07, D08, D09, D10, D11, D12.
+5. Items: E02, E03, E04, E05, E06.
+6. Gems from the act's quests and Nessa's shop: F04, F06, F07, F08, F09, F10, F11, F12, F13, F16, F17.
+7. Screens: G01, G02, G03, G04, G05, G06.
+8. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
+9. QA against the real game, only once 1–8 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
    QA05, QA06, QA07, QA08. When these are done the loop stops.
 
 ## Steps (to do)
@@ -874,6 +876,20 @@ target and the same use with one fitting support linked.
     bubbles show the same Strength, Dexterity and Intelligence as the character panel, and a second
     screenshot after taking a +10 Strength node shows the red bubble 10 higher.
   - Needs: nothing.
+
+- [ ] G07 [ART] The other six classes playable (user, 2026-11-29)
+  - Game: Duelist, Ranger, Shadow, Witch, Templar and Scion can be picked on the creation screen (G05). Each
+    starts in its own place on the passive tree, with its own start medallion and its own first links
+    (Marauder bottom left, Duelist bottom, Ranger bottom right, Shadow right, Witch top, Templar top left,
+    Scion in the centre), its own starting weapon and its own first skill gem.
+  - Values: T:characters rows 0–6 (start Strength / Dexterity / Intelligence, life, mana); the start node
+    of each class from the passive tree data (`PassiveTree` already looks one up per class: check every
+    class finds its own); start weapons and gems from T:characterstartitems (or the `Characters` row's
+    start items); sprites per class from the Blender pipeline as for the Marauder (one `[ART]` step per class).
+  - Matches when: one screenshot per class of the passive tree opened on its start (zoomed out, so its place
+    on the tree shows) and one in The Twilight Strand with its weapon; `notes.txt` logs each class's start
+    node id, attributes and start items.
+  - Needs: G05, G06. Changes OD11 (Marauder only until Act 1 is finished).
 
 ### Phase Z — The zones of Act 1, in play order
 

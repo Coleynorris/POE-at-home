@@ -93,8 +93,8 @@ public class Hud {
 
     // The life and mana numbers over the globes: the game's "Life: 69/78" in its white serif
     // (shown always with the game's option on; YouTube _by-r2rX5WY at 6:30), 8 px over the globe.
-    private static final int GLOBE_TEXT_SIZE = 19;
-    private static final int GLOBE_TEXT_ABOVE = 8;
+    private static final int GLOBE_TEXT_SIZE = TEXT_SIZE;
+    private static final int GLOBE_TEXT_ABOVE = 14;
     private static final Color GLOBE_TEXT = new Color(235, 230, 220);
     // The height in px of the reserved band last drawn (capture scenarios).
     private int lastReservedHeight;

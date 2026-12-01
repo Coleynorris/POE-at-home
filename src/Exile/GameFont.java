@@ -6,7 +6,8 @@ import java.awt.*;
 
 // The game writes its HUD text (flask and skill keys, quest tracker, ground labels) in Fontin, a
 // serif, the quest names and the ground labels in small capitals. The project has no font file,
-// so Java's serif stands in. Small capitals are drawn as capitals at two sizes: an upper-case
+// so Java's default "Dialog" font stands in, the font the HUD used before (the user found it closer
+// to the game than Java's serif, playtest 2026-11-29). Small capitals are drawn as capitals at two sizes: an upper-case
 // letter (or a digit) at the full size, a lower-case one as a smaller capital.
 // Every method sets the canvas's font back to what it was.
 public final class GameFont {
@@ -18,10 +19,10 @@ public final class GameFont {
     private GameFont() {
     }
 
-    // The serif at a size (bold or not), made once per size.
+    // The stand-in font at a size (bold or not), made once per size.
     public static Font serif(int size, boolean bold) {
         return fonts.computeIfAbsent(size * 2 + (bold ? 1 : 0),
-                key -> new Font(Font.SERIF, bold ? Font.BOLD : Font.PLAIN, size));
+                key -> new Font(Font.DIALOG, bold ? Font.BOLD : Font.PLAIN, size));
     }
 
     // Plain text in the serif with a shadow (null: none) 1 px down and right.

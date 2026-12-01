@@ -543,13 +543,13 @@ public class InventoryPanel extends Window {
         drawCloseButton(canvas, mouseX, mouseY);
         drawGold(canvas);
 
-        // As in the game, an item's sockets show only while the mouse is over it.
+        // Sockets always show (user, 2026-11-30; the game shows them only on hover or with Alt).
         hovered = held == null ? itemUnder(mouseX, mouseY) : null;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             Item item = equipment.get(slot);
             if (item != null) {
                 Rectangle frame = screenFrame(slot);
-                drawItem(canvas, item, frame.x, frame.y, frame.width, frame.height, EQUIPPED_BACK, item == hovered);
+                drawItem(canvas, item, frame.x, frame.y, frame.width, frame.height, EQUIPPED_BACK, true);
             }
         }
         for (Inventory.Placed placed : inventory.getItems()) {
@@ -564,7 +564,7 @@ public class InventoryPanel extends Window {
             }
             drawItem(canvas, item, cellX(placed.column()), cellY(placed.row()),
                     cellX(placed.column() + item.getWidth()) - cellX(placed.column()),
-                    cellY(placed.row() + item.getHeight()) - cellY(placed.row()), null, item == hovered);
+                    cellY(placed.row() + item.getHeight()) - cellY(placed.row()), null, true);
         }
         drawPlacement(canvas, mouseX, mouseY);
     }
