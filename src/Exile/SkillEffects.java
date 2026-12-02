@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 // disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
-    private static final double PROJECTILE_SPEED = 13;
+    static final double PROJECTILE_SPEED = 13;
     private static final double PROJECTILE_RANGE = 1100;
     private static final double PROJECTILE_HIT = 34;
     // Projectiles are drawn this high above the ground (chest height).
@@ -32,26 +32,28 @@ public class SkillEffects {
     private static final Color FIRE_OUTER = new Color(255, 120, 20, 120);
     private static final Color FIRE_INNER = new Color(255, 220, 120);
 
-    // The Fireball's pictures (loaded once for the whole game), the explosions playing where a
-    // Fireball ended (x, y on the ground, age in updates), and what the last Fireball drawn used.
+    // The Fireball's particle effects (FireballArt: the game's particle file, played by ParticlePlayer),
+    // loaded once for the whole game; the impacts playing where a Fireball ended, the flights of ended
+    // Fireballs whose particles and trail live out their lives, and what the last Fireball drawn used.
     private final FireballArt fireballArt = FireballArt.get();
     // Loaded with the zone, not on the first slam or hit: their pictures take a while to prepare, which made the
     // first use's frame slow (40 ms in qa_skill_frame_time).
     private final GroundSlamArt groundSlamArt = GroundSlamArt.get();
     private final HeavyStrikeArt heavyStrikeArt = HeavyStrikeArt.get();
 
-    private record Explosion(double x, double y, int[] age) {
-    }
-
-    private final List<Explosion> explosions = new ArrayList<>();
+    private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
+    private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
+    private ParticlePlayer.Play lastFireballImpact;
+    private ParticlePlayer.Play lastFireballFlight;
     private String lastFireballArt = "none drawn yet";
     private double[] lastFireballDraw;
     private int explosionsStarted;
 
     // speed: world pixels per update. shooter: the monster whose attack it is (its hit and hit
     // chance are rolled when it reaches the player), or null for a skill's projectile (stats).
+    // flight: the Fireball's particles following it (null for a monster's shot, or without the art).
     private record Projectile(double[] position, double dx, double dy, SkillStats stats, double[] left,
-                              CollisionRules.Side side, double speed, Monster shooter) {
+                              CollisionRules.Side side, double speed, Monster shooter, ParticlePlayer.Play flight) {
     }
 
     // A monster's spit (the Sand Spitter's): a small ball of sand at about mouth height, with
@@ -622,12 +624,17 @@ public class SkillEffects {
     // gets there.
     public void addProjectileNow(double x, double y, double angle, Monster shooter, double speed, double range) {
         projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), null,
-                new double[]{range}, CollisionRules.Side.MONSTER, speed, shooter));
+                new double[]{range}, CollisionRules.Side.MONSTER, speed, shooter, null));
     }
 
-    private static Projectile make(double x, double y, double angle, SkillStats stats, CollisionRules.Side side) {
+    // A skill's projectile (the Fireball): its flight's particles start where it leaves.
+    private Projectile make(double x, double y, double angle, SkillStats stats, CollisionRules.Side side) {
+        ParticlePlayer.Play flight = fireballArt.hasFlight() ? fireballArt.startFlight(x, y, angle) : null;
+        if (flight != null) {
+            lastFireballFlight = flight;
+        }
         return new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
-                new double[]{PROJECTILE_RANGE}, side, PROJECTILE_SPEED, null);
+                new double[]{PROJECTILE_RANGE}, side, PROJECTILE_SPEED, null, flight);
     }
 
     // Does the projectile changes asked during the update (end of ZoneScene.update).
@@ -872,12 +879,10 @@ public class SkillEffects {
     public void update(List<Monster> monsters, List<Container> containers, Player player, ZoneMap map,
                        BiConsumer<Monster, Damage> hitMonster, Consumer<Damage> hitPlayer,
                        BiConsumer<Container, Damage> hitContainer) {
-        // The explosions age first, so one started in this update is drawn from its first picture.
-        for (int i = explosions.size() - 1; i >= 0; i--) {
-            if (++explosions.get(i).age()[0] >= fireballArt.explosionUpdates()) {
-                explosions.remove(i);
-            }
-        }
+        // The impacts and the ended flights play on first; one started in this update has played its first
+        // update when it starts (end), so it is drawn from its first particles.
+        updatePlays(fireballImpacts);
+        updatePlays(fireballFading);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -885,7 +890,13 @@ public class SkillEffects {
             Projectile p = flying.get(i);
             double fromX = p.position()[0];
             double fromY = p.position()[1];
-            if (moveUntilStopped(p, map)) {
+            boolean stopped = moveUntilStopped(p, map);
+            if (p.flight() != null) {
+                // The flight's emitters and trails follow the head.
+                p.flight().moveTo(p.position()[0], p.position()[1]);
+                p.flight().update();
+            }
+            if (stopped) {
                 stoppedByTerrain++;
                 end(p);
                 continue;
@@ -923,6 +934,16 @@ public class SkillEffects {
         for (int i = flashes.size() - 1; i >= 0; i--) {
             if (--flashes.get(i).left()[0] <= 0) {
                 flashes.remove(i);
+            }
+        }
+    }
+
+    // Plays one update of each play; those over (no particle or trail point left, emitters done) leave.
+    private static void updatePlays(List<ParticlePlayer.Play> plays) {
+        for (int i = plays.size() - 1; i >= 0; i--) {
+            plays.get(i).update();
+            if (plays.get(i).isOver()) {
+                plays.remove(i);
             }
         }
     }
@@ -1022,37 +1043,38 @@ public class SkillEffects {
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
             drawFireball(canvas, p, x, y);
         }
-        // The explosions' flash and smoke, in the air where the Fireball was (its ring is on the ground).
-        for (Explosion explosion : explosions) {
-            Image burst = fireballArt.burstAt(explosion.age()[0]);
-            if (burst != null) {
-                canvas.drawImage(burst, (int) Math.round(explosion.x()) - burst.getWidth(null) / 2,
-                        (int) Math.round(explosion.y()) - FLIGHT_HEIGHT - burst.getHeight(null) / 2);
-            }
+        // The ended Fireballs' last flame bits and trail, then the impacts' flash, smoke and sparks in the air
+        // (their ring and shock wave are on the ground: drawGround).
+        for (ParticlePlayer.Play play : fireballFading) {
+            play.draw(canvas, false);
+        }
+        for (ParticlePlayer.Play play : fireballImpacts) {
+            play.draw(canvas, false);
         }
         drawMarks(canvas);
     }
 
-    // A Fireball in flight: the game's head and trail turned to its direction (FireballArt), the
-    // head's centre at the projectile, or the placeholder glow when the pictures are missing.
+    // A Fireball in flight: its particles and trails as the game's particle file plays them (FireballArt,
+    // ParticlePlayer), the head at the projectile, or the placeholder glow when the art is missing.
     private void drawFireball(Canvas canvas, Projectile p, int x, int y) {
         double angle = Math.atan2(p.dy(), p.dx());
-        FireballArt.Turned turned = fireballArt.flying(angle);
-        if (turned == null) {
+        if (p.flight() == null) {
             canvas.drawCircle(x - BALL_SIZE / 2, y - BALL_SIZE / 2, BALL_SIZE, FIRE_OUTER);
             canvas.drawCircle(x - CORE_SIZE / 2, y - CORE_SIZE / 2, CORE_SIZE, FIRE_INNER);
             lastFireballArt = "placeholder";
         } else {
-            canvas.drawImage(turned.image(), x - turned.headX(), y - turned.headY());
+            p.flight().draw(canvas, true);
+            p.flight().draw(canvas, false);
             lastFireballArt = fireballArt.flightFiles();
+            lastFireballFlight = p.flight();
         }
-        lastFireballDraw = new double[]{x, y, Math.toDegrees(angle), Math.round(Math.toDegrees(angle)
-                / (360.0 / FireballArt.ROTATIONS)) * (360.0 / FireballArt.ROTATIONS)};
+        // The particles follow the exact direction (no prepared directions any more): both angles equal.
+        lastFireballDraw = new double[]{x, y, Math.toDegrees(angle), Math.toDegrees(angle)};
     }
 
-    // Test hooks: the pictures the last Fireball drawn used (file names, or "placeholder"), where its
-    // head was drawn (x, y at FLIGHT_HEIGHT, its direction and the prepared direction used, degrees),
-    // whether an explosion is playing, and how many Fireball explosions have started.
+    // Test hooks: the pictures the last Fireball drawn used (texture names, or "placeholder"), where its
+    // head was drawn (x, y at FLIGHT_HEIGHT, its direction twice, degrees), whether an impact is playing,
+    // and how many Fireball explosions have started.
     public String getLastFireballArt() {
         return lastFireballArt;
     }
@@ -1062,28 +1084,64 @@ public class SkillEffects {
     }
 
     public boolean isExplosionPlaying() {
-        return !explosions.isEmpty();
+        return !fireballImpacts.isEmpty();
     }
 
     public int countExplosions() {
-        return explosions.size();
+        return fireballImpacts.size();
     }
 
     public int getExplosionsStarted() {
         return explosionsStarted;
     }
 
-    // The newest explosion's age in updates, or -1, and where it plays (x, y on the ground), or null.
+    // The newest impact's age in updates (1 on the update it started), or -1, and where it plays (x, y on the
+    // ground), or null.
     public int getExplosionAge() {
-        return explosions.isEmpty() ? -1 : explosions.get(explosions.size() - 1).age()[0];
+        return fireballImpacts.isEmpty() ? -1 : fireballImpacts.get(fireballImpacts.size() - 1).getAge();
     }
 
     public double[] getExplosionAt() {
-        if (explosions.isEmpty()) {
+        if (fireballImpacts.isEmpty()) {
             return null;
         }
-        Explosion newest = explosions.get(explosions.size() - 1);
-        return new double[]{newest.x(), newest.y()};
+        ParticlePlayer.Play newest = fireballImpacts.get(fireballImpacts.size() - 1);
+        return new double[]{newest.getX(), newest.getY()};
+    }
+
+    // The newest Fireball impact and flight played (kept after they end, for their measurements), or null.
+    public ParticlePlayer.Play getLastFireballImpact() {
+        return lastFireballImpact;
+    }
+
+    public ParticlePlayer.Play getLastFireballFlight() {
+        return lastFireballFlight;
+    }
+
+    // Fireball particles alive now (flights, ended flights and impacts), and trail points.
+    public int countFireballParticles() {
+        int count = 0;
+        for (Projectile p : projectiles.items()) {
+            count += p.flight() == null ? 0 : p.flight().countParticles();
+        }
+        for (ParticlePlayer.Play play : fireballFading) {
+            count += play.countParticles();
+        }
+        for (ParticlePlayer.Play play : fireballImpacts) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    public int countFireballTrailPoints() {
+        int count = 0;
+        for (Projectile p : projectiles.items()) {
+            count += p.flight() == null ? 0 : p.flight().countTrailPoints();
+        }
+        for (ParticlePlayer.Play play : fireballFading) {
+            count += play.countTrailPoints();
+        }
+        return count;
     }
 
     public FireballArt getFireballArt() {
@@ -1161,13 +1219,9 @@ public class SkillEffects {
             canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
                     new Color(255, 220, 120, (int) (240 * fade)));
         }
-        // A Fireball explosion's ring of fire, spreading over the ground to the area's edge.
-        for (Explosion explosion : explosions) {
-            Image ring = fireballArt.ringAt(explosion.age()[0]);
-            if (ring != null) {
-                canvas.drawImage(ring, (int) Math.round(explosion.x()) - ring.getWidth(null) / 2,
-                        (int) Math.round(explosion.y()) - ring.getHeight(null) / 2);
-            }
+        // A Fireball impact's ring of fire and shock wave, flat on the ground.
+        for (ParticlePlayer.Play play : fireballImpacts) {
+            play.draw(canvas, true);
         }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
@@ -1282,9 +1336,16 @@ public class SkillEffects {
         projectiles.remove(p);
         // A Fireball bursts where it ends (a monster, a wall, or the end of its range); a monster's
         // spit just stops.
+        if (p.flight() != null) {
+            // Its flame bits and trail stop coming and live their lives out.
+            p.flight().stop();
+            fireballFading.add(p.flight());
+        }
         if (p.shooter() == null) {
             if (fireballArt.hasExplosion()) {
-                explosions.add(new Explosion(lastEnd[0], lastEnd[1], new int[]{0}));
+                lastFireballImpact = fireballArt.startImpact(lastEnd[0], lastEnd[1], Math.atan2(p.dy(), p.dx()));
+                lastFireballImpact.update();
+                fireballImpacts.add(lastFireballImpact);
             } else {
                 // No explosion picture: the placeholder fire burst.
                 addBurst(lastEnd[0], lastEnd[1], FireballArt.AREA_DIAMETER / 2.0);

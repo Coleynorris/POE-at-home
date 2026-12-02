@@ -1,97 +1,126 @@
 package Exile;
 
-import Engine.ImageLoader;
-
-import java.awt.*;
-import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-// The Fireball's look, built once from the game's own particle textures (resources/poe/skills/fireball,
-// described line by line in fireball_effect.txt): a flame head with a fire streak behind it, turned to the
-// flight direction, and an explosion of layers: on the ground a ring of fire and a shock wave of fire
-// crescents flying out, in the air a flash and smoke. Everything is prepared when the art is first asked
-// for (a zone's loading): the head and trail turned to ROTATIONS directions, and one ground and one air
-// picture per update of the explosion, so drawing is one drawImage each. A part whose picture is
-// missing is left out, and with no head or no explosion picture at all the caller keeps its placeholder.
+// The Fireball's look, played from the game's own particle data (spec 086): fireball_particles.txt (exported
+// from the game's effect files by export_particles.py, spec 085) read by ParticleFile and played live by the one
+// ParticlePlayer. fireball_effect.txt only says which of the file's emitters play when and where: in flight the
+// emitters and trails the effect file starts with the `fireball` animation, at the Fireball's height; on impact
+// those of `fireball_explode` (at that height) and of the area burst's `animate` (on the ground). Every number
+// of the particles (lifetimes, rates, speeds, sizes, colours, alpha) comes from the particle file; the effect
+// file adds each material's intensity gain (`gain` lines, copied from the game's .mat files). With no
+// particle file or no picture at all the caller keeps its placeholder.
+// Scales: the projectile's own effect (fireball_new2.ao: the flight and the flash and smoke of its impact) is
+// drawn at the player's one world scale, ParticlePlayer.PX_PER_WORLD_UNIT, as Ground Slam's is; the area burst
+// (explode_new2.ao, marked `area` in fireball_effect.txt) is drawn at the skill's area, AREA_SCALE.
 public final class FireballArt {
     private static final String FOLDER = "poe/skills/fireball/";
     private static final String SETTINGS = FOLDER + "fireball_effect.txt";
-    // Directions the flying picture is prepared in (7.5 degrees apart).
+    // Kept for the earlier scenarios' notes (spec 062 turned the flight picture to 48 directions); the
+    // particle player turns the flight to the exact direction.
     public static final int ROTATIONS = 48;
     // Fireball's area of effect: active_skill_base_area_of_effect_radius 10 at gem level 1
     // (T:grantedeffectstatsetsperlevel r0, AdditionalStatsValues [10]), in pixels as the melee reach.
     // The build's Fireball hits one target; this only sizes the explosion picture.
     public static final double AREA_RADIUS_UNITS = 10;
     public static final int AREA_DIAMETER = (int) Math.round(2 * AREA_RADIUS_UNITS * Player.PIXELS_PER_UNIT);
+    // The keys the old, eye-tuned explosion layers had in fireball_effect.txt (spec 062); none is read now.
+    public static final List<String> OLD_KEYS = List.of("glow", "updates", "spread", "rise", "count", "size", "alpha",
+            "tint", "tint2", "layer");
+    // The play's random seed: fixed, so every Fireball's particles fall the same way (and two runs match).
+    public static final long SEED = 86;
+    // The area burst's px per world unit. The game's unit scale is unverified (reference F9); as the spec allows
+    // (and as spec 062 did), it is chosen so the ring (splode.pet, 555.512 units at its end) has its lit edge
+    // (79.5 % of aoe_ring_dxt5.png, alpha over a tenth) at the area's diameter: 174 / (555.512 x 0.795).
+    // The game sizes an area skill's burst to the skill's area, so this is the burst's scale, not the world's.
+    public static final double AREA_SCALE = 0.394;
+    // The light of the Strand on a particle whose material the game lights from the scene (no NoLighting graph,
+    // no brightness-as-alpha, not additive: of the Fireball's, only the smoke): the brown the dust of the video
+    // shows on the sand, measured for Ground Slam's lit dust in spec 087 (GroundSlamArt.DUST_TINT).
+    public static final double[] SCENE_LIGHT = GroundSlamArt.DUST_TINT;
 
     private static FireballArt loaded;
 
-    // One picture of the flight, turned to a direction, with the head's centre in it.
-    public record Turned(BufferedImage image, int headX, int headY) {
-    }
-
-    // One line of fireball_effect.txt.
-    private record Part(String name, String file, String from, int frames, boolean additive, double[] tint,
-                        double[] tint2, String layer, Map<String, double[]> numbers) {
-        double[] get(String key) {
-            return numbers.get(key);
-        }
-
-        double one(String key, double otherwise) {
-            return numbers.containsKey(key) ? numbers.get(key)[0] : otherwise;
-        }
-    }
-
-    private static final List<String> EXPLOSION = List.of("ring", "shockwave", "smoke", "flash");
-
-    private final Map<String, Part> parts = new LinkedHashMap<>();
-    private final Map<String, BufferedImage> pictures = new HashMap<>();
-    // A layer's picture in the colour it cools to (tint2), when it has one.
-    private final Map<String, BufferedImage> cooled = new HashMap<>();
+    private ParticleFile file;
+    private ParticlePlayer player;
+    private ParticlePlayer.Phase flight;
+    private ParticlePlayer.Phase impact;
     // Parts that could not be loaded, with the reason.
     private final Map<String, String> missing = new LinkedHashMap<>();
-    private Turned[] flight;
-    private BufferedImage[] burst;
-    private BufferedImage[] ring;
-    private int headVisibleSize;
-    private int flashLargest;
+    // What fireball_effect.txt was read for: each key and how many lines had it.
+    private final Map<String, Integer> settingsRead = new LinkedHashMap<>();
+    // Material (lower case) -> intensity gain, from fireball_effect.txt's `gain` lines (each from its .mat).
+    private final Map<String, Double> gains = new LinkedHashMap<>();
+    private int oldKeysRead;
 
     private FireballArt() {
         if (!GameFiles.exists(SETTINGS)) {
-            // Every part keeps its placeholder.
             missing.put("all", SETTINGS + " not found");
             return;
         }
+        String particles = null;
+        // animation name -> "flight air", "impact ground", ...
+        Map<String, String[]> phases = new LinkedHashMap<>();
         for (String line : GameFiles.readLines(SETTINGS)) {
             String trimmed = line.trim();
             if (trimmed.isEmpty() || trimmed.startsWith("#")) {
                 continue;
             }
-            Part part = parse(trimmed);
-            parts.put(part.name(), part);
-        }
-        for (Part part : parts.values()) {
-            try {
-                BufferedImage image = ImageLoader.load(FOLDER + part.file());
-                double glow = part.one("glow", 1);
-                pictures.put(part.name(), toGlow(image, part.tint(), part.additive(), glow));
-                if (part.tint2() != null) {
-                    cooled.put(part.name(), toGlow(image, part.tint2(), part.additive(), glow));
+            String[] words = trimmed.split("\\s+");
+            settingsRead.merge(words[0], 1, Integer::sum);
+            for (String word : words) {
+                int equals = word.indexOf('=');
+                if (equals > 0 && OLD_KEYS.contains(word.substring(0, equals))) {
+                    oldKeysRead++;
                 }
-            } catch (RuntimeException e) {
-                missing.put(part.name(), e.getMessage());
+            }
+            if (words[0].equals("particles") && words.length > 1) {
+                particles = words[1];
+            } else if (words[0].equals("gain") && words.length > 2) {
+                gains.put(words[1].toLowerCase(), Double.parseDouble(words[2]));
+            } else if ((words[0].equals("flight") || words[0].equals("impact")) && words.length > 2) {
+                // The words after the place: `area`, `follow` (see fireball_effect.txt).
+                java.util.Set<String> flags = new java.util.HashSet<>(List.of(words).subList(3, words.length));
+                phases.put(words[1], new String[]{words[0], words[2], flags.contains("area") ? "area" : "world",
+                        flags.contains("follow") ? "follow" : "stay"});
             }
         }
-        if (pictures.containsKey("head")) {
-            flight = turnFlight();
+        if (particles == null || !GameFiles.exists(FOLDER + particles)) {
+            missing.put("particles", FOLDER + particles + " not found");
+            return;
         }
-        ring = explosionFrames("ground");
-        burst = explosionFrames("air");
+        file = ParticleFile.load(FOLDER + particles);
+        player = new ParticlePlayer(FOLDER);
+        flight = player.newPhase();
+        impact = player.newPhase();
+        for (ParticleFile.Emitter block : file.getBlocks()) {
+            for (String animation : block.animations()) {
+                String[] phase = phases.get(animation);
+                if (phase == null) {
+                    continue;
+                }
+                double height = phase[1].equals("air") ? SkillEffects.getFlightHeight() : 0;
+                double gain = gains.getOrDefault(block.text("material", "-").toLowerCase(), 1.0);
+                double scale = phase[2].equals("area") ? AREA_SCALE : ParticlePlayer.PX_PER_WORLD_UNIT;
+                (phase[0].equals("flight") ? flight : impact).add(block, phase[0], height, gain, scale,
+                        litByScene(block) ? SCENE_LIGHT : null, phase[3].equals("follow"));
+                break;
+            }
+        }
+        missing.putAll(player.getMissingTextures());
+    }
+
+    // A material the game lights from the scene: no NoLighting graph, its brightness not its alpha (no
+    // LuminanceAlpha: a glowing picture), not added light.
+    static boolean litByScene(ParticleFile.Emitter block) {
+        List<String> graphs = block.graphs();
+        return !graphs.contains("NoLighting") && !graphs.contains("LuminanceAlpha")
+                && !graphs.contains("LuminanceAlphaSmoothStep") && !graphs.contains("ForceAdditive")
+                && !block.blend().equals("AdditiveBlend");
     }
 
     // The art, loaded the first time it is asked for and kept for the whole game.
@@ -102,41 +131,13 @@ public final class FireballArt {
         return loaded;
     }
 
-    private static Part parse(String line) {
-        String[] words = line.split("\\s+");
-        Map<String, String> values = new HashMap<>();
-        for (int i = 1; i < words.length; i++) {
-            int equals = words[i].indexOf('=');
-            values.put(words[i].substring(0, equals), words[i].substring(equals + 1));
-        }
-        Map<String, double[]> numbers = new HashMap<>();
-        for (String key : List.of("size", "alpha", "updates", "spread", "rise", "count", "glow")) {
-            if (values.containsKey(key)) {
-                numbers.put(key, numbers(values.get(key)));
-            }
-        }
-        return new Part(words[0], values.get("file"), values.get("from"),
-                Integer.parseInt(values.getOrDefault("frames", "1")), "additive".equals(values.get("blend")),
-                numbers(values.getOrDefault("tint", "1,1,1")),
-                values.containsKey("tint2") ? numbers(values.get("tint2")) : null, values.get("layer"), numbers);
-    }
-
-    private static double[] numbers(String text) {
-        String[] items = text.split(",");
-        double[] values = new double[items.length];
-        for (int i = 0; i < items.length; i++) {
-            values[i] = Double.parseDouble(items[i].trim());
-        }
-        return values;
-    }
-
     // The game draws these textures additively (or with their brightness as alpha) after multiplying
     // them by its material's tint, clipped to full brightness: a bright pixel turns white-yellow, a dim
     // one orange or red. Java2D has no additive blending, so the tinted brightness becomes the alpha and
     // the colour is kept at full strength: over the dark ground it reads the same, and the black around
     // it is fully see-through. A picture with its own alpha (smoke) is only tinted. Glow raises the alpha
-    // (up to full): added light stays bright over the mid-grey sand, where a see-through colour fades out.
-    // Also used for the other skills' effect pictures (GroundSlamArt, HeavyStrikeArt).
+    // (up to full). Used for the other skills' effect pictures (GroundSlamArt, HeavyStrikeArt); the Fireball
+    // itself is played by ParticlePlayer.
     static BufferedImage toGlow(BufferedImage source, double[] tint, boolean additive, double gain) {
         int width = source.getWidth();
         int height = source.getHeight();
@@ -167,131 +168,8 @@ public final class FireballArt {
         return glow;
     }
 
-    // One frame of a strip.
-    private BufferedImage frame(String part, int index) {
-        BufferedImage strip = pictures.get(part);
-        int frames = parts.get(part).frames();
-        int width = strip.getWidth() / frames;
-        return strip.getSubimage((index % frames) * width, 0, width, strip.getHeight());
-    }
-
-    private static Graphics2D smooth(BufferedImage image) {
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        return g;
-    }
-
-    private static void drawCentred(Graphics2D g, BufferedImage image, double x, double y, double width,
-                                    double height, float alpha) {
-        if (alpha <= 0 || width < 1 || height < 1) {
-            return;
-        }
-        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, alpha)));
-        g.drawImage(image, (int) Math.round(x - width / 2), (int) Math.round(y - height / 2),
-                (int) Math.round(width), (int) Math.round(height), null);
-    }
-
-    // The flying picture pointing right (+x), head centre at (headX, middle): the fire streak behind
-    // (aoe_trail, its bright end at the head, as fire.trl draws it from the ball backwards), then the
-    // flame bits the head sheds (point.pet's fire_bits, left behind as it flies and fading), then the
-    // head: the four flame frames over each other, turned a quarter each (the emitter turns each one
-    // at random), so the core is bright white-yellow and the edges orange.
-    private BufferedImage flyingRight(int headX, int height, int width) {
-        BufferedImage picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = smooth(picture);
-        double middle = height / 2.0;
-        double head = parts.get("head").get("size")[0];
-        if (pictures.containsKey("trail")) {
-            double[] size = parts.get("trail").get("size");
-            BufferedImage trail = pictures.get("trail");
-            // Flipped: the texture's bright end is on its left; the head is on the right here.
-            g.setComposite(AlphaComposite.SrcOver);
-            int left = (int) Math.round(headX + head * 0.2 - size[0]);
-            g.drawImage(trail, left + (int) size[0], (int) Math.round(middle - size[1] / 2), left,
-                    (int) Math.round(middle + size[1] / 2), 0, 0, trail.getWidth(), trail.getHeight(), null);
-        }
-        double[][] shed = {{-0.95, 0.75, 0.30}, {-0.6, 0.85, 0.45}, {-0.3, 0.95, 0.65}};
-        for (int i = 0; i < shed.length; i++) {
-            double size = head * shed[i][1];
-            drawTurned(g, frame("head", i + 1), headX + head * shed[i][0], middle, size, i + 1, (float) shed[i][2]);
-        }
-        g.setComposite(AlphaComposite.SrcOver);
-        BufferedImage ball = headOnly();
-        g.drawImage(ball, (int) Math.round(headX - ball.getWidth() / 2.0), (int) Math.round(middle - ball.getHeight() / 2.0),
-                null);
-        g.dispose();
-        return picture;
-    }
-
-    // The head alone: the flame frames over each other, a quarter turn apart.
-    private BufferedImage headOnly() {
-        int size = (int) Math.ceil(parts.get("head").get("size")[0]);
-        BufferedImage ball = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = smooth(ball);
-        int frames = parts.get("head").frames();
-        for (int i = 0; i < frames; i++) {
-            drawTurned(g, frame("head", i), size / 2.0, size / 2.0, size, i, i == 0 ? 1f : 0.8f);
-        }
-        g.dispose();
-        return ball;
-    }
-
-    private static void drawTurned(Graphics2D g, BufferedImage image, double x, double y, double size, int quarters,
-                                   float alpha) {
-        AffineTransform before = g.getTransform();
-        g.rotate(quarters * Math.PI / 2, x, y);
-        drawCentred(g, image, x, y, size, size, alpha);
-        g.setTransform(before);
-    }
-
-    // The flying picture turned to each of the ROTATIONS directions, in pictures just large enough.
-    private Turned[] turnFlight() {
-        double head = parts.get("head").get("size")[0];
-        double trail = pictures.containsKey("trail") ? parts.get("trail").get("size")[0] : head;
-        // The trail's far end at the picture's left edge, its bright end a little inside the head.
-        int headX = (int) Math.ceil(trail - head * 0.2);
-        int width = headX + (int) Math.ceil(head / 2) + 2;
-        int height = (int) Math.ceil(head) + 2;
-        BufferedImage right = flyingRight(headX, height, width);
-        headVisibleSize = visibleSize(headOnly());
-        Turned[] turned = new Turned[ROTATIONS];
-        for (int i = 0; i < ROTATIONS; i++) {
-            double angle = i * 2 * Math.PI / ROTATIONS;
-            AffineTransform turn = AffineTransform.getRotateInstance(angle, headX, height / 2.0);
-            Rectangle bounds = turn.createTransformedShape(new Rectangle(0, 0, width, height)).getBounds();
-            BufferedImage image = ImageLoader.createCompatibleImage(bounds.width + 2, bounds.height + 2,
-                    Transparency.TRANSLUCENT);
-            Graphics2D g = smooth(image);
-            g.translate(-bounds.x + 1, -bounds.y + 1);
-            g.transform(turn);
-            g.drawImage(right, 0, 0, null);
-            g.dispose();
-            turned[i] = new Turned(image, headX - bounds.x + 1, (int) Math.round(height / 2.0) - bounds.y + 1);
-        }
-        return turned;
-    }
-
-    // The larger side of the lit part (alpha over a tenth) of a picture.
-    private static int visibleSize(BufferedImage picture) {
-        int left = Integer.MAX_VALUE;
-        int right = -1;
-        int top = Integer.MAX_VALUE;
-        int bottom = -1;
-        for (int y = 0; y < picture.getHeight(); y++) {
-            for (int x = 0; x < picture.getWidth(); x++) {
-                if ((picture.getRGB(x, y) >>> 24) > 25) {
-                    left = Math.min(left, x);
-                    right = Math.max(right, x);
-                    top = Math.min(top, y);
-                    bottom = Math.max(bottom, y);
-                }
-            }
-        }
-        return right < 0 ? 0 : Math.max(right - left, bottom - top) + 1;
-    }
-
-    // A 7-point curve read at a share (0 to 1) of the layer's life, straight between points.
+    // A 7-point curve read at a share (0 to 1) of the layer's life, straight between points (the other
+    // skills' effects).
     static double along(double[] curve, double share) {
         if (curve.length == 1) {
             return curve[0];
@@ -301,174 +179,127 @@ public final class FireballArt {
         return curve[i] + (curve[i + 1] - curve[i]) * (at - i);
     }
 
-    // The explosion's layers drawn on the ground (the ring, the shock wave) or in the air (smoke, then
-    // the flash over it), loaded, in drawing order.
-    private List<Part> layersOn(String layer) {
-        List<Part> layers = new ArrayList<>();
-        for (String name : EXPLOSION) {
-            Part part = parts.get(name);
-            if (part != null && pictures.containsKey(name) && layer.equals(part.layer())) {
-                layers.add(part);
-            }
-        }
-        return layers;
+    // A flight starting at (x, y) toward `angle`, and an impact at (x, y): plays to update and draw.
+    public ParticlePlayer.Play startFlight(double x, double y, double angle) {
+        return flight.play(x, y, angle, SEED);
     }
 
-    // One picture per update of the ground's or the air's layers together, or null if none loaded.
-    private BufferedImage[] explosionFrames(String layer) {
-        List<Part> layers = layersOn(layer);
-        if (layers.isEmpty()) {
-            return null;
-        }
-        int life = 0;
-        double reach = 0;
-        for (Part part : layers) {
-            life = Math.max(life, (int) part.one("updates", 0));
-            double[] spread = part.get("spread");
-            double[] rise = part.get("rise");
-            for (double size : part.get("size")) {
-                reach = Math.max(reach, size + 2 * (spread == null ? 0 : spread[spread.length - 1])
-                        + 2 * (rise == null ? 0 : rise[rise.length - 1]));
-            }
-        }
-        int side = (int) Math.ceil(reach * AREA_DIAMETER) + 4;
-        BufferedImage[] frames = new BufferedImage[life];
-        for (int i = 0; i < life; i++) {
-            BufferedImage image = ImageLoader.createCompatibleImage(side, side, Transparency.TRANSLUCENT);
-            Graphics2D g = smooth(image);
-            for (Part part : layers) {
-                int updates = (int) part.one("updates", 0);
-                if (i < updates) {
-                    drawLayer(g, part, (i + 0.5) / updates, side / 2.0);
-                }
-            }
-            g.dispose();
-            frames[i] = image;
-        }
-        return frames;
+    public ParticlePlayer.Play startImpact(double x, double y, double angle) {
+        return impact.play(x, y, angle, SEED);
     }
 
-    // A layer at a share of its life, around (centre, centre). Its particles (count) fly out evenly round
-    // the circle (spread) and rise (rise); on the ground each is turned to face where it flies (the shock
-    // wave's crescents, rotation locked to their velocity), in the air they face the camera and the circle
-    // is flattened, as seen from above at an angle. A layer with a cooled colour fades from one to the other.
-    private void drawLayer(Graphics2D g, Part part, double share, double centre) {
-        double size = along(part.get("size"), share) * AREA_DIAMETER;
-        float alpha = (float) along(part.get("alpha"), share);
-        double out = part.get("spread") == null ? 0 : along(part.get("spread"), share) * AREA_DIAMETER;
-        double up = part.get("rise") == null ? 0 : along(part.get("rise"), share) * AREA_DIAMETER;
-        boolean ground = "ground".equals(part.layer());
-        int count = (int) part.one("count", 1);
-        if (part.name().equals("flash")) {
-            flashLargest = Math.max(flashLargest, (int) Math.round(size));
-        }
-        for (int k = 0; k < count; k++) {
-            double angle = (k + 0.3) * 2 * Math.PI / count;
-            double x = centre + Math.cos(angle) * out;
-            double y = centre + Math.sin(angle) * out * (ground ? 1 : 0.6) - up;
-            BufferedImage picture = part.frames() > 1 ? frame(part.name(), k) : pictures.get(part.name());
-            AffineTransform before = g.getTransform();
-            if (ground && out > 0) {
-                // The crescent's bulge is at the top of its picture: turned to point outward.
-                g.rotate(angle + Math.PI / 2, x, y);
-            }
-            if (cooled.containsKey(part.name())) {
-                drawCentred(g, picture, x, y, size, size, (float) (alpha * (1 - share)));
-                drawCentred(g, cooled.get(part.name()), x, y, size, size, (float) (alpha * share));
-            } else {
-                drawCentred(g, picture, x, y, size, size, alpha);
-            }
-            g.setTransform(before);
-        }
+    public ParticleFile getFile() {
+        return file;
     }
 
-    // The flying picture for a direction (radians, x right, y down), or null: keep the placeholder.
-    public Turned flying(double angle) {
-        if (flight == null) {
-            return null;
-        }
-        double step = 2 * Math.PI / ROTATIONS;
-        int index = (int) Math.round(angle / step);
-        return flight[Math.floorMod(index, ROTATIONS)];
+    public ParticlePlayer.Phase getFlight() {
+        return flight;
     }
 
-    // The explosion's pictures at an age in updates: the burst in the air, the ring on the ground
-    // (either null when that layer is over or missing).
-    public BufferedImage burstAt(int age) {
-        return burst != null && age >= 0 && age < burst.length ? burst[age] : null;
+    public ParticlePlayer.Phase getImpact() {
+        return impact;
     }
 
-    public BufferedImage ringAt(int age) {
-        return ring != null && age >= 0 && age < ring.length ? ring[age] : null;
+    public Map<String, Integer> getSettingsRead() {
+        return settingsRead;
+    }
+
+    public Map<String, Double> getGains() {
+        return gains;
+    }
+
+    // How many of the old explosion layers' keys (OLD_KEYS) fireball_effect.txt still gives: 0.
+    public int countOldKeysRead() {
+        return oldKeysRead;
     }
 
     public boolean hasExplosion() {
-        return burst != null || ring != null;
+        return impact != null && !impact.getSources().isEmpty();
     }
 
     public boolean hasFlight() {
-        return flight != null;
+        return flight != null && !flight.getSources().isEmpty();
     }
 
-    // How long the explosion plays, in updates (its longest layer).
+    // How long the explosion plays, in updates: its longest-living particle's life.
     public int explosionUpdates() {
-        return Math.max(burst == null ? 0 : burst.length, ring == null ? 0 : ring.length);
+        return hasExplosion() ? (int) Math.ceil(impact.longestLife() / ParticlePlayer.SECONDS_PER_UPDATE) : 0;
     }
 
-    // The explosion's frame size: the ring picture's last size (its lit fire is ringFireSize).
+    private ParticlePlayer.Source impactSource(String label) {
+        return impact == null ? null : impact.find(label);
+    }
+
+    // The ring's (splode.pet) largest size in px, and its lit fire at that size.
     public int explosionSize() {
-        return ring == null ? 0 : (int) Math.round(along(parts.get("ring").get("size"), 1) * AREA_DIAMETER);
+        ParticlePlayer.Source ring = impactSource("splode.pet #0");
+        return ring == null ? 0 : (int) Math.round(ring.getSize().largest(0) * ring.getScale());
     }
 
-    // The ring's fire at its last size: the lit part of its picture (alpha over a tenth), scaled.
     public int ringFireSize() {
-        BufferedImage picture = pictures.get("ring");
-        return picture == null ? 0 : (int) Math.round(visibleSize(picture) * (double) explosionSize() / picture.getWidth());
+        ParticlePlayer.Source ring = impactSource("splode.pet #0");
+        return ring == null ? 0 : (int) Math.round(explosionSize() * ring.getLitShare());
     }
 
-    // Test hook: the lit span (alpha over a tenth) of the explosion's ground and air pictures at an age, in px.
-    public int[] litSpanAt(int age) {
-        BufferedImage ground = ringAt(age);
-        BufferedImage air = burstAt(age);
-        return new int[]{ground == null ? 0 : visibleSize(ground), air == null ? 0 : visibleSize(air)};
-    }
-
+    // The flash's (point_impact.pet #1) size at its start, px.
     public int flashLargestSize() {
-        return flashLargest;
+        ParticlePlayer.Source flash = impactSource("point_impact.pet #1");
+        return flash == null ? 0 : (int) Math.round(flash.getSize().largest(0) * flash.getScale());
+    }
+
+    // Test hook: the lit span (px) of the impact's flat and standing particles `age` updates after it began,
+    // from a play of its own.
+    public int[] litSpanAt(int age) {
+        if (!hasExplosion()) {
+            return new int[]{0, 0};
+        }
+        ParticlePlayer.Play play = startImpact(0, 0, 0);
+        for (int i = 0; i < age; i++) {
+            play.update();
+        }
+        return new int[]{play.litSpan(true), play.litSpan(false)};
     }
 
     public int explosionLayers() {
-        int layers = 0;
-        for (String part : EXPLOSION) {
-            layers += pictures.containsKey(part) ? 1 : 0;
-        }
-        return layers;
+        return impact == null ? 0 : impact.getSources().size();
     }
 
+    // Explosion pictures prepared per update: none now (the particles are played live).
     public int explosionFrames() {
-        return (burst == null ? 0 : burst.length) + (ring == null ? 0 : ring.length);
+        return 0;
     }
 
-    // The head's size as drawn: the frame's square, and the width of its lit part.
+    // The flame (point.pet #2) at its largest, px, and its lit part.
     public int headSize() {
-        return parts.containsKey("head") ? (int) parts.get("head").get("size")[0] : 0;
+        ParticlePlayer.Source flame = flight == null ? null : flight.find("point.pet #2");
+        return flame == null ? 0 : (int) Math.round(flame.getSize().largest(0) * flame.getScale());
     }
 
     public int headVisibleSize() {
-        return headVisibleSize;
+        ParticlePlayer.Source flame = flight == null ? null : flight.find("point.pet #2");
+        return flame == null ? 0 : (int) Math.round(headSize() * flame.getLitShare());
     }
 
+    // The longest trail's length behind a Fireball at its speed, px.
     public int trailLength() {
-        return parts.containsKey("trail") && pictures.containsKey("trail") ? (int) parts.get("trail").get("size")[0] : 0;
+        double longest = 0;
+        if (flight != null) {
+            for (ParticlePlayer.Source source : flight.getSources()) {
+                if (source.isTrail()) {
+                    longest = Math.max(longest, source.getLifetime());
+                }
+            }
+        }
+        return (int) Math.round(longest / ParticlePlayer.SECONDS_PER_UPDATE * SkillEffects.PROJECTILE_SPEED);
     }
 
-    // Test hooks: the pictures read from files, and all the pictures held (those plus the prepared ones).
+    // Test hooks: the game textures read, and all the pictures held (each emitter's prepared colours).
     public int countLoadedFiles() {
-        return pictures.size();
+        return player == null ? 0 : player.countLoadedTextures();
     }
 
     public int countPictures() {
-        return pictures.size() + (flight == null ? 0 : flight.length) + explosionFrames();
+        return (flight == null ? 0 : flight.countPictures()) + (impact == null ? 0 : impact.countPictures());
     }
 
     public boolean allLoaded() {
@@ -479,37 +310,62 @@ public final class FireballArt {
         return missing;
     }
 
-    // Each part: its file, the game texture it came from, and whether it loaded.
+    // Each emitter and trail of the file: what it draws and when, or why it is left out.
     public List<String> describeParts() {
         List<String> lines = new ArrayList<>();
-        for (Part part : parts.values()) {
-            lines.add(part.name() + " = " + part.file() + " from " + part.from() + " (" + part.frames() + " frame"
-                    + (part.frames() == 1 ? "" : "s") + ", " + (part.additive() ? "additive" : "own alpha")
-                    + ", tint " + java.util.Arrays.toString(part.tint()) + ", loaded " + pictures.containsKey(part.name())
-                    + ")");
+        for (ParticlePlayer.Phase effect : effects()) {
+            for (ParticlePlayer.Source source : effect.getSources()) {
+                lines.add(source.getPhase() + ": " + source.describe());
+            }
+            for (Map.Entry<ParticleFile.Emitter, String> left : effect.getNotDrawn().entrySet()) {
+                lines.add("not drawn: " + left.getKey().label() + " (" + left.getKey().text("texture", "-") + "): "
+                        + left.getValue());
+            }
         }
         return lines;
     }
 
-    // For a file of the folder: the part it is ("head", "trail", "explosion: ring"...) and the game texture
-    // it came from, or null if fireball_effect.txt doesn't name it.
-    public String[] partOfFile(String file) {
-        for (Part part : parts.values()) {
-            if (part.file().equals(file)) {
-                String role = part.name().equals("head") || part.name().equals("trail") ? part.name()
-                        : "explosion: " + part.name();
-                return new String[]{role, part.from()};
+    private List<ParticlePlayer.Phase> effects() {
+        List<ParticlePlayer.Phase> effects = new ArrayList<>();
+        if (flight != null) {
+            effects.add(flight);
+            effects.add(impact);
+        }
+        return effects;
+    }
+
+    // For a file of the folder: the part it is ("head", "trail", "explosion: <emitter>", "not drawn: ...") and
+    // the game texture it came from, or null if no emitter of the particle file uses it.
+    public String[] partOfFile(String name) {
+        for (ParticlePlayer.Phase effect : effects()) {
+            for (ParticlePlayer.Source source : effect.getSources()) {
+                ParticleFile.Emitter block = source.getBlock();
+                if (name.equals(block.text("texture"))) {
+                    String role = effect == impact ? "explosion: " + block.label()
+                            : source.isTrail() ? "trail" : "head";
+                    return new String[]{role, block.text("texture_game")};
+                }
+            }
+        }
+        for (ParticlePlayer.Phase effect : effects()) {
+            for (ParticleFile.Emitter block : effect.getNotDrawn().keySet()) {
+                if (name.equals(block.text("texture"))) {
+                    return new String[]{"not drawn: " + block.label(), block.text("texture_game")};
+                }
             }
         }
         return null;
     }
 
-    // The file names of the flight's pictures, for the notes ("placeholder" if the head is missing).
+    // The textures of the flight, for the notes ("placeholder" if none).
     public String flightFiles() {
-        if (flight == null) {
+        if (!hasFlight()) {
             return "placeholder";
         }
-        return parts.get("head").file() + (pictures.containsKey("trail") ? " + " + parts.get("trail").file()
-                : " (trail: placeholder)");
+        List<String> names = new ArrayList<>();
+        for (ParticlePlayer.Source source : flight.getSources()) {
+            names.add(source.getBlock().text("texture"));
+        }
+        return "particles: " + String.join(" + ", names);
     }
 }

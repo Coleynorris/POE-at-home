@@ -2,15 +2,29 @@ package Exile;
 
 import Engine.Canvas;
 import Engine.ImageLoader;
+import Engine.ParticleBlend;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 
+// The one particle player. It plays a skill's particle file in two ways:
+// - a burst (Ground Slam, the Decoy Totem: the constructor with emitters and looks, `start`, Effect below): every
+//   particle of an emitter born at once (or, timed, over its emitter_duration);
+// - live (the Fireball: `newPhase`, Phase / Source / Play at the end): each emitter spawns at its `rate` over
+//   time, follows a moving head (a projectile), and trails are drawn as strips behind it.
+// Both read the same file the same way and turn world units into pixels with PX_PER_WORLD_UNIT (a live source may
+// be given its own scale: an area burst drawn at the skill's area). The burst way in detail:
+//
 // Plays emitters of a particle file (ParticleFile) as the file says: every particle is born at the effect's
 // start (a `timed` player: over its emitter's time, below), ages one update (1/60 s) at a time, and is drawn with its curves at its share of its life (0 at birth,
 // 1 at death). One scale turns the file's world units into pixels (PX_PER_WORLD_UNIT); nothing else changes
@@ -210,6 +224,11 @@ public final class ParticlePlayer {
 
     private final List<Played> played = new ArrayList<>();
     private final List<String> missing = new ArrayList<>();
+    // The live phases' textures, each read once from the folder and shared by every source using it, and the
+    // ones that could not be read (file -> reason).
+    private final String folder;
+    private final Map<String, BufferedImage> textures = new HashMap<>();
+    private final Map<String, String> missingTextures = new LinkedHashMap<>();
     // Births follow the file's start time and emitter_duration (see the top).
     private final boolean timed;
     // Where the particle being drawn is (drawing happens on the game's one thread).
@@ -221,8 +240,14 @@ public final class ParticlePlayer {
         this(folder, emitters, looks, false);
     }
 
+    // A player for live phases only (newPhase): textures from `folder`, read when a source asks for them.
+    public ParticlePlayer(String folder) {
+        this(folder, List.of(), List.of(), false);
+    }
+
     // The same; `timed`: each emitter starts at its `start` time and spreads its births over its emitter_duration.
     public ParticlePlayer(String folder, List<ParticleFile.Emitter> emitters, List<Look> looks, boolean timed) {
+        this.folder = folder;
         this.timed = timed;
         for (int i = 0; i < emitters.size(); i++) {
             ParticleFile.Emitter emitter = emitters.get(i);
@@ -664,5 +689,963 @@ public final class ParticlePlayer {
 
     public boolean isFixedSize(int e) {
         return played.get(e).fixedSize;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
+    // Live phases (the Fireball). Each emitter spawns particles at its `rate` (per second, a fraction carried over
+    // between updates) for its `emitter_duration`, or for as long as the play lasts when `infinite`; each particle
+    // gets its lifetime, speed, size, gravity and turn from the file's curves and `*_variance` (rolled uniformly
+    // inside +-variance with a fixed seed per play, so two plays match: unverified distribution), moves (`speed`
+    // along its direction, `speed_up` and `gravity` up the screen) and is drawn at the size, colour, alpha and
+    // flip-book frame its curves give at its age. A trail is a strip behind the moving head, its width, colour and
+    // alpha read along its points' ages.
+    // Pictures are prepared once per source (the texture times its material tint and intensity gain, in
+    // COLOUR_STEPS colours of its colour curve, scaled near the largest size it is drawn at), so playing allocates
+    // no image. Colours past white (HDR) are kept as a gain the blend applies (ParticleBlend), not clipped before
+    // blending. Distortion and mesh emitters are not drawable as a flat picture: a Phase lists them with the
+    // file's `unread` reason.
+
+    // Flat on the ground (`face XYLock`): drawn squashed to an oval, as the build draws circles on the ground
+    // (ZoneScene's cast circle is half as high as it is wide).
+    public static final double FLAT = 0.5;
+    // A trail is a ribbon spanned between two bones (fire.trl: bone group `trl trail_01 trail_03`); its `size` is a
+    // share of that span. The span in the rig's bind pose (rig.ast of fireball_new2, poe_data_tools translate:
+    // trail_01 at 7.4888,-9.3764, trail_03 at -7.4888,9.3764): 24.0 world units. Which length the game multiplies
+    // `size` by is unverified.
+    public static final double TRAIL_SPAN = 24.0;
+    // Colours a picture is prepared in along a colour curve that changes.
+    private static final int COLOUR_STEPS = 12;
+    // AlphaTest drops the pixels under this alpha.
+    private static final double ALPHA_TEST = 0.5;
+    // Opacity steps the blends are made in (once per picture), so drawing a particle allocates nothing.
+    private static final int OPACITY_STEPS = 64;
+
+    // An emitter or trail of the file, ready to play live: its numbers read once, its pictures prepared.
+    public final class Source {
+        private final ParticleFile.Emitter block;
+        private final String phase;
+        private final double height;
+        // World units to pixels for its sizes, speeds and gravity.
+        private final double scale;
+        // Its particles ride with the head while it moves (an emitter on the projectile's bones), and stay where
+        // they are once it stops.
+        private final boolean follow;
+        private final boolean trail;
+        private final boolean flat;
+        private final boolean additive;
+        private final boolean alphaTest;
+        private final boolean circle;
+        private final String rotationLock;
+        private final double lifetime;
+        private final double lifetimeVariance;
+        private final double duration;
+        private final boolean infinite;
+        private final double startTime;
+        private final ParticleFile.Curve rate;
+        private final ParticleFile.Curve speed;
+        private final ParticleFile.Curve speedUp;
+        private final ParticleFile.Curve gravity;
+        private final ParticleFile.Curve size;
+        private final ParticleFile.Curve rotationSpeed;
+        private final ParticleFile.Curve stretch;
+        private final ParticleFile.Curve colour;
+        private final ParticleFile.Curve alpha;
+        private final ParticleFile.Curve opacity;
+        private final ParticleFile.Curve emitAlpha;
+        private final ParticleFile.Curve emitScale;
+        private final double spread;
+        private final double speedVariance;
+        private final double speedUpVariance;
+        private final double gravityVariance;
+        private final double sizeVariance;
+        private final double rotationSpeedVariance;
+        private final double animSpeed;
+        private final int columns;
+        private final int rows;
+        // The material's intensity gain (fireball_effect.txt `gain`, from the game's .mat: Final Intensity or
+        // Multiplier), multiplying its colour as the tint does.
+        private final double gain;
+        // The light of the scene on a material the game lights (no NoLighting graph), multiplying its colour; null
+        // for a material that gives its own light.
+        private final double[] sceneLight;
+        // [colour step]: the prepared picture (colour divided by its brightest channel, so it fits 0..1) and
+        // that brightest channel, which the blend multiplies back (HDR); frames are regions of the picture.
+        private BufferedImage[] pictures;
+        private double[] pictureGain;
+        // [colour step][opacity step]: the blends, made once.
+        private Composite[][] blends;
+        private Rectangle[] frames;
+        private double litShare;
+        // Gives light (glows): drawn after the plain see-through particles (smoke) of its phase.
+        private boolean light;
+
+        Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
+               double[] sceneLight, boolean follow) {
+            this.block = block;
+            this.phase = phase;
+            this.height = height;
+            this.gain = gain;
+            this.scale = scale;
+            this.sceneLight = sceneLight;
+            trail = block.isTrail();
+            this.follow = follow && !trail;
+            flat = "XYLock".equals(block.face());
+            List<String> graphs = block.graphs();
+            additive = "AdditiveBlend".equals(block.blend()) || graphs.contains("ForceAdditive");
+            alphaTest = "AlphaTest".equals(block.blend());
+            circle = "CircleEmitter".equals(block.type());
+            rotationLock = block.text("rotation_lock", "Random");
+            lifetime = block.number("lifetime", 1);
+            lifetimeVariance = block.number("lifetime_variance", 0);
+            duration = block.number("emitter_duration", block.number("emitter_duration_max", 1));
+            infinite = block.number("infinite", 0) != 0;
+            startTime = block.startTime();
+            rate = block.curve("rate", 0);
+            speed = block.curve("speed", 0);
+            speedUp = block.curve("speed_up", 0);
+            gravity = block.curve("gravity", 0);
+            size = block.curve("size", 0);
+            rotationSpeed = block.curve("rotation_speed", 0);
+            stretch = block.curve("stretch", 1);
+            colour = block.curve("colour", 1);
+            alpha = block.curve("alpha", 1);
+            opacity = block.curve("opacity", 1);
+            emitAlpha = block.curve("emit_alpha", 1);
+            emitScale = block.curve("emit_scale", 1);
+            spread = block.spread();
+            speedVariance = block.number("speed_variance", 0);
+            speedUpVariance = block.number("speed_up_variance", 0);
+            gravityVariance = block.number("gravity_variance", 0);
+            sizeVariance = block.number("size_variance", 0);
+            rotationSpeedVariance = block.number("rotation_speed_variance", 0);
+            animSpeed = block.number("anim_speed", 0);
+            double[] grid = block.numbers("frames");
+            columns = grid == null ? 1 : Math.max(1, (int) grid[0]);
+            rows = grid == null || grid.length < 2 ? 1 : Math.max(1, (int) grid[1]);
+            prepare();
+        }
+
+        // The texture times the material's tint, its intensity gain, the scene's light (a lit material) and the
+        // colour curve (kept past white: the game's HDR colours light the blend up), AlphaTest's pixels under
+        // alpha 0.5 dropped, its brightness made its alpha where the material's graph says LuminanceAlpha; one
+        // picture per colour step, scaled near the largest size it is drawn at.
+        private void prepare() {
+            BufferedImage texture = texture(block.text("texture", "-"));
+            if (texture == null) {
+                return;
+            }
+            double[] tint = block.tint();
+            if (tint == null) {
+                tint = new double[]{1, 1, 1};
+            }
+            if (sceneLight != null) {
+                tint = new double[]{tint[0] * sceneLight[0], tint[1] * sceneLight[1], tint[2] * sceneLight[2]};
+            }
+            List<String> graphs = block.graphs();
+            boolean luminance = graphs.contains("LuminanceAlpha") || graphs.contains("LuminanceAlphaSmoothStep");
+            boolean smoothStep = graphs.contains("LuminanceAlphaSmoothStep");
+            light = additive || luminance || gain > 1 || Math.max(tint[0], Math.max(tint[1], tint[2])) > 1;
+            int frameWidth = texture.getWidth() / columns;
+            int frameHeight = texture.getHeight() / rows;
+            // Twice the largest drawn size is enough for smooth scaling; never larger than the texture.
+            double largest = trail ? largestTrailWidth() * 2 : (size.largest(0) + sizeVariance) * scale * 2;
+            double shrink = trail ? 1 : Math.min(1, Math.max(8.0 / Math.min(frameWidth, frameHeight),
+                    largest / Math.max(frameWidth, frameHeight)));
+            int width = Math.max(columns, (int) Math.round(frameWidth * shrink) * columns);
+            int heightPx = Math.max(rows, (int) Math.round(frameHeight * shrink) * rows);
+            BufferedImage scaled = shrink < 1 ? ImageLoader.scaled(texture, width, heightPx) : texture;
+            int steps = colour.isConstant() ? 1 : COLOUR_STEPS;
+            pictures = new BufferedImage[steps];
+            pictureGain = new double[steps];
+            blends = new Composite[steps][OPACITY_STEPS + 1];
+            for (int step = 0; step < steps; step++) {
+                double share = steps == 1 ? 0 : (step + 0.5) / steps;
+                double[] multiply = {tint[0] * gain * colour.at(share, 0), tint[1] * gain * colour.at(share, 1),
+                        tint[2] * gain * colour.at(share, 2)};
+                double[] brightest = new double[1];
+                pictures[step] = colourPicture(scaled, multiply, luminance, smoothStep, brightest);
+                pictureGain[step] = brightest[0];
+                for (int o = 0; o <= OPACITY_STEPS; o++) {
+                    // A see-through picture with no colour past white (the smoke) is Java2D's own SrcOver: the
+                    // same result as ParticleBlend's BLEND at gain 1, drawn by the fast built-in loops.
+                    blends[step][o] = !additive && pictureGain[step] <= 1 + 1e-9
+                            ? AlphaComposite.getInstance(AlphaComposite.SRC_OVER, o / (float) OPACITY_STEPS)
+                            : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : ParticleBlend.Mode.BLEND,
+                            o / (double) OPACITY_STEPS, pictureGain[step]);
+                }
+            }
+            int fw = pictures[0].getWidth() / columns;
+            int fh = pictures[0].getHeight() / rows;
+            frames = new Rectangle[columns * rows];
+            for (int i = 0; i < frames.length; i++) {
+                frames[i] = new Rectangle((i % columns) * fw, (i / columns) * fh, fw, fh);
+            }
+            litShare = litShare(pictures[0], frames[0], additive);
+        }
+
+        private double largestTrailWidth() {
+            return size.largest(0) * emitScale.largest(0) * TRAIL_SPAN * scale;
+        }
+
+        // The picture, its colours divided by `brightest[0]` (set here: the brightest channel any pixel reaches,
+        // at least 1), so the blend multiplies them back past white.
+        private BufferedImage colourPicture(BufferedImage source, double[] multiply, boolean luminance,
+                                            boolean smoothStep, double[] brightest) {
+            int width = source.getWidth();
+            int heightPx = source.getHeight();
+            BufferedImage picture = ImageLoader.createCompatibleImage(width, heightPx, Transparency.TRANSLUCENT);
+            imagesMade++;
+            int[] row = new int[width];
+            double top = 1;
+            for (int y = 0; y < heightPx; y++) {
+                source.getRGB(0, y, width, 1, row, 0, width);
+                for (int x = 0; x < width; x++) {
+                    int argb = row[x];
+                    for (int c = 0; c < 3; c++) {
+                        top = Math.max(top, ((argb >> (16 - 8 * c)) & 255) / 255.0 * multiply[c]);
+                    }
+                }
+            }
+            brightest[0] = top;
+            for (int y = 0; y < heightPx; y++) {
+                source.getRGB(0, y, width, 1, row, 0, width);
+                for (int x = 0; x < width; x++) {
+                    int argb = row[x];
+                    double a = (argb >>> 24) / 255.0;
+                    double r = ((argb >> 16) & 255) / 255.0;
+                    double g = ((argb >> 8) & 255) / 255.0;
+                    double b = (argb & 255) / 255.0;
+                    // AlphaTest cuts on the picture's own alpha (the texture's cut-out); the material's
+                    // LuminanceAlpha then makes the brightness the see-through for blending.
+                    if (alphaTest && a < ALPHA_TEST) {
+                        a = 0;
+                    }
+                    if (luminance) {
+                        double bright = Math.max(r, Math.max(g, b));
+                        a *= smoothStep ? bright * bright * (3 - 2 * bright) : bright;
+                    }
+                    r = Math.min(1, r * multiply[0] / top);
+                    g = Math.min(1, g * multiply[1] / top);
+                    b = Math.min(1, b * multiply[2] / top);
+                    row[x] = a <= 0 ? 0 : ((int) Math.round(a * 255) << 24) | ((int) Math.round(r * 255) << 16)
+                            | ((int) Math.round(g * 255) << 8) | (int) Math.round(b * 255);
+                }
+                picture.setRGB(0, y, width, 1, row, 0, width);
+            }
+            return picture;
+        }
+
+        public ParticleFile.Emitter getBlock() {
+            return block;
+        }
+
+        public String getPhase() {
+            return phase;
+        }
+
+        public boolean isTrail() {
+            return trail;
+        }
+
+        public boolean isFlat() {
+            return flat;
+        }
+
+        public boolean isAdditive() {
+            return additive;
+        }
+
+        public boolean isLoaded() {
+            return pictures != null;
+        }
+
+        public double getLifetime() {
+            return lifetime;
+        }
+
+        public double getStartTime() {
+            return startTime;
+        }
+
+        // World units to pixels for this source.
+        public double getScale() {
+            return scale;
+        }
+
+        public boolean isFollowing() {
+            return follow;
+        }
+
+        public double[] getSceneLight() {
+            return sceneLight == null ? null : sceneLight.clone();
+        }
+
+        // Particles per second at the emitter's start.
+        public double getRate() {
+            return rate.at(0);
+        }
+
+        public ParticleFile.Curve getSize() {
+            return size;
+        }
+
+        // The share (0..1) of the picture's side that is lit (alpha over a tenth), for the ring's lit edge.
+        public double getLitShare() {
+            return litShare;
+        }
+
+        public int countPictures() {
+            return pictures == null ? 0 : pictures.length;
+        }
+
+        public double getGain() {
+            return gain;
+        }
+
+        // The brightest HDR gain its pictures carry (colour x tint x gain at its brightest channel, at least 1).
+        public double getPictureGain() {
+            double top = 0;
+            for (double g : pictureGain == null ? new double[0] : pictureGain) {
+                top = Math.max(top, g);
+            }
+            return top;
+        }
+
+        public boolean isLight() {
+            return light;
+        }
+
+        public String describe() {
+            return String.format(Locale.ROOT, "%s (%s) texture %s, blend %s%s, gain %s, lifetime %s s "
+                            + "(variance ± %s s), rate %.2f per second%s, start %.2f s (%s), %s, drawn %s, "
+                            + "%.3f px per world unit%s",
+                    block.label(), block.source(), block.text("texture", "-"), trail ? "trail" : block.blend(),
+                    additive ? " (drawn additively)" : "", fmt(gain), fmt(lifetime), fmt(lifetimeVariance),
+                    trail ? 0 : rate.at(0), trail ? "" : infinite ? ", infinite" : ", for " + fmt(duration) + " s",
+                    startTime, String.join(",", block.animations()), trail ? "a strip behind the head"
+                            : flat ? "flat on the ground" : "facing the camera",
+                    light ? "with the light (after the smoke)" : "first (see-through, no light)", scale,
+                    (follow ? ", its particles ride with the head while it flies" : "") + (sceneLight == null ? ""
+                            : String.format(Locale.ROOT, ", lit by the scene x %s %s %s",
+                            fmt(sceneLight[0]), fmt(sceneLight[1]), fmt(sceneLight[2]))));
+        }
+    }
+
+    private static String fmt(double value) {
+        return String.format(Locale.ROOT, "%.3f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+
+    private BufferedImage texture(String file) {
+        if (file == null || file.equals("-")) {
+            missingTextures.put(String.valueOf(file), "no texture named");
+            return null;
+        }
+        if (!textures.containsKey(file)) {
+            try {
+                textures.put(file, ImageLoader.load(folder + file));
+            } catch (RuntimeException e) {
+                missingTextures.put(file, e.getMessage());
+                textures.put(file, null);
+            }
+        }
+        return textures.get(file);
+    }
+
+    // The lit share of one frame: the larger side of its pixels lit over a tenth (their alpha; for added light
+    // their alpha times their brightness, as black adds nothing), over the frame's side.
+    private static double litShare(BufferedImage picture, Rectangle frame, boolean additive) {
+        int left = Integer.MAX_VALUE;
+        int right = -1;
+        int top = Integer.MAX_VALUE;
+        int bottom = -1;
+        for (int y = frame.y; y < frame.y + frame.height; y++) {
+            for (int x = frame.x; x < frame.x + frame.width; x++) {
+                int argb = picture.getRGB(x, y);
+                int light = additive ? Math.max((argb >> 16) & 255, Math.max((argb >> 8) & 255, argb & 255)) : 255;
+                if ((argb >>> 24) * light / 255 > 25) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y);
+                }
+            }
+        }
+        return right < 0 ? 0 : Math.max(right - left + 1.0, bottom - top + 1.0) / Math.max(frame.width, frame.height);
+    }
+
+    // A set of emitters and trails that play together (the Fireball's flight, or its impact), and the ones of the
+    // file it leaves out with the reason.
+    public final class Phase {
+        private final List<Source> sources = new ArrayList<>();
+        private final Map<ParticleFile.Emitter, String> notDrawn = new LinkedHashMap<>();
+
+        // Adds a block of the file: played at `height` px above the ground at `scale` px per world unit, or listed
+        // as not drawn when the file says it is a distortion or mesh emitter (its `unread` line) or its texture is
+        // missing. `sceneLight`, `follow`: see Source (null, false: none).
+        public void add(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
+                        double[] sceneLight, boolean follow) {
+            if (!block.unread().isEmpty()) {
+                notDrawn.put(block, block.unread().get(0));
+                return;
+            }
+            Source source = new Source(block, phase, height, gain, scale, sceneLight, follow);
+            if (!source.isLoaded()) {
+                notDrawn.put(block, "texture " + block.text("texture", "-") + " not loaded");
+                return;
+            }
+            sources.add(source);
+        }
+
+        public List<Source> getSources() {
+            return sources;
+        }
+
+        public Map<ParticleFile.Emitter, String> getNotDrawn() {
+            return notDrawn;
+        }
+
+        public Source find(String label) {
+            for (Source source : sources) {
+                if (source.block.label().equals(label)) {
+                    return source;
+                }
+            }
+            return null;
+        }
+
+        public int countPictures() {
+            int count = 0;
+            for (Source source : sources) {
+                count += source.countPictures();
+            }
+            return count;
+        }
+
+        // The longest a play of it lasts once its emitters stop (the longest lifetime with its variance), s.
+        public double longestLife() {
+            double longest = 0;
+            for (Source source : sources) {
+                double emitting = source.trail || source.infinite ? 0 : source.startTime + source.duration;
+                longest = Math.max(longest, emitting + source.lifetime + source.lifetimeVariance);
+            }
+            return longest;
+        }
+
+        public Play play(double x, double y, double angle, long seed) {
+            return new Play(this, x, y, angle, seed);
+        }
+    }
+
+    public Phase newPhase() {
+        return new Phase();
+    }
+
+    public int countLoadedTextures() {
+        int count = 0;
+        for (BufferedImage texture : textures.values()) {
+            count += texture == null ? 0 : 1;
+        }
+        return count;
+    }
+
+    public Map<String, String> getMissingTextures() {
+        return missingTextures;
+    }
+
+    // One live particle: where it was born (world px on the ground), how far it went from there (on the ground,
+    // and up), its rolls, and its age.
+    private static final class Live {
+        Source source;
+        double bornX;
+        double bornY;
+        double outX;
+        double outY;
+        double up;
+        double dirX;
+        double dirY;
+        double dirUp;
+        double speedRoll;
+        double gravity;
+        double rise;
+        double sizeRoll;
+        double rotation;
+        double rotationSpeed;
+        int frame;
+        double lifetime;
+        double age;
+        // Its last motion (px per second): on the ground, and up; and the upward speed gravity gave it.
+        double moveX;
+        double moveY;
+        double moveUp;
+        double climb;
+    }
+
+    // A trail's point: where the head was, and since when.
+    private static final class TrailPoint {
+        double x;
+        double y;
+        double up;
+        double age;
+    }
+
+    // What a play measured of one source, for the capture scenarios: particles born (and in the emitter's first
+    // second), and their ages at death against the lifetimes rolled for them.
+    public static final class Measured {
+        public int born;
+        public int bornFirstSecond;
+        public int died;
+        public double ageAtDeathSum;
+        public double rolledLifetimeSum;
+        public double worstDeathError;
+        public double largestDrawn;
+        // The live particles' own sizes (game units, their size roll included), as the player draws them: at
+        // birth (age 0) and on the update they died; summed, divide by `born` and `died`.
+        public double birthSizeSum;
+        public double deathSizeSum;
+        public double deathShareSum;
+    }
+
+    // A live particle's size in game units at its age now (size curve at its share of life, its own size roll,
+    // the emitter's emit_scale), the number the player turns into pixels.
+    private static double unitSize(Live p) {
+        Source s = p.source;
+        double share = Math.min(1, p.age / p.lifetime);
+        return Math.max(0, s.size.at(share) + p.sizeRoll) * s.emitScale.at(0);
+    }
+
+    // One play of a phase at a place and a direction.
+    public static final class Play {
+        private final Phase phase;
+        private final Random random;
+        private double x;
+        private double y;
+        private final double dirX;
+        private final double dirY;
+        private double age;
+        private boolean stopped;
+        private final double[] emitted;
+        private final int[] bornCount;
+        private final List<Live> particles = new ArrayList<>();
+        private final List<List<TrailPoint>> trails = new ArrayList<>();
+        private final Map<Source, Measured> measured = new LinkedHashMap<>();
+        private int updates;
+
+        Play(Phase phase, double x, double y, double angle, long seed) {
+            this.phase = phase;
+            this.random = new Random(seed);
+            this.x = x;
+            this.y = y;
+            this.dirX = Math.cos(angle);
+            this.dirY = Math.sin(angle);
+            emitted = new double[phase.sources.size()];
+            bornCount = new int[phase.sources.size()];
+            for (Source source : phase.sources) {
+                trails.add(source.trail ? new ArrayList<>() : null);
+                measured.put(source, new Measured());
+            }
+            addTrailPoints();
+        }
+
+        // The head moved (a Fireball in flight): emitters spawn there from now on, and the particles of the
+        // sources that follow it move with it.
+        public void moveTo(double x, double y) {
+            double dx = x - this.x;
+            double dy = y - this.y;
+            if (!stopped) {
+                for (Live p : particles) {
+                    if (p.source.follow) {
+                        p.bornX += dx;
+                        p.bornY += dy;
+                    }
+                }
+            }
+            this.x = x;
+            this.y = y;
+        }
+
+        // The emitters stop (the Fireball ended); what was spawned lives its life out.
+        public void stop() {
+            stopped = true;
+        }
+
+        public boolean isStopped() {
+            return stopped;
+        }
+
+        public double getX() {
+            return x;
+        }
+
+        public double getY() {
+            return y;
+        }
+
+        // Updates since it started.
+        public int getAge() {
+            return updates;
+        }
+
+        public boolean isOver() {
+            if (!particles.isEmpty()) {
+                return false;
+            }
+            for (List<TrailPoint> points : trails) {
+                if (points != null && !points.isEmpty()) {
+                    return false;
+                }
+            }
+            if (stopped) {
+                return true;
+            }
+            for (Source source : phase.sources) {
+                if (!source.trail && (source.infinite || age < source.startTime + source.duration)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public int countParticles() {
+            return particles.size();
+        }
+
+        public int countParticles(Source source) {
+            int count = 0;
+            for (Live particle : particles) {
+                count += particle.source == source ? 1 : 0;
+            }
+            return count;
+        }
+
+        public int countTrailPoints() {
+            int count = 0;
+            for (List<TrailPoint> points : trails) {
+                count += points == null ? 0 : points.size();
+            }
+            return count;
+        }
+
+        // Test hook: each live particle of a source: its share of life, size (units), the file's alpha and the
+        // colour curve's brightest channel there (x tint x gain), and the two multiplied (the light it adds).
+        public String describeAlive(Source source) {
+            StringBuilder text = new StringBuilder();
+            double[] tint = source.block.tint();
+            double tintTop = tint == null ? 1 : Math.max(tint[0], Math.max(tint[1], tint[2]));
+            for (Live p : particles) {
+                if (p.source != source) {
+                    continue;
+                }
+                double share = Math.min(1, p.age / p.lifetime);
+                double alpha = source.alpha.at(share) * source.opacity.at(share) * source.emitAlpha.at(0);
+                double colour = Math.max(source.colour.at(share, 0), Math.max(source.colour.at(share, 1),
+                        source.colour.at(share, 2))) * tintTop * source.gain;
+                text.append(text.length() == 0 ? "" : "; ").append(String.format(Locale.ROOT,
+                        "age %.3f s of %.3f (%.0f %%), size %.1f units, alpha %.3f, colour %.3f, light %.3f", p.age,
+                        p.lifetime, 100 * share, unitSize(p), alpha, colour, alpha * colour));
+            }
+            return text.length() == 0 ? "none alive" : text.toString();
+        }
+
+        public Measured measured(Source source) {
+            return measured.get(source);
+        }
+
+        public Phase getPhase() {
+            return phase;
+        }
+
+        // One update: particles age and move (dying ones leave), then the emitters spawn, then the trails take a
+        // point where the head is.
+        public void update() {
+            double dt = SECONDS_PER_UPDATE;
+            for (int i = particles.size() - 1; i >= 0; i--) {
+                Live particle = particles.get(i);
+                particle.age += dt;
+                // Gone on the update nearest to the end of its life (not the first one past it), so its age at
+                // death is its lifetime within half an update.
+                if (particle.age >= particle.lifetime - dt / 2) {
+                    Measured m = measured.get(particle.source);
+                    m.died++;
+                    m.ageAtDeathSum += particle.age;
+                    m.rolledLifetimeSum += particle.lifetime;
+                    m.worstDeathError = Math.max(m.worstDeathError, Math.abs(particle.age - particle.lifetime));
+                    m.deathSizeSum += unitSize(particle);
+                    m.deathShareSum += Math.min(1, particle.age / particle.lifetime);
+                    particles.remove(i);
+                    continue;
+                }
+                move(particle, dt);
+            }
+            for (int s = 0; s < phase.sources.size(); s++) {
+                Source source = phase.sources.get(s);
+                List<TrailPoint> points = trails.get(s);
+                if (points != null) {
+                    for (int i = points.size() - 1; i >= 0; i--) {
+                        points.get(i).age += dt;
+                        if (points.get(i).age >= source.lifetime) {
+                            points.remove(i);
+                        }
+                    }
+                    continue;
+                }
+                emit(s, source, dt);
+            }
+            age += dt;
+            updates++;
+            addTrailPoints();
+        }
+
+        private void addTrailPoints() {
+            if (stopped) {
+                return;
+            }
+            for (int s = 0; s < phase.sources.size(); s++) {
+                List<TrailPoint> points = trails.get(s);
+                if (points != null && age >= phase.sources.get(s).startTime) {
+                    TrailPoint point = new TrailPoint();
+                    point.x = x;
+                    point.y = y;
+                    point.up = phase.sources.get(s).height;
+                    points.add(0, point);
+                }
+            }
+        }
+
+        // Spawns what the rate gives over this update: the count born by now is the rate added up over the
+        // emitter's time, rounded (so a 0.01 s burst of 275 per second gives 3, and 43 per second gives one about
+        // every 1.4 updates, the fraction carried over).
+        private void emit(int s, Source source, double dt) {
+            if (stopped || age + dt <= source.startTime) {
+                return;
+            }
+            double from = Math.max(0, age - source.startTime);
+            double to = age + dt - source.startTime;
+            if (!source.infinite) {
+                to = Math.min(to, source.duration);
+            }
+            if (to <= from) {
+                return;
+            }
+            double share = source.infinite ? (from / source.duration) % 1 : from / source.duration;
+            emitted[s] += source.rate.at(share) * (to - from);
+            int due = (int) Math.floor(emitted[s] + 0.5) - bornCount[s];
+            Measured m = measured.get(source);
+            for (int i = 0; i < due; i++) {
+                Live born = spawn(source);
+                particles.add(born);
+                m.birthSizeSum += unitSize(born);
+                bornCount[s]++;
+                m.born++;
+                if (from < 1) {
+                    m.bornFirstSecond++;
+                }
+            }
+        }
+
+        private Live spawn(Source source) {
+            Live p = new Live();
+            p.source = source;
+            p.bornX = x;
+            p.bornY = y;
+            p.up = source.height;
+            // lifetime_variance is seconds either way (reference F7: "lifetime 0.7 ± 0.1"), uniform (unverified);
+            // a roll under one update lives one update.
+            p.lifetime = Math.max(SECONDS_PER_UPDATE, source.lifetime + roll() * source.lifetimeVariance);
+            p.speedRoll = roll() * source.speedVariance;
+            p.gravity = roll() * source.gravityVariance;
+            p.rise = roll() * source.speedUpVariance;
+            p.sizeRoll = roll() * source.sizeVariance;
+            p.rotationSpeed = source.rotationSpeed.at(0) + roll() * source.rotationSpeedVariance;
+            p.rotation = random.nextDouble() * Math.PI * 2;
+            int frames = source.frames.length;
+            p.frame = frames > 1 ? random.nextInt(frames) : 0;
+            if (source.circle) {
+                // A circle emitter sends its particles straight out from its centre, all round.
+                double around = random.nextDouble() * Math.PI * 2;
+                p.dirX = Math.cos(around);
+                p.dirY = Math.sin(around);
+            } else {
+                // A cone of half-angle `spread` round the play's direction (on the ground), tilted any way.
+                double tilt = random.nextDouble() * Math.min(Math.PI, source.spread);
+                double around = random.nextDouble() * Math.PI * 2;
+                double side = Math.sin(tilt) * Math.cos(around);
+                p.dirX = dirX * Math.cos(tilt) - dirY * side;
+                p.dirY = dirY * Math.cos(tilt) + dirX * side;
+                p.dirUp = Math.sin(tilt) * Math.sin(around);
+            }
+            return p;
+        }
+
+        private double roll() {
+            return random.nextDouble() * 2 - 1;
+        }
+
+        private void move(Live p, double dt) {
+            Source s = p.source;
+            double share = p.age / p.lifetime;
+            double speed = (s.speed.at(share) + p.speedRoll) * s.scale;
+            p.moveX = p.dirX * speed;
+            p.moveY = p.dirY * speed;
+            double lift = p.dirUp * speed + (s.speedUp.at(share) + p.rise) * s.scale;
+            // Gravity is an upward acceleration (GAME_DATA.md): the smoke rises.
+            p.climb += (s.gravity.at(share) + p.gravity) * s.scale * dt;
+            p.moveUp = lift + p.climb;
+            p.outX += p.moveX * dt;
+            p.outY += p.moveY * dt;
+            p.up += p.moveUp * dt;
+            p.rotation += p.rotationSpeed * dt;
+        }
+
+        // Each particle drawn flat on the ground (onGround) or in the air facing the camera, and the trails (in
+        // the air pass). Plain see-through particles (the smoke) go first, the light-giving ones (glows, the
+        // flash, the fire) after, so the smoke darkens what is under it and never hides the light (the file gives
+        // no order; the game's own sorting is unverified).
+        public void draw(Canvas canvas, boolean onGround) {
+            draw(canvas, onGround, null);
+        }
+
+        // The same, drawing only the sources `only` accepts (all when null): for the scenarios' pixel counts.
+        public void draw(Canvas canvas, boolean onGround, Predicate<Source> only) {
+            for (int pass = 0; pass < 2; pass++) {
+                boolean light = pass == 1;
+                if (light && !onGround) {
+                    // The trails under the flame bits: the streak behind, the flames over it at the head.
+                    drawTrails(canvas, only);
+                }
+                for (Live p : particles) {
+                    if (p.source.flat == onGround && p.source.light == light && (only == null || only.test(p.source))) {
+                        drawParticle(canvas, p);
+                    }
+                }
+            }
+        }
+
+        private void drawParticle(Canvas canvas, Live p) {
+            Source s = p.source;
+            double share = Math.min(1, p.age / p.lifetime);
+            double size = Math.max(0, s.size.at(share) + p.sizeRoll) * s.emitScale.at(0) * s.scale;
+            double opacity = s.alpha.at(share) * s.opacity.at(share) * s.emitAlpha.at(0);
+            if (size < 0.5 || opacity <= 0.004) {
+                return;
+            }
+            double length = size * s.stretch.at(share);
+            Measured m = measured.get(s);
+            m.largestDrawn = Math.max(m.largestDrawn, Math.max(size, length));
+            double screenX = p.bornX + p.outX;
+            double screenY = p.bornY + p.outY * FLAT - p.up;
+            double turn;
+            if ("Velocity".equals(s.rotationLock)) {
+                // The picture's top points the way it flies (the shock wave's crescent, a spark's streak). On the
+                // screen y grows downward: going up is going toward the top.
+                double vx = p.moveX;
+                double vy = s.flat ? p.moveY : p.moveY * FLAT - p.moveUp;
+                if (Math.abs(vx) + Math.abs(vy) < 1e-9) {
+                    // Not moving (yet): the way it was sent.
+                    vx = p.dirX;
+                    vy = s.flat ? p.dirY : p.dirY * FLAT - p.dirUp;
+                }
+                turn = Math.atan2(vy, vx) + Math.PI / 2;
+            } else {
+                turn = p.rotation;
+            }
+            int step = s.pictures.length == 1 ? 0 : Math.min(s.pictures.length - 1, (int) (share * s.pictures.length));
+            int frame = p.frame;
+            if (s.animSpeed > 0 && s.frames.length > 1) {
+                // anim_speed: times the flip-book plays over the particle's life (unverified reading).
+                frame = (p.frame + (int) (share * s.animSpeed * s.frames.length)) % s.frames.length;
+            }
+            Rectangle region = s.frames[frame];
+            AffineTransform place = new AffineTransform();
+            place.translate(screenX, screenY);
+            if (s.flat) {
+                place.scale(1, FLAT);
+            }
+            place.rotate(turn);
+            place.translate(-size / 2, -length / 2);
+            place.scale(size / region.width, length / region.height);
+            canvas.drawImage(s.pictures[step], region, place, composite(s, step, opacity));
+        }
+
+        // A trail: from the head back along its points, one piece of the texture per gap between two points, its
+        // width, colour and alpha read at the points' age (0 at the head, 1 at the end of the life).
+        private void drawTrails(Canvas canvas, Predicate<Source> only) {
+            for (int t = 0; t < trails.size(); t++) {
+                List<TrailPoint> points = trails.get(t);
+                if (points == null || points.size() < 2) {
+                    continue;
+                }
+                Source s = phase.sources.get(t);
+                if (only != null && !only.test(s)) {
+                    continue;
+                }
+                for (int i = 0; i + 1 < points.size(); i++) {
+                    TrailPoint a = points.get(i);
+                    TrailPoint b = points.get(i + 1);
+                    double shareA = Math.min(1, a.age / s.lifetime);
+                    double shareB = Math.min(1, b.age / s.lifetime);
+                    double middle = (shareA + shareB) / 2;
+                    double width = s.size.at(middle) * s.emitScale.at(0) * TRAIL_SPAN * s.scale;
+                    double opacity = s.alpha.at(middle) * s.emitAlpha.at(0);
+                    double ax = a.x;
+                    double ay = a.y - a.up;
+                    double bx = b.x;
+                    double by = b.y - b.up;
+                    double length = Math.hypot(bx - ax, by - ay);
+                    if (width < 0.5 || opacity <= 0.004 || length < 0.5) {
+                        continue;
+                    }
+                    int step = s.pictures.length == 1 ? 0
+                            : Math.min(s.pictures.length - 1, (int) (middle * s.pictures.length));
+                    BufferedImage picture = s.pictures[step];
+                    int u0 = (int) Math.floor(shareA * picture.getWidth());
+                    int u1 = Math.max(u0 + 1, (int) Math.ceil(shareB * picture.getWidth()));
+                    u1 = Math.min(picture.getWidth(), u1);
+                    u0 = Math.min(u0, u1 - 1);
+                    Rectangle region = new Rectangle(u0, 0, u1 - u0, picture.getHeight());
+                    AffineTransform place = new AffineTransform();
+                    place.translate(ax, ay);
+                    place.rotate(Math.atan2(by - ay, bx - ax));
+                    place.translate(0, -width / 2);
+                    // A see-through piece a hair longer than the gap, so the pieces meet without a seam; an added
+                    // one exactly as long (an overlap adds its light twice: a bright band at every joint).
+                    place.scale((length + (s.additive ? 0 : 0.75)) / region.width, width / region.height);
+                    canvas.drawImage(picture, region, place, composite(s, step, opacity));
+                }
+            }
+        }
+
+        // The blend for a colour step at an opacity: added light (AdditiveBlend, ForceAdditive) or see-through,
+        // both with the picture's HDR gain (made once per step and opacity step).
+        private static Composite composite(Source s, int step, double opacity) {
+            int o = (int) Math.round(Math.max(0, Math.min(1, opacity)) * OPACITY_STEPS);
+            return s.blends[step][o];
+        }
+
+        // Test hooks: the widest drawn particle of a source alive now (px, as drawn, before the squash of a flat
+        // one), and the lit span (px) of the flat or the standing particles round the play's centre.
+        public double widestNow(Source source) {
+            double widest = 0;
+            for (Live p : particles) {
+                if (p.source == source) {
+                    double share = Math.min(1, p.age / p.lifetime);
+                    widest = Math.max(widest, Math.max(0, source.size.at(share) + p.sizeRoll) * source.emitScale.at(0)
+                            * source.scale);
+                }
+            }
+            return widest;
+        }
+
+        public int litSpan(boolean onGround) {
+            double reach = 0;
+            for (Live p : particles) {
+                if (p.source.flat != onGround) {
+                    continue;
+                }
+                double share = Math.min(1, p.age / p.lifetime);
+                double half = Math.max(0, p.source.size.at(share) + p.sizeRoll) * p.source.scale * p.source.litShare / 2;
+                reach = Math.max(reach, Math.hypot(p.outX, p.outY) + half);
+            }
+            return (int) Math.round(reach * 2);
+        }
     }
 }

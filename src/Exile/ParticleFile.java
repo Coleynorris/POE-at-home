@@ -10,11 +10,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 // One skill's particle file (resources/poe/skills/<skill>/<skill>_particles.txt, written by
 // poe-extract's export_particles.py; format: tools/agent-loop/GAME_DATA.md "Particle effect files"),
-// read into its emitters. Not tied to one skill: the lines it does not use are counted by name, never
-// fatal, so a newer file with more fields still reads.
+// read into its emitters (`emitter` ... `end`) and trails (`trail` ... `end`). Not tied to one skill: every line
+// of a block is kept by key; the lines it does not use are counted by name, never fatal, so a newer file with
+// more fields still reads.
 public final class ParticleFile {
     // The curves a ParticlePlayer plays, over a particle's life (or the emitter's, for emit_*).
     private static final Set<String> CURVES = Set.of("rate", "speed", "speed_up", "size", "alpha", "colour",
@@ -23,12 +25,25 @@ public final class ParticleFile {
     private static final Set<String> SINGLES = Set.of("source", "index", "material", "texture", "texture_game", "type",
             "blend", "rotation_lock", "face", "lifetime", "lifetime_variance", "size_variance", "speed_variance",
             "emitter_duration", "flip_x", "flip_y", "mesh", "gain");
+    // Keys inside a block the players read (the burst player above, or the live one: frames, infinite, the other
+    // variances, anim_speed, bone). Any other key is an unknown key: kept with the rest and counted.
+    private static final Set<String> KNOWN = Set.of(
+            "source", "index", "material", "texture", "texture_game", "tint", "graph", "unread", "mesh", "type",
+            "start", "bone", "frames", "blend", "lifetime", "lifetime_variance", "infinite", "emitter_duration",
+            "emitter_duration_max", "rate", "speed", "speed_variance", "speed_up", "speed_up_variance", "spread",
+            "gravity", "gravity_variance", "size", "size_variance", "rotation_speed", "rotation_speed_variance",
+            "rotation_lock", "stretch", "opacity", "colour", "alpha", "emit_colour", "emit_alpha", "emit_scale", "face",
+            "anim_speed", "flip_x", "flip_y", "gain",
+            // `raw <name> <value>`: a field the exporter did not read, counted on its own
+            "raw");
 
-    // A curve: key points (time 0..1, one or more values), straight lines between them.
+    // A curve: key points (time 0..1, one or more values), each reached from the one before by a straight line
+    // (`Linear`) or an eased one (`Smooth`: smoothstep, an assumption; the file names the word, not the shape).
     public static final class Curve {
         private final List<double[]> points = new ArrayList<>();
+        private final List<Boolean> smooth = new ArrayList<>();
 
-        private void add(double time, double[] values) {
+        private void add(double time, double[] values, boolean eased) {
             double[] point = new double[values.length + 1];
             point[0] = time;
             System.arraycopy(values, 0, point, 1, values.length);
@@ -38,6 +53,14 @@ public final class ParticleFile {
                 at--;
             }
             points.add(at, point);
+            smooth.add(at, eased);
+        }
+
+        // A curve of one value (or one colour) that does not change.
+        public static Curve constant(double... values) {
+            Curve flat = new Curve();
+            flat.add(0, values, false);
+            return flat;
         }
 
         // The first value at `share` (0..1), clamped to the curve's ends.
@@ -51,21 +74,27 @@ public final class ParticleFile {
             }
             double[] first = points.get(0);
             if (share <= first[0]) {
-                return first[1 + value];
+                return first[1 + Math.min(value, first.length - 2)];
             }
             for (int i = 1; i < points.size(); i++) {
                 double[] b = points.get(i);
                 if (share <= b[0]) {
                     double[] a = points.get(i - 1);
+                    int v = 1 + Math.min(value, Math.min(a.length, b.length) - 2);
                     double span = b[0] - a[0];
                     double part = span <= 0 ? 1 : (share - a[0]) / span;
-                    return a[1 + value] + (b[1 + value] - a[1 + value]) * part;
+                    if (smooth.get(i)) {
+                        part = part * part * (3 - 2 * part);
+                    }
+                    return a[v] + (b[v] - a[v]) * part;
                 }
             }
-            return points.get(points.size() - 1)[1 + value];
+            double[] last = points.get(points.size() - 1);
+            return last[1 + Math.min(value, last.length - 2)];
         }
 
-        // The area under the first value from 0 to `share` (in share units): the straight lines summed exactly.
+        // The area under the first value from 0 to `share` (in share units): straight lines summed between the
+        // key points (a Smooth piece has the same area as a straight one over its whole span).
         public double integral(double share) {
             double total = 0;
             double previousTime = 0;
@@ -112,35 +141,121 @@ public final class ParticleFile {
         public int size() {
             return points.size();
         }
+
+        // Value `column` at the first and last key point, and its largest over the key points.
+        public double first(int column) {
+            return at(-1, column);
+        }
+
+        public double last(int column) {
+            return at(Double.MAX_VALUE, column);
+        }
+
+        public double largest(int column) {
+            double most = Double.NEGATIVE_INFINITY;
+            for (double[] point : points) {
+                most = Math.max(most, point[1 + Math.min(column, point.length - 2)]);
+            }
+            return points.isEmpty() ? 0 : most;
+        }
+
+        // True if every key point holds the same values (the curve can be read once).
+        public boolean isConstant() {
+            for (double[] point : points) {
+                if (!java.util.Arrays.equals(java.util.Arrays.copyOfRange(point, 1, point.length),
+                        java.util.Arrays.copyOfRange(points.get(0), 1, points.get(0).length))) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     // When the effect file plays the emitter: `start <time s> <animation> <bone group> ... <file naming it>`.
     public record Start(double time, String animation, String boneGroup, String file) {
     }
 
-    // One emitter block (`emitter` ... `end`).
+    // One emitter block (`emitter` ... `end`), or a trail (`trail` ... `end`, read the same way).
     public static final class Emitter {
+        private final String kind;
         private final Map<String, String> singles = new LinkedHashMap<>();
+        // Every line of the block by key, in the file's order (a curve's key has one line per point).
+        private final Map<String, List<String>> lines = new LinkedHashMap<>();
         private final Map<String, Curve> curves = new LinkedHashMap<>();
         private final List<String> graphs = new ArrayList<>();
         private final List<String> unread = new ArrayList<>();
         private final List<Start> starts = new ArrayList<>();
         private double[] tint;
 
-        public String text(String key) {
-            return singles.getOrDefault(key, "");
+        private Emitter(String kind) {
+            this.kind = kind;
         }
 
+        public boolean isTrail() {
+            return kind.equals("trail");
+        }
+
+        public String kind() {
+            return kind;
+        }
+
+        // The first line of a key without its key ("" when the block has none).
+        public String text(String key) {
+            String single = singles.get(key);
+            if (single != null) {
+                return single;
+            }
+            List<String> values = lines.get(key);
+            return values == null ? "" : values.get(0);
+        }
+
+        // The same, or `otherwise` when the block has no such line.
+        public String text(String key, String otherwise) {
+            return has(key) ? text(key) : otherwise;
+        }
+
+        public boolean has(String key) {
+            return singles.containsKey(key) || lines.containsKey(key);
+        }
+
+        // Every line of a key (e.g. the `raw` lines), without the key.
+        public List<String> all(String key) {
+            return lines.getOrDefault(key, List.of());
+        }
+
+        public java.util.Set<String> keys() {
+            return lines.keySet();
+        }
+
+        // The first word of a key's line as a number.
         public double number(String key, double fallback) {
-            String value = singles.get(key);
-            if (value == null) {
+            String value = text(key, null);
+            if (value == null || value.isEmpty()) {
                 return fallback;
             }
             try {
-                return Double.parseDouble(value);
+                return Double.parseDouble(value.trim().split("\\s+")[0]);
             } catch (NumberFormatException e) {
                 return fallback;
             }
+        }
+
+        // Every word of a key's line as numbers (`frames 2 2`), or null.
+        public double[] numbers(String key) {
+            String value = text(key, null);
+            if (value == null || value.isEmpty()) {
+                return null;
+            }
+            String[] words = value.trim().split("\\s+");
+            double[] numbers = new double[words.length];
+            try {
+                for (int i = 0; i < words.length; i++) {
+                    numbers[i] = Double.parseDouble(words[i]);
+                }
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            return numbers;
         }
 
         // A curve of the block, or a flat one at `fallback` when the file has none.
@@ -149,9 +264,12 @@ public final class ParticleFile {
             if (curve != null) {
                 return curve;
             }
-            Curve flat = new Curve();
-            flat.add(0, new double[]{fallback, fallback, fallback});
-            return flat;
+            return Curve.constant(fallback, fallback, fallback);
+        }
+
+        // A curve of the block, or null when it has none.
+        public Curve curve(String key) {
+            return curves.get(key);
         }
 
         public boolean hasCurve(String key) {
@@ -169,6 +287,11 @@ public final class ParticleFile {
         public String name() {
             String source = source();
             return source.substring(source.lastIndexOf('/') + 1) + " #" + index();
+        }
+
+        // The short name used in the notes ("point.pet #2").
+        public String label() {
+            return name();
         }
 
         public String texture() {
@@ -259,6 +382,20 @@ public final class ParticleFile {
             return starts;
         }
 
+        // The start lines' animation names.
+        public List<String> animations() {
+            List<String> names = new ArrayList<>();
+            for (Start start : starts) {
+                names.add(start.animation());
+            }
+            return names;
+        }
+
+        // Its first start line's time (s), 0 without one.
+        public double startTime() {
+            return starts.isEmpty() ? 0 : starts.get(0).time();
+        }
+
         // Particles it gives: its rate (mean over the emitter's life) times its duration.
         public double particlesExact() {
             return curve("rate", 0).mean() * emitterDuration();
@@ -272,9 +409,14 @@ public final class ParticleFile {
 
     private final String path;
     private final List<Emitter> emitters = new ArrayList<>();
+    private final List<Emitter> trails = new ArrayList<>();
     private final Map<String, Integer> unused = new LinkedHashMap<>();
+    private final Map<String, Integer> counted = new LinkedHashMap<>();
+    private final Map<String, Integer> unknownKeys = new TreeMap<>();
     private int countedEmitters = -1;
     private int lines;
+    private int rawLines;
+    private int unreadLines;
 
     private ParticleFile(String path) {
         this.path = path;
@@ -313,30 +455,47 @@ public final class ParticleFile {
         }
         String[] parts = line.split("\\s+");
         String key = parts[0];
-        if (key.equals("emitter")) {
-            current = new Emitter();
+        if (key.equals("emitter") || key.equals("trail")) {
+            current = new Emitter(key);
             return;
         }
         if (key.equals("end")) {
             if (current != null) {
-                emitters.add(current);
+                (current.isTrail() ? trails : emitters).add(current);
             }
             current = null;
             return;
         }
+        if (key.equals("raw")) {
+            rawLines++;
+        } else if (key.equals("unread")) {
+            unreadLines++;
+        }
         if (current == null) {
-            // The header: only the emitter count is used (to check the blocks read against it).
-            if (key.equals("count") && parts.length >= 3 && parts[1].equals("emitters")) {
-                countedEmitters = Integer.parseInt(parts[2]);
+            // The header: the `count <what> <n>` lines are kept (the emitters' to check the blocks read).
+            if (key.equals("count") && parts.length >= 3) {
+                try {
+                    counted.put(parts[1], Integer.parseInt(parts[2]));
+                } catch (NumberFormatException e) {
+                    unused.merge(key, 1, Integer::sum);
+                }
+                if (parts[1].equals("emitters")) {
+                    countedEmitters = counted.get("emitters");
+                }
             } else {
                 unused.merge(key, 1, Integer::sum);
             }
             return;
         }
+        current.lines.computeIfAbsent(key, k -> new ArrayList<>()).add(line.substring(key.length()).trim());
+        if (!KNOWN.contains(key)) {
+            unknownKeys.merge(key, 1, Integer::sum);
+        }
         if (CURVES.contains(key) && parts.length >= 3) {
             double[] values = numbers(parts, 2);
             if (values != null) {
-                current.curves.computeIfAbsent(key, k -> new Curve()).add(Double.parseDouble(parts[1]), values);
+                current.curves.computeIfAbsent(key, k -> new Curve()).add(Double.parseDouble(parts[1]), values,
+                        parts[parts.length - 1].equals("Smooth"));
                 return;
             }
         }
@@ -386,6 +545,17 @@ public final class ParticleFile {
         return emitters;
     }
 
+    public List<Emitter> getTrails() {
+        return trails;
+    }
+
+    // The emitters, then the trails.
+    public List<Emitter> getBlocks() {
+        List<Emitter> blocks = new ArrayList<>(emitters);
+        blocks.addAll(trails);
+        return blocks;
+    }
+
     // The emitter of `source` (its file name, e.g. "wave.pet") with this index, or null.
     public Emitter find(String fileName, int index) {
         for (Emitter emitter : emitters) {
@@ -401,11 +571,29 @@ public final class ParticleFile {
         return countedEmitters;
     }
 
+    // The header's `count <what> <n>` line, or -1.
+    public int declaredCount(String what) {
+        return counted.getOrDefault(what, -1);
+    }
+
     public int getLines() {
         return lines;
     }
 
     public Map<String, Integer> getUnused() {
         return unused;
+    }
+
+    public int getRawLines() {
+        return rawLines;
+    }
+
+    public int getUnreadLines() {
+        return unreadLines;
+    }
+
+    // Keys inside blocks no player knows, with how many lines each has (kept in the blocks).
+    public Map<String, Integer> getUnknownKeys() {
+        return unknownKeys;
     }
 }

@@ -233,6 +233,22 @@ public class Canvas {
         restoreInterpolation(oldInterpolation);
     }
 
+    // Draws one part of an image placed by a transform (the part's top left at the transform's origin),
+    // smoothed, with a composite (see-through by AlphaComposite, or added light by AdditiveComposite).
+    public void drawImage(Image image, Rectangle source, java.awt.geom.AffineTransform transform,
+                          Composite composite) {
+        java.awt.geom.AffineTransform oldTransform = graphics.getTransform();
+        Composite oldComposite = graphics.getComposite();
+        Object oldInterpolation = smooth();
+        graphics.transform(transform);
+        graphics.setComposite(composite);
+        graphics.drawImage(image, 0, 0, source.width, source.height,
+                source.x, source.y, source.x + source.width, source.y + source.height, null);
+        graphics.setComposite(oldComposite);
+        graphics.setTransform(oldTransform);
+        restoreInterpolation(oldInterpolation);
+    }
+
     private Object smooth() {
         Object old = graphics.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
