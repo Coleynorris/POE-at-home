@@ -832,6 +832,14 @@ public class ZoneScene extends Scene {
         drawGroundItemPictures(canvas);
         // Fire bursts on the ground (Molten Strike), under the characters standing in them.
         effects.drawGround(canvas);
+        // The Decoy Totems' ground effect (DecoyTotemArt), under the totems and the characters.
+        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
+            for (Totem totem : totems) {
+                if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
+                    totem.drawGroundEffect(canvas);
+                }
+            }
+        }
         // The walking point's marker; none on a monster being attacked.
         if (hasTarget && attackTarget == null) {
             canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
@@ -874,6 +882,14 @@ public class ZoneScene extends Scene {
         drawQueue.addAll(figures);
         drawQueue.add(player);
         drawQueue.draw(canvas);
+        // The camera-facing part of the totems' effect, over the characters.
+        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
+            for (Totem totem : totems) {
+                if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
+                    totem.drawAirEffect(canvas);
+                }
+            }
+        }
         // The torches' flames (their light on the ground and objects is painted in already).
         if (torchLight != null) {
             torchLight.drawFlames(canvas, camera);
@@ -2767,6 +2783,17 @@ public class ZoneScene extends Scene {
 
     public int getTotemsDrawn() {
         return totemsDrawn;
+    }
+
+    // The live particles of every totem's ground effect (standing and sinking totems; a gone totem has none).
+    public int countTotemEffectParticles() {
+        int live = 0;
+        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
+            for (Totem totem : totems) {
+                live += totem.countEffectParticles();
+            }
+        }
+        return live;
     }
 
     public boolean wasLastTotemRefused() {

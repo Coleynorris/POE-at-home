@@ -1,0 +1,613 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill decoy_totem
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/warcry_new/decoytotem.ao
+note Decoy Totem effect file named in TODO F18/F20; which effect the skill plays is unverified (no table row names it)
+visited ao metadata/effects/spells/warcry_new/decoytotem.ao
+visited pet metadata/particles/warcry_new/decoytotem_circ.pet
+visited pet metadata/particles/warcry_new/decoytotem_midline.pet
+visited mat art/particles/distortion/shockwave_base_distortion.mat
+visited mat art/particles/distortion/shockwave_distort.mat
+visited mat art/particles/warcry_new/light_ring_add.mat
+visited mat art/particles/warcry_new/ring.mat
+visited mat art/particles/warcry_new/shockwave.mat
+count emitters 5
+count trails 0
+count raw 29
+count mesh 3
+count distortion 2
+count unknown_curve 1
+count epk_unread 0
+count textures_named 5
+count textures_found 5
+
+emitter
+source metadata/particles/warcry_new/decoytotem_circ.pet
+index 0
+material Art/particles/warcry_new/shockwave.mat
+texture shockwave_dxt5.png
+texture_game Art/particles/warcry_new/shockwave_DXT5.dds
+graph BasicColour
+graph LuminanceAlpha
+graph MuddleTex_ByAlpha
+graph Col_Remap
+graph DarkenTex_ByAlpha
+graph Ambient
+type CircleEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 1.95652
+stretch 0.166667 1.78261
+stretch 0.333333 1.62609
+stretch 0.5 1.48696
+stretch 0.666667 1.36522
+stretch 0.833333 1.26087
+stretch 1 1.14783
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.4
+infinite 0
+rate 0 78.0975
+rate 0.166667 78.0975
+rate 0.333333 78.0975
+rate 0.5 78.0975
+rate 0.666667 78.0975
+rate 0.833333 78.0975
+rate 1 78.0975
+opacity 0 1
+opacity 0.166667 0.6
+opacity 0.333333 0.330435
+opacity 0.5 0.147826
+opacity 0.666667 0.0695652
+opacity 0.833333 0.0434783
+opacity 1 0
+speed 0 564.133
+speed 0.166667 416.164
+speed 0.333333 286.691
+speed 0.5 194.21
+speed 0.666667 120.225
+speed 0.833333 64.7366
+speed 1 27.7444
+speed_variance 0
+speed_up 0 0.608696
+speed_up 0.166667 0.608696
+speed_up 0.333333 0.608696
+speed_up 0.5 0.608696
+speed_up 0.666667 0.608696
+speed_up 0.833333 0.608696
+speed_up 1 0.608696
+speed_up_variance 0
+size 0 0
+size 0.166667 109.233
+size 0.333333 166.034
+size 0.5 218.465
+size 0.666667 218.465
+size 0.833333 218.465
+size 1 218.465
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.6
+alpha 0.333333 0.329412
+alpha 0.5 0.145098
+alpha 0.666667 0.0666667
+alpha 0.833333 0.0431373
+alpha 1 0
+start 0 warcry circ metadata/effects/spells/warcry_new/decoytotem.ao
+bone circ aux_circle1 aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/warcry_new/decoytotem_circ.pet
+index 1
+material Art/particles/distortion/shockwave_base_distortion.mat
+texture shockwave_base_distortion.png
+texture_game Art/particles/distortion/shockwave_base_distortion.dds
+graph BasicColour
+graph ShimmerAccurate
+unread distortion emitter: bends the picture behind it
+type CircleEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 1.95652
+stretch 0.166667 1.78261
+stretch 0.333333 1.62609
+stretch 0.5 1.48696
+stretch 0.666667 1.36522
+stretch 0.833333 1.26087
+stretch 1 1.14783
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.4
+infinite 0
+rate 0 78.0975
+rate 0.166667 78.0975
+rate 0.333333 78.0975
+rate 0.5 78.0975
+rate 0.666667 78.0975
+rate 0.833333 78.0975
+rate 1 78.0975
+opacity 0 1
+opacity 0.166667 0.443478
+opacity 0.333333 0.162571
+opacity 0.5 0.0910397
+opacity 0.666667 0.0487713
+opacity 0.833333 0.0195085
+opacity 1 0
+speed 0 564.133
+speed 0.166667 416.164
+speed 0.333333 286.691
+speed 0.5 194.21
+speed 0.666667 120.225
+speed 0.833333 64.7366
+speed 1 27.7444
+speed_variance 0
+speed_up 0 0.608696
+speed_up 0.166667 0.608696
+speed_up 0.333333 0.608696
+speed_up 0.5 0.608696
+speed_up 0.666667 0.608696
+speed_up 0.833333 0.608696
+speed_up 1 0.608696
+speed_up_variance 0
+size 0 0
+size 0.166667 109.233
+size 0.333333 166.034
+size 0.5 218.465
+size 0.666667 218.465
+size 0.833333 218.465
+size 1 218.465
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.372549
+alpha 0.166667 0.247059
+alpha 0.333333 0.160784
+alpha 0.5 0.0901961
+alpha 0.666667 0.0470588
+alpha 0.833333 0.0156863
+alpha 1 0
+start 0 warcry circ metadata/effects/spells/warcry_new/decoytotem.ao
+bone circ aux_circle1 aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/warcry_new/decoytotem_midline.pet
+index 0
+material Art/particles/distortion/shockwave_distort.mat
+texture shockwave_distort_dxt5.png
+texture_game Art/particles/distortion/shockwave_distort_DXT5.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/ring1_nDS.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 2.69095 Linear
+emit_scale 0.166667 2.69095 Linear
+emit_scale 0.333333 2.69095 Linear
+emit_scale 0.5 2.69095 Linear
+emit_scale 0.666667 2.69095 Linear
+emit_scale 0.833333 2.69095 Linear
+emit_scale 1 2.69095 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 10.4348 Linear
+rate 0.166667 10.4348 Linear
+rate 0.333333 10.4348 Linear
+rate 0.5 10.4348 Linear
+rate 0.666667 10.4348 Linear
+rate 0.833333 10.4348 Linear
+rate 1 10.4348 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0.956521 Linear
+speed_up 0.166667 0.956521 Linear
+speed_up 0.333333 0.956521 Linear
+speed_up 0.5 0.956521 Linear
+speed_up 0.666667 0.956521 Linear
+speed_up 0.833333 0.956521 Linear
+speed_up 1 0.956521 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 52.1739 Linear
+size 0.333333 130.435 Linear
+size 0.5 208.696 Linear
+size 0.666667 273.913 Linear
+size 0.833333 334.783 Linear
+size 1 408.696 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.46087 Linear
+alpha 0.166667 0.46087 Linear
+alpha 0.333333 0.46087 Linear
+alpha 0.5 0.46087 Linear
+alpha 0.666667 0.236446 Linear
+alpha 0.833333 0.120227 Linear
+alpha 1 0 Linear
+start 0 warcry midline metadata/effects/spells/warcry_new/decoytotem.ao
+bone midline aux_mid aux_line
+end
+emitter
+source metadata/particles/warcry_new/decoytotem_midline.pet
+index 1
+material Art/particles/warcry_new/ring.mat
+texture ring_dxt5.png
+texture_game Art/particles/warcry_new/ring_DXT5.dds
+graph BasicColour
+graph LuminanceAlpha
+graph DarkenTex_ByAlpha
+graph MuddleTex_ByAlpha
+graph Col_Remap
+graph Ambient
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/ring1_nDS.fmt
+frames 1 1
+blend AlphaBlendNoGI
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 2.69095 Linear
+emit_scale 0.166667 2.69095 Linear
+emit_scale 0.333333 2.69095 Linear
+emit_scale 0.5 2.69095 Linear
+emit_scale 0.666667 2.69095 Linear
+emit_scale 0.833333 2.69095 Linear
+emit_scale 1 2.69095 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.6
+emitter_duration_max 0.01
+infinite 0
+rate 0 616.753 Linear
+rate 0.166666 616.753 Linear
+rate 0.333333 616.753 Linear
+rate 0.5 616.753 Linear
+rate 0.666667 616.753 Linear
+rate 0.833333 616.753 Linear
+rate 1 616.753 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0.956521 Linear
+speed_up 0.166667 0.956521 Linear
+speed_up 0.333333 0.956521 Linear
+speed_up 0.5 0.956521 Linear
+speed_up 0.666667 0.956521 Linear
+speed_up 0.833333 0.956521 Linear
+speed_up 1 0.956521 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 1 552.635 Linear
+size_variance 18.72
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Smooth
+colour 0.485577 1 1 1 Smooth
+colour 1 1 1 1 Flat
+alpha 0 0.46087 Smooth
+alpha 0.485577 0.38191 Smooth
+alpha 1 0 Flat
+start 0 warcry midline metadata/effects/spells/warcry_new/decoytotem.ao
+bone midline aux_mid aux_line
+end
+emitter
+source metadata/particles/warcry_new/decoytotem_midline.pet
+index 2
+material Art/particles/warcry_new/light_ring_add.mat
+texture light_ring_add_dxt5.png
+texture_game Art/particles/warcry_new/light_ring_add_DXT5.dds
+graph BasicColour
+graph Col_Remap
+graph MuddleTex_ByAlpha
+graph Ambient
+graph DarkenTex
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/ring1_nDS.fmt
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.4
+emitter_duration_max 0.2
+infinite 0
+rate 0 20 Linear
+rate 0.166667 20 Linear
+rate 0.333333 20 Linear
+rate 0.5 20 Linear
+rate 0.666667 20 Linear
+rate 0.833333 20 Linear
+rate 1 20 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 146.973 Linear
+size 0.333333 205.255 Linear
+size 0.5 243.265 Linear
+size 0.666667 268.606 Linear
+size 0.833333 283.81 Linear
+size 1 291.412 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.530435 Linear
+alpha 0.333333 0.286957 Linear
+alpha 0.5 0.13913 Linear
+alpha 0.666667 0.0608696 Linear
+alpha 0.833333 0.026087 Linear
+alpha 1 0 Linear
+start 0 warcry midline metadata/effects/spells/warcry_new/decoytotem.ao
+bone midline aux_mid aux_line
+end

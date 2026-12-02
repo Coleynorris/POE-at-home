@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Random;
 
 // Plays emitters of a particle file (ParticleFile) as the file says: every particle is born at the effect's
-// start, ages one update (1/60 s) at a time, and is drawn with its curves at its share of its life (0 at birth,
+// start (a `timed` player: over its emitter's time, below), ages one update (1/60 s) at a time, and is drawn with its curves at its share of its life (0 at birth,
 // 1 at death). One scale turns the file's world units into pixels (PX_PER_WORLD_UNIT); nothing else changes
 // the file's numbers. What it reads:
 // - count: rate (mean over the emitter's life) x emitter_duration, rounded to the nearest whole, at least 1;
@@ -28,6 +28,12 @@ import java.util.Random;
 //   texture's brightness as alpha.
 // - layers: `face XYLock` (laid on the ground) is drawn under the creatures, the rest over them; in each layer
 //   the additive emitters over the others.
+// - `type CircleEmitter`: each particle leaves the effect's centre at its own random angle all round (the aim and
+//   `spread` unused); the circle's radius, set by the effect's bones, is not in the file and is taken as 0
+//   (unverified). `rotation_lock 1` (an older file's yes/no lock) is read as Velocity (unverified).
+// - timing, only for a player made `timed` (Ground Slam's keeps every particle born at the start, as spec 087):
+//   an emitter starts at its first `start` line's time, and its particles are born evenly over its
+//   emitter_duration (one every duration / count s), not all at once.
 // Pictures are prepared at loading (turned to DIRECTIONS directions and a few stretches), so drawing makes no
 // new pictures and no new arrays: each particle is one copy, scaled to its size (or, for a size that does not change over the life,
 // the nearest of a ladder of prepared sizes 4 % apart, copied unscaled: within 2 % of its size).
@@ -82,6 +88,7 @@ public final class ParticlePlayer {
         final boolean ground;
         final boolean additive;
         final boolean velocity;
+        final boolean circle;
         final boolean fixedSize;
         final boolean flipY;
         final int count;
@@ -104,7 +111,8 @@ public final class ParticlePlayer {
             this.emitter = emitter;
             ground = emitter.face().equals("XYLock");
             additive = emitter.blend().equals("AdditiveBlend");
-            velocity = emitter.rotationLock().equals("Velocity");
+            velocity = emitter.rotationLock().equals("Velocity") || emitter.rotationLock().equals("1");
+            circle = emitter.type().equals("CircleEmitter");
             count = emitter.particles();
             speed = emitter.curve("speed", 0);
             speedUp = emitter.curve("speed_up", 0);
@@ -202,11 +210,20 @@ public final class ParticlePlayer {
 
     private final List<Played> played = new ArrayList<>();
     private final List<String> missing = new ArrayList<>();
+    // Births follow the file's start time and emitter_duration (see the top).
+    private final boolean timed;
     // Where the particle being drawn is (drawing happens on the game's one thread).
     private final double[] drawAt = new double[3];
 
-    // The emitters to play, each with its texture (from `folder`, the file's PNG name) and look.
+    // The emitters to play, each with its texture (from `folder`, the file's PNG name) and look; every particle
+    // born at the effect's start.
     public ParticlePlayer(String folder, List<ParticleFile.Emitter> emitters, List<Look> looks) {
+        this(folder, emitters, looks, false);
+    }
+
+    // The same; `timed`: each emitter starts at its `start` time and spreads its births over its emitter_duration.
+    public ParticlePlayer(String folder, List<ParticleFile.Emitter> emitters, List<Look> looks, boolean timed) {
+        this.timed = timed;
         for (int i = 0; i < emitters.size(); i++) {
             ParticleFile.Emitter emitter = emitters.get(i);
             BufferedImage texture = null;
@@ -504,19 +521,34 @@ public final class ParticlePlayer {
         Played p = played.get(e);
         ParticleFile.Emitter emitter = p.emitter;
         int mirrors = p.pictures.length;
+        // A timed player: the emitter's first `start` line, then one birth every emitter_duration / count s.
+        int first = timed ? (int) Math.round(startSeconds(emitter) / SECONDS_PER_UPDATE) : 0;
+        double every = timed && count > 0 ? emitter.emitterDuration() / count : 0;
         for (int i = 0; i < count; i++) {
-            double direction = aim + (random.nextDouble() * 2 - 1) * emitter.spread();
+            int born = delay + first + (int) Math.floor(i * every / SECONDS_PER_UPDATE + 1e-9);
+            // A circle emitter's particles leave its centre all round; a point emitter's within the cone round the aim.
+            double direction = p.circle ? random.nextDouble() * 2 * Math.PI
+                    : aim + (random.nextDouble() * 2 - 1) * emitter.spread();
             double life = emitter.lifetime() * (1 + (random.nextDouble() * 2 - 1) * emitter.lifetimeVariance());
             double sizeOffset = (random.nextDouble() * 2 - 1) * emitter.sizeVariance();
             double speedOffset = (random.nextDouble() * 2 - 1) * emitter.speedVariance();
             int mirror = random.nextInt(mirrors);
             int turn = random.nextInt(RANDOM_TURNS);
             Particle particle = new Particle(e, x, y, direction, Math.max(SECONDS_PER_UPDATE, life), sizeOffset,
-                    speedOffset, mirror, turn, delay);
+                    speedOffset, mirror, turn, born);
             effect.particles.add(particle);
             effect.lastDeath = Math.max(effect.lastDeath,
-                    delay + (int) Math.ceil(particle.life() / SECONDS_PER_UPDATE - 1e-9));
+                    born + (int) Math.ceil(particle.life() / SECONDS_PER_UPDATE - 1e-9));
         }
+    }
+
+    // When the effect file plays the emitter (s): its first `start` line, 0 when it has none.
+    public static double startSeconds(ParticleFile.Emitter emitter) {
+        return emitter.starts().isEmpty() ? 0 : emitter.starts().get(0).time();
+    }
+
+    public boolean isTimed() {
+        return timed;
     }
 
     // The particles laid on the ground (face XYLock), drawn before the creatures.

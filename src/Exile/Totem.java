@@ -75,6 +75,9 @@ public class Totem extends StaticActor implements Damageable {
     private int triggerUpdatesLeft;
     private int boltsLaunched;
     private int hitsDuringCooldown;
+    // The skill's ground effect (DecoyTotemArt), started at its feet with its rise and aged with it; it ends
+    // when the file's particles are gone, or with the totem once its sink is over (nothing is drawn after).
+    private final ParticlePlayer.Effect groundEffect;
 
     // Launches one Avenging Flame from this totem at the monster that hit it.
     public interface FlameLauncher {
@@ -98,6 +101,7 @@ public class Totem extends StaticActor implements Damageable {
         sink = new ActorSprite(SINK_SHEET, light);
         setDimensions(FOOTPRINT_WIDTH, FOOTPRINT_HEIGHT);
         moveTo((int) Math.round(feetX) - FOOTPRINT_WIDTH / 2, (int) Math.round(feetY) - FOOTPRINT_HEIGHT / 2);
+        groundEffect = DecoyTotemArt.get().start(feetX, feetY);
     }
 
     // A totem's life at a level with a life bonus (percent): the level's monster life x 1.20 x
@@ -148,6 +152,7 @@ public class Totem extends StaticActor implements Damageable {
     // SINK_UPDATES before that, and goes on (only drawn) after it is gone.
     public void update() {
         age++;
+        groundEffect.update();
         if (triggerUpdatesLeft > 0) {
             triggerUpdatesLeft--;
         }
@@ -270,6 +275,28 @@ public class Totem extends StaticActor implements Damageable {
         return (age - rise.getDuration()) / idle.getUpdatesPerFrame() % idle.getFrameCount();
     }
 
+    // Its ground effect under it (DecoyTotemArt): drawn before the creatures; its camera-facing part after them.
+    public void drawGroundEffect(Canvas canvas) {
+        if (!isSinkOver()) {
+            DecoyTotemArt.get().drawGround(canvas, groundEffect);
+        }
+    }
+
+    public void drawAirEffect(Canvas canvas) {
+        if (!isSinkOver()) {
+            DecoyTotemArt.get().drawAir(canvas, groundEffect);
+        }
+    }
+
+    public ParticlePlayer.Effect getGroundEffect() {
+        return groundEffect;
+    }
+
+    // Its effect's particles alive now (0 once the effect is over or the totem's sink is).
+    public int countEffectParticles() {
+        return isSinkOver() || groundEffect.isOver() ? 0 : groundEffect.countLive();
+    }
+
     // Its sink played to the end: nothing of it is left to draw.
     public boolean isSinkOver() {
         return sinkStart >= 0 && age - sinkStart >= SINK_UPDATES;
@@ -305,6 +332,8 @@ public class Totem extends StaticActor implements Damageable {
         ActorSprite.preload(RISE_SHEET, light);
         ActorSprite.preload(IDLE_SHEET, light);
         ActorSprite.preload(SINK_SHEET, light);
+        // Its ground effect's pictures too (prepared at loading).
+        DecoyTotemArt.get();
     }
 
     // How far above its feet the top of the standing model is (its small life bar, its name plate's
