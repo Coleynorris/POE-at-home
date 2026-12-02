@@ -24,14 +24,55 @@ public final class ParticleBlend implements Composite {
     private final float opacity;
     private final float gain;
 
+    // The same numbers in 16-bit fixed point (x 65536), so a pixel costs integer multiplications only: opacity x
+    // gain, which scales a colour channel; and per step of 255 (x 256 more, so a shift stands for the division by
+    // 255), the opacity and opacity x gain.
+    private final long lightFixed;
+    private final long opacityPerStep;
+    private final long lightPerStep;
+
     public ParticleBlend(Mode mode, double opacity, double gain) {
         this.mode = mode;
         this.opacity = (float) Math.max(0, Math.min(1, opacity));
         this.gain = (float) gain;
+        lightFixed = Math.round(this.opacity * (double) this.gain * 65536.0);
+        opacityPerStep = Math.round(this.opacity * 65536.0 * 256 / 255);
+        lightPerStep = Math.round(this.opacity * (double) this.gain * 65536.0 * 256 / 255);
     }
 
     public Mode getMode() {
         return mode;
+    }
+
+    // One pixel: a premultiplied ARGB colour laid on `base` (its alpha kept), by this blend's mode, opacity and
+    // gain. Integer arithmetic in 16-bit fixed point: the result is within one step of 255 of the exact sum. Used by
+    // the composite below and by ParticleRaster, which writes into the screen's pixels directly.
+    public int apply(int premultiplied, int base) {
+        // The alpha's share x opacity, x 65536 (a shift instead of a division by 255).
+        long a = ((premultiplied >>> 24) * opacityPerStep) >> 8;
+        if (a <= 0) {
+            return base;
+        }
+        int br = (base >> 16) & 255;
+        int bg = (base >> 8) & 255;
+        int bb = base & 255;
+        long r;
+        long g;
+        long b;
+        if (mode == Mode.MULTIPLY) {
+            // under x (1 - a + light / 255)
+            long rest = 65536 - a;
+            r = (br * (rest + ((((premultiplied >> 16) & 255) * lightPerStep) >> 8)) + 32768) >> 16;
+            g = (bg * (rest + ((((premultiplied >> 8) & 255) * lightPerStep) >> 8)) + 32768) >> 16;
+            b = (bb * (rest + (((premultiplied & 255) * lightPerStep) >> 8)) + 32768) >> 16;
+        } else {
+            long keep = mode == Mode.ADD ? 65536 : 65536 - a;
+            r = (br * keep + ((premultiplied >> 16) & 255) * lightFixed + 32768) >> 16;
+            g = (bg * keep + ((premultiplied >> 8) & 255) * lightFixed + 32768) >> 16;
+            b = (bb * keep + (premultiplied & 255) * lightFixed + 32768) >> 16;
+        }
+        return (base & 0xFF000000) | ((int) Math.min(255, r) << 16) | ((int) Math.min(255, g) << 8)
+                | (int) Math.min(255, b);
     }
 
     // The last context made, reused while the two colour models stay the same (drawing happens on the game's one
@@ -126,47 +167,23 @@ public final class ParticleBlend implements Composite {
             }
         }
 
-        // One pixel: argb drawn (not premultiplied) over `base` (its alpha kept).
+        // One pixel: argb drawn (not premultiplied) over `base` (its alpha kept). The colour times its alpha is the
+        // premultiplied colour (rounded to the nearest of 255 steps), drawn as below.
         private int mix(int argb, int base) {
-            float a = (argb >>> 24) / 255f * opacity;
-            if (a <= 0) {
+            int alpha = argb >>> 24;
+            if (alpha == 0) {
                 return base;
             }
-            if (mode == Mode.MULTIPLY) {
-                float r = Math.min(255, ((base >> 16) & 255) * (1 - a + ((argb >> 16) & 255) / 255f * gain * a));
-                float g = Math.min(255, ((base >> 8) & 255) * (1 - a + ((argb >> 8) & 255) / 255f * gain * a));
-                float b = Math.min(255, (base & 255) * (1 - a + (argb & 255) / 255f * gain * a));
-                return (base & 0xFF000000) | (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
-            }
-            float light = a * gain;
-            float keep = mode == Mode.ADD ? 1 : 1 - a;
-            int r = Math.min(255, Math.round(((base >> 16) & 255) * keep + ((argb >> 16) & 255) * light));
-            int g = Math.min(255, Math.round(((base >> 8) & 255) * keep + ((argb >> 8) & 255) * light));
-            int b = Math.min(255, Math.round((base & 255) * keep + (argb & 255) * light));
-            return (base & 0xFF000000) | (r << 16) | (g << 8) | b;
+            int r = (((argb >> 16) & 255) * alpha + 127) / 255;
+            int g = (((argb >> 8) & 255) * alpha + 127) / 255;
+            int b = ((argb & 255) * alpha + 127) / 255;
+            return mixPremultiplied((alpha << 24) | (r << 16) | (g << 8) | b, base);
         }
 
         // The same for a premultiplied pixel: its channels are already colour x alpha, so colour x alpha x
         // opacity is the channel x opacity (no division back to the colour).
         private int mixPremultiplied(int premultiplied, int base) {
-            float a = (premultiplied >>> 24) / 255f * opacity;
-            if (a <= 0) {
-                return base;
-            }
-            float pr = ((premultiplied >> 16) & 255) * opacity * gain;
-            float pg = ((premultiplied >> 8) & 255) * opacity * gain;
-            float pb = (premultiplied & 255) * opacity * gain;
-            if (mode == Mode.MULTIPLY) {
-                float r = Math.min(255, ((base >> 16) & 255) * (1 - a + pr / 255f));
-                float g = Math.min(255, ((base >> 8) & 255) * (1 - a + pg / 255f));
-                float b = Math.min(255, (base & 255) * (1 - a + pb / 255f));
-                return (base & 0xFF000000) | (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
-            }
-            float keep = mode == Mode.ADD ? 1 : 1 - a;
-            int r = Math.min(255, Math.round(((base >> 16) & 255) * keep + pr));
-            int g = Math.min(255, Math.round(((base >> 8) & 255) * keep + pg));
-            int b = Math.min(255, Math.round((base & 255) * keep + pb));
-            return (base & 0xFF000000) | (r << 16) | (g << 8) | b;
+            return apply(premultiplied, base);
         }
 
         @Override

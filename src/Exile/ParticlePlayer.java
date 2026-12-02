@@ -778,9 +778,12 @@ public final class ParticlePlayer {
         // that brightest channel, which the blend multiplies back (HDR); frames are regions of the picture.
         private BufferedImage[] pictures;
         private double[] pictureGain;
-        // [colour step][opacity step]: the blends, made once.
+        // [colour step][opacity step]: the blends, made once (for Java2D, and for the screen's own pixels).
         private Composite[][] blends;
+        private ParticleBlend[][] screenBlends;
         private Rectangle[] frames;
+        // Each frame's part that changes the picture under it (cut): the only part drawn.
+        private Rectangle[] cuts;
         private double litShare;
         // Gives light (glows): drawn after the plain see-through particles (smoke) of its phase.
         private boolean light;
@@ -899,6 +902,7 @@ public final class ParticlePlayer {
             pictures = new BufferedImage[steps];
             pictureGain = new double[steps];
             blends = new Composite[steps][OPACITY_STEPS + 1];
+            screenBlends = new ParticleBlend[steps][OPACITY_STEPS + 1];
             for (int step = 0; step < steps; step++) {
                 double share = steps == 1 ? 0 : (step + 0.5) / steps;
                 double[] multiply = {tint[0] * gain * colour.at(share, 0), tint[1] * gain * colour.at(share, 1),
@@ -914,15 +918,76 @@ public final class ParticlePlayer {
                             : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : this.multiply
                             ? ParticleBlend.Mode.MULTIPLY : ParticleBlend.Mode.BLEND,
                             o / (double) OPACITY_STEPS, pictureGain[step]);
+                    // The same blend for the screen's own pixels (Canvas.drawBlended); for the plain see-through
+                    // picture, ParticleBlend's BLEND at gain 1 is SrcOver's sum.
+                    screenBlends[step][o] = blends[step][o] instanceof ParticleBlend same ? same
+                            : new ParticleBlend(ParticleBlend.Mode.BLEND, o / (double) OPACITY_STEPS, pictureGain[step]);
                 }
             }
             int fw = pictures[0].getWidth() / columns;
             int fh = pictures[0].getHeight() / rows;
             frames = new Rectangle[columns * rows];
+            cuts = new Rectangle[frames.length];
             for (int i = 0; i < frames.length; i++) {
                 frames[i] = new Rectangle((i % columns) * fw, (i / columns) * fh, fw, fh);
+                cuts[i] = cut(frames[i]);
             }
             litShare = litShare(pictures[0], frames[0], additive);
+        }
+
+        // The part of a frame whose pixels change what is under them, in any colour step, one pixel wider on each
+        // side (inside the frame) so the smoothing at its edge reads the same neighbours. A pixel changes the
+        // picture when, at the emitter's highest opacity (the largest alpha x opacity x emit_alpha of its curves),
+        // it moves a channel of 255 by half a step or more: added light (colour x gain x alpha), a multiplying
+        // colour away from white (x gain), a see-through pixel's alpha. Less rounds to no change, so drawing only
+        // this part gives the same picture with fewer pixels to blend (Leap Slam's rings are dark or empty over much
+        // of their square, its dust a near-white picture multiplied at a third of its strength).
+        private Rectangle cut(Rectangle frame) {
+            int left = Integer.MAX_VALUE;
+            int right = -1;
+            int top = Integer.MAX_VALUE;
+            int bottom = -1;
+            int[] row = new int[frame.width];
+            double peak = Math.min(1, alpha.largest(0) * opacity.largest(0) * emitAlpha.largest(0));
+            for (int step = 0; step < pictures.length; step++) {
+                BufferedImage picture = pictures[step];
+                double gainHere = pictureGain[step];
+                for (int y = frame.y; y < frame.y + frame.height; y++) {
+                    picture.getRGB(frame.x, y, frame.width, 1, row, 0, frame.width);
+                    for (int x = 0; x < frame.width; x++) {
+                        int argb = row[x];
+                        double strength = (argb >>> 24) / 255.0 * peak;
+                        double change;
+                        if (additive) {
+                            int brightest = Math.max((argb >> 16) & 255, Math.max((argb >> 8) & 255, argb & 255));
+                            change = brightest * gainHere * strength;
+                        } else if (multiply) {
+                            change = 0;
+                            for (int c = 0; c < 3; c++) {
+                                change = Math.max(change, Math.abs(255 - ((argb >> (16 - 8 * c)) & 255) * gainHere)
+                                        * strength);
+                            }
+                        } else {
+                            change = 255 * strength;
+                        }
+                        boolean changes = change >= 0.5;
+                        if (changes) {
+                            left = Math.min(left, frame.x + x);
+                            right = Math.max(right, frame.x + x);
+                            top = Math.min(top, y);
+                            bottom = Math.max(bottom, y);
+                        }
+                    }
+                }
+            }
+            if (right < 0) {
+                return new Rectangle(frame.x, frame.y, 0, 0);
+            }
+            left = Math.max(frame.x, left - 1);
+            top = Math.max(frame.y, top - 1);
+            right = Math.min(frame.x + frame.width - 1, right + 1);
+            bottom = Math.min(frame.y + frame.height - 1, bottom + 1);
+            return new Rectangle(left, top, right - left + 1, bottom - top + 1);
         }
 
         private double largestTrailWidth() {
@@ -935,7 +1000,10 @@ public final class ParticlePlayer {
                                             boolean smoothStep, double[] brightest) {
             int width = source.getWidth();
             int heightPx = source.getHeight();
-            BufferedImage picture = ImageLoader.createCompatibleImage(width, heightPx, Transparency.TRANSLUCENT);
+            // Premultiplied once here: the screen's blend (ParticleRaster) works on premultiplied colour, and would
+            // otherwise premultiply the four smoothing neighbours of every pixel drawn (spec 090 AC8: the cost of
+            // Leap Slam's takeoff and landing together). setRGB below does the multiplying.
+            BufferedImage picture = new BufferedImage(width, heightPx, BufferedImage.TYPE_INT_ARGB_PRE);
             imagesMade++;
             int[] row = new int[width];
             double top = 1;
@@ -1624,10 +1692,18 @@ public final class ParticlePlayer {
                     // The trails under the flame bits: the streak behind, the flames over it at the head.
                     drawTrails(canvas, only);
                 }
-                for (Live p : particles) {
-                    if (p.source.flat == onGround && p.source.light == light && (only == null || only.test(p.source))) {
-                        drawParticle(canvas, p);
+                // One batch for the pass: the particles' pictures are laid in this order, the screen's rows shared
+                // out to the cores once for all of them (Canvas.beginBlended), not once a picture.
+                canvas.beginBlended();
+                try {
+                    for (Live p : particles) {
+                        if (p.source.flat == onGround && p.source.light == light
+                                && (only == null || only.test(p.source))) {
+                            drawParticle(canvas, p);
+                        }
                     }
+                } finally {
+                    canvas.endBlended();
                 }
             }
         }
@@ -1667,6 +1743,11 @@ public final class ParticlePlayer {
                 frame = (p.frame + (int) (share * s.animSpeed * s.frames.length)) % s.frames.length;
             }
             Rectangle region = s.frames[frame];
+            Rectangle cut = s.cuts[frame];
+            // Nothing that changes the picture, or an opacity that rounds to the blend of opacity 0.
+            if (cut.width == 0 || Math.round(Math.min(1, opacity) * OPACITY_STEPS) == 0) {
+                return;
+            }
             AffineTransform place = new AffineTransform();
             place.translate(screenX, screenY);
             if (s.flat) {
@@ -1675,7 +1756,10 @@ public final class ParticlePlayer {
             place.rotate(turn);
             place.translate(-size / 2, -length / 2);
             place.scale(size / region.width, length / region.height);
-            canvas.drawImage(s.pictures[step], region, place, composite(s, step, opacity));
+            // Only the part that changes the picture, where it lies in the frame.
+            place.translate(cut.x - region.x, cut.y - region.y);
+            int o = (int) Math.round(Math.max(0, Math.min(1, opacity)) * OPACITY_STEPS);
+            canvas.drawBlended(s.pictures[step], cut, place, s.screenBlends[step][o], s.blends[step][o]);
         }
 
         // A trail: from the head back along its points, one piece of the texture per gap between two points, its

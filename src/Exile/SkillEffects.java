@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
-// magma bursts). The player's Fireball and Molten Strike are played from the game's own particle
-// files (FireballArt, MoltenStrikeArt); the others keep placeholder looks (a fading wedge, band or
-// disc) until their effects are extracted.
+// magma bursts). The player's Fireball, Molten Strike and Leap Slam's effect are played from the
+// game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt); the others keep placeholder
+// looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
     static final double PROJECTILE_SPEED = 13;
@@ -53,6 +53,13 @@ public class SkillEffects {
     private ParticlePlayer.Play lastMoltenLanding;
     // Unseeded play starts from the clock, so each zone's first strike does not play the same particles.
     private long playSeed = System.nanoTime();
+
+    // Leap Slam's effect (LeapSlamArt): the takeoffs and landings playing, and the newest of each (kept after it
+    // ends). Seeded as Molten Strike's plays (nextPlaySeed).
+    private final LeapSlamArt leapArt = LeapSlamArt.get();
+    private final List<ParticlePlayer.Play> leapPlays = new ArrayList<>();
+    private ParticlePlayer.Play lastLeapTakeoff;
+    private ParticlePlayer.Play lastLeapLanding;
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -742,6 +749,79 @@ public class SkillEffects {
         return groundSlamArt.countPictures() + heavyStrikeArt.countPictures();
     }
 
+    // Leap Slam's takeoff at the player's feet (x, y), the jump going `angle`: the file's takeoff part (LeapSlamArt;
+    // for rig.ao the whole effect), or nothing without it. The jump starts in ZoneScene's update, after this
+    // update's update(): the takeoff plays its first update here, so the first frame shows its first particles.
+    // The play started, for addLeapSlam to end (null when nothing plays).
+    public ParticlePlayer.Play addLeapTakeoff(double x, double y, double angle) {
+        if (!leapArt.playsTakeoff()) {
+            return null;
+        }
+        lastLeapTakeoff = leapArt.start(LeapSlamArt.TAKEOFF, x, y, angle, nextPlaySeed());
+        lastLeapTakeoff.update();
+        leapPlays.add(lastLeapTakeoff);
+        return lastLeapTakeoff;
+    }
+
+    // Leap Slam's landing at (x, y), the jump going `angle`: the file's landing part (LeapSlamArt; for rig.ao the
+    // whole effect again), or the old flash of the slam's radius when the file gives the landing nothing or the
+    // effect is off. Its first update is played here too. The jump's `takeoff` play (null: none) ends here: its
+    // effect is the landing's too, and its dust left at the old feet read as a stain after the slam.
+    public void addLeapSlam(double x, double y, double radius, double angle, ParticlePlayer.Play takeoff) {
+        if (takeoff != null) {
+            leapPlays.remove(takeoff);
+        }
+        if (!leapArt.playsLanding()) {
+            addFlash(x, y, radius, 0, Math.PI);
+            return;
+        }
+        lastLeapLanding = leapArt.start(LeapSlamArt.LANDING, x, y, angle, nextPlaySeed());
+        lastLeapLanding.update();
+        leapPlays.add(lastLeapLanding);
+    }
+
+    // Test hooks: the newest Leap Slam takeoff and landing played (kept after they end), the plays going on and
+    // their live particles, where each is drawn now (in birth order, oldest play first), the art.
+    public ParticlePlayer.Play getLastLeapTakeoff() {
+        return lastLeapTakeoff;
+    }
+
+    public ParticlePlayer.Play getLastLeapLanding() {
+        return lastLeapLanding;
+    }
+
+    public boolean isLeapPlaying(ParticlePlayer.Play play) {
+        return leapPlays.contains(play);
+    }
+
+    public int countLeapPlays() {
+        return leapPlays.size();
+    }
+
+    public int countLeapParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : leapPlays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    public List<double[]> leapPositions() {
+        List<double[]> at = new ArrayList<>();
+        for (ParticlePlayer.Play play : leapPlays) {
+            at.addAll(play.positions());
+        }
+        return at;
+    }
+
+    public int countFlashes() {
+        return flashes.size();
+    }
+
+    public LeapSlamArt getLeapArt() {
+        return leapArt;
+    }
+
     // A filled fire burst on the ground, fading over 14 updates.
     public void addBurst(double x, double y, double radius) {
         bursts.add(new Burst(x, y, radius, new int[]{BURST_UPDATES}));
@@ -1030,6 +1110,7 @@ public class SkillEffects {
         // update when it starts (end), so it is drawn from its first particles.
         updatePlays(fireballImpacts);
         updatePlays(fireballFading);
+        updatePlays(leapPlays);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -1209,6 +1290,10 @@ public class SkillEffects {
             play.draw(canvas, false);
         }
         for (ParticlePlayer.Play play : fireballImpacts) {
+            play.draw(canvas, false);
+        }
+        // Leap Slam's effects: the dust cloud and the standing (ZLock) pictures, over the creatures.
+        for (ParticlePlayer.Play play : leapPlays) {
             play.draw(canvas, false);
         }
         drawMarks(canvas);
@@ -1393,6 +1478,10 @@ public class SkillEffects {
             for (ParticlePlayer.Play play : plays) {
                 play.draw(canvas, true);
             }
+        }
+        // Leap Slam's flat (XYLock) parts: its rings, shock waves and light, under the creatures.
+        for (ParticlePlayer.Play play : leapPlays) {
+            play.draw(canvas, true);
         }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;

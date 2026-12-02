@@ -7,6 +7,9 @@ public class Canvas {
     private Graphics2D graphics;
     // Darkens the picture drawn on, when known (the game's screen), for darken().
     private final ScreenDarkener darkener;
+    // drawBlended's pictures kept between beginBlended and endBlended (nested: the depth).
+    private final java.util.List<ParticleRaster.Job> blended = new java.util.ArrayList<>();
+    private int blendedDepth;
 
     public Canvas(Graphics2D graphics) {
         this(graphics, (ScreenDarkener) null);
@@ -256,6 +259,70 @@ public class Canvas {
         graphics.setComposite(oldComposite);
         graphics.setTransform(oldTransform);
         restoreInterpolation(oldInterpolation);
+    }
+
+    // The same with a ParticleBlend: on the game's screen picture (plain RGB pixels in an int array) and a picture
+    // of ARGB int pixels, written into the screen's pixels directly (ParticleRaster: Java2D's smoothed, turned
+    // drawing through a Composite costs several times more); elsewhere drawn by Java2D through `composite` (the
+    // same blend, or the matching AlphaComposite).
+    public void drawBlended(BufferedImage image, Rectangle source, java.awt.geom.AffineTransform transform,
+                            ParticleBlend blend, Composite composite) {
+        BufferedImage screen = darkener == null || !darkener.canDarken() ? null : darkener.image();
+        int[] pixels = screen == null ? null : ParticleRaster.pixels(image);
+        Rectangle clip = screen == null ? null : deviceClip(screen);
+        if (pixels == null || clip == null) {
+            // Java2D draws now: what the batch holds goes first, to keep the order.
+            flushBlended();
+            drawImage(image, source, transform, composite);
+            return;
+        }
+        java.awt.geom.AffineTransform full = graphics.getTransform();
+        full.concatenate(transform);
+        int[] screenPixels = ((java.awt.image.DataBufferInt) screen.getRaster().getDataBuffer()).getData();
+        if (blendedDepth == 0) {
+            ParticleRaster.draw(screenPixels, screen.getWidth(), clip, image, pixels, source, full, blend);
+            return;
+        }
+        ParticleRaster.Job job = ParticleRaster.prepare(screenPixels, screen.getWidth(), clip, image, pixels, source,
+                full, blend);
+        if (job != null) {
+            blended.add(job);
+        }
+    }
+
+    // Between these two, drawBlended's pictures are kept and laid together at the end, in their order, the
+    // screen's rows shared out to the cores once for all of them (ParticleRaster.drawAll). Only drawBlended may be
+    // called in between (it lays the kept ones first when it has to fall back to Java2D).
+    public void beginBlended() {
+        blendedDepth++;
+    }
+
+    public void endBlended() {
+        blendedDepth = Math.max(0, blendedDepth - 1);
+        if (blendedDepth == 0) {
+            flushBlended();
+        }
+    }
+
+    private void flushBlended() {
+        if (!blended.isEmpty()) {
+            ParticleRaster.drawAll(blended);
+            blended.clear();
+        }
+    }
+
+    // The screen pixels drawing may touch: the whole picture, cut by a rectangular clip (null for another shape).
+    private Rectangle deviceClip(BufferedImage screen) {
+        Rectangle whole = new Rectangle(0, 0, screen.getWidth(), screen.getHeight());
+        Shape clip = graphics.getClip();
+        if (clip == null) {
+            return whole;
+        }
+        if (!(clip instanceof java.awt.geom.Rectangle2D) || graphics.getTransform().getShearX() != 0
+                || graphics.getTransform().getShearY() != 0) {
+            return null;
+        }
+        return graphics.getTransform().createTransformedShape(clip).getBounds().intersection(whole);
     }
 
     private Object smooth() {

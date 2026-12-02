@@ -36,6 +36,11 @@ final class ScreenDarkener {
         this.image = image;
     }
 
+    // The picture it works on (Canvas.drawBlended writes particles into it the same way).
+    BufferedImage image() {
+        return image;
+    }
+
     // True for a picture of plain RGB pixels in an int array, the only kind it can darken.
     boolean canDarken() {
         return image.getType() == BufferedImage.TYPE_INT_RGB && image.getRaster().getDataBuffer() instanceof DataBufferInt;

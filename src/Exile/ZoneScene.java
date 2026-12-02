@@ -443,6 +443,8 @@ public class ZoneScene extends Scene {
     private Skill leapSkill;
     private SkillStats leapStats;
     private Leap leap;
+    // The jump's takeoff effect, ended by its landing (SkillEffects.addLeapSlam); the look only.
+    private ParticlePlayer.Play leapTakeoff;
     private int leapsRefused;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
@@ -3503,6 +3505,9 @@ public class ZoneScene extends Scene {
     private void startLeap(Skill skill, SkillStats stats, double[] landing) {
         Dash dash = Dash.jump(player.getFeetX(), player.getFeetY(), landing[0], landing[1], landing[3], LEAP_UPDATES,
                 GemType.LEAP_ARC);
+        // The game's leap effect (leapslam rig.ao) at the player's feet as the jump starts (spec 090).
+        leapTakeoff = effects.addLeapTakeoff(player.getFeetX(), player.getFeetY(), Math.atan2(dash.getDirectionY(),
+                dash.getDirectionX()));
         player.startDash(dash);
         leapSkill = skill;
         leapStats = stats;
@@ -3559,7 +3564,10 @@ public class ZoneScene extends Scene {
         leap.endX = x;
         leap.endY = y;
         double radius = leapRadius(leapStats);
-        effects.addFlash(x, y, radius, 0, Math.PI);
+        // The file's landing part at the landing point (rig.ao: its whole effect again), the takeoff's ended; or the
+        // old flash when the effect is off.
+        effects.addLeapSlam(x, y, radius, Math.atan2(dash.getDirectionY(), dash.getDirectionX()), leapTakeoff);
+        leapTakeoff = null;
         for (Monster monster : instance.getMonsters()) {
             if (!monster.isDead() && Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) < GemType.LEAP_PUSH_OUT) {
                 double[] from = {monster.getFeetX(), monster.getFeetY()};
