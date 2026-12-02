@@ -843,7 +843,7 @@ target and the same use with one fitting support linked.
     old drawing; its height against the player matches the real game (W:Decoy_Totem picture or video,
     measured and logged in `notes.txt`); the frame time stays under the limit with two totems up.
   - Needs: F08.
-- [ ] F19 Skill effects played from the game's particle data: Fireball, Heavy Strike, Ground Slam (user, 2026-12-01)
+- [x] F19 Skill effects played from the game's particle data: Fireball, Heavy Strike, Ground Slam (user, 2026-12-01) (agent loop, 2026-12-01)
   - Game: each skill's effect is a set of particle emitters (`.pet`), trails (`.trl`) and models, joined by
     the skill's effect file (`.ao` / `.epk`). Today the project uses the game's textures (F17) but moves,
     sizes and colours them with numbers tuned by eye (`GroundSlamArt` and the others).
