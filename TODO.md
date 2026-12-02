@@ -873,6 +873,7 @@ target and the same use with one fitting support linked.
     picture), and `notes.txt` lists the files and emitters used per skill.
   - Needs: the particle player (spec 087, done); not the Fireball slice of F19.
   - Done so far (agent loop, 2026-12-01): spec 088, Play the Decoy Totem's circle and line from the game's particle data.
+  - Done so far (agent loop, 2026-12-01): spec 089-molten-strike-particle-effect, Play Molten Strike's hit, magma balls and landing from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
