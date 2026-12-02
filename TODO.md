@@ -1361,7 +1361,7 @@ list as allowed.
   - Matches when: screenshots of the chest closed, open with its label, and the stash, each next to a
     video frame of the same object.
   - Needs: nothing.
-- [ ] QA02 The Twilight Strand: ground, water, cliffs, decorations, darkness and light, camera zoom
+- [x] QA02 The Twilight Strand: ground, water, cliffs, decorations, darkness and light, camera zoom (agent loop, 2026-12-01)
   - Matches when: five or more spots along the beach (start, the exile, the Large Chest, Hillock, the
     town exit) next to frames of the same spots.
 - [x] QA03 Lioneye's Watch: buildings, walls, NPC places and poses, waypoint, stash, lighting (agent loop, 2026-11-29)
