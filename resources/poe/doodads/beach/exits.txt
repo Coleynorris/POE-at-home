@@ -1,0 +1,37 @@
+# Zone exits drawn in the world (ExitArt), named by the maps' exitArt.<area id> (standing picture) and
+# exitGround.<area id> (picture lying on the ground) lines.
+# name;anchorX;anchorY   the anchor is the pixel that sits on the exit's centre (its ground point).
+#
+# Every piece is a game mesh rendered with make_doodad_sprites.py (80 px per metre, camera 45 degrees above the
+# ground; the door with make_sprites.py at the same scale) and laid together with crop.py; the inputs are in
+# poe-extract/out/075_walls (compose/ holds the results). What the real game shows there comes from two real PoE 1
+# screenshots taken by the user (poe-extract/doorway_twilightstrand_to_town.png, doorway_town_to_twilightstrand.png):
+# a broken wooden palisade gateway with no door leaf once open, a board ramp, a torch on the gateway's post and a
+# fire at the foot of the ramp. The game draws its own palisade and ramp there in the tiles' ground meshes (.tgm),
+# which poe_data_tools cannot decode (translate gives only their bounding box), so they are built from these pieces:
+# - gateway: Metadata/Terrain/Doodads/Encampment/gatearch.ao -> Art/Models/Terrain/Beach/areatransitions/toswamp/
+#   gatearch.fmt (the beach's own area-transition arch; barricadewoodc.mat, ropec.mat), 4.05 m wide;
+# - palisade on each side: Metadata/Terrain/Doodads/Encampment/palisade_v01_01, _02, _04, _06.ao (their invisible
+#   click shape, material transparentobjects_nooutlinec, left out: models3/);
+# - door (closed picture only): Metadata/QuestObjects/SouthBeachTownEntrance's skin
+#   beachtown_south_entrance_area_transition.sm, first frame of its "open" animation (the .ot's shut state);
+# - ramp (a boardwalk): Metadata/Terrain/Doodads/Beach/plank_doodads_v017.ao, a single plank, laid across the way in
+#   regular rows two boards wide (turn 0); on the Strand a rail of plank_doodads_v020.ao (a long plank, turn 60) on
+#   each side; models in out/075_walls/models4;
+# - fire at the ramp's foot: Metadata/Terrain/Doodads/Beach/beachfire_01.ao -> beachfire_05.sm (skin
+#   scav_fires_d72931f2.smd, rest pose, its logs only: the three ash planes are left out), textured with the
+#   game's charred wood (Art/Textures/Environment/Act5/CathedralRoof/charred_wood_colour_dxt1.dds) instead of
+#   its own pale driftwood woodburnc.mat, so the logs read burnt (models_fire3); its flame is drawn by the game
+#   (TorchLight, a "fire" flame).
+#
+# The Twilight Strand's gate to Lioneye's Watch, 760 x 420: palisade, gateway (and door), palisade along one line.
+beachtown_south_entrance_closed;380;320
+beachtown_south_entrance_open;380;320
+# Its boardwalk, 340 x 600: 25 rows of boards from the gate down the corridor below it, following the middle of
+# its floor tiles (rows 27-39 of the map), a rail on each side, the fire at its foot.
+beachtown_south_entrance_ramp;110;10
+# Lioneye's Watch's way back to the Strand, 520 x 530: the same gateway and palisade turned 45 degrees along the
+# exit's diagonal band of tiles.
+beachtown_town_exit_gate;260;330
+# Its boardwalk, 400 x 240: boards in rows two wide stepping out of the gateway to the left, down onto the beach.
+beachtown_town_exit_ramp;360;60

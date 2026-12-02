@@ -28,11 +28,6 @@ public class ZoneObjects {
     private static final String BARREL_PREFIX = "barrel_";
     // The zone's torches' light (they also light the ground, Terrain), or null.
     private final TorchLight torchLight;
-    // An object's torch light is rounded to steps of this much, and kept under this, so that
-    // pieces close together share one lit copy of their picture and a wall right beside a torch
-    // isn't burnt white.
-    private static final double LIGHT_STEP = 0.1;
-    private static final double MAX_OBJECT_LIGHT = 0.3;
 
     // Where a barrel stands (the ground point of its sprite) and the zone's light.
     public record BarrelSpot(int x, int y, java.awt.Color ambient) {
@@ -107,33 +102,36 @@ public class ZoneObjects {
                 barrelSpots.add(new BarrelSpot(Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), map.getAmbient()));
                 continue;
             }
-            BufferedImage image = picture.apply(fields[0]);
-            if (torchLight != null) {
-                // The light at the object's footprint, in steps of LIGHT_STEP (so copies are shared).
-                double amount = torchLight.amountAt(Integer.parseInt(fields[1]) + Integer.parseInt(sprite[4]),
-                        Integer.parseInt(fields[2]) + Integer.parseInt(sprite[5]));
-                long step = Math.round(Math.min(amount, MAX_OBJECT_LIGHT) / LIGHT_STEP);
-                if (step > 0) {
-                    BufferedImage plain = image;
-                    image = litImages.computeIfAbsent(fields[0] + "@" + step,
-                            k -> torchLight.lit(plain, step * LIGHT_STEP));
-                }
-            }
-            Decoration decoration = new Decoration(image,
-                    Integer.parseInt(fields[1]), Integer.parseInt(fields[2]),
-                    Integer.parseInt(sprite[1]), Integer.parseInt(sprite[2]),
-                    Boolean.parseBoolean(sprite[3]),
-                    Integer.parseInt(sprite[4]), Integer.parseInt(sprite[5]),
-                    Integer.parseInt(sprite[6]), Integer.parseInt(sprite[7]));
-            cells.computeIfAbsent(key(decoration.getGroundX() / CELL_SIZE, decoration.getGroundY() / CELL_SIZE),
-                    k -> new ArrayList<>()).add(decoration);
-            count++;
+            Decoration decoration = place(fields[0], picture.apply(fields[0]), sprite,
+                    Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), litImages);
             if (lookSection) {
                 lookObjects.add(decoration);
             }
-            decoration.setKind(kindOf(fields[0]));
-            countsByKind.merge(decoration.getKind(), 1, Integer::sum);
         }
+    }
+
+    // Puts one decoration on the ground, lit by the zone's torches.
+    private Decoration place(String name, BufferedImage image, String[] sprite, int x, int y,
+                             Map<String, BufferedImage> litImages) {
+        if (torchLight != null) {
+            // The light at the object's footprint, in steps (so copies are shared).
+            double amount = torchLight.objectAmountAt(x + Integer.parseInt(sprite[4]), y + Integer.parseInt(sprite[5]));
+            if (amount > 0) {
+                BufferedImage plain = image;
+                image = litImages.computeIfAbsent(name + "@" + amount, k -> torchLight.lit(plain, amount));
+            }
+        }
+        Decoration decoration = new Decoration(image, x, y,
+                Integer.parseInt(sprite[1]), Integer.parseInt(sprite[2]),
+                Boolean.parseBoolean(sprite[3]),
+                Integer.parseInt(sprite[4]), Integer.parseInt(sprite[5]),
+                Integer.parseInt(sprite[6]), Integer.parseInt(sprite[7]));
+        cells.computeIfAbsent(key(decoration.getGroundX() / CELL_SIZE, decoration.getGroundY() / CELL_SIZE),
+                k -> new ArrayList<>()).add(decoration);
+        count++;
+        decoration.setKind(kindOf(name));
+        countsByKind.merge(decoration.getKind(), 1, Integer::sum);
+        return decoration;
     }
 
     // The light of the zone's torches, or null when it has none.

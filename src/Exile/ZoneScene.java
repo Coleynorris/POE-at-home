@@ -235,6 +235,12 @@ public class ZoneScene extends Scene {
     private String arrivalFrom;
     // Whether each exit was open at the last update (to catch a lock opening).
     private boolean[] exitWasOpen = new boolean[0];
+    // The objects drawn on the exits whose map names one (exitArt), sorted with the characters.
+    private List<ExitArt> exitArts = List.of();
+    // Where a capture holds the camera (holdCameraOn), or null: on the player.
+    private double[] cameraFocus;
+    // Nanoseconds load spent making the exits' objects (test hook).
+    private long exitArtNanos;
     // The closed exit's line and the opened lock's line, with the updates they still show.
     private String closedLine;
     private int closedLineLeft;
@@ -569,9 +575,17 @@ public class ZoneScene extends Scene {
         }
         List<ZoneMap.Exit> exits = map.getExits();
         exitWasOpen = new boolean[exits.size()];
+        long artStart = System.nanoTime();
+        List<ExitArt> arts = new java.util.ArrayList<>();
         for (int i = 0; i < exits.size(); i++) {
             exitWasOpen[i] = isLockOpen(exits.get(i));
+            ExitArt art = ExitArt.forExit(exits.get(i), map.getAmbient(), torchLight);
+            if (art != null) {
+                arts.add(art);
+            }
         }
+        exitArts = List.copyOf(arts);
+        exitArtNanos = System.nanoTime() - artStart;
         player.placeAt(instance.getPlayerX(), instance.getPlayerY());
         player.load(map.getAmbient());
         player.refreshSkills();
@@ -781,7 +795,11 @@ public class ZoneScene extends Scene {
         // After every flag this update may have set: the tracker sees them this frame.
         questTracker.update(1 / UPDATES_PER_SECOND);
         areaBanner.update();
-        camera.centerOn(player.getFeetX(), player.getFeetY());
+        if (cameraFocus != null) {
+            camera.centerOn(cameraFocus[0], cameraFocus[1]);
+        } else {
+            camera.centerOn(player.getFeetX(), player.getFeetY());
+        }
         // Monsters, projectiles and ground items added or removed during this update join or
         // leave now, once, after every loop over them is done.
         instance.applyChanges();
@@ -813,6 +831,10 @@ public class ZoneScene extends Scene {
                 drawQueue.add(decoration);
             }
         }
+        // The exits' ramps lie on the ground like those objects (exitGround).
+        for (ExitArt art : exitArts) {
+            art.drawGround(canvas, camera.getX(), camera.getY(), Config.GAME_WIDTH, Config.GAME_HEIGHT);
+        }
         // Broken barrels and the waypoint's stone floor lie flat like those objects; standing
         // barrels and chests are sorted with the characters. The stash or waypoint under the
         // mouse lights up.
@@ -826,6 +848,16 @@ public class ZoneScene extends Scene {
                 container.draw(canvas);
             } else {
                 drawQueue.add(container);
+            }
+        }
+        // The exits' objects: closed while the exit can't be used (the Strand's gate until
+        // Hillock dies), open after; read from the quest flags, so a return visit or a kept
+        // instance shows the right one.
+        for (ExitArt art : exitArts) {
+            art.show(exitClosedReason(art.getExit()) == null);
+            // The whole picture against the screen: it stands far above its ground point.
+            if (art.getBounds().intersects(camera.getX(), camera.getY(), Config.GAME_WIDTH, Config.GAME_HEIGHT)) {
+                drawQueue.add(art);
             }
         }
         // Items lie on the ground under the characters, their name labels come later on top.
@@ -1524,6 +1556,24 @@ public class ZoneScene extends Scene {
 
     public Camera getCamera() {
         return camera;
+    }
+
+    // The objects drawn on the exits (test hook for the capture notes).
+    public List<ExitArt> getExitArts() {
+        return exitArts;
+    }
+
+    public long getExitArtNanos() {
+        return exitArtNanos;
+    }
+
+    // Test hook: the camera held on a world point instead of following the player (null: follow
+    // him again). Null in normal play.
+    public void holdCameraOn(double[] point) {
+        cameraFocus = point;
+        if (point != null) {
+            camera.centerOn(point[0], point[1]);
+        }
     }
 
     // Where the FPS counter goes: its right end and its line, or null while the passive tree

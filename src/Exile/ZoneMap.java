@@ -96,7 +96,11 @@ public class ZoneMap {
     // One zone exit: a group of touching E tiles and where it leads. The map's settings say,
     // for the groups from left to right ("exits": target area ids separated by commas), and
     // per target area: "exitLock.<id>" (a quest flag the exit needs), "exitNoReturn.<id>=true"
-    // (the area can't be entered again from here) and "exitOpenLine.<id>" (said when it opens).
+    // (the area can't be entered again from here), "exitOpenLine.<id>" (said when it opens),
+    // "exitArt.<id>" (the object standing on it, ExitArt), "exitGround.<id>" (a picture lying on the
+    // ground there, under the characters) and "exitTorch.<id>=dx,dy,height[,fire][;...]" (flames
+    // burning by it: the ground point under each, in pixels from the exit's centre, and the flame's
+    // height above it; a flame on a post of the gateway, or "fire": a camp fire on the ground).
     public static final class Exit {
         private final List<Point> tiles;
         private final double centreX;
@@ -105,9 +109,12 @@ public class ZoneMap {
         private final String lock;
         private final boolean noReturn;
         private final String openLine;
+        private final String art;
+        private final String ground;
+        private final List<Flame> flames;
 
         private Exit(List<Point> tiles, double centreX, double centreY, String target, String lock,
-                     boolean noReturn, String openLine) {
+                     boolean noReturn, String openLine, String art, String ground, List<Flame> flames) {
             this.tiles = List.copyOf(tiles);
             this.centreX = centreX;
             this.centreY = centreY;
@@ -115,6 +122,24 @@ public class ZoneMap {
             this.lock = lock;
             this.noReturn = noReturn;
             this.openLine = openLine;
+            this.art = art;
+            this.ground = ground;
+            this.flames = List.copyOf(flames);
+        }
+
+        // The pictures drawn at the exit ("<closed>[,<open>]", see ExitArt), or null: not drawn.
+        public String getArt() {
+            return art;
+        }
+
+        // The picture lying on the ground at the exit (a ramp), or null.
+        public String getGround() {
+            return ground;
+        }
+
+        // The flames burning by the exit (world pixels), maybe none.
+        public List<Flame> getFlames() {
+            return flames;
         }
 
         // Tiles (column, row).
@@ -148,6 +173,12 @@ public class ZoneMap {
         public String getOpenLine() {
             return openLine;
         }
+    }
+
+    // A flame by an exit: the ground point under it (its light spreads from there) and the point
+    // where it burns (world pixels); fire: a camp fire on the ground, drawn with its flames rising
+    // from the logs (TorchLight), not only a torch's glow.
+    public record Flame(int groundX, int groundY, int flameX, int flameY, boolean fire) {
     }
 
     private final List<Exit> exits = new ArrayList<>();
@@ -198,7 +229,22 @@ public class ZoneMap {
             boolean noReturn = target != null
                     && Boolean.parseBoolean(settings.getProperty("exitNoReturn." + target, "false").trim());
             String openLine = target == null ? null : blankToNull(settings.getProperty("exitOpenLine." + target));
-            exits.add(new Exit(group, sumX / group.size(), sumY / group.size(), target, lock, noReturn, openLine));
+            String art = target == null ? null : blankToNull(settings.getProperty("exitArt." + target));
+            double centreX = sumX / group.size();
+            double centreY = sumY / group.size();
+            String ground = target == null ? null : blankToNull(settings.getProperty("exitGround." + target));
+            List<Flame> flames = new ArrayList<>();
+            String flameValue = target == null ? null : blankToNull(settings.getProperty("exitTorch." + target));
+            if (flameValue != null) {
+                for (String spot : flameValue.split(";")) {
+                    String[] fields = spot.split(",");
+                    int x = (int) Math.round(centreX) + Integer.parseInt(fields[0].trim());
+                    int y = (int) Math.round(centreY) + Integer.parseInt(fields[1].trim());
+                    boolean fire = fields.length > 3 && fields[3].trim().equals("fire");
+                    flames.add(new Flame(x, y, x, y - Integer.parseInt(fields[2].trim()), fire));
+                }
+            }
+            exits.add(new Exit(group, centreX, centreY, target, lock, noReturn, openLine, art, ground, flames));
         }
     }
 
