@@ -487,7 +487,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Matches when: before and after screenshots of the same three places (start, mid beach, Hillock's gate)
     show weeds in colour, obstacles as objects, cliffs with a lit top and dark side.
   - Needs: nothing.
-- [ ] C10 [ART] Zone exits drawn in the world (playtest bug, user 2026-11-29)
+- [x] C10 [ART] Zone exits drawn in the world (playtest bug, user 2026-11-29) (agent loop, 2026-12-01)
   - Game: every area transition is a visible object on the ground: the Strand's gate past Hillock, and in
     Lioneye's Watch the way down to the beach and the path up to The Coast. The player sees where an exit is
     without hovering. Today an exit is only invisible `E` tiles: a label on hover and a diamond on the
