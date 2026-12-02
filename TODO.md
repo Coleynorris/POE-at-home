@@ -876,6 +876,7 @@ target and the same use with one fitting support linked.
   - Done so far (agent loop, 2026-12-01): spec 089-molten-strike-particle-effect, Play Molten Strike's hit, magma balls and landing from the game's particle data.
   - Done so far (agent loop, 2026-12-02): spec 090-leap-slam-particle-effect, Play Leap Slam's takeoff, flight and landing from the game's particle data.
   - Done so far (agent loop, 2026-12-02): spec 091-shield-charge-particle-effect, Play Shield Charge's dash, impact and ground kick-up from the game's particle data.
+  - Done so far (agent loop, 2026-12-02): spec 092-warcry-particle-effect, Play Enduring Cry and Intimidating Cry's cast effects from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
