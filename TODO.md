@@ -874,6 +874,7 @@ target and the same use with one fitting support linked.
   - Needs: the particle player (spec 087, done); not the Fireball slice of F19.
   - Done so far (agent loop, 2026-12-01): spec 088, Play the Decoy Totem's circle and line from the game's particle data.
   - Done so far (agent loop, 2026-12-01): spec 089-molten-strike-particle-effect, Play Molten Strike's hit, magma balls and landing from the game's particle data.
+  - Done so far (agent loop, 2026-12-02): spec 090-leap-slam-particle-effect, Play Leap Slam's takeoff, flight and landing from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
