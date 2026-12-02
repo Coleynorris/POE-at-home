@@ -858,7 +858,7 @@ target and the same use with one fitting support linked.
     used by spec 082 and F17); `notes.txt` lists each emitter with the values read; the frame time stays
     under the limit with three Ground Slams at once.
   - Needs: T02, F17.
-- [ ] F20 The other skills' effects from the game's particle data (user, 2026-12-01)
+- [x] F20 The other skills' effects from the game's particle data (user, 2026-12-01) (agent loop, 2026-12-01)
   - Game: as F19, for every other skill the player can use in scope: Molten Strike, Leap Slam, Shield Charge,
     Enduring Cry, Intimidating Cry, Decoy Totem (its circle and line), Steelskin, Vigilant Strike, Shield
     Crush, Vitality's aura, and the supports that change the look (Melee Splash, Added Fire Damage,
