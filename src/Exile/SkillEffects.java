@@ -14,8 +14,9 @@ import java.util.function.Consumer;
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
-// magma bursts). The player's Fireball, Molten Strike and Leap Slam's effect are played from the
-// game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt); the others keep placeholder
+// magma bursts). The player's Fireball, Molten Strike, Leap Slam's and Shield Charge's effects are
+// played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt,
+// ShieldChargeArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -60,6 +61,18 @@ public class SkillEffects {
     private final List<ParticlePlayer.Play> leapPlays = new ArrayList<>();
     private ParticlePlayer.Play lastLeapTakeoff;
     private ParticlePlayer.Play lastLeapLanding;
+
+    // Shield Charge's effect (ShieldChargeArt): the dashes and ends playing, and the newest of each (kept after it
+    // ends). Seeded as the others (nextPlaySeed).
+    private final ShieldChargeArt chargeArt = ShieldChargeArt.get();
+    private final List<ParticlePlayer.Play> chargePlays = new ArrayList<>();
+    private ParticlePlayer.Play lastChargeDash;
+    private ParticlePlayer.Play lastChargeEnd;
+    // The most live particles Shield Charge's plays hold together (spec 091 AC8: under 600). One charge (its dash and
+    // its end, under 400 together) is under it and plays every particle the file gives; several charges at once share
+    // it, and the particles past it are not born. A cap for drawing speed, not a number of the effect.
+    static final int CHARGE_PARTICLE_BUDGET = 599;
+    private final ParticlePlayer.Budget chargeBudget = new ParticlePlayer.Budget(CHARGE_PARTICLE_BUDGET);
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -814,6 +827,80 @@ public class SkillEffects {
         return at;
     }
 
+    // Shield Charge's dash part at the player's feet (x, y), the charge going `angle`, or nothing without it. The
+    // charge starts in ZoneScene's update, after this update's update(): the play takes its first update here, so the
+    // first frame shows its first particles. The play, for the charge to move (Play.moveTo, each of its updates) and
+    // to end (addChargeEnd); null when nothing plays.
+    public ParticlePlayer.Play addChargeDash(double x, double y, double angle) {
+        if (!chargeArt.playsDash()) {
+            return null;
+        }
+        lastChargeDash = chargeArt.start(ShieldChargeArt.DASH, x, y, angle, nextPlaySeed());
+        lastChargeDash.setBudget(chargeBudget);
+        lastChargeDash.update();
+        chargePlays.add(lastChargeDash);
+        return lastChargeDash;
+    }
+
+    // The charge is over at (x, y): its `dash` play (null: none) stops emitting, what it kicked up lives out its
+    // lifetime. With the slam (`slam`), the file's end part plays there, or the old flash of the slam's radius when
+    // the effect is off or the file gives the end nothing; its first update is played here too.
+    public void addChargeEnd(double x, double y, double radius, double angle, boolean slam,
+                             ParticlePlayer.Play dash) {
+        if (dash != null) {
+            dash.stop();
+        }
+        if (!slam) {
+            return;
+        }
+        if (!chargeArt.playsEnd()) {
+            addFlash(x, y, radius, 0, Math.PI);
+            return;
+        }
+        lastChargeEnd = chargeArt.start(ShieldChargeArt.END, x, y, angle, nextPlaySeed());
+        lastChargeEnd.setBudget(chargeBudget);
+        lastChargeEnd.update();
+        chargePlays.add(lastChargeEnd);
+    }
+
+    // Test hooks: the newest Shield Charge dash and end played (kept after they end), the plays going on and their
+    // live particles, where each is drawn now (in birth order, oldest play first), the art.
+    public ParticlePlayer.Play getLastChargeDash() {
+        return lastChargeDash;
+    }
+
+    public ParticlePlayer.Play getLastChargeEnd() {
+        return lastChargeEnd;
+    }
+
+    public int countChargePlays() {
+        return chargePlays.size();
+    }
+
+    public int countChargeParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : chargePlays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    public List<double[]> chargePositions() {
+        List<double[]> at = new ArrayList<>();
+        for (ParticlePlayer.Play play : chargePlays) {
+            at.addAll(play.positions());
+        }
+        return at;
+    }
+
+    public ParticlePlayer.Budget getChargeBudget() {
+        return chargeBudget;
+    }
+
+    public ShieldChargeArt getChargeArt() {
+        return chargeArt;
+    }
+
     public int countFlashes() {
         return flashes.size();
     }
@@ -1111,6 +1198,7 @@ public class SkillEffects {
         updatePlays(fireballImpacts);
         updatePlays(fireballFading);
         updatePlays(leapPlays);
+        updatePlays(chargePlays);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -1294,6 +1382,10 @@ public class SkillEffects {
         }
         // Leap Slam's effects: the dust cloud and the standing (ZLock) pictures, over the creatures.
         for (ParticlePlayer.Play play : leapPlays) {
+            play.draw(canvas, false);
+        }
+        // Shield Charge's effects facing the camera (its dust, flash and sparks), over the creatures.
+        for (ParticlePlayer.Play play : chargePlays) {
             play.draw(canvas, false);
         }
         drawMarks(canvas);
@@ -1481,6 +1573,10 @@ public class SkillEffects {
         }
         // Leap Slam's flat (XYLock) parts: its rings, shock waves and light, under the creatures.
         for (ParticlePlayer.Play play : leapPlays) {
+            play.draw(canvas, true);
+        }
+        // Shield Charge's flat (XYLock) parts, under the creatures.
+        for (ParticlePlayer.Play play : chargePlays) {
             play.draw(canvas, true);
         }
         for (Burst b : bursts) {

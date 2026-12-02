@@ -1,0 +1,2904 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill shieldcharge
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/shield_charge_003/shield_charge.ao
+from metadata/effects/spells/shield_charge_003/shield_impact.ao
+from metadata/effects/spells/shield_charge_003/impact_aoe.ao
+from metadata/effects/spells/shield_charge_003/circle_aoe.ao
+from metadata/effects/spells/shield_charge_003/kickup.ao
+note start files: the five effect files of metadata/effects/spells/shield_charge_003/ that T:miscanimated names: r3333 NewNewShieldChargeImpact = impact_aoe.ao, r3334 NewNewShieldChargeCharge = shield_charge.ao, r3335 NewNewShieldChargeKickup = kickup.ao, r3336 NewNewShieldChargeShieldImpact = shield_impact.ao, r3875 NewNewShieldChargeFinalNova = circle_aoe.ao
+note unverified: three generations exist (shield_charge/ = miscanimated r18 ShieldChargeEnd, shield_charge_002/ = r922-r924 NewShieldCharge*, shield_charge_003/ = the NewNew rows above); 003 taken as the newest; no table row links the gem (grantedeffects r216 ShieldCharge) to any of them
+visited ao metadata/effects/spells/shield_charge_003/shield_charge.ao
+visited ao metadata/effects/spells/shield_charge_003/shield_impact.ao
+visited ao metadata/effects/spells/shield_charge_003/impact_aoe.ao
+visited ao metadata/effects/spells/shield_charge_003/circle_aoe.ao
+visited ao metadata/effects/spells/shield_charge_003/kickup.ao
+visited pet metadata/particles/shield_charge_003/shield_charge_start.pet
+visited pet metadata/particles/shield_charge_003/shield_charge.pet
+visited pet metadata/particles/shield_charge_003/shield_impact.pet
+visited pet metadata/particles/shield_charge_003/impact_dust.pet
+visited trl metadata/particles/shield_charge_003/shockwave.trl
+visited pet metadata/particles/shield_charge_003/circle_midline.pet
+visited pet metadata/particles/shield_charge_003/kickup_dust.pet
+visited pet metadata/particles/shield_charge_003/travel_dust.pet
+visited mat art/particles/distortion/fat_shimmer.mat
+visited mat art/particles/distortion/shockwave_base_distortion.mat
+visited mat art/particles/shield_charge_003/fx/blur_dust.mat
+visited mat art/particles/shield_charge_003/fx/darkdust.mat
+visited mat art/particles/shield_charge_003/fx/dirt_charge_06_flipbook.mat
+visited mat art/particles/shield_charge_003/fx/dirt_colour.mat
+visited mat art/particles/shield_charge_003/fx/flash_mid.mat
+visited mat art/particles/shield_charge_003/fx/golden_waveline.mat
+visited mat art/particles/shield_charge_003/fx/impact.mat
+visited mat art/particles/shield_charge_003/fx/ring_light.mat
+visited mat art/particles/shield_charge_003/fx/shimmer.mat
+visited mat art/particles/shield_charge_003/fx/shimmer_wave.mat
+visited mat art/particles/shield_charge_003/fx/shockwave.mat
+visited mat art/particles/shield_charge_003/fx/shockwave_ring_dust.mat
+visited mat art/particles/shield_charge_003/fx/shockwave_trail.mat
+visited mat art/particles/shield_charge_003/fx/sparkling.mat
+visited mat art/particles/shield_charge_003/fx/wisp_smoke_base.mat
+count emitters 22
+count trails 2
+count raw 101
+count mesh 7
+count distortion 2
+count unknown_curve 0
+count epk_unread 0
+count textures_named 12
+count textures_found 12
+
+emitter
+source metadata/particles/shield_charge_003/shield_charge_start.pet
+index 0
+material Art/particles/shield_charge_003/fx/shockwave.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+tint 35 7.5 5
+graph shockwave
+graph NoLighting
+graph ScaleMoveUV
+graph UVOffset
+graph ScaleY_ByAlpha
+graph LuminanceAlpha
+graph DisableZWrites
+graph HeightFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex
+graph ColorTransition_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 2.40321
+stretch 0.166667 2.40321
+stretch 0.333333 2.40321
+stretch 0.5 2.40321
+stretch 0.666667 2.40321
+stretch 0.833333 2.40321
+stretch 1 2.40321
+stretch_variance 1.70598
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.84706
+emit_scale 0.166667 1.84706
+emit_scale 0.333333 1.84706
+emit_scale 0.5 1.84706
+emit_scale 0.666667 1.84706
+emit_scale 0.833333 1.84706
+emit_scale 1 1.84706
+spread 0 0.15708
+lifetime 0.5
+infinite 0
+rate 0 60.0593
+rate 0.166667 60.0593
+rate 0.333333 60.0593
+rate 0.5 60.0593
+rate 0.666667 60.0593
+rate 0.833333 60.0593
+rate 1 60.0593
+opacity 0 1
+opacity 0.166667 0.93913
+opacity 0.333333 0.443478
+opacity 0.5 0.321739
+opacity 0.666667 0.243478
+opacity 0.833333 0.2
+opacity 1 0.173913
+speed 0 6.69565
+speed 0.166667 6.69565
+speed 0.333333 6.69565
+speed 0.5 6.69565
+speed 0.666667 6.69565
+speed 0.833333 6.69565
+speed 1 6.69565
+speed_variance 5.65217
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 76.3214
+size 0.333333 97.9455
+size 0.5 111.939
+size 0.666667 123.387
+size 0.833333 132.291
+size 1 138.651
+size_variance 15.6736
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.423529
+alpha 0.166667 0.345098
+alpha 0.333333 0.286275
+alpha 0.5 0.243137
+alpha 0.666667 0.2
+alpha 0.833333 0.164706
+alpha 1 0.145098
+start 0 animate shield_line metadata/effects/spells/shield_charge_003/shield_charge.ao
+bone shield_line aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_charge_start.pet
+index 1
+material Art/particles/shield_charge_003/fx/shockwave.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+tint 35 7.5 5
+graph shockwave
+graph NoLighting
+graph ScaleMoveUV
+graph UVOffset
+graph ScaleY_ByAlpha
+graph LuminanceAlpha
+graph DisableZWrites
+graph HeightFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex
+graph ColorTransition_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 1.99611
+stretch 0.166667 7.48542
+stretch 0.333333 19.1294
+stretch 0.5 19.1294
+stretch 0.666667 19.1294
+stretch 0.833333 19.1294
+stretch 1 19.1294
+stretch_variance 1.70598
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.84706
+emit_scale 0.166667 1.84706
+emit_scale 0.333333 1.84706
+emit_scale 0.5 1.84706
+emit_scale 0.666667 1.84706
+emit_scale 0.833333 1.84706
+emit_scale 1 1.84706
+spread 0 0.15708
+lifetime 0.5
+infinite 0
+rate 0 33.4243
+rate 0.166667 33.4243
+rate 0.333333 33.4243
+rate 0.5 33.4243
+rate 0.666667 33.4243
+rate 0.833333 33.4243
+rate 1 33.4243
+opacity 0 0.426087
+opacity 0.166667 0.347826
+opacity 0.333333 0.286957
+opacity 0.5 0.243478
+opacity 0.666667 0.2
+opacity 0.833333 0.165217
+opacity 1 0.147826
+speed 0 6.69565
+speed 0.166667 6.69565
+speed 0.333333 6.69565
+speed 0.5 6.69565
+speed 0.666667 6.69565
+speed 0.833333 6.69565
+speed 1 6.69565
+speed_variance 5.65217
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 33.7585
+size 0.166667 33.7585
+size 0.333333 33.7585
+size 0.5 33.7585
+size 0.666667 33.7585
+size 0.833333 33.7585
+size 1 33.7585
+size_variance 15.6736
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.423529
+alpha 0.166667 0.345098
+alpha 0.333333 0.286275
+alpha 0.5 0.243137
+alpha 0.666667 0.2
+alpha 0.833333 0.164706
+alpha 1 0.145098
+start 0 animate shield_line metadata/effects/spells/shield_charge_003/shield_charge.ao
+bone shield_line aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_charge.pet
+index 0
+material Art/particles/shield_charge_003/fx/shockwave.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+tint 35 7.5 5
+graph shockwave
+graph NoLighting
+graph ScaleMoveUV
+graph UVOffset
+graph ScaleY_ByAlpha
+graph LuminanceAlpha
+graph DisableZWrites
+graph HeightFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex
+graph ColorTransition_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 2.40321 Linear
+stretch 0.166667 2.40321 Linear
+stretch 0.333333 2.40321 Linear
+stretch 0.5 2.40321 Linear
+stretch 0.666667 2.40321 Linear
+stretch 0.833333 2.40321 Linear
+stretch 1 2.40321 Linear
+stretch_variance 1.70598
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 8
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1.19161 Linear
+emit_scale 0.166667 1.19161 Linear
+emit_scale 0.333333 1.19161 Linear
+emit_scale 0.5 1.19161 Linear
+emit_scale 0.666667 1.19161 Linear
+emit_scale 0.833333 1.19161 Linear
+emit_scale 1 1.19161 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 1
+emitter_duration_max 1
+infinite 1
+rate 0 20 Linear
+rate 0.166667 20 Linear
+rate 0.333333 20 Linear
+rate 0.5 20 Linear
+rate 0.666667 20 Linear
+rate 0.833333 20 Linear
+rate 1 20 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 6.69565 Linear
+speed 0.166667 6.69565 Linear
+speed 0.333333 6.69565 Linear
+speed 0.5 6.69565 Linear
+speed 0.666667 6.69565 Linear
+speed 0.833333 6.69565 Linear
+speed 1 6.69565 Linear
+speed_variance 5.65217
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 69.8835 Linear
+size 0.333333 91.5076 Linear
+size 0.5 105.501 Linear
+size 0.666667 116.949 Linear
+size 0.833333 125.853 Linear
+size 1 135.034 Linear
+size_variance 12.6594
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.921739 Linear
+alpha 0.333333 0.652174 Linear
+alpha 0.5 0.4 Linear
+alpha 0.666667 0.252174 Linear
+alpha 0.833333 0.165217 Linear
+alpha 1 0.130435 Linear
+start 0.0953192 animate shield_line metadata/effects/spells/shield_charge_003/shield_charge.ao
+bone shield_line aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_charge.pet
+index 1
+material Art/particles/shield_charge_003/fx/shimmer.mat
+texture shimmer_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/shimmer_DXT5.dds
+graph BasicColour
+graph NoLighting
+graph LuminanceAlpha
+graph ScaleMoveUV
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 2.28493 Linear
+stretch 0.166667 2.28493 Linear
+stretch 0.333333 2.28493 Linear
+stretch 0.5 2.28493 Linear
+stretch 0.666667 2.28493 Linear
+stretch 0.833333 2.28493 Linear
+stretch 1 2.28493 Linear
+stretch_variance 1.31823
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 8
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1.84706 Linear
+emit_scale 0.166667 1.84706 Linear
+emit_scale 0.333333 1.84706 Linear
+emit_scale 0.5 1.84706 Linear
+emit_scale 0.666667 1.84706 Linear
+emit_scale 0.833333 1.84706 Linear
+emit_scale 1 1.84706 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 3
+emitter_duration_max 1
+infinite 1
+rate 0 7.65217 Linear
+rate 0.166667 7.65217 Linear
+rate 0.333333 7.65217 Linear
+rate 0.5 7.65217 Linear
+rate 0.666667 7.65217 Linear
+rate 0.833333 7.65217 Linear
+rate 1 7.65217 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 6.69565 Linear
+speed 0.166667 6.69565 Linear
+speed 0.333333 6.69565 Linear
+speed 0.5 6.69565 Linear
+speed 0.666667 6.69565 Linear
+speed 0.833333 6.69565 Linear
+speed 1 6.69565 Linear
+speed_variance 5.65217
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 39.1334 Linear
+size 0.333333 60.7575 Linear
+size 0.5 74.751 Linear
+size 0.666667 86.199 Linear
+size 0.833333 95.103 Linear
+size 1 101.276 Linear
+size_variance 15.6736
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.146783 Linear
+alpha 0.166667 0.0518056 Linear
+alpha 0.333333 0.0330435 Linear
+alpha 0.5 0.0330435 Linear
+alpha 0.666667 0.0885013 Linear
+alpha 0.833333 0.0330435 Linear
+alpha 1 0.0330435 Linear
+start 0.0953192 animate shield_line metadata/effects/spells/shield_charge_003/shield_charge.ao
+bone shield_line aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_charge.pet
+index 2
+material Art/particles/shield_charge_003/fx/shockwave.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+tint 35 7.5 5
+graph shockwave
+graph NoLighting
+graph ScaleMoveUV
+graph UVOffset
+graph ScaleY_ByAlpha
+graph LuminanceAlpha
+graph DisableZWrites
+graph HeightFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex
+graph ColorTransition_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 2.06836 Linear
+stretch 0.166667 2.06836 Linear
+stretch 0.333333 2.06836 Linear
+stretch 0.5 2.06836 Linear
+stretch 0.666667 2.06836 Linear
+stretch 0.833333 2.06836 Linear
+stretch 1 2.06836 Linear
+stretch_variance 1.39918
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 8
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1.74118 Linear
+emit_scale 0.166667 1.74118 Linear
+emit_scale 0.333333 1.74118 Linear
+emit_scale 0.5 1.74118 Linear
+emit_scale 0.666667 1.74118 Linear
+emit_scale 0.833333 1.74118 Linear
+emit_scale 1 1.74118 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 0.8
+emitter_duration_max 1
+infinite 1
+rate 0 8.34783 Linear
+rate 0.166667 8.34783 Linear
+rate 0.333333 8.34783 Linear
+rate 0.5 8.34783 Linear
+rate 0.666667 8.34783 Linear
+rate 0.833333 8.34783 Linear
+rate 1 8.34783 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 6.69565 Linear
+speed 0.166667 6.69565 Linear
+speed 0.333333 6.69565 Linear
+speed 0.5 6.69565 Linear
+speed 0.666667 6.69565 Linear
+speed 0.833333 6.69565 Linear
+speed 1 6.69565 Linear
+speed_variance 5.65217
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 80.0956 Linear
+size 0.333333 101.72 Linear
+size 0.5 115.714 Linear
+size 0.666667 127.162 Linear
+size 0.833333 136.066 Linear
+size 1 142.426 Linear
+size_variance 35.0906
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.595085 Linear
+alpha 0.166667 0.449905 Linear
+alpha 0.333333 0.345558 Linear
+alpha 0.5 0.275992 Linear
+alpha 0.666667 0.223818 Linear
+alpha 0.833333 0.18034 Linear
+alpha 1 0.154253 Linear
+start 0.0953192 animate shield_line metadata/effects/spells/shield_charge_003/shield_charge.ao
+bone shield_line aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_charge.pet
+index 3
+material Art/particles/shield_charge_003/fx/shockwave.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+tint 35 7.5 5
+graph shockwave
+graph NoLighting
+graph ScaleMoveUV
+graph UVOffset
+graph ScaleY_ByAlpha
+graph LuminanceAlpha
+graph DisableZWrites
+graph HeightFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex
+graph ColorTransition_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/shield_charge_003/shieldbarrier.fmt
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 0.782404 Linear
+stretch 0.166667 1.66261 Linear
+stretch 0.333333 2.39611 Linear
+stretch 0.5 2.98292 Linear
+stretch 0.666667 3.52082 Linear
+stretch 0.833333 3.91202 Linear
+stretch 1 4.15652 Linear
+stretch_variance 0.806138
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 300
+raw anim_speed_scale_on_death 8
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1.66496 Linear
+emit_scale 0.166667 1.66496 Linear
+emit_scale 0.333333 1.66496 Linear
+emit_scale 0.5 1.66496 Linear
+emit_scale 0.666667 1.66496 Linear
+emit_scale 0.833333 1.66496 Linear
+emit_scale 1 1.66496 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 0.3
+emitter_duration_max 1
+infinite 1
+rate 0 37.2583 Linear
+rate 0.166667 37.2583 Linear
+rate 0.333333 37.2583 Linear
+rate 0.5 37.2583 Linear
+rate 0.666667 37.2583 Linear
+rate 0.833333 37.2583 Linear
+rate 1 37.2583 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 6.69565 Linear
+speed 0.166667 6.69565 Linear
+speed 0.333333 6.69565 Linear
+speed 0.5 6.69565 Linear
+speed 0.666667 6.69565 Linear
+speed 0.833333 6.69565 Linear
+speed 1 6.69565 Linear
+speed_variance 5.65217
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 74.6668 Linear
+size 0.333333 96.2908 Linear
+size 0.5 110.285 Linear
+size 0.666667 121.733 Linear
+size 0.833333 130.637 Linear
+size 1 138.93 Linear
+size_variance 25.9739
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.704348 Linear
+alpha 0.333333 0.33913 Linear
+alpha 0.5 0.243478 Linear
+alpha 0.666667 0.173913 Linear
+alpha 0.833333 0.121739 Linear
+alpha 1 0.0782609 Linear
+start 0.0953192 animate shield_line metadata/effects/spells/shield_charge_003/shield_charge.ao
+bone shield_line aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_impact.pet
+index 0
+material Art/particles/shield_charge_003/fx/golden_waveline.mat
+texture golden_waveline_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/golden_waveline_DXT5.dds
+tint 15 2 1
+graph BasicColour
+graph NoLighting
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph IndirectLightMult
+graph LuminanceAlpha
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 0.736701
+stretch 0.166667 1.23753
+stretch 0.333333 1.63105
+stretch 0.5 2.02456
+stretch 0.666667 2.20343
+stretch 0.833333 2.34652
+stretch 1 2.48962
+stretch_variance 0.482946
+face XYLock
+offset 0 -0.4
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0.314159
+lifetime 0.15
+infinite 0
+rate 0 350.549
+rate 0.166667 350.549
+rate 0.333333 350.549
+rate 0.5 350.549
+rate 0.666667 350.549
+rate 0.833333 350.549
+rate 1 350.549
+opacity 0 1
+opacity 0.166667 0.921739
+opacity 0.333333 0.521739
+opacity 0.5 0.313043
+opacity 0.666667 0.165217
+opacity 0.833333 0.0608696
+opacity 1 0
+speed 0 852.823
+speed 0.166667 348.545
+speed 0.333333 185.396
+speed 0.5 70.2291
+speed 0.666667 36.7867
+speed 0.833333 21.022
+speed 1 21.022
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 86.8699
+size 0.333333 107.553
+size 0.5 121.342
+size 0.666667 129.615
+size 0.833333 132.66
+size 1 132.66
+size_variance 30.0739
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.921569
+alpha 0.333333 0.552941
+alpha 0.5 0.309804
+alpha 0.666667 0.164706
+alpha 0.833333 0.0588235
+alpha 1 0
+start 0 impact impact_core metadata/effects/spells/shield_charge_003/shield_impact.ao
+bone impact_core aux_cyl1 aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_impact.pet
+index 1
+material Art/particles/shield_charge_003/fx/impact.mat
+texture impact_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/impact_DXT5.dds
+tint 25 4 2
+graph BasicColour
+graph NoLighting
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph IndirectLightMult
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.02609
+stretch 0.166667 1.13043
+stretch 0.333333 1.21739
+stretch 0.5 1.28696
+stretch 0.666667 1.46087
+stretch 0.833333 1.68696
+stretch 1 2
+stretch_variance 0.269565
+face XYLock
+offset 0 -0.5
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 1.22522
+lifetime 0.25
+infinite 0
+rate 0 470.353
+rate 0.166667 470.353
+rate 0.333333 470.353
+rate 0.5 470.353
+rate 0.666667 470.353
+rate 0.833333 470.353
+rate 1 470.353
+opacity 0 0.46087
+opacity 0.166667 1
+opacity 0.333333 0.791304
+opacity 0.5 0.652174
+opacity 0.666667 0.547826
+opacity 0.833333 0.486957
+opacity 1 0.46087
+speed 0 0.608696
+speed 0.166667 0.608696
+speed 0.333333 0.608696
+speed 0.5 0.608696
+speed 0.666667 0.608696
+speed 0.833333 0.608696
+speed 1 0.608696
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 108.122
+size 0.166667 108.122
+size 0.333333 108.122
+size 0.5 108.122
+size 0.666667 108.122
+size 0.833333 108.122
+size 1 108.122
+size_variance 49.2911
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.458824
+alpha 0.166667 1
+alpha 0.333333 0.788235
+alpha 0.5 0.65098
+alpha 0.666667 0.545098
+alpha 0.833333 0.486275
+alpha 1 0.458824
+start 0 impact impact_core metadata/effects/spells/shield_charge_003/shield_impact.ao
+bone impact_core aux_cyl1 aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_impact.pet
+index 2
+material Art/particles/distortion/shockwave_base_distortion.mat
+texture shockwave_base_distortion.png
+texture_game Art/particles/distortion/shockwave_base_distortion.dds
+graph BasicColour
+graph ShimmerAccurate
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 0.751249
+stretch 0.166667 2.14642
+stretch 0.333333 2.68303
+stretch 0.5 2.93345
+stretch 0.666667 2.93345
+stretch 0.833333 2.93345
+stretch 1 2.93345
+stretch_variance 0
+face XYLock
+offset 0 -0.4
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.25
+infinite 0
+rate 0 350.549
+rate 0.166667 350.549
+rate 0.333333 350.549
+rate 0.5 350.549
+rate 0.666667 350.549
+rate 0.833333 350.549
+rate 1 350.549
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 0.556522
+opacity 0.5 0.313043
+opacity 0.666667 0.165217
+opacity 0.833333 0.0608696
+opacity 1 0
+speed 0 852.823
+speed 0.166667 348.545
+speed 0.333333 185.396
+speed 0.5 70.2291
+speed 0.666667 36.7867
+speed 0.833333 21.022
+speed 1 21.022
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 89.3104
+size 0.333333 143.87
+size 0.5 153.043
+size 0.666667 158.285
+size 0.833333 158.572
+size 1 158.572
+size_variance 30.0739
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0
+alpha 0.166667 1
+alpha 0.333333 0.552941
+alpha 0.5 0.309804
+alpha 0.666667 0.164706
+alpha 0.833333 0.0588235
+alpha 1 0
+start 0 impact impact_core metadata/effects/spells/shield_charge_003/shield_impact.ao
+bone impact_core aux_cyl1 aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_impact.pet
+index 3
+material Art/particles/shield_charge_003/fx/sparkling.mat
+texture sparkling_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/sparkling_DXT5.dds
+tint 5 3 0.8
+graph BasicColour
+graph NoLighting
+graph NoMipmaps
+graph Col_RGB_Mult
+type PointEmitter
+frames 4 1
+blend AlphaTestNoGI
+rotation_lock 1
+stretch 0 30
+stretch 0.166667 15.6522
+stretch 0.333333 8.08696
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face YZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -94.3767
+gravity 0.166667 -94.3767
+gravity 0.333333 -94.3767
+gravity 0.5 -94.3767
+gravity 0.666667 -94.3767
+gravity 0.833333 -94.3767
+gravity 1 -94.3767
+gravity_variance 236.107
+anim_speed 12
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 1.09956
+lifetime 0.5
+infinite 0
+rate 0 960.204
+rate 0.166667 960.204
+rate 0.333333 960.204
+rate 0.5 960.204
+rate 0.666667 960.204
+rate 0.833333 960.204
+rate 1 960.204
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 2000
+speed 0.166667 1269.57
+speed 0.333333 365.218
+speed 0.5 156.522
+speed 0.666667 75.3563
+speed 0.833333 17.3912
+speed 1 17.3912
+speed_variance 295.652
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 5.56522
+size 0.166667 10
+size 0.333333 5.56522
+size 0.5 5.56522
+size 0.666667 5.56522
+size 0.833333 3.04348
+size 1 0
+size_variance 3.04348
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 0
+start 0 impact impact_core metadata/effects/spells/shield_charge_003/shield_impact.ao
+bone impact_core aux_cyl1 aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/shield_impact.pet
+index 4
+material Art/particles/shield_charge_003/fx/flash_mid.mat
+texture flash_mid_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/flash_mid_DXT5.dds
+tint 25 2 1
+graph BasicColour
+graph NoLighting
+graph DarkenTex
+graph Col_RGB_Mult
+graph IndirectLightMult
+graph LuminanceAlpha
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 1
+lifetime 0.1
+infinite 0
+rate 0 166.515
+rate 0.166667 166.515
+rate 0.333333 166.515
+rate 0.5 166.515
+rate 0.666667 166.515
+rate 0.833333 166.515
+rate 1 166.515
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.382609
+opacity 0.5 0.191304
+opacity 0.666667 0.104348
+opacity 0.833333 0.0434783
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 208.996
+size 0.166667 260.03
+size 0.333333 208.996
+size 0.5 208.996
+size 0.666667 208.996
+size 0.833333 208.996
+size 1 208.996
+size_variance 31.5924
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 0.380392
+alpha 0.5 0.188235
+alpha 0.666667 0.101961
+alpha 0.833333 0.0431373
+alpha 1 0
+start 0 impact impact_core metadata/effects/spells/shield_charge_003/shield_impact.ao
+bone impact_core aux_cyl1 aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/impact_dust.pet
+index 0
+material Art/particles/shield_charge_003/fx/Dirt_Charge_06_flipbook.mat
+texture -
+graph Dirt_Charge_06_flipbook
+graph Ambient
+graph Muddle
+type LineEmitter
+frames 16 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 -0.4
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 1
+lifetime_variance 0.15
+flip_x 1
+flip_y 0
+emit_scale 0 0.6
+emit_scale 0.166667 0.6
+emit_scale 0.333333 0.6
+emit_scale 0.5 0.6
+emit_scale 0.666667 0.6
+emit_scale 0.833333 0.6
+emit_scale 1 0.6
+spread 0 3.14159
+lifetime 0.4
+infinite 0
+rate 0 368.393
+rate 0.166667 368.393
+rate 0.333333 368.393
+rate 0.5 368.393
+rate 0.666667 368.393
+rate 0.833333 368.393
+rate 1 368.393
+opacity 0 0
+opacity 0.166667 0.521739
+opacity 0.333333 0.495652
+opacity 0.5 0.426087
+opacity 0.666667 0.295652
+opacity 0.833333 0.147826
+opacity 1 0
+speed 0 4.33964
+speed 0.166667 4.33964
+speed 0.333333 4.33964
+speed 0.5 4.33964
+speed 0.666667 4.33964
+speed 0.833333 4.33964
+speed 1 4.33964
+speed_variance 10.5391
+speed_up 0 3.04348
+speed_up 0.166667 3.04348
+speed_up 0.333333 3.04348
+speed_up 0.5 3.04348
+speed_up 0.666667 3.04348
+speed_up 0.833333 3.04348
+speed_up 1 3.04348
+speed_up_variance 0
+size 0 177.041
+size 0.166667 197.262
+size 0.333333 217.482
+size 0.5 237.704
+size 0.666667 255.035
+size 0.833333 272.368
+size 1 283.922
+size_variance 55.3657
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0
+alpha 0.166667 0.521569
+alpha 0.333333 0.494118
+alpha 0.5 0.423529
+alpha 0.666667 0.294118
+alpha 0.833333 0.145098
+alpha 1 0
+start 0 animate angle_aoe metadata/effects/spells/shield_charge_003/impact_aoe.ao
+bone angle_aoe aux_trailpt31 aux_trailpt32 aux_trailpt33 aux_trailpt34 aux_trailpt35 aux_trailpt36 aux_trailpt1 aux_trailpt2 aux_trailpt3 aux_trailpt4 aux_trailpt5 aux_trailpt6
+end
+emitter
+source metadata/particles/shield_charge_003/impact_dust.pet
+index 1
+material Art/particles/shield_charge_003/fx/dirt_colour.mat
+texture dirt_colour_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/dirt_colour_DXT5.dds
+graph BasicColour
+graph AlphaTestNoScaling
+graph Ambient
+graph Muddle
+type LineEmitter
+frames 1 1
+blend AlphaTestNoGI
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -531.765
+gravity 0.166667 -531.765
+gravity 0.333333 -531.765
+gravity 0.5 -531.765
+gravity 0.666667 -531.765
+gravity 0.833333 -531.765
+gravity 1 -531.765
+gravity_variance 124.849
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.19
+flip_x 1
+flip_y 0
+emit_scale 0 0
+emit_scale 0.166667 0
+emit_scale 0.333333 0.504348
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 0
+spread 0 3.14159
+lifetime 0.5
+infinite 0
+rate 0 268.355
+rate 0.166667 268.355
+rate 0.333333 268.355
+rate 0.5 268.355
+rate 0.666667 268.355
+rate 0.833333 268.355
+rate 1 268.355
+opacity 0 0.521739
+opacity 0.166667 0.562046
+opacity 0.333333 0.596317
+opacity 0.5 0.575754
+opacity 0.666667 0.548338
+opacity 0.833333 0.521739
+opacity 1 0.521739
+speed 0 81.6042
+speed 0.166667 81.6042
+speed 0.333333 81.6042
+speed 0.5 81.6042
+speed 0.666667 81.6042
+speed 0.833333 81.6042
+speed 1 81.6042
+speed_variance 31.0873
+speed_up 0 688.941
+speed_up 0.166667 365.438
+speed_up 0.333333 197.696
+speed_up 0.5 77.8804
+speed_up 0.666667 5.99078
+speed_up 0.833333 -41.9355
+speed_up 1 -65.8987
+speed_up_variance 71.8895
+size 0 26.0102
+size 0.166667 34.7877
+size 0.333333 41.3708
+size 0.5 47.2225
+size 0.666667 50.1483
+size 0.833333 50.8798
+size 1 50.1483
+size_variance 16.9565
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.521569
+alpha 0.166667 0.560784
+alpha 0.333333 0.596078
+alpha 0.5 0.572549
+alpha 0.666667 0.545098
+alpha 0.833333 0.521569
+alpha 1 0.521569
+start 0 animate angle_aoe metadata/effects/spells/shield_charge_003/impact_aoe.ao
+bone angle_aoe aux_trailpt31 aux_trailpt32 aux_trailpt33 aux_trailpt34 aux_trailpt35 aux_trailpt36 aux_trailpt1 aux_trailpt2 aux_trailpt3 aux_trailpt4 aux_trailpt5 aux_trailpt6
+end
+emitter
+source metadata/particles/shield_charge_003/impact_dust.pet
+index 2
+material Art/particles/shield_charge_003/fx/wisp_smoke_base.mat
+texture -
+graph wisp_smoke_base
+graph Ambient
+graph DarkenTex
+graph Muddle
+type LineEmitter
+frames 2 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.33
+flip_x 1
+flip_y 1
+emit_scale 0 0
+emit_scale 0.166667 0
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 3.14159
+lifetime 1
+infinite 0
+rate 0 101.307
+rate 0.166667 101.307
+rate 0.333333 101.307
+rate 0.5 101.307
+rate 0.666667 101.307
+rate 0.833333 101.307
+rate 1 101.307
+opacity 0 0
+opacity 0.166667 0.408696
+opacity 0.333333 0.86087
+opacity 0.5 0.704348
+opacity 0.666667 0.478261
+opacity 0.833333 0.191304
+opacity 1 0
+speed 0 208.404
+speed 0.166667 128.468
+speed 0.333333 68.7429
+speed 0.5 38.0564
+speed 0.666667 30.8075
+speed 0.833333 22.5024
+speed 1 25.6936
+speed_variance 19.9839
+speed_up 0 119.054
+speed_up 0.166667 110.772
+speed_up 0.333333 90.0667
+speed_up 0.5 59.0092
+speed_up 0.666667 19.6697
+speed_up 0.833333 -19.6697
+speed_up 1 -63.1502
+speed_up_variance 10.8696
+size 0 0
+size 0.166667 138.107
+size 0.333333 181.343
+size 0.5 199.33
+size 0.666667 214.047
+size 0.833333 220.588
+size 1 220.588
+size_variance 18.642
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0
+alpha 0.166667 0.407843
+alpha 0.333333 0.858824
+alpha 0.5 0.701961
+alpha 0.666667 0.47451
+alpha 0.833333 0.188235
+alpha 1 0
+start 0 animate angle_aoe metadata/effects/spells/shield_charge_003/impact_aoe.ao
+bone angle_aoe aux_trailpt31 aux_trailpt32 aux_trailpt33 aux_trailpt34 aux_trailpt35 aux_trailpt36 aux_trailpt1 aux_trailpt2 aux_trailpt3 aux_trailpt4 aux_trailpt5 aux_trailpt6
+end
+trail
+source metadata/particles/shield_charge_003/shockwave.trl
+index 0
+material Art/particles/shield_charge_003/fx/shockwave_trail.mat
+texture -
+graph shockwave_trail
+graph ForceAdditive
+graph LuminanceAlpha
+graph ScaleMoveUV
+graph UVOffset
+graph DarkenTex_ByAlpha
+graph DisableZWrites
+graph Ambient
+graph IndirectLightMult
+graph NoLighting
+type Trail
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+locked_to_parent 1
+segment_distance_max 1000
+opacity 0 1
+opacity 0.166667 0.808696
+opacity 0.333333 0.486957
+opacity 0.5 0.243478
+opacity 0.666667 0.0782609
+opacity 0.833333 0.0173913
+opacity 1 0
+size 0 1
+size 0.142857 1
+size 0.285714 1
+size 0.428571 1
+size 0.571429 1
+size 0.714286 1
+size 0.857143 1
+size 1 0
+segment_distance 30
+lifetime 0.39
+segment_period 0.001
+start_distance 0.001
+texture_stretch 0.9
+uv_mode 0
+velocity_x 0 0
+velocity_x 0.142857 0
+velocity_x 0.285714 0
+velocity_x 0.428571 0
+velocity_x 0.571429 0
+velocity_x 0.714286 0
+velocity_x 0.857143 0
+velocity_x 1 0
+velocity_y 0 0
+velocity_y 0.142857 0
+velocity_y 0.285714 0
+velocity_y 0.428571 0
+velocity_y 0.571429 0
+velocity_y 0.714286 0
+velocity_y 0.857143 0
+velocity_y 1 0
+velocity_z 0 0
+velocity_z 0.142857 0
+velocity_z 0.285714 0
+velocity_z 0.428571 0
+velocity_z 0.571429 0
+velocity_z 0.714286 0
+velocity_z 0.857143 0
+velocity_z 1 0
+colour 0 2 1.28696 1.16522
+colour 0.166667 2 1.28696 1.16522
+colour 0.333333 2 1.28696 1.16522
+colour 0.5 2 1.28696 1.16522
+colour 0.666667 2 1.28696 1.16522
+colour 0.833333 2 1.28696 1.16522
+colour 1 2 1.28696 1.16522
+emit_colour 0 2 1.70435 1.77391
+emit_colour 0.166667 2 1.11304 0.921739
+emit_colour 0.333333 2 0.852174 0.608696
+emit_colour 0.5 2 0.678261 0.330435
+emit_colour 0.666667 2 0.556522 0.156522
+emit_colour 0.833333 2 0.486956 0.104348
+emit_colour 1 2 0.469565 0.0695652
+emit_opacity 0 1
+emit_opacity 0.166667 1
+emit_opacity 0.333333 1
+emit_opacity 0.5 0.652174
+emit_opacity 0.666667 0.0695652
+emit_opacity 0.833333 0
+emit_opacity 1 0
+start 0 animate angle_aoe_02 end=0.315766 metadata/effects/spells/shield_charge_003/impact_aoe.ao
+bone angle_aoe_02 aux_trailpt6 aux_trailpt5 aux_trailpt4 aux_trailpt3 aux_trailpt2 aux_trailpt1 aux_trailpt36 aux_trailpt35 aux_trailpt34 aux_trailpt33 aux_trailpt32 aux_trailpt31
+end
+trail
+source metadata/particles/shield_charge_003/shockwave.trl
+index 1
+material Art/particles/shield_charge_003/fx/shimmer_wave.mat
+texture -
+graph shimmer_wave
+graph ForceAdditive
+graph LuminanceAlpha
+graph OmniLight
+graph ScaleMoveUV
+graph UVOffset
+graph DisableZWrites
+graph Shimmer
+type Trail
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+locked_to_parent 1
+segment_distance_max 1000
+opacity 0 0.141399
+opacity 0.166667 0.191304
+opacity 0.333333 0.116446
+opacity 0.5 0.0698677
+opacity 0.666667 0.0332703
+opacity 0.833333 0.00831758
+opacity 1 0
+size 0 1
+size 0.142857 1
+size 0.285714 1
+size 0.428571 1
+size 0.571429 1
+size 0.714286 1
+size 0.857143 1
+size 1 0
+segment_distance 30
+lifetime 0.6
+segment_period 0.001
+start_distance 0.001
+texture_stretch 0.85
+uv_mode 0
+velocity_x 0 0
+velocity_x 0.142857 0
+velocity_x 0.285714 0
+velocity_x 0.428571 0
+velocity_x 0.571429 0
+velocity_x 0.714286 0
+velocity_x 0.857143 0
+velocity_x 1 0
+velocity_y 0 0
+velocity_y 0.142857 0
+velocity_y 0.285714 0
+velocity_y 0.428571 0
+velocity_y 0.571429 0
+velocity_y 0.714286 0
+velocity_y 0.857143 0
+velocity_y 1 0
+velocity_z 0 0
+velocity_z 0.142857 0
+velocity_z 0.285714 0
+velocity_z 0.428571 0
+velocity_z 0.571429 0
+velocity_z 0.714286 0
+velocity_z 0.857143 0
+velocity_z 1 0
+colour 0 0.991304 0.991304 0.991304
+colour 0.166667 0.991304 0.991304 0.991304
+colour 0.333333 0.991304 0.991304 0.991304
+colour 0.5 0.991304 0.991304 0.991304
+colour 0.666667 0.991304 0.991304 0.991304
+colour 0.833333 0.991304 0.991304 0.991304
+colour 1 0.991304 0.991304 0.991304
+emit_colour 0 1.23478 0.886957 1.21739
+emit_colour 0.166667 1.23478 0.886957 1.0087
+emit_colour 0.333333 1.23478 0.921739 0.852174
+emit_colour 0.5 1.23478 0.626087 0.556522
+emit_colour 0.666667 1.23478 0.469565 0.347826
+emit_colour 0.833333 1.23478 0.278261 0.191304
+emit_colour 1 1.23478 0.13913 0.0695652
+emit_opacity 0 0
+emit_opacity 0.166667 0.443478
+emit_opacity 0.333333 1
+emit_opacity 0.5 0.652174
+emit_opacity 0.666667 0.0695652
+emit_opacity 0.833333 0
+emit_opacity 1 0
+start 0 animate angle_aoe_02 end=0.315766 metadata/effects/spells/shield_charge_003/impact_aoe.ao
+bone angle_aoe_02 aux_trailpt6 aux_trailpt5 aux_trailpt4 aux_trailpt3 aux_trailpt2 aux_trailpt1 aux_trailpt36 aux_trailpt35 aux_trailpt34 aux_trailpt33 aux_trailpt32 aux_trailpt31
+end
+emitter
+source metadata/particles/shield_charge_003/circle_midline.pet
+index 0
+material Art/particles/shield_charge_003/fx/ring_light.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+graph ring_light
+graph ScaleY_ByAlpha
+graph UVOffset
+graph ScaleMoveUV
+graph DisableZWrites
+graph HeightMapProject
+graph MuddleTex_ByAlpha
+graph Col_SmoothStep
+graph LuminanceAlpha
+graph Col_Remap
+graph DarkenTex_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/ring3.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111000
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.15
+flip_x 1
+flip_y 0
+emit_scale 0 0.885428
+emit_scale 0.166667 0.885428
+emit_scale 0.333333 0.885428
+emit_scale 0.5 0.885428
+emit_scale 0.666667 0.885428
+emit_scale 0.833333 0.885428
+emit_scale 1 0.885428
+spread 0 0
+lifetime 0.35
+infinite 0
+rate 0 269.046
+rate 0.166667 269.046
+rate 0.333333 269.046
+rate 0.5 269.046
+rate 0.666667 269.046
+rate 0.833333 269.046
+rate 1 269.046
+opacity 0 1
+opacity 0.166667 0.782609
+opacity 0.333333 0.634783
+opacity 0.5 0.53913
+opacity 0.666667 0.365217
+opacity 0.833333 0.173913
+opacity 1 0.0347826
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 712.353
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 37.8271
+size 0.166667 313.965
+size 0.333333 389.619
+size 0.5 419.881
+size 0.666667 427.446
+size 0.833333 431.229
+size 1 435.012
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.780392
+alpha 0.333333 0.631373
+alpha 0.5 0.537255
+alpha 0.666667 0.364706
+alpha 0.833333 0.172549
+alpha 1 0.0313725
+start 0 animate midline metadata/effects/spells/shield_charge_003/circle_aoe.ao
+bone midline aux_mid aux_line
+end
+emitter
+source metadata/particles/shield_charge_003/circle_midline.pet
+index 1
+material Art/particles/distortion/fat_shimmer.mat
+texture fat_shimmer.png
+texture_game Art/particles/distortion/fat_shimmer.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 1
+lifetime 0.4
+infinite 0
+rate 0 10
+rate 0.166667 10
+rate 0.333333 10
+rate 0.5 10
+rate 0.666667 10
+rate 0.833333 10
+rate 1 10
+opacity 0 0.2
+opacity 0.166667 0.2
+opacity 0.333333 0.170435
+opacity 0.5 0.104348
+opacity 0.666667 0.0452174
+opacity 0.833333 0.0121739
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 148.167
+size 0.333333 264.297
+size 0.5 372.419
+size 0.666667 440.495
+size 0.833333 452.509
+size 1 460.518
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0
+alpha 0.166667 0.2
+alpha 0.333333 0.129412
+alpha 0.5 0.0784314
+alpha 0.666667 0.0431373
+alpha 0.833333 0.0117647
+alpha 1 0
+start 0 animate midline metadata/effects/spells/shield_charge_003/circle_aoe.ao
+bone midline aux_mid aux_line
+end
+emitter
+source metadata/particles/shield_charge_003/circle_midline.pet
+index 2
+material Art/particles/shield_charge_003/fx/shockwave_ring_dust.mat
+texture shockwave_ring_dust_dxt3.png
+texture_game Art/particles/monster_particles/League_Blight/Tower_Skills/stun_cascade/shockwave_ring_dust_DXT3.dds
+graph BasicColour
+graph DarkenTex_ByAlpha
+graph MuddleTex_ByAlpha
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.5
+flip_x 0
+flip_y 0
+emit_scale 0 0.713043
+emit_scale 0.166667 0.713043
+emit_scale 0.333333 0.713043
+emit_scale 0.5 0.713043
+emit_scale 0.666667 0.713043
+emit_scale 0.833333 0.713043
+emit_scale 1 0.713043
+spread 0 1
+lifetime 0.7
+infinite 0
+rate 0 216.52
+rate 0.166667 216.52
+rate 0.333333 216.52
+rate 0.5 216.52
+rate 0.666667 216.52
+rate 0.833333 216.52
+rate 1 216.52
+opacity 0 1
+opacity 0.166667 0.921739
+opacity 0.333333 0.73913
+opacity 0.5 0.521739
+opacity 0.666667 0.321739
+opacity 0.833333 0.121739
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 3.91304
+speed_up 0.166667 3.91304
+speed_up 0.333333 3.91304
+speed_up 0.5 3.91304
+speed_up 0.666667 3.91304
+speed_up 0.833333 3.91304
+speed_up 1 3.91304
+speed_up_variance 0
+size 0 280.11
+size 0.166667 475.954
+size 0.333333 514.523
+size 0.5 536.378
+size 0.666667 547.949
+size 0.833333 547.949
+size 1 547.949
+size_variance 33.8509
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.921569
+alpha 0.333333 0.737255
+alpha 0.5 0.521569
+alpha 0.666667 0.321569
+alpha 0.833333 0.121569
+alpha 1 0
+start 0 animate midline metadata/effects/spells/shield_charge_003/circle_aoe.ao
+bone midline aux_mid aux_line
+end
+emitter
+source metadata/particles/shield_charge_003/kickup_dust.pet
+index 0
+material Art/particles/shield_charge_003/fx/blur_dust.mat
+texture blur_dust_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/blur_dust_DXT5.dds
+tint 0.5217 0.4224 0.323
+graph BasicColour
+graph Col_SmoothStep
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph SoftAlphaParticle
+graph MuddleTex_WS
+graph Ambient
+type CircleEmitter
+frames 1 1
+blend DownScaledAlphaBlend
+rotation_lock 0
+stretch 0 0
+stretch 0.166667 0.765217
+stretch 0.333333 0.93913
+stretch 0.5 1
+stretch 0.666667 1.04348
+stretch 0.833333 1.07826
+stretch 1 1.07826
+stretch_variance 0.147826
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.6
+infinite 0
+rate 0 2282.61
+rate 0.166667 2282.61
+rate 0.333333 2282.61
+rate 0.5 2282.61
+rate 0.666667 2282.61
+rate 0.833333 2282.61
+rate 1 2282.61
+opacity 0 1
+opacity 0.166667 0.713043
+opacity 0.333333 0.513044
+opacity 0.5 0.330435
+opacity 0.666667 0.191304
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 921.739
+speed 0.166667 296.56
+speed 0.333333 86.9565
+speed 0.5 17.7095
+speed 0.666667 17.7095
+speed 0.833333 17.7095
+speed 1 17.7095
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 51.5262
+size 0.166667 51.5262
+size 0.333333 51.5262
+size 0.5 51.5262
+size 0.666667 51.5262
+size 0.833333 51.5262
+size 1 51.5262
+size_variance 23.2231
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.608696
+emitter_duration 0.03
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.709804
+alpha 0.333333 0.509804
+alpha 0.5 0.329412
+alpha 0.666667 0.188235
+alpha 0.833333 0.0666667
+alpha 1 0
+start 0 animate circle metadata/effects/spells/shield_charge_003/kickup.ao
+bone circle aux_circle1 aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/kickup_dust.pet
+index 1
+material Art/particles/shield_charge_003/fx/darkdust.mat
+texture darkdust_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/darkdust_DXT5.dds
+tint 0.4845 0.3478 0.1615
+graph BasicColour
+graph Col_RGB_Mult
+graph DarkenTex
+type CircleEmitter
+frames 1 1
+blend AlphaTestNoGI
+rotation_lock 0
+stretch 0 0
+stretch 0.166667 0.765217
+stretch 0.333333 0.93913
+stretch 0.5 1
+stretch 0.666667 1.04348
+stretch 0.833333 1.07826
+stretch 1 1.07826
+stretch_variance 0.147826
+face NoLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 811.665
+gravity 0.166667 -1637.57
+gravity 0.333333 -1637.57
+gravity 0.5 -1637.57
+gravity 0.666667 -1637.57
+gravity 0.833333 -1637.57
+gravity 1 -1637.57
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0
+lifetime 0.6
+infinite 0
+rate 0 2282.61
+rate 0.166667 2282.61
+rate 0.333333 2282.61
+rate 0.5 2282.61
+rate 0.666667 2282.61
+rate 0.833333 2282.61
+rate 1 2282.61
+opacity 0 1
+opacity 0.166667 0.713043
+opacity 0.333333 0.513044
+opacity 0.5 0.330435
+opacity 0.666667 0.191304
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 1484.94
+speed 0.166667 148.663
+speed 0.333333 56.1058
+speed 0.5 17.7095
+speed 0.666667 17.7095
+speed 0.833333 17.7095
+speed 1 17.7095
+speed_variance 128.426
+speed_up 0 259.322
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 93.5038
+size 0.166667 93.5038
+size 0.333333 93.5038
+size 0.5 93.5038
+size 0.666667 93.5038
+size 0.833333 93.5038
+size 1 93.5038
+size_variance 58.9974
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.608696
+emitter_duration 0.03
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.709804
+alpha 0.333333 0.509804
+alpha 0.5 0.329412
+alpha 0.666667 0.188235
+alpha 0.833333 0.0666667
+alpha 1 0
+start 0 animate circle metadata/effects/spells/shield_charge_003/kickup.ao
+bone circle aux_circle1 aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/kickup_dust.pet
+index 2
+material Art/particles/shield_charge_003/fx/blur_dust.mat
+texture blur_dust_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/blur_dust_DXT5.dds
+tint 0.5217 0.4224 0.323
+graph BasicColour
+graph Col_SmoothStep
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph SoftAlphaParticle
+graph MuddleTex_WS
+graph Ambient
+type CircleEmitter
+frames 1 1
+blend Multiplicitive
+rotation_lock 0
+stretch 0 0
+stretch 0.166667 0.765217
+stretch 0.333333 0.93913
+stretch 0.5 1
+stretch 0.666667 1.04348
+stretch 0.833333 1.07826
+stretch 1 1.07826
+stretch_variance 0.147826
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+emit_scale 0 1.52941
+emit_scale 0.166667 1.52941
+emit_scale 0.333333 1.52941
+emit_scale 0.5 1.52941
+emit_scale 0.666667 1.52941
+emit_scale 0.833333 1.52941
+emit_scale 1 1.52941
+spread 0 0
+lifetime 0.6
+infinite 0
+rate 0 2282.61
+rate 0.166667 2282.61
+rate 0.333333 2282.61
+rate 0.5 2282.61
+rate 0.666667 2282.61
+rate 0.833333 2282.61
+rate 1 2282.61
+opacity 0 1
+opacity 0.166667 0.713043
+opacity 0.333333 0.513044
+opacity 0.5 0.330435
+opacity 0.666667 0.191304
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 649.225
+speed 0.166667 152.287
+speed 0.333333 50.8089
+speed 0.5 28.2272
+speed 0.666667 17.7095
+speed 0.833333 17.7095
+speed 1 17.7095
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 83.4579
+size 0.166667 83.4579
+size 0.333333 83.4579
+size 0.5 83.4579
+size 0.666667 83.4579
+size 0.833333 83.4579
+size 1 83.4579
+size_variance 33.1935
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.608696
+emitter_duration 0.03
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.709804
+alpha 0.333333 0.509804
+alpha 0.5 0.329412
+alpha 0.666667 0.188235
+alpha 0.833333 0.0666667
+alpha 1 0
+start 0 animate circle metadata/effects/spells/shield_charge_003/kickup.ao
+bone circle aux_circle1 aux_midcircle aux_circle2
+end
+emitter
+source metadata/particles/shield_charge_003/travel_dust.pet
+index 0
+material Art/particles/shield_charge_003/fx/blur_dust.mat
+texture blur_dust_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/blur_dust_DXT5.dds
+tint 0.5217 0.4224 0.323
+graph BasicColour
+graph Col_SmoothStep
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph SoftAlphaParticle
+graph MuddleTex_WS
+graph Ambient
+type PointEmitter
+frames 1 1
+blend DownScaledAlphaBlend
+rotation_lock 1
+stretch 0 2.07833
+stretch 0.166667 2.07833
+stretch 0.333333 2.07833
+stretch 0.5 2.07833
+stretch 0.666667 2.07833
+stretch 0.833333 2.07833
+stretch 1 2.07833
+stretch_variance 0.29861
+face FaceCamera
+offset 0.6 -0.3
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 3.91304
+gravity 0.166667 3.91304
+gravity 0.333333 3.91304
+gravity 0.5 3.91304
+gravity 0.666667 3.91304
+gravity 0.833333 3.91304
+gravity 1 3.91304
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+emit_scale 0 0.504348
+emit_scale 0.166667 0.6
+emit_scale 0.333333 0.695652
+emit_scale 0.5 0.791304
+emit_scale 0.666667 0.86087
+emit_scale 0.833333 0.956522
+emit_scale 1 1
+spread 0 0.785398
+lifetime 0.6
+infinite 0
+rate 0 856.087
+rate 0.166667 856.087
+rate 0.333333 856.087
+rate 0.5 856.087
+rate 0.666667 856.087
+rate 0.833333 856.087
+rate 1 856.087
+opacity 0 1
+opacity 0.166667 0.713043
+opacity 0.333333 0.513044
+opacity 0.5 0.330435
+opacity 0.666667 0.191304
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 -905.012
+speed 0.166667 -144.277
+speed 0.333333 -65.5806
+speed 0.5 -39.3483
+speed 0.666667 -39.3483
+speed 0.833333 -39.3483
+speed 1 -39.3483
+speed_variance 31.4787
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 15.2338
+size 0.166667 27.7793
+size 0.333333 30.0196
+size 0.5 31.3638
+size 0.666667 33.156
+size 0.833333 34.5001
+size 1 35.3963
+size_variance 23.2231
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.08
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.709804
+alpha 0.333333 0.509804
+alpha 0.5 0.329412
+alpha 0.666667 0.188235
+alpha 0.833333 0.0666667
+alpha 1 0
+start 0 animate travel metadata/effects/spells/shield_charge_003/kickup.ao
+bone travel aux_front root
+end
+emitter
+source metadata/particles/shield_charge_003/travel_dust.pet
+index 1
+material Art/particles/shield_charge_003/fx/blur_dust.mat
+texture blur_dust_dxt5.png
+texture_game Art/particles/shield_charge_003/fx/blur_dust_DXT5.dds
+tint 0.5217 0.4224 0.323
+graph BasicColour
+graph Col_SmoothStep
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph SoftAlphaParticle
+graph MuddleTex_WS
+graph Ambient
+type PointEmitter
+frames 1 1
+blend Multiplicitive
+rotation_lock 1
+stretch 0 2.07833
+stretch 0.166667 2.07833
+stretch 0.333333 2.07833
+stretch 0.5 2.07833
+stretch 0.666667 2.07833
+stretch 0.833333 2.07833
+stretch 1 2.07833
+stretch_variance 0.29861
+face FaceCamera
+offset 0.6 -0.3
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 3.91304
+gravity 0.166667 3.91304
+gravity 0.333333 3.91304
+gravity 0.5 3.91304
+gravity 0.666667 3.91304
+gravity 0.833333 3.91304
+gravity 1 3.91304
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.3
+flip_x 1
+flip_y 1
+emit_scale 0 0.504348
+emit_scale 0.166667 0.6
+emit_scale 0.333333 0.695652
+emit_scale 0.5 0.791304
+emit_scale 0.666667 0.86087
+emit_scale 0.833333 0.956522
+emit_scale 1 1
+spread 0 0.785398
+lifetime 0.6
+infinite 0
+rate 0 1102.21
+rate 0.166667 1102.21
+rate 0.333333 1102.21
+rate 0.5 1102.21
+rate 0.666667 1102.21
+rate 0.833333 1102.21
+rate 1 1102.21
+opacity 0 1
+opacity 0.166667 0.713043
+opacity 0.333333 0.513044
+opacity 0.5 0.330435
+opacity 0.666667 0.191304
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 -905.012
+speed 0.166667 -144.277
+speed 0.333333 -65.5806
+speed 0.5 -39.3483
+speed 0.666667 -39.3483
+speed 0.833333 -39.3483
+speed 1 -39.3483
+speed_variance 31.4787
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 61.6279
+size 0.166667 74.1734
+size 0.333333 76.4137
+size 0.5 77.7578
+size 0.666667 79.55
+size 0.833333 80.8942
+size 1 81.7903
+size_variance 23.2231
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.08
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.709804
+alpha 0.333333 0.509804
+alpha 0.5 0.329412
+alpha 0.666667 0.188235
+alpha 0.833333 0.0666667
+alpha 1 0
+start 0 animate travel metadata/effects/spells/shield_charge_003/kickup.ao
+bone travel aux_front root
+end

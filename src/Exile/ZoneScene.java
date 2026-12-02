@@ -445,6 +445,8 @@ public class ZoneScene extends Scene {
     private Leap leap;
     // The jump's takeoff effect, ended by its landing (SkillEffects.addLeapSlam); the look only.
     private ParticlePlayer.Play leapTakeoff;
+    // The charge's dash effect, moved with the feet and stopped when the charge ends; the look only.
+    private ParticlePlayer.Play chargeDashPlay;
     private int leapsRefused;
     private List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
     private List<SkillEffects.Wave> lastWaves = List.of();
@@ -3259,6 +3261,10 @@ public class ZoneScene extends Scene {
         double toY = camera.toWorldY(mouse.getY());
         double speed = player.getSpeed() * (1 + stats.chargeSpeedBonus / 100);
         Dash dash = new Dash(player.getFeetX(), player.getFeetY(), toX, toY, length, speed);
+        // The game's charge effect (shield_charge_003) at the player's feet as the run starts (spec 091); the look
+        // only.
+        chargeDashPlay = effects.addChargeDash(player.getFeetX(), player.getFeetY(), Math.atan2(dash.getDirectionY(),
+                dash.getDirectionX()));
         player.startDash(dash);
         chargeSkill = skill;
         chargeStats = stats;
@@ -3307,6 +3313,10 @@ public class ZoneScene extends Scene {
         if (!dash.isOver()) {
             dash.take(player, step);
             charge.runUpdates += player.getState() == Creature.State.WALK ? 1 : 0;
+            // The dash part's emitters follow the feet.
+            if (chargeDashPlay != null) {
+                chargeDashPlay.moveTo(player.getFeetX(), player.getFeetY());
+            }
         }
         if (dash.isOver()) {
             finishCharge(true);
@@ -3367,9 +3377,13 @@ public class ZoneScene extends Scene {
         player.endDash();
         charge.endX = player.getFeetX();
         charge.endY = player.getFeetY();
+        double radius = GemType.CHARGE_SLAM_RADIUS * Math.sqrt(chargeStats.areaMultiplier);
+        // The dash part stops emitting; with the slam, the file's end part plays here (or the old flash when the
+        // effect is off).
+        effects.addChargeEnd(player.getFeetX(), player.getFeetY(), radius, Math.atan2(dash.getDirectionY(),
+                dash.getDirectionX()), slam, chargeDashPlay);
+        chargeDashPlay = null;
         if (slam) {
-            double radius = GemType.CHARGE_SLAM_RADIUS * Math.sqrt(chargeStats.areaMultiplier);
-            effects.addFlash(player.getFeetX(), player.getFeetY(), radius, 0, Math.PI);
             for (Monster monster : instance.getMonsters()) {
                 if (!monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
                         monster.getFeetY() - player.getFeetY()) <= radius) {

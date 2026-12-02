@@ -1363,6 +1363,8 @@ public final class ParticlePlayer {
     // second), and their ages at death against the lifetimes rolled for them.
     public static final class Measured {
         public int born;
+        // Due but not born: the play's shared Budget was full.
+        public int skipped;
         public int bornFirstSecond;
         public int died;
         public double ageAtDeathSum;
@@ -1384,10 +1386,57 @@ public final class ParticlePlayer {
         return Math.max(0, s.size.at(share) + p.sizeRoll) * s.emitScale.at(0);
     }
 
+    // A cap on the live particles of the plays that share it (several effects of one skill at once): a particle due
+    // when the cap is reached is not born (counted as skipped), so the file's rates stay as they are and a single
+    // effect, under the cap, plays all of them.
+    public static final class Budget {
+        private final int most;
+        private int live;
+        private int skipped;
+        private int peak;
+
+        public Budget(int most) {
+            this.most = most;
+        }
+
+        // Room for one more: taken, or false when the cap is reached.
+        boolean take() {
+            if (live >= most) {
+                skipped++;
+                return false;
+            }
+            live++;
+            peak = Math.max(peak, live);
+            return true;
+        }
+
+        void give() {
+            live--;
+        }
+
+        public int getMost() {
+            return most;
+        }
+
+        public int getLive() {
+            return live;
+        }
+
+        public int getSkipped() {
+            return skipped;
+        }
+
+        public int getPeak() {
+            return peak;
+        }
+    }
+
     // One play of a phase at a place and a direction.
     public static final class Play {
         private final Phase phase;
         private final Random random;
+        // The cap it shares with other plays (null: none).
+        private Budget budget;
         private double x;
         private double y;
         private final double dirX;
@@ -1432,6 +1481,11 @@ public final class ParticlePlayer {
             }
             this.x = x;
             this.y = y;
+        }
+
+        // Shares a cap on live particles with the other plays given the same budget (set before its first update).
+        public void setBudget(Budget budget) {
+            this.budget = budget;
         }
 
         // The emitters stop (the Fireball ended); what was spawned lives its life out.
@@ -1552,6 +1606,9 @@ public final class ParticlePlayer {
                     m.deathSizeSum += unitSize(particle);
                     m.deathShareSum += Math.min(1, particle.age / particle.lifetime);
                     particles.remove(i);
+                    if (budget != null) {
+                        budget.give();
+                    }
                     continue;
                 }
                 move(particle, dt);
@@ -1611,6 +1668,12 @@ public final class ParticlePlayer {
             int due = (int) Math.floor(emitted[s] + 0.5) - bornCount[s];
             Measured m = measured.get(source);
             for (int i = 0; i < due; i++) {
+                if (budget != null && !budget.take()) {
+                    // Over the shared cap: counted as due, not born (no later catch-up burst).
+                    bornCount[s]++;
+                    m.skipped++;
+                    continue;
+                }
                 Live born = spawn(source);
                 particles.add(born);
                 m.birthSizeSum += unitSize(born);
