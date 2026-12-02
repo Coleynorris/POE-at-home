@@ -676,6 +676,19 @@ public class SkillEffects {
         return lastSlam;
     }
 
+    // The slams playing and their live particles, all together.
+    public int countSlams() {
+        return slams.size();
+    }
+
+    public int countSlamParticles() {
+        int live = 0;
+        for (GroundSlamArt.Slam slam : slams) {
+            live += slam.countLive();
+        }
+        return live;
+    }
+
     public boolean isStrikeImpactPlaying() {
         return !impacts.isEmpty();
     }
