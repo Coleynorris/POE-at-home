@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
-// magma bursts). The player's Fireball, Molten Strike, Leap Slam's and Shield Charge's effects are
-// played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt,
-// ShieldChargeArt); the others keep placeholder
+// magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's and the warcries'
+// effects are played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt,
+// ShieldChargeArt, WarcryArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -73,6 +73,13 @@ public class SkillEffects {
     // it, and the particles past it are not born. A cap for drawing speed, not a number of the effect.
     static final int CHARGE_PARTICLE_BUDGET = 599;
     private final ParticlePlayer.Budget chargeBudget = new ParticlePlayer.Budget(CHARGE_PARTICLE_BUDGET);
+
+    // The warcries' cast effects (WarcryArt, one per warcry): the plays going on and the newest (kept after it
+    // ends). Seeded as the others (nextPlaySeed).
+    private final WarcryArt enduringArt = WarcryArt.get(GemType.ENDURING_CRY);
+    private final WarcryArt intimidatingArt = WarcryArt.get(GemType.INTIMIDATING_CRY);
+    private final List<ParticlePlayer.Play> warcryPlays = new ArrayList<>();
+    private ParticlePlayer.Play lastWarcryCast;
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -491,8 +498,9 @@ public class SkillEffects {
         return splashRings.size();
     }
 
-    // A warcry's ring on the ground at the end of its cast: a faint disc of the skill's colour with a
-    // bright rim at the warcry's radius, fading out over about 400 ms (placeholder look until F17).
+    // A warcry's old ring on the ground at the end of its cast: a faint disc of the skill's colour with a
+    // bright rim at the warcry's radius, fading out over about 400 ms. Drawn only when the game's cast effect
+    // (WarcryArt) is switched off or its file gives the cast nothing to draw (addWarcryCast).
     private record WarcryRing(double x, double y, double radius, Color colour, int[] left) {
     }
 
@@ -901,6 +909,51 @@ public class SkillEffects {
         return chargeArt;
     }
 
+    // A warcry let out at the player's feet (x, y): the file's cast effect (WarcryArt) plays there, or, when it is
+    // switched off or its file gives the cast nothing to draw, the old ring of `radius` in `ringColour`. The cast
+    // ends in ZoneScene.updateAttack, before this update's update(): the play takes its first update there, so the
+    // first frame shows its first particles. The play, or null for the ring.
+    public ParticlePlayer.Play addWarcryCast(GemType type, double x, double y, double radius, Color ringColour) {
+        WarcryArt art = warcryArt(type);
+        if (!art.playsCast()) {
+            addWarcryRing(x, y, radius, ringColour);
+            return null;
+        }
+        lastWarcryCast = art.start(x, y, nextPlaySeed());
+        warcryPlays.add(lastWarcryCast);
+        return lastWarcryCast;
+    }
+
+    public WarcryArt warcryArt(GemType type) {
+        return type == GemType.INTIMIDATING_CRY ? intimidatingArt : enduringArt;
+    }
+
+    // Test hooks: the newest warcry cast played (kept after it ends), the plays going on, their live particles,
+    // where each is drawn now (oldest play first).
+    public ParticlePlayer.Play getLastWarcryCast() {
+        return lastWarcryCast;
+    }
+
+    public int countWarcryPlays() {
+        return warcryPlays.size();
+    }
+
+    public int countWarcryParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : warcryPlays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    public List<double[]> warcryPositions() {
+        List<double[]> at = new ArrayList<>();
+        for (ParticlePlayer.Play play : warcryPlays) {
+            at.addAll(play.positions());
+        }
+        return at;
+    }
+
     public int countFlashes() {
         return flashes.size();
     }
@@ -1199,6 +1252,7 @@ public class SkillEffects {
         updatePlays(fireballFading);
         updatePlays(leapPlays);
         updatePlays(chargePlays);
+        updatePlays(warcryPlays);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -1386,6 +1440,10 @@ public class SkillEffects {
         }
         // Shield Charge's effects facing the camera (its dust, flash and sparks), over the creatures.
         for (ParticlePlayer.Play play : chargePlays) {
+            play.draw(canvas, false);
+        }
+        // The warcries' camera-facing parts (none in the cast of either file today), over the creatures.
+        for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, false);
         }
         drawMarks(canvas);
@@ -1577,6 +1635,10 @@ public class SkillEffects {
         }
         // Shield Charge's flat (XYLock) parts, under the creatures.
         for (ParticlePlayer.Play play : chargePlays) {
+            play.draw(canvas, true);
+        }
+        // The warcries' flat (XYLock) shock wave, under the creatures.
+        for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, true);
         }
         for (Burst b : bursts) {

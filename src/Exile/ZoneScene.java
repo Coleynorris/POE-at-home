@@ -420,8 +420,9 @@ public class ZoneScene extends Scene {
     private boolean lastTotemRefused;
     // Flamewood: the last Avenging Flames launched in this zone (test hook; one per second at most per totem).
     private final List<SkillEffects.AvengingFlame> avengingFlames = new java.util.ArrayList<>();
-    // Warcries: what the last one did at the end of its cast (a test hook), how many ended, and the
-    // ring's colours on the ground (the skill's colour: warm for Enduring Cry, red for Intimidating Cry).
+    // Warcries: what the last one did at the end of its cast (a test hook), how many ended, and the old
+    // ring's colours (warm for Enduring Cry, red for Intimidating Cry: a guess), drawn only when the game's
+    // cast effect (WarcryArt) is switched off.
     private Player.WarcryUse lastWarcry;
     private int warcriesCast;
     private static final Color ENDURING_RING = new Color(255, 190, 90);
@@ -2759,7 +2760,8 @@ public class ZoneScene extends Scene {
         if (pendingSkill.getType().isWarcry()) {
             lastWarcry = player.applyWarcry(pendingSkill.getGem(), instance.getMonsters());
             warcriesCast++;
-            effects.addWarcryRing(player.getFeetX(), player.getFeetY(), Warcry.RADIUS,
+            // The game's cast effect at the feet (spec 092), or the old ring when it is off; the look only.
+            effects.addWarcryCast(pendingSkill.getType(), player.getFeetX(), player.getFeetY(), Warcry.RADIUS,
                     pendingSkill.getType() == GemType.INTIMIDATING_CRY ? INTIMIDATING_RING : ENDURING_RING);
         } else {
             lastTotem = player.placeTotem(pendingSkill.getGem(), totemX, totemY);

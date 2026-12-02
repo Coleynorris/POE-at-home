@@ -1,0 +1,885 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill intimidatingcry
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+note miscanimated r1873 IntimidatingCry
+visited ao metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+visited pet metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+visited pet metadata/particles/warcries/intimidating_cry/weapon_buff.pet
+visited mat art/particles/distortion/caustics.mat
+visited mat art/particles/warcries/intimidating_cry/fire_flare_5x5.mat
+visited mat art/particles/warcries/intimidating_cry/hires_shockwave.mat
+visited mat art/particles/warcries/intimidating_cry/hires_shockwave_slow.mat
+visited mat art/particles/warcries/intimidating_cry/scale_shockwave.mat
+visited mat art/particles/warcries/intimidating_cry/scream_shockwave.mat
+visited mat art/particles/warcries/intimidating_cry/sparkling.mat
+count emitters 8
+count trails 0
+count raw 56
+count mesh 5
+count distortion 1
+count unknown_curve 0
+count epk_unread 0
+count textures_named 6
+count textures_found 6
+
+emitter
+source metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+index 0
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 0.156522
+stretch 0.166667 0.156522
+stretch 0.333333 0.156522
+stretch 0.5 0.156522
+stretch 0.666667 0.156522
+stretch 0.833333 0.156522
+stretch 1 0.156522
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000101000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+emit_scale 0 1.17778
+emit_scale 0.166667 1.17778
+emit_scale 0.333333 1.17778
+emit_scale 0.5 1.17778
+emit_scale 0.666667 1.17778
+emit_scale 0.833333 1.17778
+emit_scale 1 1.17778
+spread 0 0
+lifetime 0.65
+infinite 0
+rate 0 10
+rate 0.166667 10
+rate 0.333333 10
+rate 0.5 10
+rate 0.666667 10
+rate 0.833333 10
+rate 1 10
+opacity 0 1
+opacity 0.166667 0.294118
+opacity 0.333333 0.176471
+opacity 0.5 0.0784314
+opacity 0.666667 0.0313726
+opacity 0.833333 0.00784314
+opacity 1 0
+speed 0 0.086956
+speed 0.166667 0.086956
+speed 0.333333 0.086956
+speed 0.5 0.086956
+speed 0.666667 0.086956
+speed 0.833333 0.086956
+speed 1 0.086956
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 1.84339
+size 0.333333 3.58254
+size 0.5 3.82608
+size 0.666667 3.89564
+size 0.833333 3.9652
+size 1 4.00007
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.294118
+alpha 0.333333 0.176471
+alpha 0.5 0.0784314
+alpha 0.666667 0.0313725
+alpha 0.833333 0.00784314
+alpha 1 0
+start 0 warcry_instant line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+index 1
+material Art/particles/warcries/intimidating_cry/scream_shockwave.mat
+texture scream_shockwave_uncompressed.png
+texture_game Art/particles/warcries/intimidating_cry/scream_shockwave_Uncompressed.dds
+tint 5 0.4 0.25
+graph BasicColour
+graph DisableLighting
+graph LuminanceAlpha
+graph Alpha_SmoothstepFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlphaPreLight
+graph DarkenTex_ByAlphaPreLight
+graph AddGrittyness_Albedo
+graph HDR
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+emit_scale 0 1.12456
+emit_scale 0.166667 1.12456
+emit_scale 0.333333 1.12456
+emit_scale 0.5 1.12456
+emit_scale 0.666667 1.12456
+emit_scale 0.833333 1.12456
+emit_scale 1 1.12456
+spread 0 0
+lifetime 0.65
+infinite 0
+rate 0 245.043
+rate 0.166667 245.043
+rate 0.333333 245.043
+rate 0.5 245.043
+rate 0.666667 245.043
+rate 0.833333 245.043
+rate 1 245.043
+opacity 0 1
+opacity 0.166667 0.941177
+opacity 0.333333 0.768628
+opacity 0.5 0.639216
+opacity 0.666667 0.54902
+opacity 0.833333 0.501961
+opacity 1 0.466667
+speed 0 0.086956
+speed 0.166667 0.086956
+speed 0.333333 0.086956
+speed 0.5 0.086956
+speed 0.666667 0.086956
+speed 0.833333 0.086956
+speed 1 0.086956
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 219.871
+size 0.166667 423.194
+size 0.333333 580.76
+size 0.5 663.297
+size 0.666667 712.297
+size 0.833333 746.597
+size 1 780.898
+size_variance 85.78
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.941176
+alpha 0.333333 0.768627
+alpha 0.5 0.639216
+alpha 0.666667 0.54902
+alpha 0.833333 0.501961
+alpha 1 0.466667
+start 0 warcry_instant line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+index 2
+material Art/particles/warcries/intimidating_cry/hires_shockwave.mat
+texture intimidating_cry_hires_shockwave_uncompressed.png
+texture_game Art/particles/warcries/intimidating_cry/hires_shockwave_Uncompressed.dds
+graph BasicColour
+graph DisableLighting
+graph ScaleMoveUV
+graph LuminanceAlpha
+graph Alpha_SmoothstepFade
+graph VTX_Cleaves
+graph MuddleTex_ByAlpha
+graph Col_RGB_Mult
+graph GlowAlpha
+graph Emissive_ByAlpha
+graph HDR
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+blend Addablend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+emit_scale 0 0.933333
+emit_scale 0.166667 0.933333
+emit_scale 0.333333 0.933333
+emit_scale 0.5 0.933333
+emit_scale 0.666667 0.933333
+emit_scale 0.833333 0.933333
+emit_scale 1 0.933333
+spread 0 0
+lifetime 0.6
+infinite 0
+rate 0 10
+rate 0.166667 10
+rate 0.333333 10
+rate 0.5 10
+rate 0.666667 10
+rate 0.833333 10
+rate 1 10
+opacity 0 1
+opacity 0.166667 0.603922
+opacity 0.333333 0.4
+opacity 0.5 0.313726
+opacity 0.666667 0.239216
+opacity 0.833333 0.176471
+opacity 1 0.121569
+speed 0 0.26087
+speed 0.166667 0.26087
+speed 0.333333 0.26087
+speed 0.5 0.26087
+speed 0.666667 0.26087
+speed 0.833333 0.26087
+speed 1 0.26087
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 2.46602
+size 0.166667 2.93694
+size 0.333333 3.35326
+size 0.5 3.44199
+size 0.666667 3.50851
+size 0.833333 3.54284
+size 1 3.56483
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.603922
+alpha 0.333333 0.4
+alpha 0.5 0.313725
+alpha 0.666667 0.239216
+alpha 0.833333 0.176471
+alpha 1 0.121569
+start 0 warcry_instant line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+index 3
+material Art/particles/warcries/intimidating_cry/hires_shockwave_slow.mat
+texture hires_shockwave_uncompressed.png
+texture_game Art/particles/warcries/infernal_cry/hires_shockwave_Uncompressed.dds
+tint 0.25 5 5
+graph BasicColour
+graph DisableLighting
+graph ScaleMoveUV
+graph LuminanceAlpha
+graph Alpha_SmoothstepFade
+graph VTX_Cleaves
+graph MuddleTex_ByAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlphaPreLight
+graph DarkenTex_ByAlphaPreLight
+graph AddGrittyness_Albedo
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+blend Subtractive
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Rotate
+emit_scale 0 0.913043
+emit_scale 0.166667 0.913043
+emit_scale 0.333333 0.913043
+emit_scale 0.5 0.913043
+emit_scale 0.666667 0.913043
+emit_scale 0.833333 0.913043
+emit_scale 1 0.913043
+spread 0 0.0628319
+lifetime 0.75
+infinite 0
+rate 0 13.3738
+rate 0.166667 13.3738
+rate 0.333333 13.3738
+rate 0.5 13.3738
+rate 0.666667 13.3738
+rate 0.833333 13.3738
+rate 1 13.3738
+opacity 0 1
+opacity 0.166667 0.603922
+opacity 0.333333 0.4
+opacity 0.5 0.239216
+opacity 0.666667 0.129412
+opacity 0.833333 0.0431373
+opacity 1 0
+speed 0 0.26087
+speed 0.166667 0.26087
+speed 0.333333 0.26087
+speed 0.5 0.26087
+speed 0.666667 0.26087
+speed 0.833333 0.26087
+speed 1 0.26087
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 1.63472
+size 0.166667 2.53916
+size 0.333333 3.44342
+size 0.5 3.61741
+size 0.666667 3.75652
+size 0.833333 3.82608
+size 1 3.89564
+size_variance 0.101626
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.347826
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.603922
+alpha 0.333333 0.4
+alpha 0.5 0.239216
+alpha 0.666667 0.129412
+alpha 0.833333 0.0431373
+alpha 1 0
+start 0 warcry_instant line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+index 4
+material Art/particles/warcries/intimidating_cry/hires_shockwave_slow.mat
+texture hires_shockwave_uncompressed.png
+texture_game Art/particles/warcries/infernal_cry/hires_shockwave_Uncompressed.dds
+tint 0.25 5 5
+graph BasicColour
+graph DisableLighting
+graph ScaleMoveUV
+graph LuminanceAlpha
+graph Alpha_SmoothstepFade
+graph VTX_Cleaves
+graph MuddleTex_ByAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlphaPreLight
+graph DarkenTex_ByAlphaPreLight
+graph AddGrittyness_Albedo
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+blend Multiplicitive
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+emit_scale 0 0.869565
+emit_scale 0.166667 0.869565
+emit_scale 0.333333 0.869565
+emit_scale 0.5 0.869565
+emit_scale 0.666667 0.869565
+emit_scale 0.833333 0.869565
+emit_scale 1 0.869565
+spread 0 0.0628319
+lifetime 0.5
+infinite 0
+rate 0 329.4
+rate 0.166667 329.4
+rate 0.333333 329.4
+rate 0.5 329.4
+rate 0.666667 329.4
+rate 0.833333 329.4
+rate 1 329.4
+opacity 0 0.901961
+opacity 0.166667 0.384314
+opacity 0.333333 0.266667
+opacity 0.5 0.164706
+opacity 0.666667 0.101961
+opacity 0.833333 0.0431373
+opacity 1 0
+speed 0 0.26087
+speed 0.166667 0.26087
+speed 0.333333 0.26087
+speed 0.5 0.26087
+speed 0.666667 0.26087
+speed 0.833333 0.26087
+speed 1 0.26087
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 1.63478
+size 0.166667 2.53912
+size 0.333333 3.44347
+size 0.5 3.61738
+size 0.666667 3.75651
+size 0.833333 3.82608
+size 1 3.89565
+size_variance 0.169376
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.347826
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.901961
+alpha 0.166667 0.384314
+alpha 0.333333 0.266667
+alpha 0.5 0.164706
+alpha 0.666667 0.101961
+alpha 0.833333 0.0431373
+alpha 1 0
+start 0 warcry_instant line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/intimidating_cry.pet
+index 5
+material Art/particles/warcries/intimidating_cry/scale_shockwave.mat
+texture hires_shockwave_uncompressed.png
+texture_game Art/particles/warcries/infernal_cry/hires_shockwave_Uncompressed.dds
+tint 6 0 0
+graph BasicColour
+graph DisableLighting
+graph ScaleMoveUV
+graph LuminanceAlpha
+graph Alpha_SmoothstepFade
+graph VTX_Cleaves
+graph MuddleTex_ByAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlphaPreLight
+graph DarkenTex_ByAlphaPreLight
+graph AddGrittyness_Albedo
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000101000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+emit_scale 0 1.37778
+emit_scale 0.166667 1.37778
+emit_scale 0.333333 1.37778
+emit_scale 0.5 1.37778
+emit_scale 0.666667 1.37778
+emit_scale 0.833333 1.37778
+emit_scale 1 1.37778
+spread 0 0.0628319
+lifetime 0.7
+infinite 0
+rate 0 400
+rate 0.166667 400
+rate 0.333333 400
+rate 0.5 400
+rate 0.666667 400
+rate 0.833333 400
+rate 1 400
+opacity 0 0.184314
+opacity 0.166667 0.556863
+opacity 0.333333 0.411765
+opacity 0.5 0.309804
+opacity 0.666667 0.227451
+opacity 0.833333 0.176471
+opacity 1 0.129412
+speed 0 0.26087
+speed 0.166667 0.26087
+speed 0.333333 0.26087
+speed 0.5 0.26087
+speed 0.666667 0.26087
+speed 0.833333 0.26087
+speed 1 0.26087
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 3.49165
+size 0.333333 3.89564
+size 0.5 3.89564
+size 0.666667 3.89564
+size 0.833333 3.89564
+size 1 3.89564
+size_variance 0.1
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0.1
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.184314
+alpha 0.166667 0.556863
+alpha 0.333333 0.411765
+alpha 0.5 0.309804
+alpha 0.666667 0.227451
+alpha 0.833333 0.176471
+alpha 1 0.129412
+start 0 warcry_instant line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/weapon_buff.pet
+index 0
+material Art/particles/warcries/intimidating_cry/sparkling.mat
+texture sparkling_uncompressed.png
+texture_game Art/particles/warcries/intimidating_cry/sparkling_Uncompressed.dds
+tint 10 0.65 0.4
+graph BasicColour
+graph DisableLighting
+graph Col_SmoothStep
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph NoMipmaps
+graph AlphaTestNoScaling
+graph HDR
+type LineEmitter
+frames 4 1
+blend AlphaTest
+rotation_lock 1
+raw stretch_V2 1 2 0 10 "Linear" 1 10 "Linear"
+stretch_variance 2
+face FaceCamera
+offset 0 -0.45
+locked_to_bone 1
+raw is_locked_movement_to_bone 0
+raw enable_locked_movement_to_bone_conesize 1
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph_V2 1 2 0 0 "Linear" 1 0 "Linear"
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.15
+flip_x 1
+flip_y 0
+raw emit_scale_V2 1 2 0 1 "Linear" 1 1 "Linear"
+raw scatter_cone_size_V2 1 2 0 0.320571 "Linear" 1 0.144257 "Linear"
+lifetime 0.5
+infinite 0
+raw particles_per_second_V2 1 2 0 459.184 "Linear" 1 459.184 "Linear"
+raw colour_variance 0 0 0 0
+raw velocity_along_V2 1 2 0 0 "Linear" 1 0 "Linear"
+speed_variance 300
+raw velocity_up_V2 1 2 0 0 "Linear" 1 0 "Linear"
+speed_up_variance 0
+raw scale_V2 1 2 0 1.58163 "Linear" 1 1.58163 "Linear"
+size_variance 0.99
+raw rotation_speed_V2 1 2 0 0 "Linear" 1 0 "Linear"
+rotation_speed_variance 0
+emitter_duration 0.15
+raw colour_V2 4 3 0 1 1 1 1 "Linear" 0.738327 1 1 1 0.72549 "Linear" 1 1 1 1 0.470588 "Linear"
+start 0 weapon_buff line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
+emitter
+source metadata/particles/warcries/intimidating_cry/weapon_buff.pet
+index 1
+material Art/particles/warcries/intimidating_cry/fire_flare_5x5.mat
+texture fire_flare_5x5_dxt5.png
+texture_game Art/particles/warcries/intimidating_cry/fire_flare_5x5_DXT5.dds
+tint 6 0.35 0.25
+graph BasicColour
+graph DisableLighting
+graph NoLighting
+graph Col_RGB_Mult
+graph HDR
+type PointEmitter
+frames 5 5
+blend AdditiveBlend
+rotation_lock 1
+raw stretch_V2 1 2 0 1 "Linear" 1 1 "Linear"
+stretch_variance 0
+face FaceCamera
+offset 0 -0.05
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph_V2 1 2 0 0 "Linear" 1 0 "Linear"
+gravity_variance 0
+anim_speed 1
+anim_play_once 1
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw emit_scale_V2 1 2 0 1 "Linear" 1 1 "Linear"
+raw scatter_cone_size_V2 1 2 0 0 "Linear" 1 0 "Linear"
+lifetime 0.2
+infinite 0
+raw particles_per_second_V2 1 2 0 10 "Linear" 1 10 "Linear"
+raw colour_variance 0 0 0 0
+raw velocity_along_V2 1 2 0 0.01 "Linear" 1 0.01 "Linear"
+speed_variance 0
+raw velocity_up_V2 1 2 0 0 "Linear" 1 0 "Linear"
+speed_up_variance 0
+raw scale_V2 1 4 0 0 "Linear" 0.0462185 0 "Linear" 0.0462185 350.001 "Linear" 1 350.001 "Linear"
+size_variance 0
+raw rotation_speed_V2 1 2 0 0 "Linear" 1 0 "Linear"
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour_V2 4 7 0 1 1 1 1 "Linear" 0.166667 1 1 1 1 "Linear" 0.333333 1 1 1 1 "Linear" 0.5 1 1 1 1 "Linear" 0.666667 1 1 1 1 "Linear" 0.833333 1 1 1 1 "Linear" 1 1 1 1 1 "Linear"
+start 0 weapon_buff line metadata/effects/spells/warcries/intimidating_cry/intimidating_cry.ao
+bone line root aux_line
+end
