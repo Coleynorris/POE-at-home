@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
-// magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's and the warcries'
-// effects, and Steelskin's and Fortify's buffs, are played from the game's own particle files (FireballArt,
-// MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, WarcryArt, BuffArt); the others keep placeholder
+// magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's, Shield Crush's and the
+// warcries' effects, and Steelskin's and Fortify's buffs, are played from the game's own particle files (FireballArt,
+// MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, ShieldCrushArt, WarcryArt, BuffArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -73,6 +73,17 @@ public class SkillEffects {
     // it, and the particles past it are not born. A cap for drawing speed, not a number of the effect.
     static final int CHARGE_PARTICLE_BUDGET = 599;
     private final ParticlePlayer.Budget chargeBudget = new ParticlePlayer.Budget(CHARGE_PARTICLE_BUDGET);
+
+    // Shield Crush's effect (ShieldCrushArt, spec 095): the swipe played when the skill is used and one wave play
+    // per wave, started on the update that wave hits; the plays going on, the newest of each (kept after it ends),
+    // and how many of each were started. Seeded as the others (nextPlaySeed).
+    private final ShieldCrushArt crushArt = ShieldCrushArt.get();
+    private final List<ParticlePlayer.Play> crushPlays = new ArrayList<>();
+    private ParticlePlayer.Play lastCrushSwipe;
+    private ParticlePlayer.Play lastCrushWave;
+    private int crushUses;
+    private int crushSwipesStarted;
+    private int crushWavesStarted;
 
     // The warcries' cast effects (WarcryArt, one per warcry): the plays going on and the newest (kept after it
     // ends). Seeded as the others (nextPlaySeed).
@@ -392,12 +403,10 @@ public class SkillEffects {
     public static final double[] WAVE_INNER = {0, 60, 120};
     public static final double WAVE_ANGLE_DEGREES = 100;
     public static final int WAVE_GAP_UPDATES = 9;
-    // How long a wave is drawn: it grows outward over the first updates, then fades.
-    private static final int WAVE_GROW_UPDATES = 6;
-    private static final int WAVE_UPDATES = 18;
 
     // One wave: where it starts, its band, when it hits, and (filled in when it hits) the
-    // monsters it hurt and each hit, for the capture scenarios.
+    // monsters it hurt and each hit, for the capture scenarios; its look is the play of the
+    // game's wave effect started when it hits (ShieldCrushArt), null when none plays.
     public static final class Wave {
         private final int number;
         private final double x;
@@ -407,7 +416,7 @@ public class SkillEffects {
         private final double reach;
         private final SkillStats stats;
         private int delay;
-        private int shown;
+        private ParticlePlayer.Play play;
         private final List<Monster> hurt = new ArrayList<>();
         private final List<Damage> hits = new ArrayList<>();
 
@@ -449,6 +458,11 @@ public class SkillEffects {
 
         public List<Damage> getHits() {
             return hits;
+        }
+
+        // The play of its effect (started when it hits), or null.
+        public ParticlePlayer.Play getPlay() {
+            return play;
         }
 
         // True if a point lies inside this wave's band and arc.
@@ -1187,8 +1201,16 @@ public class SkillEffects {
     }
 
     // Shield Crush: three waves from (x, y) toward `angle`. The first hits at once (in this
-    // update, through updateWaves), the others WAVE_GAP_UPDATES apart.
+    // update, through updateWaves), the others WAVE_GAP_UPDATES apart. The swipe's effect starts
+    // here, at (x, y) facing `angle`; the use is released in ZoneScene.updateAttack, before this
+    // update's update(), which plays its first update.
     public List<Wave> sendWaves(double x, double y, double angle, SkillStats stats) {
+        crushUses++;
+        if (crushArt.playsSwipe()) {
+            lastCrushSwipe = crushArt.start(ShieldCrushArt.SWIPE, x, y, angle, nextPlaySeed());
+            crushPlays.add(lastCrushSwipe);
+            crushSwipesStarted++;
+        }
         List<Wave> sent = new ArrayList<>();
         double scale = Math.sqrt(stats.areaMultiplier);
         double extra = stats.extraRadiusUnits * Player.PIXELS_PER_UNIT;
@@ -1202,7 +1224,9 @@ public class SkillEffects {
 
     // A wave whose time has come hurts each living monster in its band once (through
     // hitMonster, which rolls the hit chance and says whether it hit). Waves never hurt the
-    // player. Drawn ones fade and are gone.
+    // player. On the update it hits, the wave's effect starts where the skill was used, facing
+    // its angle (this runs after update(): the play takes its first update here, so the frame
+    // shows its first update); the wave leaves the list as it hits, its play stays in crushPlays.
     public void updateWaves(List<Monster> monsters, SkillHit hitMonster) {
         for (int i = waves.size() - 1; i >= 0; i--) {
             Wave wave = waves.get(i);
@@ -1222,23 +1246,83 @@ public class SkillEffects {
                         wave.hits.add(hit);
                     }
                 }
-            }
-            if (++wave.shown >= WAVE_UPDATES) {
+                if (crushArt.playsWave()) {
+                    wave.play = crushArt.start(ShieldCrushArt.WAVE, wave.x, wave.y, wave.angle, nextPlaySeed());
+                    // The wave's rig laid out to its band: the rig's reach at the wave's.
+                    wave.play.setPathScale(crushArt.pathScale(wave.reach));
+                    wave.play.update();
+                    crushPlays.add(wave.play);
+                    lastCrushWave = wave.play;
+                    crushWavesStarted++;
+                }
+                // Its gameplay is done: it leaves the list (its effect plays on in crushPlays).
                 waves.remove(i);
             }
         }
     }
 
-    // Waves sent and not yet faded (waiting or drawn).
+    // Test hooks for Shield Crush's effect: uses (sendWaves calls), swipe and wave plays started, the newest of
+    // each (kept after it ends), the plays going on and their live particles, where each is drawn now (in birth
+    // order, oldest play first), the plays themselves, the art.
+    public int countCrushUses() {
+        return crushUses;
+    }
+
+    public int countCrushSwipesStarted() {
+        return crushSwipesStarted;
+    }
+
+    public int countCrushWavesStarted() {
+        return crushWavesStarted;
+    }
+
+    public ParticlePlayer.Play getLastCrushSwipe() {
+        return lastCrushSwipe;
+    }
+
+    public ParticlePlayer.Play getLastCrushWave() {
+        return lastCrushWave;
+    }
+
+    public int countCrushPlays() {
+        return crushPlays.size();
+    }
+
+    public int countCrushParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : crushPlays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    public List<double[]> crushPositions() {
+        List<double[]> at = new ArrayList<>();
+        for (ParticlePlayer.Play play : crushPlays) {
+            at.addAll(play.positions());
+        }
+        return at;
+    }
+
+    public List<ParticlePlayer.Play> getCrushPlays() {
+        return crushPlays;
+    }
+
+    public ShieldCrushArt getCrushArt() {
+        return crushArt;
+    }
+
+    // Waves sent and not yet hit (a wave leaves the list on the update it hits).
     public int countWaves() {
         return waves.size();
     }
 
-    // Waves drawn now (sent and hit, not yet faded).
+    // Waves drawn now: the wave plays still going on (each started on its wave's hit).
     public int countWavesShown() {
         int count = 0;
-        for (Wave wave : waves) {
-            count += wave.hasHit() ? 1 : 0;
+        ParticlePlayer.Phase wavePhase = crushArt.getPhase(ShieldCrushArt.WAVE);
+        for (ParticlePlayer.Play play : crushPlays) {
+            count += play.getPhase() == wavePhase && !play.isOver() ? 1 : 0;
         }
         return count;
     }
@@ -1423,6 +1507,7 @@ public class SkillEffects {
         updatePlays(fireballFading);
         updatePlays(leapPlays);
         updatePlays(chargePlays);
+        updatePlays(crushPlays);
         updatePlays(warcryPlays);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
@@ -1613,6 +1698,11 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : chargePlays) {
             play.draw(canvas, false);
         }
+        // Shield Crush's swipe and waves facing the camera (the waves' dust, ring, glow and sparks), over the
+        // creatures.
+        for (ParticlePlayer.Play play : crushPlays) {
+            play.draw(canvas, false);
+        }
         // The warcries' camera-facing parts (none in the cast of either file today), over the creatures.
         for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, false);
@@ -1727,23 +1817,9 @@ public class SkillEffects {
         for (GroundSlamArt.Slam slam : slams) {
             groundSlamArt.drawGround(canvas, slam);
         }
-        // Shield Crush's waves: a pale band of dust that sweeps from its inner edge to its
-        // reach, with a brighter crest at the front, then fades.
-        for (Wave wave : waves) {
-            if (!wave.hasHit()) {
-                continue;
-            }
-            // Half way out on its first frame (it hits its whole band at once), all the way soon after.
-            double grow = Math.min(1, 0.4 + 0.6 * wave.shown / WAVE_GROW_UPDATES);
-            double fade = wave.shown < WAVE_GROW_UPDATES ? 1
-                    : 1 - (wave.shown - WAVE_GROW_UPDATES) / (double) (WAVE_UPDATES - WAVE_GROW_UPDATES);
-            double front = wave.inner + (wave.reach - wave.inner) * grow;
-            double start = -Math.toDegrees(wave.angle) - WAVE_ANGLE_DEGREES / 2;
-            double middle = (wave.inner + front) / 2;
-            canvas.drawArcOutline(wave.x, wave.y, middle, start, WAVE_ANGLE_DEGREES, (float) (front - wave.inner),
-                    new Color(240, 220, 170, (int) (120 * fade)));
-            canvas.drawArcOutline(wave.x, wave.y, Math.max(1, front - 6), start, WAVE_ANGLE_DEGREES, 12f,
-                    new Color(255, 250, 225, (int) (240 * fade)));
+        // Shield Crush's flat (XYLock) parts, under the creatures (the waves are drawn by their particles only).
+        for (ParticlePlayer.Play play : crushPlays) {
+            play.draw(canvas, true);
         }
         for (WarcryRing ring : warcryRings) {
             // Full for the first half of its time, then fading; the rim a little inside the radius so its

@@ -84,6 +84,24 @@ public final class ParticlePlayer {
     // - `alphaGain` multiplies its pixels' alpha (up to full) at loading;
     // - `foot`: the picture hangs from its bottom edge instead of its centre (a texture whose plume rises from
     //   its bottom edge, turned along its flight: the plume starts where the particle is).
+    // The picture of a mesh emitter (Phase.addMesh): its mesh seen from above at `pxPerUnit`, its forward (the
+    // mesh's -y) up, painted at a share of the particle's life (0..1); `origin` is set to the mesh origin's place in
+    // the picture (px). Null when it cannot be painted. `gain`: its colour's HDR gain (1: none). `onGround`: drawn
+    // under the creatures.
+    public interface MeshPainter {
+        BufferedImage paint(double share, double pxPerUnit, double[] origin);
+
+        double gain();
+
+        boolean onGround();
+    }
+
+    // Where an emitter sits on its effect's rig at a time of the play (s): {x, y} in world units, the rig's forward
+    // being -y and x to its side (EffectRig).
+    public interface RigPath {
+        double[] at(double seconds);
+    }
+
     public record Look(double[] tint, double gain, Color ground, double alphaGain, boolean foot) {
         public static final Look FILE = new Look(null, 1, null, 1, false);
     }
@@ -771,6 +789,11 @@ public final class ParticlePlayer {
         private final double animSpeed;
         private final int columns;
         private final int rows;
+        // The material's graph plays its flip-book once over the life from the first frame (SampleFlipbookOnce),
+        // instead of the file's random first frame; and the picture's channel its graph takes as the colour (-1:
+        // the picture's own colour). Both read from the material's copies (GameMaterial).
+        private final boolean flipbookOnce;
+        private final int albedoChannel;
         // The material's intensity gain (fireball_effect.txt `gain`, from the game's .mat: Final Intensity or
         // Multiplier), multiplying its colour as the tint does.
         private final double gain;
@@ -798,9 +821,25 @@ public final class ParticlePlayer {
         private int lutRow;
         // A mesh emitter whose mesh is flat (GameMaterial.isFlat): drawn as its flat picture.
         private String flatMesh;
+        // A mesh emitter drawn as its mesh seen from above (Phase.addMesh): the painter of its picture, the picture's
+        // px per world unit at size 1 and the mesh origin's place in it (px); null for a picture emitter.
+        private MeshPainter painter;
+        private double meshPxPerUnit;
+        private double[] meshOrigin;
+        // Where it sits on its effect's rig over the play (setPath; null: at the play's point).
+        private RigPath path;
+        private String pathName;
+        // Births one particle at its start when its rate x emitter_duration rounds to none (setAtLeastOne).
+        private boolean atLeastOne;
 
         Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
                double[] sceneLight, boolean follow) {
+            this(block, phase, height, gain, scale, sceneLight, follow, null);
+        }
+
+        Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
+               double[] sceneLight, boolean follow, MeshPainter painter) {
+            this.painter = painter;
             this.block = block;
             this.phase = phase;
             this.height = height;
@@ -809,7 +848,7 @@ public final class ParticlePlayer {
             this.sceneLight = sceneLight;
             trail = block.isTrail();
             this.follow = follow && !trail;
-            flat = "XYLock".equals(block.face());
+            flat = painter == null ? "XYLock".equals(block.face()) : painter.onGround();
             List<String> graphs = block.graphs();
             additive = "AdditiveBlend".equals(block.blend()) || graphs.contains("ForceAdditive");
             multiply = !additive && "Multiplicitive".equals(block.blend());
@@ -847,8 +886,17 @@ public final class ParticlePlayer {
             rotationSpeedVariance = block.number("rotation_speed_variance", 0);
             animSpeed = block.number("anim_speed", 0);
             double[] grid = block.numbers("frames");
-            columns = grid == null ? 1 : Math.max(1, (int) grid[0]);
-            rows = grid == null || grid.length < 2 ? 1 : Math.max(1, (int) grid[1]);
+            int fileColumns = grid == null ? 1 : Math.max(1, (int) grid[0]);
+            int fileRows = grid == null || grid.length < 2 ? 1 : Math.max(1, (int) grid[1]);
+            // A file saying one frame whose material's graph cuts the picture into a flip-book itself (Shield Crush's
+            // smoke: Basic_FlipbookSmoke, 5 x 5): the material's grid, read from its copy beside the file.
+            GameMaterial material = GameMaterial.load(folder, block.text("material", null));
+            int[] materialGrid = material == null ? null : material.flipbookGrid();
+            boolean fromMaterial = fileColumns * fileRows == 1 && materialGrid != null;
+            columns = fromMaterial ? materialGrid[0] : fileColumns;
+            rows = fromMaterial ? materialGrid[1] : fileRows;
+            flipbookOnce = fromMaterial && material.playsFlipbookOnce();
+            albedoChannel = material == null ? -1 : material.albedoChannel();
             prepare();
         }
 
@@ -857,6 +905,10 @@ public final class ParticlePlayer {
         // alpha 0.5 dropped, its brightness made its alpha where the material's graph says LuminanceAlpha; one
         // picture per colour step, scaled near the largest size it is drawn at.
         private void prepare() {
+            if (painter != null) {
+                prepareMesh();
+                return;
+            }
             // A material whose own shader graph samples another picture as its colour draws that picture (the
             // file's texture is then only an input of the graph), recoloured by its LUT graph's lookup picture
             // (GameMaterial; read only when the skill keeps a copy of the material).
@@ -866,6 +918,13 @@ public final class ParticlePlayer {
             BufferedImage texture = texture(basePicture != null ? basePicture : block.text("texture", "-"));
             if (texture == null) {
                 return;
+            }
+            // A final mask (AddMask_TexFinal, beam_grad.mat's radial gradient): the picture times the mask's red
+            // channel, stretched over it (the glow's dim square edge, x 25 HDR, fades to nothing).
+            String maskName = material == null ? null : material.finalMaskPicture();
+            BufferedImage mask = maskName == null ? null : texture(maskName);
+            if (mask != null) {
+                texture = masked(texture, mask);
             }
             lut = lutName == null ? null : texture(lutName);
             lutPicture = lut == null ? null : lutName;
@@ -890,8 +949,14 @@ public final class ParticlePlayer {
                 tint = new double[]{tint[0] * sceneLight[0], tint[1] * sceneLight[1], tint[2] * sceneLight[2]};
             }
             List<String> graphs = block.graphs();
-            boolean luminance = graphs.contains("LuminanceAlpha") || graphs.contains("LuminanceAlphaSmoothStep");
-            boolean smoothStep = graphs.contains("LuminanceAlphaSmoothStep");
+            // Mask_AlbedoLuminance_ByAlphaFix (Shield Crush's smoke) makes the alpha from the colour's brightness
+            // through a smooth step, as LuminanceAlphaSmoothStep does (its own centre and width are not read).
+            // LuminanceAlphaSmoothStep2 (Shield Crush's sparks and ring) is read as LuminanceAlphaSmoothStep: its
+            // own centre and width are not read either.
+            boolean albedoMask = graphs.contains("Mask_AlbedoLuminance_ByAlphaFix");
+            boolean smoothStep = graphs.contains("LuminanceAlphaSmoothStep")
+                    || graphs.contains("LuminanceAlphaSmoothStep2") || albedoMask;
+            boolean luminance = graphs.contains("LuminanceAlpha") || smoothStep;
             light = !multiply && (additive || luminance || gain > 1 || Math.max(tint[0], Math.max(tint[1], tint[2])) > 1);
             int frameWidth = texture.getWidth() / columns;
             int frameHeight = texture.getHeight() / rows;
@@ -914,20 +979,83 @@ public final class ParticlePlayer {
                 double[] brightest = new double[1];
                 pictures[step] = colourPicture(scaled, multiply, luminance, smoothStep, brightest);
                 pictureGain[step] = brightest[0];
-                for (int o = 0; o <= OPACITY_STEPS; o++) {
-                    // A see-through picture with no colour past white (the smoke) is Java2D's own SrcOver: the
-                    // same result as ParticleBlend's BLEND at gain 1, drawn by the fast built-in loops.
-                    blends[step][o] = !additive && !this.multiply && pictureGain[step] <= 1 + 1e-9
-                            ? AlphaComposite.getInstance(AlphaComposite.SRC_OVER, o / (float) OPACITY_STEPS)
-                            : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : this.multiply
-                            ? ParticleBlend.Mode.MULTIPLY : ParticleBlend.Mode.BLEND,
-                            o / (double) OPACITY_STEPS, pictureGain[step]);
-                    // The same blend for the screen's own pixels (Canvas.drawBlended); for the plain see-through
-                    // picture, ParticleBlend's BLEND at gain 1 is SrcOver's sum.
-                    screenBlends[step][o] = blends[step][o] instanceof ParticleBlend same ? same
-                            : new ParticleBlend(ParticleBlend.Mode.BLEND, o / (double) OPACITY_STEPS, pictureGain[step]);
+                makeBlends(step);
+            }
+            makeFrames();
+        }
+
+        // The picture's colour and alpha times the mask's red channel (the mask stretched to the picture's size).
+        private BufferedImage masked(BufferedImage texture, BufferedImage mask) {
+            int w = texture.getWidth();
+            int h = texture.getHeight();
+            BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int argb = texture.getRGB(x, y);
+                    double m = ((mask.getRGB(x * mask.getWidth() / w, y * mask.getHeight() / h) >> 16) & 255) / 255.0;
+                    int a = (int) Math.round((argb >>> 24) * m);
+                    int r = (int) Math.round(((argb >> 16) & 255) * m);
+                    int g = (int) Math.round(((argb >> 8) & 255) * m);
+                    int b = (int) Math.round((argb & 255) * m);
+                    out.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b);
                 }
             }
+            return out;
+        }
+
+        // The blends of a colour step at each opacity step.
+        private void makeBlends(int step) {
+            for (int o = 0; o <= OPACITY_STEPS; o++) {
+                // A see-through picture with no colour past white (the smoke) is Java2D's own SrcOver: the
+                // same result as ParticleBlend's BLEND at gain 1, drawn by the fast built-in loops.
+                blends[step][o] = !additive && !this.multiply && pictureGain[step] <= 1 + 1e-9
+                        ? AlphaComposite.getInstance(AlphaComposite.SRC_OVER, o / (float) OPACITY_STEPS)
+                        : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : this.multiply
+                        ? ParticleBlend.Mode.MULTIPLY : ParticleBlend.Mode.BLEND,
+                        o / (double) OPACITY_STEPS, pictureGain[step]);
+                // The same blend for the screen's own pixels (Canvas.drawBlended); for the plain see-through
+                // picture, ParticleBlend's BLEND at gain 1 is SrcOver's sum.
+                screenBlends[step][o] = blends[step][o] instanceof ParticleBlend same ? same
+                        : new ParticleBlend(ParticleBlend.Mode.BLEND, o / (double) OPACITY_STEPS, pictureGain[step]);
+            }
+        }
+
+        // A mesh emitter's pictures: its mesh seen from above, painted once per colour step at the middle of the
+        // step's share of the life (MeshPainter), at the largest size it is drawn at.
+        private void prepareMesh() {
+            int steps = colour.isConstant() ? 1 : COLOUR_STEPS;
+            pictures = new BufferedImage[steps];
+            pictureGain = new double[steps];
+            blends = new Composite[steps][OPACITY_STEPS + 1];
+            screenBlends = new ParticleBlend[steps][OPACITY_STEPS + 1];
+            meshPxPerUnit = Math.max(1e-6, size.largest(0) * emitScale.largest(0) * scale);
+            for (int step = 0; step < steps; step++) {
+                double share = steps == 1 ? 0 : (step + 0.5) / steps;
+                double[] origin = new double[2];
+                BufferedImage painted = painter.paint(share, meshPxPerUnit, origin);
+                if (painted == null) {
+                    pictures = null;
+                    return;
+                }
+                meshOrigin = origin;
+                BufferedImage picture = new BufferedImage(painted.getWidth(), painted.getHeight(),
+                        BufferedImage.TYPE_INT_ARGB_PRE);
+                imagesMade++;
+                int[] row = new int[painted.getWidth()];
+                for (int y = 0; y < painted.getHeight(); y++) {
+                    painted.getRGB(0, y, row.length, 1, row, 0, row.length);
+                    picture.setRGB(0, y, row.length, 1, row, 0, row.length);
+                }
+                pictures[step] = picture;
+                pictureGain[step] = Math.max(1, painter.gain());
+                makeBlends(step);
+            }
+            light = additive || painter.gain() > 1;
+            makeFrames();
+        }
+
+        // The frames of the flip-book (one for a mesh), each one's cut, and the lit share of the first.
+        private void makeFrames() {
             int fw = pictures[0].getWidth() / columns;
             int fh = pictures[0].getHeight() / rows;
             frames = new Rectangle[columns * rows];
@@ -1029,6 +1157,13 @@ public final class ParticlePlayer {
                     double r = ((argb >> 16) & 255) / 255.0;
                     double g = ((argb >> 8) & 255) / 255.0;
                     double b = (argb & 255) / 255.0;
+                    if (albedoChannel >= 0) {
+                        // The graph's colour is one channel of the picture, grey (Basic_FlipbookSmoke: green).
+                        double only = albedoChannel == 0 ? r : albedoChannel == 1 ? g : b;
+                        r = only;
+                        g = only;
+                        b = only;
+                    }
                     // AlphaTest cuts on the picture's own alpha (the texture's cut-out); the material's
                     // LuminanceAlpha then makes the brightness the see-through for blending.
                     if (alphaTest && a < ALPHA_TEST) {
@@ -1106,6 +1241,54 @@ public final class ParticlePlayer {
         // The flat mesh it is drawn as a picture of, or null.
         public String getFlatMesh() {
             return flatMesh;
+        }
+
+        // Places its births on its effect's rig (a bone or socket's path over the play, named for the notes).
+        public void setPath(RigPath path, String name) {
+            this.path = path;
+            this.pathName = name;
+        }
+
+        public RigPath getPath() {
+            return path;
+        }
+
+        public String getPathName() {
+            return pathName;
+        }
+
+        // Births one particle at its start when its rate x emitter_duration rounds to none.
+        public void setAtLeastOne(boolean atLeastOne) {
+            this.atLeastOne = atLeastOne;
+        }
+
+        public boolean isAtLeastOne() {
+            return atLeastOne;
+        }
+
+        public boolean isMesh() {
+            return painter != null;
+        }
+
+        // A mesh emitter's picture at its largest size (px): {width, height, farthest pixel from the mesh origin};
+        // null for a picture emitter.
+        public double[] getMeshDrawnSize() {
+            if (painter == null || pictures == null) {
+                return null;
+            }
+            double w = pictures[0].getWidth();
+            double h = pictures[0].getHeight();
+            double far = 0;
+            for (double cx : new double[]{0, w}) {
+                for (double cy : new double[]{0, h}) {
+                    far = Math.max(far, Math.hypot(cx - meshOrigin[0], cy - meshOrigin[1]));
+                }
+            }
+            return new double[]{w, h, far};
+        }
+
+        public double getMeshPxPerUnit() {
+            return meshPxPerUnit;
         }
 
         public double getDuration() {
@@ -1268,6 +1451,19 @@ public final class ParticlePlayer {
                 return;
             }
             sources.add(source);
+        }
+
+        // Adds a mesh emitter drawn as its mesh seen from above (MeshPainter), at `scale` px per world unit; the
+        // added source, or null (listed as not drawn) when its picture cannot be painted.
+        public Source addMesh(ParticleFile.Emitter block, String phase, double gain, double scale,
+                              MeshPainter painter) {
+            Source source = new Source(block, phase, 0, gain, scale, null, false, painter);
+            if (!source.isLoaded()) {
+                notDrawn.put(block, "mesh " + block.text("mesh", "-") + ": its picture could not be painted");
+                return null;
+            }
+            sources.add(source);
+            return source;
         }
 
         // Lists a block of the file as not drawn, for a reason the caller found (it is not played).
@@ -1489,6 +1685,8 @@ public final class ParticlePlayer {
         private final List<List<TrailPoint>> trails = new ArrayList<>();
         private final Map<Source, Measured> measured = new LinkedHashMap<>();
         private int updates;
+        // The rig's distances times this (setPathScale; 1: the rig's own).
+        private double pathScale = 1;
 
         Play(Phase phase, double x, double y, double angle, long seed) {
             this.phase = phase;
@@ -1521,6 +1719,16 @@ public final class ParticlePlayer {
             }
             this.x = x;
             this.y = y;
+        }
+
+        // Scales the rig's distances of the sources placed on it (Source.setPath): where on the rig they are born,
+        // not their sizes or speeds. Set before its first update.
+        public void setPathScale(double pathScale) {
+            this.pathScale = pathScale;
+        }
+
+        public double getPathScale() {
+            return pathScale;
         }
 
         // Shares a cap on live particles with the other plays given the same budget (set before its first update).
@@ -1737,6 +1945,10 @@ public final class ParticlePlayer {
                 emitted[s] += source.rate.at(share) * (to - from);
             }
             int due = (int) Math.floor(emitted[s] + 0.5) - bornCount[s];
+            if (source.atLeastOne && bornCount[s] == 0 && due <= 0) {
+                // Its first emitting update: one particle, though its count rounds to none (Source.setAtLeastOne).
+                due = 1;
+            }
             Measured m = measured.get(source);
             for (int i = 0; i < due; i++) {
                 if (budget != null && !budget.take()) {
@@ -1761,6 +1973,15 @@ public final class ParticlePlayer {
             p.source = source;
             p.bornX = x;
             p.bornY = y;
+            if (source.path != null) {
+                // Its place on the rig at the end of this update: the rig's forward (-y) along the aim, its x to the
+                // aim's side (turned a quarter right on the screen; unverified), the ground squashed by FLAT.
+                double[] at = source.path.at(age + SECONDS_PER_UPDATE);
+                double forward = -at[1] * pathScale * source.scale;
+                double side = at[0] * pathScale * source.scale;
+                p.bornX += dirX * forward - dirY * side;
+                p.bornY += (dirY * forward + dirX * side) * FLAT;
+            }
             p.up = source.height;
             // lifetime_variance is seconds either way (reference F7: "lifetime 0.7 ± 0.1"), uniform (unverified);
             // a roll under one update lives one update.
@@ -1772,7 +1993,7 @@ public final class ParticlePlayer {
             p.rotationSpeed = source.rotationSpeed.at(0) + roll() * source.rotationSpeedVariance;
             p.rotation = random.nextDouble() * Math.PI * 2;
             int frames = source.frames.length;
-            p.frame = frames > 1 ? random.nextInt(frames) : 0;
+            p.frame = frames > 1 && !source.flipbookOnce ? random.nextInt(frames) : 0;
             if (source.circle) {
                 // A circle emitter sends its particles straight out from its centre, all round.
                 double around = random.nextDouble() * Math.PI * 2;
@@ -1855,6 +2076,10 @@ public final class ParticlePlayer {
             m.largestDrawn = Math.max(m.largestDrawn, Math.max(size, length));
             double screenX = p.bornX + p.outX;
             double screenY = p.bornY + p.outY * FLAT - p.up;
+            if (s.painter != null) {
+                drawMesh(canvas, p, s, share, size, opacity, screenX, screenY);
+                return;
+            }
             double turn;
             if ("Velocity".equals(s.rotationLock)) {
                 // The picture's top points the way it flies (the shock wave's crescent, a spark's streak). On the
@@ -1872,7 +2097,10 @@ public final class ParticlePlayer {
             }
             int step = s.pictures.length == 1 ? 0 : Math.min(s.pictures.length - 1, (int) (share * s.pictures.length));
             int frame = p.frame;
-            if (s.animSpeed > 0 && s.frames.length > 1) {
+            if (s.flipbookOnce) {
+                // Once over the life, first frame to last, held on the last (SampleFlipbookOnce).
+                frame = Math.min(s.frames.length - 1, (int) (share * Math.max(1, s.animSpeed) * s.frames.length));
+            } else if (s.animSpeed > 0 && s.frames.length > 1) {
                 // anim_speed: times the flip-book plays over the particle's life (unverified reading).
                 frame = (p.frame + (int) (share * s.animSpeed * s.frames.length)) % s.frames.length;
             }
@@ -1892,6 +2120,28 @@ public final class ParticlePlayer {
             place.scale(size / region.width, length / region.height);
             // Only the part that changes the picture, where it lies in the frame.
             place.translate(cut.x - region.x, cut.y - region.y);
+            int o = (int) Math.round(Math.max(0, Math.min(1, opacity)) * OPACITY_STEPS);
+            canvas.drawBlended(s.pictures[step], cut, place, s.screenBlends[step][o], s.blends[step][o]);
+        }
+
+        // A mesh emitter's particle: its picture (the mesh seen from above) with the mesh origin on the particle, its
+        // forward along the way it was sent (the aim: its spread is 0), lying on the ground (squashed by FLAT), at
+        // its size curve's scale of the mesh (`size` px per world unit, the picture painted at meshPxPerUnit).
+        private void drawMesh(Canvas canvas, Live p, Source s, double share, double size, double opacity,
+                              double screenX, double screenY) {
+            int step = s.pictures.length == 1 ? 0 : Math.min(s.pictures.length - 1, (int) (share * s.pictures.length));
+            Rectangle cut = s.cuts[0];
+            if (cut.width == 0 || Math.round(Math.min(1, opacity) * OPACITY_STEPS) == 0) {
+                return;
+            }
+            // A mesh on the effect's rig is laid along it: scaled with the rig (setPathScale).
+            double k = size / s.meshPxPerUnit * (s.path != null ? pathScale : 1);
+            AffineTransform place = new AffineTransform();
+            place.translate(screenX, screenY);
+            place.scale(1, FLAT);
+            place.rotate(Math.atan2(p.dirY, p.dirX) + Math.PI / 2);
+            place.scale(k, k);
+            place.translate(-s.meshOrigin[0] + cut.x, -s.meshOrigin[1] + cut.y);
             int o = (int) Math.round(Math.max(0, Math.min(1, opacity)) * OPACITY_STEPS);
             canvas.drawBlended(s.pictures[step], cut, place, s.screenBlends[step][o], s.blends[step][o]);
         }

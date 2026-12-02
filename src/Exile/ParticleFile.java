@@ -175,6 +175,12 @@ public final class ParticleFile {
     public record Start(double time, String animation, String boneGroup, String file) {
     }
 
+    // A .pet's `blend_mode` (kept by the exporter as `raw blend_mode`, when the block has no `blend` line) -> the
+    // blend name the player reads: the added-light name differs (Additive / AdditiveBlend); the others the player
+    // reads (AlphaTest, Multiplicitive) or draws as see-through (AlphaBlend, DownScaledAlphaBlend,
+    // ForegroundAlphaBlend, NoZWriteAlphaBlend) keep their own name.
+    static final Map<String, String> PET_BLENDS = Map.of("Additive", "AdditiveBlend");
+
     // One emitter block (`emitter` ... `end`), or a trail (`trail` ... `end`, read the same way).
     public static final class Emitter {
         private final String kind;
@@ -314,8 +320,20 @@ public final class ParticleFile {
             return text("texture");
         }
 
+        // The block's blend; a newer .pet that names it only in its `blend_mode` field (kept by the exporter as `raw
+        // blend_mode Additive`, Shield Crush's) is read from there, its `Additive` as the older `AdditiveBlend`.
         public String blend() {
-            return text("blend");
+            String blend = text("blend");
+            if (blend != null && !blend.isEmpty()) {
+                return blend;
+            }
+            for (String raw : all("raw")) {
+                String[] words = raw.trim().split("\\s+");
+                if (words.length >= 2 && words[0].equals("blend_mode")) {
+                    return PET_BLENDS.getOrDefault(words[1], words[1]);
+                }
+            }
+            return blend;
         }
 
         public String type() {

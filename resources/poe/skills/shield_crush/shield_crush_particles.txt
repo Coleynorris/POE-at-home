@@ -1,0 +1,1087 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill shield_crush
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/shield_waves/shield_swipe.ao
+from metadata/effects/spells/shield_waves/shield_swipe.epk
+from metadata/effects/spells/shield_waves/wave.ao
+note T:miscanimated r5703 ShieldWaveSwipe -> shield_waves/shield_swipe.ao (with its own shield_swipe.epk, which names only that .ao)
+note T:miscanimated r5698 ShieldWaveCone -> shield_waves/wave.ao (EffectCategory 4, unknown_0 350)
+note left out: fire_shield_swipe.ao (r5704), fire_wave.ao (r5699), the shield_crush_alt_x skill (T:activeskills r1748)
+visited ao metadata/effects/spells/shield_waves/shield_swipe.ao
+visited epk metadata/effects/spells/shield_waves/shield_swipe.epk
+visited ao metadata/effects/spells/shield_waves/wave.ao
+visited pet metadata/effects/spells/shield_waves/pet/shield_swipe/midline.pet
+visited pet metadata/effects/spells/shield_waves/pet/wave/grd_move_side_fwdline.pet
+visited pet metadata/effects/spells/shield_waves/pet/wave/grd_fwdline.pet
+visited pet metadata/effects/spells/shield_waves/pet/wave/grd_move_midline.pet
+visited pet metadata/effects/spells/shield_waves/pet/wave/end_fwdline.pet
+visited mat art/particles/distortion/caustics.mat
+visited mat art/particles/distortion/zoom_distort_2.mat
+visited mat art/particles/shield_waves/textures/shield_swipe/sphere_shimmer.mat
+visited mat art/particles/shield_waves/textures/shield_swipe/swipe.mat
+visited mat art/particles/shield_waves/textures/shield_swipe/swipe_distort.mat
+visited mat art/particles/shield_waves/textures/wave/beam_grad.mat
+visited mat art/particles/shield_waves/textures/wave/cone_rays.mat
+visited mat art/particles/shield_waves/textures/wave/grd_cone_scratch.mat
+visited mat art/particles/shield_waves/textures/wave/impact_shield.mat
+visited mat art/particles/shield_waves/textures/wave/rock_debris.mat
+visited mat art/particles/shield_waves/textures/wave/smoke_flipbook_ipct.mat
+visited mat art/particles/shield_waves/textures/wave/sparkling.mat
+visited mat art/particles/shield_waves/textures/wave/spiral.mat
+count emitters 14
+count trails 0
+count raw 122
+count mesh 9
+count distortion 2
+count unknown_curve 21
+count epk_unread 0
+count textures_named 11
+count textures_found 11
+
+emitter
+source metadata/effects/spells/shield_waves/pet/shield_swipe/midline.pet
+index 0
+material Art/particles/shield_waves/textures/shield_swipe/swipe.mat
+texture noise_caustic_05_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_caustic_05_Uncompressed.dds
+tint 1 0.434619 0.325037
+graph Basic_Slash
+graph Data_LuminanceFromAlpha
+graph RGBMult_Albedo_HDR
+graph AddAlbedoToEmissive
+graph Vibrance_Emissive_PreLight
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock FixedLocal
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw scale_particle_duration 1
+raw emit_speed_threshold 0
+rotation_direction 1
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 1
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 1.21864 Linear
+size 1 1.21864 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.538462 1 1 1 Linear
+colour 1 1 1 1 Flat
+alpha 0 1 Linear
+alpha 0.538462 1 Linear
+alpha 1 0 Flat
+start 0 once midline metadata/effects/spells/shield_waves/shield_swipe.ao
+bone midline root aux_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/shield_swipe/midline.pet
+index 1
+material Art/particles/shield_waves/textures/shield_swipe/swipe_distort.mat
+texture noise_caustic_05_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_caustic_05_Uncompressed.dds
+graph Basic_Slash
+graph Data_LuminanceFromAlpha
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock FixedLocal
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw scale_particle_duration 1
+raw emit_speed_threshold 0
+rotation_direction 1
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 1
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 49.0165 Linear
+speed 1 49.0165 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 1.36201 Linear
+size 1 1.36201 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.538462 1 1 1 Linear
+colour 1 1 1 1 Flat
+alpha 0 1 Linear
+alpha 0.538462 1 Linear
+alpha 1 0 Flat
+start 0 once midline metadata/effects/spells/shield_waves/shield_swipe.ao
+bone midline root aux_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/shield_swipe/midline.pet
+index 2
+material Art/particles/shield_waves/textures/shield_swipe/sphere_shimmer.mat
+texture flow_turbulent_01_uncompressed.png
+texture_game Art/particles/FXLib/flowmaps/flow_turbulent_01_Uncompressed.dds
+graph BasicColour
+graph V_Scale_ByAlpha
+graph UV_CTRLs
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/halfsphere01.fmt
+frames 1 1
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Velocity
+stretch 0 0.999999 Linear
+stretch 0.10084 4.22023 Linear
+stretch 1 5.76132 Linear
+stretch_variance 0
+face XYLock
+offset 0 -100
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0.5 0.5
+emit_scale 0 1.38272 Linear
+emit_scale 1 1.38272 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.2
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 1.38462 Linear
+speed 1 1.38462 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.180672 0.443648 Linear
+size 1 0.641179 Flat
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.125 1 1 1 Smooth
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.125 0.383562 Smooth
+alpha 1 0 Linear
+start 0 once midline metadata/effects/spells/shield_waves/shield_swipe.ao
+bone midline root aux_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/grd_move_side_fwdline.pet
+index 0
+material Art/particles/shield_waves/textures/wave/rock_debris.mat
+texture a_core_colour_bc1.png
+texture_game Art/particles/crystal_textures/A_core_colour_BC1.dds
+tint 1 0.999978 0.999978
+graph rock_debris
+graph AddVertexColourAlpha
+graph DielectricSpecGloss
+graph Col_RGB_Mult
+graph PerParticle_AlbedoMulti
+graph HeightTerrainProject
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/shard_sleek_02.fmt
+frames 1 1
+raw blend_mode AlphaTest
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face NoLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -1522.8 Linear
+gravity 1 -1522.8 Linear
+gravity_variance 51.3555
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.23
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.749371 Linear
+spread 1 0.749371 Linear
+lifetime 0.3
+emitter_duration_max 0.15
+infinite 0
+rate 0 406.728 Linear
+rate 1 406.728 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 466.055 Linear
+speed 0.495798 465.298 Linear
+speed 1 42.2018 Flat
+speed_variance 19.75
+speed_up 0 317.4 Flat
+speed_up 1 24.7202 Linear
+speed_up_variance 48.83
+size 0 0 Linear
+size 0.10084 0.03 Flat
+size 1 0 Linear
+size_variance 0.02
+rotation_speed 0 0 Linear
+rotation_speed 1 -0.00000286102 Linear
+rotation_speed_variance 4.95652
+emitter_duration 0.15
+colour 0 0.375 0.298241 0.283288 Linear
+colour 1 0.168478 0.0970581 0.0970581 Linear
+alpha 0 1 Linear
+alpha 1 1 Linear
+start 0.1125 once R_movegrdline metadata/effects/spells/shield_waves/wave.ao
+bone R_movegrdline aux_move_Rpt aux_move_Rfwdpt
+start 0.1125 once L_movegrdline metadata/effects/spells/shield_waves/wave.ao
+bone L_movegrdline aux_move_Lpt aux_move_Lfwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/grd_fwdline.pet
+index 0
+material Art/particles/shield_waves/textures/wave/grd_cone_scratch.mat
+texture -
+graph HeightTerrainProject
+graph grd_cone_scratch
+graph Alpha_SmoothStep
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/particles/shield_waves/mb/wave/60_cone.fmt
+frames 1 1
+raw blend_mode NoZWriteAlphaBlend
+rotation_lock FixedLocal
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 3
+emitter_duration_max 0.01
+infinite 0
+rate 0 336.918 Linear
+rate 1 336.918 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 1 Linear
+size 1 1 Flat
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 0 0.99999 0.99999 Linear
+colour 0.1 0.4 0.999993 0.999993 Linear
+colour 0.2 0.4 0.999995 0.999995 Flat
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.1 1 Linear
+alpha 0.2 1 Flat
+alpha 1 1 Linear
+start 0.1125 once grd_fwdline metadata/effects/spells/shield_waves/wave.ao
+bone grd_fwdline aux_startpt aux_grd_endpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/grd_move_midline.pet
+index 0
+material Art/particles/shield_waves/textures/wave/rock_debris.mat
+texture a_core_colour_bc1.png
+texture_game Art/particles/crystal_textures/A_core_colour_BC1.dds
+tint 1 0.999978 0.999978
+graph rock_debris
+graph AddVertexColourAlpha
+graph DielectricSpecGloss
+graph Col_RGB_Mult
+graph PerParticle_AlbedoMulti
+graph HeightTerrainProject
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/shard_sleek_02.fmt
+frames 1 1
+raw blend_mode AlphaTest
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face NoLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 -1500 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.20769
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 1.38345 Linear
+spread 1 1.38345 Linear
+lifetime 0.5
+emitter_duration_max 0.2
+infinite 0
+rate 0 129.081 Linear
+rate 1 129.081 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 466.055 Linear
+speed 0.495798 465.298 Linear
+speed 1 42.2018 Flat
+speed_variance 29.62
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 4.23
+size 0 0 Linear
+size 0.1 0.0666666 Flat
+size 1 0 Linear
+size_variance 0.04
+rotation_speed 0 0 Linear
+rotation_speed 1 -0.00000286102 Linear
+rotation_speed_variance 4.95652
+emitter_duration 0.2
+colour 0 0.375 0.298241 0.283288 Linear
+colour 1 0.168478 0.0970581 0.0970581 Linear
+alpha 0 1 Linear
+alpha 1 1 Linear
+start 0.1125 once mid_movegrdline metadata/effects/spells/shield_waves/wave.ao
+bone mid_movegrdline aux_move_midpt aux_move_midfwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/grd_move_midline.pet
+index 1
+material Art/particles/shield_waves/textures/wave/cone_rays.mat
+texture tile_lightup_01_bc7.png
+texture_game Art/particles/FXLib/tileables/tile_lightup_01_BC7.dds
+graph BasicColour
+graph HDR
+graph SoftAlphaParticle_PreLight
+graph AddGrittyness_Albedo_Tex
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/particles/prismatic_rain/object_effect/mb/lightning_beam/cone.fmt
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 1.14985 Linear
+stretch 1 0.140673 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 1
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw position_offset_min 0 0 2
+raw position_offset_max 0 0 2
+raw instance_rotation_offset_min 0 0 180
+raw instance_rotation_offset_max 0 0 180
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0.05 0.05
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.25
+emitter_duration_max 0.01
+infinite 0
+rate 0 12.3988 Linear
+rate 1 12.3988 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0.810812 Linear
+speed 1 0.810812 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.826681 Linear
+size 1 1.21194 Flat
+size_variance 0.03
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 20 9.9528 6.78 Linear
+colour 1 0 0 0 Flat
+alpha 0 1 Linear
+alpha 1 1 Flat
+start 0.1125 once mid_movegrdline metadata/effects/spells/shield_waves/wave.ao
+bone mid_movegrdline aux_move_midpt aux_move_midfwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/grd_move_midline.pet
+index 2
+material Art/particles/shield_waves/textures/wave/smoke_flipbook_ipct.mat
+texture smoke_impact_5x5_clr_dxt5.png
+texture_game Art/particles/shield_waves/textures/wave/smoke_impact_5x5_clr_DXT5.dds
+tint 1 0.844661 0.779647
+graph Basic_FlipbookSmoke
+graph Mask_AlbedoLuminance_ByAlphaFix
+graph FromVertexColourAlphaData
+graph WorldSpace_MuddleTex
+graph SoftAlphaParticle
+graph ForceCorrectLighting
+graph SSS_FromAlbedo
+graph RGBMult_Albedo_HDR
+graph Alpha_SmoothStep_PreLight
+graph AddAlbedoColToEmissive
+graph RGBMult_Emissive_HDR_PreLight
+type PointEmitter
+frames 1 1
+raw blend_mode DownScaledAlphaBlend
+rotation_lock Velocity
+stretch 0 1 Flat
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -0.00000286102 Linear
+gravity 1 -0.00000286102 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 106.844 Linear
+emit_scale 1 106.844 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 2
+emitter_duration_max 0.15
+infinite 0
+rate 0 31.5723 Linear
+rate 1 31.5723 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 23.4764 Linear
+speed 1 23.4764 Linear
+speed_variance 15.19
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.121849 2.2062 Smooth
+size 1 4.1294 Linear
+size_variance 0.77
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1 Linear
+colour 0.163462 1 1 1 Smooth
+colour 1 1 1 1 Linear
+alpha 0 0.92549 Linear
+alpha 0.163462 0.501961 Smooth
+alpha 1 0 Linear
+start 0.1125 once mid_movegrdline metadata/effects/spells/shield_waves/wave.ao
+bone mid_movegrdline aux_move_midpt aux_move_midfwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/grd_move_midline.pet
+index 3
+material Art/particles/shield_waves/textures/wave/spiral.mat
+texture shockwave_ring_09_bc7.png
+texture_game Art/particles/FXLib/shockwave/shockwave_ring_09_BC7.dds
+tint 1 0.523158 0.348865
+graph LuminanceAlphaSmoothStep2
+graph SoftAlphaParticle
+graph DisableLighting
+graph Col_RGB_Mult
+graph HDR
+graph HeightMapProject
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 1.68696 Linear
+stretch 1 1.68696 Linear
+stretch_variance 0.304348
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111101111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 1 0.33913 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.2
+emitter_duration_max 0.1
+infinite 0
+rate 0 107.527 Linear
+rate 1 107.527 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 1.54122 Linear
+speed 1 1.54122 Linear
+speed_variance 1.25
+speed_up 0 2.04301 Linear
+speed_up 1 2.04301 Linear
+speed_up_variance 0
+size 0 144.956 Linear
+size 1 144.956 Linear
+size_variance 32.65
+rotation_speed 0 6 Linear
+rotation_speed 1 6 Linear
+rotation_speed_variance 3.56522
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 0 Linear
+alpha 0.166667 0.843137 Linear
+alpha 1 0 Smooth
+start 0.1125 once mid_movegrdline metadata/effects/spells/shield_waves/wave.ao
+bone mid_movegrdline aux_move_midpt aux_move_midfwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/end_fwdline.pet
+index 0
+material Art/particles/distortion/zoom_distort_2.mat
+texture zoom_distort_2.png
+texture_game Art/particles/distortion/zoom_distort_2.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.15
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0.706015 Linear
+speed_up 1 0.706015 Linear
+speed_up_variance 0.36
+size 0 0 Linear
+size 1 1956.41 Linear
+size_variance 103.87
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.0708633 Linear
+alpha 1 0 Linear
+start 0.299331 once end_fwdline metadata/effects/spells/shield_waves/wave.ao
+bone end_fwdline aux_end_midpt aux_end_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/end_fwdline.pet
+index 1
+material Art/particles/shield_waves/textures/wave/beam_grad.mat
+texture glow_light_03_bc7.png
+texture_game Art/particles/FXLib/glow/glow_light_03_BC7.dds
+graph DisableLighting
+graph HDR
+graph BasicColour_Border
+graph HeightMapProject
+graph AddMask_TexFinal
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.2
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.147059 172.206 Linear
+size 1 175.676 Flat
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 25 13.101 8.7 Linear
+colour 1 0.0597826 0.0253426 0 Flat
+alpha 0 1 Linear
+alpha 1 0 Flat
+start 0.299331 once end_fwdline metadata/effects/spells/shield_waves/wave.ao
+bone end_fwdline aux_end_midpt aux_end_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/end_fwdline.pet
+index 2
+material Art/particles/shield_waves/textures/wave/impact_shield.mat
+texture normalcamera_0_dxt5.png
+texture_game Art/particles/shield_waves/textures/wave/normalCamera_0_DXT5.dds
+graph FromVertColour_TexInit
+graph AddNormalAoGloss_TexInit
+graph GlowEdge
+graph NoLighting
+graph HeightMapProject
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/particles/shield_waves/mb/wave/impact_shield.fmt
+frames 1 1
+raw blend_mode Additive
+rotation_lock FixedLocal
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 475.255 Linear
+rate 1 475.255 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.121849 0.595998 Linear
+size 1 0.874541 Flat
+size_variance 0.07
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 0.000001 0.00000099999 0.00000099999 Linear
+colour 0.0666667 0.000001 0.00000099999 0.00000099999 Linear
+colour 1 0.000001 0.00000099999 0.00000099999 Flat
+alpha 0 0 Linear
+alpha 0.0666667 0.535971 Linear
+alpha 1 0 Flat
+start 0.299331 once end_fwdline metadata/effects/spells/shield_waves/wave.ao
+bone end_fwdline aux_end_midpt aux_end_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/end_fwdline.pet
+index 3
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/low_sphere.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.2
+emitter_duration_max 0.01
+infinite 0
+rate 0 76.0135 Linear
+rate 1 76.0135 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.210084 334.052 Linear
+size 1 359.698 Flat
+size_variance 16.06
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.15 Linear
+alpha 1 0 Linear
+start 0.299331 once end_fwdline metadata/effects/spells/shield_waves/wave.ao
+bone end_fwdline aux_end_midpt aux_end_fwdpt
+end
+emitter
+source metadata/effects/spells/shield_waves/pet/wave/end_fwdline.pet
+index 4
+material Art/particles/shield_waves/textures/wave/sparkling.mat
+texture spark1_bc7.png
+texture_game Art/particles/FXLib/powdery/spark1_BC7.dds
+tint 1 0.29603 0.139022
+graph LuminanceAlphaSmoothStep2
+graph Col_RGB_Mult
+graph HDR
+graph NoLighting
+type PointEmitter
+frames 1 1
+raw blend_mode AlphaTest
+rotation_lock Velocity
+stretch 0 39.4604 Linear
+stretch 0.12605 0.999979 Linear
+stretch 0.833333 1 Linear
+stretch 1 0.999979 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -900 Linear
+gravity 1 -900 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 1
+lifetime_variance 0.6
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 1.65246 Linear
+spread 1 1.65246 Linear
+lifetime 2
+emitter_duration_max 0.01
+infinite 0
+rate 0 4587.16 Linear
+rate 1 4587.16 Linear
+raw colour_variance 0 0.23 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 1169.34 Linear
+speed 0.281513 98.0988 Flat
+speed 1 98.0988 Smooth
+speed_variance 119.1
+speed_up 0 13.5992 Linear
+speed_up 1 0.928324 Flat
+speed_up_variance 1.9
+size 0 0 Linear
+size 0.0882353 2.9075 Linear
+size 1 0 Linear
+size_variance 0.49
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 3 2.99999 2.99997 Linear
+colour 1 1 0.999994 0.99999 Flat
+alpha 0 0.956427 Linear
+alpha 1 0.643478 Flat
+start 0.299331 once end_fwdline metadata/effects/spells/shield_waves/wave.ao
+bone end_fwdline aux_end_midpt aux_end_fwdpt
+end

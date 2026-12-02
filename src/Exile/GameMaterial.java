@@ -134,7 +134,73 @@ public final class GameMaterial {
         return out;
     }
 
+    // The flip-book grid a graph instance of the material sets (its `Number of Frames X & Y` parameter, such as
+    // Basic_FlipbookSmoke's `03. Number of Frames X & Y`): {columns, rows}, or null. The grid of a picture the
+    // material's graph cuts into frames itself, where the particle file says `frames 1 1`.
+    public int[] flipbookGrid() {
+        for (Map<String, Object> instance : graphs) {
+            for (Object custom : list(instance.get("custom_parameters"))) {
+                if (custom instanceof Map<?, ?> map && map.get("name") instanceof String name
+                        && name.endsWith("Number of Frames X & Y")) {
+                    List<Object> parameters = list(map.get("parameters"));
+                    if (!parameters.isEmpty() && parameters.get(0) instanceof Map<?, ?> first) {
+                        List<Object> values = list(first.get("value"));
+                        if (values.size() == 2 && values.get(0) instanceof Double x && values.get(1) instanceof Double y) {
+                            return new int[]{Math.max(1, (int) Math.round(x)), Math.max(1, (int) Math.round(y))};
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    // Whether the material's own graph plays its flip-book once over the particle's life, from the first frame (a
+    // SampleFlipbookOnce node), read from its copy.
+    public boolean playsFlipbookOnce() {
+        Map<String, Object> graph = ownGraph();
+        if (graph == null) {
+            return false;
+        }
+        for (Object node : list(graph.get("nodes"))) {
+            if (node instanceof Map<?, ?> map && map.get("type") instanceof String type
+                    && type.startsWith("SampleFlipbookOnce")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The channel of its picture the material's own graph takes as the whole colour (a link from one channel of a
+    // sampled picture, `swizzle` x / y / z, into AlbedoColor's `xyz`): 0 red, 1 green, 2 blue; -1 when the graph
+    // takes the picture's colour as it is (or the skill keeps no copy of the graph).
+    public int albedoChannel() {
+        Map<String, Object> graph = ownGraph();
+        if (graph == null) {
+            return -1;
+        }
+        for (Object link : list(graph.get("links"))) {
+            if (link instanceof Map<?, ?> map && map.get("src") instanceof Map<?, ?> src
+                    && map.get("dst") instanceof Map<?, ?> dst && "AlbedoColor".equals(dst.get("type"))
+                    && "xyz".equals(dst.get("swizzle")) && src.get("type") instanceof String type
+                    && type.startsWith("Sample") && src.get("swizzle") instanceof String swizzle) {
+                int channel = "xyz".indexOf(swizzle);
+                if (swizzle.length() == 1 && channel >= 0) {
+                    return channel;
+                }
+            }
+        }
+        return -1;
+    }
+
     // Whether that colour is given in sRGB (the game's `"srgb": true`).
+    // The mask picture its AddMask_TexFinal graph multiplies the final picture by (its `Mask_tex`, as the PNG name
+    // the exporter gives it), or null. Its `Use_R_channel` 1 takes the mask's red channel.
+    public String finalMaskPicture() {
+        Map<String, Object> parameter = parameter("AddMask_TexFinal", "Mask_tex");
+        return parameter != null && parameter.get("path") instanceof String path ? pictureName(path) : null;
+    }
+
     public boolean isSrgb(String graph, String parameterName) {
         Map<String, Object> parameter = parameter(graph, parameterName);
         return parameter != null && Boolean.TRUE.equals(parameter.get("srgb"));
