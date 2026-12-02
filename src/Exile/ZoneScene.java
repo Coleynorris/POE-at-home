@@ -3176,8 +3176,10 @@ public class ZoneScene extends Scene {
                     splash(stats, tags);
                 }
                 if (stats.strikeBalls > 0) {
-                    // The molten strike splashes fire on the monster it hits.
-                    effects.addBurst(target.getFeetX(), target.getFeetY(), SkillEffects.STRIKE_BURST_RADIUS);
+                    // The molten strike's hit on the monster it hits (the game's heavy_molten_strike_hit effect at
+                    // its feet, facing along the swing).
+                    effects.addMoltenHit(target.getFeetX(), target.getFeetY(),
+                            Math.atan2(target.getFeetY() - player.getFeetY(), target.getFeetX() - player.getFeetX()));
                     // Multiple Projectiles' extra projectiles are extra balls, as in the game.
                     lastMagmaBalls = effects.throwBalls(target.getFeetX(), target.getFeetY(),
                             stats.strikeBalls + stats.projectiles - 1, stats,

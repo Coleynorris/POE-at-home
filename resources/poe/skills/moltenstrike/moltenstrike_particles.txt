@@ -1,0 +1,2018 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill moltenstrike
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+from metadata/effects/spells/molten_strike/chunks.ao
+from metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+from metadata/effects/spells/molten_strike/moltenimpact.ao
+note hit: miscanimated r374 MoltenStrikeMeleeImpact = metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+note flight: projectiles r107 Metadata/Projectiles/MoltenStrikeChunk = metadata/effects/spells/molten_strike/chunks.ao (loop animation projectile, speed 750)
+note landing: miscanimated r375 MoltenStrikeProjectileImpact = moltenchunk_impact.ao, played for a ball at area scale 1; r376 MoltenStrikeProjectileImpactScaled = moltenimpact.ao, played when the strike's area multiplier is above 1 (which one the skill plays is unverified)
+visited ao metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+visited ao metadata/effects/spells/molten_strike/chunks.ao
+visited ao metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+visited ao metadata/effects/spells/molten_strike/moltenimpact.ao
+visited pet metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+visited pet metadata/particles/molten_strike_02/heavy_molten/impact_cyl_cyl.pet
+visited pet metadata/particles/molten_strike_02/chunk_trail/mid.pet
+visited trl metadata/particles/molten_strike_02/chunk_trail/trail.trl
+visited pet metadata/particles/molten_strike_02/chunk_impact/impact_cyl_cyl.pet
+visited pet metadata/particles/molten_strike_02/impact_cyl.pet
+visited mat art/particles/distortion/zoom_distort_2.mat
+visited mat art/particles/molten_strike_02/chunk_trail/aoe_trail.mat
+visited mat art/particles/molten_strike_02/chunk_trail/sub_slash.mat
+visited mat art/particles/molten_strike_02/chunks/spark2.mat
+visited mat art/particles/molten_strike_02/impact/flash.mat
+visited mat art/particles/molten_strike_02/impact/flash_ring_alpha.mat
+visited mat art/particles/molten_strike_02/impact/glow_head_grad.mat
+visited mat art/particles/molten_strike_02/impact/grd_decal.mat
+visited mat art/particles/molten_strike_02/impact/grd_decal2.mat
+visited mat art/particles/molten_strike_02/impact/lava_burst_01.mat
+visited mat art/particles/molten_strike_02/impact/lava_burst_02.mat
+visited mat art/particles/molten_strike_02/impact/spark.mat
+visited mat art/particles/molten_strike_02/impact/warp_circle_multi.mat
+count emitters 15
+count trails 2
+count raw 118
+count mesh 2
+count distortion 2
+count unknown_curve 0
+count epk_unread 0
+count textures_named 12
+count textures_found 12
+
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+index 0
+material Art/particles/molten_strike_02/impact/glow_head_grad.mat
+texture glow_head_grad_dxt1.png
+texture_game Art/particles/molten_strike_02/impact/glow_head_grad_DXT1.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+graph SoftAlphaParticle
+graph RemapHue
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.4
+emitter_duration_max 0.01
+infinite 0
+rate 0 247.552 Linear
+rate 0.166667 247.552 Linear
+rate 0.333333 247.552 Linear
+rate 0.5 247.552 Linear
+rate 0.666667 247.552 Linear
+rate 0.833333 247.552 Linear
+rate 1 247.552 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 206.935 Linear
+size 0.166667 219.167 Linear
+size 0.333333 234.11 Linear
+size 0.5 249.054 Linear
+size 0.666667 259.016 Linear
+size 0.833333 275.995 Linear
+size 1 293.883 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.678261 Linear
+alpha 0.333333 0.452174 Linear
+alpha 0.5 0.269565 Linear
+alpha 0.666667 0.121739 Linear
+alpha 0.833333 0.0347826 Linear
+alpha 1 0 Linear
+start 0 animate impact_back metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+index 1
+material Art/particles/molten_strike_02/impact/flash.mat
+texture flash_dxt1.png
+texture_game Art/particles/molten_strike_02/impact/flash_DXT1.dds
+graph BasicColour
+graph DisableLighting
+graph SoftAlphaParticle
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.1
+emitter_duration_max 0.01
+infinite 0
+rate 0 247.552 Linear
+rate 0.166667 247.552 Linear
+rate 0.333333 247.552 Linear
+rate 0.5 247.552 Linear
+rate 0.666667 247.552 Linear
+rate 0.833333 247.552 Linear
+rate 1 247.552 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 131.359 Linear
+size 0.166667 131.359 Linear
+size 0.333333 131.359 Linear
+size 0.5 131.359 Linear
+size 0.666667 131.359 Linear
+size 0.833333 131.359 Linear
+size 1 131.359 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.678261 Linear
+alpha 0.333333 0.452174 Linear
+alpha 0.5 0.269565 Linear
+alpha 0.666667 0.121739 Linear
+alpha 0.833333 0.0347826 Linear
+alpha 1 0 Linear
+start 0 animate impact_back metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+index 2
+material Art/particles/molten_strike_02/impact/warp_circle_multi.mat
+texture warp_circle_multi_dxt3.png
+texture_game Art/particles/molten_strike_02/impact/warp_circle_multi_DXT3.dds
+graph BasicColour
+graph DarkenTex
+graph DisableLighting
+graph MuddleTexVariance
+type PointEmitter
+frames 1 1
+blend Multiplicitive
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0.382609
+face NoLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.12
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1.07693 Linear
+emit_scale 0.166667 1.07693 Linear
+emit_scale 0.333333 1.07693 Linear
+emit_scale 0.5 1.07693 Linear
+emit_scale 0.666667 1.07693 Linear
+emit_scale 0.833333 1.07693 Linear
+emit_scale 1 1.07693 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.35
+emitter_duration_max 0.1
+infinite 0
+rate 0 62.4266 Linear
+rate 0.166667 62.4266 Linear
+rate 0.333333 62.4266 Linear
+rate 0.5 62.4266 Linear
+rate 0.666667 62.4266 Linear
+rate 0.833333 62.4266 Linear
+rate 1 62.4266 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 44.7192 Linear
+size 0.333333 71.1442 Linear
+size 0.5 85.3731 Linear
+size 0.666667 91.4711 Linear
+size 0.833333 96.5529 Linear
+size 1 108.749 Linear
+size_variance 40.6627
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.765217 Linear
+alpha 0.333333 0.565217 Linear
+alpha 0.5 0.391304 Linear
+alpha 0.666667 0.234783 Linear
+alpha 0.833333 0.0956522 Linear
+alpha 1 0 Linear
+start 0 animate impact_back metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+index 3
+material Art/particles/molten_strike_02/impact/spark.mat
+texture spark_dxt5.png
+texture_game Art/particles/molten_strike_02/impact/spark_DXT5.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Velocity
+stretch 0 4.64655 Linear
+stretch 0.166667 4.64655 Linear
+stretch 0.333333 4.64655 Linear
+stretch 0.5 4.64655 Linear
+stretch 0.666667 4.64655 Linear
+stretch 0.833333 4.64655 Linear
+stretch 1 4.64655 Linear
+stretch_variance 2.86537
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -329.841 Linear
+gravity 0.166667 -329.841 Linear
+gravity 0.333333 -329.841 Linear
+gravity 0.5 -329.841 Linear
+gravity 0.666667 -329.841 Linear
+gravity 0.833333 -329.841 Linear
+gravity 1 -329.841 Linear
+gravity_variance 133.34
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.15
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.3
+emitter_duration_max 0.01
+infinite 0
+rate 0 607.637 Linear
+rate 0.166667 607.637 Linear
+rate 0.333333 607.637 Linear
+rate 0.5 607.637 Linear
+rate 0.666667 607.637 Linear
+rate 0.833333 607.637 Linear
+rate 1 607.637 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 1040.12 Linear
+speed 0.166667 381.984 Linear
+speed 0.333333 242.102 Linear
+speed 0.5 177.542 Linear
+speed 0.666667 134.501 Linear
+speed 0.833333 134.501 Linear
+speed 1 134.501 Linear
+speed_variance 21.5202
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 3.04348 Linear
+size 0.166667 3.04348 Linear
+size 0.333333 3.04348 Linear
+size 0.5 3.04348 Linear
+size 0.666667 3.04348 Linear
+size 0.833333 3.04348 Linear
+size 1 0 Linear
+size_variance 1.95652
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 animate impact_back metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+index 4
+material Art/particles/distortion/zoom_distort_2.mat
+texture zoom_distort_2.png
+texture_game Art/particles/distortion/zoom_distort_2.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.1
+emitter_duration_max 0.01
+infinite 0
+rate 0 160 Linear
+rate 0.166667 160 Linear
+rate 0.333333 160 Linear
+rate 0.5 160 Linear
+rate 0.666667 160 Linear
+rate 0.833333 160 Linear
+rate 1 160 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 301.79 Linear
+size 0.166667 314.066 Linear
+size 0.333333 326.343 Linear
+size 0.5 340.665 Linear
+size 0.666667 357.033 Linear
+size 0.833333 375.447 Linear
+size 1 395.908 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.260602 Linear
+alpha 0.333333 0.1969 Linear
+alpha 0.5 0.121614 Linear
+alpha 0.666667 0.0665984 Linear
+alpha 0.833333 0.0260603 Linear
+alpha 1 0 Linear
+start 0 animate impact_back metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/core_impact.pet
+index 5
+material Art/particles/molten_strike_02/impact/grd_decal2.mat
+texture ground_mask_02_dxt5.png
+texture_game Art/particles/molten_strike_02/impact/ground_mask_02_DXT5.dds
+graph grd_decal2
+graph DisableZWrites
+graph DarkenTex_ByAlpha
+graph HeightMapProject
+graph GlowAlpha
+graph AddMask
+graph AddMask
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction -1
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.025
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 130.435 Linear
+rate 0.166667 130.435 Linear
+rate 0.333333 130.435 Linear
+rate 0.5 130.435 Linear
+rate 0.666667 130.435 Linear
+rate 0.833333 130.435 Linear
+rate 1 130.435 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 -0.086956 Linear
+speed 0.166667 -0.086956 Linear
+speed 0.333333 -0.086956 Linear
+speed 0.5 -0.086956 Linear
+speed 0.666667 -0.086956 Linear
+speed 0.833333 -0.086956 Linear
+speed 1 -0.086956 Linear
+speed_variance 0
+speed_up 0 2.37983 Linear
+speed_up 0.752101 21.8756 Linear
+speed_up 1 23.7277 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.113445 0 Linear
+size 0.512605 92.5596 Linear
+size 1 112.419 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.312885 1 1 1 Linear
+colour 0.467558 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.312885 1 Linear
+alpha 0.467558 0.869091 Linear
+alpha 1 0 Linear
+start 0 animate impact_back metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone impact_back root aux_hit_back
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/impact_cyl_cyl.pet
+index 0
+material Art/particles/molten_strike_02/impact/lava_burst_02.mat
+texture lava_burst_02.png
+texture_game Art/particles/molten_strike_02/impact/lava_burst_02.dds
+graph BasicColour
+graph MuddleTex
+graph LUT
+graph AddAlbedoColToEmissive
+type CylinderEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 1.19939 Linear
+stretch 0.666667 2.57206 Linear
+stretch 0.833333 2.85932 Linear
+stretch 1 3.00296 Linear
+stretch_variance 0.363621
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.35
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.5
+emitter_duration_max 0.18
+infinite 0
+rate 0 14.8809 Linear
+rate 0.166667 14.8809 Linear
+rate 0.333333 14.8809 Linear
+rate 0.5 14.8809 Linear
+rate 0.666667 14.8809 Linear
+rate 0.833333 14.8809 Linear
+rate 1 14.8809 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 188 Linear
+speed 0.382353 124.218 Linear
+speed 0.833333 5.30757 Linear
+speed 1 5.30762 Linear
+speed_variance 21.08
+speed_up 0 115.409 Linear
+speed_up 0.166667 145.515 Linear
+speed_up 0.333333 94.9566 Linear
+speed_up 0.5 -65.7391 Linear
+speed_up 0.666667 -284.87 Linear
+speed_up 0.833333 -460.174 Linear
+speed_up 1 -577.043 Linear
+speed_up_variance 115.409
+size 0 34.015 Linear
+size 1 46.9298 Linear
+size_variance 19.722
+rotation_speed 0 0.608696 Linear
+rotation_speed 0.166667 0.608696 Linear
+rotation_speed 0.333333 0.608696 Linear
+rotation_speed 0.5 0.608696 Linear
+rotation_speed 0.666667 0.608696 Linear
+rotation_speed 0.833333 0.608696 Linear
+rotation_speed 1 0.608696 Linear
+rotation_speed_variance 0
+emitter_duration 0.18
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.404537 Linear
+alpha 0.166667 0.687713 Linear
+alpha 0.333333 0.930435 Linear
+alpha 0.5 0.76862 Linear
+alpha 0.666667 0.614896 Linear
+alpha 0.833333 0.509717 Linear
+alpha 1 0.404537 Linear
+start 0 animate cyl metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone cyl root aux_cyl2
+end
+emitter
+source metadata/particles/molten_strike_02/heavy_molten/impact_cyl_cyl.pet
+index 1
+material Art/particles/molten_strike_02/impact/lava_burst_01.mat
+texture lava_burst_01_dxt5.png
+texture_game Art/particles/molten_strike_02/impact/lava_burst_01_DXT5.dds
+graph BasicColour
+graph MuddleTex
+graph LUT
+graph AddAlbedoColToEmissive
+type CylinderEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 0.50423 Linear
+stretch 0.5 1.8336 Linear
+stretch 0.666667 2.29396 Linear
+stretch 0.833333 2.47809 Linear
+stretch 1 2.5018 Linear
+stretch_variance 0.332539
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.1
+infinite 0
+rate 0 24.5977 Linear
+rate 0.166667 24.5977 Linear
+rate 0.333333 24.5977 Linear
+rate 0.5 24.5977 Linear
+rate 0.666667 24.5977 Linear
+rate 0.833333 24.5977 Linear
+rate 1 24.5977 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 188 Linear
+speed 0.382352 124.218 Linear
+speed 0.833334 5.30758 Linear
+speed 1 5.30762 Linear
+speed_variance 21.08
+speed_up 0 75.2665 Linear
+speed_up 0.166667 145.515 Linear
+speed_up 0.333333 105.373 Linear
+speed_up 0.5 -45.1599 Linear
+speed_up 0.666667 -182.609 Linear
+speed_up 0.833333 -346.226 Linear
+speed_up 1 -577.043 Linear
+speed_up_variance 55.1954
+size 0 25.2658 Linear
+size 0.166667 32.6607 Linear
+size 0.333333 39.5086 Linear
+size 0.5 45.7081 Linear
+size 0.666667 51.9077 Linear
+size 0.833333 58.1072 Linear
+size 1 62.2401 Linear
+size_variance 12.3248
+rotation_speed 0 0.086956 Linear
+rotation_speed 0.166667 0.086956 Linear
+rotation_speed 0.333333 0.086956 Linear
+rotation_speed 0.5 0.086956 Linear
+rotation_speed 0.666667 0.086956 Linear
+rotation_speed 0.833333 0.086956 Linear
+rotation_speed 1 0.086956 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 animate cyl metadata/effects/spells/molten_strike/heavy_molten_strike_hit.ao
+bone cyl root aux_cyl2
+end
+emitter
+source metadata/particles/molten_strike_02/chunk_trail/mid.pet
+index 0
+material Art/particles/molten_strike_02/chunks/spark2.mat
+texture spark2.png
+texture_game Art/particles/molten_strike_02/chunks/spark2.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 3.64706
+stretch 0.166667 3.45678
+stretch 0.333333 3.10793
+stretch 0.5 2.69565
+stretch 0.666667 2.28338
+stretch 0.833333 1.90281
+stretch 1 1.36368
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.1
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 3.14159
+lifetime 0.4
+infinite 0
+rate 0 29.3989
+rate 0.166667 29.3989
+rate 0.333333 29.3989
+rate 0.5 29.3989
+rate 0.666667 29.3989
+rate 0.833333 29.3989
+rate 1 29.3989
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 233.529
+speed 0.166667 180.731
+speed 0.333333 123.872
+speed 0.5 99.5037
+speed 0.666667 71.0741
+speed 0.833333 71.0741
+speed 1 71.0741
+speed_variance 20.3069
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 2.26087
+size 0.166667 3.04347
+size 0.333333 3.3913
+size 0.5 3.04347
+size 0.666667 2.43478
+size 0.833333 1.13043
+size 1 0
+size_variance 1.04348
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.69
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 projectile mid metadata/effects/spells/molten_strike/chunks.ao
+bone mid jnt_moltenChunk root
+end
+trail
+source metadata/particles/molten_strike_02/chunk_trail/trail.trl
+index 0
+material Art/particles/molten_strike_02/chunk_trail/aoe_trail.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+tint 1 0.119763 0.007319
+graph aoe_trail
+graph ForceAlphaTest
+graph Col_RGB_Mult
+graph MuddleTex_ByAlpha
+graph DarkenTex_ByAlpha
+graph Alpha_SmoothStep
+type Trail
+colour 0 0.991304 0.834783 0 Linear
+colour 0.142857 0.991304 0.608696 0.208698 Linear
+colour 0.285714 0.991304 0.4 0.400002 Linear
+colour 0.428571 0.991304 0.278261 0.556524 Linear
+colour 0.571429 0.991304 0.191304 0.695651 Linear
+colour 0.714286 0.991304 0.0695652 0.817391 Linear
+colour 0.857143 0.991304 0 0.817391 Linear
+colour 1 0.991304 0 0.817391 Linear
+alpha 0 0.713043 Linear
+alpha 0.142857 0.713043 Linear
+alpha 0.285714 0.713043 Linear
+alpha 0.428571 0.713043 Linear
+alpha 0.571429 0.713043 Linear
+alpha 0.714286 0.365822 Linear
+alpha 0.857143 0 Linear
+alpha 1 0 Linear
+emit_colour 0 1 1 1 Linear
+emit_colour 0.793652 1 1 1 Linear
+emit_colour 1.5873 1 1 1 Linear
+emit_colour 2.38095 1 1 1 Linear
+emit_colour 3.1746 1 1 1 Linear
+emit_colour 3.96825 1 1 1 Linear
+emit_colour 4.7619 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 0.793652 1 Linear
+emit_alpha 1.5873 1 Linear
+emit_alpha 2.38095 1 Linear
+emit_alpha 3.1746 1 Linear
+emit_alpha 3.96825 1 Linear
+emit_alpha 4.7619 0 Linear
+emit_scale 0 1 Linear
+emit_scale 0.793652 1 Linear
+emit_scale 1.5873 1 Linear
+emit_scale 2.38095 1 Linear
+emit_scale 3.1746 1 Linear
+emit_scale 3.96825 1 Linear
+emit_scale 4.7619 1 Linear
+locked_to_parent 0
+segment_distance_max 800
+size 0 7.85639 Linear
+size 0.142857 10.3317 Linear
+size 0.285714 9.60419 Linear
+size 0.428571 8.39449 Linear
+size 0.571429 6.24206 Linear
+size 0.714286 3.76676 Linear
+size 0.857143 0 Linear
+size 1 0 Linear
+raw size_tail 0
+segment_distance 40
+lifetime 0.21
+segment_period 0.001
+start_distance 1
+raw stop_distance_threshold 1
+texture_stretch 0.95
+raw update_speed_threshold 2400
+uv_mode 0
+velocity_x 0 0 Linear
+velocity_x 0.142857 0 Linear
+velocity_x 0.285714 0 Linear
+velocity_x 0.428571 0 Linear
+velocity_x 0.571429 0 Linear
+velocity_x 0.714286 0 Linear
+velocity_x 0.857143 0 Linear
+velocity_x 1 0 Linear
+raw velocity_x_tail 0
+velocity_y 0 0 Linear
+velocity_y 0.142857 0 Linear
+velocity_y 0.285714 0 Linear
+velocity_y 0.428571 0 Linear
+velocity_y 0.571429 0 Linear
+velocity_y 0.714286 0 Linear
+velocity_y 0.857143 0 Linear
+velocity_y 1 0 Linear
+raw velocity_y_tail 0
+velocity_z 0 0 Linear
+velocity_z 0.142857 0 Linear
+velocity_z 0.285714 0 Linear
+velocity_z 0.428571 0 Linear
+velocity_z 0.571429 0 Linear
+velocity_z 0.714286 0 Linear
+velocity_z 0.857143 0 Linear
+velocity_z 1 0 Linear
+raw velocity_z_tail 0
+start 0 projectile midpt end=0.6 metadata/effects/spells/molten_strike/chunks.ao
+bone midpt jnt_moltenChunk
+start 0 projectile2 midpt end=0.6 metadata/effects/spells/molten_strike/chunks.ao
+bone midpt jnt_moltenChunk
+end
+trail
+source metadata/particles/molten_strike_02/chunk_trail/trail.trl
+index 1
+material Art/particles/molten_strike_02/chunk_trail/sub_slash.mat
+texture -
+tint 1 0.119763 0.007319
+graph sub_slash
+graph ForceAlphaTest
+graph Alpha_SmoothStep
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+type Trail
+colour 0 1.09565 1.11304 0.121739 Linear
+colour 0.142857 1.09565 1.04348 0.121739 Linear
+colour 0.285714 0.626087 0.556522 0.121739 Linear
+colour 0.428571 0.347826 0.26087 0.121739 Linear
+colour 0.571429 0.121739 0.121739 0.121739 Linear
+colour 0.714286 0.121739 0.121739 0.121739 Linear
+colour 0.857143 0.121739 0.121739 0.121739 Linear
+colour 1 0.121739 0.121739 0.121739 Linear
+alpha 0 1 Linear
+alpha 0.142857 1 Linear
+alpha 0.285714 0.947826 Linear
+alpha 0.428571 0.86087 Linear
+alpha 0.571429 0.765217 Linear
+alpha 0.714286 0.669565 Linear
+alpha 0.857143 0.582609 Linear
+alpha 1 0.582609 Linear
+emit_colour 0 1 1 1 Linear
+emit_colour 0.595239 1 1 1 Linear
+emit_colour 1.19047 1 1 1 Linear
+emit_colour 1.78571 1 1 1 Linear
+emit_colour 2.38095 1 1 1 Linear
+emit_colour 2.97619 1 1 1 Linear
+emit_colour 3.57143 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 0.595239 1 Linear
+emit_alpha 1.19047 1 Linear
+emit_alpha 1.78571 1 Linear
+emit_alpha 2.38095 1 Linear
+emit_alpha 2.97619 1 Linear
+emit_alpha 3.57143 0 Linear
+emit_scale 0 1 Linear
+emit_scale 0.595239 1 Linear
+emit_scale 1.19047 1 Linear
+emit_scale 1.78571 1 Linear
+emit_scale 2.38095 1 Linear
+emit_scale 2.97619 1 Linear
+emit_scale 3.57143 1 Linear
+locked_to_parent 0
+segment_distance_max 800
+size 0 13.4802 Linear
+size 0.142857 13.4802 Linear
+size 0.285714 12.4694 Linear
+size 0.428571 10.0605 Linear
+size 0.571429 7.08487 Linear
+size 0.714286 4.10922 Linear
+size 0.857143 0.141698 Linear
+size 1 0.141698 Linear
+raw size_tail 0
+segment_distance 40
+lifetime 0.28
+segment_period 0.001
+start_distance 1
+raw stop_distance_threshold 1
+texture_stretch 0.95
+raw update_speed_threshold 2400
+uv_mode 1
+velocity_x 0 0 Linear
+velocity_x 0.142857 0 Linear
+velocity_x 0.285714 0 Linear
+velocity_x 0.428571 0 Linear
+velocity_x 0.571429 0 Linear
+velocity_x 0.714286 0 Linear
+velocity_x 0.857143 0 Linear
+velocity_x 1 0 Linear
+raw velocity_x_tail 0
+velocity_y 0 0 Linear
+velocity_y 0.142857 0 Linear
+velocity_y 0.285714 0 Linear
+velocity_y 0.428571 0 Linear
+velocity_y 0.571429 0 Linear
+velocity_y 0.714286 0 Linear
+velocity_y 0.857143 0 Linear
+velocity_y 1 0 Linear
+raw velocity_y_tail 0
+velocity_z 0 0 Linear
+velocity_z 0.142857 0 Linear
+velocity_z 0.285714 0 Linear
+velocity_z 0.428571 0 Linear
+velocity_z 0.571429 0 Linear
+velocity_z 0.714286 0 Linear
+velocity_z 0.857143 0 Linear
+velocity_z 1 0 Linear
+raw velocity_z_tail 0
+start 0 projectile midpt end=0.6 metadata/effects/spells/molten_strike/chunks.ao
+bone midpt jnt_moltenChunk
+start 0 projectile2 midpt end=0.6 metadata/effects/spells/molten_strike/chunks.ao
+bone midpt jnt_moltenChunk
+end
+emitter
+source metadata/particles/molten_strike_02/chunk_impact/impact_cyl_cyl.pet
+index 0
+material Art/particles/molten_strike_02/impact/lava_burst_02.mat
+texture lava_burst_02.png
+texture_game Art/particles/molten_strike_02/impact/lava_burst_02.dds
+graph BasicColour
+graph MuddleTex
+graph LUT
+graph AddAlbedoColToEmissive
+type CylinderEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 1.56301 Linear
+stretch 0.166667 1.99391 Linear
+stretch 0.333333 2.49662 Linear
+stretch 0.5 2.96496 Linear
+stretch 0.666667 3.35842 Linear
+stretch 0.833333 3.64568 Linear
+stretch 1 3.78932 Linear
+stretch_variance 0.363621
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.35
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.5
+emitter_duration_max 0.18
+infinite 0
+rate 0 14.8809 Linear
+rate 0.166667 14.8809 Linear
+rate 0.333333 14.8809 Linear
+rate 0.5 14.8809 Linear
+rate 0.666667 14.8809 Linear
+rate 0.833333 14.8809 Linear
+rate 1 14.8809 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 2.52174 Linear
+speed 0.166667 2.52174 Linear
+speed 0.333333 2.52174 Linear
+speed 0.5 2.52174 Linear
+speed 0.666667 2.52174 Linear
+speed 0.833333 2.52174 Linear
+speed 1 2.52174 Linear
+speed_variance 0
+speed_up 0 115.409 Linear
+speed_up 0.166667 145.515 Linear
+speed_up 0.333333 94.9566 Linear
+speed_up 0.5 -65.7391 Linear
+speed_up 0.666667 -284.87 Linear
+speed_up 0.833333 -460.174 Linear
+speed_up 1 -577.043 Linear
+speed_up_variance 115.409
+size 0 25.6041 Linear
+size 0.166667 34.6001 Linear
+size 0.333333 42.2121 Linear
+size 0.5 48.5161 Linear
+size 0.666667 54.7152 Linear
+size 0.833333 60.9152 Linear
+size 1 65.0482 Linear
+size_variance 19.722
+rotation_speed 0 0.608696 Linear
+rotation_speed 0.166667 0.608696 Linear
+rotation_speed 0.333333 0.608696 Linear
+rotation_speed 0.5 0.608696 Linear
+rotation_speed 0.666667 0.608696 Linear
+rotation_speed 0.833333 0.608696 Linear
+rotation_speed 1 0.608696 Linear
+rotation_speed_variance 0
+emitter_duration 0.18
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.404537 Linear
+alpha 0.166667 0.687713 Linear
+alpha 0.333333 0.930435 Linear
+alpha 0.5 0.76862 Linear
+alpha 0.666667 0.614896 Linear
+alpha 0.833333 0.509717 Linear
+alpha 1 0.404537 Linear
+start 0 animate cyl metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+bone cyl cyl cyl1
+end
+emitter
+source metadata/particles/molten_strike_02/chunk_impact/impact_cyl_cyl.pet
+index 1
+material Art/particles/molten_strike_02/impact/lava_burst_01.mat
+texture lava_burst_01_dxt5.png
+texture_game Art/particles/molten_strike_02/impact/lava_burst_01_DXT5.dds
+graph BasicColour
+graph MuddleTex
+graph LUT
+graph AddAlbedoColToEmissive
+type CylinderEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 0.836769 Linear
+stretch 0.166667 1.84956 Linear
+stretch 0.333333 2.63217 Linear
+stretch 0.5 3.27667 Linear
+stretch 0.666667 3.73703 Linear
+stretch 0.833333 3.92117 Linear
+stretch 1 3.94487 Linear
+stretch_variance 0.332539
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.1
+infinite 0
+rate 0 24.5977 Linear
+rate 0.166667 24.5977 Linear
+rate 0.333333 24.5977 Linear
+rate 0.5 24.5977 Linear
+rate 0.666667 24.5977 Linear
+rate 0.833333 24.5977 Linear
+rate 1 24.5977 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 3.91304 Linear
+speed 0.166667 3.91304 Linear
+speed 0.333333 3.91304 Linear
+speed 0.5 3.91304 Linear
+speed 0.666667 3.91304 Linear
+speed 0.833333 3.91304 Linear
+speed 1 3.91304 Linear
+speed_variance 0
+speed_up 0 75.2665 Linear
+speed_up 0.166667 145.515 Linear
+speed_up 0.333333 105.373 Linear
+speed_up 0.5 -45.1599 Linear
+speed_up 0.666667 -182.609 Linear
+speed_up 0.833333 -346.226 Linear
+speed_up 1 -577.043 Linear
+speed_up_variance 55.1954
+size 0 25.2658 Linear
+size 0.166667 32.6607 Linear
+size 0.333333 39.5086 Linear
+size 0.5 45.7081 Linear
+size 0.666667 51.9077 Linear
+size 0.833333 58.1072 Linear
+size 1 62.2401 Linear
+size_variance 12.3248
+rotation_speed 0 0.086956 Linear
+rotation_speed 0.166667 0.086956 Linear
+rotation_speed 0.333333 0.086956 Linear
+rotation_speed 0.5 0.086956 Linear
+rotation_speed 0.666667 0.086956 Linear
+rotation_speed 0.833333 0.086956 Linear
+rotation_speed 1 0.086956 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 animate cyl metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+bone cyl cyl cyl1
+end
+emitter
+source metadata/particles/molten_strike_02/chunk_impact/impact_cyl_cyl.pet
+index 2
+material Art/particles/molten_strike_02/impact/grd_decal.mat
+texture ink_noise01_bc1.png
+texture_game Art/particles/noises/ink_noise01_BC1.dds
+graph grd_decal
+graph VolumetricGround
+graph DisableZWrites
+graph DarkenTex_ByAlpha
+graph HeightMapProject
+graph GlowAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/volumetricGRD.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.025
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 1.25
+emitter_duration_max 0.01
+infinite 0
+rate 0 130.435 Linear
+rate 0.166667 130.435 Linear
+rate 0.333333 130.435 Linear
+rate 0.5 130.435 Linear
+rate 0.666667 130.435 Linear
+rate 0.833333 130.435 Linear
+rate 1 130.435 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 -0.086956 Linear
+speed 0.166667 -0.086956 Linear
+speed 0.333333 -0.086956 Linear
+speed 0.5 -0.086956 Linear
+speed 0.666667 -0.086956 Linear
+speed 0.833333 -0.086956 Linear
+speed 1 -0.086956 Linear
+speed_variance 0
+speed_up 0 0.956521 Linear
+speed_up 0.166667 0.956521 Linear
+speed_up 0.333333 0.956521 Linear
+speed_up 0.5 0.956521 Linear
+speed_up 0.666667 0.956521 Linear
+speed_up 0.833333 0.956521 Linear
+speed_up 1 0.956521 Linear
+speed_up_variance 0
+size 0 141.905 Linear
+size 0.166667 141.905 Linear
+size 0.333333 141.905 Linear
+size 0.5 141.905 Linear
+size 0.666667 141.905 Linear
+size 0.833333 141.905 Linear
+size 1 141.905 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.852174 Linear
+alpha 0.333333 0.721739 Linear
+alpha 0.5 0.53913 Linear
+alpha 0.666667 0.365217 Linear
+alpha 0.833333 0.182609 Linear
+alpha 1 0 Linear
+start 0 animate cyl metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+bone cyl cyl cyl1
+end
+emitter
+source metadata/particles/molten_strike_02/impact_cyl.pet
+index 0
+material Art/particles/molten_strike_02/impact/flash.mat
+texture flash_dxt1.png
+texture_game Art/particles/molten_strike_02/impact/flash_DXT1.dds
+graph BasicColour
+graph DisableLighting
+graph SoftAlphaParticle
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/octagon1.fmt
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.15
+emitter_duration_max 0.01
+infinite 0
+rate 0 170.435 Linear
+rate 0.166667 170.435 Linear
+rate 0.333333 170.435 Linear
+rate 0.5 170.435 Linear
+rate 0.666667 170.435 Linear
+rate 0.833333 170.435 Linear
+rate 1 170.435 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 10 Linear
+speed 0.166667 10 Linear
+speed 0.333333 10 Linear
+speed 0.5 10 Linear
+speed 0.666667 10 Linear
+speed 0.833333 10 Linear
+speed 1 10 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 60.6391 Linear
+size 0.333333 60.6391 Linear
+size 0.5 60.6391 Linear
+size 0.666667 60.6391 Linear
+size 0.833333 60.6391 Linear
+size 1 60.6391 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 animate mid metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+bone mid cyl mid
+start 0 animate mid metadata/effects/spells/molten_strike/moltenimpact.ao
+bone mid cyl mid
+end
+emitter
+source metadata/particles/molten_strike_02/impact_cyl.pet
+index 1
+material Art/particles/distortion/zoom_distort_2.mat
+texture zoom_distort_2.png
+texture_game Art/particles/distortion/zoom_distort_2.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111011111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.1
+emitter_duration_max 0.01
+infinite 0
+rate 0 160 Linear
+rate 0.166667 160 Linear
+rate 0.333333 160 Linear
+rate 0.5 160 Linear
+rate 0.666667 160 Linear
+rate 0.833333 160 Linear
+rate 1 160 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 301.79 Linear
+size 0.166667 314.066 Linear
+size 0.333333 326.343 Linear
+size 0.5 340.665 Linear
+size 0.666667 357.033 Linear
+size 0.833333 375.447 Linear
+size 1 395.908 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.260602 Linear
+alpha 0.333333 0.1969 Linear
+alpha 0.5 0.121614 Linear
+alpha 0.666667 0.0665984 Linear
+alpha 0.833333 0.0260603 Linear
+alpha 1 0 Linear
+start 0 animate mid metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+bone mid cyl mid
+start 0 animate mid metadata/effects/spells/molten_strike/moltenimpact.ao
+bone mid cyl mid
+end
+emitter
+source metadata/particles/molten_strike_02/impact_cyl.pet
+index 2
+material Art/particles/molten_strike_02/impact/flash_ring_alpha.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+graph flash_ring_alpha
+graph NoMipmaps
+graph DisableLighting
+graph HeightMapProject
+graph MuddleTex2
+graph LUT
+graph Alpha_SmoothStep
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000011000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.556522 Linear
+emit_scale 0.166667 0.556522 Linear
+emit_scale 0.333333 0.556522 Linear
+emit_scale 0.5 0.556522 Linear
+emit_scale 0.666667 0.556522 Linear
+emit_scale 0.833333 0.556522 Linear
+emit_scale 1 0.556522 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.45
+emitter_duration_max 0.01
+infinite 0
+rate 0 162.677 Linear
+rate 0.166667 162.677 Linear
+rate 0.333333 162.677 Linear
+rate 0.5 162.677 Linear
+rate 0.666667 162.677 Linear
+rate 0.833333 162.677 Linear
+rate 1 162.677 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 241.387 Linear
+size 0.333333 397.579 Linear
+size 0.5 492.24 Linear
+size 0.666667 520.638 Linear
+size 0.833333 534.838 Linear
+size 1 544.304 Linear
+size_variance 28.3985
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.852174 Linear
+alpha 0.333333 0.634783 Linear
+alpha 0.5 0.321739 Linear
+alpha 0.666667 0.104348 Linear
+alpha 0.833333 0 Linear
+alpha 1 0 Linear
+start 0 animate mid metadata/effects/spells/molten_strike/moltenchunk_impact.ao
+bone mid cyl mid
+start 0 animate mid metadata/effects/spells/molten_strike/moltenimpact.ao
+bone mid cyl mid
+end

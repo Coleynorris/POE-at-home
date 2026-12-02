@@ -1,0 +1,322 @@
+package Exile;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+// A game material (.mat) and the files it leads to, read from the copies kept next to a skill's particle file
+// (the game's own bytes, as poe_data_tools extracts them: a .mat is UTF-16 JSON, a shader graph .fxgraph and a
+// translated mesh .json are UTF-8 JSON). The particle file names each emitter's material and its first texture;
+// a material whose own shader graph samples another picture as its colour (`base_color_texture`) draws that
+// picture, and the first texture is only an input of the graph (a noise or a mask). A skill without such copies
+// reads nothing here, and its emitters play the particle file's texture as before.
+public final class GameMaterial {
+    private final String folder;
+    private final String name;
+    // The material's graph instances in order: the shader graph file each comes from and its custom parameters.
+    private final List<Map<String, Object>> graphs = new ArrayList<>();
+
+    private GameMaterial(String folder, String name, Map<String, Object> json) {
+        this.folder = folder;
+        this.name = name;
+        for (Object graph : list(json.get("graphinstances"))) {
+            if (graph instanceof Map<?, ?> map) {
+                graphs.add(cast(map));
+            }
+        }
+    }
+
+    // The material of a game path (`Art/particles/.../flash_ring_alpha.mat`) from its copy in `folder`, or null
+    // when the skill keeps no copy of it.
+    public static GameMaterial load(String folder, String gamePath) {
+        if (gamePath == null || gamePath.equals("-")) {
+            return null;
+        }
+        String file = fileName(gamePath);
+        String text = readText(folder + file);
+        if (text == null) {
+            return null;
+        }
+        Object json = Json.parse(text);
+        return json instanceof Map<?, ?> map ? new GameMaterial(folder, file, cast(map)) : null;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    // The shader graph files of its graph instances, by name (`flash_ring_alpha`, `LUT`, ...).
+    public List<String> graphNames() {
+        List<String> names = new ArrayList<>();
+        for (Map<String, Object> graph : graphs) {
+            String parent = String.valueOf(graph.get("parent"));
+            names.add(parent.substring(parent.lastIndexOf('/') + 1).replace(".fxgraph", ""));
+        }
+        return names;
+    }
+
+    // The material's own shader graph (its first, not one of the game's shared `Effects/Graphs/General` ones),
+    // read from its copy next to the material, or null.
+    public Map<String, Object> ownGraph() {
+        if (graphs.isEmpty()) {
+            return null;
+        }
+        String parent = String.valueOf(graphs.get(0).get("parent"));
+        if (parent.toLowerCase(Locale.ROOT).contains("/effects/graphs/general/")) {
+            return null;
+        }
+        String text = readText(folder + fileName(parent));
+        Object json = text == null ? null : Json.parse(text);
+        return json instanceof Map<?, ?> map ? cast(map) : null;
+    }
+
+    // The picture the material's own shader graph samples as its colour (its SampleTexture node whose custom
+    // parameter is `base_color_texture`), as the PNG name the exporter gives it, or null.
+    public String basePicture() {
+        Map<String, Object> graph = ownGraph();
+        if (graph == null) {
+            return null;
+        }
+        for (Object node : list(graph.get("nodes"))) {
+            if (node instanceof Map<?, ?> map && "SampleTexture".equals(map.get("type"))
+                    && "base_color_texture".equals(map.get("custom_parameter"))) {
+                List<Object> parameters = list(map.get("parameters"));
+                if (!parameters.isEmpty() && parameters.get(0) instanceof Map<?, ?> first
+                        && first.get("path") instanceof String path) {
+                    return pictureName(path);
+                }
+            }
+        }
+        return null;
+    }
+
+    // The lookup picture of its `LUT` graph (`LUT_tex`), which recolours the picture by its brightness, or null.
+    public String lutPicture() {
+        Map<String, Object> parameter = parameter("LUT", "LUT_tex");
+        return parameter != null && parameter.get("path") instanceof String path ? pictureName(path) : null;
+    }
+
+    // A number or colour a graph instance of the material sets (`GlowCenter`, `color`), or null.
+    public double[] value(String graph, String parameterName) {
+        Map<String, Object> parameter = parameter(graph, parameterName);
+        if (parameter == null) {
+            return null;
+        }
+        Object value = parameter.get("value");
+        if (value instanceof Double number) {
+            return new double[]{number};
+        }
+        List<Object> values = list(value);
+        double[] out = new double[values.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = values.get(i) instanceof Double number ? number : 0;
+        }
+        return out;
+    }
+
+    // Whether that colour is given in sRGB (the game's `"srgb": true`).
+    public boolean isSrgb(String graph, String parameterName) {
+        Map<String, Object> parameter = parameter(graph, parameterName);
+        return parameter != null && Boolean.TRUE.equals(parameter.get("srgb"));
+    }
+
+    private Map<String, Object> parameter(String graph, String parameterName) {
+        for (Map<String, Object> instance : graphs) {
+            String parent = String.valueOf(instance.get("parent"));
+            if (!parent.toLowerCase(Locale.ROOT).endsWith("/" + graph.toLowerCase(Locale.ROOT) + ".fxgraph")) {
+                continue;
+            }
+            for (Object custom : list(instance.get("custom_parameters"))) {
+                if (custom instanceof Map<?, ?> map && parameterName.equals(map.get("name"))) {
+                    List<Object> parameters = list(map.get("parameters"));
+                    if (!parameters.isEmpty() && parameters.get(0) instanceof Map<?, ?> first) {
+                        return cast(first);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    // A mesh's bounding box from its translated copy (`<mesh file>.json`, poe_data_tools translate): min and max
+    // of x, y and z, or null when the skill keeps no copy.
+    public static double[] meshBox(String folder, String gamePath) {
+        if (gamePath == null || gamePath.equals("-")) {
+            return null;
+        }
+        String text = readText(folder + fileName(gamePath) + ".json");
+        Object json = text == null ? null : Json.parse(text);
+        if (!(json instanceof Map<?, ?> map)) {
+            return null;
+        }
+        List<Object> box = list(map.get("bbox"));
+        if (box.size() != 6) {
+            return null;
+        }
+        double[] out = new double[6];
+        for (int i = 0; i < 6; i++) {
+            out[i] = box.get(i) instanceof Double number ? number : 0;
+        }
+        return out;
+    }
+
+    // Whether a mesh lies in one plane (an extent of its bounding box is 0): a flat shape, the same as a flat
+    // picture cut to its outline.
+    public static boolean isFlat(double[] box) {
+        return box != null && (box[1] - box[0] == 0 || box[3] - box[2] == 0 || box[5] - box[4] == 0);
+    }
+
+    // The PNG name the exporter gives a game texture: its file name in lower case, .dds as .png.
+    public static String pictureName(String gamePath) {
+        return fileName(gamePath).replaceAll("\\.dds$", ".png");
+    }
+
+    static String fileName(String gamePath) {
+        return gamePath.substring(gamePath.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+    }
+
+    // A resource's text: UTF-16 (little end first) when it holds zero bytes, as the game's .mat and .sm files do,
+    // otherwise UTF-8; null when the resource is missing.
+    public static String readText(String path) {
+        try (InputStream stream = GameMaterial.class.getClassLoader().getResourceAsStream(path)) {
+            if (stream == null) {
+                return null;
+            }
+            byte[] bytes = stream.readAllBytes();
+            boolean wide = false;
+            for (int i = 0; i < Math.min(bytes.length, 64); i++) {
+                wide |= bytes[i] == 0;
+            }
+            String text = new String(bytes, wide ? StandardCharsets.UTF_16LE : StandardCharsets.UTF_8);
+            return text.startsWith("﻿") ? text.substring(1) : text;
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to read " + path, e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> cast(Map<?, ?> map) {
+        return (Map<String, Object>) map;
+    }
+
+    @SuppressWarnings("unchecked")
+    static List<Object> list(Object value) {
+        return value instanceof List<?> list ? (List<Object>) list : List.of();
+    }
+
+    // Plain JSON: objects as maps (keys in order), arrays as lists, numbers as Double, true/false, null, strings.
+    static final class Json {
+        private final String text;
+        private int at;
+
+        private Json(String text) {
+            this.text = text;
+        }
+
+        static Object parse(String text) {
+            Json json = new Json(text);
+            json.space();
+            return json.value();
+        }
+
+        private Object value() {
+            space();
+            char c = text.charAt(at);
+            if (c == '{') {
+                at++;
+                Map<String, Object> map = new LinkedHashMap<>();
+                space();
+                if (text.charAt(at) == '}') {
+                    at++;
+                    return map;
+                }
+                while (true) {
+                    space();
+                    String key = string();
+                    space();
+                    at++; // ':'
+                    map.put(key, value());
+                    space();
+                    if (text.charAt(at++) == '}') {
+                        return map;
+                    }
+                }
+            }
+            if (c == '[') {
+                at++;
+                List<Object> list = new ArrayList<>();
+                space();
+                if (text.charAt(at) == ']') {
+                    at++;
+                    return list;
+                }
+                while (true) {
+                    list.add(value());
+                    space();
+                    if (text.charAt(at++) == ']') {
+                        return list;
+                    }
+                }
+            }
+            if (c == '"') {
+                return string();
+            }
+            if (text.startsWith("true", at)) {
+                at += 4;
+                return Boolean.TRUE;
+            }
+            if (text.startsWith("false", at)) {
+                at += 5;
+                return Boolean.FALSE;
+            }
+            if (text.startsWith("null", at)) {
+                at += 4;
+                return null;
+            }
+            int start = at;
+            while (at < text.length() && "+-0123456789.eE".indexOf(text.charAt(at)) >= 0) {
+                at++;
+            }
+            return Double.parseDouble(text.substring(start, at));
+        }
+
+        private String string() {
+            StringBuilder out = new StringBuilder();
+            at++; // opening quote
+            while (true) {
+                char c = text.charAt(at++);
+                if (c == '"') {
+                    return out.toString();
+                }
+                if (c == '\\') {
+                    char escaped = text.charAt(at++);
+                    switch (escaped) {
+                        case 'n' -> out.append('\n');
+                        case 't' -> out.append('\t');
+                        case 'r' -> out.append('\r');
+                        case 'b' -> out.append('\b');
+                        case 'f' -> out.append('\f');
+                        case 'u' -> {
+                            out.append((char) Integer.parseInt(text.substring(at, at + 4), 16));
+                            at += 4;
+                        }
+                        default -> out.append(escaped);
+                    }
+                } else {
+                    out.append(c);
+                }
+            }
+        }
+
+        private void space() {
+            while (at < text.length() && Character.isWhitespace(text.charAt(at))) {
+                at++;
+            }
+        }
+    }
+}

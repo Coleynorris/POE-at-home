@@ -14,8 +14,8 @@ import java.util.function.Consumer;
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
-// magma bursts). The player's Fireball is drawn with the game's own effect pictures
-// (FireballArt); the others keep placeholder looks (glowing balls, a fading wedge, band or
+// magma bursts). The player's Fireball and Molten Strike are played from the game's own particle
+// files (FireballArt, MoltenStrikeArt); the others keep placeholder looks (a fading wedge, band or
 // disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -40,6 +40,19 @@ public class SkillEffects {
     // first use's frame slow (40 ms in qa_skill_frame_time).
     private final GroundSlamArt groundSlamArt = GroundSlamArt.get();
     private final HeavyStrikeArt heavyStrikeArt = HeavyStrikeArt.get();
+
+    // Molten Strike's effects (MoltenStrikeArt): the hits playing on struck monsters, the flights of landed balls
+    // whose particles and trail live out their lives, the landings; the next play's seed (seed() sets it, so a
+    // seeded run plays the same particles; the plays never draw from `random`, which carries the gameplay).
+    private final MoltenStrikeArt moltenArt = MoltenStrikeArt.get();
+    private final List<ParticlePlayer.Play> moltenHits = new ArrayList<>();
+    private final List<ParticlePlayer.Play> moltenFading = new ArrayList<>();
+    private final List<ParticlePlayer.Play> moltenLandings = new ArrayList<>();
+    private final List<List<ParticlePlayer.Play>> moltenPlays = List.of(moltenFading, moltenHits, moltenLandings);
+    private ParticlePlayer.Play lastMoltenHit;
+    private ParticlePlayer.Play lastMoltenLanding;
+    // Unseeded play starts from the clock, so each zone's first strike does not play the same particles.
+    private long playSeed = System.nanoTime();
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -89,9 +102,11 @@ public class SkillEffects {
     // Flight time, about 0.4 s (unverified).
     public static final int BALL_FLIGHT_UPDATES = 24;
     // How high the arc goes, and the steps along the way checked for walls.
-    private static final double BALL_ARC_HEIGHT = 90;
+    public static final double BALL_ARC_HEIGHT = 90;
     private static final double BALL_STEP = 4;
-    // A ball is drawn about 60 px across: a dark molten core with a bright rim, and a trail.
+    // The old look, drawn only when Molten Strike's particle file can't be played or is switched off
+    // (MoltenStrikeArt.setShown(false)): a ball about 60 px across, a dark molten core with a bright rim, and a
+    // trail; a plain fire burst for the hit and each landing.
     private static final int MAGMA_SIZE = 56;
     private static final int MAGMA_GLOW_SIZE = 76;
     private static final double[] TRAIL_STEPS = {0.05, 0.1, 0.15};
@@ -99,7 +114,7 @@ public class SkillEffects {
     private static final Color[] MAGMA_COLOURS = {new Color(110, 15, 0), new Color(200, 50, 5),
             new Color(255, 150, 30), new Color(255, 230, 140)};
     private static final float[] MAGMA_STOPS = {0f, 0.45f, 0.8f, 1f};
-    // The strike's fire splash on the monster it hits.
+    // The strike's old fire splash on the monster it hits (without the art).
     public static final double STRIKE_BURST_RADIUS = 60;
     private static final int BURST_UPDATES = 14;
 
@@ -115,6 +130,9 @@ public class SkillEffects {
         private int updatesLeft = BALL_FLIGHT_UPDATES;
         private final List<Monster> hurt = new ArrayList<>();
         private final List<Damage> hits = new ArrayList<>();
+        // The file's ball effect riding on it (chunks.ao), and its landing once it lands; null without the art.
+        private ParticlePlayer.Play flight;
+        private ParticlePlayer.Play landing;
 
         MagmaBall(double fromX, double fromY, double toX, double toY, double radius, SkillStats stats) {
             this.fromX = fromX;
@@ -154,8 +172,21 @@ public class SkillEffects {
             return hits;
         }
 
+        public ParticlePlayer.Play getFlight() {
+            return flight;
+        }
+
+        public ParticlePlayer.Play getLanding() {
+            return landing;
+        }
+
+        // Where it is drawn now (x, y on the screen's world: the ground point lifted by the arc).
+        public double[] drawnAt() {
+            return ballAt(this, progress());
+        }
+
         // Share of the flight done (0 at the strike, 1 on landing).
-        private double progress() {
+        public double progress() {
             return 1 - (double) updatesLeft / BALL_FLIGHT_UPDATES;
         }
     }
@@ -716,6 +747,24 @@ public class SkillEffects {
         bursts.add(new Burst(x, y, radius, new int[]{BURST_UPDATES}));
     }
 
+    // Molten Strike's hit on a monster: the file's hit effect at its feet, facing along the swing (`angle`), or
+    // the old fire burst without the art. The strike lands in ZoneScene.updateAttack, before updateBalls: the hit
+    // plays its first update there in the same update, so the first frame shows its first particles.
+    public void addMoltenHit(double feetX, double feetY, double angle) {
+        if (!moltenArt.playsHit()) {
+            addBurst(feetX, feetY, STRIKE_BURST_RADIUS);
+            return;
+        }
+        lastMoltenHit = moltenArt.startHit(feetX, feetY, angle, nextPlaySeed());
+        moltenHits.add(lastMoltenHit);
+    }
+
+    // Seeds 7919 apart (as DecoyTotemArt's): java.util.Random's first draws of neighbouring seeds are nearly equal,
+    // which made the balls of a strike roll alike.
+    private long nextPlaySeed() {
+        return 7919L * playSeed++;
+    }
+
     // Molten Strike: throws `count` balls from the struck monster's feet. Each lands at its
     // own random point of a 270 degree arc (one random facing for the throw), at a random
     // distance between the inner and outer landing radius. As in the game, a bigger area
@@ -735,7 +784,12 @@ public class SkillEffects {
             double angle = facing + (random.nextDouble() * 2 - 1) * halfArc;
             double distance = BALL_MIN_DISTANCE + random.nextDouble() * (outer - BALL_MIN_DISTANCE);
             double[] land = lastOpenPoint(map, x, y, Math.cos(angle), Math.sin(angle), distance);
-            thrown.add(new MagmaBall(x, y, land[0], land[1], radius, ballStats));
+            MagmaBall ball = new MagmaBall(x, y, land[0], land[1], radius, ballStats);
+            if (moltenArt.playsFlight()) {
+                // The ball's effect rides on it from the struck monster's feet, toward where it lands.
+                ball.flight = moltenArt.startFlight(x, y, Math.atan2(land[1] - y, land[0] - x), nextPlaySeed());
+            }
+            thrown.add(ball);
         }
         balls.addAll(thrown);
         return thrown;
@@ -828,13 +882,38 @@ public class SkillEffects {
                 bursts.remove(i);
             }
         }
+        updatePlays(moltenHits);
+        updatePlays(moltenFading);
+        updatePlays(moltenLandings);
         for (int i = balls.size() - 1; i >= 0; i--) {
             MagmaBall ball = balls.get(i);
             if (--ball.updatesLeft > 0) {
+                if (ball.flight != null) {
+                    // The emitters ride on the ball along its arc.
+                    double[] at = ball.drawnAt();
+                    ball.flight.moveTo(at[0], at[1]);
+                    ball.flight.update();
+                }
                 continue;
             }
             balls.remove(i);
-            addBurst(ball.toX, ball.toY, ball.radius);
+            if (ball.flight != null) {
+                // Its sparks and trail stop coming at the landing point and live their lives out.
+                ball.flight.moveTo(ball.toX, ball.toY);
+                ball.flight.update();
+                ball.flight.stop();
+                moltenFading.add(ball.flight);
+            }
+            if (moltenArt.playsLanding(ball.stats.areaMultiplier)) {
+                ball.landing = moltenArt.startLanding(ball.toX, ball.toY,
+                        Math.atan2(ball.toY - ball.fromY, ball.toX - ball.fromX), ball.stats.areaMultiplier,
+                        nextPlaySeed());
+                ball.landing.update();
+                moltenLandings.add(ball.landing);
+                lastMoltenLanding = ball.landing;
+            } else {
+                addBurst(ball.toX, ball.toY, ball.radius);
+            }
             for (Monster monster : monsters) {
                 if (monster.isDead() || Math.hypot(monster.getFeetX() - ball.toX, monster.getFeetY() - ball.toY) > ball.radius) {
                     continue;
@@ -856,10 +935,75 @@ public class SkillEffects {
         return bursts.size();
     }
 
+    // Test hooks: the newest Molten Strike hit and landing played (kept after they end), the plays going on, and
+    // their live particles (hits, balls in flight, landed balls' fading flights, landings).
+    public ParticlePlayer.Play getLastMoltenHit() {
+        return lastMoltenHit;
+    }
+
+    public ParticlePlayer.Play getLastMoltenLanding() {
+        return lastMoltenLanding;
+    }
+
+    public int countMoltenPlays() {
+        int flying = 0;
+        for (MagmaBall ball : balls) {
+            flying += ball.flight == null ? 0 : 1;
+        }
+        return moltenHits.size() + moltenFading.size() + moltenLandings.size() + flying;
+    }
+
+    public int countMoltenParticles() {
+        return countMolten(false);
+    }
+
+    // Where every live Molten Strike particle is drawn now ({x, y}): balls in flight in throw order, then the
+    // fading flights, the hits and the landings, each in birth order.
+    public List<double[]> moltenPositions() {
+        List<double[]> at = new ArrayList<>();
+        for (MagmaBall ball : balls) {
+            if (ball.flight != null) {
+                at.addAll(ball.flight.positions());
+            }
+        }
+        for (List<ParticlePlayer.Play> plays : moltenPlays) {
+            for (ParticlePlayer.Play play : plays) {
+                at.addAll(play.positions());
+            }
+        }
+        return at;
+    }
+
+    public int countMoltenTrailPoints() {
+        return countMolten(true);
+    }
+
+    private int countMolten(boolean trailPoints) {
+        List<ParticlePlayer.Play> all = new ArrayList<>();
+        for (MagmaBall ball : balls) {
+            if (ball.flight != null) {
+                all.add(ball.flight);
+            }
+        }
+        all.addAll(moltenHits);
+        all.addAll(moltenFading);
+        all.addAll(moltenLandings);
+        int count = 0;
+        for (ParticlePlayer.Play play : all) {
+            count += trailPoints ? play.countTrailPoints() : play.countParticles();
+        }
+        return count;
+    }
+
+    public MoltenStrikeArt getMoltenArt() {
+        return moltenArt;
+    }
+
     // Test hook: the random source of the landing points and rolls starts over from a seed,
-    // so a capture scenario's run can be repeated.
+    // so a capture scenario's run can be repeated (and Molten Strike's effects play the same particles).
     public void seed(long seed) {
         random.setSeed(seed);
+        playSeed = seed;
     }
 
     // Where a ball is drawn at a share of its flight: along the line, lifted by the arc.
@@ -1025,10 +1169,23 @@ public class SkillEffects {
         for (HeavyStrikeArt.Impact impact : impacts) {
             heavyStrikeArt.draw(canvas, impact);
         }
-        // A ball of magma rises and falls on its way (a parabola over the straight line),
-        // with a short fading trail behind it.
+        // A ball of magma rises and falls on its way (a parabola over the straight line): the file's ball effect
+        // riding on it (or the old ball without the art); then the hits' and landings' particles that face the
+        // camera, over the creatures (their flat ones are drawn by drawGround).
         for (MagmaBall ball : balls) {
-            drawBall(canvas, ball);
+            if (ball.flight != null) {
+                // The rock itself (chunks.ao's mesh), its sparks and trail around it.
+                double[] at = ball.drawnAt();
+                moltenArt.drawRock(canvas, at[0], at[1]);
+                ball.flight.draw(canvas, false);
+            } else {
+                drawBall(canvas, ball);
+            }
+        }
+        for (List<ParticlePlayer.Play> plays : moltenPlays) {
+            for (ParticlePlayer.Play play : plays) {
+                play.draw(canvas, false);
+            }
         }
         for (AvengingFlame flame : flames) {
             drawFlame(canvas, flame);
@@ -1226,6 +1383,17 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : fireballImpacts) {
             play.draw(canvas, true);
         }
+        // Molten Strike's flat (XYLock) particles: the landings' ring of light, under the creatures.
+        for (MagmaBall ball : balls) {
+            if (ball.flight != null) {
+                ball.flight.draw(canvas, true);
+            }
+        }
+        for (List<ParticlePlayer.Play> plays : moltenPlays) {
+            for (ParticlePlayer.Play play : plays) {
+                play.draw(canvas, true);
+            }
+        }
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
             float r = (float) b.radius();
@@ -1237,8 +1405,8 @@ public class SkillEffects {
         }
     }
 
-    // A ball with its trail: the trail's glows at earlier points of the flight, then the
-    // ball's glow and its body, a dark molten core with a bright rim.
+    // The old ball (only without the art, or with it switched off): the trail's glows at earlier
+    // points of the flight, then the ball's glow and its body, a dark molten core with a bright rim.
     private static void drawBall(Canvas canvas, MagmaBall ball) {
         double t = ball.progress();
         for (int i = TRAIL_STEPS.length - 1; i >= 0; i--) {

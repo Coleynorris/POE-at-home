@@ -733,9 +733,15 @@ public final class ParticlePlayer {
         private final boolean trail;
         private final boolean flat;
         private final boolean additive;
+        // A `Multiplicitive` material: its colour multiplies the picture under it (ParticleBlend.MULTIPLY).
+        private final boolean multiply;
         private final boolean alphaTest;
         private final boolean circle;
         private final String rotationLock;
+        // A trail's `size` is a share of the span between the two bones of its bone group (TRAIL_SPAN); a trail on
+        // one bone (Molten Strike's chunk trail: `bone midpt jnt_moltenChunk`) has no span, its size is read as
+        // world units (span 1, unverified).
+        private final double span;
         private final double lifetime;
         private final double lifetimeVariance;
         private final double duration;
@@ -778,6 +784,14 @@ public final class ParticlePlayer {
         private double litShare;
         // Gives light (glows): drawn after the plain see-through particles (smoke) of its phase.
         private boolean light;
+        // The picture its material's own shader graph names as its colour (drawn instead of the file's texture),
+        // and the lookup picture its LUT graph recolours it with (by brightness); null when none.
+        private String basePicture;
+        private BufferedImage lut;
+        private String lutPicture;
+        private int lutRow;
+        // A mesh emitter whose mesh is flat (GameMaterial.isFlat): drawn as its flat picture.
+        private String flatMesh;
 
         Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
                double[] sceneLight, boolean follow) {
@@ -792,9 +806,15 @@ public final class ParticlePlayer {
             flat = "XYLock".equals(block.face());
             List<String> graphs = block.graphs();
             additive = "AdditiveBlend".equals(block.blend()) || graphs.contains("ForceAdditive");
+            multiply = !additive && "Multiplicitive".equals(block.blend());
             alphaTest = "AlphaTest".equals(block.blend());
             circle = "CircleEmitter".equals(block.type());
-            rotationLock = block.text("rotation_lock", "Random");
+            // `rotation_lock 1`, an older file's yes/no lock, is read as Velocity, as the burst player does
+            // (unverified).
+            String lock = block.text("rotation_lock", "Random");
+            rotationLock = lock.equals("1") ? "Velocity" : lock;
+            String[] bones = block.text("bone", "").trim().split("\\s+");
+            span = trail && bones.length >= 3 ? TRAIL_SPAN : 1;
             lifetime = block.number("lifetime", 1);
             lifetimeVariance = block.number("lifetime_variance", 0);
             duration = block.number("emitter_duration", block.number("emitter_duration_max", 1));
@@ -830,9 +850,30 @@ public final class ParticlePlayer {
         // alpha 0.5 dropped, its brightness made its alpha where the material's graph says LuminanceAlpha; one
         // picture per colour step, scaled near the largest size it is drawn at.
         private void prepare() {
-            BufferedImage texture = texture(block.text("texture", "-"));
+            // A material whose own shader graph samples another picture as its colour draws that picture (the
+            // file's texture is then only an input of the graph), recoloured by its LUT graph's lookup picture
+            // (GameMaterial; read only when the skill keeps a copy of the material).
+            GameMaterial material = GameMaterial.load(folder, block.text("material", null));
+            basePicture = material == null ? null : material.basePicture();
+            String lutName = material == null ? null : material.lutPicture();
+            BufferedImage texture = texture(basePicture != null ? basePicture : block.text("texture", "-"));
             if (texture == null) {
                 return;
+            }
+            lut = lutName == null ? null : texture(lutName);
+            lutPicture = lut == null ? null : lutName;
+            if (lut != null) {
+                long best = -1;
+                for (int y = 0; y < lut.getHeight(); y++) {
+                    long sum = 0;
+                    for (int x = 0; x < lut.getWidth(); x++) {
+                        sum += lut.getRGB(x, y) >>> 24;
+                    }
+                    if (sum > best) {
+                        best = sum;
+                        lutRow = y;
+                    }
+                }
             }
             double[] tint = block.tint();
             if (tint == null) {
@@ -844,7 +885,7 @@ public final class ParticlePlayer {
             List<String> graphs = block.graphs();
             boolean luminance = graphs.contains("LuminanceAlpha") || graphs.contains("LuminanceAlphaSmoothStep");
             boolean smoothStep = graphs.contains("LuminanceAlphaSmoothStep");
-            light = additive || luminance || gain > 1 || Math.max(tint[0], Math.max(tint[1], tint[2])) > 1;
+            light = !multiply && (additive || luminance || gain > 1 || Math.max(tint[0], Math.max(tint[1], tint[2])) > 1);
             int frameWidth = texture.getWidth() / columns;
             int frameHeight = texture.getHeight() / rows;
             // Twice the largest drawn size is enough for smooth scaling; never larger than the texture.
@@ -868,9 +909,10 @@ public final class ParticlePlayer {
                 for (int o = 0; o <= OPACITY_STEPS; o++) {
                     // A see-through picture with no colour past white (the smoke) is Java2D's own SrcOver: the
                     // same result as ParticleBlend's BLEND at gain 1, drawn by the fast built-in loops.
-                    blends[step][o] = !additive && pictureGain[step] <= 1 + 1e-9
+                    blends[step][o] = !additive && !this.multiply && pictureGain[step] <= 1 + 1e-9
                             ? AlphaComposite.getInstance(AlphaComposite.SRC_OVER, o / (float) OPACITY_STEPS)
-                            : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : ParticleBlend.Mode.BLEND,
+                            : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : this.multiply
+                            ? ParticleBlend.Mode.MULTIPLY : ParticleBlend.Mode.BLEND,
                             o / (double) OPACITY_STEPS, pictureGain[step]);
                 }
             }
@@ -884,7 +926,7 @@ public final class ParticlePlayer {
         }
 
         private double largestTrailWidth() {
-            return size.largest(0) * emitScale.largest(0) * TRAIL_SPAN * scale;
+            return size.largest(0) * emitScale.largest(0) * span * scale;
         }
 
         // The picture, its colours divided by `brightest[0]` (set here: the brightest channel any pixel reaches,
@@ -924,6 +966,17 @@ public final class ParticlePlayer {
                         double bright = Math.max(r, Math.max(g, b));
                         a *= smoothStep ? bright * bright * (3 - 2 * bright) : bright;
                     }
+                    if (lut != null) {
+                        // The LUT graph looks the picture up along its lookup picture (left 0, right 1; along the
+                        // row that holds the ramp: the most opaque one) by its alpha, the channel that holds the
+                        // shape of a `_alpha` picture (unverified: the graph passes the whole colour), keeping
+                        // the picture's own alpha.
+                        int lx = (int) Math.round(a * (lut.getWidth() - 1));
+                        int looked = lut.getRGB(lx, lutRow);
+                        r = ((looked >> 16) & 255) / 255.0;
+                        g = ((looked >> 8) & 255) / 255.0;
+                        b = (looked & 255) / 255.0;
+                    }
                     r = Math.min(1, r * multiply[0] / top);
                     g = Math.min(1, g * multiply[1] / top);
                     b = Math.min(1, b * multiply[2] / top);
@@ -953,6 +1006,38 @@ public final class ParticlePlayer {
 
         public boolean isAdditive() {
             return additive;
+        }
+
+        public boolean isMultiply() {
+            return multiply;
+        }
+
+        // A trail's span (world units its `size` is multiplied by): TRAIL_SPAN, or 1 on one bone.
+        public double getSpan() {
+            return span;
+        }
+
+        public double getLifetimeVariance() {
+            return lifetimeVariance;
+        }
+
+        // The picture drawn in place of the file's texture (its material's own graph names it), or null.
+        public String getBasePicture() {
+            return basePicture;
+        }
+
+        // The lookup picture that recolours it (its material's LUT graph), or null.
+        public String getLutPicture() {
+            return lutPicture;
+        }
+
+        // The flat mesh it is drawn as a picture of, or null.
+        public String getFlatMesh() {
+            return flatMesh;
+        }
+
+        public double getDuration() {
+            return duration;
         }
 
         public boolean isLoaded() {
@@ -1020,12 +1105,16 @@ public final class ParticlePlayer {
                             + "(variance ± %s s), rate %.2f per second%s, start %.2f s (%s), %s, drawn %s, "
                             + "%.3f px per world unit%s",
                     block.label(), block.source(), block.text("texture", "-"), trail ? "trail" : block.blend(),
-                    additive ? " (drawn additively)" : "", fmt(gain), fmt(lifetime), fmt(lifetimeVariance),
+                    additive ? " (drawn additively)" : multiply ? " (drawn multiplied)" : "", fmt(gain), fmt(lifetime), fmt(lifetimeVariance),
                     trail ? 0 : rate.at(0), trail ? "" : infinite ? ", infinite" : ", for " + fmt(duration) + " s",
                     startTime, String.join(",", block.animations()), trail ? "a strip behind the head"
                             : flat ? "flat on the ground" : "facing the camera",
                     light ? "with the light (after the smoke)" : "first (see-through, no light)", scale,
-                    (follow ? ", its particles ride with the head while it flies" : "") + (sceneLight == null ? ""
+                    (follow ? ", its particles ride with the head while it flies" : "")
+                            + (basePicture == null ? "" : ", picture " + basePicture + " (its material's own graph)")
+                            + (lutPicture == null ? "" : ", recoloured by " + lutPicture + " (LUT)")
+                            + (flatMesh == null ? "" : ", the flat mesh " + flatMesh + " drawn as its picture")
+                            + (sceneLight == null ? ""
                             : String.format(Locale.ROOT, ", lit by the scene x %s %s %s",
                             fmt(sceneLight[0]), fmt(sceneLight[1]), fmt(sceneLight[2]))));
         }
@@ -1084,16 +1173,30 @@ public final class ParticlePlayer {
         // missing. `sceneLight`, `follow`: see Source (null, false: none).
         public void add(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
                         double[] sceneLight, boolean follow) {
-            if (!block.unread().isEmpty()) {
+            // A mesh emitter on a flat mesh (an octagon lying on the ground: its bounding box 0 high, read from the
+            // skill's copy of the mesh) is the same shape as its flat picture, and plays as one.
+            String mesh = block.text("mesh", null);
+            boolean flatMesh = mesh != null && block.unread().size() == 1
+                    && block.unread().get(0).startsWith("mesh emitter")
+                    && GameMaterial.isFlat(GameMaterial.meshBox(folder, mesh));
+            if (!block.unread().isEmpty() && !flatMesh) {
                 notDrawn.put(block, block.unread().get(0));
                 return;
             }
             Source source = new Source(block, phase, height, gain, scale, sceneLight, follow);
+            if (flatMesh) {
+                source.flatMesh = mesh;
+            }
             if (!source.isLoaded()) {
                 notDrawn.put(block, "texture " + block.text("texture", "-") + " not loaded");
                 return;
             }
             sources.add(source);
+        }
+
+        // Lists a block of the file as not drawn, for a reason the caller found (it is not played).
+        public void leaveOut(ParticleFile.Emitter block, String reason) {
+            notDrawn.put(block, reason);
         }
 
         public List<Source> getSources() {
@@ -1350,6 +1453,15 @@ public final class ParticlePlayer {
             return measured.get(source);
         }
 
+        // Test hook: where each live particle is drawn now ({x, y} in world px), in the order they were born.
+        public List<double[]> positions() {
+            List<double[]> at = new ArrayList<>();
+            for (Live p : particles) {
+                at.add(new double[]{p.bornX + p.outX, p.bornY + p.outY * FLAT - p.up});
+            }
+            return at;
+        }
+
         public Phase getPhase() {
             return phase;
         }
@@ -1584,7 +1696,7 @@ public final class ParticlePlayer {
                     double shareA = Math.min(1, a.age / s.lifetime);
                     double shareB = Math.min(1, b.age / s.lifetime);
                     double middle = (shareA + shareB) / 2;
-                    double width = s.size.at(middle) * s.emitScale.at(0) * TRAIL_SPAN * s.scale;
+                    double width = s.size.at(middle) * s.emitScale.at(0) * s.span * s.scale;
                     double opacity = s.alpha.at(middle) * s.emitAlpha.at(0);
                     double ax = a.x;
                     double ay = a.y - a.up;
