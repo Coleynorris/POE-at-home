@@ -879,6 +879,7 @@ target and the same use with one fitting support linked.
   - Done so far (agent loop, 2026-12-02): spec 092-warcry-particle-effect, Play Enduring Cry and Intimidating Cry's cast effects from the game's particle data.
   - Done so far (agent loop, 2026-12-02): spec 093-steelskin-fortify-buff-effect, Play Steelskin's and Fortify's buff effects from the game's particle data.
   - Done so far (agent loop, 2026-12-02): spec 095-shield-crush-particle-effect, Play Shield Crush's swipe and waves from the game's particle data.
+  - Done so far (agent loop, 2026-12-02): spec 096-melee-splash-particle-effect, Play Melee Splash's area effect from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
