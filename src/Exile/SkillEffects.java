@@ -15,8 +15,9 @@ import java.util.function.Consumer;
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
 // magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's, Shield Crush's and the
-// warcries' effects, and Steelskin's and Fortify's buffs, are played from the game's own particle files (FireballArt,
-// MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, ShieldCrushArt, WarcryArt, BuffArt); the others keep placeholder
+// warcries' effects, Steelskin's and Fortify's buffs, and Melee Splash's splash, are played from the game's own particle
+// files (FireballArt, MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, ShieldCrushArt, WarcryArt, BuffArt,
+// MeleeSplashArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -518,20 +519,53 @@ public class SkillEffects {
     private final List<Drip> drips = new ArrayList<>();
     private final List<DamageNumber> numbers = new ArrayList<>();
 
-    // Melee Splash's area around a struck monster: a pale disc with a bright rim on the ground,
-    // gone after a moment (placeholder look: the game's splash effect is not extracted).
-    private record SplashRing(double x, double y, double radius, int[] left) {
+    // Melee Splash's effect (MeleeSplashArt, spec 096): one play per splash centre, at the struck monster's feet,
+    // started on the update the splash hits (ZoneScene.splash, before this update's update(): the play takes its
+    // first update there, so the first frame shows its first particles). The plays going on, the newest (kept after
+    // it ends), and how many were started. Seeded as the others (nextPlaySeed). Nothing is drawn when the effect is
+    // switched off or its file gives nothing to draw.
+    private final MeleeSplashArt splashArt = MeleeSplashArt.get();
+    private final List<ParticlePlayer.Play> splashPlays = new ArrayList<>();
+    private ParticlePlayer.Play lastSplash;
+    private int splashesStarted;
+
+    public ParticlePlayer.Play addSplash(double feetX, double feetY) {
+        if (!splashArt.playsSplash()) {
+            return null;
+        }
+        lastSplash = splashArt.start(feetX, feetY, nextPlaySeed());
+        splashPlays.add(lastSplash);
+        splashesStarted++;
+        return lastSplash;
     }
 
-    private static final int SPLASH_UPDATES = 16;
-    private final List<SplashRing> splashRings = new ArrayList<>();
-
-    public void addSplashRing(double feetX, double feetY, double radius) {
-        splashRings.add(new SplashRing(feetX, feetY, radius, new int[]{SPLASH_UPDATES}));
+    // Test hooks: the plays going on, their live particles, the newest play, how many were started, the art.
+    public int countSplashPlays() {
+        return splashPlays.size();
     }
 
-    public int countSplashRings() {
-        return splashRings.size();
+    public int countSplashParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : splashPlays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    public List<ParticlePlayer.Play> getSplashPlays() {
+        return splashPlays;
+    }
+
+    public ParticlePlayer.Play getLastSplash() {
+        return lastSplash;
+    }
+
+    public int getSplashesStarted() {
+        return splashesStarted;
+    }
+
+    public MeleeSplashArt getSplashArt() {
+        return splashArt;
     }
 
     // A warcry's old ring on the ground at the end of its cast: a faint disc of the skill's colour with a
@@ -608,11 +642,6 @@ public class SkillEffects {
         for (int i = warcryRings.size() - 1; i >= 0; i--) {
             if (--warcryRings.get(i).left()[0] <= 0) {
                 warcryRings.remove(i);
-            }
-        }
-        for (int i = splashRings.size() - 1; i >= 0; i--) {
-            if (--splashRings.get(i).left()[0] <= 0) {
-                splashRings.remove(i);
             }
         }
         for (int i = strikeMarks.size() - 1; i >= 0; i--) {
@@ -1509,6 +1538,7 @@ public class SkillEffects {
         updatePlays(chargePlays);
         updatePlays(crushPlays);
         updatePlays(warcryPlays);
+        updatePlays(splashPlays);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -1707,6 +1737,10 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, false);
         }
+        // Melee Splash's camera-facing parts (none in its file today), over the creatures.
+        for (ParticlePlayer.Play play : splashPlays) {
+            play.draw(canvas, false);
+        }
         // The buffs' and Fortify's hit camera-facing parts, over the creatures.
         drawBuffPlays(canvas, false);
         drawMarks(canvas);
@@ -1835,13 +1869,9 @@ public class SkillEffects {
                     new Color(Math.min(255, c.getRed() + 30), Math.min(255, c.getGreen() + 60),
                             Math.min(255, c.getBlue() + 60), (int) (235 * fade)));
         }
-        for (SplashRing ring : splashRings) {
-            double fade = ring.left()[0] / (double) SPLASH_UPDATES;
-            int size = (int) Math.round(ring.radius() * 2);
-            canvas.drawArc((int) Math.round(ring.x() - ring.radius()), (int) Math.round(ring.y() - ring.radius()), size,
-                    size, 0, 360, new Color(255, 200, 120, (int) (70 * fade)));
-            canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
-                    new Color(255, 235, 190, (int) (230 * fade)));
+        // Melee Splash's flat (XYLock) shock waves and ring (all its emitters), under the creatures.
+        for (ParticlePlayer.Play play : splashPlays) {
+            play.draw(canvas, true);
         }
         // Avenging Flame: a faint red mark of its radius where a bolt in the air will land, then on
         // landing a fire burst filling the radius with a bright rim at its edge, fading out.

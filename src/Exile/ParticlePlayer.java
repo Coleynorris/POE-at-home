@@ -44,7 +44,8 @@ import java.util.function.Predicate;
 //   the additive emitters over the others.
 // - `type CircleEmitter`: each particle leaves the effect's centre at its own random angle all round (the aim and
 //   `spread` unused); the circle's radius, set by the effect's bones, is not in the file and is taken as 0
-//   (unverified). `rotation_lock 1` (an older file's yes/no lock) is read as Velocity (unverified).
+//   (unverified), unless the caller reads it from the effect's rig (live player: Source.setRing). `rotation_lock 1`
+//   (an older file's yes/no lock) is read as Velocity (unverified).
 // - timing, only for a player made `timed` (Ground Slam's keeps every particle born at the start, as spec 087):
 //   an emitter starts at its first `start` line's time, and its particles are born evenly over its
 //   emitter_duration (one every duration / count s), not all at once.
@@ -100,6 +101,12 @@ public final class ParticlePlayer {
     // being -y and x to its side (EffectRig).
     public interface RigPath {
         double[] at(double seconds);
+    }
+
+    // The circle a circle emitter births on, from its effect's rig: the point at `around` (radians) round it at a
+    // time of the play (s), {x, y} in world units from the play's point, in the rig's axes as RigPath.
+    public interface RigRing {
+        double[] at(double seconds, double around);
     }
 
     public record Look(double[] tint, double gain, Color ground, double alphaGain, boolean foot) {
@@ -792,7 +799,7 @@ public final class ParticlePlayer {
         // The material's graph plays its flip-book once over the life from the first frame (SampleFlipbookOnce),
         // instead of the file's random first frame; and the picture's channel its graph takes as the colour (-1:
         // the picture's own colour). Both read from the material's copies (GameMaterial).
-        private final boolean flipbookOnce;
+        private boolean flipbookOnce;
         private final int albedoChannel;
         // The material's intensity gain (fireball_effect.txt `gain`, from the game's .mat: Final Intensity or
         // Multiplier), multiplying its colour as the tint does.
@@ -829,6 +836,9 @@ public final class ParticlePlayer {
         // Where it sits on its effect's rig over the play (setPath; null: at the play's point).
         private RigPath path;
         private String pathName;
+        // A circle emitter's circle on its effect's rig (setRing; null: born at its centre).
+        private RigRing ring;
+        private String ringName;
         // Births one particle at its start when its rate x emitter_duration rounds to none (setAtLeastOne).
         private boolean atLeastOne;
 
@@ -1257,6 +1267,21 @@ public final class ParticlePlayer {
             return pathName;
         }
 
+        // A circle emitter: births on its circle on the effect's rig (named for the notes), each sent straight out
+        // from the circle's centre through its birth point.
+        public void setRing(RigRing ring, String name) {
+            this.ring = circle ? ring : null;
+            this.ringName = circle ? name : null;
+        }
+
+        public RigRing getRing() {
+            return ring;
+        }
+
+        public String getRingName() {
+            return ringName;
+        }
+
         // Births one particle at its start when its rate x emitter_duration rounds to none.
         public void setAtLeastOne(boolean atLeastOne) {
             this.atLeastOne = atLeastOne;
@@ -1264,6 +1289,17 @@ public final class ParticlePlayer {
 
         public boolean isAtLeastOne() {
             return atLeastOne;
+        }
+
+        // Plays its flip-book once over each particle's life from the first frame (the file's `anim_play_once 1`,
+        // read by the caller), instead of from a random frame. Off unless a caller sets it: the other skills' files
+        // say the same and keep their look.
+        public void setPlayOnce(boolean once) {
+            flipbookOnce = flipbookOnce || once && frames != null && frames.length > 1;
+        }
+
+        public boolean isPlayOnce() {
+            return flipbookOnce;
         }
 
         public boolean isMesh() {
@@ -1999,6 +2035,20 @@ public final class ParticlePlayer {
                 double around = random.nextDouble() * Math.PI * 2;
                 p.dirX = Math.cos(around);
                 p.dirY = Math.sin(around);
+                if (source.ring != null) {
+                    // Born on its circle on the rig (on the ground: drawn squashed as it moves), sent out through
+                    // that point; the rig's axes laid along the aim as a RigPath's.
+                    double[] at = source.ring.at(age + SECONDS_PER_UPDATE, around);
+                    double forward = -at[1] * pathScale * source.scale;
+                    double side = at[0] * pathScale * source.scale;
+                    p.outX = dirX * forward - dirY * side;
+                    p.outY = dirY * forward + dirX * side;
+                    double out = Math.hypot(p.outX, p.outY);
+                    if (out > 1e-9) {
+                        p.dirX = p.outX / out;
+                        p.dirY = p.outY / out;
+                    }
+                }
             } else {
                 // A cone of half-angle `spread` round the play's direction (on the ground), tilted any way.
                 double tilt = random.nextDouble() * Math.min(Math.PI, source.spread);

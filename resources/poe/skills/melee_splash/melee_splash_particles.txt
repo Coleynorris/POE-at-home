@@ -1,0 +1,390 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill melee_splash
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/supports/melee_splash/melee_splash.ao
+visited ao metadata/effects/spells/supports/melee_splash/melee_splash.ao
+visited pet metadata/particles/supports/melee_splash/melee_splash.pet
+visited pet metadata/particles/supports/melee_splash/splash_circle.pet
+visited mat art/particles/supports/melee_splash/impact_up.mat
+visited mat art/particles/supports/melee_splash/shockwave01_8x8.mat
+visited mat art/particles/supports/melee_splash/shockwave02_8x8.mat
+count emitters 3
+count trails 0
+count raw 22
+count mesh 0
+count distortion 0
+count unknown_curve 0
+count epk_unread 0
+count textures_named 3
+count textures_found 3
+
+emitter
+source metadata/particles/supports/melee_splash/melee_splash.pet
+index 0
+material Art/particles/supports/melee_splash/shockwave01_8x8.mat
+texture shockwave01_8x8_dxt5.png
+texture_game Art/particles/supports/melee_splash/shockwave01_8x8_DXT5.dds
+graph BasicColour
+graph LuminanceAlpha
+graph OmniLight
+graph Shimmer
+graph HeightMapProject
+type LineEmitter
+frames 8 8
+blend AlphaBlendNoGI
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 1
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.878261 Linear
+emit_scale 0.166667 0.878261 Linear
+emit_scale 0.333333 0.878261 Linear
+emit_scale 0.5 0.878261 Linear
+emit_scale 0.666667 0.878261 Linear
+emit_scale 0.833333 0.878261 Linear
+emit_scale 1 0.878261 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.3
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 0.166667 10 Linear
+rate 0.333333 10 Linear
+rate 0.5 10 Linear
+rate 0.666667 10 Linear
+rate 0.833333 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 533.86 Linear
+size 0.166667 533.86 Linear
+size 0.333333 533.86 Linear
+size 0.5 533.86 Linear
+size 0.666667 533.86 Linear
+size 0.833333 533.86 Linear
+size 1 533.86 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.1 Linear
+alpha 0.166667 0.0973913 Linear
+alpha 0.333333 0.0895652 Linear
+alpha 0.5 0.0756522 Linear
+alpha 0.666667 0.0556522 Linear
+alpha 0.833333 0.0313043 Linear
+alpha 1 0 Linear
+start 0 animate line metadata/effects/spells/supports/melee_splash/melee_splash.ao
+bone line aux_midcircle aux_line
+end
+emitter
+source metadata/particles/supports/melee_splash/melee_splash.pet
+index 1
+material Art/particles/supports/melee_splash/shockwave02_8x8.mat
+texture shockwave02_8x8_dxt5.png
+texture_game Art/particles/supports/melee_splash/shockwave02_8x8_DXT5.dds
+tint 5 1 0.5
+graph BasicColour
+graph OmniLight
+graph LuminanceAlpha
+graph SmoothStepFade
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph HeightMapProject
+type PointEmitter
+frames 8 8
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 1
+lifetime_variance 0.15
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.73913 Linear
+emit_scale 0.166667 0.73913 Linear
+emit_scale 0.333333 0.73913 Linear
+emit_scale 0.5 0.73913 Linear
+emit_scale 0.666667 0.73913 Linear
+emit_scale 0.833333 0.73913 Linear
+emit_scale 1 0.73913 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.4
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 0.166667 10 Linear
+rate 0.333333 10 Linear
+rate 0.5 10 Linear
+rate 0.666667 10 Linear
+rate 0.833333 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 533.86 Linear
+size 0.166667 533.86 Linear
+size 0.333333 533.86 Linear
+size 0.5 533.86 Linear
+size 0.666667 533.86 Linear
+size 0.833333 533.86 Linear
+size 1 533.86 Linear
+size_variance 48.7437
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.817391 Linear
+alpha 0.333333 0.547826 Linear
+alpha 0.5 0.33913 Linear
+alpha 0.666667 0.173913 Linear
+alpha 0.833333 0.0521739 Linear
+alpha 1 0 Linear
+start 0 animate line metadata/effects/spells/supports/melee_splash/melee_splash.ao
+bone line aux_midcircle aux_line
+end
+emitter
+source metadata/particles/supports/melee_splash/splash_circle.pet
+index 0
+material Art/particles/supports/melee_splash/impact_up.mat
+texture impact_up_dxt5.png
+texture_game Art/particles/supports/melee_splash/impact_up_DXT5.dds
+tint 5 1 0.5
+graph BasicColour
+graph LuminanceAlpha
+graph OmniLight
+graph SmoothStepFade
+graph DisableZWrites
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+type CircleEmitter
+frames 1 1
+blend AlphaBlendNoGI
+rotation_lock Velocity
+stretch 0 2 Linear
+stretch 0.166667 1.44348 Linear
+stretch 0.333333 0.886957 Linear
+stretch 0.5 0.886957 Linear
+stretch 0.666667 0.886957 Linear
+stretch 0.833333 0.886957 Linear
+stretch 1 0.886957 Linear
+stretch_variance 0.382609
+face XYLock
+offset 0 0.4
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.05
+flip_x 1
+flip_y 0
+raw distribute_distance 66
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.6
+emitter_duration_max 0.01
+infinite 0
+rate 0 1149.91 Linear
+rate 0.166667 1149.91 Linear
+rate 0.333333 1149.91 Linear
+rate 0.5 1149.91 Linear
+rate 0.666667 1149.91 Linear
+rate 0.833333 1149.91 Linear
+rate 1 1149.91 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 176.799 Linear
+speed 0.166667 106.83 Linear
+speed 0.333333 60.1838 Linear
+speed 0.5 32.9735 Linear
+speed 0.666667 21.3119 Linear
+speed 0.833333 21.3119 Linear
+speed 1 21.3119 Linear
+speed_variance 13.6051
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 67.4059 Linear
+size 0.166667 79.6615 Linear
+size 0.333333 89.2909 Linear
+size 0.5 97.1695 Linear
+size 0.666667 100.671 Linear
+size 0.833333 100.671 Linear
+size 1 100.671 Linear
+size_variance 50.3355
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.947826 Linear
+alpha 0.333333 0.634783 Linear
+alpha 0.5 0.391304 Linear
+alpha 0.666667 0.2 Linear
+alpha 0.833333 0.0695652 Linear
+alpha 1 0 Linear
+start 0 animate circle metadata/effects/spells/supports/melee_splash/melee_splash.ao
+bone circle aux_circle1 aux_midcircle aux_circle2
+end

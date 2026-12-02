@@ -3850,7 +3850,8 @@ public class ZoneScene extends Scene {
             if (struck.hit() == null) {
                 continue;
             }
-            effects.addSplashRing(centre.getFeetX(), centre.getFeetY(), stats.splashRadius);
+            // The game's splash effect at the struck monster's feet (MeleeSplashArt), whatever it splashes.
+            effects.addSplash(centre.getFeetX(), centre.getFeetY());
             for (Monster monster : instance.getMonsters()) {
                 if (monster.isDead() || done.contains(monster)) {
                     continue;
@@ -3875,8 +3876,9 @@ public class ZoneScene extends Scene {
         return lastSplashed;
     }
 
-    public int countSplashRings() {
-        return effects.countSplashRings();
+    // Test hook: Melee Splash's effect plays going on (MeleeSplashArt).
+    public int countSplashPlays() {
+        return effects.countSplashPlays();
     }
 
     // Test hook: the skill uses refused because the life was not above a Lifetap skill's cost.
