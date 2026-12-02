@@ -652,17 +652,28 @@ function Initialize-LoopTodo {
 
 function Update-Todo($spec) {
     if (-not $spec.todo_item) { Write-Host "Spec has no todo_item: TODO.md left as is"; return }
-    $lines = [IO.File]::ReadAllLines($todoPath, $utf8)
+    $lines = [System.Collections.Generic.List[string]]::new([IO.File]::ReadAllLines($todoPath, $utf8))
+    $date = Get-Date -Format 'yyyy-MM-dd'
+    # A spec that is only one slice of its item (completes_item: no) leaves the item unchecked and
+    # adds a "Done so far" line under it, so the planner takes the next slice instead of thinking
+    # the whole item is done.
+    $partial = "$($spec.completes_item)".Trim().ToLower() -in @('no', 'false')
     $found = $false
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($lines[$i].StartsWith('- [ ] ' + $spec.todo_item)) {
-            $lines[$i] = '- [x] ' + $lines[$i].Substring(6) + " (agent loop, $(Get-Date -Format 'yyyy-MM-dd'))"
+            if ($partial) {
+                $at = $i + 1
+                while ($at -lt $lines.Count -and $lines[$at].StartsWith('  ')) { $at++ }
+                $lines.Insert($at, "  - Done so far (agent loop, $date): spec $($spec.id), $($spec.title).")
+            } else {
+                $lines[$i] = '- [x] ' + $lines[$i].Substring(6) + " (agent loop, $date)"
+            }
             $found = $true
             break
         }
     }
     if (-not $found) { Write-Host "TODO item not found: '$($spec.todo_item)'" -ForegroundColor Yellow; return }
-    [IO.File]::WriteAllLines($todoPath, $lines, $utf8)
+    [IO.File]::WriteAllLines($todoPath, $lines.ToArray(), $utf8)
     Invoke-Git add -f TODO.md | Out-Null
     Invoke-Git commit -q -m "TODO: $($spec.title)" | Out-Null
 }

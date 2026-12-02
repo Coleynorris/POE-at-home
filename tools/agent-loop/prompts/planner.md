@@ -32,7 +32,12 @@ ends. Pick the **one** next unchecked TODO item that:
 1. `{{SPECS_DIR}}/<NNN>-<short-name>.md`, numbered after the highest existing spec, in
    the same format as the example: front matter (`id`, `title` = the commit message:
    short, plain English, no AI names; `todo_item` = the exact text after `- [ ] ` at the
-   start of the TODO line, enough to be unique; `reference`; `scenarios`; `min_fidelity`),
+   start of the TODO line, enough to be unique; `completes_item` = `yes` when this spec
+   finishes everything the TODO item asks, `no` when it is only one slice of it (one skill of
+   several, say): with `no` the loop leaves the item unchecked and adds a "Done so far" line
+   under it, so read those lines (and the blocked specs in the status file) to pick the next
+   slice, and never redo a slice that is done; a blocked slice doesn't block the item's other
+   slices; `reference`; `scenarios`; `min_fidelity`),
    then Goal, Scope, Out of scope, Acceptance criteria (numbered AC1…, each checkable from
    a screenshot or a logged value of this build alone), Capture scenarios (what each one sets up and shoots),
    and Allowed differences.

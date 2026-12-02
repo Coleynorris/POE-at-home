@@ -843,7 +843,7 @@ target and the same use with one fitting support linked.
     old drawing; its height against the player matches the real game (W:Decoy_Totem picture or video,
     measured and logged in `notes.txt`); the frame time stays under the limit with two totems up.
   - Needs: F08.
-- [x] F19 Skill effects played from the game's particle data: Fireball, Heavy Strike, Ground Slam (user, 2026-12-01) (agent loop, 2026-12-01)
+- [ ] F19 Skill effects played from the game's particle data: Fireball, Heavy Strike, Ground Slam (user, 2026-12-01)
   - Game: each skill's effect is a set of particle emitters (`.pet`), trails (`.trl`) and models, joined by
     the skill's effect file (`.ao` / `.epk`). Today the project uses the game's textures (F17) but moves,
     sizes and colours them with numbers tuned by eye (`GroundSlamArt` and the others).
@@ -858,7 +858,10 @@ target and the same use with one fitting support linked.
     used by spec 082 and F17); `notes.txt` lists each emitter with the values read; the frame time stays
     under the limit with three Ground Slams at once.
   - Needs: T02, F17.
-- [x] F20 The other skills' effects from the game's particle data (user, 2026-12-01) (agent loop, 2026-12-01)
+  - Done so far (agent loop, 2026-12-01): spec 087, Play Ground Slam's dust, wave and ring from the game's particle data.
+  - Fireball: spec 086, blocked after 3 rejections, retried with notes (user, 2026-12-01); don't write a new
+    Fireball spec. Next new slice: Heavy Strike, using the particle player spec 087 added.
+- [ ] F20 The other skills' effects from the game's particle data (user, 2026-12-01)
   - Game: as F19, for every other skill the player can use in scope: Molten Strike, Leap Slam, Shield Charge,
     Enduring Cry, Intimidating Cry, Decoy Totem (its circle and line), Steelskin, Vigilant Strike, Shield
     Crush, Vitality's aura, and the supports that change the look (Melee Splash, Added Fire Damage,
@@ -868,7 +871,8 @@ target and the same use with one fitting support linked.
     pipeline into sprite sheets, as `[ART]` work, and played at the time the effect file gives.
   - Matches when: one screenshot per skill at its main moment next to the real game's (W:<Skill> video or
     picture), and `notes.txt` lists the files and emitters used per skill.
-  - Needs: F19.
+  - Needs: the particle player (spec 087, done); not the Fireball slice of F19.
+  - Done so far (agent loop, 2026-12-01): spec 088, Play the Decoy Totem's circle and line from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 

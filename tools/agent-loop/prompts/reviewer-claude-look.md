@@ -46,7 +46,11 @@ only, and name the video id and time in your verdict.
 ## Budget: at most 20 tool calls
 The spec, the reference, the summary and the notes are copied at the end of this file: don't
 open them again. Start from the research already done on this feature (below, when there
-is some) and the reference's sources; fetch only what they don't cover. For the real game,
+is some) and the reference's sources; fetch only what they don't cover. **Real screenshots
+already on this PC come first**: when the spec, its retry notes or the reference name a picture
+in `C:\Projects\poe-extract` (the user's own PoE 1 screenshots, e.g. `doorway_*.png`,
+`lioneyes_watch.png`, `HUD screenshot.png`), open it with Read: it is a real PoE 1 picture and
+counts for the fidelity rule below, so a web or video fetch that fails doesn't cap you. For the real game,
 use the reference's search queries: PoE wiki pages and their pictures first, then
 pathofexile.com, Reddit /r/pathofexile, YouTube frames; PoE 1, not PoE 2. Aim for 2 or 3 real pictures you actually open. If you find none,
 say so in the summary, judge from the reference text and give at most fidelity 6.
