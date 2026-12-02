@@ -792,6 +792,9 @@ public class ZoneScene extends Scene {
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
         showGuardedHits();
+        // After the player's buffs have ticked and the monsters' blows landed: Steelskin's and Fortify's looks
+        // start, stop or flash on this update (spec 093); the look only.
+        effects.updateBuffEffects(player);
         effects.updateMarks();
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();

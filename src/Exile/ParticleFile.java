@@ -240,6 +240,22 @@ public final class ParticleFile {
             }
         }
 
+        // A field the exporter keeps as `raw <name> <value>` (e.g. `raw scale_duration_to_parent 1`), its value
+        // as a number, or `fallback` when the block has no such raw line.
+        public double rawNumber(String name, double fallback) {
+            for (String raw : all("raw")) {
+                String[] words = raw.trim().split("\\s+");
+                if (words.length >= 2 && words[0].equals(name)) {
+                    try {
+                        return Double.parseDouble(words[1]);
+                    } catch (NumberFormatException e) {
+                        return fallback;
+                    }
+                }
+            }
+            return fallback;
+        }
+
         // Every word of a key's line as numbers (`frames 2 2`), or null.
         public double[] numbers(String key) {
             String value = text(key, null);
@@ -413,6 +429,8 @@ public final class ParticleFile {
     private final Map<String, Integer> unused = new LinkedHashMap<>();
     private final Map<String, Integer> counted = new LinkedHashMap<>();
     private final Map<String, Integer> unknownKeys = new TreeMap<>();
+    // The header's `visited` lines as `<kind> <path>`.
+    private final List<String> visited = new ArrayList<>();
     private int countedEmitters = -1;
     private int lines;
     private int rawLines;
@@ -482,6 +500,9 @@ public final class ParticleFile {
                 if (parts[1].equals("emitters")) {
                     countedEmitters = counted.get("emitters");
                 }
+            } else if (key.equals("visited") && parts.length >= 3) {
+                // `visited <ao|epk|pet|trl|mat> <path>`: the game files the exporter followed.
+                visited.add(parts[1] + " " + parts[2]);
             } else {
                 unused.merge(key, 1, Integer::sum);
             }
@@ -582,6 +603,10 @@ public final class ParticleFile {
 
     public Map<String, Integer> getUnused() {
         return unused;
+    }
+
+    public List<String> getVisited() {
+        return visited;
     }
 
     public int getRawLines() {

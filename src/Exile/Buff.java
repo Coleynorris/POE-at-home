@@ -17,6 +17,8 @@ public class Buff {
     private final String source;
     private final List<Modifier> modifiers = new ArrayList<>();
     private int updatesLeft;
+    // Its whole length when made, in updates.
+    private final int updates;
     // Stacks shown on the icon (Momentum); 0 for a buff without stacks.
     private int stacks;
     // The game's line saying what it does (T:buffdefinitions Description), or null.
@@ -31,6 +33,7 @@ public class Buff {
         this.picture = picture;
         this.harmful = harmful;
         this.updatesLeft = Math.max(1, updates);
+        this.updates = this.updatesLeft;
         this.source = "buff:" + name + ":" + (++made);
     }
 
@@ -87,6 +90,11 @@ public class Buff {
 
     public int getUpdatesLeft() {
         return updatesLeft;
+    }
+
+    // Its whole length when made (a buff's look stretches some emitters over it: BuffArt).
+    public int getUpdates() {
+        return updates;
     }
 
     // For a buff whose owner keeps its time itself (Momentum: each stack ends on its own).

@@ -1,0 +1,263 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill steelskin
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/maneuver_mechanics/iron_skin.epk
+note T:buffvisuals r1069 quick_guard EPKFiles1 (Steelskin's buff)
+visited epk metadata/effects/spells/maneuver_mechanics/iron_skin.epk
+visited pet metadata/particles/maneuver_mechanics/guard_fx.pet
+visited ao metadata/effects/spells/maneuver_mechanics/quickguardaudio.ao
+visited mat art/particles/distortion/caustics.mat
+visited mat art/particles/maneuver_mechanics/fx/blink_holy_shine.mat
+unread epk_feature metadata/effects/spells/maneuver_mechanics/iron_skin.epk RenderPasses not read
+unread epk_feature metadata/effects/spells/maneuver_mechanics/iron_skin.epk ParticleEffect not read (paths kept: 1)
+unread epk_feature metadata/effects/spells/maneuver_mechanics/iron_skin.epk PlayMiscEffectPackOnEnd not read
+count emitters 2
+count trails 0
+count raw 9
+count mesh 1
+count distortion 1
+count unknown_curve 0
+count epk_unread 3
+count textures_named 2
+count textures_found 2
+
+emitter
+source metadata/particles/maneuver_mechanics/guard_fx.pet
+index 0
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/low_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+emit_scale 0 0.817391
+emit_scale 0.166667 0.817391
+emit_scale 0.333333 0.817391
+emit_scale 0.5 0.817391
+emit_scale 0.666667 0.817391
+emit_scale 0.833333 0.817391
+emit_scale 1 0.817391
+spread 0 0
+lifetime 0.4
+infinite 0
+rate 0 216.573
+rate 0.166667 216.573
+rate 0.333333 216.573
+rate 0.5 216.573
+rate 0.666667 216.573
+rate 0.833333 216.573
+rate 1 216.573
+opacity 0 0.241361
+opacity 0.166667 0.161966
+opacity 0.333333 0.101626
+opacity 0.5 0.0608649
+opacity 0.666667 0.0314819
+opacity 0.833333 0.00952741
+opacity 1 0
+speed 0 0.26087
+speed 0.166667 0.26087
+speed 0.333333 0.26087
+speed 0.5 0.26087
+speed 0.666667 0.26087
+speed 0.833333 0.26087
+speed 1 0.26087
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 182.828
+size 0.333333 242.527
+size 0.5 295.922
+size 0.666667 347.001
+size 0.833333 391.775
+size 1 429.087
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0.239216
+alpha 0.166667 0.160784
+alpha 0.333333 0.0980392
+alpha 0.5 0.0588235
+alpha 0.666667 0.0313725
+alpha 0.833333 0.00784314
+alpha 1 0
+start 0 - - metadata/effects/spells/maneuver_mechanics/iron_skin.epk
+end
+emitter
+source metadata/particles/maneuver_mechanics/guard_fx.pet
+index 1
+material Art/particles/maneuver_mechanics/fx/blink_holy_shine.mat
+texture blink_holy_shine_dxt5.png
+texture_game Art/particles/maneuver_mechanics/fx/blink_holy_shine_DXT5.dds
+tint 5 4 1.85
+graph BasicColour
+graph NoLighting
+graph Col_RGB_Mult
+graph Col_SmoothStep
+graph DarkenTex_ByAlpha
+graph LuminanceAlpha
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+emit_scale 0 1.27673
+emit_scale 0.166667 1.27673
+emit_scale 0.333333 1.27673
+emit_scale 0.5 1.27673
+emit_scale 0.666667 1.27673
+emit_scale 0.833333 1.27673
+emit_scale 1 1.27673
+spread 0 0
+lifetime 0.7
+infinite 0
+rate 0 117.809
+rate 0.166667 117.809
+rate 0.333333 117.809
+rate 0.5 117.809
+rate 0.666667 117.809
+rate 0.833333 117.809
+rate 1 117.809
+opacity 0 1
+opacity 0.166667 0.669565
+opacity 0.333333 0.452174
+opacity 0.5 0.269565
+opacity 0.666667 0.147826
+opacity 0.833333 0.0434783
+opacity 1 0
+speed 0 0
+speed 0.166667 0
+speed 0.333333 0
+speed 0.5 0
+speed 0.666667 0
+speed 0.833333 0
+speed 1 0
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 187.77
+size 0.333333 234.713
+size 0.5 267.849
+size 0.666667 289.94
+size 0.833333 306.508
+size 1 317.553
+size_variance 17.9486
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.666667
+alpha 0.333333 0.45098
+alpha 0.5 0.266667
+alpha 0.666667 0.145098
+alpha 0.833333 0.0431373
+alpha 1 0
+start 0 - - metadata/effects/spells/maneuver_mechanics/iron_skin.epk
+end

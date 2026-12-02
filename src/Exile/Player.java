@@ -290,6 +290,8 @@ public class Player extends Creature implements Damageable {
     public static final String FORTIFY_PICTURE = "poe/skills/fortify.png";
     public static final double FORTIFY_DAMAGE_TAKEN = 0.80;
     private Buff fortifyBuff;
+    // Hits taken while Fortified (their damage lowered by FORTIFY_DAMAGE_TAKEN), ever: each starts the hit flash.
+    private int fortifiedHits;
     // Lifetap Support: the life spent by its skills since the last buff, the buff (T:buffdefinitions
     // r1853 lifetap_buff, CancelOnDeath; icon T:buffvisuals r1588 Art/2DArt/BuffIcons/LifeTapBuff.dds)
     // and the more damage (%) it gives. Its flask bonus (flask_life_to_recover_+%) is left out: the
@@ -517,6 +519,10 @@ public class Player extends Creature implements Damageable {
             SoundEffects.fire("hit_flesh", getFeetX(), getFeetY());
         }
         double amount = afterDefences(damage) * hitDamageTakenMultiplier();
+        if (isFortified() && !isDead()) {
+            // Counted for the look only: SkillEffects plays Fortify's hit flash (spec 093).
+            fortifiedHits++;
+        }
         double absorbed = absorbByGuard(amount);
         double lifeBefore = life;
         loseLife(amount - absorbed, random);
@@ -1372,6 +1378,10 @@ public class Player extends Creature implements Damageable {
         fortifyBuff = new Buff(FORTIFY_NAME, FORTIFY_PICTURE, false, millis * UPDATES_PER_SECOND / 1000)
                 .describedAs(FORTIFY_DESCRIPTION);
         addBuff(fortifyBuff);
+    }
+
+    public int getFortifiedHits() {
+        return fortifiedHits;
     }
 
     public boolean isFortified() {

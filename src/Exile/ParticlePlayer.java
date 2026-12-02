@@ -746,6 +746,9 @@ public final class ParticlePlayer {
         private final double lifetimeVariance;
         private final double duration;
         private final boolean infinite;
+        // `raw scale_duration_to_parent 1`: its emitter_duration is stretched to its parent effect's length (a
+        // buff's), when the play is given one (Play.setParentDuration); unverified reading of the field's name.
+        private final boolean scaleToParent;
         private final double startTime;
         private final ParticleFile.Curve rate;
         private final ParticleFile.Curve speed;
@@ -822,6 +825,7 @@ public final class ParticlePlayer {
             lifetimeVariance = block.number("lifetime_variance", 0);
             duration = block.number("emitter_duration", block.number("emitter_duration_max", 1));
             infinite = block.number("infinite", 0) != 0;
+            scaleToParent = block.rawNumber("scale_duration_to_parent", 0) != 0;
             startTime = block.startTime();
             rate = block.curve("rate", 0);
             speed = block.curve("speed", 0);
@@ -1108,6 +1112,10 @@ public final class ParticlePlayer {
             return duration;
         }
 
+        public boolean isScaledToParent() {
+            return scaleToParent;
+        }
+
         public boolean isLoaded() {
             return pictures != null;
         }
@@ -1294,9 +1302,25 @@ public final class ParticlePlayer {
 
         // The longest a play of it lasts once its emitters stop (the longest lifetime with its variance), s.
         public double longestLife() {
+            return longestLife(0);
+        }
+
+        // The same for a play given this parent length (s; 0: none), which the sources scaled to their parent
+        // emit over (Play.setParentDuration).
+        public double longestLife(double parentDuration) {
             double longest = 0;
             for (Source source : sources) {
-                double emitting = source.trail || source.infinite ? 0 : source.startTime + source.duration;
+                double duration = source.duration;
+                if (repeats(source, parentDuration)) {
+                    // Its last round is the last one begun before the parent ends.
+                    double round = cycle(source);
+                    double lastStart = Math.floor(parentDuration / round) * round;
+                    if (lastStart >= parentDuration) {
+                        lastStart -= round;
+                    }
+                    duration = Math.min(lastStart + source.duration, parentDuration);
+                }
+                double emitting = source.trail || source.infinite ? 0 : source.startTime + duration;
                 longest = Math.max(longest, emitting + source.lifetime + source.lifetimeVariance);
             }
             return longest;
@@ -1305,6 +1329,21 @@ public final class ParticlePlayer {
         public Play play(double x, double y, double angle, long seed) {
             return new Play(this, x, y, angle, seed);
         }
+    }
+
+    // Whether a source repeats its own play over a parent length (s; 0: none): one the file scales to its parent
+    // (`scale_duration_to_parent 1`) is read as a loop flag (spec 093 scope 3: the loop reading is unverified):
+    // its own timeline, emitter_duration then its particles' lifetime, played again and again while the parent
+    // lasts, each time with the file's own count, lifetime and curves (so at most one round of its particles
+    // alive at a time when its lifetime is shorter than the cycle).
+    static boolean repeats(Source source, double parentDuration) {
+        return source.scaleToParent && parentDuration > 0 && !source.infinite && !source.trail
+                && source.duration + source.lifetime > 0;
+    }
+
+    // The length of one round of a repeating source: its emitter_duration and then its lifetime (s).
+    static double cycle(Source source) {
+        return source.duration + source.lifetime;
     }
 
     public Phase newPhase() {
@@ -1443,6 +1482,7 @@ public final class ParticlePlayer {
         private final double dirY;
         private double age;
         private boolean stopped;
+        private double parentDuration;
         private final double[] emitted;
         private final int[] bornCount;
         private final List<Live> particles = new ArrayList<>();
@@ -1488,6 +1528,27 @@ public final class ParticlePlayer {
             this.budget = budget;
         }
 
+        // The length of the effect this play belongs to (a buff's whole time, s): the sources the file scales to
+        // their parent (`scale_duration_to_parent 1`) repeat their own round over it (ParticlePlayer.repeats).
+        // Set before its first update; 0 (the default) plays every emitter once, as the file gives it.
+        public void setParentDuration(double seconds) {
+            parentDuration = seconds;
+        }
+
+        public double getParentDuration() {
+            return parentDuration;
+        }
+
+        // Whether a source repeats its round in this play.
+        public boolean repeats(Source source) {
+            return ParticlePlayer.repeats(source, parentDuration);
+        }
+
+        // How long a source may emit in this play (s): the parent's length for a repeating one.
+        public double duration(Source source) {
+            return repeats(source) ? parentDuration : source.duration;
+        }
+
         // The emitters stop (the Fireball ended); what was spawned lives its life out.
         public void stop() {
             stopped = true;
@@ -1523,7 +1584,7 @@ public final class ParticlePlayer {
                 return true;
             }
             for (Source source : phase.sources) {
-                if (!source.trail && (source.infinite || age < source.startTime + source.duration)) {
+                if (!source.trail && (source.infinite || age < source.startTime + duration(source))) {
                     return false;
                 }
             }
@@ -1657,14 +1718,24 @@ public final class ParticlePlayer {
             }
             double from = Math.max(0, age - source.startTime);
             double to = age + dt - source.startTime;
+            double duration = duration(source);
             if (!source.infinite) {
-                to = Math.min(to, source.duration);
+                to = Math.min(to, duration);
             }
             if (to <= from) {
                 return;
             }
-            double share = source.infinite ? (from / source.duration) % 1 : from / source.duration;
-            emitted[s] += source.rate.at(share) * (to - from);
+            if (repeats(source)) {
+                // Its rounds: the count born by `to` is the file's own burst for every round begun, the part of
+                // the round's emitter_duration gone by counted for the round under way.
+                double round = cycle(source);
+                int rounds = (int) Math.floor(to / round);
+                double into = Math.min(to - rounds * round, source.duration);
+                emitted[s] = source.rate.mean() * (rounds * source.duration + into);
+            } else {
+                double share = source.infinite ? (from / duration) % 1 : from / duration;
+                emitted[s] += source.rate.at(share) * (to - from);
+            }
             int due = (int) Math.floor(emitted[s] + 0.5) - bornCount[s];
             Measured m = measured.get(source);
             for (int i = 0; i < due; i++) {

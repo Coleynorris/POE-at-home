@@ -15,8 +15,8 @@ import java.util.function.Consumer;
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
 // magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's and the warcries'
-// effects are played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt,
-// ShieldChargeArt, WarcryArt); the others keep placeholder
+// effects, and Steelskin's and Fortify's buffs, are played from the game's own particle files (FireballArt,
+// MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, WarcryArt, BuffArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -80,6 +80,28 @@ public class SkillEffects {
     private final WarcryArt intimidatingArt = WarcryArt.get(GemType.INTIMIDATING_CRY);
     private final List<ParticlePlayer.Play> warcryPlays = new ArrayList<>();
     private ParticlePlayer.Play lastWarcryCast;
+
+    // The buffs' looks on the player (BuffArt, spec 093): Steelskin's guard and Fortify. A buff play starts on the
+    // update its buff is gained and follows the player's feet; on the update the buff ends its emitters stop and
+    // its particles live their life out. One play per buff up: a Fortify renewed while up keeps its play, a new
+    // guard (Steelskin used again after its cooldown) is a new play. Fortify's hit flash plays at the player's
+    // feet on the update a hit is taken while Fortified. Seeded as the others (nextPlaySeed).
+    private final BuffArt steelskinArt = BuffArt.get(BuffArt.STEELSKIN);
+    private final BuffArt fortifyArt = BuffArt.get(BuffArt.FORTIFY);
+    private final List<ParticlePlayer.Play> guardPlays = new ArrayList<>();
+    private final List<ParticlePlayer.Play> fortifyPlays = new ArrayList<>();
+    private final List<ParticlePlayer.Play> fortifyHitPlays = new ArrayList<>();
+    // The buff each play shows (the guard's own Buff), and whether Fortify was up, as seen last update.
+    private Buff guardSeen;
+    private boolean fortifiedSeen;
+    private int fortifiedHitsSeen = -1;
+    private ParticlePlayer.Play guardPlay;
+    private ParticlePlayer.Play fortifyPlay;
+    private ParticlePlayer.Play lastGuardPlay;
+    private ParticlePlayer.Play lastFortifyPlay;
+    private ParticlePlayer.Play lastFortifyHit;
+    private int guardPlaysStarted;
+    private int fortifyPlaysStarted;
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -954,6 +976,155 @@ public class SkillEffects {
         return at;
     }
 
+    // Once an update, after the player and the monsters (ZoneScene.update): a buff gained this update starts its
+    // play, one that ended stops it, a hit taken while Fortified starts the hit flash; then every buff play takes
+    // its update (a new one its first, so the next frame shows its first particles). The look only: it reads the
+    // player and changes nothing of it.
+    public void updateBuffEffects(Player player) {
+        double x = player.getFeetX();
+        double y = player.getFeetY();
+        // Steelskin: a guard is its own Buff, so a new guard is a new play.
+        Buff guard = player.getGuardBuff();
+        if (guard != null && !player.getBuffs().contains(guard)) {
+            guard = null;
+        }
+        if (guard != guardSeen) {
+            if (guardPlay != null) {
+                guardPlay.stop();
+                guardPlay = null;
+            }
+            if (guard != null && steelskinArt.plays()) {
+                guardPlay = steelskinArt.startBuff(x, y, nextPlaySeed(), guard.getUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
+                guardPlays.add(guardPlay);
+                lastGuardPlay = guardPlay;
+                guardPlaysStarted++;
+            }
+            guardSeen = guard;
+        }
+        // Fortify: a renewal replaces the buff while it is up (spec 054), so only being up or not counts.
+        boolean fortified = player.isFortified();
+        if (fortified != fortifiedSeen) {
+            if (fortifyPlay != null) {
+                fortifyPlay.stop();
+                fortifyPlay = null;
+            }
+            if (fortified && fortifyArt.plays()) {
+                fortifyPlay = fortifyArt.startBuff(x, y, nextPlaySeed(),
+                        player.getFortifyBuff().getUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
+                fortifyPlays.add(fortifyPlay);
+                lastFortifyPlay = fortifyPlay;
+                fortifyPlaysStarted++;
+            }
+            fortifiedSeen = fortified;
+        }
+        // The hits taken while Fortified since last update (counted from the first look, not from the game's start).
+        int hits = player.getFortifiedHits();
+        if (fortifiedHitsSeen >= 0 && fortifyArt.playsHit()) {
+            for (int i = fortifiedHitsSeen; i < hits; i++) {
+                lastFortifyHit = fortifyArt.startHit(x, y, nextPlaySeed());
+                fortifyHitPlays.add(lastFortifyHit);
+            }
+        }
+        fortifiedHitsSeen = hits;
+        if (guardPlay != null) {
+            guardPlay.moveTo(x, y);
+        }
+        if (fortifyPlay != null) {
+            fortifyPlay.moveTo(x, y);
+        }
+        for (ParticlePlayer.Play play : fortifyHitPlays) {
+            play.moveTo(x, y);
+        }
+        updateBuffPlays(guardPlays);
+        updateBuffPlays(fortifyPlays);
+        updatePlays(fortifyHitPlays);
+    }
+
+    // A buff play stays while its buff is up (not stopped), even with nothing alive (an emitter played once at the
+    // start, or none drawable); once stopped, until its last particle is gone.
+    private static void updateBuffPlays(List<ParticlePlayer.Play> plays) {
+        for (int i = plays.size() - 1; i >= 0; i--) {
+            ParticlePlayer.Play play = plays.get(i);
+            play.update();
+            if (play.isStopped() && play.isOver()) {
+                plays.remove(i);
+            }
+        }
+    }
+
+    public BuffArt steelskinArt() {
+        return steelskinArt;
+    }
+
+    public BuffArt fortifyArt() {
+        return fortifyArt;
+    }
+
+    // Test hooks: the newest play of each (kept after it ends); the buff plays whose buff is up now; all the plays
+    // going on (also those finishing); the plays started; live particles; where each is drawn now.
+    public ParticlePlayer.Play getLastGuardPlay() {
+        return lastGuardPlay;
+    }
+
+    public ParticlePlayer.Play getLastFortifyPlay() {
+        return lastFortifyPlay;
+    }
+
+    public ParticlePlayer.Play getLastFortifyHit() {
+        return lastFortifyHit;
+    }
+
+    public int countLiveBuffPlays(String skill) {
+        int count = 0;
+        for (ParticlePlayer.Play play : skill.equals(BuffArt.STEELSKIN) ? guardPlays : fortifyPlays) {
+            count += play.isStopped() ? 0 : 1;
+        }
+        return count;
+    }
+
+    public int countBuffPlays() {
+        return guardPlays.size() + fortifyPlays.size() + fortifyHitPlays.size();
+    }
+
+    public int countBuffPlaysStarted(String skill) {
+        return skill.equals(BuffArt.STEELSKIN) ? guardPlaysStarted : fortifyPlaysStarted;
+    }
+
+    // Test hook: how many frames drawGround has drawn Fortify's model in (the real draw path, not a test probe).
+    private int fortifyModelDraws;
+
+    public int getFortifyModelDraws() {
+        return fortifyModelDraws;
+    }
+
+    public int countBuffParticles() {
+        int count = 0;
+        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, fortifyHitPlays)) {
+            for (ParticlePlayer.Play play : plays) {
+                count += play.countParticles();
+            }
+        }
+        return count;
+    }
+
+    public List<double[]> buffPositions() {
+        List<double[]> at = new ArrayList<>();
+        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, fortifyHitPlays)) {
+            for (ParticlePlayer.Play play : plays) {
+                at.addAll(play.positions());
+            }
+        }
+        return at;
+    }
+
+    private void drawBuffPlays(Canvas canvas, boolean onGround) {
+        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, fortifyHitPlays)) {
+            for (ParticlePlayer.Play play : plays) {
+                play.draw(canvas, onGround);
+            }
+        }
+    }
+
     public int countFlashes() {
         return flashes.size();
     }
@@ -1446,6 +1617,8 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, false);
         }
+        // The buffs' and Fortify's hit camera-facing parts, over the creatures.
+        drawBuffPlays(canvas, false);
         drawMarks(canvas);
     }
 
@@ -1641,6 +1814,16 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, true);
         }
+        // The buffs' flat models (Fortify's star ring) while their buff is up, and the buffs' and Fortify's hit flat
+        // (XYLock) parts, under the creatures.
+        if (guardPlay != null) {
+            steelskinArt.drawModels(canvas, guardPlay.getX(), guardPlay.getY());
+        }
+        if (fortifyPlay != null) {
+            fortifyArt.drawModels(canvas, fortifyPlay.getX(), fortifyPlay.getY());
+            fortifyModelDraws++;
+        }
+        drawBuffPlays(canvas, true);
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
             float r = (float) b.radius();

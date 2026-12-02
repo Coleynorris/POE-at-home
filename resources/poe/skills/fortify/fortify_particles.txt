@@ -1,0 +1,807 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill fortify
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/fortify/buff/fortifybuff.epk
+from metadata/effects/spells/fortify/hit/hit_fortify.ao
+note T:buffvisuals r423 fortify EPKFiles1 (the Fortify buff)
+note T:miscanimated r572 FortifyHit (the hit while fortified)
+visited epk metadata/effects/spells/fortify/buff/fortifybuff.epk
+visited ao metadata/effects/spells/fortify/hit/hit_fortify.ao
+visited ao metadata/effects/spells/fortify/buff/fortifybuff.ao
+visited pet metadata/particles/fortify/hit/hit_fortify.pet
+visited mat art/particles/distortion/waterdropcircledistortion2.mat
+visited mat art/particles/monster_particles/act4/bull_boss/charge_aoe/blink_spiral.mat
+visited mat art/particles/monster_particles/act4/bull_boss/damage_reflect/boom.mat
+visited mat art/particles/monster_particles/act4/bull_boss/damage_reflect/light_gradient.mat
+visited mat art/particles/monster_particles/act4/bull_boss/damage_reflect/scrolling_cosmos.mat
+visited mat art/particles/monster_particles/act4/voll/charge/lava_dots.mat
+visited mat art/particles/monster_particles/physicalstorm_call/gold_bits_sub_01.mat
+count emitters 8
+count trails 0
+count raw 0
+count mesh 0
+count distortion 1
+count unknown_curve 0
+count epk_unread 0
+count textures_named 7
+count textures_found 7
+
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 0
+material Art/particles/distortion/waterdropcircledistortion2.mat
+texture waterdropcircledistortion2.png
+texture_game Art/particles/distortion/waterdropcircledistortion2.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.2
+infinite 0
+rate 0 24.3478
+rate 0.166667 24.3478
+rate 0.333333 24.3478
+rate 0.5 24.3478
+rate 0.666667 24.3478
+rate 0.833333 24.3478
+rate 1 24.3478
+opacity 0 0
+opacity 0.166667 0.117202
+opacity 0.333333 0.117202
+opacity 0.5 0.117202
+opacity 0.666667 0.117202
+opacity 0.833333 0.117202
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 84.7263
+size 0.333333 152.921
+size 0.5 196.317
+size 0.666667 221.115
+size 0.833333 237.647
+size 1 237.647
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.09
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 1
+material Art/particles/monster_particles/act4/Bull_Boss/damage_reflect/light_gradient.mat
+texture light_gradient.png
+texture_game Art/particles/monster_particles/act4/Bull_Boss/damage_reflect/light_gradient.dds
+graph BasicColour
+graph Ambient
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.1
+infinite 0
+rate 0 10
+rate 0.166667 10
+rate 0.333333 10
+rate 0.5 10
+rate 0.666667 10
+rate 0.833333 10
+rate 1 10
+opacity 0 0
+opacity 0.166667 0.235581
+opacity 0.333333 0.228361
+opacity 0.5 0.198384
+opacity 0.666667 0.144655
+opacity 0.833333 0.0785269
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 408.235
+size 0.166667 408.235
+size 0.333333 408.235
+size 0.5 408.235
+size 0.666667 408.235
+size 0.833333 408.235
+size 1 408.235
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 2
+material Art/particles/monster_particles/act4/Bull_Boss/damage_reflect/scrolling_cosmos.mat
+texture scrolling_cosmos.png
+texture_game Art/particles/monster_particles/act4/Bull_Boss/damage_reflect/scrolling_cosmos.dds
+graph BasicColour
+graph Ambient
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.12
+infinite 0
+rate 0 10
+rate 0.166667 10
+rate 0.333333 10
+rate 0.5 10
+rate 0.666667 10
+rate 0.833333 10
+rate 1 10
+opacity 0 0
+opacity 0.166667 0.321739
+opacity 0.333333 0.304953
+opacity 0.5 0.274178
+opacity 0.666667 0.221021
+opacity 0.833333 0.128696
+opacity 1 0
+speed 0 -0.43478
+speed 0.166667 -0.43478
+speed 0.333333 -0.43478
+speed 0.5 -0.43478
+speed 0.666667 -0.43478
+speed 0.833333 -0.43478
+speed 1 -0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 65.272
+size 0.333333 128.126
+size 0.5 175.707
+size 0.666667 209.41
+size 0.833333 224.412
+size 1 232.836
+size_variance 19.8252
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 3
+material Art/particles/monster_particles/act4/Bull_Boss/damage_reflect/boom.mat
+texture boom.png
+texture_game Art/particles/monster_particles/act4/Bull_Boss/damage_reflect/boom.dds
+graph BasicColour
+graph Ambient
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.1
+infinite 0
+rate 0 10
+rate 0.166667 10
+rate 0.333333 10
+rate 0.5 10
+rate 0.666667 10
+rate 0.833333 10
+rate 1 10
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 86.3785
+size 0.166667 86.3785
+size 0.333333 86.3785
+size 0.5 86.3785
+size 0.666667 86.3785
+size 0.833333 86.3785
+size 1 86.3785
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 4
+material Art/particles/monster_particles/act4/Bull_Boss/charge_aoe/blink_spiral.mat
+texture blink_spiral.png
+texture_game Art/particles/monster_particles/act4/Bull_Boss/charge_aoe/blink_spiral.dds
+graph BasicColour
+graph Ambient
+graph MuddleTex
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1.0087
+stretch 0.166667 1.0087
+stretch 0.333333 1.0087
+stretch 0.5 1.0087
+stretch 0.666667 1.0087
+stretch 0.833333 1.0087
+stretch 1 1.0087
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.2
+infinite 0
+rate 0 40
+rate 0.166667 40
+rate 0.333333 40
+rate 0.5 40
+rate 0.666667 40
+rate 0.833333 40
+rate 1 40
+opacity 0 0
+opacity 0.166667 0.303592
+opacity 0.333333 0.251418
+opacity 0.5 0.174669
+opacity 0.666667 0.112287
+opacity 0.833333 0.0499055
+opacity 1 0
+speed 0 1.30435
+speed 0.166667 1.30435
+speed 0.333333 1.30435
+speed 0.5 1.30435
+speed 0.666667 1.30435
+speed 0.833333 1.30435
+speed 1 1.30435
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 52.6904
+size 0.166667 88.1277
+size 0.333333 122.541
+size 0.5 142.541
+size 0.666667 157.703
+size 0.833333 165.285
+size 1 168.128
+size_variance 10.5882
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 5
+material Art/particles/monster_particles/act4/Bull_Boss/charge_aoe/blink_spiral.mat
+texture blink_spiral.png
+texture_game Art/particles/monster_particles/act4/Bull_Boss/charge_aoe/blink_spiral.dds
+graph BasicColour
+graph Ambient
+graph MuddleTex
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1.0087
+stretch 0.166667 1.0087
+stretch 0.333333 1.0087
+stretch 0.5 1.0087
+stretch 0.666667 1.0087
+stretch 0.833333 1.0087
+stretch 1 1.0087
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.15
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.4
+infinite 0
+rate 0 83.4783
+rate 0.166667 83.4783
+rate 0.333333 83.4783
+rate 0.5 83.4783
+rate 0.666667 83.4783
+rate 0.833333 83.4783
+rate 1 83.4783
+opacity 0 0
+opacity 0.166667 0.0556522
+opacity 0.333333 0.0399375
+opacity 0.5 0.0267379
+opacity 0.666667 0.0156522
+opacity 0.833333 0.00695652
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 163.452
+size 0.166667 188.141
+size 0.333333 214.283
+size 0.5 237.52
+size 0.666667 257.853
+size 0.833333 275.281
+size 1 282.542
+size_variance 13.797
+rotation_speed 0 1.30435
+rotation_speed 0.166667 1.30435
+rotation_speed 0.333333 1.30435
+rotation_speed 0.5 1.30435
+rotation_speed 0.666667 1.30435
+rotation_speed 0.833333 1.30435
+rotation_speed 1 1.30435
+rotation_speed_variance 1.13043
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 6
+material Art/particles/monster_particles/act4/voll/charge/lava_dots.mat
+texture lava_dots.png
+texture_game Art/particles/monster_particles/act4/voll/charge/lava_dots.dds
+graph BasicColour
+graph Ambient
+graph DarkenTex
+graph Muddle
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.04
+flip_x 1
+flip_y 1
+spread 0 0
+lifetime 0.15
+infinite 0
+rate 0 20.8696
+rate 0.166667 20.8696
+rate 0.333333 20.8696
+rate 0.5 20.8696
+rate 0.666667 20.8696
+rate 0.833333 20.8696
+rate 1 20.8696
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 54.9414
+size 0.333333 87.6446
+size 0.5 115.115
+size 0.666667 134.737
+size 0.833333 145.202
+size 1 150.435
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end
+emitter
+source metadata/particles/fortify/hit/hit_fortify.pet
+index 7
+material Art/particles/monster_particles/physicalstorm_call/gold_bits_sub_01.mat
+texture gold_bits_sub_01.png
+texture_game Art/particles/monster_particles/physicalstorm_call/gold_bits_sub_01.dds
+graph BasicColour
+graph Ambient
+type CylinderEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 3.61862
+stretch 0.166667 3.61862
+stretch 0.333333 3.61862
+stretch 0.5 3.61862
+stretch 0.666667 3.61862
+stretch 0.833333 3.61862
+stretch 1 3.61862
+stretch_variance 0.342302
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.36
+flip_x 0
+flip_y 0
+spread 0 1.94779
+lifetime 0.6
+infinite 0
+rate 0 41.7391
+rate 0.166667 41.7391
+rate 0.333333 41.7391
+rate 0.5 41.7391
+rate 0.666667 41.7391
+rate 0.833333 41.7391
+rate 1 41.7391
+opacity 0 0.521739
+opacity 0.166667 0.521739
+opacity 0.333333 0.521739
+opacity 0.5 0.521739
+opacity 0.666667 0.521739
+opacity 0.833333 0.521739
+opacity 1 0.521739
+speed 0 394.118
+speed 0.166667 277.596
+speed 0.333333 174.783
+speed 0.5 102.537
+speed 0.666667 65.7289
+speed 0.833333 49.9539
+speed 1 49.9539
+speed_variance 47.9048
+speed_up 0 7.03905
+speed_up 0.166667 7.03905
+speed_up 0.333333 7.03905
+speed_up 0.5 7.03905
+speed_up 0.666667 7.03905
+speed_up 0.833333 7.03905
+speed_up 1 7.03905
+speed_up_variance 7.03904
+size 0 0
+size 0.166667 6.95652
+size 0.333333 6.08696
+size 0.5 4.78261
+size 0.666667 2.60871
+size 0.833333 1.30435
+size 1 0
+size_variance 2.6087
+rotation_speed 0 7.91304
+rotation_speed 0.166667 3.04348
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.2
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 once line metadata/effects/spells/fortify/hit/hit_fortify.ao
+bone line mid line
+end

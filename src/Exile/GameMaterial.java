@@ -95,6 +95,21 @@ public final class GameMaterial {
         return null;
     }
 
+    // The picture its shared `BasicColour` graph samples as its colour (`base_color_texture`), as the PNG name the
+    // exporter gives it, or null: the colour of a material with no own graph (a model's, such as fortify_buffc.mat).
+    public String basicColourPicture() {
+        Map<String, Object> parameter = parameter("BasicColour", "base_color_texture");
+        return parameter != null && parameter.get("path") instanceof String path ? pictureName(path) : null;
+    }
+
+    // How the material lays its colour: added light (its `ForceAdditive` graph), multiplied (`ForceMultiply`), or
+    // see-through.
+    public Engine.ParticleBlend.Mode blendMode() {
+        List<String> names = graphNames();
+        return names.contains("ForceAdditive") ? Engine.ParticleBlend.Mode.ADD
+                : names.contains("ForceMultiply") ? Engine.ParticleBlend.Mode.MULTIPLY : Engine.ParticleBlend.Mode.BLEND;
+    }
+
     // The lookup picture of its `LUT` graph (`LUT_tex`), which recolours the picture by its brightness, or null.
     public String lutPicture() {
         Map<String, Object> parameter = parameter("LUT", "LUT_tex");
