@@ -38,6 +38,15 @@ public class Canvas {
         darkener.darken(strength);
     }
 
+    // The light around a point (screen pixels): everything drawn so far stays as it is within
+    // innerRadius and darkens smoothly to edgeKeep (share of its colour kept, 0-1) at
+    // outerRadius and beyond. Only on the game's screen picture (nothing happens elsewhere).
+    public void darkenAround(int centreX, int centreY, int innerRadius, int outerRadius, double edgeKeep) {
+        if (darkener != null && darkener.canDarken()) {
+            darkener.darkenAround(centreX, centreY, innerRadius, outerRadius, edgeKeep);
+        }
+    }
+
     public void drawRectangle(int x, int y, int width, int height, Paint paint) {
         graphics.setPaint(paint);
         graphics.fillRect(x, y, width, height);
@@ -263,6 +272,19 @@ public class Canvas {
     // Shifts everything drawn afterwards by (dx, dy). Used by Camera to draw the world.
     public void translate(int dx, int dy) {
         graphics.translate(dx, dy);
+    }
+
+    // Draws everything afterwards this many times larger (Camera's zoom).
+    public void scale(double factor) {
+        graphics.scale(factor, factor);
+    }
+
+    public java.awt.geom.AffineTransform getTransform() {
+        return graphics.getTransform();
+    }
+
+    public void setTransform(java.awt.geom.AffineTransform transform) {
+        graphics.setTransform(transform);
     }
 
     // Opacity of everything drawn afterwards: 0 = invisible, 1 = fully visible.

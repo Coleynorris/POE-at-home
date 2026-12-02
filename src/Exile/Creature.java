@@ -274,6 +274,11 @@ public class Creature extends StaticActor {
     public int getHeadHeight() {
         return sprites.get(State.IDLE).getTallestHeadHeight();
     }
+
+    // How tall the picture drawn now is, feet to top of head (world pixels).
+    public int getShownHeight() {
+        return sprites.get(state).getShownHeight();
+    }
     public void face(Facing facing) {
         this.facing = facing;
         sprites.get(state).setFacing(facing);

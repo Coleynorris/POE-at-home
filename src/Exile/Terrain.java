@@ -41,6 +41,8 @@ public class Terrain {
     private static final double[] LIGHT = {0.86, 0.92, 1.0};
     // The sand texture is almost white: this brings it back to a sand colour.
     private static final double[] SAND_TINT = {0.92, 0.86, 0.72};
+    // How far from the water (terrain picture distance units) the wet sand texture reaches.
+    private static final double WET_REACH = 7;
     // How many points (per side, every 8th pixel) are averaged for a placeholder's colour:
     // enough that the flat square has the piece's true mean brightness.
     private static final int PLACEHOLDER_SAMPLES = 32;
@@ -54,8 +56,31 @@ public class Terrain {
     private static final double WALL_HIGH = 9;
     // Green value from which a picture pixel is all rock (below it, rock fading into sand).
     private static final int FULL_ROCK = 250;
-    private static final double WALL_DARK_LOW = 0.68;
-    private static final double WALL_DARK_HIGH = 0.45;
+    // Spec 077: lighter than C09's 0.68 / 0.45, so the rock texture still shows on the side
+    // under the night light instead of a flat navy band (attempt 2's 0.8 / 0.58 still read as
+    // navy in review); still well under the lit top (TOP_LIGHT and the lip).
+    private static final double WALL_DARK_LOW = 1.0;
+    private static final double WALL_DARK_HIGH = 0.78;
+    // The wall's foot keeps this share of its shade (it darkens towards the sand).
+    private static final double WALL_FOOT = 0.75;
+    // The side wall's texture (beach_rock.png, the game's cliff face) averages about 50 of 255:
+    // under the night tint it went flat navy. This much brighter, its cracks and ledges show,
+    // still darker than the lit top (beach_rock_top.png at TOP_LIGHT).
+    // Spec 077, review of attempt 3: the face still read as a flat navy wall, so its contrast is
+    // raised round the texture's mean (faceChannel) and the gain lowered a little: dark cracks,
+    // lighter ledges, the same mean brightness about.
+    private static final double WALL_FACE_GAIN = 1.6;
+    private static final double FACE_MEAN = 50;
+    private static final double FACE_CONTRAST = 2.2;
+    // How much brighter the lip above a wall is, and how many picture pixels either side the
+    // wall shares are averaged over (smoothWalls). Spec 077, review of attempt 3: the lip
+    // (0.7, 1.2 pixels wide) was barely lighter than the face; it is now a clear bright band
+    // about 25 world px deep (LIP_WIDTH picture pixels either side of the wall's top).
+    private static final double LIP_LIGHT = 1.6;
+    private static final double LIP_WIDTH = 2.2;
+    // The top light is kept per picture pixel in a byte, this many to 1.0 (so up to almost 4).
+    private static final double LIGHT_UNIT = 64;
+    private static final int WALL_SMOOTH = 2;
     private static final int WALL_STRETCH = 4;
     // The top of a cliff catches the light: brighter than the flat rock was.
     private static final double TOP_LIGHT = 1.3;
@@ -89,7 +114,10 @@ public class Terrain {
     private final double scaleY;
     private final int worldWidth;
     private final int worldHeight;
+    private final String texturePrefix;
     private final int[] sand;
+    // Or null: the sand is only darkened near the water.
+    private final int[] wetSand;
     private final int[] rockFace;
     private final int[] rockTop;
     private final int[] water;
@@ -201,10 +229,13 @@ public class Terrain {
         }
 
         String set = "poe/terrain/" + settings.getProperty("groundSet", "beach") + "_";
+        texturePrefix = set;
         // The walkable ground's texture; a map may name its own ("groundTexture", e.g. the town's
         // cobblestones) and keep the set's rock and water.
         String groundTexture = settings.getProperty("groundTexture");
         sand = texture(groundTexture == null ? set + "sand.png" : "poe/terrain/" + groundTexture.trim() + ".png");
+        // The wet band along the water, where the set has its own texture.
+        wetSand = GameFiles.exists(set + "wet_sand.png") ? texture(set + "wet_sand.png") : null;
         // The ground texture drawn this many times smaller (the town's paving stones at the
         // size of the real town's, about half a man's height).
         sandZoom = Integer.parseInt(settings.getProperty("groundTextureZoom", "1").trim());
@@ -316,7 +347,7 @@ public class Terrain {
         for (int y = 0; y < terrainHeight; y++) {
             for (int x = 0; x < terrainWidth; x++) {
                 int index = y * terrainWidth + x;
-                topLight[index] = (byte) Math.round(128 * TOP_LIGHT);
+                topLight[index] = (byte) Math.round(LIGHT_UNIT * TOP_LIGHT);
                 if (!isRockPixel(index) || obstacle[index] != 0) {
                     continue;
                 }
@@ -334,17 +365,56 @@ public class Terrain {
                     double rise = below - 0.5;
                     double wallPart = 1 - smooth(clamp(rise - wallHeight + 0.5, 0, 1));
                     double shade = (WALL_DARK_LOW - (WALL_DARK_LOW - WALL_DARK_HIGH) * high)
-                            * (0.65 + 0.35 * clamp(rise / wallHeight, 0, 1));
+                            * (WALL_FOOT + (1 - WALL_FOOT) * clamp(rise / wallHeight, 0, 1));
                     wall[index] = (byte) Math.round(255 * clamp(wallPart, 0, 1));
                     wallShade[index] = (byte) Math.round(255 * clamp(shade, 0, 1));
-                    light += 0.3 * Math.max(0, 1 - Math.abs(rise - wallHeight - 0.6) / 1.2);
+                    // The lip above the wall catches the moonlight (spec 077: the real cliffs
+                    // show a bright edge over a dark side).
+                    light += LIP_LIGHT * Math.max(0, 1 - Math.abs(rise - wallHeight - 0.6) / LIP_WIDTH);
                 }
                 int above = stepsToSand(x, y, 0, -1, EDGE_LIGHT_REACH);
                 int left = stepsToSand(x, y, -1, 0, EDGE_LIGHT_REACH);
                 int right = stepsToSand(x, y, 1, 0, EDGE_LIGHT_REACH);
-                light += 0.25 * (1 - Math.min(above, left) / (double) EDGE_LIGHT_REACH);
+                light += 0.4 * (1 - Math.min(above, left) / (double) EDGE_LIGHT_REACH);
                 light -= 0.12 * (1 - right / (double) EDGE_LIGHT_REACH) * (1 - (wall[index] & 0xFF) / 255.0);
-                topLight[index] = (byte) Math.round(128 * clamp(light, 0, 1.99));
+                topLight[index] = (byte) Math.round(LIGHT_UNIT * clamp(light, 0, 255.0 / LIGHT_UNIT));
+            }
+        }
+        smoothWalls();
+    }
+
+    // The wall's foot follows the picture's pixel columns, so a slanted cliff edge comes out
+    // in steps: each row of the wall shares is averaged with its neighbours across (rock
+    // pixels only), so the steps blend into a slope.
+    private void smoothWalls() {
+        byte[] wallCopy = wall.clone();
+        byte[] shadeCopy = wallShade.clone();
+        for (int y = 0; y < terrainHeight; y++) {
+            for (int x = 0; x < terrainWidth; x++) {
+                int index = y * terrainWidth + x;
+                if (!isRockPixel(index) || obstacle[index] != 0) {
+                    continue;
+                }
+                int wallSum = 0;
+                int count = 0;
+                int shadeSum = 0;
+                int shades = 0;
+                for (int dx = -WALL_SMOOTH; dx <= WALL_SMOOTH; dx++) {
+                    int px = x + dx;
+                    if (px < 0 || px >= terrainWidth || !isRockPixel(index + dx) || obstacle[index + dx] != 0) {
+                        continue;
+                    }
+                    wallSum += wallCopy[index + dx] & 0xFF;
+                    count++;
+                    if ((wallCopy[index + dx] & 0xFF) > 0) {
+                        shadeSum += shadeCopy[index + dx] & 0xFF;
+                        shades++;
+                    }
+                }
+                wall[index] = (byte) (wallSum / count);
+                if (shades > 0) {
+                    wallShade[index] = (byte) (shadeSum / shades);
+                }
             }
         }
     }
@@ -498,8 +568,8 @@ public class Terrain {
     public void draw(Canvas canvas, Camera camera) {
         int firstColumn = Math.max(0, camera.getX() / PIECE_SIZE);
         int firstRow = Math.max(0, camera.getY() / PIECE_SIZE);
-        int lastColumn = Math.min((worldWidth - 1) / PIECE_SIZE, (camera.getX() + Config.GAME_WIDTH) / PIECE_SIZE);
-        int lastRow = Math.min((worldHeight - 1) / PIECE_SIZE, (camera.getY() + Config.GAME_HEIGHT) / PIECE_SIZE);
+        int lastColumn = Math.min((worldWidth - 1) / PIECE_SIZE, (camera.getX() + camera.getViewWidth()) / PIECE_SIZE);
+        int lastRow = Math.min((worldHeight - 1) / PIECE_SIZE, (camera.getY() + camera.getViewHeight()) / PIECE_SIZE);
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
                 BufferedImage image = piece(column, row);
@@ -758,6 +828,12 @@ public class Terrain {
         return new double[]{sandShare, rockShare, Math.max(0, 1 - sandShare - rockShare)};
     }
 
+    // The ground texture files this ground paints with (for capture notes).
+    String describeTextures() {
+        return texturePrefix + "sand.png, " + (wetSand != null ? texturePrefix + "wet_sand.png, " : "")
+                + texturePrefix + "rock.png, " + texturePrefix + "rock_top.png, " + texturePrefix + "water.png";
+    }
+
     static int pieceSize() {
         return PIECE_SIZE;
     }
@@ -845,6 +921,14 @@ public class Terrain {
             // Sand gets darker and cooler close to the water.
             double wet = 0.75 * clamp(1 - distance / 5, 0, 1);
             int colour = sand[sandTexel];
+            if (wetSand != null && distance < WET_REACH) {
+                // The game's wet sand texture takes over towards the water. Its black streaks
+                // are cut-outs (no colour in the file): the dry sand shows there.
+                int damp = wetSand[sandTexel];
+                if (channel(damp, 16) + channel(damp, 8) + channel(damp, 0) > 45) {
+                    colour = mix(colour, damp, smooth(clamp(1 - distance / WET_REACH, 0, 1)));
+                }
+            }
             red += sandShare * channel(colour, 16) * SAND_TINT[0] * (1 - 0.45 * wet);
             green += sandShare * channel(colour, 8) * SAND_TINT[1] * (1 - 0.38 * wet);
             blue += sandShare * channel(colour, 0) * SAND_TINT[2] * (1 - 0.28 * wet);
@@ -866,7 +950,7 @@ public class Terrain {
             double obstacleShare = blendBytes(obstacle, ia, ib, ic, id, tx, ty);
             double wallPart = blendBytes(wall, ia, ib, ic, id, tx, ty);
             double shade = blendBytes(wallShade, ia, ib, ic, id, tx, ty);
-            double light = blendBytes(topLight, ia, ib, ic, id, tx, ty) / 128.0 * 255.0;
+            double light = blendBytes(topLight, ia, ib, ic, id, tx, ty) / LIGHT_UNIT * 255.0;
             // The wall's texture is stretched upward, so it reads as a vertical face with
             // streaks running down it.
             int face = rockFace[((worldY / WALL_STRETCH) & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + (worldX & (TEXTURE_SIZE - 1))];
@@ -874,9 +958,10 @@ public class Terrain {
             int ground = sand[sandTexel];
             // Cliff: dark side wall where it faces the viewer, lit top elsewhere.
             double cliff = rockShare * (1 - obstacleShare);
-            red += cliff * (channel(face, 16) * shade * wallPart + channel(plain, 16) * 0.9 * light * (1 - wallPart));
-            green += cliff * (channel(face, 8) * shade * wallPart + channel(plain, 8) * 0.9 * light * (1 - wallPart));
-            blue += cliff * (channel(face, 0) * shade * wallPart + channel(plain, 0) * 0.9 * light * (1 - wallPart));
+            double faceShade = shade * WALL_FACE_GAIN;
+            red += cliff * (faceChannel(face, 16) * faceShade * wallPart + channel(plain, 16) * 0.9 * light * (1 - wallPart));
+            green += cliff * (faceChannel(face, 8) * faceShade * wallPart + channel(plain, 8) * 0.9 * light * (1 - wallPart));
+            blue += cliff * (faceChannel(face, 0) * faceShade * wallPart + channel(plain, 0) * 0.9 * light * (1 - wallPart));
             // Inner obstacle: sand in shadow; the rocks and wreck on it are objects.
             double under = rockShare * obstacleShare * OBSTACLE_SHADOW;
             red += under * channel(ground, 16) * SAND_TINT[0];
@@ -886,8 +971,13 @@ public class Terrain {
         if (waterShare > 0) {
             // Shallow water shows the sea bed; it fades to dark blue further out.
             double deep = clamp(distance / 22, 0, 1);
-            double foam = 70 * clamp(1 - distance / 1.3, 0, 1);
             int bed = water[texel];
+            // Foam (spec 077: the real shore shows white broken foam on the waterline and a
+            // second line further out). Broken up by the sea bed texture's light spots.
+            double pattern = smooth(clamp((brightness(bed) / 255.0 - 0.3) * 2.5, 0, 1));
+            double edge = clamp(1 - distance / 3.5, 0, 1);
+            double outer = Math.max(0, 1 - Math.abs(distance - 6) / 1.5);
+            double foam = 70 * edge + 220 * edge * pattern + 140 * outer * pattern;
             red += waterShare * (channel(bed, 16) * 0.42 * (1 - deep) + 16 * deep + foam);
             green += waterShare * (channel(bed, 8) * 0.62 * (1 - deep) + 34 * deep + foam);
             blue += waterShare * (channel(bed, 0) * 0.80 * (1 - deep) + 60 * deep + foam);
@@ -924,8 +1014,22 @@ public class Terrain {
         return (top * (1 - ty) + bottom * ty) / 255.0;
     }
 
+    // a and b mixed: share of b (0-1).
+    private static int mix(int a, int b, double share) {
+        int red = (int) Math.round(channel(a, 16) * (1 - share) + channel(b, 16) * share);
+        int green = (int) Math.round(channel(a, 8) * (1 - share) + channel(b, 8) * share);
+        int blue = (int) Math.round(channel(a, 0) * (1 - share) + channel(b, 0) * share);
+        return (red << 16) | (green << 8) | blue;
+    }
+
     private static int channel(int colour, int shift) {
         return (colour >> shift) & 0xFF;
+    }
+
+    // A channel of the cliff face texture with its contrast raised round the texture's mean, so
+    // its cracks and ledges still read as rock under the night tint.
+    private static double faceChannel(int colour, int shift) {
+        return Math.max(0, FACE_MEAN + (channel(colour, shift) - FACE_MEAN) * FACE_CONTRAST);
     }
 
     private static int pack(double red, double green, double blue) {

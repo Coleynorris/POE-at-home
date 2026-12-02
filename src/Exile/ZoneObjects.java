@@ -1,7 +1,6 @@
 package Exile;
 
 import Engine.Camera;
-import Engine.Config;
 import Engine.ImageLoader;
 
 import java.awt.image.BufferedImage;
@@ -78,8 +77,23 @@ public class ZoneObjects {
             }
         }
         Map<String, BufferedImage> images = new HashMap<>();
+        // Night shade per kind (map setting objectShade.<kind>=red,green,blue, shares 0-1):
+        // how much of each colour the decoration keeps under the zone's light before the
+        // ambient tint, as the real game lights the same models darker at night.
+        Map<String, double[]> shades = new HashMap<>();
+        for (String name : map.getSettings().stringPropertyNames()) {
+            if (name.startsWith("objectShade.")) {
+                String[] parts = map.getSettings().getProperty(name).split(",");
+                shades.put(name.substring("objectShade.".length()), new double[]{Double.parseDouble(parts[0].trim()),
+                        Double.parseDouble(parts[1].trim()), Double.parseDouble(parts[2].trim())});
+            }
+        }
         java.util.function.Function<String, BufferedImage> picture = name -> images.computeIfAbsent(name, n -> {
             BufferedImage loaded = ImageLoader.load(set + "/" + n + ".png");
+            double[] shade = shades.get(kindOf(n));
+            if (shade != null) {
+                loaded = shaded(loaded, shade);
+            }
             return map.getAmbient() == null ? loaded : ImageLoader.tint(loaded, map.getAmbient());
         });
         // Lit copies of the pictures, by sprite and light step.
@@ -144,8 +158,8 @@ public class ZoneObjects {
         List<Decoration> visible = new ArrayList<>();
         int left = camera.getX() - REACH;
         int top = camera.getY() - REACH;
-        int right = camera.getX() + Config.GAME_WIDTH + REACH;
-        int bottom = camera.getY() + Config.GAME_HEIGHT + REACH;
+        int right = camera.getX() + camera.getViewWidth() + REACH;
+        int bottom = camera.getY() + camera.getViewHeight() + REACH;
         boolean hideLook = !lookObjects.isEmpty() && Terrain.flatLook();
         for (int row = Math.floorDiv(top, CELL_SIZE); row <= Math.floorDiv(bottom, CELL_SIZE); row++) {
             for (int column = Math.floorDiv(left, CELL_SIZE); column <= Math.floorDiv(right, CELL_SIZE); column++) {
@@ -210,8 +224,26 @@ public class ZoneObjects {
         return java.util.Collections.unmodifiableSet(lookObjects);
     }
 
+    // A copy of the picture with each colour channel multiplied by its share (alpha kept).
+    private static BufferedImage shaded(BufferedImage picture, double[] shade) {
+        BufferedImage copy = new BufferedImage(picture.getWidth(), picture.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < picture.getHeight(); y++) {
+            for (int x = 0; x < picture.getWidth(); x++) {
+                int argb = picture.getRGB(x, y);
+                int red = (int) Math.round(((argb >> 16) & 0xFF) * shade[0]);
+                int green = (int) Math.round(((argb >> 8) & 0xFF) * shade[1]);
+                int blue = (int) Math.round((argb & 0xFF) * shade[2]);
+                copy.setRGB(x, y, (argb & 0xFF000000) | (Math.min(255, red) << 16) | (Math.min(255, green) << 8)
+                        | Math.min(255, blue));
+            }
+        }
+        return copy;
+    }
+
     // Kind of a sprite by its name: weeds, rocks (stones or rock), the town's pieces (wall,
-    // hut, notice board, letter poles, chimney, ruin, torch), or anything else.
+    // hut, notice board, letter poles, chimney, ruin, torch), palisade (the camp wall at the
+    // gate), debris (the small beach remains: fish, nests, shells, dead gulls, which hardly
+    // show at night), or other (wreck, planks, driftwood, barrels).
     static String kindOf(String sprite) {
         if (sprite.contains("weed")) {
             return "weed";
@@ -223,6 +255,13 @@ public class ZoneObjects {
             if (sprite.startsWith(town[0])) {
                 return town[1];
             }
+        }
+        if (sprite.startsWith("palisade")) {
+            return "palisade";
+        }
+        if (sprite.startsWith("fish_") || sprite.startsWith("nest") || sprite.contains("shell")
+                || sprite.contains("seagull")) {
+            return "debris";
         }
         return "other";
     }

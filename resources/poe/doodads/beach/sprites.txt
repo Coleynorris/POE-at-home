@@ -231,3 +231,9 @@ tiller_damaged_v01_01_180;98;71;true;-4;-1;75;53
 tiller_damaged_v01_01_120;107;89;true;-3;-3;83;62
 tiller_damaged_v01_01_240;112;68;true;1;10;89;59
 tiller_damaged_v01_01_300;100;82;true;3;3;83;62
+palisade_v01_01_000;47;153;false;1;1;57;18
+palisade_v01_01_120;26;185;false;1;-1;50;44
+palisade_v01_02_000;64;113;false;0;1;60;18
+palisade_v01_02_120;37;147;false;1;-1;52;46
+# Copy of poe/doodads/town's camp torch (Metadata/Terrain/Beach/Town_v2/towntorch2.ao), for Hillock's camp (spec 077)
+towntorch2_000;-4;168;false;19;-14;12;9

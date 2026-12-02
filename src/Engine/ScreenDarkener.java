@@ -74,6 +74,80 @@ final class ScreenDarkener {
         }
     }
 
+    // The light pool: each pixel keeps a share of its colour that falls with its distance
+    // from (centreX, centreY): all of it within innerRadius, edgeKeep (0-1) from outerRadius
+    // on, smoothly between. The shares are worked out once into a map twice the screen's size,
+    // so a frame only reads the map at the centre's offset.
+    void darkenAround(int centreX, int centreY, int innerRadius, int outerRadius, double edgeKeep) {
+        if (pixels == null) {
+            prepare();
+        }
+        int width = image.getWidth();
+        int height = image.getHeight();
+        if (poolMap == null || poolInner != innerRadius || poolOuter != outerRadius || poolEdge != edgeKeep) {
+            poolMap = poolMap(width, height, innerRadius, outerRadius, edgeKeep);
+            poolInner = innerRadius;
+            poolOuter = outerRadius;
+            poolEdge = edgeKeep;
+        }
+        // The map's middle is at (width, height); this offset puts it on the centre.
+        int offsetX = width - Math.max(-width + 1, Math.min(2 * width - 1, centreX));
+        int offsetY = height - Math.max(-height + 1, Math.min(2 * height - 1, centreY));
+        List<Callable<Void>> rows = new ArrayList<>();
+        int count = parts.size();
+        int perPart = (height + count - 1) / count;
+        byte[] map = poolMap;
+        for (int from = 0; from < height; from += perPart) {
+            int start = from;
+            int end = Math.min(height, from + perPart);
+            rows.add(() -> {
+                poolRows(map, width, start, end, offsetX, offsetY);
+                return null;
+            });
+        }
+        try {
+            workers.invokeAll(rows);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private byte[] poolMap;
+    private int poolInner;
+    private int poolOuter;
+    private double poolEdge;
+
+    // Share kept (0-255, 255 = all) at each offset from the centre, for offsets of up to the
+    // screen's size each way.
+    private static byte[] poolMap(int width, int height, int inner, int outer, double edgeKeep) {
+        byte[] map = new byte[4 * width * height];
+        for (int y = 0; y < 2 * height; y++) {
+            for (int x = 0; x < 2 * width; x++) {
+                double distance = Math.hypot(x - width, y - height);
+                double t = Math.max(0, Math.min(1, (distance - inner) / Math.max(1, outer - inner)));
+                t = t * t * (3 - 2 * t);
+                map[y * 2 * width + x] = (byte) Math.round(255 * (1 - t * (1 - edgeKeep)));
+            }
+        }
+        return map;
+    }
+
+    private void poolRows(byte[] map, int width, int startRow, int endRow, int offsetX, int offsetY) {
+        int mapWidth = 2 * width;
+        for (int y = startRow; y < endRow; y++) {
+            int mapRow = (y + offsetY) * mapWidth + offsetX;
+            int row = y * width;
+            for (int x = 0; x < width; x++) {
+                int share = (map[mapRow + x] & 0xFF) + 1;
+                if (share == 256) {
+                    continue;
+                }
+                int pixel = pixels[row + x];
+                pixels[row + x] = ((pixel & 0xFF00FF) * share >>> 8 & 0xFF00FF) | ((pixel & 0x00FF00) * share >>> 8 & 0x00FF00);
+            }
+        }
+    }
+
     private void darkenPart(int start, int end, int keep) {
         int i = start;
         for (; i + 1 < end; i += 2) {

@@ -565,7 +565,8 @@ public class SkillEffects {
     }
 
     // The floating numbers (world coordinates), over everything else of the world.
-    public void drawNumbers(Canvas canvas) {
+    // Each number keeps its own size under the camera's zoom, hung from where it was hit.
+    public void drawNumbers(Canvas canvas, Camera camera) {
         if (numbers.isEmpty()) {
             return;
         }
@@ -575,8 +576,10 @@ public class SkillEffects {
             int alpha = Math.min(255, 255 * number.left()[0] / (NUMBER_UPDATES / 3));
             int x = (int) number.x() - canvas.getTextWidth(number.text()) / 2;
             int y = (int) (number.y() - NUMBER_RISE * share);
+            camera.pinAt(canvas, number.x(), number.y());
             canvas.drawString(x + 2, y + 2, number.text(), new Color(0, 0, 0, alpha));
             canvas.drawString(x, y, number.text(), withAlpha(number.colour(), alpha));
+            camera.unpin(canvas);
         }
     }
 

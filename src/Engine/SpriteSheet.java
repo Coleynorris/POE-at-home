@@ -89,6 +89,23 @@ public class SpriteSheet {
         return image.getRGB(bounds.x + x, bounds.y + y) >>> 24;
     }
 
+    // The highest and lowest rows of a frame (from its top edge) with a pixel at least this
+    // opaque, as {top, bottom}, or null if the frame is empty. Not kept: measure once.
+    public int[] getOpaqueRows(int column, int row, int minimumAlpha) {
+        Rectangle bounds = getFrameBounds(column, row);
+        int top = frameHeight;
+        int bottom = -1;
+        for (int y = 0; y < frameHeight; y++) {
+            for (int x = 0; x < frameWidth; x++) {
+                if (image.getRGB(bounds.x + x, bounds.y + y) >>> 24 >= minimumAlpha) {
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y);
+                }
+            }
+        }
+        return bottom < 0 ? null : new int[]{top, bottom};
+    }
+
     public Rectangle getFrameBounds(int column, int row) {
         if (column < 0 || column >= getColumns() || row < 0 || row >= getRows()) {
             throw new IndexOutOfBoundsException("No frame at column " + column + ", row " + row

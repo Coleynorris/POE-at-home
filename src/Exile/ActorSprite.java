@@ -159,6 +159,13 @@ public class ActorSprite {
         animation.setFacing(facing);
     }
 
+    // How tall what the current frame shows is (its lowest to its highest mostly opaque row),
+    // in sprite pixels: the character's height on screen, feet to top of head.
+    public int getShownHeight() {
+        int[] rows = sheet.getOpaqueRows(animation.getCurrentFrame(), animation.getFacing().ordinal(), OPAQUE);
+        return rows == null ? 0 : rows[1] - rows[0] + 1;
+    }
+
     public void reset() {
         animation.reset();
     }

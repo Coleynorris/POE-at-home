@@ -426,6 +426,18 @@ public class ZoneMap {
         return ambient;
     }
 
+    // The light around the player: "inner radius,outer radius,share kept at the edge" (screen
+    // pixels, 0-1), or null for an evenly lit zone.
+    public double[] getLightPool() {
+        String value = settings.getProperty("lightPool");
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String[] parts = value.split(",");
+        return new double[]{Double.parseDouble(parts[0].trim()), Double.parseDouble(parts[1].trim()),
+                Double.parseDouble(parts[2].trim())};
+    }
+
     // "red,green,blue,strength" (0-255 each).
     private static Color readAmbient(String value) {
         if (value == null || value.isBlank()) {

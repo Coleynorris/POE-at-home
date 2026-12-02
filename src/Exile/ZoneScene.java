@@ -927,8 +927,11 @@ public class ZoneScene extends Scene {
             torchLight.drawFlames(canvas, camera);
         }
         effects.draw(canvas, camera);
+        // The world's light, before the life bars, numbers and labels, which stay readable.
+        // It works on the screen's pixels, so the camera's transform doesn't matter here.
+        drawLightPool(canvas);
         drawLifeBars(canvas);
-        effects.drawNumbers(canvas);
+        effects.drawNumbers(canvas, camera);
         // The NPCs' names over their heads, the one under the mouse brighter. A label the
         // talk window covers is left out: through the window's see-through body it would read
         // as part of the window's text.
@@ -943,22 +946,19 @@ public class ZoneScene extends Scene {
         Point fps = inventoryPanel.isOpen() ? fpsPlace() : null;
         Rectangle fpsLine = fps == null ? null : new Rectangle(fps.x - FPS_WIDTH, fps.y - LINE_GAP, FPS_WIDTH, LINE_GAP + 8);
         for (Npc npc : npcs) {
-            Rectangle label = npc.labelBounds();
-            Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
-                    label.height);
+            Rectangle onScreen = labelOnScreen(npc.labelBounds());
             if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))
                     && (tracker == null || !tracker.intersects(onScreen))
                     && (fpsLine == null || !fpsLine.intersects(onScreen))) {
-                npc.drawLabel(canvas, npc == hoveredNpc);
+                drawPinned(canvas, npc.labelBounds(), () -> npc.drawLabel(canvas, npc == hoveredNpc));
             }
         }
         // A chest's name while the mouse is over it (D02's labels); none under the talk window.
         if (hoveredContainer != null) {
-            Rectangle label = hoveredContainer.labelBounds();
-            Rectangle onScreen = new Rectangle(camera.toScreenX(label.x), camera.toScreenY(label.y), label.width,
-                    label.height);
+            Rectangle onScreen = labelOnScreen(hoveredContainer.labelBounds());
             if (window == null || !window.intersects(onScreen)) {
-                hoveredContainer.drawLabel(canvas);
+                Container labelled = hoveredContainer;
+                drawPinned(canvas, labelled.labelBounds(), () -> labelled.drawLabel(canvas));
             }
         }
         if (Config.DEBUG) {
@@ -4252,6 +4252,40 @@ public class ZoneScene extends Scene {
         return isNearScreen(actor.getFeetX(), actor.getFeetY());
     }
 
+    // The zone's light around the player (map setting lightPool), read on the first frame.
+    private double[] lightPool;
+    private boolean lightPoolRead;
+
+    // The world darkens away from the player, as the real game's night zones do: the light
+    // pool is centred on the middle of the player's body, after the world and before the HUD.
+    private void drawLightPool(Canvas canvas) {
+        if (!lightPoolRead) {
+            lightPool = instance.getMap().getLightPool();
+            lightPoolRead = true;
+        }
+        if (lightPool == null) {
+            return;
+        }
+        int centreX = camera.toScreenX(player.getFeetX());
+        int centreY = camera.toScreenY(player.getFeetY() - player.getHeadHeight() / 2.0);
+        canvas.darkenAround(centreX, centreY, (int) lightPool[0], (int) lightPool[1], lightPool[2]);
+    }
+
+    // Where a label given in world pixels lands on the screen: it hangs from its bottom middle
+    // (labelAnchor), at its own size, whatever the zoom.
+    private Rectangle labelOnScreen(Rectangle label) {
+        int middle = camera.toScreenX(label.x + label.width / 2.0);
+        int bottom = camera.toScreenY(label.y + label.height);
+        return new Rectangle(middle - label.width / 2, bottom - label.height, label.width, label.height);
+    }
+
+    // Draws a label (given in world pixels) at its own size, hung from its bottom middle.
+    private void drawPinned(Canvas canvas, Rectangle label, Runnable draw) {
+        camera.pinAt(canvas, label.x + label.width / 2.0, label.y + label.height);
+        draw.run();
+        camera.unpin(canvas);
+    }
+
     private boolean isNearScreen(double worldX, double worldY) {
         int x = camera.toScreenX(worldX);
         int y = camera.toScreenY(worldY);
@@ -4501,16 +4535,27 @@ public class ZoneScene extends Scene {
     private void drawLifeBars(Canvas canvas) {
         Monster hovered = monsterAt(mouse.getX(), mouse.getY());
         Monster boss = bossWithBar();
+        // Bars and marks keep their own size under the zoom, hung from the top of the head.
         for (Monster monster : instance.getMonsters()) {
-            if (isNearScreen(monster) && showsLifeBar(monster, hovered, boss)) {
+            if (!isNearScreen(monster)) {
+                continue;
+            }
+            boolean bar = showsLifeBar(monster, hovered, boss);
+            if (!bar && !monster.isBleeding() && !monster.isTauntedByWarcry()) {
+                // Nothing to draw (and some test monsters have no standing picture to measure).
+                continue;
+            }
+            camera.pinAt(canvas, monster.getFeetX(), monster.getFeetY() - monster.getHeadHeight());
+            if (bar) {
                 hud.drawMiniLifeBar(canvas, monster);
             }
-            if (isNearScreen(monster) && monster.isBleeding()) {
+            if (monster.isBleeding()) {
                 hud.drawBleedMark(canvas, monster);
             }
-            if (isNearScreen(monster) && monster.isTauntedByWarcry()) {
+            if (monster.isTauntedByWarcry()) {
                 hud.drawTauntMark(canvas, monster);
             }
+            camera.unpin(canvas);
         }
         // A totem's bar as a monster's: while it is hurt or under the mouse; not once it sinks (the
         // bar would float over the sand where its head was).
@@ -4518,7 +4563,9 @@ public class ZoneScene extends Scene {
         for (Totem totem : player.getTotems()) {
             if (isNearScreen(totem.getFeetX(), totem.getFeetY()) && !totem.isSinking()
                     && (totem == hoveredTotem || totem.getLife() < totem.getMaximumLife())) {
+                camera.pinAt(canvas, totem.getFeetX(), totem.getFeetY() - totem.getHeadHeight());
                 hud.drawMiniLifeBar(canvas, totem);
+                camera.unpin(canvas);
             }
         }
     }
