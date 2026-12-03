@@ -97,14 +97,14 @@ active	FIREBALL	5	11	7	0	-	28	43
 active	FIREBALL	6	16	8	0	-	45	67
 #   Burning Arrow: T:grantedeffectsperlevel r18238-r18243 (BurningArrow). Its per-level statset
 #   (T:grantedeffectstatsetsperlevel StatSet==BurningArrow r18081-r18086) gives BaseMultiplier =
-#   DamageEffectiveness 18000, 18740, 19470, 20210, 20950, 21680 and AttackCritChance 0. Whether those read
-#   as Heavy Strike's (above the base) is not verified: the field stays "-" until the arrow is built.
-active	BURNING_ARROW	1	1	8	-30	-	-	-
-active	BURNING_ARROW	2	2	8	-30	-	-	-
-active	BURNING_ARROW	3	4	8	-30	-	-	-
-active	BURNING_ARROW	4	7	9	-30	-	-	-
-active	BURNING_ARROW	5	11	9	-30	-	-	-
-active	BURNING_ARROW	6	16	9	-30	-	-	-
+#   DamageEffectiveness 18000, 18740, 19470, 20210, 20950, 21680 and AttackCritChance 0, read as Heavy
+#   Strike's (above the base: 18000 = 280%; the reading is unverified, spec 100).
+active	BURNING_ARROW	1	1	8	-30	18000	-	-
+active	BURNING_ARROW	2	2	8	-30	18740	-	-
+active	BURNING_ARROW	3	4	8	-30	19470	-	-
+active	BURNING_ARROW	4	7	9	-30	20210	-	-
+active	BURNING_ARROW	5	11	9	-30	20950	-	-
+active	BURNING_ARROW	6	16	9	-30	21680	-	-
 #   Molten Strike: T:grantedeffectsperlevel r15128-r15133, T:grantedeffectstatsetsperlevel r14998-r15003
 active	MOLTEN_STRIKE	1	1	6	0	2650	-	-
 active	MOLTEN_STRIKE	2	2	6	0	3240	-	-

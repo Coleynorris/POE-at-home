@@ -371,6 +371,24 @@ public class Player extends Creature implements Damageable {
     // Stun rolls of the hits that come without a random source of their own.
     private final java.util.Random stunRandom = new java.util.Random();
 
+    // The bow shot (spec 100): the class's attack1_bow animation of its model's rig.ast, rendered as
+    // poe/<class>/<class>_attack_bow (only the Ranger's is rendered). Its timing is the game's: rig.amd's
+    // attack1_bow lasts 1066 ms with its `contact` stage (the arrow leaving the bow) at 399 ms; the sheet keeps one
+    // frame of every three of the 30 per second animation (100 ms a frame), so frame 4 shows the release. The
+    // contact's position, in the model's units: 59.8 in front of the feet and 127.5 up (rig.amd's floats
+    // [-6.29, -59.84, -127.50]; the model is 157.3 units tall, hunter.sm's bounding box -156.733..0.552).
+    public static final double BOW_SHOT_MILLIS = 1066;
+    public static final double BOW_RELEASE_MILLIS = 399;
+    public static final double BOW_RELEASE_SHARE = BOW_RELEASE_MILLIS / BOW_SHOT_MILLIS;
+    public static final int BOW_RELEASE_FRAME = 4;
+    public static final double BOW_RELEASE_FORWARD_UNITS = 59.84;
+    public static final double BOW_RELEASE_UP_UNITS = 127.50;
+    public static final double MODEL_HEIGHT_UNITS = 157.285;
+    // The swing's animation and the bow shot's (null: the class has no bow sheet), and which one plays now.
+    private ActorSprite swingSprite;
+    private ActorSprite bowShotSprite;
+    private boolean bowShot;
+
     public Player(CharacterClass characterClass, double feetX, double feetY) {
         super(feetX, feetY, characterClass.getSheets());
         this.characterClass = characterClass;
@@ -676,6 +694,66 @@ public class Player extends Creature implements Damageable {
         Item weapon = mainHandWeapon();
         BaseData data = weapon == null ? null : weapon.getBase().getData();
         return data == null ? UNARMED_CLASS : data.itemClass();
+    }
+
+    // The bow shot's sheet is loaded with the others, so the first shot loads nothing.
+    @Override
+    public void load(java.awt.Color light) {
+        super.load(light);
+        swingSprite = getSprite(State.ATTACK);
+        String sheet = characterClass.getBowShotSheet();
+        bowShotSprite = sheet == null ? null : new ActorSprite(sheet, light);
+        bowShot = false;
+    }
+
+    @Override
+    public java.util.Set<String> getSheetKeys() {
+        java.util.Set<String> keys = super.getSheetKeys();
+        String sheet = characterClass.getBowShotSheet();
+        if (sheet != null) {
+            keys.add(ActorSprite.sheetKey(sheet, getLight()));
+        }
+        return keys;
+    }
+
+    // The next attack plays the bow shot (true; only when the class has its sheet) or the swing: its animation and
+    // the moment its blow lands or its arrow leaves.
+    public void useBowShot(boolean bow) {
+        boolean wanted = bow && bowShotSprite != null;
+        if (wanted == bowShot || swingSprite == null || getState() == State.ATTACK) {
+            return;
+        }
+        bowShot = wanted;
+        useSprite(State.ATTACK, bowShot ? bowShotSprite : swingSprite);
+        if (bowShot) {
+            setAttackContact(BOW_RELEASE_FRAME, BOW_RELEASE_SHARE);
+        } else {
+            setAttackContact(ZoneScene.HIT_FRAME, ZoneScene.HIT_MOMENT);
+        }
+    }
+
+    public boolean isBowShot() {
+        return bowShot;
+    }
+
+    public boolean hasBowShotSheet() {
+        return bowShotSprite != null;
+    }
+
+    // The share of the attack's time at which its blow lands (or its arrow leaves the bow).
+    public double getAttackMoment() {
+        return bowShot ? BOW_RELEASE_SHARE : ZoneScene.HIT_MOMENT;
+    }
+
+    // How far above the feet the arrow leaves the bow, in world px: the contact's height as a share of the model's
+    // height, times the standing picture's height (getHeadHeight), so it sits on the drawn hand at any scale.
+    public double getBowReleaseLift() {
+        return BOW_RELEASE_UP_UNITS / MODEL_HEIGHT_UNITS * getHeadHeight();
+    }
+
+    // How far in front of the feet the bow is at the release, world px (the file's units at the particles' scale).
+    public static double bowReleaseForward() {
+        return BOW_RELEASE_FORWARD_UNITS * ParticlePlayer.PX_PER_WORLD_UNIT;
     }
 
     // The shield in the off hand, or null (none, or a second weapon there).

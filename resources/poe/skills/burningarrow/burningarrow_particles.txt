@@ -1,0 +1,1859 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill burningarrow
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/firearrow_02/burning_arrow.ao
+from metadata/effects/spells/firearrow/rig.ao
+from metadata/effects/spells/base_arrow_surges/fire/fire_flash.ao
+from metadata/effects/spells/firearrow_02/burning_debuff.ao
+note flight: T:projectiles r64 Metadata/Projectiles/BurningArrow AOFiles = firearrow_02/burning_arrow.ao (the arrow in the air)
+note impact: T:miscanimated r111 BurningArrow = firearrow/rig.ao (its animation firearrow, bone group sparks: spin impact); also T:projectiles r65 VaalBurningArrow
+note muzzle flash: T:miscanimated r3661 BurningArrowMuzzleFlash = base_arrow_surges/fire/fire_flash.ao (T:projectiles r64 MiscAnimatedFlash)
+note burn on the target: T:miscanimated r3633 BurningArrowAttachedArrow = firearrow_02/burning_debuff.ao
+note not exported: fire_surge.ao (r3660), burning_arrow_stuck.ao, burning_arrow_bounce.ao (r64 Bounce_AOFile), burning_arrow_rear_origin.ao (r1109): out of scope
+visited ao metadata/effects/spells/firearrow_02/burning_arrow.ao
+visited ao metadata/effects/spells/firearrow/rig.ao
+visited ao metadata/effects/spells/base_arrow_surges/fire/fire_flash.ao
+visited ao metadata/effects/spells/firearrow_02/burning_debuff.ao
+visited pet metadata/particles/firearrow_02/burning_arrow.pet
+visited trl metadata/particles/firearrow_02/burning_arrow.trl
+visited pet metadata/particles/firearrow/sparks.pet
+visited pet metadata/particles/firearrow/explode.pet
+visited pet metadata/particles/base_arrow_surges/fire/fire_muzzle.pet
+visited pet metadata/particles/firearrow_02/burning_debuff.pet
+visited mat art/particles/base_arrow_surges/fire/fire_bits_2x2.mat
+visited mat art/particles/base_arrow_surges/fire/fireflash.mat
+visited mat art/particles/base_arrow_surges/fire/sparkling.mat
+visited mat art/particles/distortion/distortion.mat
+visited mat art/particles/fire_arrow/light_gradient.mat
+visited mat art/particles/fire_arrow/smoketest.mat
+visited mat art/particles/fire_arrow/sparks.mat
+visited mat art/particles/firearrow_02/fire_bits_2x2.mat
+visited mat art/particles/firearrow_02/sparkling.mat
+visited mat art/particles/firearrow_02/wisp_trail.mat
+visited mat art/particles/fireball/fireball_smoke.mat
+visited mat art/particles/fireball_flame.mat
+visited mat art/particles/novafire6.mat
+visited mat art/particles/spark2.mat
+visited mat art/particles/surge/fire/frenzytrail_suckin.mat
+count emitters 17
+count trails 1
+count raw 49
+count mesh 0
+count distortion 1
+count unknown_curve 0
+count epk_unread 0
+count textures_named 15
+count textures_found 15
+
+emitter
+source metadata/particles/firearrow_02/burning_arrow.pet
+index 0
+material Art/particles/firearrow_02/sparkling.mat
+texture firearrow_02_sparkling_dxt5.png
+texture_game Art/particles/firearrow_02/sparkling_DXT5.dds
+tint 5 1.85 0.75
+graph BasicColour
+graph NoLighting
+graph NoMipmaps
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+type LineEmitter
+frames 4 1
+raw blend_mode AlphaTestNoGI
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0.0434783
+face FaceCamera
+offset 0.55 0.35
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 180
+raw update_speed_threshold 1200
+rotation_direction 0
+gravity 0 50 Linear
+gravity 0.166667 50 Linear
+gravity 0.333333 50 Linear
+gravity 0.5 50 Linear
+gravity 0.666667 50 Linear
+gravity 0.833333 50 Linear
+gravity 1 50 Linear
+gravity_variance 33.4783
+anim_speed 12
+anim_play_once 1
+lifetime_variance 0.55
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.7
+emitter_duration_max 1
+infinite 1
+rate 0 33.2661 Linear
+rate 0.166667 33.2661 Linear
+rate 0.333333 33.2661 Linear
+rate 0.5 33.2661 Linear
+rate 0.666667 33.2661 Linear
+rate 0.833333 33.2661 Linear
+rate 1 33.2661 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 280.601 Linear
+speed 0.166667 -17.08 Linear
+speed 0.333333 -25.5898 Linear
+speed 0.5 -34.8951 Linear
+speed 0.666667 0 Linear
+speed 0.833333 16.2844 Linear
+speed 1 -20.9371 Linear
+speed_variance 41.4801
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 4.26087
+size 0 0 Linear
+size 0.166667 3.3913 Linear
+size 0.333333 3.3913 Linear
+size 0.5 3.3913 Linear
+size 0.666667 3.3913 Linear
+size 0.833333 1.82609 Linear
+size 1 0 Linear
+size_variance 1.86957
+rotation_speed 0 -0.086956 Linear
+rotation_speed 0.166667 -0.086956 Linear
+rotation_speed 0.333333 -0.086956 Linear
+rotation_speed 0.5 0.26087 Linear
+rotation_speed 0.666667 0.608696 Linear
+rotation_speed 0.833333 1.13044 Linear
+rotation_speed 1 1.82609 Linear
+rotation_speed_variance 1.47826
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 0.73913 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 0.756522 Linear
+alpha 0.833333 0.591304 Linear
+alpha 1 0.495652 Linear
+start 0 continuous blade metadata/effects/spells/firearrow_02/burning_arrow.ao
+end
+emitter
+source metadata/particles/firearrow_02/burning_arrow.pet
+index 1
+material Art/particles/firearrow_02/fire_bits_2X2.mat
+texture firearrow_02_fire_bits_2x2_dxt5.png
+texture_game Art/particles/firearrow_02/fire_bits_2X2_DXT5.dds
+tint 18 3 0.8
+graph BasicColour
+graph NoLighting
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex_ByAlpha
+type PointEmitter
+frames 2 2
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Velocity
+stretch 0 0.765217 Linear
+stretch 0.166667 0.886957 Linear
+stretch 0.333333 1.04348 Linear
+stretch 0.5 1.2 Linear
+stretch 0.666667 1.3913 Linear
+stretch 0.833333 1.54783 Linear
+stretch 1 1.65217 Linear
+stretch_variance 0.321739
+face FaceCamera
+offset 0 -0.3
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.35
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 0.826087 Linear
+emit_scale 0.166667 0.826087 Linear
+emit_scale 0.333333 0.826087 Linear
+emit_scale 0.5 0.826087 Linear
+emit_scale 0.666667 0.826087 Linear
+emit_scale 0.833333 0.826087 Linear
+emit_scale 1 0.826087 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 0.45
+emitter_duration_max 1
+infinite 1
+rate 0 68.5077 Linear
+rate 0.166667 68.5077 Linear
+rate 0.333333 68.5077 Linear
+rate 0.5 68.5077 Linear
+rate 0.666667 68.5077 Linear
+rate 0.833333 68.5077 Linear
+rate 1 68.5077 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 100.75 Linear
+speed 0.166667 100.75 Linear
+speed 0.333333 100.75 Linear
+speed 0.5 100.75 Linear
+speed 0.666667 100.75 Linear
+speed 0.833333 100.75 Linear
+speed 1 100.75 Linear
+speed_variance 40.8575
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 9.20316 Linear
+size 0.333333 16.5657 Linear
+size 0.5 23.5601 Linear
+size 0.666667 30.1864 Linear
+size 0.833333 37.1808 Linear
+size 1 42.3345 Linear
+size_variance 9.57128
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 1.21739
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.8 Linear
+alpha 0.333333 0.591304 Linear
+alpha 0.5 0.365217 Linear
+alpha 0.666667 0.182609 Linear
+alpha 0.833333 0.0434783 Linear
+alpha 1 0 Linear
+start 0 continuous blade metadata/effects/spells/firearrow_02/burning_arrow.ao
+end
+trail
+source metadata/particles/firearrow_02/burning_arrow.trl
+index 0
+material Art/particles/firearrow_02/wisp_trail.mat
+texture wisp_trail_dxt5.png
+texture_game Art/particles/firearrow_02/wisp_trail_DXT5.dds
+tint 25 6 2
+graph BasicColour
+graph ForceAlphaBlendNoGI
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph ScaleMoveUV
+graph AddGrittyness_Albedo
+type Trail
+emit_scale 0 2.75294
+emit_scale 0.166667 2.75294
+emit_scale 0.333333 2.75294
+emit_scale 0.5 2.75294
+emit_scale 0.666667 2.75294
+emit_scale 0.833333 2.75294
+emit_scale 1 2.75294
+locked_to_parent 0
+segment_distance_max 1000
+opacity 0 1
+opacity 0.166667 0.565217
+opacity 0.333333 0
+opacity 0.5 0
+opacity 0.666667 0
+opacity 0.833333 0
+opacity 1 0
+size 0 0.434783
+size 0.142857 0.765217
+size 0.285714 0.991304
+size 0.428571 1.07826
+size 0.571429 1.2
+size 0.714286 1.2
+size 0.857143 1.2
+size 1 0.408696
+segment_distance 150
+lifetime 0.75
+segment_period 0.001
+start_distance 20.001
+texture_stretch 1
+uv_mode 1
+velocity_x 0 0
+velocity_x 0.142857 0
+velocity_x 0.285714 0
+velocity_x 0.428571 0
+velocity_x 0.571429 0
+velocity_x 0.714286 0
+velocity_x 0.857143 0
+velocity_x 1 16.9565
+velocity_y 0 13.4783
+velocity_y 0.142857 13.4783
+velocity_y 0.285714 13.4783
+velocity_y 0.428571 13.4783
+velocity_y 0.571429 13.4783
+velocity_y 0.714286 13.4783
+velocity_y 0.857143 13.4783
+velocity_y 1 13.913
+velocity_z 0 16.2661
+velocity_z 0.142857 -37.954
+velocity_z 0.285714 -92.1739
+velocity_z 0.428571 -146.394
+velocity_z 0.571429 -178.926
+velocity_z 0.714286 -222.302
+velocity_z 0.857143 -243.99
+velocity_z 1 75.9079
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+emit_colour 0 1 1 1
+emit_colour 0.166667 1 1 1
+emit_colour 0.333333 1 1 1
+emit_colour 0.5 1 1 1
+emit_colour 0.666667 1 1 1
+emit_colour 0.833333 1 1 1
+emit_colour 1 1 1 1
+emit_opacity 0 1
+emit_opacity 0.166667 1
+emit_opacity 0.333333 1
+emit_opacity 0.5 1
+emit_opacity 0.666667 1
+emit_opacity 0.833333 1
+emit_opacity 1 1
+start 0 continuous front_trl02 metadata/effects/spells/firearrow_02/burning_arrow.ao
+start 0 continuous front_trl03 metadata/effects/spells/firearrow_02/burning_arrow.ao
+end
+emitter
+source metadata/particles/firearrow/sparks.pet
+index 0
+material Art/particles/fire_arrow/sparks.mat
+texture sparks.png
+texture_game Art/particles/fire_arrow/sparks.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 2
+stretch 0.166667 2
+stretch 0.333333 2
+stretch 0.5 2
+stretch 0.666667 2
+stretch 0.833333 2
+stretch 1 2
+stretch_variance 0.286957
+face FaceCamera
+locked_to_parent 0
+spread 0 0.596903
+lifetime 0.2
+infinite 1
+rate 0 92.1739
+rate 0.166667 92.1739
+rate 0.333333 92.1739
+rate 0.5 92.1739
+rate 0.666667 92.1739
+rate 0.833333 92.1739
+rate 1 92.1739
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 280.803
+speed 0.166667 280.803
+speed 0.333333 280.803
+speed 0.5 280.803
+speed 0.666667 280.803
+speed 0.833333 280.803
+speed 1 280.803
+speed_variance 96.8286
+speed_up 0 0
+speed_up 0.166667 -28
+speed_up 0.333333 -56
+speed_up 0.5 -84
+speed_up 0.666667 -112
+speed_up 0.833333 -140
+speed_up 1 -168
+speed_up_variance 0
+size 0 4.78261
+size 0.166667 4.78261
+size 0.333333 4.78261
+size 0.5 4.78261
+size 0.666667 4.78261
+size 0.833333 4.78261
+size 1 4.78261
+size_variance 3.47826
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.7
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrow sparks metadata/effects/spells/firearrow/rig.ao
+bone sparks spin impact
+end
+emitter
+source metadata/particles/firearrow/sparks.pet
+index 1
+material Art/particles/fire_arrow/sparks.mat
+texture sparks.png
+texture_game Art/particles/fire_arrow/sparks.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 2
+stretch 0.166667 2
+stretch 0.333333 2
+stretch 0.5 2
+stretch 0.666667 2
+stretch 0.833333 2
+stretch 1 2
+stretch_variance 0.286957
+face FaceCamera
+locked_to_parent 0
+spread 0 0.534071
+lifetime 0.35
+infinite 1
+rate 0 59.1304
+rate 0.166667 59.1304
+rate 0.333333 59.1304
+rate 0.5 59.1304
+rate 0.666667 59.1304
+rate 0.833333 59.1304
+rate 1 59.1304
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 280.803
+speed 0.166667 280.803
+speed 0.333333 280.803
+speed 0.5 280.803
+speed 0.666667 280.803
+speed 0.833333 280.803
+speed 1 280.803
+speed_variance 96.8286
+speed_up 0 0
+speed_up 0.166667 -49
+speed_up 0.333333 -98
+speed_up 0.5 -147
+speed_up 0.666667 -196
+speed_up 0.833333 -245
+speed_up 1 -294
+speed_up_variance 0
+size 0 6.08696
+size 0.166667 6.08696
+size 0.333333 6.08696
+size 0.5 6.08696
+size 0.666667 6.08696
+size 0.833333 6.08696
+size 1 6.08696
+size_variance 2.3913
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.7
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrow sparks metadata/effects/spells/firearrow/rig.ao
+bone sparks spin impact
+end
+emitter
+source metadata/particles/firearrow/sparks.pet
+index 2
+material Art/particles/fire_arrow/sparks.mat
+texture sparks.png
+texture_game Art/particles/fire_arrow/sparks.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 2
+stretch 0.166667 2
+stretch 0.333333 2
+stretch 0.5 2
+stretch 0.666667 2
+stretch 0.833333 2
+stretch 1 2
+stretch_variance 0.286957
+face FaceCamera
+locked_to_parent 0
+spread 0 0.219911
+lifetime 0.1
+infinite 1
+rate 0 12.1739
+rate 0.166667 12.1739
+rate 0.333333 12.1739
+rate 0.5 12.1739
+rate 0.666667 12.1739
+rate 0.833333 12.1739
+rate 1 12.1739
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 280.803
+speed 0.166667 280.803
+speed 0.333333 280.803
+speed 0.5 280.803
+speed 0.666667 280.803
+speed 0.833333 280.803
+speed 1 280.803
+speed_variance 96.8286
+speed_up 0 0
+speed_up 0.166667 -49
+speed_up 0.333333 -98
+speed_up 0.5 -147
+speed_up 0.666667 -196
+speed_up 0.833333 -245
+speed_up 1 -294
+speed_up_variance 0
+size 0 10.8696
+size 0.166667 10.8696
+size 0.333333 10.8696
+size 0.5 10.8696
+size 0.666667 10.8696
+size 0.833333 10.8696
+size 1 10.8696
+size_variance 2.3913
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.7
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrow sparks metadata/effects/spells/firearrow/rig.ao
+bone sparks spin impact
+end
+emitter
+source metadata/particles/firearrow/sparks.pet
+index 3
+material Art/particles/fire_arrow/smoketest.mat
+texture smoketest.png
+texture_game Art/particles/fire_arrow/smoketest.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 0.251327
+lifetime 0.5
+infinite 1
+rate 0 59.1304
+rate 0.166667 59.1304
+rate 0.333333 59.1304
+rate 0.5 59.1304
+rate 0.666667 59.1304
+rate 0.833333 59.1304
+rate 1 59.1304
+opacity 0 0
+opacity 0.166667 0.0783365
+opacity 0.333333 0.170662
+opacity 0.5 0.201437
+opacity 0.666667 0.147826
+opacity 0.833333 0.0782609
+opacity 1 0
+speed 0 90.2302
+speed 0.166667 90.2302
+speed 0.333333 90.2302
+speed 0.5 90.2302
+speed 0.666667 90.2302
+speed 0.833333 90.2302
+speed 1 90.2302
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 48.4965
+size 0.166667 48.4965
+size 0.333333 48.4965
+size 0.5 48.4965
+size 0.666667 48.4965
+size 0.833333 48.4965
+size 1 48.4965
+size_variance 19.2097
+rotation_speed 0 1.13044
+rotation_speed 0.166667 1.13044
+rotation_speed 0.333333 1.13044
+rotation_speed 0.5 1.13044
+rotation_speed 0.666667 1.13044
+rotation_speed 0.833333 1.13044
+rotation_speed 1 1.13044
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrow sparks metadata/effects/spells/firearrow/rig.ao
+bone sparks spin impact
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 0
+material Art/particles/spark2.mat
+texture spark2.png
+texture_game Art/particles/spark2.dds
+graph BasicColour
+graph DisableLighting
+graph MultiplyColor
+graph IndirectLightMult
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 10
+stretch 0.166667 10
+stretch 0.333333 8.69565
+stretch 0.5 6.78261
+stretch 0.666667 5.3913
+stretch 0.833333 3.04348
+stretch 1 1.21739
+stretch_variance 0
+face FaceCamera
+locked_to_parent 1
+spread 0 3.14159
+lifetime 0.8
+infinite 0
+rate 0 85.2174
+rate 0.166667 85.2174
+rate 0.333333 85.2174
+rate 0.5 85.2174
+rate 0.666667 85.2174
+rate 0.833333 85.2174
+rate 1 85.2174
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.973913
+opacity 0.5 0.834783
+opacity 0.666667 0.608696
+opacity 0.833333 0.33913
+opacity 1 0
+speed 0 369.864
+speed 0.166667 280.207
+speed 0.333333 200.685
+speed 0.5 122.137
+speed 0.666667 85.8846
+speed 0.833333 61.7162
+speed 1 49.6319
+speed_variance 45.814
+speed_up 0 197.285
+speed_up 0.166667 161.655
+speed_up 0.333333 107.619
+speed_up 0.5 5.05859
+speed_up 0.666667 -116.348
+speed_up 0.833333 -278.223
+speed_up 1 -531.153
+speed_up_variance 146.699
+size 0 0.434787
+size 0.166667 0.869566
+size 0.333333 1.73913
+size 0.5 1.30435
+size 0.666667 1.30435
+size 0.833333 0.00000280142
+size 1 0
+size_variance 0.652175
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 0 0
+colour 0.166667 1 0.501961 0.25098
+colour 0.333333 1 1 0
+colour 0.5 1 1 1
+colour 0.666667 1 1 0
+colour 0.833333 1 0.501961 0.25098
+colour 1 1 0 0
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 1
+material Art/particles/distortion/distortion.mat
+texture distortion_dxt4.png
+texture_game Art/particles/distortion/distortion_DXT4.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 1
+spread 0 0
+lifetime 0.1
+infinite 0
+rate 0 142.609
+rate 0.166667 142.609
+rate 0.333333 142.609
+rate 0.5 142.609
+rate 0.666667 142.609
+rate 0.833333 142.609
+rate 1 142.609
+opacity 0 0
+opacity 0.166667 0.043396
+opacity 0.333333 0.043396
+opacity 0.5 0.043396
+opacity 0.666667 0.0315608
+opacity 0.833333 0.0236706
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 158.348
+size 0.166667 184.895
+size 0.333333 216.404
+size 0.5 247.913
+size 0.666667 279.422
+size 0.833333 314.082
+size 1 341.534
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 2
+material Art/particles/fire_arrow/light_gradient.mat
+texture light_gradient.png
+texture_game Art/particles/fire_arrow/light_gradient.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+locked_to_parent 1
+spread 0 0
+lifetime 0.15
+infinite 0
+rate 0 477.688
+rate 0.166667 477.688
+rate 0.333333 477.688
+rate 0.5 477.688
+rate 0.666667 477.688
+rate 0.833333 477.688
+rate 1 477.688
+opacity 0 0
+opacity 0.166667 0.0163327
+opacity 0.333333 0.0224575
+opacity 0.5 0.0163327
+opacity 0.666667 0.0102079
+opacity 0.833333 0.00612477
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 197.289
+size 0.166667 209.566
+size 0.333333 221.842
+size 0.5 236.164
+size 0.666667 252.532
+size 0.833333 270.946
+size 1 289.611
+size_variance 17.7738
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 3
+material art/particles/novafire6.mat
+texture novafire6.png
+texture_game Art/particles/novafire6.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 1
+spread 0 1
+lifetime 0.1
+infinite 0
+rate 0 381.77
+rate 0.166667 381.77
+rate 0.333333 381.77
+rate 0.5 381.77
+rate 0.666667 381.77
+rate 0.833333 381.77
+rate 1 381.77
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 0.913043
+opacity 0.666667 0.669565
+opacity 0.833333 0.321739
+opacity 1 0
+speed 0 -1.30435
+speed 0.166667 -1.30435
+speed 0.333333 -1.30435
+speed 0.5 -1.30435
+speed 0.666667 -1.30435
+speed 0.833333 -1.30435
+speed 1 -1.30435
+speed_variance 21.7391
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 8.26087
+size 0 5.24808
+size 0.166667 13.2109
+size 0.333333 21.1737
+size 0.5 30.906
+size 0.666667 38.8688
+size 0.833333 48.6012
+size 1 60.103
+size_variance 9.73232
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 4
+material Art/particles/fireball_flame.mat
+texture fireball_flame.png
+texture_game Art/particles/fireball_flame.dds
+graph BasicColour
+graph DisableLighting
+graph IndirectLightMult
+graph HDR
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 1
+spread 0 3.14159
+lifetime 0.15
+infinite 0
+rate 0 50.4348
+rate 0.166667 50.4348
+rate 0.333333 50.4348
+rate 0.5 50.4348
+rate 0.666667 50.4348
+rate 0.833333 50.4348
+rate 1 50.4348
+opacity 0 1
+opacity 0.166667 0.652174
+opacity 0.333333 0.426087
+opacity 0.5 0.217391
+opacity 0.666667 0.0869565
+opacity 0.833333 0.026087
+opacity 1 0.0173913
+speed 0 34.5405
+speed 0.166667 34.5405
+speed 0.333333 50.2845
+speed 0.5 24.1065
+speed 0.666667 42.3665
+speed 0.833333 31.9325
+speed 1 34.5405
+speed_variance 25.6522
+speed_up 0 8.24182
+speed_up 0.166667 8.24182
+speed_up 0.333333 8.24182
+speed_up 0.5 8.24182
+speed_up 0.666667 8.24182
+speed_up 0.833333 8.24182
+speed_up 1 8.24182
+speed_up_variance 0
+size 0 47.1538
+size 0.166667 39.9368
+size 0.333333 36.0238
+size 0.5 32.1108
+size 0.666667 30.5134
+size 0.833333 29.1672
+size 1 27.821
+size_variance 11.1799
+rotation_speed 0 7.91304
+rotation_speed 0.166667 3.04348
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.1
+colour 0 0.192157 0.580392 0.807843
+colour 0.166667 0.913725 0.443137 0.0117647
+colour 0.333333 1 0.501961 0.25098
+colour 0.5 1 0.501961 0
+colour 0.666667 1 0 0
+colour 0.833333 0.501961 0.25098 0.25098
+colour 1 0.501961 0.25098 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 5
+material art/particles/fireball/fireball_smoke.mat
+texture fireball_smoke.png
+texture_game Art/particles/fireball/fireball_smoke.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 1
+spread 0 3.14159
+lifetime 0.6
+infinite 0
+rate 0 15.6522
+rate 0.166667 15.6522
+rate 0.333333 15.6522
+rate 0.5 15.6522
+rate 0.666667 15.6522
+rate 0.833333 15.6522
+rate 1 15.6522
+opacity 0 0.53913
+opacity 0.166667 0.391304
+opacity 0.333333 0.208696
+opacity 0.5 0.146204
+opacity 0.666667 0.0868089
+opacity 0.833333 0.0365511
+opacity 1 0
+speed 0 28.2609
+speed 0.166667 28.2609
+speed 0.333333 45.6522
+speed 0.5 17.8261
+speed 0.666667 36.087
+speed 0.833333 25.6522
+speed 1 28.2609
+speed_variance 25.6522
+speed_up 0 -1.64835
+speed_up 0.166667 -1.64835
+speed_up 0.333333 -1.64835
+speed_up 0.5 -1.64835
+speed_up 0.666667 -1.64835
+speed_up 0.833333 -1.64835
+speed_up 1 -1.64835
+speed_up_variance 0
+size 0 21.9627
+size 0.166667 35.3897
+size 0.333333 50.9807
+size 0.5 63.9727
+size 0.666667 82.1617
+size 0.833333 108.147
+size 1 128.935
+size_variance 11.1799
+rotation_speed 0 0.086956
+rotation_speed 0.166667 0.086956
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.3
+colour 0 0.192157 0.580392 0.807843
+colour 0.166667 0.913725 0.443137 0.0117647
+colour 0.333333 1 0.501961 0.25098
+colour 0.5 1 0.501961 0
+colour 0.666667 1 0 0
+colour 0.833333 0.501961 0.25098 0.25098
+colour 1 0.501961 0.25098 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/firearrow/explode.pet
+index 6
+material art/particles/surge/fire/frenzytrail_suckin.mat
+texture frenzytrail_suckin.png
+texture_game Art/particles/surge/fire/frenzytrail_suckin.dds
+graph MuddleTex_ByLifetime
+graph BasicColour
+graph Channel_HueShift
+graph DisableLighting
+graph HDR
+graph DarkenTex
+graph Alpha_SmoothStep
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+locked_to_parent 1
+spread 0 3.14159
+lifetime 0.45
+infinite 0
+rate 0 71.3043
+rate 0.166667 71.3043
+rate 0.333333 71.3043
+rate 0.5 71.3043
+rate 0.666667 71.3043
+rate 0.833333 71.3043
+rate 1 71.3043
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.721739
+opacity 0.5 0.417391
+opacity 0.666667 0.156522
+opacity 0.833333 0.026087
+opacity 1 0.0173913
+speed 0 48.3011
+speed 0.166667 48.3011
+speed 0.333333 48.3011
+speed 0.5 48.3011
+speed 0.666667 48.3011
+speed 0.833333 48.3011
+speed 1 48.3011
+speed_variance 25.6522
+speed_up 0 -8.24176
+speed_up 0.166667 -8.24176
+speed_up 0.333333 -8.24176
+speed_up 0.5 -8.24176
+speed_up 0.666667 -8.24176
+speed_up 0.833333 -8.24176
+speed_up 1 -8.24176
+speed_up_variance 0
+size 0 31.9415
+size 0.166667 24.7245
+size 0.333333 20.8115
+size 0.5 16.8985
+size 0.666667 15.3011
+size 0.833333 13.9549
+size 1 12.6087
+size_variance 6.30435
+rotation_speed 0 1.47826
+rotation_speed 0.166667 1.47826
+rotation_speed 0.333333 1.47826
+rotation_speed 0.5 1.47826
+rotation_speed 0.666667 1.47826
+rotation_speed 0.833333 1.47826
+rotation_speed 1 1.47826
+rotation_speed_variance 0.956522
+emitter_duration 0.15
+colour 0 0.192157 0.580392 0.807843
+colour 0.166667 0.913725 0.443137 0.0117647
+colour 0.333333 1 0.501961 0.25098
+colour 0.5 1 0.501961 0
+colour 0.666667 1 0 0
+colour 0.833333 0.501961 0.25098 0.25098
+colour 1 0.501961 0.25098 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firearrowimpact explode metadata/effects/spells/firearrow/rig.ao
+bone explode impact spin
+end
+emitter
+source metadata/particles/base_arrow_surges/fire/fire_muzzle.pet
+index 0
+material Art/particles/base_arrow_surges/fire/fireFlash.mat
+texture fireflash_dxt5.png
+texture_game Art/particles/base_arrow_surges/fire/fireFlash_DXT5.dds
+tint 5 1.5 0.8
+graph BasicColour
+graph NoLighting
+graph Col_RGB_Mult
+type PointEmitter
+frames 5 5
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 -0.5
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 1
+lifetime_variance 0.2
+flip_x 1
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 0.486957 Linear
+emit_scale 0.166667 0.486957 Linear
+emit_scale 0.333333 0.486957 Linear
+emit_scale 0.5 0.486957 Linear
+emit_scale 0.666667 0.486957 Linear
+emit_scale 0.833333 0.486957 Linear
+emit_scale 1 0.486957 Linear
+spread 0 0.188496 Linear
+spread 1 0.188496 Linear
+lifetime 0.15
+emitter_duration_max 0.01
+infinite 0
+rate 0 1014.32 Linear
+rate 0.166667 1014.32 Linear
+rate 0.333333 1014.32 Linear
+rate 0.5 1014.32 Linear
+rate 0.666667 1014.32 Linear
+rate 0.833333 1014.32 Linear
+rate 1 1014.32 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.086956 Linear
+speed 0.166667 0.086956 Linear
+speed 0.333333 0.086956 Linear
+speed 0.5 0.086956 Linear
+speed 0.666667 0.086956 Linear
+speed 0.833333 0.086956 Linear
+speed 1 0.086956 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 64.7266 Linear
+size 0.333333 87.7649 Linear
+size 0.5 102.027 Linear
+size 0.666667 112.997 Linear
+size 0.833333 120.677 Linear
+size 1 126.162 Linear
+size_variance 153.368
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 animate arrow_mid_Front metadata/effects/spells/base_arrow_surges/fire/fire_flash.ao
+bone arrow_mid_Front aux_rotation aux_arrow_front
+end
+emitter
+source metadata/particles/base_arrow_surges/fire/fire_muzzle.pet
+index 1
+material Art/particles/base_arrow_surges/fire/fire_bits_2X2.mat
+texture fire_bits_2x2_dxt5.png
+texture_game Art/particles/base_arrow_surges/fire/fire_bits_2X2_DXT5.dds
+tint 18 3 0.8
+graph BasicColour
+graph NoLighting
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex_ByAlpha
+type PointEmitter
+frames 2 2
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Velocity
+stretch 0 0.991304 Linear
+stretch 0.166667 0.991304 Linear
+stretch 0.333333 0.991304 Linear
+stretch 0.5 0.991304 Linear
+stretch 0.666667 0.991304 Linear
+stretch 0.833333 0.991304 Linear
+stretch 1 0.991304 Linear
+stretch_variance 0.321739
+face FaceCamera
+offset 0 -0.5
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.35
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.188496 Linear
+spread 1 0.188496 Linear
+lifetime 0.6
+emitter_duration_max 0.01
+infinite 0
+rate 0 1769.91 Linear
+rate 0.166667 1769.91 Linear
+rate 0.333333 1769.91 Linear
+rate 0.5 1769.91 Linear
+rate 0.666667 1769.91 Linear
+rate 0.833333 1769.91 Linear
+rate 1 1769.91 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 290.941 Linear
+speed 0.166667 132.602 Linear
+speed 0.333333 132.602 Linear
+speed 0.5 132.602 Linear
+speed 0.666667 132.602 Linear
+speed 0.833333 132.602 Linear
+speed 1 132.602 Linear
+speed_variance 40.8575
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 9.20316 Linear
+size 0.333333 16.5657 Linear
+size 0.5 23.5601 Linear
+size 0.666667 30.1864 Linear
+size 0.833333 37.1808 Linear
+size 1 42.3345 Linear
+size_variance 9.57128
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 1.21739
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.765217 Linear
+alpha 0.333333 0.504348 Linear
+alpha 0.5 0.269565 Linear
+alpha 0.666667 0.0956522 Linear
+alpha 0.833333 0 Linear
+alpha 1 0 Linear
+start 0 animate arrow_mid_Front metadata/effects/spells/base_arrow_surges/fire/fire_flash.ao
+bone arrow_mid_Front aux_rotation aux_arrow_front
+end
+emitter
+source metadata/particles/base_arrow_surges/fire/fire_muzzle.pet
+index 2
+material Art/particles/base_arrow_surges/fire/sparkling.mat
+texture sparkling_dxt5.png
+texture_game Art/particles/base_arrow_surges/fire/sparkling_DXT5.dds
+tint 5 1.85 0.75
+graph BasicColour
+graph NoLighting
+graph NoMipmaps
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+type LineEmitter
+frames 4 1
+raw blend_mode AlphaTestNoGI
+rotation_lock Velocity
+stretch 0 2.37442 Linear
+stretch 0.166667 2.37442 Linear
+stretch 0.333333 2.37442 Linear
+stretch 0.5 2.37442 Linear
+stretch 0.666667 2.37442 Linear
+stretch 0.833333 2.37442 Linear
+stretch 1 2.37442 Linear
+stretch_variance 0.323785
+face FaceCamera
+offset 0.55 0.35
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw update_speed_threshold 1200
+rotation_direction 0
+gravity 0 50 Linear
+gravity 0.166667 50 Linear
+gravity 0.333333 50 Linear
+gravity 0.5 50 Linear
+gravity 0.666667 50 Linear
+gravity 0.833333 50 Linear
+gravity 1 50 Linear
+gravity_variance 33.4783
+anim_speed 12
+anim_play_once 1
+lifetime_variance 0.55
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 0.721739 Linear
+emit_scale 0.166667 0.721739 Linear
+emit_scale 0.333333 0.721739 Linear
+emit_scale 0.5 0.721739 Linear
+emit_scale 0.666667 0.721739 Linear
+emit_scale 0.833333 0.721739 Linear
+emit_scale 1 0.721739 Linear
+spread 0 0.69115 Linear
+spread 1 0.69115 Linear
+lifetime 1
+emitter_duration_max 0.01
+infinite 0
+rate 0 1247.76 Linear
+rate 0.166667 1247.76 Linear
+rate 0.333333 1247.76 Linear
+rate 0.5 1247.76 Linear
+rate 0.666667 1247.76 Linear
+rate 0.833333 1247.76 Linear
+rate 1 1247.76 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 525.059 Linear
+speed 0.166667 214.589 Linear
+speed 0.333333 31.9601 Linear
+speed 0.5 31.9601 Linear
+speed 0.666667 31.9601 Linear
+speed 0.833333 31.9601 Linear
+speed 1 31.9601 Linear
+speed_variance 86.7489
+speed_up 0 0 Linear
+speed_up 0.166667 9.38823 Linear
+speed_up 0.333333 17.2941 Linear
+speed_up 0.5 19.6266 Linear
+speed_up 0.666667 -4.44706 Linear
+speed_up 0.833333 51.0291 Linear
+speed_up 1 -69.3473 Linear
+speed_up_variance 10.2513
+size 0 0 Linear
+size 0.166667 3.91304 Linear
+size 0.333333 3.91304 Linear
+size 0.5 3.91304 Linear
+size 0.666667 3.13043 Linear
+size 0.833333 1.47826 Linear
+size 1 0 Linear
+size_variance 1.86957
+rotation_speed 0 -0.086956 Linear
+rotation_speed 0.166667 -0.086956 Linear
+rotation_speed 0.333333 -0.086956 Linear
+rotation_speed 0.5 0.26087 Linear
+rotation_speed 0.666667 0.608696 Linear
+rotation_speed 0.833333 1.13044 Linear
+rotation_speed 1 1.82609 Linear
+rotation_speed_variance 1.47826
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 0.73913 Linear
+alpha 0.5 0.469565 Linear
+alpha 0.666667 0.0956522 Linear
+alpha 0.833333 0 Linear
+alpha 1 0 Linear
+start 0 animate arrow_mid_Front metadata/effects/spells/base_arrow_surges/fire/fire_flash.ao
+bone arrow_mid_Front aux_rotation aux_arrow_front
+end
+emitter
+source metadata/particles/firearrow_02/burning_debuff.pet
+index 0
+material Art/particles/firearrow_02/fire_bits_2X2.mat
+texture firearrow_02_fire_bits_2x2_dxt5.png
+texture_game Art/particles/firearrow_02/fire_bits_2X2_DXT5.dds
+tint 18 3 0.8
+graph BasicColour
+graph NoLighting
+graph LuminanceAlpha
+graph Col_RGB_Mult
+graph DarkenTex_ByAlpha
+graph MuddleTex_ByAlpha
+type PointEmitter
+frames 2 2
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Velocity
+stretch 0 1.11305 Linear
+stretch 0.166667 1.23479 Linear
+stretch 0.333333 1.39131 Linear
+stretch 0.5 1.54783 Linear
+stretch 0.666667 1.73913 Linear
+stretch 0.833333 1.89566 Linear
+stretch 1 2 Linear
+stretch_variance 0.321739
+face FaceCamera
+offset 0 -0.35
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111000
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw update_speed_threshold 300
+rotation_direction 0
+gravity 0 186.697 Linear
+gravity 0.166667 186.697 Linear
+gravity 0.333333 186.697 Linear
+gravity 0.5 186.697 Linear
+gravity 0.666667 186.697 Linear
+gravity 0.833333 186.697 Linear
+gravity 1 186.697 Linear
+gravity_variance 50.1574
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.35
+flip_x 1
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 0.86087 Linear
+emit_scale 0.166667 0.86087 Linear
+emit_scale 0.333333 0.86087 Linear
+emit_scale 0.5 0.86087 Linear
+emit_scale 0.666667 0.86087 Linear
+emit_scale 0.833333 0.86087 Linear
+emit_scale 1 0.86087 Linear
+spread 0 0.15708 Linear
+spread 1 0.15708 Linear
+lifetime 0.45
+emitter_duration_max 3
+infinite 0
+rate 0 32.1688 Linear
+rate 0.166667 32.1688 Linear
+rate 0.333333 32.1688 Linear
+rate 0.5 32.1688 Linear
+rate 0.666667 32.1688 Linear
+rate 0.833333 32.1688 Linear
+rate 1 32.1688 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 20.9271 Linear
+speed 0.166667 20.9271 Linear
+speed 0.333333 20.9271 Linear
+speed 0.5 20.9271 Linear
+speed 0.666667 20.9271 Linear
+speed 0.833333 20.9271 Linear
+speed 1 20.9271 Linear
+speed_variance 9.6979
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 9.20316 Linear
+size 0.333333 16.5657 Linear
+size 0.5 23.5601 Linear
+size 0.666667 30.1864 Linear
+size 0.833333 37.1808 Linear
+size 1 42.3345 Linear
+size_variance 11.596
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 1.21739
+emitter_duration 3
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 0.869565 Linear
+alpha 0.333333 0.6 Linear
+alpha 0.5 0.4 Linear
+alpha 0.666667 0.208696 Linear
+alpha 0.833333 0.0695652 Linear
+alpha 1 0 Linear
+start 0 continuous blade metadata/effects/spells/firearrow_02/burning_debuff.ao
+end

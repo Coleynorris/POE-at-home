@@ -137,10 +137,56 @@ public class SkillEffects {
 
     // speed: world pixels per update. shooter: the monster whose attack it is (its hit and hit
     // chance are rolled when it reaches the player), or null for a skill's projectile (stats).
-    // flight: the Fireball's particles following it (null for a monster's shot, or without the art).
+    // flight: the Fireball's (or the arrow's) particles following it (null for a monster's shot, or without the
+    // art). arrow: Burning Arrow's own state, null for any other projectile.
     private record Projectile(double[] position, double dx, double dy, SkillStats stats, double[] left,
-                              CollisionRules.Side side, double speed, Monster shooter, ParticlePlayer.Play flight) {
+                              CollisionRules.Side side, double speed, Monster shooter, ParticlePlayer.Play flight,
+                              Arrow arrow) {
     }
+
+    // Burning Arrow (spec 100). Its speed and range are not in the build's reading of the tables (spec 100 scope 3,
+    // unverified): 18 px an update (1080 px a second, about 1.4 times the Fireball's 13), and the Fireball's 1100 px.
+    // T:projectiles r64 ProjectileSpeed 3260 (the Fireball's r0: 1040) is logged by the capture scenario, not used.
+    public static final double ARROW_SPEED = 18;
+    public static final double ARROW_RANGE = PROJECTILE_RANGE;
+    // Without its particle file (or with the effect off): a plain orange streak this long and wide (px), a fallback,
+    // not the game's art.
+    private static final int STREAK_LENGTH = 46;
+    private static final float STREAK_WIDTH = 4f;
+    private static final Color STREAK = new Color(255, 150, 40);
+
+    // One arrow's own state: how high above the ground it flies (the bow's height at the release, px), the monsters
+    // whose evasion it missed (it flies on past them: never rolled twice), and whether it struck something.
+    private static final class Arrow {
+        final double lift;
+        final List<Monster> missed = new ArrayList<>(2);
+        boolean struck;
+
+        Arrow(double lift) {
+            this.lift = lift;
+        }
+    }
+
+    // Burning Arrow's effect (BurningArrowArt): the flights of ended arrows living out their particles, the impacts,
+    // the muzzle flashes, and the burns on ignited monsters (one play per burning monster, in `burning`'s order;
+    // stopped burns live out their particles in burnFading). Seeded as the others (nextPlaySeed).
+    private final BurningArrowArt arrowArt = BurningArrowArt.get();
+    private final List<ParticlePlayer.Play> arrowFading = new ArrayList<>();
+    private final List<ParticlePlayer.Play> arrowImpacts = new ArrayList<>();
+    private final List<ParticlePlayer.Play> muzzleFlashes = new ArrayList<>();
+    private final List<Monster> burning = new ArrayList<>();
+    private final List<ParticlePlayer.Play> burnPlays = new ArrayList<>();
+    private final List<ParticlePlayer.Play> burnFading = new ArrayList<>();
+    private ParticlePlayer.Play lastArrowFlight;
+    private ParticlePlayer.Play lastArrowImpact;
+    private ParticlePlayer.Play lastMuzzleFlash;
+    private ParticlePlayer.Play lastBurn;
+    private int burnPlaysStarted;
+    private double[] lastArrowDraw;
+    private String lastArrowArt = "none drawn yet";
+    // An arrow reaching a monster: an attack's hit roll and its effects (ZoneScene.hitByArrow); false: it missed and
+    // flies on. Null: the plain hit (hitMonster) always lands.
+    private SkillHit arrowHit;
 
     // A monster's spit (the Sand Spitter's): a small ball of sand at about mouth height, with
     // its shadow on the ground under it so it reads as in the air (placeholder look).
@@ -911,7 +957,84 @@ public class SkillEffects {
     // gets there.
     public void addProjectileNow(double x, double y, double angle, Monster shooter, double speed, double range) {
         projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), null,
-                new double[]{range}, CollisionRules.Side.MONSTER, speed, shooter, null));
+                new double[]{range}, CollisionRules.Side.MONSTER, speed, shooter, null, null));
+    }
+
+    // Burning Arrow's arrow, released at once (the player's skill, before update moves the projectiles): it flies
+    // from (x, y) on the ground toward `angle` at ARROW_SPEED, drawn `lift` px up (the bow's height), with its
+    // flight's particles riding on it.
+    public void addArrowNow(double x, double y, double angle, SkillStats stats, double lift) {
+        ParticlePlayer.Play flight = arrowArt.plays(BurningArrowArt.FLIGHT)
+                ? arrowArt.start(BurningArrowArt.FLIGHT, x, y - lift, angle, nextPlaySeed()) : null;
+        if (flight != null) {
+            lastArrowFlight = flight;
+        }
+        projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
+                new double[]{ARROW_RANGE}, CollisionRules.Side.PLAYER, ARROW_SPEED, null, flight, new Arrow(lift)));
+    }
+
+    // The muzzle flash at the bow (x, y on the ground, `lift` px up), on the update the arrow leaves.
+    public void addMuzzleFlash(double x, double y, double lift, double angle) {
+        if (!arrowArt.plays(BurningArrowArt.FLASH)) {
+            return;
+        }
+        lastMuzzleFlash = arrowArt.start(BurningArrowArt.FLASH, x, y - lift, angle, nextPlaySeed());
+        // Played once at once, so the flash is drawn on the update of the release.
+        lastMuzzleFlash.update();
+        muzzleFlashes.add(lastMuzzleFlash);
+    }
+
+    public void setArrowHit(SkillHit arrowHit) {
+        this.arrowHit = arrowHit;
+    }
+
+    // The burn on each ignited monster (ZoneScene, every update after the monsters moved): one starts on the update a
+    // monster is ignited and follows it (at its body: HeavyStrikeArt.BODY_SHARE of its height) while it burns, started
+    // again each round of its emitter; on the update the ignite ends (or the monster dies) it stops and its particles
+    // live out their life.
+    public void updateBurns(List<Monster> monsters) {
+        updatePlays(burnFading);
+        for (int i = burning.size() - 1; i >= 0; i--) {
+            Monster monster = burning.get(i);
+            ParticlePlayer.Play play = burnPlays.get(i);
+            if (!monster.isIgnited() || !arrowArt.plays(BurningArrowArt.BURN)) {
+                play.stop();
+                burnFading.add(play);
+                burning.remove(i);
+                burnPlays.remove(i);
+                continue;
+            }
+            if (play.getAge() >= arrowArt.getBurnCycleUpdates()) {
+                play.stop();
+                burnFading.add(play);
+                play = startBurn(monster);
+                burnPlays.set(i, play);
+            }
+            play.moveTo(monster.getFeetX(), burnY(monster));
+            play.update();
+        }
+        if (!arrowArt.plays(BurningArrowArt.BURN)) {
+            return;
+        }
+        for (int i = 0; i < monsters.size(); i++) {
+            Monster monster = monsters.get(i);
+            if (monster.isIgnited() && !burning.contains(monster)) {
+                ParticlePlayer.Play play = startBurn(monster);
+                play.update();
+                burning.add(monster);
+                burnPlays.add(play);
+            }
+        }
+    }
+
+    private ParticlePlayer.Play startBurn(Monster monster) {
+        lastBurn = arrowArt.start(BurningArrowArt.BURN, monster.getFeetX(), burnY(monster), 0, nextPlaySeed());
+        burnPlaysStarted++;
+        return lastBurn;
+    }
+
+    private static double burnY(Monster monster) {
+        return monster.getFeetY() - HeavyStrikeArt.BODY_SHARE * monster.getHeadHeight();
     }
 
     // A skill's projectile (the Fireball): its flight's particles start where it leaves.
@@ -921,7 +1044,7 @@ public class SkillEffects {
             lastFireballFlight = flight;
         }
         return new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), stats,
-                new double[]{PROJECTILE_RANGE}, side, PROJECTILE_SPEED, null, flight);
+                new double[]{PROJECTILE_RANGE}, side, PROJECTILE_SPEED, null, flight, null);
     }
 
     // Does the projectile changes asked during the update (end of ZoneScene.update).
@@ -1771,6 +1894,16 @@ public class SkillEffects {
         updatePlays(crushPlays);
         updatePlays(warcryPlays);
         updatePlays(splashPlays);
+        updatePlays(arrowFading);
+        // An impact emits for its own length (BurningArrowArt.getImpactUpdates), then lives out its particles.
+        for (int i = 0; i < arrowImpacts.size(); i++) {
+            ParticlePlayer.Play impact = arrowImpacts.get(i);
+            if (!impact.isStopped() && impact.getAge() >= arrowArt.getImpactUpdates()) {
+                impact.stop();
+            }
+        }
+        updatePlays(arrowImpacts);
+        updatePlays(muzzleFlashes);
         // Newest first, as before: it decides which of two projectiles reaching a monster in
         // the same update hits it.
         List<Projectile> flying = projectiles.items();
@@ -1780,12 +1913,15 @@ public class SkillEffects {
             double fromY = p.position()[1];
             boolean stopped = moveUntilStopped(p, map);
             if (p.flight() != null) {
-                // The flight's emitters and trails follow the head.
-                p.flight().moveTo(p.position()[0], p.position()[1]);
+                // The flight's emitters and trails follow the head (an arrow's at the bow's height).
+                p.flight().moveTo(p.position()[0], p.position()[1] - (p.arrow() == null ? 0 : p.arrow().lift));
                 p.flight().update();
             }
             if (stopped) {
                 stoppedByTerrain++;
+                if (p.arrow() != null) {
+                    p.arrow().struck = true;
+                }
                 end(p);
                 continue;
             }
@@ -1796,10 +1932,24 @@ public class SkillEffects {
             }
             Monster monster = firstMonsterOnPath(p, monsters, fromX, fromY);
             Container barrel = monster == null ? barrelOnPath(p, containers) : null;
-            if (monster != null) {
+            if (monster != null && p.arrow() != null && arrowHit != null) {
+                // An arrow is an attack: it may miss (and flies on past that monster), or hit and end there.
+                if (arrowHit.hit(monster, p.stats().rollHit(random), p.stats())) {
+                    p.arrow().struck = true;
+                    end(p);
+                } else {
+                    p.arrow().missed.add(monster);
+                }
+            } else if (monster != null) {
                 hitMonster.accept(monster, p.stats().rollHit(random));
+                if (p.arrow() != null) {
+                    p.arrow().struck = true;
+                }
                 end(p);
             } else if (barrel != null) {
+                if (p.arrow() != null) {
+                    p.arrow().struck = true;
+                }
                 hitContainer.accept(barrel, p.stats().rollHit(random));
                 end(p);
             } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && p.shooter() != null
@@ -1962,6 +2112,10 @@ public class SkillEffects {
                 canvas.drawCircle(x - SAND_CORE_SIZE / 2 - 2, y - SAND_CORE_SIZE / 2 - 2, SAND_CORE_SIZE, SAND_INNER);
                 continue;
             }
+            if (p.arrow() != null) {
+                drawArrow(canvas, p);
+                continue;
+            }
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
             drawFireball(canvas, p, x, y);
         }
@@ -1994,9 +2148,103 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : splashPlays) {
             play.draw(canvas, false);
         }
+        // Burning Arrow's ended flights, impacts, muzzle flashes and the burns on ignited monsters, over the creatures.
+        for (List<ParticlePlayer.Play> plays : arrowPlays) {
+            for (int i = 0; i < plays.size(); i++) {
+                plays.get(i).draw(canvas, true);
+                plays.get(i).draw(canvas, false);
+            }
+        }
         // The buffs' and Fortify's hit camera-facing parts, over the creatures.
         drawBuffPlays(canvas, false);
         drawMarks(canvas);
+    }
+
+    // Every list of Burning Arrow's plays that live apart from a flying arrow (drawn and counted together).
+    private final List<List<ParticlePlayer.Play>> arrowPlays = List.of(arrowFading, arrowImpacts, muzzleFlashes,
+            burnPlays, burnFading);
+
+    // An arrow in flight: its flight's particles and trail as the game's file plays them (BurningArrowArt), riding at
+    // the bow's height; without the art, the plain orange streak along its way (a fallback).
+    private void drawArrow(Canvas canvas, Projectile p) {
+        double x = p.position()[0];
+        double y = p.position()[1] - p.arrow().lift;
+        if (p.flight() != null) {
+            p.flight().draw(canvas, true);
+            p.flight().draw(canvas, false);
+            lastArrowArt = "particles";
+        } else {
+            canvas.drawLine((int) Math.round(x - p.dx() * STREAK_LENGTH), (int) Math.round(y - p.dy() * STREAK_LENGTH),
+                    (int) Math.round(x), (int) Math.round(y), STREAK_WIDTH, STREAK);
+            lastArrowArt = "fallback streak";
+        }
+        if (lastArrowDraw == null) {
+            lastArrowDraw = new double[2];
+        }
+        lastArrowDraw[0] = x;
+        lastArrowDraw[1] = y;
+    }
+
+    // Test hooks: what the last arrow drawn was drawn with ("particles" or the fallback streak) and where (x, y on
+    // screen's plane, its height taken off), the newest arrow plays (kept after they end), and the live particles.
+    public String getLastArrowArt() {
+        return lastArrowArt;
+    }
+
+    public double[] getLastArrowDraw() {
+        return lastArrowDraw == null ? null : lastArrowDraw.clone();
+    }
+
+    public ParticlePlayer.Play getLastArrowFlight() {
+        return lastArrowFlight;
+    }
+
+    public ParticlePlayer.Play getLastArrowImpact() {
+        return lastArrowImpact;
+    }
+
+    public ParticlePlayer.Play getLastMuzzleFlash() {
+        return lastMuzzleFlash;
+    }
+
+    public ParticlePlayer.Play getLastBurn() {
+        return lastBurn;
+    }
+
+    public int getBurnPlaysStarted() {
+        return burnPlaysStarted;
+    }
+
+    // The monsters burning now (one burn play each).
+    public int countBurns() {
+        return burning.size();
+    }
+
+    public BurningArrowArt getArrowArt() {
+        return arrowArt;
+    }
+
+    // Burning Arrow's live particles: the arrows in the air and every play apart from them.
+    public int countArrowParticles() {
+        int count = 0;
+        for (Projectile p : projectiles.items()) {
+            count += p.arrow() != null && p.flight() != null ? p.flight().countParticles() : 0;
+        }
+        for (List<ParticlePlayer.Play> plays : arrowPlays) {
+            for (ParticlePlayer.Play play : plays) {
+                count += play.countParticles();
+            }
+        }
+        return count;
+    }
+
+    // Arrows in the air now.
+    public int countArrows() {
+        int count = 0;
+        for (Projectile p : projectiles.items()) {
+            count += p.arrow() != null ? 1 : 0;
+        }
+        return count;
     }
 
     // A Fireball in flight: its particles and trails as the game's particle file plays them (FireballArt,
@@ -2241,6 +2489,10 @@ public class SkillEffects {
                     monster.getFeetY() - p.position()[1]) > PROJECTILE_HIT) {
                 continue;
             }
+            // An arrow that missed this monster has passed it.
+            if (p.arrow() != null && p.arrow().missed.contains(monster)) {
+                continue;
+            }
             double along = (monster.getFeetX() - fromX) * p.dx() + (monster.getFeetY() - fromY) * p.dy();
             // Behind where the projectile was before this step: already passed (or behind
             // the caster at the first step), so not on its path.
@@ -2273,6 +2525,21 @@ public class SkillEffects {
     private void end(Projectile p) {
         lastEnd = p.position().clone();
         projectiles.remove(p);
+        if (p.arrow() != null) {
+            // An arrow: its flame bits and trail live out their lives; where it struck (a monster, a barrel, a wall,
+            // not the end of its range) the impact's sparks and burst play, at its height.
+            if (p.flight() != null) {
+                p.flight().stop();
+                arrowFading.add(p.flight());
+            }
+            if (p.arrow().struck && arrowArt.plays(BurningArrowArt.IMPACT)) {
+                lastArrowImpact = arrowArt.start(BurningArrowArt.IMPACT, lastEnd[0], lastEnd[1] - p.arrow().lift,
+                        Math.atan2(p.dy(), p.dx()), nextPlaySeed());
+                lastArrowImpact.update();
+                arrowImpacts.add(lastArrowImpact);
+            }
+            return;
+        }
         // A Fireball bursts where it ends (a monster, a wall, or the end of its range); a monster's
         // spit just stops.
         if (p.flight() != null) {

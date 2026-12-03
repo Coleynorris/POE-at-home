@@ -28,6 +28,8 @@ public class SkillStats {
     // damage with ailments).
     public double bleedChance;
     public double bleedMultiplier = 1;
+    // Chance (percent) that a hit with fire damage ignites (Burning Arrow: 25).
+    public double igniteChance;
     // Ancestral Call: other monsters the strike also hits at once.
     public int spiritStrikes;
     // Ancestral Call's damage change (percent, negative: less), for the tooltip.
@@ -104,7 +106,8 @@ public class SkillStats {
     // is converted.
     public Damage rollHit(java.util.Random random) {
         double physical = minPhysical + random.nextDouble() * (maxPhysical - minPhysical);
-        double converted = physical * physicalToFire / 100;
+        // All of it at 100 % (Burning Arrow), so no rounding leaves a sliver of physical damage.
+        double converted = physicalToFire >= 100 ? physical : physical * physicalToFire / 100;
         return new Damage(physical - converted, minFire + random.nextDouble() * (maxFire - minFire) + converted, 0, 0);
     }
 
@@ -126,6 +129,7 @@ public class SkillStats {
         copy.extraRadiusUnits = extraRadiusUnits;
         copy.bleedChance = bleedChance;
         copy.bleedMultiplier = bleedMultiplier;
+        copy.igniteChance = igniteChance;
         copy.spiritStrikes = spiritStrikes;
         copy.spiritStrikeDamage = spiritStrikeDamage;
         copy.momentumStacks = momentumStacks;

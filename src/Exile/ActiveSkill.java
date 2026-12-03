@@ -95,6 +95,11 @@ public class ActiveSkill implements Skill {
                 result.physicalToFire = GemType.MOLTEN_STRIKE_FIRE_CONVERSION;
                 result.strikeBalls = GemType.MOLTEN_STRIKE_BALLS;
             }
+            if (type == GemType.BURNING_ARROW) {
+                // All its physical damage becomes fire, and each hit may ignite (T:grantedeffectstatsets r2065).
+                result.physicalToFire = GemType.BURNING_ARROW_FIRE_CONVERSION;
+                result.igniteChance = GemType.BURNING_ARROW_IGNITE_CHANCE;
+            }
             if (type == GemType.VIGILANT_STRIKE) {
                 // Its hit Fortifies the player (ZoneScene.release, Player.fortify).
                 result.fortifyMillis = GemType.VIGILANT_STRIKE_FORTIFY_MILLIS;

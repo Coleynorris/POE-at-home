@@ -154,6 +154,10 @@ public class ZoneScene extends Scene {
     // A guarded hit's two numbers over the player (the project's colours): the absorbed part
     // blue-grey, the life lost red, this far left and right of the head's middle.
     public static final Color ABSORBED_TEXT = new Color(150, 175, 200);
+    // An ignite's burning damage, summed once a second as the bleed's, in orange (the project's colour, as the
+    // spec asks: the game shows no damage numbers by default), beside a bleed's number when both run.
+    public static final Color IGNITE_TEXT = new Color(255, 145, 30);
+    private static final int IGNITE_NUMBER_GAP = 30;
     public static final Color LIFE_LOST_TEXT = new Color(225, 60, 50);
     private static final int GUARD_NUMBER_GAP = 22;
     private static final int CLOSED_LINE_BASELINE = 380;
@@ -375,9 +379,11 @@ public class ZoneScene extends Scene {
     // whether the last such press was already logged.
     private int refusedDisabled;
     private boolean lastUseRefusedDisabled;
-    // The same for a skill not built yet (Burning Arrow).
-    private int refusedUnbuilt;
-    private boolean lastUseRefusedUnbuilt;
+    // Burning Arrow (spec 100): arrows launched, and arrow hits rolled against a monster's evasion that hit or
+    // missed (a missed arrow flies on), since the zone was made.
+    private int arrowsLaunched;
+    private int arrowHits;
+    private int arrowMisses;
     // Updates in which a skill key was pressed while its cooldown ran, whether the last press was
     // already logged, and the instant skills used (capture scenarios).
     private int refusedOnCooldown;
@@ -389,6 +395,12 @@ public class ZoneScene extends Scene {
     private boolean attackWasPressed;
     private Ground ground;
     private final SkillEffects effects = new SkillEffects();
+
+    {
+        // An arrow reaching a monster is an attack's hit (hitByArrow).
+        effects.setArrowHit(this::hitByArrow);
+    }
+
     // The skill being used (null: the plain Space attack) and its numbers for this use.
     private Skill pendingSkill;
     private SkillStats pendingStats;
@@ -462,6 +474,11 @@ public class ZoneScene extends Scene {
     // Test hooks (see forceBleedRolls, getLastStruck, hitOnce).
     private Boolean forcedBleedRoll;
     private boolean lastHitBled;
+    // The same for the ignite roll (forceIgniteRolls); whether the last hit's roll ignited, and whether that
+    // ignite took (a weaker one than the burning ignite is ignored).
+    private Boolean forcedIgniteRoll;
+    private boolean lastHitIgnited;
+    private boolean lastIgniteTook;
     private java.util.List<Struck> lastStruck = List.of();
     // Melee Splash: the monsters the last strike use splashed (test hook), and Lifetap: the uses
     // refused because the life was not above the cost, with the line that says why.
@@ -794,6 +811,8 @@ public class ZoneScene extends Scene {
         }
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
+        // The burn effect plays on each ignited monster, following it (SkillEffects.updateBurns).
+        effects.updateBurns(instance.getMonsters());
         showGuardedHits();
         // After the player's buffs have ticked and the monsters' blows landed: Steelskin's and Fortify's looks
         // start, stop or flash on this update (spec 093); the look only.
@@ -1152,6 +1171,7 @@ public class ZoneScene extends Scene {
 
     // The spell's animation (the one other spells play), stretched over the cast when it fits.
     private void playCastAnimation() {
+        player.useBowShot(false);
         int duration = player.getStateDuration(Creature.State.ATTACK);
         player.playAttack((double) duration / Math.max(1, portalCastLeft));
     }
@@ -2713,7 +2733,9 @@ public class ZoneScene extends Scene {
         if (!isCastingPortal()) {
             updateClickAttack();
         }
-        double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT : HIT_MOMENT;
+        // A bow shot's arrow leaves at its own moment (Player.BOW_RELEASE_SHARE, the game's contact stage).
+        double moment = pendingSkill != null && pendingSkill.getTags().contains(SkillTag.SPELL) ? CAST_MOMENT
+                : player.getAttackMoment();
         // A totem's or a warcry's cast has no moment part-way: finishCast places the totem, or lets
         // out the warcry, at the end.
         boolean wholeCast = pendingSkill != null && takesEffectAtCastEnd(pendingSkill.getType());
@@ -2871,6 +2893,7 @@ public class ZoneScene extends Scene {
     // Driftwood Club, 833 ms unarmed), as skills play at their own speed.
     private void swing() {
         double wanted = UPDATES_PER_SECOND * player.getExactAttackTimeMillis() / 1000.0;
+        player.useBowShot(false);
         player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
         pendingSkill = null;
         blowLanded = false;
@@ -2955,9 +2978,17 @@ public class ZoneScene extends Scene {
         return refusedDisabled;
     }
 
-    // Updates in which a skill key was pressed for a skill not built yet (GemType.hasEffect).
-    public int getRefusedUnbuilt() {
-        return refusedUnbuilt;
+    // Test hooks: Burning Arrow's arrows launched, and the arrow hit rolls that hit and missed.
+    public int getArrowsLaunched() {
+        return arrowsLaunched;
+    }
+
+    public int getArrowHits() {
+        return arrowHits;
+    }
+
+    public int getArrowMisses() {
+        return arrowMisses;
     }
 
     // Updates in which a skill key was pressed while that skill's cooldown ran, and the instant
@@ -3011,16 +3042,6 @@ public class ZoneScene extends Scene {
                 refusedInTown++;
                 return;
             }
-            // A skill not built yet (Burning Arrow, the next Ranger slice): nothing is spent or played.
-            if (!skill.getType().hasEffect()) {
-                if (!lastUseRefusedUnbuilt) {
-                    System.out.println("Skill: " + skill.getType().getDisplayName() + " not used: not built yet");
-                }
-                lastUseRefusedUnbuilt = true;
-                refusedUnbuilt++;
-                continue;
-            }
-            lastUseRefusedUnbuilt = false;
             // A gem whose requirements are not met is switched off: the key does nothing.
             if (!player.isGemEnabled(skill.getGem())) {
                 if (!lastUseRefusedDisabled) {
@@ -3151,6 +3172,8 @@ public class ZoneScene extends Scene {
                 }
             }
             double wanted = UPDATES_PER_SECOND / Math.max(0.1, stats.usesPerSecond);
+            // An arrow skill plays the bow shot (with its own release moment), any other the swing.
+            player.useBowShot(skill.getType().firesArrows());
             player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
             pendingSkill = skill;
             pendingStats = stats;
@@ -3212,6 +3235,19 @@ public class ZoneScene extends Scene {
                 hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
             fortifyIfStruck(stats);
+        } else if (skill.getType().firesArrows()) {
+            // Burning Arrow: one arrow (more with Multiple Projectiles, fanned as the Fireball's) from her feet
+            // toward the aim, drawn at the bow's height, and the muzzle flash at the bow. Its hits are attack hits
+            // (arrowHit: they roll against the monster's evasion, and may ignite).
+            double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
+            double lift = player.getBowReleaseLift();
+            effects.addMuzzleFlash(player.getFeetX() + Math.cos(angle) * Player.bowReleaseForward(),
+                    player.getFeetY() + Math.sin(angle) * Player.bowReleaseForward(), lift, angle);
+            for (int i = 0; i < stats.projectiles; i++) {
+                double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
+                effects.addArrowNow(player.getFeetX(), player.getFeetY(), angle + offset, stats, lift);
+                arrowsLaunched++;
+            }
         } else if (tags.contains(SkillTag.PROJECTILE)) {
             double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
             for (int i = 0; i < stats.projectiles; i++) {
@@ -3921,6 +3957,17 @@ public class ZoneScene extends Scene {
     private void hitMonster(Monster monster, Damage hit, SkillStats stats) {
         damage(monster, hit, stats.stunThresholdReduction);
         lastHitBled = false;
+        lastHitIgnited = false;
+        lastIgniteTook = false;
+        // Chance to Ignite (Burning Arrow's 25 %): rolled on every hit that deals fire damage; the ignite burns
+        // Monster.IGNITE_SHARE_PER_SECOND of the hit's fire damage a second (Monster.ignite).
+        if (stats.igniteChance > 0 && hit.fire() > 0 && !monster.isDead()) {
+            lastHitIgnited = forcedIgniteRoll != null ? forcedIgniteRoll
+                    : damageRandom.nextDouble() * 100 < stats.igniteChance;
+            if (lastHitIgnited) {
+                lastIgniteTook = monster.ignite(Monster.IGNITE_SHARE_PER_SECOND * hit.fire());
+            }
+        }
         if (stats.bleedChance <= 0 || hit.physical() <= 0 || monster.isDead()) {
             return;
         }
@@ -3951,7 +3998,57 @@ public class ZoneScene extends Scene {
                 effects.addNumber(monster.getFeetX(), monster.getFeetY() - monster.getHeadHeight() - 30,
                         String.valueOf(Math.max(1, Math.round(shown))));
             }
+            // Ignite: the second damage over time, burning as the bleed bleeds (a kill as any other).
+            if (monster.isIgnited()) {
+                boolean wasAlive = !monster.isDead();
+                monster.updateIgnite();
+                if (wasAlive && monster.isDead()) {
+                    rewardKill(monster);
+                }
+            }
+            double burned = monster.takeIgniteNumber();
+            if (burned > 0 && isNearScreen(monster)) {
+                effects.addNumber(monster.getFeetX() + (monster.isBleeding() ? IGNITE_NUMBER_GAP : 0),
+                        monster.getFeetY() - monster.getHeadHeight() - 30,
+                        String.valueOf(Math.max(1, Math.round(burned))), IGNITE_TEXT);
+            }
         }
+    }
+
+    // An arrow reaching a monster (SkillEffects): an attack's hit, so it rolls against the monster's evasion; a
+    // miss deals nothing, shows no number, and the arrow flies on (false). A hit is a skill's hit (hitMonster:
+    // its damage, then its ignite roll).
+    private boolean hitByArrow(Monster monster, Damage hit, SkillStats stats) {
+        if (!hits(monster, ATTACK_TAGS)) {
+            arrowMisses++;
+            return false;
+        }
+        arrowHits++;
+        hitMonster(monster, hit, stats);
+        return true;
+    }
+
+    private static final Set<SkillTag> ATTACK_TAGS = Set.of(SkillTag.ATTACK);
+
+    // Test hooks: every ignite roll of the player's hits succeeds (true), fails (false), or is rolled (null);
+    // whether the last hit's roll ignited, and whether that ignite took (not a weaker one ignored).
+    public void forceIgniteRolls(Boolean ignite) {
+        forcedIgniteRoll = ignite;
+    }
+
+    public boolean didLastHitIgnite() {
+        return lastHitIgnited;
+    }
+
+    public boolean didLastIgniteTake() {
+        return lastIgniteTook;
+    }
+
+    // Test hook: one hit of a skill's numbers on a monster through the same path as an arrow's (its hit roll
+    // against the monster's evasion, then hitMonster); the hit rolled, or null on a miss.
+    public Damage arrowHitOnce(Monster monster, SkillStats stats) {
+        Damage hit = stats.rollHit(damageRandom);
+        return hitByArrow(monster, hit, stats) ? hit : null;
     }
 
     // A hit Steelskin's guard took part of: the absorbed part rises in blue-grey over the

@@ -112,6 +112,13 @@ public class Creature extends StaticActor {
         sprites.put(state, sprite);
     }
 
+    // Puts an animation already made in place of a state's (the player's bow shot over its swing): nothing is
+    // loaded or made, so it can be switched before every use.
+    protected void useSprite(State state, ActorSprite sprite) {
+        sprite.setFacing(facing);
+        sprites.put(state, sprite);
+    }
+
     // Moves toward (dx, dy), any angle. Does nothing while attacking, flinching or dead.
     public void move(double dx, double dy) {
         if (isBusy()) {

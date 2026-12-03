@@ -118,6 +118,20 @@ public enum CharacterClass {
         return sheets;
     }
 
+    // The bow shot's sheet (poe/<class>/<class>_attack_bow, rendered from the model's attack1_bow animation), or
+    // null when the class has none in the resources (only the Ranger's is rendered). Looked up once per class.
+    public String getBowShotSheet() {
+        return BOW_SHEETS.computeIfAbsent(this, each -> {
+            String folder = each.displayName.toLowerCase(java.util.Locale.ROOT);
+            String sheet = "poe/" + folder + "/" + folder + "_" + BOW_SHOT_ANIMATION;
+            return GameFiles.exists(sheet + ".png") && GameFiles.exists(sheet + ".properties") ? sheet : "";
+        }).transform(sheet -> sheet.isEmpty() ? null : sheet);
+    }
+
+    // The bow shot's sheet name after the class (the game's animation is attack1_bow; spec 100 names it so).
+    private static final String BOW_SHOT_ANIMATION = "attack_bow";
+    private static final Map<CharacterClass, String> BOW_SHEETS = new java.util.concurrent.ConcurrentHashMap<>();
+
     // The idle sheet (title and creation screens, the NPC placeholder).
     public String getIdleSheet() {
         return SHEETS.computeIfAbsent(this, CharacterClass::sheetNames)[0];

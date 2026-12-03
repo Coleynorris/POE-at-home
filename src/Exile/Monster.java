@@ -98,6 +98,17 @@ public class Monster extends Creature implements Damageable {
     private double lastY;
     private double bleedToShow;
     private int bleedShowIn;
+    // Ignite (Burning Arrow's chance to ignite), the second damage over time. Not in the tables (T:buffdefinitions
+    // r0 `ignited` holds only its text; gameconstants nothing): PoE 1's base from the wiki
+    // (https://www.poewiki.net/wiki/Ignite, 3.19), unverified: per second 90% of the igniting hit's fire damage,
+    // for 4 s, reduced by the monster's fire resistance as fire damage over time. As the bleed, only the strongest
+    // ignite burns: a weaker one is ignored, a stronger one replaces it (its time starts again).
+    public static final double IGNITE_SHARE_PER_SECOND = 0.90;
+    public static final double IGNITE_SECONDS = 4;
+    private double ignitePerSecond;
+    private int igniteUpdatesLeft;
+    private double igniteToShow;
+    private int igniteShowIn;
     private final double spawnX;
     private final double spawnY;
 
@@ -477,18 +488,27 @@ public class Monster extends Creature implements Damageable {
         lastX = getFeetX();
         lastY = getFeetY();
         double amount = getBleedDamagePerSecond() / UPDATES_PER_SECOND;
+        bleedToShow += amount;
+        bleedUpdatesLeft--;
+        if (loseOverTime(amount)) {
+            bleedUpdatesLeft = 0;
+        }
+        return amount;
+    }
+
+    // One update's damage over time (a bleed's, an ignite's): energy shield first, as for a hit; no stun. True
+    // when it killed.
+    private boolean loseOverTime(double amount) {
         updatesSinceHit = 0;
         double absorbed = Math.min(shield, amount);
         shield -= absorbed;
         life -= amount - absorbed;
-        bleedToShow += amount;
-        bleedUpdatesLeft--;
         if (life <= 0) {
             life = 0;
             die();
-            bleedUpdatesLeft = 0;
+            return true;
         }
-        return amount;
+        return false;
     }
 
     // The bleed damage gathered for the floating number, once a second (or when the bleed
@@ -504,6 +524,66 @@ public class Monster extends Creature implements Damageable {
         bleedToShow = 0;
         bleedShowIn = 0;
         return shown;
+    }
+
+    // Starts burning at this much fire damage per second (before its fire resistance) for IGNITE_SECONDS, unless an
+    // ignite at least as strong is burning (no stacking: the strongest stays). True if it took.
+    public boolean ignite(double perSecond) {
+        if (isDead() || perSecond <= 0 || (isIgnited() && perSecond <= ignitePerSecond)) {
+            return false;
+        }
+        ignitePerSecond = perSecond;
+        igniteUpdatesLeft = (int) Math.round(IGNITE_SECONDS * UPDATES_PER_SECOND);
+        return true;
+    }
+
+    // One update of the ignite: its fire damage after the monster's fire resistance. Returns the life (and
+    // shield) lost.
+    public double updateIgnite() {
+        if (!isIgnited()) {
+            igniteUpdatesLeft = 0;
+            return 0;
+        }
+        fillLife();
+        double amount = getIgniteDamagePerSecond() / UPDATES_PER_SECOND;
+        igniteToShow += amount;
+        igniteUpdatesLeft--;
+        if (loseOverTime(amount)) {
+            igniteUpdatesLeft = 0;
+        }
+        return amount;
+    }
+
+    // The ignite's damage gathered for the floating number, once a second (or when it ends), as the bleed's.
+    public double takeIgniteNumber() {
+        if (igniteToShow <= 0) {
+            return 0;
+        }
+        if (++igniteShowIn < BLEED_NUMBER_UPDATES && isIgnited()) {
+            return 0;
+        }
+        double shown = igniteToShow;
+        igniteToShow = 0;
+        igniteShowIn = 0;
+        return shown;
+    }
+
+    // A dead monster no longer burns.
+    public boolean isIgnited() {
+        return igniteUpdatesLeft > 0 && !isDead();
+    }
+
+    // Test hooks: the ignite's damage per second after fire resistance, before it, and the seconds left.
+    public double getIgniteDamagePerSecond() {
+        return isIgnited() ? ignitePerSecond * (1 - fireResistance / 100) : 0;
+    }
+
+    public double getIgniteBasePerSecond() {
+        return isIgnited() ? ignitePerSecond : 0;
+    }
+
+    public double getIgniteSecondsLeft() {
+        return isIgnited() ? igniteUpdatesLeft / UPDATES_PER_SECOND : 0;
     }
 
     // A dead monster no longer bleeds.

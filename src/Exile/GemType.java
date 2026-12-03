@@ -79,11 +79,11 @@ public enum GemType {
     // The Ranger's first skill gem (T:characters r3 StartSkillGem -> T:skillgems r139 SkillGemBurningArrow,
     // Dexterity 100%, GemColour 2 = green; T:gemeffects r254 GemTags attack, projectile, fire, bow;
     // T:grantedeffects BurningArrow, CastTime 1000; T:activeskills r254 burning_arrow). Level 1: mana 8,
-    // attack speed -30% (T:grantedeffectsperlevel r18238). Its damage effectiveness (BaseMultiplier 18000,
-    // T:grantedeffectstatsetsperlevel r18081) is kept out: whether it reads as Heavy Strike's is not
-    // verified, and the arrow itself is the next Ranger slice. Used, it does nothing yet (hasEffect).
+    // attack speed -30% (T:grantedeffectsperlevel r18238). Its damage effectiveness: BaseMultiplier 18000
+    // (T:grantedeffectstatsetsperlevel r18081), read as Heavy Strike's 12430 is (100% + value / 100 = 280%;
+    // the reading is unverified, spec 100). It fires one burning arrow from a bow (ZoneScene.release).
     BURNING_ARROW("Burning Arrow", SocketColour.GREEN, "burning_arrow", tags(SkillTag.ATTACK, SkillTag.PROJECTILE,
-            SkillTag.FIRE, SkillTag.BOW), 8, 0, -30, 0, 0, 0),
+            SkillTag.FIRE, SkillTag.BOW), 8, 280, -30, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -176,6 +176,10 @@ public enum GemType {
     // base_chance_to_ignite_%, skill_physical_damage_%_to_convert_to_fire).
     public static final int BURNING_ARROW_IGNITE_CHANCE = 25;
     public static final int BURNING_ARROW_FIRE_CONVERSION = 100;
+    // The item classes it can be used with (T:activeskills r254 burning_arrow WeaponRestriction_ItemClassesKeys:
+    // Bow), and the line saying so, built from the class as the game's "Requires a ..." lines are.
+    private static final Set<String> BOW_WEAPONS = Set.of("Bow");
+    public static final String REQUIRES_BOW = requiresLine("Bow");
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -693,8 +697,9 @@ public enum GemType {
                     String.format(FORTIFY_LINE, VIGILANT_STRIKE_FORTIFY_MILLIS / 1000)));
         } else if (this == BURNING_ARROW) {
             // The ignite line is the game's text for base_chance_to_ignite_% ("{0}% chance to Ignite"); the
-            // conversion line is worded as Molten Strike's (poewiki's wording, unverified).
-            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+            // conversion line is worded as Molten Strike's (poewiki's wording, unverified); the damage line as
+            // the other attacks write theirs.
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
                     (int) -getAttackSpeedChange(level) + "% less Attack Speed",
                     BURNING_ARROW_IGNITE_CHANCE + "% chance to Ignite",
                     BURNING_ARROW_FIRE_CONVERSION + "% of Physical Damage Converted to Fire Damage"));
@@ -906,10 +911,16 @@ public enum GemType {
         return row == null ? 0 : row.durationMillis();
     }
 
-    // False for a gem whose skill is not built yet: Burning Arrow's arrow, ignite and bow rule are the next
-    // Ranger slice, so using it now spends nothing and plays nothing (ZoneScene).
+    // False for a gem whose skill is not built yet (ZoneScene refuses it: nothing spent, nothing played). Every
+    // gem has its effect since Burning Arrow's arrow (spec 100).
     public boolean hasEffect() {
-        return this != BURNING_ARROW;
+        return true;
+    }
+
+    // A skill that fires arrows (its granted effect's implicit stat skill_can_fire_arrows, T:grantedeffectstatsets
+    // r2065 BurningArrow): the bow shot is played and the arrow flies (ZoneScene.release, SkillEffects.addArrowNow).
+    public boolean firesArrows() {
+        return this == BURNING_ARROW;
     }
 
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.
@@ -929,6 +940,7 @@ public enum GemType {
             case GROUND_SLAM -> GROUND_SLAM_WEAPONS.contains(itemClass);
             case LEAP_SLAM -> LEAP_SLAM_WEAPONS.contains(itemClass);
             case VIGILANT_STRIKE -> !NOT_MELEE_WEAPONS.contains(itemClass);
+            case BURNING_ARROW -> BOW_WEAPONS.contains(itemClass);
             default -> true;
         };
     }
@@ -940,10 +952,20 @@ public enum GemType {
             return REQUIRES_SHIELD;
         }
         if (!allowsWeaponClass(player.getWeaponClass())) {
-            return this == VIGILANT_STRIKE ? REQUIRES_MELEE_WEAPON : this == LEAP_SLAM ? REQUIRES_LEAP_WEAPON
-                    : REQUIRES_SLAM_WEAPON;
+            return switch (this) {
+                case VIGILANT_STRIKE -> REQUIRES_MELEE_WEAPON;
+                case LEAP_SLAM -> REQUIRES_LEAP_WEAPON;
+                case BURNING_ARROW -> REQUIRES_BOW;
+                default -> REQUIRES_SLAM_WEAPON;
+            };
         }
         return null;
+    }
+
+    // "Requires a Bow", "Requires an Axe": the game's wording of a weapon rule for one item class.
+    static String requiresLine(String itemClass) {
+        boolean vowel = "AEIOU".indexOf(Character.toUpperCase(itemClass.charAt(0))) >= 0;
+        return "Requires " + (vowel ? "an " : "a ") + itemClass;
     }
 
     public double getValue(int level) {
