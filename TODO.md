@@ -962,7 +962,7 @@ Twilight Strand with its start weapon, the start gem in use on Drowned with the 
 tree on its start; `notes.txt` logs the class's start node, attributes, start items, and the gem numbers (mana
 cost, damage of one use against a fixed target, with and without the support).
 
-- [ ] G08 The Witch's Arcane Surge Support effect (user, 2026-12-03)
+- [x] G08 The Witch's Arcane Surge Support effect (user, 2026-12-03) (agent loop, 2026-12-03)
   - Game: after the linked spells have spent enough mana, the player gets Arcane Surge for 4 s: more spell
     damage, 20 % increased cast speed and 30 % increased mana regeneration (buff icon shown).
   - Values: T:skillgems r342 `SupportGemArcaneSurge`; constant stats T:grantedeffectstatsets r8759
