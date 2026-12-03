@@ -65,6 +65,8 @@ gem	LIFETAP	GemProgression8
 gem	FLAMEWOOD	GemProgression8
 #   T:skillgems r342 (SupportGemArcaneSurge)
 gem	ARCANE_SURGE	GemProgression1
+#   T:skillgems r139 (SkillGemBurningArrow)
+gem	BURNING_ARROW	GemProgression1
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -93,6 +95,16 @@ active	FIREBALL	3	4	6	0	-	13	20
 active	FIREBALL	4	7	6	0	-	19	28
 active	FIREBALL	5	11	7	0	-	28	43
 active	FIREBALL	6	16	8	0	-	45	67
+#   Burning Arrow: T:grantedeffectsperlevel r18238-r18243 (BurningArrow). Its per-level statset
+#   (T:grantedeffectstatsetsperlevel StatSet==BurningArrow r18081-r18086) gives BaseMultiplier =
+#   DamageEffectiveness 18000, 18740, 19470, 20210, 20950, 21680 and AttackCritChance 0. Whether those read
+#   as Heavy Strike's (above the base) is not verified: the field stays "-" until the arrow is built.
+active	BURNING_ARROW	1	1	8	-30	-	-	-
+active	BURNING_ARROW	2	2	8	-30	-	-	-
+active	BURNING_ARROW	3	4	8	-30	-	-	-
+active	BURNING_ARROW	4	7	9	-30	-	-	-
+active	BURNING_ARROW	5	11	9	-30	-	-	-
+active	BURNING_ARROW	6	16	9	-30	-	-	-
 #   Molten Strike: T:grantedeffectsperlevel r15128-r15133, T:grantedeffectstatsetsperlevel r14998-r15003
 active	MOLTEN_STRIKE	1	1	6	0	2650	-	-
 active	MOLTEN_STRIKE	2	2	6	0	3240	-	-

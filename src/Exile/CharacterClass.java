@@ -7,13 +7,16 @@ import java.util.Map;
 // from the game's Characters table (resources/character_classes.txt).
 // A class can be played once its sprite sheets are in resources/poe/<class>/ (hasSprites).
 public enum CharacterClass {
-    MARAUDER("Marauder", "Metadata/Characters/Str/Str"),
-    RANGER("Ranger", "Metadata/Characters/Dex/Dex"),
-    WITCH("Witch", "Metadata/Characters/Int/Int"),
-    DUELIST("Duelist", "Metadata/Characters/StrDex/StrDex"),
-    TEMPLAR("Templar", "Metadata/Characters/StrInt/StrInt"),
-    SHADOW("Shadow", "Metadata/Characters/DexInt/DexInt"),
-    SCION("Scion", "Metadata/Characters/StrDexInt/StrDexInt");
+    // The third name is the class's model folder in the game (art/models/characters/<folder>/<folder>.sm,
+    // with master<attributes>.sm beside it): it is not the class name for most classes, so the sheets
+    // are named by the class (poe/ranger/ranger_*) and the folder is only kept to say where they came from.
+    MARAUDER("Marauder", "Metadata/Characters/Str/Str", "warrior"),
+    RANGER("Ranger", "Metadata/Characters/Dex/Dex", "hunter"),
+    WITCH("Witch", "Metadata/Characters/Int/Int", "witch"),
+    DUELIST("Duelist", "Metadata/Characters/StrDex/StrDex", "swordsman"),
+    TEMPLAR("Templar", "Metadata/Characters/StrInt/StrInt", "templar"),
+    SHADOW("Shadow", "Metadata/Characters/DexInt/DexInt", "trickster"),
+    SCION("Scion", "Metadata/Characters/StrDexInt/StrDexInt", "adventurer");
 
     // One row of the Characters table.
     public record Row(int life, int mana, int strength, int dexterity, int intelligence,
@@ -29,10 +32,17 @@ public enum CharacterClass {
     private final String displayName;
     // T:characters Id (r0-6): the class a text of T:npctextaudio is for (its Characters).
     private final String charactersId;
+    private final String modelFolder;
 
-    CharacterClass(String displayName, String charactersId) {
+    CharacterClass(String displayName, String charactersId, String modelFolder) {
         this.displayName = displayName;
         this.charactersId = charactersId;
+        this.modelFolder = modelFolder;
+    }
+
+    // The game's model folder the sheets are rendered from (art/models/characters/<folder>).
+    public String getModelFolder() {
+        return modelFolder;
     }
 
     public String getDisplayName() {

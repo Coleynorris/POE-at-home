@@ -35,7 +35,8 @@ public final class StartingKit {
 
     // The class's start weapon (ClassStartItems) on open ground near the spawn point of the map,
     // sockets empty. In the game its sockets are random; here two linked sockets of the colour of
-    // the class's start skill gem (red for the Marauder's Heavy Strike, blue for the Witch's Fireball).
+    // the class's start skill gem (red for the Marauder's Heavy Strike, blue for the Witch's Fireball,
+    // green for the Ranger's Burning Arrow).
     public static GroundItem groundWeapon(CharacterClass characterClass, ZoneMap map, Ground ground) {
         Item weapon = startWeapon(characterClass);
         double spawnX = map.getSpawnX();

@@ -76,6 +76,14 @@ public enum GemType {
             SkillTag.DURATION, SkillTag.WARCRY, SkillTag.COOLDOWN), 13, 0, 0, 0.8, 0, 0),
     INTIMIDATING_CRY("Intimidating Cry", SocketColour.RED, "intimidating_cry", tags(SkillTag.AREA, SkillTag.BUFF,
             SkillTag.DURATION, SkillTag.WARCRY, SkillTag.COOLDOWN, SkillTag.PHYSICAL), 13, 0, 0, 0.8, 0, 0),
+    // The Ranger's first skill gem (T:characters r3 StartSkillGem -> T:skillgems r139 SkillGemBurningArrow,
+    // Dexterity 100%, GemColour 2 = green; T:gemeffects r254 GemTags attack, projectile, fire, bow;
+    // T:grantedeffects BurningArrow, CastTime 1000; T:activeskills r254 burning_arrow). Level 1: mana 8,
+    // attack speed -30% (T:grantedeffectsperlevel r18238). Its damage effectiveness (BaseMultiplier 18000,
+    // T:grantedeffectstatsetsperlevel r18081) is kept out: whether it reads as Heavy Strike's is not
+    // verified, and the arrow itself is the next Ranger slice. Used, it does nothing yet (hasEffect).
+    BURNING_ARROW("Burning Arrow", SocketColour.GREEN, "burning_arrow", tags(SkillTag.ATTACK, SkillTag.PROJECTILE,
+            SkillTag.FIRE, SkillTag.BOW), 8, 0, -30, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -163,6 +171,11 @@ public enum GemType {
     // the attribute and "support" are not shown as tags).
     private static final List<SkillTag> ARCANE_SURGE_TAG_ORDER = List.of(SkillTag.ARCANE, SkillTag.SPELL,
             SkillTag.DURATION);
+
+    // Burning Arrow's constant stats (T:grantedeffectstatsets r2065 BurningArrow ConstantStatsValues [25, 100]:
+    // base_chance_to_ignite_%, skill_physical_damage_%_to_convert_to_fire).
+    public static final int BURNING_ARROW_IGNITE_CHANCE = 25;
+    public static final int BURNING_ARROW_FIRE_CONVERSION = 100;
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -379,6 +392,9 @@ public enum GemType {
             + "front of you. Enemies can be hit by two of the waves where they overlap.";
     public static final String FIREBALL_DESCRIPTION = "Unleashes a ball of fire towards a target which explodes, "
             + "damaging nearby foes.";
+    // T:activeskills r254 burning_arrow Description, whole.
+    public static final String BURNING_ARROW_DESCRIPTION = "Fires a burning arrow that deals fire damage and has a "
+            + "chance to ignite.";
     // The tooltip box doesn't wrap its lines: a description is cut into lines of at most this
     // many characters.
     public static final int DESCRIPTION_WIDTH = 68;
@@ -675,6 +691,13 @@ public enum GemType {
                     String.format(java.util.Locale.ROOT, "Cooldown Time: %.2f sec", getCooldownMillis(level) / 1000.0),
                     damageLine, (int) -getAttackSpeedChange(level) + "% less Attack Speed",
                     String.format(FORTIFY_LINE, VIGILANT_STRIKE_FORTIFY_MILLIS / 1000)));
+        } else if (this == BURNING_ARROW) {
+            // The ignite line is the game's text for base_chance_to_ignite_% ("{0}% chance to Ignite"); the
+            // conversion line is worded as Molten Strike's (poewiki's wording, unverified).
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana",
+                    (int) -getAttackSpeedChange(level) + "% less Attack Speed",
+                    BURNING_ARROW_IGNITE_CHANCE + "% chance to Ignite",
+                    BURNING_ARROW_FIRE_CONVERSION + "% of Physical Damage Converted to Fire Damage"));
         } else if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -695,6 +718,7 @@ public enum GemType {
             case HEAVY_STRIKE -> HEAVY_STRIKE_DESCRIPTION;
             case GROUND_SLAM -> GROUND_SLAM_DESCRIPTION;
             case FIREBALL -> FIREBALL_DESCRIPTION;
+            case BURNING_ARROW -> BURNING_ARROW_DESCRIPTION;
             case MOLTEN_STRIKE -> MOLTEN_STRIKE_DESCRIPTION;
             case SHIELD_CRUSH -> SHIELD_CRUSH_DESCRIPTION;
             case SHIELD_CHARGE -> SHIELD_CHARGE_DESCRIPTION;
@@ -880,6 +904,12 @@ public enum GemType {
     public int getWarcryDurationMillis(int level) {
         GemLevels.WarcryRow row = GemLevels.warcry(this, level);
         return row == null ? 0 : row.durationMillis();
+    }
+
+    // False for a gem whose skill is not built yet: Burning Arrow's arrow, ignite and bow rule are the next
+    // Ranger slice, so using it now spends nothing and plays nothing (ZoneScene).
+    public boolean hasEffect() {
+        return this != BURNING_ARROW;
     }
 
     // A skill that takes effect the moment it is used: no animation, the player keeps walking.

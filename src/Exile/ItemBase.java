@@ -106,6 +106,9 @@ public enum ItemBase {
     // The Witch's first support gem (T:characters r1 StartSupportGem 342): T:baseitemtypes r1989
     // SupportGemArcaneSurge, picture T:itemvisualidentity r10110 Art/2DItems/Gems/Support/ArcaneSurge.dds.
     ARCANE_SURGE_GEM(GemType.ARCANE_SURGE),
+    // The Ranger's first skill gem (T:characters r3 StartSkillGem 139): T:baseitemtypes r1776
+    // SkillGemBurningArrow, picture T:itemvisualidentity r9581 Art/2DItems/Gems/BurningArrow.dds.
+    BURNING_ARROW_GEM(GemType.BURNING_ARROW),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

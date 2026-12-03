@@ -375,6 +375,9 @@ public class ZoneScene extends Scene {
     // whether the last such press was already logged.
     private int refusedDisabled;
     private boolean lastUseRefusedDisabled;
+    // The same for a skill not built yet (Burning Arrow).
+    private int refusedUnbuilt;
+    private boolean lastUseRefusedUnbuilt;
     // Updates in which a skill key was pressed while its cooldown ran, whether the last press was
     // already logged, and the instant skills used (capture scenarios).
     private int refusedOnCooldown;
@@ -2952,6 +2955,11 @@ public class ZoneScene extends Scene {
         return refusedDisabled;
     }
 
+    // Updates in which a skill key was pressed for a skill not built yet (GemType.hasEffect).
+    public int getRefusedUnbuilt() {
+        return refusedUnbuilt;
+    }
+
     // Updates in which a skill key was pressed while that skill's cooldown ran, and the instant
     // skills used (capture scenarios).
     public int getRefusedOnCooldown() {
@@ -3003,6 +3011,16 @@ public class ZoneScene extends Scene {
                 refusedInTown++;
                 return;
             }
+            // A skill not built yet (Burning Arrow, the next Ranger slice): nothing is spent or played.
+            if (!skill.getType().hasEffect()) {
+                if (!lastUseRefusedUnbuilt) {
+                    System.out.println("Skill: " + skill.getType().getDisplayName() + " not used: not built yet");
+                }
+                lastUseRefusedUnbuilt = true;
+                refusedUnbuilt++;
+                continue;
+            }
+            lastUseRefusedUnbuilt = false;
             // A gem whose requirements are not met is switched off: the key does nothing.
             if (!player.isGemEnabled(skill.getGem())) {
                 if (!lastUseRefusedDisabled) {
