@@ -971,7 +971,7 @@ cost, damage of one use against a fixed target, with and without the support).
   - Matches when: a screenshot of the Witch casting Fireball with the buff icon up; `notes.txt` logs the mana
     spent until the buff, its duration, cast time and Fireball damage with and without the buff.
   - Needs: G07 (spec 083).
-- [ ] G09 [ART] The Ranger playable (user, 2026-12-03)
+- [x] G09 [ART] The Ranger playable (user, 2026-12-03) (agent loop, 2026-12-03)
   - Values: T:characters r3; model `art/models/characters/hunter/`; start weapon Crude Bow (T:baseitemtypes
     r617, two-handed, sockets green); start gem **Burning Arrow** (T:skillgems r139, new) and support
     **Momentum Support** (r341, already in `GemType`). Needs a bow attack sheet and arrows: Burning Arrow is a
