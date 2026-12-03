@@ -55,7 +55,7 @@ public class ZoneScene extends Scene {
     // value: the game's base radius is not in its tables); each level's extra radius
     // (active_skill_base_radius_+) adds Player.PIXELS_PER_UNIT per unit.
     public static final double SLAM_RADIUS = 230;
-    private static final double SLAM_HALF_ANGLE_DEGREES = 40;
+    static final double SLAM_HALF_ANGLE_DEGREES = 40;
     // Shield Charge: a monster whose feet are this close to the player's is touched by the charge
     // (the distance the player keeps from monsters when walking: their bodies meet there). A monster
     // pushed aside moves at least CHARGE_PUSH_LEAST px (else it is not pushed: it stops the charge);

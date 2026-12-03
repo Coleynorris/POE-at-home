@@ -741,7 +741,7 @@ public final class ParticlePlayer {
     // Colours a picture is prepared in along a colour curve that changes.
     private static final int COLOUR_STEPS = 12;
     // AlphaTest drops the pixels under this alpha.
-    private static final double ALPHA_TEST = 0.5;
+    static final double ALPHA_TEST = 0.5;
     // Opacity steps the blends are made in (once per picture), so drawing a particle allocates nothing.
     private static final int OPACITY_STEPS = 64;
 

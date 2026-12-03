@@ -1126,6 +1126,11 @@ public class Player extends Creature implements Damageable {
         return auras.containsKey(gem);
     }
 
+    // The gems whose aura is on, in the order they went on (read-only).
+    public java.util.Set<Item> getAurasOn() {
+        return java.util.Collections.unmodifiableSet(auras.keySet());
+    }
+
     // The buff of this gem's aura while it is on, or null.
     public Buff getAuraBuff(Item gem) {
         Aura aura = auras.get(gem);

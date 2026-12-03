@@ -15,9 +15,9 @@ import java.util.function.Consumer;
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
 // magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's, Shield Crush's and the
-// warcries' effects, Steelskin's and Fortify's buffs, Melee Splash's splash and Flamewood's Avenging Flame are played
-// from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, ShieldCrushArt,
-// WarcryArt, BuffArt, MeleeSplashArt, FlamewoodArt); the others keep placeholder
+// warcries' effects, Steelskin's and Fortify's buffs, Vitality's aura, Melee Splash's splash and Flamewood's Avenging
+// Flame are played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt, ShieldChargeArt,
+// ShieldCrushArt, WarcryArt, BuffArt, MeleeSplashArt, FlamewoodArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -114,6 +114,18 @@ public class SkillEffects {
     private ParticlePlayer.Play lastFortifyHit;
     private int guardPlaysStarted;
     private int fortifyPlaysStarted;
+
+    // Vitality's aura on the player (BuffArt VITALITY, spec 094): its plays (one per lasting part) start on the
+    // update the aura goes on and follow the player's feet while it is on; on the update it goes off (used again,
+    // death, its gem taken out: whatever ends it) they stop and their particles live their life out. Keyed by the
+    // aura's gem, so a level change that remakes its buff keeps the same plays. A new zone's effects start them on
+    // their first update when the aura is already on (it stays on through a zone change, spec 059).
+    private final BuffArt vitalityArt = BuffArt.get(BuffArt.VITALITY);
+    private final java.util.Map<Item, List<ParticlePlayer.Play>> auraOn = new java.util.LinkedHashMap<>();
+    private final List<ParticlePlayer.Play> auraPlays = new ArrayList<>();
+    private boolean auraSeenOnce;
+    private int auraPlaysStarted;
+    private int auraModelDraws;
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -1226,9 +1238,81 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : fortifyHitPlays) {
             play.moveTo(x, y);
         }
+        updateAuraEffects(player, x, y);
         updateBuffPlays(guardPlays);
         updateBuffPlays(fortifyPlays);
+        updateBuffPlays(auraPlays);
         updatePlays(fortifyHitPlays);
+    }
+
+    // Vitality: an aura gone off stops its plays, one gone on starts them; then they move to the feet.
+    private void updateAuraEffects(Player player, double x, double y) {
+        for (Item gem : new ArrayList<>(auraOn.keySet())) {
+            if (!player.isAuraOn(gem)) {
+                for (ParticlePlayer.Play play : auraOn.remove(gem)) {
+                    play.stop();
+                }
+                System.out.println("Aura effect: " + gem.getBase().getGem().getDisplayName()
+                        + " stopped (the aura went off), live plays " + countLiveAuraPlays());
+            }
+        }
+        for (Item gem : player.getAurasOn()) {
+            if (auraOn.containsKey(gem) || gem.getBase().getGem() != GemType.VITALITY || !vitalityArt.plays()) {
+                continue;
+            }
+            List<ParticlePlayer.Play> plays = vitalityArt.startAura(x, y, nextPlaySeed());
+            auraOn.put(gem, plays);
+            auraPlays.addAll(plays);
+            auraPlaysStarted++;
+            System.out.println("Aura effect: " + gem.getBase().getGem().getDisplayName() + " started ("
+                    + (auraSeenOnce ? "the aura went on" : "the aura was already on at this zone's first update")
+                    + "), live plays " + countLiveAuraPlays());
+        }
+        auraSeenOnce = true;
+        for (List<ParticlePlayer.Play> plays : auraOn.values()) {
+            for (ParticlePlayer.Play play : plays) {
+                play.moveTo(x, y);
+            }
+        }
+    }
+
+    public BuffArt vitalityArt() {
+        return vitalityArt;
+    }
+
+    // Test hooks: the auras whose effect plays now (one per aura on), the plays started, the frames drawGround drew
+    // the aura's models in.
+    public int countLiveAuraPlays() {
+        return auraOn.size();
+    }
+
+    public int countAuraPlaysStarted() {
+        return auraPlaysStarted;
+    }
+
+    public int getAuraModelDraws() {
+        return auraModelDraws;
+    }
+
+    public int countAuraParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : auraPlays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    // The plays of the aura on (empty while off), and all aura plays still going (also those finishing).
+    public List<ParticlePlayer.Play> getLiveAuraPlays() {
+        List<ParticlePlayer.Play> live = new ArrayList<>();
+        for (List<ParticlePlayer.Play> plays : auraOn.values()) {
+            live.addAll(plays);
+        }
+        return live;
+    }
+
+    public List<ParticlePlayer.Play> getAuraPlays() {
+        return auraPlays;
     }
 
     // A buff play stays while its buff is up (not stopped), even with nothing alive (an emitter played once at the
@@ -1274,7 +1358,7 @@ public class SkillEffects {
     }
 
     public int countBuffPlays() {
-        return guardPlays.size() + fortifyPlays.size() + fortifyHitPlays.size();
+        return guardPlays.size() + fortifyPlays.size() + auraPlays.size() + fortifyHitPlays.size();
     }
 
     public int countBuffPlaysStarted(String skill) {
@@ -1290,7 +1374,7 @@ public class SkillEffects {
 
     public int countBuffParticles() {
         int count = 0;
-        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, fortifyHitPlays)) {
+        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, auraPlays, fortifyHitPlays)) {
             for (ParticlePlayer.Play play : plays) {
                 count += play.countParticles();
             }
@@ -1300,7 +1384,7 @@ public class SkillEffects {
 
     public List<double[]> buffPositions() {
         List<double[]> at = new ArrayList<>();
-        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, fortifyHitPlays)) {
+        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, auraPlays, fortifyHitPlays)) {
             for (ParticlePlayer.Play play : plays) {
                 at.addAll(play.positions());
             }
@@ -1309,7 +1393,7 @@ public class SkillEffects {
     }
 
     private void drawBuffPlays(Canvas canvas, boolean onGround) {
-        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, fortifyHitPlays)) {
+        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, auraPlays, fortifyHitPlays)) {
             for (ParticlePlayer.Play play : plays) {
                 play.draw(canvas, onGround);
             }
@@ -2084,6 +2168,15 @@ public class SkillEffects {
         if (fortifyPlay != null) {
             fortifyArt.drawModels(canvas, fortifyPlay.getX(), fortifyPlay.getY());
             fortifyModelDraws++;
+        }
+        // Vitality's flat models while the aura is on (they go with it at once: a model has no particles to live
+        // out).
+        for (List<ParticlePlayer.Play> plays : auraOn.values()) {
+            if (!plays.isEmpty()) {
+                vitalityArt.drawModels(canvas, plays.get(0).getX(), plays.get(0).getY(),
+                        plays.get(0).getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
+                auraModelDraws++;
+            }
         }
         drawBuffPlays(canvas, true);
         for (Burst b : bursts) {

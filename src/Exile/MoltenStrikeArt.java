@@ -293,11 +293,11 @@ public final class MoltenStrikeArt {
     }
 
     // sRGB to linear light and back (the standard curve).
-    private static double linear(double s) {
+    static double linear(double s) {
         return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
     }
 
-    private static double srgb(double l) {
+    static double srgb(double l) {
         return l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
     }
 

@@ -24,15 +24,36 @@ import java.util.Map;
 // the game's own model, mesh and material files kept beside the particle file while the buff is up (Model).
 // Mesh and distortion emitters are listed as not drawn (Phase.add, the file's `unread` reason). The pictures are
 // drawn once at loading (warmUp()) so the first use costs no frame.
+// Vitality's aura (spec 094; vitality_particles.txt from T:buffvisuals r172 player_aura_life_regen) has two lasting
+// parts instead of buff and hit: `aura` (life_regen.epk and its aura_in.ao) and `affected` (affected_player.epk and
+// its affected_player.ao), both on the player for as long as the aura is on (startAura). Both .ao files are skinned
+// models with no particle: the rune circle's flat shapes are drawn as Fortify's are, aura_in.ao's red cylinder bands
+// as rings seen from above, turning as their material scrolls (Model, bandLayer).
 public final class BuffArt {
     public static final String STEELSKIN = "steelskin";
     public static final String FORTIFY = "fortify";
+    public static final String VITALITY = "vitality";
     public static final String BUFF = "buff";
     public static final String HIT = "hit";
+    // Vitality's two lasting parts (spec 094): the aura's own look and the look of a character it reaches.
+    public static final String AURA = "aura";
+    public static final String AFFECTED = "affected";
     // The effect files whose emitters are the buff's own (named by T:buffvisuals, or attached by that .epk), and
     // the hit's (T:miscanimated r572 FortifyHit).
     public static final List<String> BUFF_FILES = List.of("iron_skin.epk", "fortifybuff.epk", "fortifybuff.ao");
     public static final List<String> HIT_FILES = List.of("hit_fortify.ao");
+    // Vitality's (T:buffvisuals r172 player_aura_life_regen): EPKFiles2 life_regen.epk and the .ao it attaches,
+    // EPKFiles1 affected_player.epk and the .ao it attaches. Which list is the caster's look is unverified.
+    public static final List<String> AURA_FILES = List.of("life_regen.epk", "aura_in.ao");
+    public static final List<String> AFFECTED_FILES = List.of("affected_player.epk", "affected_player.ao");
+    // The parts that last as long as their buff or aura, in the order they are drawn.
+    public static final List<String> LASTING = List.of(BUFF, AURA, AFFECTED);
+    // The lasting parts drawn on the player herself. Not AFFECTED: affected_player.epk is EPKFiles1 of every player
+    // aura row of T:buffvisuals (r149..r165 and r172 alike), the shared look of a character an aura reaches, while
+    // EPKFiles2 is each aura's own; the game's Life Regen Aura picture (poewiki Life_Regen_Aura_screenshot.png) shows
+    // the red slashes round the caster and no rune circle. It is loaded and logged, and would be drawn on an ally
+    // the aura reaches (the game has none here).
+    public static final List<String> ON_CASTER = List.of(BUFF, AURA);
 
     private static final Map<String, BuffArt> loaded = new LinkedHashMap<>();
     // Test hook: false switches both effects off, for a picture with only the buff icons.
@@ -60,8 +81,9 @@ public final class BuffArt {
             return;
         }
         player = new ParticlePlayer(folder);
-        phases.put(BUFF, player.newPhase());
-        phases.put(HIT, player.newPhase());
+        for (String part : skill.equals(VITALITY) ? List.of(AURA, AFFECTED) : List.of(BUFF, HIT)) {
+            phases.put(part, player.newPhase());
+        }
         for (ParticleFile.Emitter block : file.getBlocks()) {
             if (block.starts().isEmpty()) {
                 given.put(block, "not played: no start line");
@@ -69,15 +91,16 @@ public final class BuffArt {
             }
             ParticleFile.Start start = block.starts().get(0);
             String effect = start.file().substring(start.file().lastIndexOf('/') + 1);
-            String part = BUFF_FILES.contains(effect) ? BUFF : HIT_FILES.contains(effect) ? HIT : null;
+            String part = partOf(effect);
             String line = "`start " + start.time() + " " + start.animation() + " " + start.boneGroup() + " "
                     + start.file() + "`";
-            if (part == null) {
-                given.put(block, "not played: started by " + effect + ", neither a buff nor a hit file: " + line);
+            if (part == null || !phases.containsKey(part)) {
+                given.put(block, "not played: started by " + effect + ", in no part of " + skill + ": " + line);
                 continue;
             }
-            String why = part.equals(BUFF) ? " plays on the player while the buff is up"
-                    : " plays at the player's feet when a hit is taken while Fortified";
+            String why = part.equals(HIT) ? " plays at the player's feet when a hit is taken while Fortified"
+                    : part.equals(BUFF) ? " plays on the player while the buff is up"
+                    : " plays on the player while the aura is on";
             if (!start.animation().equals("-") || !start.boneGroup().equals("-")) {
                 why += "; its animation `" + start.animation() + "` and bone group `" + start.boneGroup()
                         + "` are the effect's own, which the player does not have: given to the " + part
@@ -94,15 +117,23 @@ public final class BuffArt {
         warmUp();
     }
 
+    // The part an effect file's emitters and models belong to (by its file name), or null.
+    public static String partOf(String effect) {
+        return BUFF_FILES.contains(effect) ? BUFF : HIT_FILES.contains(effect) ? HIT
+                : AURA_FILES.contains(effect) ? AURA : AFFECTED_FILES.contains(effect) ? AFFECTED : null;
+    }
+
     // A flat model a buff file attaches, drawn as its pictures for as long as the buff is up: the skinned mesh
     // (`SkinMesh` `skin`, a .sm) of a visited buff .ao whose copy (`<name>.ao.json`, poe_data_tools translate) the
     // skill keeps. Each mesh shape (the .smd's `shape_extents`, translated) lying in one plane is one layer: its
     // bounding square (world units) at its height, drawn flat as the picture of its material (the .sm's
     // `Materials`, in shape order: the picture its BasicColour graph samples, laid as its ForceAdditive /
-    // ForceMultiply graph says, times its Ambient graph's colour). Read from the game's own files kept next to the
-    // particle file; nothing is typed in. Not read: the model's animation (the .amd names it and its length; its
-    // keyframes are packed in the .ast) and the meshes' texture coordinates (the translation gives none that
-    // read): the whole picture spans the square (unverified).
+    // ForceMultiply graph says, times its DarkenTex graph's `scale`). A shape that is a band standing round the
+    // centre (Vitality's aura_in.ao: open cylinders round the feet) is drawn as its ring seen from above (bandLayer).
+    // Read from the game's own files kept next to the particle file; nothing is typed in. Not read: the model's
+    // animation (the .amd names it and its length; its keyframes are packed in the .ast) and the meshes' texture
+    // coordinates (the translation gives none that read): the whole picture spans the square, or wraps once round
+    // the band (unverified).
     public final class Model {
         private final String ao;
         private final String skin;
@@ -120,13 +151,14 @@ public final class BuffArt {
             this.animation = animation;
         }
 
-        // Each layer at the player's feet (x, y): multiplied ones first, then the added light (the file gives no
-        // order; the particle player's rule: the see-through and darkening parts under the light).
-        public void draw(Engine.Canvas canvas, double x, double y) {
+        // Each layer at the player's feet (x, y), `seconds` after the model started: multiplied ones first, then the
+        // added light (the file gives no order; the particle player's rule: the see-through and darkening parts
+        // under the light).
+        public void draw(Engine.Canvas canvas, double x, double y, double seconds) {
             for (int pass = 0; pass < 2; pass++) {
                 for (Layer layer : layers) {
                     if ((layer.blend.getMode() == Engine.ParticleBlend.Mode.ADD) == (pass == 1)) {
-                        layer.draw(canvas, x, y);
+                        layer.draw(canvas, x, y, seconds);
                     }
                 }
             }
@@ -144,6 +176,11 @@ public final class BuffArt {
             return ao;
         }
 
+        // The part it belongs to (BUFF, or Vitality's AURA or AFFECTED), by the .ao that names it.
+        public String getPart() {
+            return partOf(ao);
+        }
+
         public String getSkin() {
             return skin;
         }
@@ -157,11 +194,14 @@ public final class BuffArt {
         }
     }
 
-    // One flat shape of a model: its square (world units: x and y from the centre, z its height, the game's z
-    // pointing down) and its prepared picture and blend.
+    // One shape of a model drawn flat: its square (world units: x and y from the centre, z its height, the game's z
+    // pointing down) and its prepared picture and blend. A band (a ring standing round the centre, bandLayer) is its
+    // ring seen from above in that square (from radius `inner` to half its width), turning `turnsPerSecond` round
+    // the centre (both 0 for a flat square).
     public record Layer(String shape, String material, String picture, double width, double depth, double height,
-                        double[] tint, java.awt.image.BufferedImage image, Engine.ParticleBlend blend) {
-        void draw(Engine.Canvas canvas, double x, double y) {
+                        double[] tint, java.awt.image.BufferedImage image, Engine.ParticleBlend blend,
+                        double turnsPerSecond, double inner) {
+        void draw(Engine.Canvas canvas, double x, double y, double seconds) {
             double scale = ParticlePlayer.PX_PER_WORLD_UNIT;
             // The shared scratch transform and rectangle (drawing is on one thread): nothing made per frame.
             java.awt.geom.AffineTransform place = PLACE;
@@ -169,6 +209,9 @@ public final class BuffArt {
             // Its height above the feet, and the ground's squash (as a flat emitter: ParticlePlayer.FLAT).
             place.translate(x, y - height * scale);
             place.scale(1, ParticlePlayer.FLAT);
+            if (turnsPerSecond != 0) {
+                place.rotate(turnsPerSecond * seconds * 2 * Math.PI);
+            }
             place.translate(-width * scale / 2, -depth * scale / 2);
             place.scale(width * scale / image.getWidth(), depth * scale / image.getHeight());
             WHOLE.setBounds(0, 0, image.getWidth(), image.getHeight());
@@ -185,7 +228,8 @@ public final class BuffArt {
         for (String visited : file.getVisited()) {
             String[] words = visited.split(" ", 2);
             String name = words.length < 2 ? "" : words[1].substring(words[1].lastIndexOf('/') + 1);
-            if (!words[0].equals("ao") || !BUFF_FILES.contains(name)) {
+            String part = partOf(name);
+            if (!words[0].equals("ao") || part == null || !LASTING.contains(part)) {
                 continue;
             }
             String aoText = GameMaterial.readText(folder + name + ".json");
@@ -277,8 +321,11 @@ public final class BuffArt {
                 }
             }
             String materialPath = s < materials.size() ? materials.get(s) : null;
-            if (!GameMaterial.isFlat(box)) {
-                model.log.add("shape " + shapeName + " not drawn: not in one plane " + java.util.Arrays.toString(box));
+            boolean flat = GameMaterial.isFlat(box);
+            double[] ring = flat ? null : band(points, corners, first, Math.min(last, corners.size()), box);
+            if (!flat && ring == null) {
+                model.log.add("shape " + shapeName + " not drawn: not in one plane and not a ring round the centre "
+                        + java.util.Arrays.toString(box));
                 continue;
             }
             GameMaterial mat = GameMaterial.load(folder, materialPath);
@@ -294,28 +341,350 @@ public final class BuffArt {
                         + picture + " not kept beside the file");
                 continue;
             }
-            double[] ambient = mat.value("Ambient", "ambient");
-            double[] tint = ambient == null || ambient.length < 3 ? new double[]{1, 1, 1}
-                    : new double[]{ambient[0], ambient[1], ambient[2]};
+            // The colour: the picture's own, times the material's DarkenTex `scale` (Colouring). Its Ambient graph is a
+            // lighting term (Ambient.fxgraph: AddAmbientLighting at the Lighting_Calc stage), not the colour: not read
+            // here (the game's lighting is out of scope).
+            Colouring colouring = Colouring.of(mat);
+            double[] tint = {colouring.scale, colouring.scale, colouring.scale};
             Engine.ParticleBlend.Mode mode = mat.blendMode();
+            if (ring != null) {
+                Layer band = bandLayer(model, shapeName, materialPath, mat, picture, texture, tint, colouring, mode,
+                        ring);
+                if (band != null) {
+                    model.layers.add(band);
+                }
+                continue;
+            }
             double width = box[1] - box[0];
             double depth = box[3] - box[2];
             // The game's z points down: a shape at z -61 is 61 units above the ground.
             double height = -(box[4] + box[5]) / 2;
-            java.awt.image.BufferedImage image = prepare(texture, tint,
+            java.awt.image.BufferedImage image = prepare(texture, colouring,
                     Math.max(width, depth) * ParticlePlayer.PX_PER_WORLD_UNIT * 2);
             model.layers.add(new Layer(shapeName, materialPath, picture, width, depth, height, tint, image,
-                    new Engine.ParticleBlend(mode, 1, 1)));
+                    new Engine.ParticleBlend(mode, 1, 1), 0, 0));
             model.log.add(String.format(java.util.Locale.ROOT, "shape %s: a flat square %.2f x %.2f units at height "
-                            + "%.3f units (z %.3f..%.3f), material %s (graphs %s): picture %s, laid %s, colour x %s",
+                            + "%.3f units (z %.3f..%.3f), material %s (graphs %s): picture %s, laid %s, colour %s",
                     shapeName, width, depth, height, box[4], box[5], materialPath, mat.graphNames(), picture, mode,
-                    java.util.Arrays.toString(tint)));
+                    colouring));
         }
     }
 
-    // The picture scaled once near twice the size it is drawn at, its colour times `tint`, premultiplied (the
+    // A shape that is a band round the model's centre (its bounding box centred on the origin in x and y, no
+    // corner on the axis): {inner radius, outer radius, height at the inner edge, height at the outer edge}, in
+    // world units (heights up), from its own corners; null for any other shape.
+    private static double[] band(List<double[]> points, List<Integer> corners, int from, int to, double[] box) {
+        double width = box[1] - box[0];
+        double depth = box[3] - box[2];
+        if (Math.abs(box[0] + box[1]) > width / 100 || Math.abs(box[2] + box[3]) > depth / 100) {
+            return null;
+        }
+        double[] inner = null;
+        double[] outer = null;
+        for (int i = from; i < to; i++) {
+            double[] p = points.get(corners.get(i));
+            double r = Math.hypot(p[0], p[1]);
+            if (inner == null || r < Math.hypot(inner[0], inner[1])) {
+                inner = p;
+            }
+            if (outer == null || r > Math.hypot(outer[0], outer[1])) {
+                outer = p;
+            }
+        }
+        if (inner == null || Math.hypot(inner[0], inner[1]) <= 0) {
+            return null;
+        }
+        // The game's z points down.
+        return new double[]{Math.hypot(inner[0], inner[1]), Math.hypot(outer[0], outer[1]), -inner[2], -outer[2]};
+    }
+
+    // A band drawn flat: its ring seen from above, each triangle laid with the mesh's own texture coordinates, at
+    // the mean of its two edges' heights, turning as its material's ScaleMoveUV moves u (UV_move per second, over
+    // UV_tiling, over how far u runs per turn); null (logged) when the mesh's glTF copy is not kept.
+    private Layer bandLayer(Model model, String shapeName, String materialPath, GameMaterial mat, String picture,
+                            java.awt.image.BufferedImage texture, double[] tint, Colouring colouring,
+                            Engine.ParticleBlend.Mode mode, double[] ring) {
+        double inner = ring[0];
+        double outer = ring[1];
+        double[] move = mat.value("ScaleMoveUV", "UV_move");
+        double[] tiling = mat.value("ScaleMoveUV", "UV_tiling");
+        double tileU = tiling == null || tiling.length < 2 ? 1 : tiling[0];
+        double tileV = tiling == null || tiling.length < 2 ? 1 : tiling[1];
+        double height = (ring[2] + ring[3]) / 2;
+        // The mesh's own texture coordinates, from its glTF copy (poe-extract smd_to_gltf.py, which reads them as
+        // half floats from the raw .smd; the poe_data_tools translation garbles them).
+        MeshShape own = MeshShape.read(folder, model.skin, shapeName);
+        if (own == null) {
+            model.log.add("shape " + shapeName + " not drawn: a band round the centre, but no glTF copy of the mesh "
+                    + "is kept beside the file, so its texture coordinates are not known");
+            return null;
+        }
+        // Twice the size it is drawn at, at most the picture's own width.
+        int size = (int) Math.max(8, Math.min(texture.getWidth(), Math.round(outer * 2
+                * ParticlePlayer.PX_PER_WORLD_UNIT * 2)));
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(size, size,
+                java.awt.image.BufferedImage.TYPE_INT_ARGB_PRE);
+        double perRadian = own.uPerRadian();
+        double ownTurns = move == null || move.length < 1 || perRadian == 0 || tileU == 0 ? 0
+                : -move[0] / (tileU * perRadian * 2 * Math.PI);
+        own.bake(image, outer, texture, colouring, tileU, tileV);
+        model.log.add(String.format(java.util.Locale.ROOT, "shape %s: a band round the centre from radius %.2f "
+                        + "(%.2f units up) to %.2f (%.2f units up), drawn flat as its ring seen from above, %.2f units "
+                        + "across at their mean height %.2f units, each of its %d triangles laid with the mesh's own "
+                        + "texture coordinates (%s: u %.3f..%.3f, v %.3f..%.3f; u runs %.3f per turn round the ring, "
+                        + "so the picture repeats %.2f times round it) x UV_tiling %.1f, %.1f; material %s (graphs %s): "
+                        + "picture %s, laid %s, colour %s; turning %.4f turns per second (ScaleMoveUV UV_move %s over "
+                        + "%.3f u per turn)", shapeName, inner, ring[2], outer, ring[3], outer * 2, height,
+                own.triangles(), own.source(), own.uMin(), own.uMax(), own.vMin(), own.vMax(), perRadian * 2 * Math.PI,
+                Math.abs(perRadian * 2 * Math.PI * tileU), tileU, tileV, materialPath, mat.graphNames(), picture,
+                mode, colouring, ownTurns,
+                move == null ? "-" : java.util.Arrays.toString(move), perRadian * 2 * Math.PI));
+        return new Layer(shapeName, materialPath, picture, outer * 2, outer * 2, height, tint, image,
+                new Engine.ParticleBlend(mode, 1, 1), ownTurns, inner);
+    }
+
+    // How a material colours its picture, read once at loading. DarkenTex.fxgraph multiplies the albedo's rgb by its
+    // `scale` (a ConstantPixel into Multiply3 at the Texturing stage); the shader works in linear light, so a picture
+    // given as sRGB (BasicColour's `"srgb": true`) is turned to linear, scaled, and shown back in sRGB (the standard
+    // curve, MoltenStrikeArt.linear / srgb). ForceAlphaTest.fxgraph sets `overriden_blend_mode` AlphaTest: a pixel is
+    // drawn whole or not at all, cut where the particle player cuts AlphaTest (ParticlePlayer.ALPHA_TEST). The 256
+    // values of a channel are worked out once.
+    static final class Colouring {
+        final double scale;
+        final boolean srgb;
+        final boolean alphaTest;
+        private final int[] channel = new int[256];
+
+        private Colouring(double scale, boolean srgb, boolean alphaTest) {
+            this.scale = scale;
+            this.srgb = srgb;
+            this.alphaTest = alphaTest;
+            for (int c = 0; c < 256; c++) {
+                double s = c / 255.0;
+                double out = srgb ? MoltenStrikeArt.srgb(Math.min(1, MoltenStrikeArt.linear(s) * scale))
+                        : Math.min(1, s * scale);
+                channel[c] = (int) Math.round(out * 255);
+            }
+        }
+
+        static Colouring of(GameMaterial mat) {
+            double[] darken = mat.value("DarkenTex", "scale");
+            return new Colouring(darken == null || darken.length < 1 ? 1 : darken[0],
+                    mat.isSrgb("BasicColour", "base_color_texture"), mat.graphNames().contains("ForceAlphaTest"));
+        }
+
+        // A picture's pixel (ARGB, not premultiplied) as the material shows it: 0 where the alpha test cuts it.
+        int apply(int argb) {
+            int alpha = (argb >>> 24) & 255;
+            if (alphaTest) {
+                alpha = alpha >= ParticlePlayer.ALPHA_TEST * 255 ? 255 : 0;
+            }
+            if (alpha == 0) {
+                return 0;
+            }
+            return (alpha << 24) | (channel[(argb >> 16) & 255] << 16) | (channel[(argb >> 8) & 255] << 8)
+                    | channel[argb & 255];
+        }
+
+        @Override
+        public String toString() {
+            return String.format(java.util.Locale.ROOT, "x DarkenTex %.4f (%s)%s", scale,
+                    srgb ? "in linear light: the picture is sRGB" : "on the picture's values",
+                    alphaTest ? ", cut by ForceAlphaTest at alpha " + ParticlePlayer.ALPHA_TEST : "");
+        }
+    }
+
+    // One shape of a mesh as its glTF copy holds it (`<skin name>.gltf` and its .bin, written by poe-extract's
+    // smd_to_gltf.py from the game's .smd: positions in world units, as the .smd; texture coordinates decoded from the
+    // raw .smd's half floats, which the poe_data_tools translation garbles), or null when not kept.
+    record MeshShape(String source, float[] positions, float[] uvs, int[] corners) {
+        static MeshShape read(String folder, String skin, String shape) {
+            if (skin == null) {
+                return null;
+            }
+            String name = GameMaterial.fileName(skin).replaceAll("\\.sm$", "");
+            String text = GameMaterial.readText(folder + name + ".gltf");
+            if (text == null) {
+                return null;
+            }
+            Map<String, Object> gltf = GameMaterial.cast((Map<?, ?>) GameMaterial.Json.parse(text));
+            List<Object> buffers = GameMaterial.list(gltf.get("buffers"));
+            if (buffers.isEmpty()) {
+                return null;
+            }
+            String uri = String.valueOf(GameMaterial.cast((Map<?, ?>) buffers.get(0)).get("uri"));
+            byte[] bytes;
+            try (java.io.InputStream stream = BuffArt.class.getClassLoader().getResourceAsStream(folder + uri)) {
+                if (stream == null) {
+                    return null;
+                }
+                bytes = stream.readAllBytes();
+            } catch (java.io.IOException e) {
+                throw new RuntimeException("Unable to read " + folder + uri, e);
+            }
+            java.nio.ByteBuffer data = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            for (Object each : GameMaterial.list(gltf.get("meshes"))) {
+                Map<String, Object> mesh = GameMaterial.cast((Map<?, ?>) each);
+                if (!shape.equals(mesh.get("name"))) {
+                    continue;
+                }
+                Map<String, Object> primitive = GameMaterial.cast((Map<?, ?>) GameMaterial.list(mesh.get("primitives"))
+                        .get(0));
+                Map<String, Object> attributes = GameMaterial.cast((Map<?, ?>) primitive.get("attributes"));
+                float[] positions = floats(gltf, data, ((Double) attributes.get("POSITION")).intValue());
+                float[] uvs = attributes.get("TEXCOORD_0") instanceof Double uv ? floats(gltf, data, uv.intValue())
+                        : null;
+                int[] corners = shorts(gltf, data, ((Double) primitive.get("indices")).intValue());
+                return uvs == null ? null : new MeshShape(name + ".gltf", positions, uvs, corners);
+            }
+            return null;
+        }
+
+        private static Map<String, Object> accessor(Map<String, Object> gltf, int index, java.nio.ByteBuffer data,
+                                                    int[] place) {
+            Map<String, Object> accessor = GameMaterial.cast((Map<?, ?>) GameMaterial.list(gltf.get("accessors"))
+                    .get(index));
+            Map<String, Object> view = GameMaterial.cast((Map<?, ?>) GameMaterial.list(gltf.get("bufferViews"))
+                    .get(((Double) accessor.get("bufferView")).intValue()));
+            place[0] = view.get("byteOffset") instanceof Double offset ? offset.intValue() : 0;
+            place[1] = ((Double) accessor.get("count")).intValue();
+            return accessor;
+        }
+
+        // A float accessor's values (VEC2 or VEC3, packed).
+        private static float[] floats(Map<String, Object> gltf, java.nio.ByteBuffer data, int index) {
+            int[] place = new int[2];
+            Map<String, Object> accessor = accessor(gltf, index, data, place);
+            int width = "VEC3".equals(accessor.get("type")) ? 3 : 2;
+            float[] out = new float[place[1] * width];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = data.getFloat(place[0] + 4 * i);
+            }
+            return out;
+        }
+
+        // An unsigned short index accessor's values.
+        private static int[] shorts(Map<String, Object> gltf, java.nio.ByteBuffer data, int index) {
+            int[] place = new int[2];
+            accessor(gltf, index, data, place);
+            int[] out = new int[place[1]];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = data.getShort(place[0] + 2 * i) & 0xFFFF;
+            }
+            return out;
+        }
+
+        int triangles() {
+            return corners.length / 3;
+        }
+
+        double uMin() {
+            return range(0)[0];
+        }
+
+        double uMax() {
+            return range(0)[1];
+        }
+
+        double vMin() {
+            return range(1)[0];
+        }
+
+        double vMax() {
+            return range(1)[1];
+        }
+
+        private double[] range(int c) {
+            double[] r = {Double.MAX_VALUE, -Double.MAX_VALUE};
+            for (int i = c; i < uvs.length; i += 2) {
+                r[0] = Math.min(r[0], uvs[i]);
+                r[1] = Math.max(r[1], uvs[i]);
+            }
+            return r;
+        }
+
+        // How far u moves per radian round the centre along the shape's edges (the median over its edges, signed,
+        // so a seam where u jumps back does not count): a cylinder's u runs with the angle.
+        double uPerRadian() {
+            List<Double> rates = new ArrayList<>();
+            for (int t = 0; t + 2 < corners.length; t += 3) {
+                for (int e = 0; e < 3; e++) {
+                    int a = corners[t + e];
+                    int b = corners[t + (e + 1) % 3];
+                    double angle = Math.atan2(positions[3 * b + 1], positions[3 * b])
+                            - Math.atan2(positions[3 * a + 1], positions[3 * a]);
+                    angle = Math.IEEEremainder(angle, 2 * Math.PI);
+                    if (Math.abs(angle) > 1e-6) {
+                        rates.add((uvs[2 * b] - uvs[2 * a]) / angle);
+                    }
+                }
+            }
+            if (rates.isEmpty()) {
+                return 0;
+            }
+            java.util.Collections.sort(rates);
+            return rates.get(rates.size() / 2);
+        }
+
+        // Lays each triangle flat on `image` (a square from -outer to +outer world units, seen from above), its
+        // pixels sampled from `texture` at the triangle's own coordinates x tiling (repeating), coloured as the
+        // material says, premultiplied; where two walls overlap the stronger alpha is kept.
+        void bake(java.awt.image.BufferedImage image, double outer, java.awt.image.BufferedImage texture,
+                  Colouring colouring, double tileU, double tileV) {
+            int size = image.getWidth();
+            int w = texture.getWidth();
+            int h = texture.getHeight();
+            double perUnit = size / (2 * outer);
+            for (int t = 0; t + 2 < corners.length; t += 3) {
+                double[] x = new double[3];
+                double[] y = new double[3];
+                for (int k = 0; k < 3; k++) {
+                    x[k] = (positions[3 * corners[t + k]] + outer) * perUnit;
+                    y[k] = (positions[3 * corners[t + k] + 1] + outer) * perUnit;
+                }
+                double area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
+                if (Math.abs(area) < 1e-9) {
+                    continue;
+                }
+                int left = Math.max(0, (int) Math.floor(Math.min(x[0], Math.min(x[1], x[2]))));
+                int right = Math.min(size - 1, (int) Math.ceil(Math.max(x[0], Math.max(x[1], x[2]))));
+                int top = Math.max(0, (int) Math.floor(Math.min(y[0], Math.min(y[1], y[2]))));
+                int bottom = Math.min(size - 1, (int) Math.ceil(Math.max(y[0], Math.max(y[1], y[2]))));
+                for (int py = top; py <= bottom; py++) {
+                    for (int px = left; px <= right; px++) {
+                        double cx = px + 0.5;
+                        double cy = py + 0.5;
+                        double b1 = ((cx - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (cy - y[0])) / area;
+                        double b2 = ((x[1] - x[0]) * (cy - y[0]) - (cx - x[0]) * (y[1] - y[0])) / area;
+                        double b0 = 1 - b1 - b2;
+                        if (b0 < 0 || b1 < 0 || b2 < 0) {
+                            continue;
+                        }
+                        double u = 0;
+                        double v = 0;
+                        double[] weights = {b0, b1, b2};
+                        for (int k = 0; k < 3; k++) {
+                            u += weights[k] * uvs[2 * corners[t + k]];
+                            v += weights[k] * uvs[2 * corners[t + k] + 1];
+                        }
+                        u *= tileU;
+                        v *= tileV;
+                        int tx = Math.min(w - 1, (int) ((u - Math.floor(u)) * w));
+                        int ty = Math.min(h - 1, (int) ((v - Math.floor(v)) * h));
+                        int argb = colouring.apply(texture.getRGB(tx, ty));
+                        if ((argb >>> 24) <= (image.getRGB(px, py) >>> 24)) {
+                            continue;
+                        }
+                        image.setRGB(px, py, argb);
+                    }
+                }
+            }
+        }
+    }
+
+    // The picture scaled once near twice the size it is drawn at, coloured as its material says, premultiplied (the
     // screen's blend works on premultiplied colour, as the particle pictures).
-    private static java.awt.image.BufferedImage prepare(java.awt.image.BufferedImage texture, double[] tint,
+    private static java.awt.image.BufferedImage prepare(java.awt.image.BufferedImage texture, Colouring colouring,
                                                         double side) {
         int size = (int) Math.max(8, Math.min(Math.max(texture.getWidth(), texture.getHeight()), Math.round(side)));
         java.awt.image.BufferedImage scaled = Engine.ImageLoader.scaled(texture, size, size);
@@ -323,11 +692,7 @@ public final class BuffArt {
                 java.awt.image.BufferedImage.TYPE_INT_ARGB_PRE);
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {
-                int argb = scaled.getRGB(x, y);
-                int r = (int) Math.round(Math.min(255, ((argb >> 16) & 255) * tint[0]));
-                int g = (int) Math.round(Math.min(255, ((argb >> 8) & 255) * tint[1]));
-                int b = (int) Math.round(Math.min(255, (argb & 255) * tint[2]));
-                out.setRGB(x, y, (argb & 0xFF000000) | (r << 16) | (g << 8) | b);
+                out.setRGB(x, y, colouring.apply(scaled.getRGB(x, y)));
             }
         }
         return out;
@@ -368,13 +733,14 @@ public final class BuffArt {
         g.translate(side / 2.0 - x, side / 2.0 - y);
         Engine.Canvas canvas = new Engine.Canvas(g, probe);
         if (withModels) {
-            drawModels(canvas, x, y);
+            drawModels(canvas, x, y, play == null ? 0 : play.getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
         }
         if (play != null) {
             play.draw(canvas, true);
             play.draw(canvas, false);
         }
         g.dispose();
+        lastProbe = probe;
         int lit = 0;
         double far = 0;
         for (int py = 0; py < side; py++) {
@@ -398,8 +764,10 @@ public final class BuffArt {
 
     // Whether the buff part draws anything: a particle emitter or a model layer.
     public boolean drawsBuff() {
-        if (!phases.get(BUFF).getSources().isEmpty()) {
-            return true;
+        for (String part : LASTING) {
+            if (phases.containsKey(part) && !phases.get(part).getSources().isEmpty()) {
+                return true;
+            }
         }
         for (Model model : models) {
             if (!model.layers.isEmpty()) {
@@ -409,10 +777,25 @@ public final class BuffArt {
         return false;
     }
 
-    // The models drawn at the player's feet (x, y) (under the creatures: they lie flat).
+    // Test hook: the probe picture measure() drew last (its centre is the point measured).
+    private java.awt.image.BufferedImage lastProbe;
+
+    public java.awt.image.BufferedImage getLastProbe() {
+        return lastProbe;
+    }
+
+    // The models drawn at the player's feet (x, y) (under the creatures: they lie flat), as they are at their start.
     public void drawModels(Engine.Canvas canvas, double x, double y) {
+        drawModels(canvas, x, y, 0);
+    }
+
+    // The same `seconds` after they started (a band turns as its material says). Only the parts the player shows on
+    // herself (ON_CASTER): an aura's AFFECTED model is the look of the characters it reaches.
+    public void drawModels(Engine.Canvas canvas, double x, double y, double seconds) {
         for (Model model : models) {
-            model.draw(canvas, x, y);
+            if (ON_CASTER.contains(model.getPart())) {
+                model.draw(canvas, x, y, seconds);
+            }
         }
     }
 
@@ -483,13 +866,29 @@ public final class BuffArt {
         return play;
     }
 
+    // Vitality: a play of each of its lasting parts (AURA, AFFECTED) at the player's feet, for an aura on since
+    // this update. An aura has no end of its own until it is switched off, so its parent length is unbounded: an
+    // emitter scaled to its parent (`scale_duration_to_parent 1`) repeats until the play is stopped. The caller
+    // moves the plays with the player and stops them on the update the aura goes off.
+    public List<ParticlePlayer.Play> startAura(double x, double y, long seed) {
+        List<ParticlePlayer.Play> plays = new ArrayList<>();
+        for (String part : List.of(AURA, AFFECTED)) {
+            if (phases.containsKey(part)) {
+                ParticlePlayer.Play play = phases.get(part).play(x, y, 0, seed + plays.size());
+                play.setParentDuration(Double.MAX_VALUE);
+                plays.add(play);
+            }
+        }
+        return plays;
+    }
+
     public ParticlePlayer.Play startHit(double x, double y, long seed) {
         return phases.get(HIT).play(x, y, 0, seed);
     }
 
     // Whether the hit part has anything to play.
     public boolean playsHit() {
-        return plays() && !phases.get(HIT).getSources().isEmpty();
+        return plays() && phases.containsKey(HIT) && !phases.get(HIT).getSources().isEmpty();
     }
 
     // Test hooks: the skill, its file and folder, a part's phase, the part each block was given, what could not be
