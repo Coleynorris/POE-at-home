@@ -44,15 +44,10 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
      write throwaway Python scripts to run: use the scripts above, or add a cut you need to
      the Java code or a capture scenario.
 4. Review feedback from the last attempt: `{{FEEDBACK}}`. When it lists bugs or fixes,
-   fix them before anything else: every reviewer has to pass the feature. The feedback
-   comes in priority order:
-   1. **DeepSeek's instructions** to match the real game: do them first, in order.
-   2. **Why Antigravity and Copilot failed it**: compare each point with DeepSeek's
-      instructions. Fix it too when it doesn't conflict. When it conflicts on how the
-      feature should look or behave, follow DeepSeek. A crash, a logic error, a number
-      that doesn't match the game data, or something the spec asks for is never a
-      conflict: always fix those.
-   In your summary, list every point of part 2 as fixed, or not fixed and why.
+   fix them before anything else: every reviewer has to pass the feature. Fix the points
+   in the order the feedback gives them. A crash, a logic error, a number that doesn't
+   match the game data, or something the spec asks for always gets fixed. In your summary,
+   list every point as fixed, or not fixed and why.
 5. Read the code you're changing, and follow its style: plain Java, short comments that
    explain why, and names in plain English.
 
@@ -83,6 +78,26 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
   capture, log and note under `{{SCRATCH}}` (subfolders are fine), never anywhere else:
   the reviewers only look there.
 
+## Check it as the reviewers will, before you finish
+Three reviewers judge your last capture, and one failed point sends the feature back for a
+whole new attempt. Most rejections so far were things visible in the implementer's own
+screenshots. So, on your final build and capture:
+- **Look (claude-look):** for each screenshot the spec names, is the thing it shows clearly
+  visible at that moment and recognisable next to the reference's description of the real
+  game (right colour, size, place on screen, timing)? A faint smear, an effect hidden under
+  another, one drawn at the wrong moment or at the wrong spot, or an old placeholder still
+  showing fails. If it is too faint to judge at a glance, it fails.
+- **Data (claude-data):** every number comes from a table row or game file you name;
+  nothing is invented or "tuned" to look better.
+- **Code (claude-code):** no new work or new objects every frame, no leftover test code,
+  scenarios end cleanly.
+- Go through the acceptance criteria one by one and name the screenshot or `notes.txt`
+  line that shows each. Fix any you can't name before you finish.
+- An acceptance criterion that the game data itself makes impossible (say a particle cap
+  below what the file's own rates give): don't bend the data to meet it. Put the arithmetic
+  that shows why at the top of your summary under **Spec problems**, and log the measured
+  value in `notes.txt`.
+
 ## Don't
 - Don't commit, branch, push, or run any other git command that changes something. The
   loop commits after the reviews.
@@ -96,5 +111,8 @@ Write `{{SUMMARY}}` (Markdown, short):
 - what you changed, file by file;
 - every number or rule you used, with its source (URL or game file);
 - which screenshot shows each acceptance criterion;
+- don't retype measured values (timings, counts, sizes) in the summary: point to the
+  `notes.txt` line instead. The loop captures again after you, and its timings differ by a
+  few ms from yours, so a number copied by hand reads as a mismatch;
 - what you couldn't do, or did differently from the spec, and why.
 Then stop.

@@ -37,6 +37,56 @@ public final class ParticleFile {
             // `raw <name> <value>`: a field the exporter did not read, counted on its own
             "raw");
 
+    // A newer .pet's / .trl's fields kept as `raw` graphs -> the curve each is (Emitter.readGraphFields): the
+    // exporter's own names (export_particles.py PET_KEYS, TRAIL_KEYS).
+    private static final Map<String, String> PET_GRAPH_CURVES = Map.of("particles_per_second", "rate",
+            "velocity_along", "speed", "velocity_up", "speed_up", "scatter_cone_size", "spread",
+            "up_acceleration_graph", "gravity", "scale", "size", "rotation_speed", "rotation_speed",
+            "stretch", "stretch", "emit_scale", "emit_scale");
+    private static final Map<String, String> TRAIL_GRAPH_CURVES = Map.of("scale", "size", "emit_scale", "emit_scale");
+
+    // One field in the graph form `<n> <time> <value> <interpolation> ...` as a curve of one value, its times
+    // divided by `timeScale`; null when the text is not that form.
+    static Curve graphCurve(String text, double timeScale) {
+        String[] words = text.trim().split("\\s+");
+        int count;
+        try {
+            count = Integer.parseInt(words[0]);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (count < 1 || words.length != 1 + 3 * count) {
+            return null;
+        }
+        Curve curve = new Curve();
+        try {
+            for (int k = 0; k < count; k++) {
+                curve.add(Double.parseDouble(words[1 + 3 * k]) / timeScale,
+                        new double[]{Double.parseDouble(words[2 + 3 * k])}, words[3 + 3 * k].equals("Smooth"));
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return curve;
+    }
+
+    // Three one-value curves (red, green, blue) as one colour curve: a key point at each time any of them has
+    // one, each channel read there; eased when the channel holding that key is.
+    static Curve joined(Curve r, Curve g, Curve b) {
+        java.util.TreeMap<Double, Boolean> times = new java.util.TreeMap<>();
+        for (Curve channel : new Curve[]{r, g, b}) {
+            for (int i = 0; i < channel.points.size(); i++) {
+                times.merge(channel.points.get(i)[0], channel.smooth.get(i), Boolean::logicalOr);
+            }
+        }
+        Curve colour = new Curve();
+        for (Map.Entry<Double, Boolean> time : times.entrySet()) {
+            double t = time.getKey();
+            colour.add(t, new double[]{r.at(t), g.at(t), b.at(t)}, time.getValue());
+        }
+        return colour;
+    }
+
     // A curve: key points (time 0..1, one or more values), each reached from the one before by a straight line
     // (`Linear`) or an eased one (`Smooth`: smoothstep, an assumption; the file names the word, not the shape).
     public static final class Curve {
@@ -430,6 +480,82 @@ public final class ParticleFile {
             return starts.isEmpty() ? 0 : starts.get(0).time();
         }
 
+        // The `raw` fields read as curves (readGraphFields), each as "<field> -> <curve> (<n> points)", for the notes.
+        public List<String> readFromRaw() {
+            return fromRaw;
+        }
+
+        private final List<String> fromRaw = new ArrayList<>();
+
+        // A newer .pet / .trl (Flamewood's, spec 097) whose curves the exporter could not parse keeps them as
+        // `raw <field> <n> <time> <value> <interpolation> ...` (n key points, the file's own graph form). Each is read
+        // here as the curve the exporter's own name map gives that field (export_particles.py PET_KEYS and
+        // TRAIL_KEYS), only when the block has no such curve already: the files the exporter did read stay as they
+        // are. A colour is `raw colour` (or `raw emit_colour`) and the four lines after it, red, green, blue and
+        // alpha; a trail's is four lines `raw color_r` ... `raw color_a` (`emit_color_*` over the emitter's life).
+        // A trail's own curves count time in seconds of its segment's life and are divided by its `lifetime`, as the
+        // exporter does for the newer trails it reads. A `Flat` key is read as Linear (unverified).
+        private void readGraphFields() {
+            List<String> raws = all("raw");
+            Map<String, String> names = isTrail() ? TRAIL_GRAPH_CURVES : PET_GRAPH_CURVES;
+            double lifeScale = isTrail() ? Math.max(1e-9, number("lifetime", 1)) : 1;
+            Map<String, Curve> channels = new LinkedHashMap<>();
+            for (int i = 0; i < raws.size(); i++) {
+                String[] words = raws.get(i).trim().split("\\s+", 2);
+                String field = words[0];
+                String graph = words.length > 1 ? words[1] : "";
+                if (!isTrail() && (field.equals("colour") || field.equals("emit_colour")) && graph.isEmpty()
+                        && i + 4 < raws.size()) {
+                    Curve[] rgba = new Curve[4];
+                    for (int c = 0; c < 4; c++) {
+                        rgba[c] = graphCurve(raws.get(i + 1 + c), 1);
+                    }
+                    if (rgba[0] != null && rgba[1] != null && rgba[2] != null && rgba[3] != null) {
+                        String prefix = field.equals("emit_colour") ? "emit_" : "";
+                        putFromRaw(field + " (4 lines)", prefix + "colour", joined(rgba[0], rgba[1], rgba[2]));
+                        putFromRaw(field + " (4 lines)", prefix + "alpha", rgba[3]);
+                        i += 4;
+                    }
+                    continue;
+                }
+                if (isTrail() && field.matches("(emit_)?color_[rgba]")) {
+                    Curve curve = graphCurve(graph, field.startsWith("emit_") ? 1 : lifeScale);
+                    if (curve != null) {
+                        channels.put(field, curve);
+                    }
+                    continue;
+                }
+                String key = names.get(field);
+                if (key != null) {
+                    // A trail's per-life curve is in seconds; its emit_* curve runs over the emitter's life (0..1).
+                    Curve curve = graphCurve(graph, key.startsWith("emit_") ? 1 : lifeScale);
+                    if (curve != null) {
+                        putFromRaw(field, key, curve);
+                    }
+                }
+            }
+            for (String prefix : new String[]{"", "emit_"}) {
+                Curve r = channels.get(prefix + "color_r");
+                Curve g = channels.get(prefix + "color_g");
+                Curve b = channels.get(prefix + "color_b");
+                Curve a = channels.get(prefix + "color_a");
+                if (r != null && g != null && b != null) {
+                    putFromRaw(prefix + "color_r/g/b", prefix + "colour", joined(r, g, b));
+                }
+                if (a != null) {
+                    putFromRaw(prefix + "color_a", prefix + "alpha", a);
+                }
+            }
+        }
+
+        private void putFromRaw(String field, String key, Curve curve) {
+            if (curves.containsKey(key)) {
+                return;
+            }
+            curves.put(key, curve);
+            fromRaw.add(field + " -> " + key + " (" + curve.size() + " points)");
+        }
+
         // Particles it gives: its rate (mean over the emitter's life) times its duration.
         public double particlesExact() {
             return curve("rate", 0).mean() * emitterDuration();
@@ -497,6 +623,7 @@ public final class ParticleFile {
         }
         if (key.equals("end")) {
             if (current != null) {
+                current.readGraphFields();
                 (current.isTrail() ? trails : emitters).add(current);
             }
             current = null;

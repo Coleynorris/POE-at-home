@@ -841,6 +841,8 @@ public final class ParticlePlayer {
         private String ringName;
         // Births one particle at its start when its rate x emitter_duration rounds to none (setAtLeastOne).
         private boolean atLeastOne;
+        // The colour the caller read from the material, used in place of the file's tint (null: the file's).
+        private final double[] tintOverride;
 
         Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
                double[] sceneLight, boolean follow) {
@@ -849,6 +851,14 @@ public final class ParticlePlayer {
 
         Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
                double[] sceneLight, boolean follow, MeshPainter painter) {
+            this(block, phase, height, gain, scale, sceneLight, follow, painter, null);
+        }
+
+        // `tint`: the material's colour as the caller read it from the material (Phase.add), for a block whose file
+        // gives none; null: the file's tint (or white).
+        Source(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
+               double[] sceneLight, boolean follow, MeshPainter painter, double[] tint) {
+            this.tintOverride = tint == null ? null : tint.clone();
             this.painter = painter;
             this.block = block;
             this.phase = phase;
@@ -951,7 +961,7 @@ public final class ParticlePlayer {
                     }
                 }
             }
-            double[] tint = block.tint();
+            double[] tint = getTint();
             if (tint == null) {
                 tint = new double[]{1, 1, 1};
             }
@@ -1306,6 +1316,12 @@ public final class ParticlePlayer {
             return painter != null;
         }
 
+        // The colour its pictures are multiplied by: the caller's (read from the material), else the file's tint;
+        // null when neither gives one (white).
+        public double[] getTint() {
+            return tintOverride != null ? tintOverride.clone() : block.tint();
+        }
+
         // A mesh emitter's picture at its largest size (px): {width, height, farthest pixel from the mesh origin};
         // null for a picture emitter.
         public double[] getMeshDrawnSize() {
@@ -1468,6 +1484,12 @@ public final class ParticlePlayer {
         // missing. `sceneLight`, `follow`: see Source (null, false: none).
         public void add(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
                         double[] sceneLight, boolean follow) {
+            add(block, phase, height, gain, scale, sceneLight, follow, null);
+        }
+
+        // The same with the material's colour the caller read (`tint`, in place of the file's; null: the file's).
+        public void add(ParticleFile.Emitter block, String phase, double height, double gain, double scale,
+                        double[] sceneLight, boolean follow, double[] tint) {
             // A mesh emitter on a flat mesh (an octagon lying on the ground: its bounding box 0 high, read from the
             // skill's copy of the mesh) is the same shape as its flat picture, and plays as one.
             String mesh = block.text("mesh", null);
@@ -1478,7 +1500,7 @@ public final class ParticlePlayer {
                 notDrawn.put(block, block.unread().get(0));
                 return;
             }
-            Source source = new Source(block, phase, height, gain, scale, sceneLight, follow);
+            Source source = new Source(block, phase, height, gain, scale, sceneLight, follow, null, tint);
             if (flatMesh) {
                 source.flatMesh = mesh;
             }
@@ -1723,6 +1745,8 @@ public final class ParticlePlayer {
         private int updates;
         // The rig's distances times this (setPathScale; 1: the rig's own).
         private double pathScale = 1;
+        // The particle drawStill lays at the head (kept: nothing made per frame).
+        private final Live still = new Live();
 
         Play(Phase phase, double x, double y, double angle, long seed) {
             this.phase = phase;
@@ -1847,6 +1871,19 @@ public final class ParticlePlayer {
             return count;
         }
 
+        // Test hook: how long a trail is drawn now (px along its points, as drawn: each point's height taken off).
+        public double trailLength(Source source) {
+            int s = phase.sources.indexOf(source);
+            List<TrailPoint> points = s < 0 ? null : trails.get(s);
+            double length = 0;
+            for (int i = 0; points != null && i + 1 < points.size(); i++) {
+                TrailPoint a = points.get(i);
+                TrailPoint b = points.get(i + 1);
+                length += Math.hypot(b.x - a.x, (b.y - b.up) - (a.y - a.up));
+            }
+            return length;
+        }
+
         public int countTrailPoints() {
             int count = 0;
             for (List<TrailPoint> points : trails) {
@@ -1859,7 +1896,7 @@ public final class ParticlePlayer {
         // colour curve's brightest channel there (x tint x gain), and the two multiplied (the light it adds).
         public String describeAlive(Source source) {
             StringBuilder text = new StringBuilder();
-            double[] tint = source.block.tint();
+            double[] tint = source.getTint();
             double tintTop = tint == null ? 1 : Math.max(tint[0], Math.max(tint[1], tint[2]));
             for (Live p : particles) {
                 if (p.source != source) {
@@ -2113,6 +2150,28 @@ public final class ParticlePlayer {
             }
         }
 
+        // One picture of a source at the play's head as it is born (its alpha and colour at the start of its life,
+        // unturned), `sizeUnits` across (world units; 0 or less: its own size at birth), its flip-book frames run
+        // once per lifetime while the play goes on: a stand-in for a part the player cannot draw that rides on the
+        // head (Flamewood's bolt body, a 3D model). Uses the source's prepared pictures and one kept particle, so
+        // nothing is made per frame.
+        public void drawStill(Canvas canvas, Source source, double sizeUnits) {
+            int frames = source.frames.length;
+            still.source = source;
+            still.bornX = x;
+            still.bornY = y;
+            still.up = source.height;
+            still.lifetime = source.lifetime;
+            still.sizeRoll = sizeUnits > 0 ? sizeUnits / Math.max(1e-9, source.emitScale.at(0)) - source.size.at(0) : 0;
+            still.frame = frames > 1 ? (int) (updates * SECONDS_PER_UPDATE / source.lifetime * frames) % frames : 0;
+            canvas.beginBlended();
+            try {
+                drawParticle(canvas, still);
+            } finally {
+                canvas.endBlended();
+            }
+        }
+
         private void drawParticle(Canvas canvas, Live p) {
             Source s = p.source;
             double share = Math.min(1, p.age / p.lifetime);
@@ -2123,7 +2182,9 @@ public final class ParticlePlayer {
             }
             double length = size * s.stretch.at(share);
             Measured m = measured.get(s);
-            m.largestDrawn = Math.max(m.largestDrawn, Math.max(size, length));
+            if (m != null && p != still) {
+                m.largestDrawn = Math.max(m.largestDrawn, Math.max(size, length));
+            }
             double screenX = p.bornX + p.outX;
             double screenY = p.bornY + p.outY * FLAT - p.up;
             if (s.painter != null) {

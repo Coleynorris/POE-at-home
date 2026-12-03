@@ -53,7 +53,9 @@ public final class MeshPicture {
             }
             double[] p = {(Double) pos.get(0), (Double) pos.get(1), (Double) pos.get(2)};
             mesh.points.add(p);
-            mesh.uvs.add(uv.size() == 2 ? new double[]{(Double) uv.get(0), (Double) uv.get(1)} : new double[2]);
+            // A mesh whose translation gives no texture coordinates (null) gets 0, 0.
+            mesh.uvs.add(uv.size() == 2 && uv.get(0) instanceof Double u && uv.get(1) instanceof Double w
+                    ? new double[]{u, w} : new double[2]);
             for (int c = 0; c < 3; c++) {
                 mesh.box[2 * c] = Math.min(mesh.box[2 * c], p[c]);
                 mesh.box[2 * c + 1] = Math.max(mesh.box[2 * c + 1], p[c]);
@@ -188,6 +190,23 @@ public final class MeshPicture {
             }
         }
         return new double[]{near, far, widest};
+    }
+
+    // Round the origin in the mesh's own flat plane (its two widest axes: a ring built standing in x and z gives
+    // those): {nearest distance, farthest distance (world units)} of its vertices, and the two axes.
+    public double[] flatRadialRange() {
+        double[] extent = {box[1] - box[0], box[3] - box[2], box[5] - box[4]};
+        int thin = extent[0] <= extent[1] && extent[0] <= extent[2] ? 0 : extent[1] <= extent[2] ? 1 : 2;
+        int a = thin == 0 ? 1 : 0;
+        int b = thin == 2 ? 1 : 2;
+        double near = Double.MAX_VALUE;
+        double far = 0;
+        for (double[] p : points) {
+            double r = Math.hypot(p[a], p[b]);
+            near = Math.min(near, r);
+            far = Math.max(far, r);
+        }
+        return new double[]{near, far, a, b};
     }
 
     public String describe() {

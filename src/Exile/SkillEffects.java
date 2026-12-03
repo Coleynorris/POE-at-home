@@ -15,9 +15,9 @@ import java.util.function.Consumer;
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
 // magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's, Shield Crush's and the
-// warcries' effects, Steelskin's and Fortify's buffs, and Melee Splash's splash, are played from the game's own particle
-// files (FireballArt, MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, ShieldCrushArt, WarcryArt, BuffArt,
-// MeleeSplashArt); the others keep placeholder
+// warcries' effects, Steelskin's and Fortify's buffs, Melee Splash's splash and Flamewood's Avenging Flame are played
+// from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt, ShieldChargeArt, ShieldCrushArt,
+// WarcryArt, BuffArt, MeleeSplashArt, FlamewoodArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
@@ -254,21 +254,18 @@ public class SkillEffects {
 
     // Flamewood Support's Avenging Flame: a ball of fire lobbed from the totem's head high into the air,
     // landing on the point the attacker stood on at launch after GemType.FLAMEWOOD_FLIGHT_MILLIS (500 ms,
-    // not in the tables), where it burns every living monster within its radius. Placeholder look
-    // until F17: the ball with a trail, a faint mark where it will land, then a fire burst with a
-    // bright ring at the real radius.
+    // not in the tables), where it burns every living monster within its radius. Its look is the game's
+    // (FlamewoodArt, spec 097): the surge at the totem's feet, the flight riding on the bolt along this arc (with
+    // a fire head standing in for the bolt's body), the impact and one round of the aura's ground ring where it
+    // lands. The arc's height and the launch height
+    // over the totem's head are the build's (spec 061), not the game's.
     public static final int FLAME_FLIGHT_UPDATES = GemType.FLAMEWOOD_FLIGHT_MILLIS * 60 / 1000;
-    private static final double FLAME_ARC_HEIGHT = 220;
-    private static final int FLAME_LAUNCH_HEIGHT = 120;
-    private static final int FLAME_SIZE = 40;
-    private static final int FLAME_GLOW_SIZE = 66;
-    private static final int FLAME_RING_UPDATES = 20;
-    private static final Color[] FLAME_COLOURS = {new Color(255, 250, 210), new Color(255, 200, 70),
-            new Color(255, 110, 15), new Color(200, 40, 0)};
-    private static final float[] FLAME_STOPS = {0f, 0.35f, 0.75f, 1f};
+    public static final double FLAME_ARC_HEIGHT = 220;
+    public static final int FLAME_LAUNCH_HEIGHT = 120;
 
     // One bolt: where it leaves and lands, its radius and fire damage, the totem it came from, the
-    // monster that set it off, and (filled in when it lands) each monster it burned with the life lost.
+    // monster that set it off, and (filled in when it lands) each monster it burned with the life lost; its
+    // effect's plays (null without the art, or with it switched off).
     public static final class AvengingFlame {
         private final double fromX;
         private final double fromY;
@@ -281,6 +278,10 @@ public class SkillEffects {
         private int updatesLeft = FLAME_FLIGHT_UPDATES;
         private final List<Monster> burned = new ArrayList<>();
         private final List<Double> lifeLost = new ArrayList<>();
+        private ParticlePlayer.Play surge;
+        private ParticlePlayer.Play flight;
+        private ParticlePlayer.Play impact;
+        private ParticlePlayer.Play aura;
 
         AvengingFlame(double fromX, double fromY, double toX, double toY, double radius, double fireDamage,
                       Totem totem, Monster attacker) {
@@ -330,49 +331,134 @@ public class SkillEffects {
             return lifeLost;
         }
 
-        private double progress() {
+        public double progress() {
             return 1 - (double) updatesLeft / FLAME_FLIGHT_UPDATES;
         }
 
         // Where it is drawn at a share of its flight: from over the totem's head down to the ground,
         // lifted by a high arc.
-        private double[] at(double t) {
+        public double[] at(double t) {
             return new double[]{fromX + (toX - fromX) * t,
                     fromY - FLAME_LAUNCH_HEIGHT * (1 - t) + (toY - fromY) * t - FLAME_ARC_HEIGHT * 4 * t * (1 - t)};
         }
-    }
 
-    private record FlameRing(double x, double y, double radius, int[] left) {
+        // Its effect's plays: the surge at the totem's feet, the flight riding on it, the impact where it landed
+        // (null when not started).
+        public ParticlePlayer.Play getSurge() {
+            return surge;
+        }
+
+        public ParticlePlayer.Play getFlight() {
+            return flight;
+        }
+
+        public ParticlePlayer.Play getImpact() {
+            return impact;
+        }
+
+        // The aura's round on the ground where it landed (null when not started).
+        public ParticlePlayer.Play getAura() {
+            return aura;
+        }
+
+        // The point the bolt leaves from on the ground (the totem's feet).
+        public double getFromX() {
+            return fromX;
+        }
+
+        public double getFromY() {
+            return fromY;
+        }
     }
 
     private final List<AvengingFlame> flames = new ArrayList<>();
-    private final List<FlameRing> flameRings = new ArrayList<>();
 
-    // A flamewood totem launches a bolt at (toX, toY).
+    // Flamewood's effect (FlamewoodArt, spec 097). The surges, landed bolts' fading flights, impacts and aura
+    // rounds (one round of the aura's ring on the ground where a bolt landed) playing; a bolt in the air carries its
+    // own flight. Seeded as the others (nextPlaySeed). Nothing is drawn when the effect is switched off or its file
+    // gives nothing to draw.
+    private final FlamewoodArt flamewoodArt = FlamewoodArt.get();
+    private final List<ParticlePlayer.Play> flameSurges = new ArrayList<>();
+    private final List<ParticlePlayer.Play> flameFading = new ArrayList<>();
+    private final List<ParticlePlayer.Play> flameImpacts = new ArrayList<>();
+    private final List<ParticlePlayer.Play> flameAuras = new ArrayList<>();
+    // The flights of the bolts that landed on the last update: the bolt is at its landing point then, so its head
+    // is drawn there that frame (and no more).
+    private final List<ParticlePlayer.Play> flightsJustLanded = new ArrayList<>();
+    private int flameSurgesStarted;
+    private int flameFlightsStarted;
+    private int flameImpactsStarted;
+    private int flameAurasStarted;
+
+    // A flamewood totem launches a bolt at (toX, toY). The surge starts at the totem's feet and the flight at the
+    // bolt's first point (over the totem's head), both aimed along the bolt's way; this runs after the update's
+    // updateFlames (a monster's blow), so each takes its first update here and the frame shows it.
     public AvengingFlame launchFlame(Totem totem, double toX, double toY, double radius, double fireDamage,
                                      Monster attacker) {
         AvengingFlame flame = new AvengingFlame(totem.getFeetX(), totem.getFeetY(), toX, toY, radius, fireDamage,
                 totem, attacker);
         flames.add(flame);
+        double aim = Math.atan2(toY - flame.fromY, toX - flame.fromX);
+        if (flamewoodArt.plays(FlamewoodArt.SURGE)) {
+            flame.surge = flamewoodArt.start(FlamewoodArt.SURGE, flame.fromX, flame.fromY, aim, nextPlaySeed());
+            flame.surge.update();
+            flameSurges.add(flame.surge);
+            flameSurgesStarted++;
+        }
+        if (flamewoodArt.plays(FlamewoodArt.FLIGHT)) {
+            double[] at = flame.at(0);
+            flame.flight = flamewoodArt.start(FlamewoodArt.FLIGHT, at[0], at[1], aim, nextPlaySeed());
+            flame.flight.update();
+            flameFlightsStarted++;
+        }
         return flame;
     }
 
     // Moves the bolts; one landing burns each living monster whose feet are within its radius once,
     // for its fixed fire damage (a spell: it always hits; hitMonster deals it through the monster's
-    // defences). The player and the totems are never hit.
+    // defences). The player and the totems are never hit. The bolt's flight rides on it along its arc; on the
+    // update it lands the flight stops emitting there (its trails and sparks live their lives out) and the
+    // impact and one round of the aura start at the landing point (their first update here, so the frame shows
+    // them).
     public void updateFlames(List<Monster> monsters, BiConsumer<Monster, Damage> hitMonster) {
-        for (int i = flameRings.size() - 1; i >= 0; i--) {
-            if (--flameRings.get(i).left()[0] <= 0) {
-                flameRings.remove(i);
-            }
-        }
+        updatePlays(flameSurges);
+        updatePlays(flameFading);
+        updatePlays(flameImpacts);
+        updatePlays(flameAuras);
+        flightsJustLanded.clear();
         for (int i = flames.size() - 1; i >= 0; i--) {
             AvengingFlame flame = flames.get(i);
             if (--flame.updatesLeft > 0) {
+                if (flame.flight != null) {
+                    double[] at = flame.at(flame.progress());
+                    flame.flight.moveTo(at[0], at[1]);
+                    flame.flight.update();
+                }
                 continue;
             }
             flames.remove(i);
-            flameRings.add(new FlameRing(flame.toX, flame.toY, flame.radius, new int[]{FLAME_RING_UPDATES}));
+            if (flame.flight != null) {
+                flame.flight.moveTo(flame.toX, flame.toY);
+                flame.flight.update();
+                flame.flight.stop();
+                flameFading.add(flame.flight);
+                flightsJustLanded.add(flame.flight);
+            }
+            if (flamewoodArt.plays(FlamewoodArt.IMPACT)) {
+                flame.impact = flamewoodArt.start(FlamewoodArt.IMPACT, flame.toX, flame.toY,
+                        Math.atan2(flame.toY - flame.fromY, flame.toX - flame.fromX), nextPlaySeed());
+                flame.impact.update();
+                flameImpacts.add(flame.impact);
+                flameImpactsStarted++;
+            }
+            if (flamewoodArt.plays(FlamewoodArt.AURA)) {
+                // One round of its file (emitter_duration), aimed nowhere in particular (0): the fiery ring on
+                // the ground where the bolt fell (FlamewoodArt says why it is read so).
+                flame.aura = flamewoodArt.start(FlamewoodArt.AURA, flame.toX, flame.toY, 0, nextPlaySeed());
+                flame.aura.update();
+                flameAuras.add(flame.aura);
+                flameAurasStarted++;
+            }
             for (Monster monster : monsters) {
                 if (monster.isDead()
                         || Math.hypot(monster.getFeetX() - flame.toX, monster.getFeetY() - flame.toY) > flame.radius) {
@@ -390,8 +476,70 @@ public class SkillEffects {
         return flames.size();
     }
 
-    public int countFlameRings() {
-        return flameRings.size();
+    // Test hooks for Flamewood's effect: the plays started of each moment, the plays going on (surges, landed
+    // bolts' fading flights, impacts, aura rounds, and the flights of the bolts in the air), their live particles,
+    // where each is drawn now, the art.
+    public int countFlameSurgesStarted() {
+        return flameSurgesStarted;
+    }
+
+    public int countFlameFlightsStarted() {
+        return flameFlightsStarted;
+    }
+
+    public int countFlameImpactsStarted() {
+        return flameImpactsStarted;
+    }
+
+    public int countFlameAurasStarted() {
+        return flameAurasStarted;
+    }
+
+    public List<ParticlePlayer.Play> flamePlays() {
+        List<ParticlePlayer.Play> all = new ArrayList<>(flameSurges);
+        for (AvengingFlame flame : flames) {
+            if (flame.flight != null) {
+                all.add(flame.flight);
+            }
+        }
+        all.addAll(flameFading);
+        all.addAll(flameImpacts);
+        all.addAll(flameAuras);
+        return all;
+    }
+
+    // The same (every play now belongs to a bolt: the aura's round is started by its landing).
+    public List<ParticlePlayer.Play> boltPlays() {
+        return flamePlays();
+    }
+
+    public List<ParticlePlayer.Play> getFlameAuras() {
+        return flameAuras;
+    }
+
+    public int countFlameParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : flamePlays()) {
+            count += play.countParticles() + play.countTrailPoints();
+        }
+        return count;
+    }
+
+    public FlamewoodArt getFlamewoodArt() {
+        return flamewoodArt;
+    }
+
+    // Whether a bolt's fire head is drawn this frame: its bolt in the air, or landed on the last update.
+    public boolean isHeadDrawn(ParticlePlayer.Play flight) {
+        if (flightsJustLanded.contains(flight)) {
+            return true;
+        }
+        for (AvengingFlame flame : flames) {
+            if (flame.flight == flight) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Shield Crush's waves. Not in the game's tables (reference F7): the spec's guesses. Three
@@ -1696,8 +1844,29 @@ public class SkillEffects {
                 play.draw(canvas, false);
             }
         }
+        // Flamewood's camera-facing parts over the creatures (the impact's sparks; the surge and aura have none
+        // today), then the bolts in the air over everything, as the old ball was: each flight's trails and launch
+        // flames, the ones in the air and the landed bolts' fading ones, both layers, and the fire head of each
+        // bolt in the air.
+        for (List<ParticlePlayer.Play> plays : List.of(flameAuras, flameSurges, flameImpacts)) {
+            for (ParticlePlayer.Play play : plays) {
+                play.draw(canvas, false);
+            }
+        }
+        for (ParticlePlayer.Play play : flameFading) {
+            play.draw(canvas, true);
+            play.draw(canvas, false);
+        }
         for (AvengingFlame flame : flames) {
-            drawFlame(canvas, flame);
+            if (flame.flight != null) {
+                flame.flight.draw(canvas, true);
+                flame.flight.draw(canvas, false);
+                // The bolt's body (a 3D model the player cannot draw), stood in for at its head.
+                flamewoodArt.drawHead(canvas, flame.flight);
+            }
+        }
+        for (ParticlePlayer.Play flight : flightsJustLanded) {
+            flamewoodArt.drawHead(canvas, flight);
         }
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
@@ -1873,25 +2042,12 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : splashPlays) {
             play.draw(canvas, true);
         }
-        // Avenging Flame: a faint red mark of its radius where a bolt in the air will land, then on
-        // landing a fire burst filling the radius with a bright rim at its edge, fading out.
-        for (AvengingFlame flame : flames) {
-            int size = (int) Math.round(flame.radius * 2);
-            int alpha = (int) (40 + 60 * flame.progress());
-            canvas.drawArcOutline(flame.toX, flame.toY, flame.radius - 2, 0, 360, 3f, new Color(255, 90, 20, alpha));
-            canvas.drawArc((int) Math.round(flame.toX - flame.radius), (int) Math.round(flame.toY - flame.radius), size,
-                    size, 0, 360, new Color(255, 80, 10, alpha / 4));
-        }
-        for (FlameRing ring : flameRings) {
-            double fade = Math.min(1, 1.6 * ring.left()[0] / FLAME_RING_UPDATES);
-            float r = (float) ring.radius();
-            Paint paint = new RadialGradientPaint((float) ring.x(), (float) ring.y(), r, new float[]{0f, 0.4f, 0.85f, 1f},
-                    new Color[]{new Color(255, 235, 150, (int) (210 * fade)), new Color(255, 130, 20, (int) (170 * fade)),
-                            new Color(210, 45, 0, (int) (120 * fade)), new Color(150, 20, 0, (int) (60 * fade))});
-            int size = Math.round(r * 2);
-            canvas.drawCircle((int) Math.round(ring.x() - r), (int) Math.round(ring.y() - r), size, paint);
-            canvas.drawArcOutline(ring.x(), ring.y(), ring.radius() - 3, 0, 360, 6f,
-                    new Color(255, 220, 120, (int) (240 * fade)));
+        // Flamewood's flat (XYLock) rings, under the creatures: the aura's round where a bolt landed, the surge at a
+        // totem's feet as it fires (the impact has no flat emitter it can draw).
+        for (List<ParticlePlayer.Play> plays : List.of(flameAuras, flameSurges, flameImpacts)) {
+            for (ParticlePlayer.Play play : plays) {
+                play.draw(canvas, true);
+            }
         }
         // A Fireball impact's ring of fire and shock wave, flat on the ground.
         for (ParticlePlayer.Play play : fireballImpacts) {
@@ -1957,23 +2113,6 @@ public class SkillEffects {
         canvas.drawCircle(x - MAGMA_GLOW_SIZE / 2, y - MAGMA_GLOW_SIZE / 2, MAGMA_GLOW_SIZE, MAGMA_GLOW);
         canvas.drawCircle(x - MAGMA_SIZE / 2, y - MAGMA_SIZE / 2, MAGMA_SIZE,
                 new RadialGradientPaint(x, y, MAGMA_SIZE / 2f, MAGMA_STOPS, MAGMA_COLOURS));
-    }
-
-    // An Avenging Flame in the air: a fading trail of fire behind it, its glow, and a bright ball.
-    private static void drawFlame(Canvas canvas, AvengingFlame flame) {
-        double t = flame.progress();
-        for (int i = TRAIL_STEPS.length - 1; i >= 0; i--) {
-            double[] at = flame.at(Math.max(0, t - TRAIL_STEPS[i]));
-            int size = (int) (FLAME_SIZE * (0.9 - 0.2 * i));
-            canvas.drawCircle((int) at[0] - size / 2, (int) at[1] - size / 2, size,
-                    new Color(255, 120 - 25 * i, 10, 130 - 35 * i));
-        }
-        double[] at = flame.at(t);
-        int x = (int) at[0];
-        int y = (int) at[1];
-        canvas.drawCircle(x - FLAME_GLOW_SIZE / 2, y - FLAME_GLOW_SIZE / 2, FLAME_GLOW_SIZE, new Color(255, 120, 20, 100));
-        canvas.drawCircle(x - FLAME_SIZE / 2, y - FLAME_SIZE / 2, FLAME_SIZE,
-                new RadialGradientPaint(x, y, FLAME_SIZE / 2f, FLAME_STOPS, FLAME_COLOURS));
     }
 
     // One step (13 px for a skill's projectile), tested at its middle and its end so a thin

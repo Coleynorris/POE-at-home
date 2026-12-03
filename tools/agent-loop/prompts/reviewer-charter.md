@@ -33,6 +33,16 @@
   a fail, and a criterion comparing with a build before this feature is judged from this
   build's own numbers and the code (no new work every frame), never failed for a missing
   baseline. A clear slowdown (a frame time several times higher, stutters) is a real bug.
+- **Summary versus notes.** The loop captures again after the implementer, so the timings
+  in the implementer's summary differ by a few ms from `notes.txt`. Judge the numbers in
+  `notes.txt`. A summary number that differs from it while both are within the limit goes
+  under `fixes`, not `bugs`.
+- **A limit the game data makes impossible.** If you show with the file's own numbers that
+  a limit can't be met without changing the game's data (e.g. the file's emit rates give
+  1080 particles against a cap of 600), and the build follows the file exactly, write it in
+  `spec_issues` and judge that part of the criterion as met. The rest of the criterion still
+  counts. A limit missed for any other reason (a stutter warming up could fix, a leak) is
+  still a bug.
 - **Bugs are things the implementer can fix.** Each one says what is wrong, where (file:line,
   or the screenshot and area), and why, compared with the spec, the reference or the real
   game. Improvements that aren't defects go in `fixes`.

@@ -47,6 +47,16 @@ ends. Pick the **one** next unchecked TODO item that:
    50 ms while the panel opens". Timing varies by a few ms from run to run, so give a limit
    with room, not one a 0.1 ms swing can break. "Earlier scenarios still run" means they end
    without an exception, not that their timings match.
+   **Every limit must be reachable with the game's own numbers.** Before you write a count,
+   size or ratio limit, work it out from the data (e.g. peak particles = the file's emit
+   rates × lifetimes × the instances the scenario plays at once; a sprite's height ratio from
+   the two models) and write that arithmetic in the reference. Set the limit with about 50 %
+   room above it. A limit the game data can't meet costs a whole rejected attempt and the
+   implementer can't fix it.
+   **Slices:** when the item left has several small slices of the same kind (say two or three
+   skills whose effects are each a few files), put them in one spec instead of one spec each:
+   every spec costs a planning run and a full review round. Keep a slice on its own when it is
+   large or risky.
 2. `{{REFS_DIR}}/<NNN>-<short-name>.md` with how PoE 1 does it: facts and numbers with a
    source each (game data table/row first, poewiki.net second), what to look for in reference pictures, and search
    queries for finding gameplay screenshots. Mark anything you couldn't verify as

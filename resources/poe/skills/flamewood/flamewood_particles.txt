@@ -1,0 +1,1014 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill flamewood
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/monsters_effects/totems/flamewood/surge_cast.ao
+from metadata/effects/spells/monsters_effects/totems/flamewood/fire_aura.ao
+from metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+from metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+note T:miscanimated r7204 InfernalBoltSurge -> surge_cast.ao
+note T:miscanimated r7205 InfernalBoltAura -> fire_aura.ao
+note T:miscanimated r7206 InfernalBoltProjectile -> fire_mortar.ao
+note T:miscanimated r7207 InfernalBoltImpact -> fire_mortar_impact.ao
+note Flamewood Support's Avenging Flame (T:grantedeffects SupportFlamewood r12638); which file plays when is read from the file names, unverified
+visited ao metadata/effects/spells/monsters_effects/totems/flamewood/surge_cast.ao
+visited ao metadata/effects/spells/monsters_effects/totems/flamewood/fire_aura.ao
+visited ao metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+visited ao metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+visited pet metadata/effects/spells/monsters_effects/totems/flamewood/fx/surge.pet
+visited pet metadata/effects/spells/monsters_effects/totems/flamewood/fx/aura_mid.pet
+visited trl metadata/effects/spells/monsters_effects/totems/flamewood/fx/fire_mortal.trl
+visited pet metadata/effects/spells/monsters_effects/totems/flamewood/fx/cast.pet
+visited pet metadata/effects/spells/monsters_effects/totems/flamewood/fx/impact_mid.pet
+visited mat art/particles/monster_particles/league_hellscape/league_epks/fadein/textures/warpwave.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/aura_01.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/aura_02.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/decal.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/fire_bits2_at.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/fire_bits_trail.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/fire_glow_trail.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/grd_sparks.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/impactoomph.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/shimmer.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/shockwave.mat
+visited mat art/particles/monster_particles/totems/flamewood/texture/surge.mat
+count emitters 12
+count trails 2
+count raw 421
+count mesh 6
+count distortion 0
+count unknown_curve 0
+count epk_unread 0
+count textures_named 10
+count textures_found 10
+
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/surge.pet
+index 0
+material Art/particles/monster_particles/totems/Flamewood/texture/surge.mat
+texture noise_wave_2_1_bc7.png
+texture_game Art/particles/lib/jav/textures/Noise/noise_wave_2_1_BC7.dds
+tint 6 0.4161 0.205
+graph DisableLighting
+graph BasicColour
+graph VTX_UV_Mask
+graph LuminanceAlpha
+graph ScaleMoveUV
+graph MoveUV_ByAlpha
+graph DisableZWrites
+graph RGBMult_Albedo_HDR
+graph DarkenTex_ByAlpha
+graph VTX_DisplacementField
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Microtransactions/spell/scavenger_bloodrage/swirl.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock Velocity
+raw stretch 2 0 0.744617 Linear 1 3 Linear
+stretch_variance 0.33
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1.3001 Linear 1 1.3001 Linear
+raw scatter_cone_size 2 0 1 Linear 1 1 Linear
+lifetime 0.8
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 100 Linear 1 100 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0 Linear 1 0 Linear
+speed_variance 0
+raw velocity_up 2 0 300 Linear 1 300 Linear
+speed_up_variance 0
+raw scale 2 0 2.88133 Linear 1 6.89711 Smooth
+size_variance 0.61
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Smooth 1 0 Smooth
+start 0 cast mid02 metadata/effects/spells/monsters_effects/totems/flamewood/surge_cast.ao
+bone mid02 midup_01 midup_02
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/surge.pet
+index 1
+material Art/particles/monster_particles/totems/Flamewood/texture/aura_01.mat
+texture noise_wave_2_3_4_bc7.png
+texture_game Art/particles/lib/jav/textures/Noise/noise_wave_2_3_4_BC7.dds
+graph DisableLighting
+graph BasicColour
+graph LuminanceAlpha
+graph ScaleMoveUV
+graph SoftAlphaParticle
+graph VTX_V_Mask
+graph DisableZWrites
+graph AddGrittyness_Albedo
+graph MuddleTex
+graph Vibrance_Albedo_PreLight
+graph HDR
+graph HeightMapProject
+graph Alpha_SmoothstepFade
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/fx_spherewave01.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock Velocity
+raw stretch 2 0 0 Linear 1 0.279936 Smooth
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 7
+rotation_direction 0
+raw rotation_offset 0 -180 0
+raw rotation_offset_max 0 180 0
+raw position_offset_min 0 0 15
+raw position_offset_max 0 0 15
+raw instance_rotation_offset_min -13.6 -10.2 -180
+raw instance_rotation_offset_max 13.6 10.2 180
+raw instance_position_offset_min -5 -5 0
+raw instance_position_offset_max 5 5 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.24227
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 0.1 Linear 1 0.1 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 10 Linear 1 10 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 0.685778 Linear 1 0.685778 Linear
+raw priority Essential
+raw velocity_along 2 0 0 Linear 1 0 Linear
+speed_variance 0
+raw velocity_up 2 0 0.889973 Linear 1 0.889973 Linear
+speed_up_variance 0
+raw scale 2 0 11.42 Smooth 1 0 Smooth
+size_variance 0.411119
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0.25
+emitter_duration 0.01
+raw colour 
+raw 3 0 1 Smooth 0.482843 1 Smooth 1 1 Flat
+raw 3 0 1 Smooth 0.482843 1 Smooth 1 1 Flat
+raw 3 0 1 Smooth 0.482843 1 Smooth 1 1 Flat
+raw 3 0 0 Linear 0.110644 1 Smooth 1 0 Flat
+start 0 cast mid02 metadata/effects/spells/monsters_effects/totems/flamewood/surge_cast.ao
+bone mid02 midup_01 midup_02
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/surge.pet
+index 2
+material Art/particles/monster_particles/totems/Flamewood/texture/aura_02.mat
+texture shockwave_2_2_bc7.png
+texture_game Art/particles/lib/jav/textures/Ring/shockwave_2_2_BC7.dds
+graph LuminanceAlphaSmoothStep2
+graph NoLighting
+graph HDR
+graph Vibrance_Albedo_PreLight
+graph MuddleTex
+graph HeightMapProject
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Fixed
+raw stretch 2 0 1 Linear 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 7
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 200 Linear 1 200 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0.561056 Linear 1 0.561056 Linear
+speed_variance 0
+raw velocity_up 2 0 0 Linear 1 0 Linear
+speed_up_variance 0
+raw scale 2 0 205.92 Smooth 1 0 Smooth
+size_variance 0
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 3 0 1e-06 Linear 0.166666 0.836957 Smooth 1 1 Flat
+raw 3 0 9.9999e-07 Linear 0.166666 0.836948 Smooth 1 1 Flat
+raw 3 0 9.9999e-07 Linear 0.166666 0.836948 Smooth 1 1 Flat
+raw 3 0 1 Linear 0.166666 0.921147 Smooth 1 0 Flat
+start 0 cast mid02 metadata/effects/spells/monsters_effects/totems/flamewood/surge_cast.ao
+bone mid02 midup_01 midup_02
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/aura_mid.pet
+index 0
+material Art/particles/monster_particles/totems/Flamewood/texture/aura_01.mat
+texture noise_wave_2_3_4_bc7.png
+texture_game Art/particles/lib/jav/textures/Noise/noise_wave_2_3_4_BC7.dds
+graph DisableLighting
+graph BasicColour
+graph LuminanceAlpha
+graph ScaleMoveUV
+graph SoftAlphaParticle
+graph VTX_V_Mask
+graph DisableZWrites
+graph AddGrittyness_Albedo
+graph MuddleTex
+graph Vibrance_Albedo_PreLight
+graph HDR
+graph HeightMapProject
+graph Alpha_SmoothstepFade
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/fx_spherewave01.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock Velocity
+raw stretch 2 0 0 Linear 1 0.279936 Smooth
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 7
+rotation_direction 0
+raw rotation_offset 0 -180 0
+raw rotation_offset_max 0 180 0
+raw position_offset_min 0 0 15
+raw position_offset_max 0 0 15
+raw instance_rotation_offset_min -13.6 -10.2 -180
+raw instance_rotation_offset_max 13.6 10.2 180
+raw instance_position_offset_min -5 -5 0
+raw instance_position_offset_max 5 5 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.24227
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 0.1 Linear 1 0.1 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 1.3
+emitter_duration_max 1
+infinite 1
+raw particles_per_second 2 0 1.82442 Linear 1 1.82442 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 0.685778 Linear 1 0.685778 Linear
+raw priority Essential
+raw velocity_along 2 0 0 Linear 1 0 Linear
+speed_variance 0
+raw velocity_up 2 0 0.889973 Linear 1 0.889973 Linear
+speed_up_variance 0
+raw scale 2 0 11.42 Linear 1 11.42 Smooth
+size_variance 0.411119
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0.25
+emitter_duration 1
+raw colour 
+raw 3 0 1 Smooth 0.482843 1 Smooth 1 1 Flat
+raw 3 0 1 Smooth 0.482843 1 Smooth 1 1 Flat
+raw 3 0 1 Smooth 0.482843 1 Smooth 1 1 Flat
+raw 3 0 0 Linear 0.110644 1 Smooth 1 0 Flat
+start 0 idle_active mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_aura.ao
+bone mid01 root_jntBnd midup_01
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/aura_mid.pet
+index 1
+material Art/particles/monster_particles/totems/Flamewood/texture/aura_02.mat
+texture shockwave_2_2_bc7.png
+texture_game Art/particles/lib/jav/textures/Ring/shockwave_2_2_BC7.dds
+graph LuminanceAlphaSmoothStep2
+graph NoLighting
+graph HDR
+graph Vibrance_Albedo_PreLight
+graph MuddleTex
+graph HeightMapProject
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Fixed
+raw stretch 2 0 1 Linear 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 000111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 7
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 1
+emitter_duration_max 1
+infinite 0
+raw particles_per_second 2 0 2.64677 Linear 1 2.64677 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0.561056 Linear 1 0.561056 Linear
+speed_variance 0
+raw velocity_up 2 0 0 Linear 1 0 Linear
+speed_up_variance 0
+raw scale 2 0 205.92 Linear 1 205.92 Linear
+size_variance 0
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+raw colour 
+raw 3 0 1e-06 Linear 0.166666 0.836957 Smooth 1 1 Flat
+raw 3 0 9.9999e-07 Linear 0.166666 0.836948 Smooth 1 1 Flat
+raw 3 0 9.9999e-07 Linear 0.166666 0.836948 Smooth 1 1 Flat
+raw 3 0 1 Linear 0.166666 0.921147 Smooth 1 0 Flat
+start 0 idle_active mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_aura.ao
+bone mid01 root_jntBnd midup_01
+end
+trail
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/fire_mortal.trl
+index 0
+material Art/particles/monster_particles/totems/Flamewood/texture/fire_bits_trail.mat
+texture fire_scroll_bc7.png
+texture_game Art/particles/fireball/new2/fire_scroll_BC7.dds
+tint 1 0.297653 0.0891935
+graph BasicColour
+graph ForceAlpha
+graph DisableZWrites
+graph LuminanceAlpha
+graph MuddleTex
+graph DarkenTex_ByAlpha
+graph RGBMult_Albedo_HDR
+graph SoftAlphaParticle
+graph VTX_V_Mask
+type Trail
+raw color_a 3 0 0.862745 Linear 0.0418033 1 Smooth 0.3 0 Smooth
+raw color_b 7 0 0 Linear 0.0193966 0 Linear 0.0504311 0 Linear 0.103448 0 Linear 0.169396 0 Linear 0.232759 0 Linear 0.3 0 Linear
+raw color_g 7 0 0.391304 Linear 0.0193966 0.52093 Linear 0.0504311 0 Linear 0.103448 0.00673439 Linear 0.169396 0 Linear 0.232759 0 Linear 0.3 0 Linear
+raw color_r 7 0 1 Linear 0.0193966 2 Linear 0.0504311 0.407609 Linear 0.103448 0.206522 Linear 0.169396 0.179348 Linear 0.232759 0.168478 Linear 0.3 0.179348 Linear
+raw culling_priority Gameplay
+raw duration_length_ratio 0
+raw emit_color_a 2 0 1 Linear 1 1 Linear
+raw emit_color_b 2 0 1 Linear 1 1 Linear
+raw emit_color_g 2 0 1 Linear 1 1 Linear
+raw emit_color_r 2 0 1 Linear 1 1 Linear
+raw emit_scale 2 0 2 Linear 1 2 Linear
+raw legacy_light 1
+locked_to_parent 0
+raw max_segment_length 81
+raw randomness_frequency 0.1
+raw rotation_offset 0 0 0 0 0 0
+raw scale 3 0 0 Linear 0.0327731 5 Smooth 0.3 4.54682 Smooth
+lifetime 0.3
+raw segment_duration_variance 0
+raw spline_strength 1
+texture_stretch 0.5
+raw trail_length 0
+raw trail_length_variance 0
+raw u_spline 1
+raw u_tessellation 9
+uv_mode 2
+raw v_tessellation 0
+raw velocity_model_x 8 0 0 Linear 0.0428572 0 Linear 0.0857145 0 Linear 0.128572 0 Linear 0.171428 0 Linear 0.214285 0 Linear 0.257143 0 Linear 0.3 0 Linear
+raw velocity_model_y 8 0 0 Linear 0.0428572 0 Linear 0.0857145 0 Linear 0.128572 0 Linear 0.171428 0 Linear 0.214285 0 Linear 0.257143 0 Linear 0.3 0 Linear
+raw velocity_model_z 2 0 0 Linear 1 0 Linear
+raw velocity_world_x 2 0 0 Linear 1 0 Linear
+raw velocity_world_y 2 0 0 Linear 1 0 Linear
+raw velocity_world_z 8 0 0 Linear 0.0428572 0 Linear 0.0857145 0 Linear 0.128572 0 Linear 0.171428 0 Linear 0.214285 0 Linear 0.257143 0 Linear 0.3 0 Linear
+start 0 fire_mortar_down trl metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+bone trl aux_proj
+start 0 fire_mortar_up trl metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+bone trl aux_proj
+end
+trail
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/fire_mortal.trl
+index 1
+material Art/particles/monster_particles/totems/Flamewood/texture/fire_glow_trail.mat
+texture noise_cell_2_bc7.png
+texture_game Art/particles/lib/jav/textures/Noise/noise_cell_2_BC7.dds
+graph ForceAdditive
+graph LuminanceAlphaSmoothStep
+graph DisableZWrites
+graph Vibrance_Albedo_PreLight
+graph HDR
+graph VTX_V_Mask
+graph ScaleMoveUV
+type Trail
+raw color_a 4 0 0 Linear 0.035 1 Flat 0.105287 0.9334 Smooth 0.245 0 Smooth
+raw color_b 2 0 0.991304 Linear 0.245 0.991304 Smooth
+raw color_g 2 0 0.991304 Linear 0.245 0.991304 Smooth
+raw color_r 2 0 0.991304 Linear 0.245 0.991304 Smooth
+raw culling_priority Gameplay
+raw duration_length_ratio 0
+raw emit_color_a 7 0 1 Linear 0.166667 1 Linear 0.333333 1 Linear 0.5 1 Linear 0.666667 1 Linear 0.833333 1 Linear 1 1 Linear
+raw emit_color_b 7 0 1 Linear 0.166667 1 Linear 0.333333 1 Linear 0.5 1 Linear 0.666667 1 Linear 0.833333 1 Linear 1 1 Linear
+raw emit_color_g 7 0 1 Linear 0.166667 1 Linear 0.333333 1 Linear 0.5 1 Linear 0.666667 1 Linear 0.833333 1 Linear 1 1 Linear
+raw emit_color_r 7 0 1 Linear 0.166667 1 Linear 0.333333 1 Linear 0.5 1 Linear 0.666667 1 Linear 0.833333 1 Linear 1 1 Linear
+raw emit_scale 7 0 1.07826 Linear 0.166667 1.07826 Linear 0.333333 1.07826 Linear 0.5 1.07826 Linear 0.666667 1.07826 Linear 0.833333 1.07826 Linear 1 1.07826 Linear
+raw legacy_light 1
+locked_to_parent 0
+raw max_segment_length 81
+raw randomness_frequency 0.1
+raw rotation_offset 0 0 0 0 0 0
+raw scale 2 0 5 Linear 0.245 5 Smooth
+lifetime 0.15
+raw segment_duration_variance 0
+raw spline_strength 1
+texture_stretch 1
+raw trail_length 0
+raw trail_length_variance 0
+raw u_spline 1
+raw u_tessellation 9
+uv_mode 0
+raw v_tessellation 0
+raw velocity_model_x 8 0 0 Linear 0.035 0 Linear 0.07 0 Linear 0.105 0 Linear 0.14 0 Linear 0.175 0 Linear 0.21 0 Linear 0.245 0 Linear
+raw velocity_model_y 8 0 0 Linear 0.035 0 Linear 0.07 0 Linear 0.105 0 Linear 0.14 0 Linear 0.175 0 Linear 0.21 0 Linear 0.245 0 Linear
+raw velocity_model_z 2 0 0 Linear 1 0 Linear
+raw velocity_world_x 2 0 0 Linear 1 0 Linear
+raw velocity_world_y 2 0 0 Linear 1 0 Linear
+raw velocity_world_z 8 0 0 Linear 0.035 0 Linear 0.07 0 Linear 0.105 0 Linear 0.14 0 Linear 0.175 0 Linear 0.21 0 Linear 0.245 0 Linear
+start 0 fire_mortar_down trl metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+bone trl aux_proj
+start 0 fire_mortar_up trl metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+bone trl aux_proj
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/cast.pet
+index 0
+material Art/particles/monster_particles/totems/Flamewood/texture/fire_bits2_at.mat
+texture firefb_1_10_bc7.png
+texture_game Art/particles/lib/jav/textures/Fire/fireFB_1_10_BC7.dds
+graph BasicColour
+graph Vibrance_Albedo_PreLight
+graph MuddleTexVariance
+graph HDR
+graph LuminanceAlpha
+graph Alpha_SmoothstepFade
+type CylinderEmitter
+frames 2 1
+raw blend_mode AlphaBlend
+rotation_lock Velocity
+raw stretch 2 0 1 Linear 1 1.8744 Smooth
+stretch_variance 0.156522
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.5
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw scatter_cone_size 2 0 1.5708 Linear 1 1.5708 Linear
+lifetime 0.6
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 320.56 Linear 1 320.56 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 4.7826 Linear 1 4.7826 Linear
+speed_variance 0.5
+raw velocity_up 2 0 206.521 Linear 1 55.3333 Smooth
+speed_up_variance 31.1151
+raw scale 2 0 28.9487 Linear 1 67.4202 Smooth
+size_variance 10.04
+raw rotation_speed 2 0 0 Linear 1 -9.53674e-06 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 3 0 1 Linear 0.166667 1 Flat 1 1 Linear
+raw 3 0 1 Linear 0.166667 1 Flat 1 1 Linear
+raw 3 0 1 Linear 0.166667 1 Flat 1 1 Linear
+raw 2 0 1 Smooth 1 0 Smooth
+start 0 fire_mortar_up midup metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+bone midup midup midup_02
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/cast.pet
+index 1
+material Art/particles/monster_particles/totems/Flamewood/texture/shimmer.mat
+texture firefb_1_10_bc7.png
+texture_game Art/particles/lib/jav/textures/Fire/fireFB_1_10_BC7.dds
+graph BasicColour
+graph MuddleTexVariance
+graph HDR
+graph LuminanceAlpha
+graph Shimmer
+type CylinderEmitter
+frames 2 1
+raw blend_mode AlphaBlend
+rotation_lock Velocity
+raw stretch 2 0 1 Linear 1 1.8744 Smooth
+stretch_variance 0.156522
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.5
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw scatter_cone_size 2 0 1.5708 Linear 1 1.5708 Linear
+lifetime 0.2
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 320.56 Linear 1 320.56 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 4.7826 Linear 1 4.7826 Linear
+speed_variance 0.5
+raw velocity_up 2 0 206.521 Linear 1 55.3333 Smooth
+speed_up_variance 31.1151
+raw scale 2 0 41.5285 Linear 1 80 Smooth
+size_variance 10.04
+raw rotation_speed 2 0 0 Linear 1 -9.53674e-06 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 3 0 1 Linear 0.166667 1 Flat 1 1 Linear
+raw 3 0 1 Linear 0.166667 1 Flat 1 1 Linear
+raw 3 0 1 Linear 0.166667 1 Flat 1 1 Linear
+raw 3 0 0 Linear 0.166667 0.3 Linear 1 0 Smooth
+start 0 fire_mortar_up midup metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar.ao
+bone midup midup midup_02
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/impact_mid.pet
+index 0
+material Art/particles/monster_particles/totems/Flamewood/texture/shockwave.mat
+texture -
+graph influence_ringwave
+graph HeightMapProject
+graph ZBias
+graph LuminanceAlpha
+graph DisableZWrites
+graph ScaleY_ByAlpha
+graph UVOffset
+graph ScaleMoveUV
+graph Vibrance_Albedo_PreLight
+graph AddGrittyness_Albedo
+graph Alpha_SmoothStep
+graph NoLighting
+graph HDR
+graph DarkenTex_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/ring3_nDS.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock Random
+raw stretch 2 0 1 Linear 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 10 Linear 1 10 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0 Linear 1 0 Linear
+speed_variance 0
+raw velocity_up 2 0 0 Linear 1 0 Linear
+speed_up_variance 0
+raw scale 3 0 0 Linear 0.352941 236.018 Smooth 1 325.21 Smooth
+size_variance 0
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 2 0 1 Smooth 1 1 Linear
+raw 2 0 1 Smooth 1 1 Linear
+raw 2 0 1 Smooth 1 1 Linear
+raw 2 0 1 Smooth 1 0 Linear
+start 0 fire_mortar_impact mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+bone mid01 root_jntBnd midup_01
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/impact_mid.pet
+index 1
+material Art/particles/monster_particles/totems/Flamewood/texture/impactOomph.mat
+texture noise_cell_painted_01_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_cell_painted_01_Uncompressed.dds
+graph Basic_ColourNoVTXData
+graph Mask_Luminance
+graph SoftAlphaParticle
+graph VTX_V_Mask
+graph Scale_Mesh_ByAlpha
+graph Scroll_UVs
+graph PerParticle_UScale
+graph WorldSpace_MuddleTex
+graph UV_CTRLs
+graph HDR
+graph Vibrance_Albedo_PreLight
+graph EmissiveAdd_Tex
+graph DisableZWrites
+graph DarkenTex_ByAlpha
+graph Alpha_SmoothStep
+graph DisableLighting
+graph HeightMapProject
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mp_sphere_LOD2_FF.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock FixedLocal
+raw stretch 2 0 0.81 Smooth 1 1.5 Linear
+stretch_variance 0.1
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw instance_rotation_offset_min -5 -5 -180
+raw instance_rotation_offset_max 5 5 180
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 0.704591 Linear 1 0.704591 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 0.65
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 200 Linear 1 200 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0 Linear 1 0 Linear
+speed_variance 0
+raw velocity_up 2 0 0 Linear 1 0 Linear
+speed_up_variance 0
+raw scale 3 0 0.20475 Smooth 0.0833333 0.694305 Linear 1 1.3378 Smooth
+size_variance 0.117
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 0 Smooth
+start 0 fire_mortar_impact mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+bone mid01 root_jntBnd midup_01
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/impact_mid.pet
+index 2
+material Art/particles/monster_particles/League_Hellscape/league_EPKs/fadein/textures/warpWave.mat
+texture flow_turbulent_01_uncompressed.png
+texture_game Art/particles/FXLib/flowmaps/flow_turbulent_01_Uncompressed.dds
+graph DisableLighting
+graph BasicColour
+graph DisableZWrites
+graph UV_CTRLs
+graph Scroll_UVs
+graph Shimmer
+graph ShimmerMulti
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/fx_barrier01_ff.fmt
+frames 1 1
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Random
+raw stretch 2 0 1 Linear 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 2 Linear 1 2 Linear
+raw scatter_cone_size 2 0 1 Linear 1 1 Linear
+lifetime 0.2
+emitter_duration_max 0.001
+infinite 0
+raw particles_per_second 2 0 10 Linear 1 10 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0 Linear 1 0 Linear
+speed_variance 0
+raw velocity_up 2 0 0 Linear 1 0 Linear
+speed_up_variance 0
+raw scale 3 0 0 Smooth 0.00997202 0.25 Linear 1 1 Smooth
+size_variance 0
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.001
+raw colour 
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 0 Smooth
+start 0 fire_mortar_impact mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+bone mid01 root_jntBnd midup_01
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/impact_mid.pet
+index 3
+material Art/particles/monster_particles/totems/Flamewood/texture/grd_sparks.mat
+texture powder_sparkfb_01_bc7.png
+texture_game Art/particles/FXLib/powdery/powder_sparkFB_01_BC7.dds
+graph DisableLighting
+graph BasicColour
+graph HDR
+graph ParticleGroudCollision
+graph ZBias
+graph Mask_Luminance
+graph Vibrance_Albedo_PreLight
+type PointEmitter
+frames 5 5
+raw blend_mode AlphaTestNoGI
+rotation_lock Velocity
+raw stretch 2 0 1 Linear 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0.5 0.5
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 -5.77453 Linear 1 -5.77453 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.5
+flip_x 1
+flip_y 1
+raw emit_interval 0.15 0.15 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 0.575 Linear 1 0.575 Linear
+raw scatter_cone_size 2 0 1.51547 Linear 1 1.51547 Linear
+lifetime 1.5
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 2739.52 Linear 1 2739.52 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 3 0 1000 Linear 0.451807 2.99215e-05 Flat 1 -2.95639e-05 Smooth
+speed_variance 0
+raw velocity_up 2 0 500 Linear 1 500 Linear
+speed_up_variance 0
+raw scale 2 0 6.50365 Linear 1 9.50365 Smooth
+size_variance 2
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 3 0 1 Smooth 0.945478 1 Smooth 1 1 Linear
+raw 3 0 1 Smooth 0.945478 1 Smooth 1 1 Linear
+raw 3 0 1 Smooth 0.945478 1 Smooth 1 1 Linear
+raw 3 0 1 Smooth 0.945478 0.0628608 Smooth 1 0 Linear
+start 0 fire_mortar_impact mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+bone mid01 root_jntBnd midup_01
+end
+emitter
+source metadata/effects/spells/monsters_effects/totems/flamewood/fx/impact_mid.pet
+index 4
+material Art/particles/monster_particles/totems/Flamewood/texture/decal.mat
+texture noise_perlin03_dxt5.png
+texture_game Art/particles/noises/noise_perlin03_DXT5.dds
+tint 0.02 0.01 0
+graph DielectricSpecGloss
+graph Col_RGB_Mult
+graph HeightMapProject
+graph AO_Glow
+graph Alpha_SmoothStep_PreLight
+graph AddVertexColour
+graph HDR
+graph Emissive_RadialMulti
+graph Emissive_ByAlpha
+type PointEmitter
+frames 1 1
+raw blend_mode NoZWriteAlphaBlend
+rotation_lock Velocity
+raw stretch 2 0 1 Linear 1 1 Linear
+stretch_variance 0
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw up_acceleration_graph 2 0 0 Linear 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+raw emit_scale 2 0 1.35 Linear 1 1.35 Linear
+raw scatter_cone_size 2 0 0 Linear 1 0 Linear
+lifetime 3
+emitter_duration_max 0.01
+infinite 0
+raw particles_per_second 2 0 10 Linear 1 10 Linear
+raw colour_variance 0 0 0 0
+raw emit_colour 
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw 2 0 1 Linear 1 1 Linear
+raw priority Essential
+raw velocity_along 2 0 0.144212 Linear 1 0.144212 Linear
+speed_variance 0
+raw velocity_up 2 0 0 Linear 1 0 Linear
+speed_up_variance 0
+raw scale 2 0 162 Linear 1 162 Smooth
+size_variance 0
+raw rotation_speed 2 0 0 Linear 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+raw colour 
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 1 Smooth
+raw 2 0 1 Linear 1 0 Smooth
+start 0 fire_mortar_impact mid01 metadata/effects/spells/monsters_effects/totems/flamewood/fire_mortar_impact.ao
+bone mid01 root_jntBnd midup_01
+end

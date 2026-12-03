@@ -201,6 +201,13 @@ public final class GameMaterial {
         return parameter != null && parameter.get("path") instanceof String path ? pictureName(path) : null;
     }
 
+    // The picture a graph instance of the material samples (`DielectricSpecGloss`, `AlbedoTransparency_TEX`), as the
+    // PNG name the exporter gives it, or null.
+    public String picture(String graph, String parameterName) {
+        Map<String, Object> parameter = parameter(graph, parameterName);
+        return parameter != null && parameter.get("path") instanceof String path ? pictureName(path) : null;
+    }
+
     public boolean isSrgb(String graph, String parameterName) {
         Map<String, Object> parameter = parameter(graph, parameterName);
         return parameter != null && Boolean.TRUE.equals(parameter.get("srgb"));

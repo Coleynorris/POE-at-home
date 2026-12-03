@@ -2802,10 +2802,6 @@ public class ZoneScene extends Scene {
         return effects.countFlames();
     }
 
-    public int countFlameRings() {
-        return effects.countFlameRings();
-    }
-
     // Test hooks: what the last warcry did at the end of its cast (null before the first), and how
     // many warcry casts have ended.
     public Player.WarcryUse getLastWarcry() {
