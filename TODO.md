@@ -24,8 +24,8 @@ Scope: core PoE mechanics + Act 1 only.
 - **Screen positions** are in game pixels on 1920×1080, origin at the top left. No table gives UI layout, so
   every position is UNVERIFIED unless it says "measured"; real pictures on this PC:
   `C:\Projects\poe-extract\HUD screenshot.png`, `C:\Projects\poe-extract\inventory.png`.
-- **The playable class is the Marauder** (the only class with sprites). Class-dependent values are given for
-  the Marauder, with the row range for the other classes.
+- **Playable classes: Marauder and Witch** (the ones with sprites; the other five are G09-G13). Class-dependent
+  values are given for the Marauder, with the row range for the other classes.
 - Tables added to the dump on 2026-11-19 (so `lookup.py` reads them): quest, queststates, questrewards,
   questrewardoffers, questitems, queststaticrewards, questflags, miniqueststates, npcs, npctalk,
   npctextaudio, npcshop, npcshopsets, monsterresistances, gameconstants, currencyitems, itemclasses,
@@ -233,7 +233,8 @@ The planner takes the first unchecked item of this list that doesn't wait for th
 paused.
 
 0. Playtest bugs first (user, 2026-11-29): C11, C10, C12.
-1. The other classes (user, 2026-11-29): G07, before everything below.
+1. The other classes (user, 2026-11-29; 2026-12-03): G08, G09, G10, G11, G12, G13, before everything
+   below; only each class's start gems (rule above G08).
 2. Real game art for totems and skill effects (user, 2026-12-01): F18, T02, F19, F20.
 3. The town: M01, Z01-MAP (from `C:\Projects\poe-extract\captures\1_1_town\overlay_1.png`), Z01-NPC.
 4. The Strand: C01, C02, C09.
@@ -945,6 +946,59 @@ target and the same use with one fitting support linked.
     on the tree shows) and one in The Twilight Strand with its weapon; `notes.txt` logs each class's start
     node id, attributes and start items.
   - Needs: G05, G06. Changes OD11 (Marauder only until Act 1 is finished).
+  - Done (agent loop, 2026-12-01): only the Witch, spec 083 (sprites, start kit, Fireball, Arcane Surge
+    Support without its effect). The five other classes are G09-G13 below (user, 2026-12-03).
+
+Rule for G08-G13 (user, 2026-12-03): **only the gems the class needs to start**: its `StartSkillGem` (dropped
+by the Hungry Corpse, C04) and its `StartSupportGem` (in the Large Chest, C05), from T:characters and the
+start-items data file spec 083 made. No quest reward gems of the class yet (T:questrewards `a1q1` r0-35 stay for
+later). Each gem works in play (numbers from the Phase F rule) and its tooltip shows its level 1 numbers. The
+class's sprites come from `art/models/characters/<folder>/` with the Witch's pipeline and settings (spec 083,
+Scope 2): idle, run, attack1, flinch and death; plus a sheet for the start skill's own attack motion when the
+unarmed attack does not fit it (a bow shot for the Ranger, a throw for the Scion). Skill effects from the
+game's particle data as in F19/F20. One spec may be split (sprites + kit, then the gems) if a run gets too large.
+**Matches when** (each of them): screenshots of the creation screen with the class picked, the class in The
+Twilight Strand with its start weapon, the start gem in use on Drowned with the support linked, and the passive
+tree on its start; `notes.txt` logs the class's start node, attributes, start items, and the gem numbers (mana
+cost, damage of one use against a fixed target, with and without the support).
+
+- [ ] G08 The Witch's Arcane Surge Support effect (user, 2026-12-03)
+  - Game: after the linked spells have spent enough mana, the player gets Arcane Surge for 4 s: more spell
+    damage, 20 % increased cast speed and 30 % increased mana regeneration (buff icon shown).
+  - Values: T:skillgems r342 `SupportGemArcaneSurge`; constant stats T:grantedeffectstatsets r8759
+    `[4000, 20, 30]`; level 1 mana threshold and spell damage from T:grantedeffectstatsetsperlevel (`GemType`
+    comments name the rows). The buff icon from the game's buff definitions.
+  - Matches when: a screenshot of the Witch casting Fireball with the buff icon up; `notes.txt` logs the mana
+    spent until the buff, its duration, cast time and Fireball damage with and without the buff.
+  - Needs: G07 (spec 083).
+- [ ] G09 [ART] The Ranger playable (user, 2026-12-03)
+  - Values: T:characters r3; model `art/models/characters/hunter/`; start weapon Crude Bow (T:baseitemtypes
+    r617, two-handed, sockets green); start gem **Burning Arrow** (T:skillgems r139, new) and support
+    **Momentum Support** (r341, already in `GemType`). Needs a bow attack sheet and arrows: Burning Arrow is a
+    bow projectile attack (firing an arrow; an unarmed Ranger cannot use it, as in the game).
+  - Needs: G07 (spec 083).
+- [ ] G10 [ART] The Duelist playable (user, 2026-12-03)
+  - Values: T:characters r4; model `art/models/characters/swordsman/`; start weapon Rusted Sword
+    (T:baseitemtypes r507); start gem **Double Strike** (T:skillgems r18, new) and support **Chance to Bleed
+    Support** (r329, already in `GemType`).
+  - Needs: G07 (spec 083).
+- [ ] G11 [ART] The Shadow playable (user, 2026-12-03)
+  - Values: T:characters r5; model `art/models/characters/trickster/`; start weapon Glass Shank
+    (T:baseitemtypes r418); start gem **Viper Strike** (T:skillgems r80, new: hits that poison) and support
+    **Chance to Poison Support** (r330, new). Poison as a damage over time on the target (number shown in
+    `notes.txt`).
+  - Needs: G07 (spec 083).
+- [ ] G12 [ART] The Templar playable (user, 2026-12-03)
+  - Values: T:characters r6; model `art/models/characters/templar/`; start weapon Driftwood Sceptre
+    (T:baseitemtypes r589); start gem **Holy Strike** (T:skillgems r744, new) and support **Hallow Support**
+    (r854, new), both as the installed game's data gives them (game data beats the wiki, OD13).
+  - Needs: G07 (spec 083).
+- [ ] G13 [ART] The Scion playable (user, 2026-12-03)
+  - Values: T:characters r2; model `art/models/characters/adventurer/`; start weapon Rusted Sword
+    (T:baseitemtypes r507); start gem **Spectral Throw** (T:skillgems r209, new: throws a copy of the weapon
+    that flies out and back) and support **Prismatic Burst Support** (r735, new). The Scion is unlocked from
+    the start in this game (no Act 3 rescue).
+  - Needs: G07 (spec 083).
 
 ### Phase Z — The zones of Act 1, in play order
 
