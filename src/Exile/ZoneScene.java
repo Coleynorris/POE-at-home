@@ -3877,6 +3877,12 @@ public class ZoneScene extends Scene {
         return effects.countSplashPlays();
     }
 
+    // Test hook: the numbers of the last skill use that started a cast or swing (after its supports'
+    // use-time changes, such as Arcane Surge's more damage), or null.
+    public SkillStats getLastUseStats() {
+        return pendingStats;
+    }
+
     // Test hook: the skill uses refused because the life was not above a Lifetap skill's cost.
     public int getRefusedNoLife() {
         return refusedNoLife;

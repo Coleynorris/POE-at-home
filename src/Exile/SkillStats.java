@@ -66,6 +66,12 @@ public class SkillStats {
     // Flamewood: the level of the linked Flamewood gem (0: none). The totem this cast puts down
     // launches Avenging Flame at the enemies that hit it (Totem.struckBy).
     public int flamewoodLevel;
+    // Arcane Surge: the mana paid for the use adds up to arcaneSurgeThreshold (0: no Arcane Surge
+    // linked) for the Arcane Surge buff, which gives the supported spell arcaneSurgeDamage percent more
+    // damage. arcaneSurgeApplied: the buff's more damage is already in these numbers.
+    public int arcaneSurgeThreshold;
+    public double arcaneSurgeDamage;
+    public boolean arcaneSurgeApplied;
 
     // The mana a use costs and the tooltip shows: the exact cost rounded to the nearest whole
     // number (8.4 -> 8). The game's rounding rule isn't in its tables (unverified).
@@ -138,6 +144,9 @@ public class SkillStats {
         copy.lifetapDamage = lifetapDamage;
         copy.lifetapApplied = lifetapApplied;
         copy.flamewoodLevel = flamewoodLevel;
+        copy.arcaneSurgeThreshold = arcaneSurgeThreshold;
+        copy.arcaneSurgeDamage = arcaneSurgeDamage;
+        copy.arcaneSurgeApplied = arcaneSurgeApplied;
         return copy;
     }
 

@@ -117,8 +117,11 @@ public abstract class SupportedSkill implements Skill {
         }
     }
 
-    // Arcane Surge: only its cost multiplier so far (computeStats). Its buff (more spell damage,
-    // cast speed and mana regeneration after spending the threshold's mana) is not built yet.
+    // Arcane Surge: the mana paid for the spell counts toward the level's threshold (Player.useSkill
+    // pays it and keeps the count); reaching it gives the Arcane Surge buff (cast speed and mana
+    // regeneration for the player). While the buff is on, the spell deals the level's more damage. It
+    // is put in at the use only, after the payment (so the use that gives the buff is buffed too), and
+    // not in the numbers: the tooltip's damage line stays the unbuffed one.
     private static class ArcaneSurge extends SupportedSkill {
         ArcaneSurge(Skill inner, Item gem) {
             super(inner, gem);
@@ -126,8 +129,16 @@ public abstract class SupportedSkill implements Skill {
 
         @Override
         protected void change(SkillStats stats) {
-            // TODO (TODO.md G07, the Witch's start gems): the Arcane Surge buff; it needs a count of
-            // the mana spent on the supported spell and a timed buff on the player.
+            stats.arcaneSurgeThreshold = GemType.ARCANE_SURGE.arcaneSurgeThreshold(level());
+            stats.arcaneSurgeDamage = value();
+        }
+
+        @Override
+        protected void used(Player player, SkillStats stats) {
+            if (player.hasArcaneSurge() && !stats.arcaneSurgeApplied) {
+                stats.multiplyDamage(1 + stats.arcaneSurgeDamage / 100);
+                stats.arcaneSurgeApplied = true;
+            }
         }
     }
 

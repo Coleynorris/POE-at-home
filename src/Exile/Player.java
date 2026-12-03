@@ -301,6 +301,17 @@ public class Player extends Creature implements Damageable {
     private double lifetapSpent;
     private double lifetapMoreDamage;
     private Buff lifetapBuff;
+    // Arcane Surge Support: the mana paid for its spells since the last threshold, the buff
+    // (T:buffdefinitions r895 arcane_surge: Name, Description, CancelOnDeath; icon T:buffvisuals r744
+    // Art/2DArt/BuffIcons/ArcaneSurge.dds) and the more damage (%) its spells deal while it is on. The
+    // game keeps the count per spell (r914 arcane_surge_mana_spent); this build keeps one total.
+    private static final String ARCANE_SURGE_NAME = "Arcane Surge";
+    private static final String ARCANE_SURGE_PICTURE = "poe/skills/arcane_surge.png";
+    private static final String ARCANE_SURGE_DESCRIPTION =
+            "You have increased Cast Speed and have increased Mana Regeneration rate.";
+    private double arcaneSurgeSpent;
+    private double arcaneSurgeMoreDamage;
+    private Buff arcaneSurgeBuff;
     // The auras switched on (Vitality), by their active gem, in the order they went on: each one's
     // buff (lasting, with its life regeneration) and the gem level its buff was made for. Their
     // reservations add up (getReservedMana). A new aura only needs a gem type with reserve rows.
@@ -794,6 +805,8 @@ public class Player extends Creature implements Damageable {
         momentumSpeedBuff = null;
         lifetapBuff = null;
         lifetapSpent = 0;
+        arcaneSurgeBuff = null;
+        arcaneSurgeSpent = 0;
         enduranceCharges = 0;
         enduranceBuff = null;
         enduringCryBuff = null;
@@ -889,6 +902,8 @@ public class Player extends Creature implements Damageable {
             }
         } else if (!spendMana(stats.shownManaCost())) {
             return SkillUse.NO_MANA;
+        } else if (stats.arcaneSurgeThreshold > 0) {
+            payArcaneSurge(stats);
         }
         GemType type = skill.getType();
         int level = gem.getGemLevel();
@@ -1485,6 +1500,57 @@ public class Player extends Creature implements Damageable {
             lifetapBuff = null;
             lifetapSpent = 0;
         }
+    }
+
+    // Arcane Surge: the use's cost (after every multiplier: 5 x 130% = 6.5 for Fireball at level 1)
+    // adds up toward the threshold. Reaching it takes the threshold off the total (the rest carries
+    // over) and starts the buff, or renews it to its full time if it is on; a use that does not reach
+    // the threshold leaves the buff's time as it is (spec 098's reading, unverified in play).
+    private void payArcaneSurge(SkillStats stats) {
+        arcaneSurgeSpent += stats.manaCost;
+        boolean reached = false;
+        while (arcaneSurgeSpent >= stats.arcaneSurgeThreshold) {
+            arcaneSurgeSpent -= stats.arcaneSurgeThreshold;
+            reached = true;
+        }
+        if (reached) {
+            startArcaneSurge(stats.arcaneSurgeDamage);
+        }
+    }
+
+    // The Arcane Surge buff for its full 4000 ms (T:grantedeffectstatsets r8759), started or renewed
+    // (its icon keeps its place): increased cast speed for every spell and increased mana regeneration.
+    private void startArcaneSurge(double moreDamage) {
+        int updates = GemType.ARCANE_SURGE_DURATION_MILLIS * UPDATES_PER_SECOND / 1000;
+        arcaneSurgeMoreDamage = moreDamage;
+        if (hasArcaneSurge()) {
+            arcaneSurgeBuff.setUpdatesLeft(updates);
+            return;
+        }
+        arcaneSurgeBuff = new Buff(ARCANE_SURGE_NAME, ARCANE_SURGE_PICTURE, false, updates)
+                .with(Stat.CAST_SPEED, Modifier.Type.INCREASED, GemType.ARCANE_SURGE_CAST_SPEED)
+                .with(Stat.MANA_REGENERATION_PERCENT, Modifier.Type.INCREASED, GemType.ARCANE_SURGE_MANA_REGENERATION)
+                .describedAs(ARCANE_SURGE_DESCRIPTION);
+        addBuff(arcaneSurgeBuff);
+    }
+
+    // True while the Arcane Surge buff is on.
+    public boolean hasArcaneSurge() {
+        return arcaneSurgeBuff != null && buffs.contains(arcaneSurgeBuff);
+    }
+
+    // Test hooks: the mana paid toward the next Arcane Surge, the buff's updates left (0: off), and what
+    // it multiplies the supported spells' damage by (1 when off).
+    public double getArcaneSurgeSpent() {
+        return arcaneSurgeSpent;
+    }
+
+    public int getArcaneSurgeUpdatesLeft() {
+        return hasArcaneSurge() ? arcaneSurgeBuff.getUpdatesLeft() : 0;
+    }
+
+    public double getArcaneSurgeMultiplier() {
+        return hasArcaneSurge() ? 1 + arcaneSurgeMoreDamage / 100 : 1;
     }
 
     // Testing: sets the current life (at most the maximum), as no flask or regeneration would in time.

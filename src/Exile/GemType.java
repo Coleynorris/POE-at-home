@@ -133,7 +133,8 @@ public enum GemType {
     // skills, none of which is a spell here). Cost multiplier 130 at every level (T:grantedeffectsperlevel
     // r51210-r51215). Value: support_arcane_surge_spell_damage_+%_final_while_you_have_arcane_surge; second
     // value: support_arcane_surge_gain_buff_on_mana_use_threshold (T:grantedeffectstatsetsperlevel
-    // r50819-r50824). Its effect (the buff) is not built yet: linked, it only multiplies the mana cost.
+    // r50819-r50824). The mana paid for linked spells adds up toward the threshold, which gives the
+    // Arcane Surge buff (Player.payArcaneSurge, SupportedSkill.ArcaneSurge).
     ARCANE_SURGE("Arcane Surge Support", SocketColour.BLUE, "arcane_surge", 130, tags(SkillTag.SPELL),
             tags(SkillTag.ARCANE, SkillTag.SPELL, SkillTag.DURATION), 14);
 
@@ -151,8 +152,9 @@ public enum GemType {
 
     // Arcane Surge's constant stats (T:grantedeffectstatsets r8759 SupportArcaneSurge ConstantStatsValues
     // [4000, 20, 30]: support_arcane_surge_base_duration_ms, support_arcane_surge_cast_speed_+%,
-    // support_arcane_surge_mana_regeneration_rate_+%), and its level 1 mana threshold (r50819). Only shown
-    // on the tooltip: the buff is not built yet.
+    // support_arcane_surge_mana_regeneration_rate_+%), and its level 1 mana threshold (r50819). The buff
+    // (T:buffdefinitions r895 arcane_surge) lasts the duration and gives the cast speed and mana
+    // regeneration to the player (Player.startArcaneSurge).
     public static final int ARCANE_SURGE_DURATION_MILLIS = 4000;
     public static final int ARCANE_SURGE_CAST_SPEED = 20;
     public static final int ARCANE_SURGE_MANA_REGENERATION = 30;
