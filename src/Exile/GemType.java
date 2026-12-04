@@ -93,6 +93,15 @@ public enum GemType {
     // (ZoneScene.release, secondStrike).
     DOUBLE_STRIKE("Double Strike", SocketColour.GREEN, "double_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.STRIKE, SkillTag.PHYSICAL), 7, 143.8, -20, 0, 0, 0),
+    // The Shadow's first skill gem (T:characters r5 StartSkillGem -> T:skillgems r80 SkillGemViperStrike,
+    // Dexterity 100%, GemColour 2 = green; T:gemeffects r164 GemTags attack, duration, melee, strike, chaos;
+    // T:grantedeffects r1096 ViperStrike; T:activeskills r149 viper_strike, ActiveSkillTypes Attack, Duration,
+    // Melee, MeleeSingleTarget = our Strike tag, Chaos). Level 1: mana 6, no attack speed change
+    // (T:grantedeffectsperlevel r10095); BaseMultiplier 5530 (T:grantedeffectstatsetsperlevel r9972), read as
+    // Heavy Strike's 12430 is (100% + value / 100 = 155.3%; unverified, spec 102). Its hit turns 60% of its
+    // physical damage into chaos and may poison (ActiveSkill, ZoneScene.hitMonster).
+    VIPER_STRIKE("Viper Strike", SocketColour.GREEN, "viper_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.STRIKE, SkillTag.DURATION, SkillTag.CHAOS), 6, 155.3, 0, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -153,7 +162,15 @@ public enum GemType {
     // r50819-r50824). The mana paid for linked spells adds up toward the threshold, which gives the
     // Arcane Surge buff (Player.payArcaneSurge, SupportedSkill.ArcaneSurge).
     ARCANE_SURGE("Arcane Surge Support", SocketColour.BLUE, "arcane_surge", 130, tags(SkillTag.SPELL),
-            tags(SkillTag.ARCANE, SkillTag.SPELL, SkillTag.DURATION), 14);
+            tags(SkillTag.ARCANE, SkillTag.SPELL, SkillTag.DURATION), 14),
+    // The Shadow's first support gem (T:characters r5 StartSupportGem -> T:skillgems r330 SupportGemLesserPoison,
+    // GemColour 2 = green; T:grantedeffects r6974 SupportChanceToPoison, letter O, Attribute DEXTERITY, allowed
+    // types Damage and Attack, none excluded; T:gemeffects r593 GemTags chaos, dexterity, support). Cost
+    // multiplier 120 (T:grantedeffectsperlevel r48614). Value: base_chance_to_poison_on_hit_% (T:grantedeffectstatsets
+    // r6978 = 40); second and third values: its added chaos damage per level (T:grantedeffectstatsetsperlevel
+    // r48364-r48369 BaseResolvedValues). Which skills it takes: supports.
+    CHANCE_TO_POISON("Chance to Poison Support", SocketColour.GREEN, "chance_to_poison", 120,
+            tags(SkillTag.ATTACK, SkillTag.SPELL), tags(SkillTag.CHAOS), 40);
 
     // Avenging Flame's constants: its base radius (T:grantedeffectstatsets AvengingFlame ConstantStatsValues
     // [13], active_skill_base_area_of_effect_radius, units) and the cooldown between two bolts of one totem
@@ -212,6 +229,28 @@ public enum GemType {
             "Thrusting One Hand Sword", "One Hand Axe", "One Hand Mace", "Sceptre", "Staff", "Two Hand Sword",
             "Two Hand Axe", "Two Hand Mace", "Warstaff", "Rune Dagger");
     public static final String REQUIRES_DOUBLE_STRIKE_WEAPON = requiresLine(DOUBLE_STRIKE_WEAPONS);
+
+    // Viper Strike's constant stats (T:grantedeffectstatsets r1103 ViperStrike ConstantStatsValues [60, 60, 4000,
+    // -20, -30]: skill_physical_damage_%_to_convert_to_chaos, base_chance_to_poison_on_hit_%,
+    // base_skill_effect_duration; the last two are its dual-wield changes, out of scope with one weapon).
+    public static final int VIPER_STRIKE_CHAOS_CONVERSION = 60;
+    public static final int VIPER_STRIKE_POISON_CHANCE = 60;
+    public static final int VIPER_STRIKE_DURATION_MILLIS = 4000;
+    // The item classes it can be used with (T:activeskills r149 viper_strike WeaponRestriction_ItemClassesKeys, in
+    // the table's order; no Unarmed entry), and the line saying so, built from that list (requiresLine).
+    private static final List<String> VIPER_STRIKE_WEAPONS = List.of("Claw", "Dagger", "One Hand Sword",
+            "Thrusting One Hand Sword", "Two Hand Sword", "Rune Dagger");
+    public static final String REQUIRES_VIPER_STRIKE_WEAPON = requiresLine(VIPER_STRIKE_WEAPONS);
+    // T:activeskills r149 Description, whole; and the game's stat text of base_chance_to_poison_on_hit_%
+    // (metadata/statdescriptions/skill_stat_descriptions.csd: "{0}% chance to Poison on Hit").
+    public static final String VIPER_STRIKE_DESCRIPTION = "Hits enemies, converting some of your physical damage to "
+            + "chaos damage and inflicting poison which will be affected by modifiers to skill duration. If dual "
+            + "wielding, will strike with both weapons. Requires a claw, dagger or sword.";
+    public static final String POISON_CHANCE_LINE = "%d%% chance to Poison on Hit";
+    // Its tag line's order (T:gemeffects r164 GemTags: attack, duration, melee, strike, chaos; dexterity and
+    // grants_active_skill are not shown).
+    private static final List<SkillTag> VIPER_STRIKE_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.DURATION,
+            SkillTag.MELEE, SkillTag.STRIKE, SkillTag.CHAOS);
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -518,6 +557,9 @@ public enum GemType {
                 || skillTags.contains(SkillTag.WARCRY)) {
             return false;
         }
+        // Chance to Poison takes the Damage and Attack types: every attack, and every spell left after the rules
+        // above (the guard, totem, aura and warcry spells deal no damage), which here is Fireball (T:activeskills
+        // r84 fireball has the Damage type). Its supported tags are Attack and Spell for that.
         for (SkillTag tag : tags) {
             if (skillTags.contains(tag)) {
                 return true;
@@ -554,6 +596,13 @@ public enum GemType {
             if (this == CHANCE_TO_BLEED) {
                 return List.of(levelLine, cost, "Supported Skills have " + BLEED_CHANCE + "% chance to cause Bleeding on Hit",
                         "Supported Skills deal " + value + "% more Bleeding Damage");
+            }
+            if (this == CHANCE_TO_POISON) {
+                // The chance line is the game's text for base_chance_to_poison_on_hit_%; the added damage line is
+                // worded as the game's "Adds {0} to {1} Chaos Damage" lines.
+                return List.of(levelLine, cost, "Supported Skills have " + String.format(POISON_CHANCE_LINE, value),
+                        "Supported Skills: Adds " + (int) getSecondValue(level) + " to " + (int) getThirdValue(level)
+                                + " Chaos Damage");
             }
             if (this == MOMENTUM) {
                 return List.of(levelLine, cost,
@@ -741,6 +790,15 @@ public enum GemType {
             lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
                     (int) -getAttackSpeedChange(level) + "% less Attack Speed",
                     String.format(BLEED_CHANCE_LINE, DOUBLE_STRIKE_BLEED_CHANCE)));
+        } else if (this == VIPER_STRIKE) {
+            // The header lines as Heavy Strike's (no attack speed line: the level changes none); the poison line is the
+            // game's text for base_chance_to_poison_on_hit_%, the conversion line worded as Molten Strike's, the
+            // duration line as Steelskin's (base_skill_effect_duration).
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+                    String.format(POISON_CHANCE_LINE, VIPER_STRIKE_POISON_CHANCE),
+                    VIPER_STRIKE_CHAOS_CONVERSION + "% of Physical Damage Converted to Chaos Damage",
+                    String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
+                            VIPER_STRIKE_DURATION_MILLIS / 1000.0)));
         } else if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -763,6 +821,7 @@ public enum GemType {
             case FIREBALL -> FIREBALL_DESCRIPTION;
             case BURNING_ARROW -> BURNING_ARROW_DESCRIPTION;
             case DOUBLE_STRIKE -> DOUBLE_STRIKE_DESCRIPTION;
+            case VIPER_STRIKE -> VIPER_STRIKE_DESCRIPTION;
             case MOLTEN_STRIKE -> MOLTEN_STRIKE_DESCRIPTION;
             case SHIELD_CRUSH -> SHIELD_CRUSH_DESCRIPTION;
             case SHIELD_CHARGE -> SHIELD_CHARGE_DESCRIPTION;
@@ -981,6 +1040,7 @@ public enum GemType {
             case VIGILANT_STRIKE -> !NOT_MELEE_WEAPONS.contains(itemClass);
             case BURNING_ARROW -> BOW_WEAPONS.contains(itemClass);
             case DOUBLE_STRIKE -> DOUBLE_STRIKE_WEAPONS.contains(itemClass);
+            case VIPER_STRIKE -> VIPER_STRIKE_WEAPONS.contains(itemClass);
             default -> true;
         };
     }
@@ -997,6 +1057,7 @@ public enum GemType {
                 case LEAP_SLAM -> REQUIRES_LEAP_WEAPON;
                 case BURNING_ARROW -> REQUIRES_BOW;
                 case DOUBLE_STRIKE -> REQUIRES_DOUBLE_STRIKE_WEAPON;
+                case VIPER_STRIKE -> REQUIRES_VIPER_STRIKE_WEAPON;
                 default -> REQUIRES_SLAM_WEAPON;
             };
         }
@@ -1011,15 +1072,24 @@ public enum GemType {
 
     // The line of a weapon rule allowing several item classes: one class reads as above; a list made only of
     // melee weapon classes (no Bow, Wand or bare hands) reads "Requires a Melee Weapon", as Vigilant Strike's
-    // description writes it. Any other list is named class by class.
-    static String requiresLine(Set<String> itemClasses) {
+    // description writes it. Any other list is named by kind of weapon, the last word of each class ("Rune Dagger"
+    // is a Dagger, "Two Hand Sword" a Sword), in the list's order: Viper Strike's six classes read "Requires a
+    // Claw, Dagger or Sword", as its description in the game ends.
+    static String requiresLine(java.util.Collection<String> itemClasses) {
         if (itemClasses.size() == 1) {
             return requiresLine(itemClasses.iterator().next());
         }
-        if (MELEE_WEAPON_CLASSES.containsAll(itemClasses)) {
+        if (itemClasses.containsAll(MELEE_WEAPON_CLASSES)) {
             return requiresLine("Melee Weapon");
         }
-        return "Requires " + String.join(", ", new java.util.TreeSet<>(itemClasses));
+        java.util.LinkedHashSet<String> kinds = new java.util.LinkedHashSet<>();
+        for (String itemClass : itemClasses) {
+            kinds.add(itemClass.substring(itemClass.lastIndexOf(' ') + 1));
+        }
+        List<String> names = new java.util.ArrayList<>(kinds);
+        String last = names.remove(names.size() - 1);
+        String list = names.isEmpty() ? last : String.join(", ", names) + " or " + last;
+        return requiresLine(list);
     }
 
     public double getValue(int level) {
@@ -1100,6 +1170,7 @@ public enum GemType {
                 : this == INTIMIDATING_CRY ? INTIMIDATING_CRY_TAG_ORDER
                 : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER
                 : this == FLAMEWOOD ? FLAMEWOOD_TAG_ORDER
+                : this == VIPER_STRIKE ? VIPER_STRIKE_TAG_ORDER
                 : this == ARCANE_SURGE ? ARCANE_SURGE_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {

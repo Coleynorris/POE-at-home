@@ -107,6 +107,14 @@ public class ActiveSkill implements Skill {
                 result.additionalHits = GemType.DOUBLE_STRIKE_ADDITIONAL_HITS;
                 result.bleedChance = GemType.DOUBLE_STRIKE_BLEED_CHANCE;
             }
+            if (type == GemType.VIPER_STRIKE) {
+                // 60 % of its physical damage becomes chaos, and each hit may poison for the skill's duration
+                // (T:grantedeffectstatsets r1103; poison_duration_is_skill_duration). Chance to Poison's 40 % is
+                // added to this one (SupportedSkill.ChanceToPoison: the stat adds up, unverified).
+                result.physicalToChaos = GemType.VIPER_STRIKE_CHAOS_CONVERSION;
+                result.poisonChance = GemType.VIPER_STRIKE_POISON_CHANCE;
+                result.poisonSeconds = GemType.VIPER_STRIKE_DURATION_MILLIS / 1000.0;
+            }
             if (type == GemType.VIGILANT_STRIKE) {
                 // Its hit Fortifies the player (ZoneScene.release, Player.fortify).
                 result.fortifyMillis = GemType.VIGILANT_STRIKE_FORTIFY_MILLIS;

@@ -187,6 +187,9 @@ public class SkillEffects {
     // An arrow reaching a monster: an attack's hit roll and its effects (ZoneScene.hitByArrow); false: it missed and
     // flies on. Null: the plain hit (hitMonster) always lands.
     private SkillHit arrowHit;
+    // Any other projectile of the player reaching a monster (a spell's: it always lands): the hit with its skill's
+    // numbers, so its ailment rolls (a linked Chance to Poison) are made (ZoneScene.hitMonster). Null: the plain hit.
+    private SkillHit spellHit;
 
     // A monster's spit (the Sand Spitter's): a small ball of sand at about mouth height, with
     // its shadow on the ground under it so it reads as in the air (placeholder look).
@@ -982,6 +985,10 @@ public class SkillEffects {
         // Played once at once, so the flash is drawn on the update of the release.
         lastMuzzleFlash.update();
         muzzleFlashes.add(lastMuzzleFlash);
+    }
+
+    public void setSpellHit(SkillHit spellHit) {
+        this.spellHit = spellHit;
     }
 
     public void setArrowHit(SkillHit arrowHit) {
@@ -1940,6 +1947,12 @@ public class SkillEffects {
                 } else {
                     p.arrow().missed.add(monster);
                 }
+            } else if (monster != null && spellHit != null) {
+                spellHit.hit(monster, p.stats().rollHit(random), p.stats());
+                if (p.arrow() != null) {
+                    p.arrow().struck = true;
+                }
+                end(p);
             } else if (monster != null) {
                 hitMonster.accept(monster, p.stats().rollHit(random));
                 if (p.arrow() != null) {

@@ -8,6 +8,9 @@ public class SkillStats {
     public double maxPhysical;
     public double minFire;
     public double maxFire;
+    // Chaos damage added to each hit (Chance to Poison Support's added chaos damage), not converted.
+    public double minChaos;
+    public double maxChaos;
     // Uses per second (attack speed or cast speed).
     public double usesPerSecond;
     public int projectiles = 1;
@@ -15,6 +18,12 @@ public class SkillStats {
     public double areaMultiplier = 1;
     // Percent of the physical damage dealt as fire instead (Molten Strike: 60).
     public double physicalToFire;
+    // Percent of the physical damage dealt as chaos instead (Viper Strike: 60).
+    public double physicalToChaos;
+    // Chance (percent) that a hit poisons (Viper Strike's 60, Chance to Poison's 40, added up), and how long
+    // each poison lasts (seconds: the skill's duration, else Monster.POISON_BASE_SECONDS).
+    public double poisonChance;
+    public double poisonSeconds;
     // Balls of magma a strike throws from the monster it hits (Molten Strike: 4).
     public int strikeBalls;
     // This use is a Ruthless Support blow (its damage already raised).
@@ -95,12 +104,20 @@ public class SkillStats {
         maxPhysical *= factor;
         minFire *= factor;
         maxFire *= factor;
+        minChaos *= factor;
+        maxChaos *= factor;
     }
 
     // One damage roll of a hit.
     public double rollDamage(java.util.Random random) {
         return minPhysical + random.nextDouble() * (maxPhysical - minPhysical)
-                + minFire + random.nextDouble() * (maxFire - minFire);
+                + minFire + random.nextDouble() * (maxFire - minFire) + rollChaos(random);
+    }
+
+    // The added chaos part of a roll: no random number is drawn without one, so the other skills' rolls stay
+    // the same as before chaos damage existed.
+    private double rollChaos(java.util.Random random) {
+        return maxChaos <= 0 ? 0 : minChaos + random.nextDouble() * (maxChaos - minChaos);
     }
 
     // One damage roll of a hit, by type (so monster resistances apply to its fire part). The
@@ -111,7 +128,14 @@ public class SkillStats {
         double physical = minPhysical + random.nextDouble() * (maxPhysical - minPhysical);
         // All of it at 100 % (Burning Arrow), so no rounding leaves a sliver of physical damage.
         double converted = physicalToFire >= 100 ? physical : physical * physicalToFire / 100;
-        return new Damage(physical - converted, minFire + random.nextDouble() * (maxFire - minFire) + converted, 0, 0);
+        double fire = minFire + random.nextDouble() * (maxFire - minFire) + converted;
+        if (physicalToChaos <= 0 && maxChaos <= 0) {
+            return new Damage(physical - converted, fire, 0, 0);
+        }
+        // Viper Strike: its share of the physical roll becomes chaos; added chaos (Chance to Poison) is chaos
+        // already, so the conversion doesn't touch it.
+        double toChaos = physical * physicalToChaos / 100;
+        return new Damage(physical - converted - toChaos, fire, 0, 0, toChaos + rollChaos(random));
     }
 
     // A copy whose damage is multiplied by `factor` (Molten Strike's balls hit softer than its strike).
@@ -122,6 +146,11 @@ public class SkillStats {
         copy.maxPhysical = maxPhysical * factor;
         copy.minFire = minFire * factor;
         copy.maxFire = maxFire * factor;
+        copy.minChaos = minChaos * factor;
+        copy.maxChaos = maxChaos * factor;
+        copy.physicalToChaos = physicalToChaos;
+        copy.poisonChance = poisonChance;
+        copy.poisonSeconds = poisonSeconds;
         copy.usesPerSecond = usesPerSecond;
         copy.projectiles = projectiles;
         copy.areaMultiplier = areaMultiplier;
@@ -171,6 +200,6 @@ public class SkillStats {
 
     // Average damage of a hit, for display.
     public double averageDamage() {
-        return (minPhysical + maxPhysical + minFire + maxFire) / 2;
+        return (minPhysical + maxPhysical + minFire + maxFire + minChaos + maxChaos) / 2;
     }
 }

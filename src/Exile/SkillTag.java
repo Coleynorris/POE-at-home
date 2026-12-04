@@ -20,7 +20,10 @@ public enum SkillTag {
     // ARCANE: Arcane Surge Support's gem tag (T:gemeffects r605 GemTags arcane): only shown on its tag line.
     // BOW: a skill fired from a bow (Burning Arrow; T:gemeffects r254 GemTags bow): only shown on its tag
     // line for now (the bow-only rule, T:activeskills r254 WeaponRestriction Bow, is the next Ranger slice).
-    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER, ARCANE, BOW;
+    TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER, ARCANE, BOW,
+    // CHAOS: a skill dealing chaos damage (Viper Strike; T:activeskills r149 Chaos, T:gemeffects r164 GemTags chaos)
+    // and Chance to Poison Support's gem tag (T:gemeffects r593): shown on tag lines; no support looks for it.
+    CHAOS;
 
     public String getDisplayName() {
         // T:gemtags r14 Id "area" shows as "AoE" on PoE 1's gem tag lines (spec 072 audit fix).

@@ -40,3 +40,5 @@ gem	FLAMEWOOD	60	0	40	r751 SupportGemFlamewood
 gem	ARCANE_SURGE	0	0	100	r342 SupportGemArcaneSurge
 gem	BURNING_ARROW	0	100	0	r139 SkillGemBurningArrow
 gem	DOUBLE_STRIKE	0	100	0	r18 SkillGemDoubleStrike
+gem	VIPER_STRIKE	0	100	0	r80 SkillGemViperStrike
+gem	CHANCE_TO_POISON	0	100	0	r330 SupportGemLesserPoison (named Chance to Poison Support)

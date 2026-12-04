@@ -505,8 +505,8 @@ public final class ItemTooltip {
         }
         // A totem, an aura, a warcry or a guard deals no damage (base_deal_no_damage): no damage line.
         if (!type.summonsTotem() && !type.isAura() && !type.isWarcry() && !type.getTags().contains(SkillTag.GUARD)) {
-            lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f", stats.minPhysical + stats.minFire,
-                    stats.maxPhysical + stats.maxFire));
+            lines.add(String.format(java.util.Locale.ROOT, "Damage: %.0f-%.0f",
+                    stats.minPhysical + stats.minFire + stats.minChaos, stats.maxPhysical + stats.maxFire + stats.maxChaos));
         }
         // The game's text last, as in the gem's tooltip (the same lines).
         lines.addAll(type.descriptionLines());
@@ -525,6 +525,17 @@ public final class ItemTooltip {
         } else if (stats.bleedChance > 0) {
             // Double Strike's own chance alone: no more bleeding damage to show.
             mods.add(String.format(java.util.Locale.ROOT, "%.0f%% chance to cause Bleeding on Hit", stats.bleedChance));
+        }
+        if (stats.poisonChance > 0) {
+            // The game's text for base_chance_to_poison_on_hit_% (100 and more: "Always Poison on Hit"), with the
+            // poison's duration and the added chaos damage of a linked Chance to Poison.
+            String chance = stats.poisonChance >= 100 ? "Always Poison on Hit"
+                    : String.format(GemType.POISON_CHANCE_LINE, (int) Math.round(stats.poisonChance));
+            mods.add(String.format(java.util.Locale.ROOT, "%s (%.2f s)", chance, stats.poisonSeconds));
+            if (stats.maxChaos > 0) {
+                mods.add(String.format(java.util.Locale.ROOT, "Adds %.0f to %.0f Chaos Damage", stats.minChaos,
+                        stats.maxChaos));
+            }
         }
         if (stats.momentumSpeedPerStack > 0) {
             mods.add(String.format(java.util.Locale.ROOT, "%.0f%% increased Attack Speed per Momentum stack (%d now)",

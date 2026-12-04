@@ -26,6 +26,7 @@ public abstract class SupportedSkill implements Skill {
             case INCREASED_AREA_OF_EFFECT -> new IncreasedAreaOfEffect(skill, supportGem);
             case RUTHLESS -> new Ruthless(skill, supportGem);
             case CHANCE_TO_BLEED -> new ChanceToBleed(skill, supportGem);
+            case CHANCE_TO_POISON -> new ChanceToPoison(skill, supportGem);
             case MOMENTUM -> new Momentum(skill, supportGem);
             case ANCESTRAL_CALL -> new AncestralCall(skill, supportGem);
             case MELEE_SPLASH -> new MeleeSplash(skill, supportGem);
@@ -212,6 +213,25 @@ public abstract class SupportedSkill implements Skill {
         protected void change(SkillStats stats) {
             stats.bleedChance += GemType.BLEED_CHANCE;
             stats.bleedMultiplier *= 1 + value() / 100;
+        }
+    }
+
+    // Hits may poison (40 %, added to the skill's own chance), and each hit gets the level's added chaos damage.
+    // A skill with no duration of its own poisons for Monster.POISON_BASE_SECONDS (the support has no duration
+    // stat: the game's base, unverified).
+    private static class ChanceToPoison extends SupportedSkill {
+        ChanceToPoison(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            stats.poisonChance += value();
+            stats.minChaos += GemType.CHANCE_TO_POISON.getSecondValue(level());
+            stats.maxChaos += GemType.CHANCE_TO_POISON.getThirdValue(level());
+            if (stats.poisonSeconds <= 0) {
+                stats.poisonSeconds = Monster.POISON_BASE_SECONDS;
+            }
         }
     }
 

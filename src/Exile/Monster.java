@@ -109,6 +109,23 @@ public class Monster extends Creature implements Damageable {
     private int igniteUpdatesLeft;
     private double igniteToShow;
     private int igniteShowIn;
+    // Poison (Viper Strike, Chance to Poison Support), the third damage over time and the first that stacks.
+    // Not in the tables (reference F5: the stats only name the chance and the duration): poewiki's base
+    // (https://www.poewiki.net/wiki/Poison), unverified: per second 20% of the poisoning hit's physical and chaos
+    // damage as dealt; each poison runs on its own timer and the damage per second is the sum of the running ones
+    // (no limit on their number). A skill with no duration of its own poisons for POISON_BASE_SECONDS.
+    public static final double POISON_SHARE_PER_SECOND = 0.20;
+    public static final double POISON_BASE_SECONDS = 2;
+    // The stacks: their damage per second and updates left, the first poisonStacks of the arrays in use. The
+    // arrays grow (doubled) when a hit adds a stack past their size, never on an update.
+    private double[] poisonPerSecond = new double[8];
+    private int[] poisonUpdatesLeft = new int[8];
+    private int poisonStacks;
+    private double poisonToShow;
+    private int poisonShowIn;
+    // Chaos resistance (percent): the Drowned's type has none (T:monstertypes r91 Zombie -> T:monsterresistances r2
+    // Cold1, ChaosNormal 0); a rare's modifiers may add some (base_chaos_damage_resistance_%).
+    private double chaosResistance;
     private final double spawnX;
     private final double spawnY;
 
@@ -568,6 +585,136 @@ public class Monster extends Creature implements Damageable {
         return shown;
     }
 
+    // Adds one poison stack of this much chaos damage per second for this many seconds; the stacks already
+    // running go on unchanged (they add up). False on a dead monster or nothing to add.
+    public boolean poison(double perSecond, double seconds) {
+        if (isDead() || perSecond <= 0 || seconds <= 0) {
+            return false;
+        }
+        if (poisonStacks == poisonPerSecond.length) {
+            poisonPerSecond = java.util.Arrays.copyOf(poisonPerSecond, poisonStacks * 2);
+            poisonUpdatesLeft = java.util.Arrays.copyOf(poisonUpdatesLeft, poisonStacks * 2);
+        }
+        poisonPerSecond[poisonStacks] = perSecond;
+        poisonUpdatesLeft[poisonStacks] = (int) Math.round(seconds * UPDATES_PER_SECOND);
+        poisonStacks++;
+        return true;
+    }
+
+    // One update of poison: the sum of the running stacks' damage (a stack's share was taken from the hit as
+    // dealt, so no resistance again), lost as a bleed's is (energy shield first, no stun); then each stack's time
+    // runs down and the ended ones are dropped. Returns the life (and shield) lost.
+    public double updatePoison() {
+        if (!isPoisoned()) {
+            poisonStacks = 0;
+            return 0;
+        }
+        fillLife();
+        double amount = getPoisonDamagePerSecond() / UPDATES_PER_SECOND;
+        poisonToShow += amount;
+        int kept = 0;
+        for (int i = 0; i < poisonStacks; i++) {
+            if (--poisonUpdatesLeft[i] > 0) {
+                poisonPerSecond[kept] = poisonPerSecond[i];
+                poisonUpdatesLeft[kept] = poisonUpdatesLeft[i];
+                kept++;
+            }
+        }
+        poisonStacks = kept;
+        if (loseOverTime(amount)) {
+            poisonStacks = 0;
+        }
+        return amount;
+    }
+
+    // The poison damage gathered for the floating number, once a second (or when the last stack ends), as the
+    // bleed's.
+    public double takePoisonNumber() {
+        if (poisonToShow <= 0) {
+            return 0;
+        }
+        if (++poisonShowIn < BLEED_NUMBER_UPDATES && isPoisoned()) {
+            return 0;
+        }
+        double shown = poisonToShow;
+        poisonToShow = 0;
+        poisonShowIn = 0;
+        return shown;
+    }
+
+    // A poisoned monster is drawn with a green haze over its body (the game tints the body green and puts a
+    // poison icon on its life bar, reference F6; the project draws the haze, and the green tick numbers of
+    // ZoneScene.updateBleeding). The haze is one soft oval made once and stretched over the standing body.
+    @Override
+    public void draw(Engine.Canvas canvas) {
+        super.draw(canvas);
+        if (!isPoisoned()) {
+            return;
+        }
+        int height = getHeadHeight();
+        int width = (int) Math.round(height * POISON_HAZE_WIDTH);
+        int feetX = (int) Math.round(getFeetX());
+        int feetY = (int) Math.round(getFeetY() - getLift());
+        canvas.drawImage(poisonHaze(), feetX - width / 2, feetY - height, width, height + POISON_HAZE_BELOW_FEET);
+    }
+
+    // The haze's width as a share of the body's height, and how far it reaches below the feet (px).
+    private static final double POISON_HAZE_WIDTH = 0.6;
+    private static final int POISON_HAZE_BELOW_FEET = 8;
+    // Poison's green (the project's colour, ZoneScene.POISON_TEXT), strongest in the middle of the oval.
+    private static final java.awt.Color POISON_GREEN = ZoneScene.POISON_TEXT;
+    private static final int POISON_HAZE_ALPHA = 120;
+    private static java.awt.image.BufferedImage poisonHazeImage;
+
+    private static java.awt.image.BufferedImage poisonHaze() {
+        if (poisonHazeImage == null) {
+            int size = 64;
+            java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(size, size,
+                    java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D graphics = image.createGraphics();
+            java.awt.Color middle = new java.awt.Color(POISON_GREEN.getRed(), POISON_GREEN.getGreen(),
+                    POISON_GREEN.getBlue(), POISON_HAZE_ALPHA);
+            java.awt.Color edge = new java.awt.Color(POISON_GREEN.getRed(), POISON_GREEN.getGreen(),
+                    POISON_GREEN.getBlue(), 0);
+            graphics.setPaint(new java.awt.RadialGradientPaint(size / 2f, size / 2f, size / 2f,
+                    new float[]{0f, 1f}, new java.awt.Color[]{middle, edge}));
+            graphics.fillRect(0, 0, size, size);
+            graphics.dispose();
+            poisonHazeImage = image;
+        }
+        return poisonHazeImage;
+    }
+
+    // A dead monster is no longer poisoned.
+    public boolean isPoisoned() {
+        return poisonStacks > 0 && !isDead();
+    }
+
+    // Test hooks: the running stacks, their summed damage per second, one stack's damage per second and seconds
+    // left (in the order they were added, the oldest first).
+    public int getPoisonStacks() {
+        return isPoisoned() ? poisonStacks : 0;
+    }
+
+    public double getPoisonDamagePerSecond() {
+        if (!isPoisoned()) {
+            return 0;
+        }
+        double sum = 0;
+        for (int i = 0; i < poisonStacks; i++) {
+            sum += poisonPerSecond[i];
+        }
+        return sum;
+    }
+
+    public double getPoisonStackPerSecond(int stack) {
+        return stack < getPoisonStacks() ? poisonPerSecond[stack] : 0;
+    }
+
+    public double getPoisonStackSecondsLeft(int stack) {
+        return stack < getPoisonStacks() ? poisonUpdatesLeft[stack] / UPDATES_PER_SECOND : 0;
+    }
+
     // A dead monster no longer burns.
     public boolean isIgnited() {
         return igniteUpdatesLeft > 0 && !isDead();
@@ -639,14 +786,29 @@ public class Monster extends Creature implements Damageable {
     // reduction of its modifiers (Carapaced) on the physical part; resistances on the rest.
     // Intimidated (Intimidating Cry's taunt), the physical part is raised by 10 %.
     public double afterDefences(Damage damage) {
+        return physicalAfterDefences(damage)
+                + damage.fire() * (1 - fireResistance / 100)
+                + damage.cold() * (1 - coldResistance / 100)
+                + damage.lightning() * (1 - lightningResistance / 100)
+                + chaosAfterResistance(damage);
+    }
+
+    // The physical part of a hit after armour, physical damage reduction and Intimidating Cry, and the chaos part
+    // after chaos resistance (the two parts afterDefences adds up): what a poison takes its share of.
+    public double physicalAfterDefences(Damage damage) {
         double physical = damage.physical() * (1 - Defences.armourReduction(armour, damage.physical()));
         if (isIntimidated()) {
             physical *= 1 + Warcry.INTIMIDATED_DAMAGE_TAKEN / 100.0;
         }
-        return physical * (1 - physicalReduction / 100)
-                + damage.fire() * (1 - fireResistance / 100)
-                + damage.cold() * (1 - coldResistance / 100)
-                + damage.lightning() * (1 - lightningResistance / 100);
+        return physical * (1 - physicalReduction / 100);
+    }
+
+    public double chaosAfterResistance(Damage damage) {
+        return damage.chaos() * (1 - chaosResistance / 100);
+    }
+
+    public double getChaosResistance() {
+        return chaosResistance;
     }
 
     // Chance (0 to 1) that an attack with this accuracy hits it (Defences.chanceToHit).
@@ -673,6 +835,7 @@ public class Monster extends Creature implements Damageable {
             fireResistance += mod.get("base_fire_damage_resistance_%");
             coldResistance += mod.get("base_cold_damage_resistance_%");
             lightningResistance += mod.get("base_lightning_damage_resistance_%");
+            chaosResistance += mod.get("base_chaos_damage_resistance_%");
             addedFire += mod.get("physical_damage_%_to_add_as_fire");
             addedCold += mod.get("physical_damage_%_to_add_as_cold");
             addedLightning += mod.get("physical_damage_%_to_add_as_lightning");

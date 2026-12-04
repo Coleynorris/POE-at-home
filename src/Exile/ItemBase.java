@@ -112,6 +112,12 @@ public enum ItemBase {
     // The Duelist's first skill gem (T:characters r4 StartSkillGem 18): T:baseitemtypes r1662
     // SkillGemDoubleStrike, picture T:itemvisualidentity r9472 Art/2DItems/Gems/DoubleStrike.dds.
     DOUBLE_STRIKE_GEM(GemType.DOUBLE_STRIKE),
+    // The Shadow's start gems (T:characters r5 StartSkillGem 80, StartSupportGem 330): T:baseitemtypes r1720
+    // SkillGemViperStrike, picture T:itemvisualidentity r9531 Art/2DItems/Gems/ViperStrike.dds; T:baseitemtypes
+    // r1977 SupportGemLesserPoison (Chance to Poison Support), picture T:itemvisualidentity r10099
+    // Art/2DItems/Gems/Support/LesserPoison.dds.
+    VIPER_STRIKE_GEM(GemType.VIPER_STRIKE),
+    CHANCE_TO_POISON_GEM(GemType.CHANCE_TO_POISON),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

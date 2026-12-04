@@ -158,6 +158,9 @@ public class ZoneScene extends Scene {
     // spec asks: the game shows no damage numbers by default), beside a bleed's number when both run.
     public static final Color IGNITE_TEXT = new Color(255, 145, 30);
     private static final int IGNITE_NUMBER_GAP = 30;
+    // Poison's damage, summed once a second as the bleed's, in green (the project's colour: the game's poison is
+    // green, reference F6), left of a bleed's number when both run.
+    public static final Color POISON_TEXT = new Color(110, 220, 70);
     public static final Color LIFE_LOST_TEXT = new Color(225, 60, 50);
     private static final int GUARD_NUMBER_GAP = 22;
     private static final int CLOSED_LINE_BASELINE = 380;
@@ -399,6 +402,11 @@ public class ZoneScene extends Scene {
     {
         // An arrow reaching a monster is an attack's hit (hitByArrow).
         effects.setArrowHit(this::hitByArrow);
+        // A spell's projectile (Fireball) lands always, with its skill's numbers (a linked Chance to Poison rolls).
+        effects.setSpellHit((monster, hit, stats) -> {
+            hitMonster(monster, hit, stats);
+            return true;
+        });
     }
 
     // The skill being used (null: the plain Space attack) and its numbers for this use.
@@ -483,6 +491,8 @@ public class ZoneScene extends Scene {
     // Test hooks (see forceBleedRolls, getLastStruck, hitOnce).
     private Boolean forcedBleedRoll;
     private boolean lastHitBled;
+    private Boolean forcedPoisonRoll;
+    private boolean lastHitPoisoned;
     // The same for the ignite roll (forceIgniteRolls); whether the last hit's roll ignited, and whether that
     // ignite took (a weaker one than the burning ignite is ignored).
     private Boolean forcedIgniteRoll;
@@ -2011,7 +2021,7 @@ public class ZoneScene extends Scene {
     // A hit on a standing barrel, from the player's swing, skill or projectile: it breaks and
     // may let one item fall where it stood.
     private void hitContainer(Container container, Damage hit) {
-        if (!container.takeHit(hit.physical() + hit.fire() + hit.cold() + hit.lightning())) {
+        if (!container.takeHit(hit.total())) {
             return;
         }
         barrelsBroken++;
@@ -4036,7 +4046,21 @@ public class ZoneScene extends Scene {
     // bleed, once per hit, for a hit with physical damage. The bleed deals 70% of the hit's
     // physical part per second, times the skill's bleeding multipliers (Monster.bleed).
     private void hitMonster(Monster monster, Damage hit, SkillStats stats) {
+        // What a poison takes its share of: the hit's physical and chaos parts as dealt (after armour and chaos
+        // resistance), measured before the hit changes the monster.
+        double poisonBase = stats.poisonChance > 0
+                ? monster.physicalAfterDefences(hit) + monster.chaosAfterResistance(hit) : 0;
         damage(monster, hit, stats.stunThresholdReduction);
+        lastHitPoisoned = false;
+        // Chance to Poison (Viper Strike's 60 %, the support's 40 %): rolled on every hit with physical or chaos
+        // damage; a poison adds a stack of Monster.POISON_SHARE_PER_SECOND of that damage a second (Monster.poison).
+        if (poisonBase > 0 && !monster.isDead()) {
+            lastHitPoisoned = forcedPoisonRoll != null ? forcedPoisonRoll
+                    : damageRandom.nextDouble() * 100 < stats.poisonChance;
+            if (lastHitPoisoned) {
+                monster.poison(Monster.POISON_SHARE_PER_SECOND * poisonBase, stats.poisonSeconds);
+            }
+        }
         lastHitBled = false;
         lastHitIgnited = false;
         lastIgniteTook = false;
@@ -4093,7 +4117,32 @@ public class ZoneScene extends Scene {
                         monster.getFeetY() - monster.getHeadHeight() - 30,
                         String.valueOf(Math.max(1, Math.round(burned))), IGNITE_TEXT);
             }
+            // Poison: the stacks' summed damage, as the bleed's (a kill as any other), its number in green on the
+            // other side of the bleed's.
+            if (monster.isPoisoned()) {
+                boolean wasAlive = !monster.isDead();
+                monster.updatePoison();
+                if (wasAlive && monster.isDead()) {
+                    rewardKill(monster);
+                }
+            }
+            double poisoned = monster.takePoisonNumber();
+            if (poisoned > 0 && isNearScreen(monster)) {
+                effects.addNumber(monster.getFeetX() - (monster.isBleeding() ? IGNITE_NUMBER_GAP : 0),
+                        monster.getFeetY() - monster.getHeadHeight() - 30,
+                        String.valueOf(Math.max(1, Math.round(poisoned))), POISON_TEXT);
+            }
         }
+    }
+
+    // Test hooks: every poison roll of the player's hits succeeds (true), fails (false), or is rolled (null); and
+    // whether the last hit's roll poisoned.
+    public void forcePoisonRolls(Boolean poison) {
+        forcedPoisonRoll = poison;
+    }
+
+    public boolean didLastHitPoison() {
+        return lastHitPoisoned;
     }
 
     // An arrow reaching a monster (SkillEffects): an attack's hit, so it rolls against the monster's evasion; a

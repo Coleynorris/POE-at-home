@@ -34,6 +34,8 @@ public final class QuestRewards {
             Map.entry("Metadata/Items/Gems/SkillGemIntimidatingCry", GemType.INTIMIDATING_CRY),
             Map.entry("Metadata/Items/Gems/SkillGemBurningArrow", GemType.BURNING_ARROW),
             Map.entry("Metadata/Items/Gems/SkillGemDoubleStrike", GemType.DOUBLE_STRIKE),
+            Map.entry("Metadata/Items/Gems/SkillGemViperStrike", GemType.VIPER_STRIKE),
+            Map.entry("Metadata/Items/Gems/SupportGemLesserPoison", GemType.CHANCE_TO_POISON),
             Map.entry("Metadata/Items/Gems/SupportGemAddedFireDamage", GemType.ADDED_FIRE_DAMAGE),
             Map.entry("Metadata/Items/Gems/SupportGemFasterAttack", GemType.FASTER_ATTACKS),
             Map.entry("Metadata/Items/Gems/SupportGemLesserMultipleProjectiles", GemType.MULTIPLE_PROJECTILES),
