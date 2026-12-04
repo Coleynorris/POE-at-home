@@ -16,9 +16,11 @@ import java.awt.image.WritableRaster;
 //   BLEND: under x (1 - alpha x opacity) + colour x gain x alpha x opacity (alpha blending with an HDR colour)
 //   MULTIPLY: under x (1 - alpha x opacity + colour x gain x alpha x opacity) (a `Multiplicitive` material: white
 //             leaves the picture as it is, darker colours darken it)
+//   SUBTRACT: under - colour x gain x alpha x opacity (a `Subtractive` material: its light taken away, black takes
+//             nothing; the game's reverse-subtract reading, unverified)
 // With gain 1, BLEND is the usual see-through drawing.
 public final class ParticleBlend implements Composite {
-    public enum Mode { ADD, BLEND, MULTIPLY }
+    public enum Mode { ADD, BLEND, MULTIPLY, SUBTRACT }
 
     private final Mode mode;
     private final float opacity;
@@ -65,6 +67,11 @@ public final class ParticleBlend implements Composite {
             r = (br * (rest + ((((premultiplied >> 16) & 255) * lightPerStep) >> 8)) + 32768) >> 16;
             g = (bg * (rest + ((((premultiplied >> 8) & 255) * lightPerStep) >> 8)) + 32768) >> 16;
             b = (bb * (rest + (((premultiplied & 255) * lightPerStep) >> 8)) + 32768) >> 16;
+        } else if (mode == Mode.SUBTRACT) {
+            // under - light, never below black
+            r = Math.max(0, (br * 65536L - ((premultiplied >> 16) & 255) * lightFixed + 32768) >> 16);
+            g = Math.max(0, (bg * 65536L - ((premultiplied >> 8) & 255) * lightFixed + 32768) >> 16);
+            b = Math.max(0, (bb * 65536L - (premultiplied & 255) * lightFixed + 32768) >> 16);
         } else {
             long keep = mode == Mode.ADD ? 65536 : 65536 - a;
             r = (br * keep + ((premultiplied >> 16) & 255) * lightFixed + 32768) >> 16;

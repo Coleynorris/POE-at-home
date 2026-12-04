@@ -258,6 +258,14 @@ public final class ParticlePlayer {
     private final boolean timed;
     // Where the particle being drawn is (drawing happens on the game's one thread).
     private final double[] drawAt = new double[3];
+    // The live sources added from now on read a `Subtractive` blend as taking their light away (ParticleBlend
+    // SUBTRACT) instead of drawing it see-through (setReadsSubtractive; off: the other skills keep their look).
+    private boolean readsSubtractive;
+
+    // Sources added after this read the file's `Subtractive` blend as subtracted light (spec 105: Viper Strike's).
+    public void setReadsSubtractive(boolean reads) {
+        readsSubtractive = reads;
+    }
 
     // The emitters to play, each with its texture (from `folder`, the file's PNG name) and look; every particle
     // born at the effect's start.
@@ -760,6 +768,8 @@ public final class ParticlePlayer {
         private final boolean additive;
         // A `Multiplicitive` material: its colour multiplies the picture under it (ParticleBlend.MULTIPLY).
         private final boolean multiply;
+        // A `Subtractive` material, read so only when the player was told to (setReadsSubtractive).
+        private final boolean subtract;
         private final boolean alphaTest;
         private final boolean circle;
         private final String rotationLock;
@@ -872,6 +882,7 @@ public final class ParticlePlayer {
             List<String> graphs = block.graphs();
             additive = "AdditiveBlend".equals(block.blend()) || graphs.contains("ForceAdditive");
             multiply = !additive && "Multiplicitive".equals(block.blend());
+            subtract = !additive && readsSubtractive && "Subtractive".equals(block.blend());
             alphaTest = "AlphaTest".equals(block.blend());
             circle = "CircleEmitter".equals(block.type());
             // `rotation_lock 1`, an older file's yes/no lock, is read as Velocity, as the burst player does
@@ -977,7 +988,7 @@ public final class ParticlePlayer {
             boolean smoothStep = graphs.contains("LuminanceAlphaSmoothStep")
                     || graphs.contains("LuminanceAlphaSmoothStep2") || albedoMask;
             boolean luminance = graphs.contains("LuminanceAlpha") || smoothStep;
-            light = !multiply && (additive || luminance || gain > 1 || Math.max(tint[0], Math.max(tint[1], tint[2])) > 1);
+            light = !multiply && !subtract && (additive || luminance || gain > 1 || Math.max(tint[0], Math.max(tint[1], tint[2])) > 1);
             int frameWidth = texture.getWidth() / columns;
             int frameHeight = texture.getHeight() / rows;
             // Twice the largest drawn size is enough for smooth scaling; never larger than the texture.
@@ -1028,10 +1039,10 @@ public final class ParticlePlayer {
             for (int o = 0; o <= OPACITY_STEPS; o++) {
                 // A see-through picture with no colour past white (the smoke) is Java2D's own SrcOver: the
                 // same result as ParticleBlend's BLEND at gain 1, drawn by the fast built-in loops.
-                blends[step][o] = !additive && !this.multiply && pictureGain[step] <= 1 + 1e-9
+                blends[step][o] = !additive && !this.multiply && !subtract && pictureGain[step] <= 1 + 1e-9
                         ? AlphaComposite.getInstance(AlphaComposite.SRC_OVER, o / (float) OPACITY_STEPS)
                         : new ParticleBlend(additive ? ParticleBlend.Mode.ADD : this.multiply
-                        ? ParticleBlend.Mode.MULTIPLY : ParticleBlend.Mode.BLEND,
+                        ? ParticleBlend.Mode.MULTIPLY : subtract ? ParticleBlend.Mode.SUBTRACT : ParticleBlend.Mode.BLEND,
                         o / (double) OPACITY_STEPS, pictureGain[step]);
                 // The same blend for the screen's own pixels (Canvas.drawBlended); for the plain see-through
                 // picture, ParticleBlend's BLEND at gain 1 is SrcOver's sum.
@@ -1084,7 +1095,7 @@ public final class ParticlePlayer {
                 frames[i] = new Rectangle((i % columns) * fw, (i / columns) * fh, fw, fh);
                 cuts[i] = cut(frames[i]);
             }
-            litShare = litShare(pictures[0], frames[0], additive);
+            litShare = litShare(pictures[0], frames[0], additive || subtract);
         }
 
         // The part of a frame whose pixels change what is under them, in any colour step, one pixel wider on each
@@ -1110,7 +1121,7 @@ public final class ParticlePlayer {
                         int argb = row[x];
                         double strength = (argb >>> 24) / 255.0 * peak;
                         double change;
-                        if (additive) {
+                        if (additive || subtract) {
                             int brightest = Math.max((argb >> 16) & 255, Math.max((argb >> 8) & 255, argb & 255));
                             change = brightest * gainHere * strength;
                         } else if (multiply) {
@@ -1233,6 +1244,10 @@ public final class ParticlePlayer {
 
         public boolean isAdditive() {
             return additive;
+        }
+
+        public boolean isSubtract() {
+            return subtract;
         }
 
         public boolean isMultiply() {
@@ -1416,7 +1431,8 @@ public final class ParticlePlayer {
                             + "(variance ± %s s), rate %.2f per second%s, start %.2f s (%s), %s, drawn %s, "
                             + "%.3f px per world unit%s",
                     block.label(), block.source(), block.text("texture", "-"), trail ? "trail" : block.blend(),
-                    additive ? " (drawn additively)" : multiply ? " (drawn multiplied)" : "", fmt(gain), fmt(lifetime), fmt(lifetimeVariance),
+                    additive ? " (drawn additively)" : multiply ? " (drawn multiplied)"
+                            : subtract ? " (drawn subtracted)" : "", fmt(gain), fmt(lifetime), fmt(lifetimeVariance),
                     trail ? 0 : rate.at(0), trail ? "" : infinite ? ", infinite" : ", for " + fmt(duration) + " s",
                     startTime, String.join(",", block.animations()), trail ? "a strip behind the head"
                             : flat ? "flat on the ground" : "facing the camera",

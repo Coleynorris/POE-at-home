@@ -1,0 +1,2456 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill viper_strike
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/viper_strike/rig.ao
+from metadata/effects/spells/orbs/rig_poisonstrikes.ao
+note miscanimated r28 ViperStrikeEffect -> metadata/effects/spells/viper_strike/rig.ao
+note miscanimated r27 ViperStrikeOrb -> metadata/effects/spells/orbs/rig_poisonstrikes.ao (that it belongs to the strike's hit is unverified)
+note miscanimated r2615 ViperStrikeEffectQuiet -> rig_quiet.ao: the quiet copy, not exported, not played
+note grantedeffects r1096 ViperStrike Animation null: the table does not name these files; picked by miscanimated ids (unverified)
+visited ao metadata/effects/spells/viper_strike/rig.ao
+visited ao metadata/effects/spells/orbs/rig_poisonstrikes.ao
+visited pet metadata/particles/viper_strike/hit/mid.pet
+visited pet metadata/particles/viper_strike/hit/cyl.pet
+visited pet metadata/particles/viper_strike/hit/spinners.pet
+visited pet metadata/particles/counter_orbs/frenzy/discharge.pet
+visited pet metadata/particles/viper_strike/bas.pet
+visited pet metadata/particles/viper_strike/spinners.pet
+visited pet metadata/particles/viper_strike/cyl.pet
+visited pet metadata/particles/viper_strike/suckin.pet
+visited mat art/particles/cleavedistortiontest7.mat
+visited mat art/particles/distortion.mat
+visited mat art/particles/monster_particles/rootspider/poisen_cloud.mat
+visited mat art/particles/monster_particles/rootspider/shiny_blood_spider_1.mat
+visited mat art/particles/orbs/dex/coldspark_up_dex.mat
+visited mat art/particles/orbs/dex/sparky_bits.mat
+visited mat art/particles/orbs/dex/upward_bright.mat
+visited mat art/particles/poisen_arrow/bits_sub_01.mat
+visited mat art/particles/poisen_arrow/bits_subactual.mat
+visited mat art/particles/spark3_gold.mat
+visited mat art/particles/viper_strike/center.mat
+visited mat art/particles/viper_strike/coldspark_yellow.mat
+visited mat art/particles/viper_strike/glow_out.mat
+visited mat art/particles/viper_strike/spark_green.mat
+visited mat art/particles/viper_strike/spiral.mat
+visited mat art/particles/warp_cirlce.mat
+count emitters 24
+count trails 0
+count raw 96
+count mesh 0
+count distortion 2
+count unknown_curve 0
+count epk_unread 0
+count textures_named 16
+count textures_found 16
+
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 0
+material art/particles/monster_particles/rootspider/poisen_cloud.mat
+texture poisen_cloud.png
+texture_game Art/particles/monster_particles/rootspider/poisen_cloud.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.7
+emitter_duration_max 0.4
+infinite 0
+rate 0 13.913 Linear
+rate 0.166667 13.913 Linear
+rate 0.333333 13.913 Linear
+rate 0.5 13.913 Linear
+rate 0.666667 13.913 Linear
+rate 0.833333 13.913 Linear
+rate 1 13.913 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 60.1125 Linear
+speed 0.166667 60.1125 Linear
+speed 0.333333 60.1125 Linear
+speed 0.5 60.1125 Linear
+speed 0.666667 60.1125 Linear
+speed 0.833333 60.1125 Linear
+speed 1 60.1125 Linear
+speed_variance 0
+speed_up 0 27.3913 Linear
+speed_up 0.166667 27.3913 Linear
+speed_up 0.333333 27.3913 Linear
+speed_up 0.5 27.3913 Linear
+speed_up 0.666667 27.3913 Linear
+speed_up 0.833333 27.3913 Linear
+speed_up 1 27.3913 Linear
+speed_up_variance 0
+size 0 90.5166 Linear
+size 0.166667 93.1412 Linear
+size 0.333333 96.6406 Linear
+size 0.5 101.015 Linear
+size 0.666667 104.514 Linear
+size 0.833333 108.889 Linear
+size 1 113.263 Linear
+size_variance 9.59684
+rotation_speed 0 0.086956 Linear
+rotation_speed 0.166667 0.086956 Linear
+rotation_speed 0.333333 0.086956 Linear
+rotation_speed 0.5 0.086956 Linear
+rotation_speed 0.666667 0.086956 Linear
+rotation_speed 0.833333 0.086956 Linear
+rotation_speed 1 0.086956 Linear
+rotation_speed_variance 0
+emitter_duration 0.4
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.308189 Linear
+alpha 0.333333 0.365156 Linear
+alpha 0.5 0.28401 Linear
+alpha 0.666667 0.135243 Linear
+alpha 0.833333 0.0743836 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 1
+material Art/particles/cleavedistortiontest7.mat
+texture cleavedistortiontest7.png
+texture_game Art/particles/cleavedistortiontest7.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+raw blend_mode MultiplicitiveBlend
+rotation_lock Velocity
+stretch 0 1.05288 Linear
+stretch 0.166667 1.05288 Linear
+stretch 0.333333 1.05288 Linear
+stretch 0.5 1.05288 Linear
+stretch 0.666667 1.05288 Linear
+stretch 0.833333 1.05288 Linear
+stretch 1 1.05288 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.534071 Linear
+spread 1 0.534071 Linear
+lifetime 0.25
+emitter_duration_max 0.11
+infinite 0
+rate 0 73.0435 Linear
+rate 0.166667 73.0435 Linear
+rate 0.333333 73.0435 Linear
+rate 0.5 73.0435 Linear
+rate 0.666667 73.0435 Linear
+rate 0.833333 73.0435 Linear
+rate 1 73.0435 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 365.299 Linear
+speed 0.166667 365.299 Linear
+speed 0.333333 365.299 Linear
+speed 0.5 365.299 Linear
+speed 0.666667 365.299 Linear
+speed 0.833333 365.299 Linear
+speed 1 365.299 Linear
+speed_variance 86.7519
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 84.9514 Linear
+size 0.166667 84.9514 Linear
+size 0.333333 84.9514 Linear
+size 0.5 84.9514 Linear
+size 0.666667 84.9514 Linear
+size 0.833333 84.9514 Linear
+size 1 84.9514 Linear
+size_variance 3.47826
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.11
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.00846879 Linear
+alpha 0.333333 0.0232892 Linear
+alpha 0.5 0.0677504 Linear
+alpha 0.666667 0.0416634 Linear
+alpha 0.833333 0.0169376 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 2
+material Art/particles/Viper_strike/coldspark_yellow.mat
+texture coldspark_yellow.png
+texture_game Art/particles/Viper_strike/coldspark_yellow.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 1.01773 Linear
+stretch 0.166667 1.01773 Linear
+stretch 0.333333 1.01773 Linear
+stretch 0.5 1.01773 Linear
+stretch 0.666667 1.01773 Linear
+stretch 0.833333 1.01773 Linear
+stretch 1 1.01773 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.251327 Linear
+spread 1 0.251327 Linear
+lifetime 0.15
+emitter_duration_max 0.09
+infinite 0
+rate 0 43.4783 Linear
+rate 0.166667 43.4783 Linear
+rate 0.333333 43.4783 Linear
+rate 0.5 43.4783 Linear
+rate 0.666667 43.4783 Linear
+rate 0.833333 43.4783 Linear
+rate 1 43.4783 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 3.32471 Linear
+speed 0.166667 3.32471 Linear
+speed 0.333333 3.32471 Linear
+speed 0.5 3.32471 Linear
+speed 0.666667 3.32471 Linear
+speed 0.833333 3.32471 Linear
+speed 1 3.32471 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0 Linear
+size 0.166667 24.834 Linear
+size 0.333333 49.9379 Linear
+size 0.5 77.1349 Linear
+size 0.666667 102.24 Linear
+size 0.833333 127.345 Linear
+size 1 160.818 Linear
+size_variance 3.47826
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.09
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 0.73913 Linear
+alpha 0.833333 0.286957 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 3
+material art/particles/Viper_strike/glow_out.mat
+texture glow_out.png
+texture_game Art/particles/Viper_strike/glow_out.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+raw blend_mode Subtractive
+rotation_lock Velocity
+stretch 0 1.01773 Linear
+stretch 0.166667 1.01773 Linear
+stretch 0.333333 1.01773 Linear
+stretch 0.5 1.01773 Linear
+stretch 0.666667 1.01773 Linear
+stretch 0.833333 1.01773 Linear
+stretch 1 1.01773 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.251327 Linear
+spread 1 0.251327 Linear
+lifetime 0.2
+emitter_duration_max 0.15
+infinite 0
+rate 0 27.8261 Linear
+rate 0.166667 27.8261 Linear
+rate 0.333333 27.8261 Linear
+rate 0.5 27.8261 Linear
+rate 0.666667 27.8261 Linear
+rate 0.833333 27.8261 Linear
+rate 1 27.8261 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 81.2481 Linear
+size 0.166667 99.6624 Linear
+size 0.333333 120.123 Linear
+size 0.5 138.537 Linear
+size 0.666667 158.997 Linear
+size 0.833333 177.412 Linear
+size 1 197.872 Linear
+size_variance 3.47826
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1 Linear
+colour 0.166667 1 0.909804 0.623529 Linear
+colour 0.333333 1 0.839216 0.501961 Linear
+colour 0.5 1 0.72549 0.0823529 Linear
+colour 0.666667 1 0.713726 0.184314 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 0.66087 Linear
+alpha 0.5 0.330435 Linear
+alpha 0.666667 0.13913 Linear
+alpha 0.833333 0.0347826 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 4
+material art/particles/Viper_strike/glow_out.mat
+texture glow_out.png
+texture_game Art/particles/Viper_strike/glow_out.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+raw blend_mode Subtractive
+rotation_lock Velocity
+stretch 0 1.01773 Linear
+stretch 0.166667 1.01773 Linear
+stretch 0.333333 1.01773 Linear
+stretch 0.5 1.01773 Linear
+stretch 0.666667 1.01773 Linear
+stretch 0.833333 1.01773 Linear
+stretch 1 1.01773 Linear
+stretch_variance 0
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.251327 Linear
+spread 1 0.251327 Linear
+lifetime 0.2
+emitter_duration_max 0.15
+infinite 0
+rate 0 27.8261 Linear
+rate 0.166667 27.8261 Linear
+rate 0.333333 27.8261 Linear
+rate 0.5 27.8261 Linear
+rate 0.666667 27.8261 Linear
+rate 0.833333 27.8261 Linear
+rate 1 27.8261 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 81.2481 Linear
+size 0.166667 99.6624 Linear
+size 0.333333 120.123 Linear
+size 0.5 138.537 Linear
+size 0.666667 158.997 Linear
+size 0.833333 177.412 Linear
+size 1 197.872 Linear
+size_variance 3.47826
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1 Linear
+colour 0.166667 1 0.909804 0.623529 Linear
+colour 0.333333 1 0.839216 0.501961 Linear
+colour 0.5 1 0.72549 0.0823529 Linear
+colour 0.666667 1 0.713726 0.184314 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 0.66087 Linear
+alpha 0.5 0.330435 Linear
+alpha 0.666667 0.13913 Linear
+alpha 0.833333 0.0347826 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 5
+material Art/particles/distortion.mat
+texture distortion.png
+texture_game Art/particles/distortion.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+raw blend_mode ForegroundAlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.1
+emitter_duration_max 0.01
+infinite 0
+rate 0 142.609 Linear
+rate 0.166667 142.609 Linear
+rate 0.333333 142.609 Linear
+rate 0.5 142.609 Linear
+rate 0.666667 142.609 Linear
+rate 0.833333 142.609 Linear
+rate 1 142.609 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 194.496 Linear
+size 0.166667 206.772 Linear
+size 0.333333 219.049 Linear
+size 0.5 233.371 Linear
+size 0.666667 249.739 Linear
+size 0.833333 268.153 Linear
+size 1 288.614 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.504348 Linear
+alpha 0.333333 0.356522 Linear
+alpha 0.5 0.226087 Linear
+alpha 0.666667 0.130435 Linear
+alpha 0.833333 0.0608696 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 6
+material Art/particles/spark3_gold.mat
+texture spark3_gold.png
+texture_game Art/particles/spark3_gold.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 1.32174 Linear
+stretch 0.166667 1.32174 Linear
+stretch 0.333333 1.32174 Linear
+stretch 0.5 1.32174 Linear
+stretch 0.666667 1.32174 Linear
+stretch 0.833333 1.32174 Linear
+stretch 1 1.32174 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.3
+emitter_duration_max 0.01
+infinite 0
+rate 0 1545.74 Linear
+rate 0.166667 1545.74 Linear
+rate 0.333333 1545.74 Linear
+rate 0.5 1545.74 Linear
+rate 0.666667 1545.74 Linear
+rate 0.833333 1545.74 Linear
+rate 1 1545.74 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 374.379 Linear
+speed 0.166667 374.379 Linear
+speed 0.333333 374.379 Linear
+speed 0.5 374.379 Linear
+speed 0.666667 374.379 Linear
+speed 0.833333 374.379 Linear
+speed 1 374.379 Linear
+speed_variance 72.4604
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 8.26087
+size 0 0 Linear
+size 0.166667 6.52174 Linear
+size 0.333333 8.69565 Linear
+size 0.5 8.69565 Linear
+size 0.666667 6.52174 Linear
+size 0.833333 2.6087 Linear
+size 1 0 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 1 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/mid.pet
+index 7
+material Art/particles/Viper_strike/spiral.mat
+texture spiral.png
+texture_game Art/particles/Viper_strike/spiral.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Random
+stretch 0 1.01773 Linear
+stretch 0.166667 1.01773 Linear
+stretch 0.333333 1.01773 Linear
+stretch 0.5 1.01773 Linear
+stretch 0.666667 1.01773 Linear
+stretch 0.833333 1.01773 Linear
+stretch 1 1.01773 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.251327 Linear
+spread 1 0.251327 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 200 Linear
+rate 0.166667 200 Linear
+rate 0.333333 200 Linear
+rate 0.5 200 Linear
+rate 0.666667 200 Linear
+rate 0.833333 200 Linear
+rate 1 200 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 175.831 Linear
+size 0.166667 194.918 Linear
+size 0.333333 209.233 Linear
+size 0.5 221.163 Linear
+size 0.666667 235.478 Linear
+size 0.833333 245.022 Linear
+size 1 266.495 Linear
+size_variance 3.47826
+rotation_speed 0 3.56522 Linear
+rotation_speed 0.166667 3.56522 Linear
+rotation_speed 0.333333 3.56522 Linear
+rotation_speed 0.5 3.56522 Linear
+rotation_speed 0.666667 3.56522 Linear
+rotation_speed 0.833333 3.56522 Linear
+rotation_speed 1 3.56522 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.150829 Linear
+alpha 0.333333 0.284899 Linear
+alpha 0.5 0.14245 Linear
+alpha 0.666667 0.0754145 Linear
+alpha 0.833333 0.0167588 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact mid metadata/effects/spells/viper_strike/rig.ao
+bone mid spinner the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/cyl.pet
+index 0
+material Art/particles/poisen_arrow/bits_subactual.mat
+texture bits_subactual.png
+texture_game Art/particles/poisen_arrow/bits_subactual.dds
+graph BasicColour
+graph DisableLighting
+type CylinderEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face ZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.6
+emitter_duration_max 0.3
+infinite 0
+rate 0 135.652 Linear
+rate 0.166667 135.652 Linear
+rate 0.333333 135.652 Linear
+rate 0.5 135.652 Linear
+rate 0.666667 135.652 Linear
+rate 0.833333 135.652 Linear
+rate 1 135.652 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 -1.30435 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 7.3913 Linear
+speed 0.5 10 Linear
+speed 0.666667 12.6087 Linear
+speed 0.833333 12.6087 Linear
+speed 1 12.6087 Linear
+speed_variance 8.69565
+speed_up 0 114.389 Linear
+speed_up 0.166667 114.389 Linear
+speed_up 0.333333 114.389 Linear
+speed_up 0.5 102.348 Linear
+speed_up 0.666667 78.2661 Linear
+speed_up 0.833333 66.225 Linear
+speed_up 1 54.1841 Linear
+speed_up_variance 18.2609
+size 0 3.04349 Linear
+size 0.166667 3.04349 Linear
+size 0.333333 3.04349 Linear
+size 0.5 2.6087 Linear
+size 0.666667 2.17392 Linear
+size 0.833333 1.73914 Linear
+size 1 0 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.3
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact cyl metadata/effects/spells/viper_strike/rig.ao
+bone cyl joint2 the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/cyl.pet
+index 1
+material art/particles/Viper_strike/spark_green.mat
+texture spark_green.png
+texture_game Art/particles/Viper_strike/spark_green.dds
+graph BasicColour
+type CylinderEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 8.91765 Linear
+stretch 0.166667 8.91765 Linear
+stretch 0.333333 8.52992 Linear
+stretch 0.5 7.4443 Linear
+stretch 0.666667 5.97095 Linear
+stretch 0.833333 4.65269 Linear
+stretch 1 3.17933 Linear
+stretch_variance 1.97739
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.4
+emitter_duration_max 0.3
+infinite 0
+rate 0 53.913 Linear
+rate 0.166667 53.913 Linear
+rate 0.333333 53.913 Linear
+rate 0.5 53.913 Linear
+rate 0.666667 53.913 Linear
+rate 0.833333 53.913 Linear
+rate 1 53.913 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 10 Linear
+speed 0.166667 10 Linear
+speed 0.333333 10 Linear
+speed 0.5 10 Linear
+speed 0.666667 10 Linear
+speed 0.833333 10 Linear
+speed 1 10 Linear
+speed_variance 0
+speed_up 0 283.505 Linear
+speed_up 0.166667 283.505 Linear
+speed_up 0.333333 283.505 Linear
+speed_up 0.5 283.505 Linear
+speed_up 0.666667 283.505 Linear
+speed_up 0.833333 283.505 Linear
+speed_up 1 283.505 Linear
+speed_up_variance 68.5397
+size 0 0 Linear
+size 0.166667 1.30435 Linear
+size 0.333333 1.30435 Linear
+size 0.5 1.30435 Linear
+size 0.666667 1.30435 Linear
+size 0.833333 0.869569 Linear
+size 1 0.00000238419 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.3
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact cyl metadata/effects/spells/viper_strike/rig.ao
+bone cyl joint2 the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/cyl.pet
+index 2
+material art/particles/poisen_arrow/bits_sub_01.mat
+texture bits_sub_01.png
+texture_game Art/particles/poisen_arrow/bits_sub_01.dds
+graph BasicColour
+type CylinderEmitter
+frames 1 1
+raw blend_mode Subtractive
+rotation_lock Velocity
+stretch 0 8.91765 Linear
+stretch 0.166667 8.91765 Linear
+stretch 0.333333 8.52992 Linear
+stretch 0.5 7.4443 Linear
+stretch 0.666667 5.97095 Linear
+stretch 0.833333 4.65269 Linear
+stretch 1 3.17933 Linear
+stretch_variance 1.97739
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+raw use_world_speed 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.4
+emitter_duration_max 0.3
+infinite 0
+rate 0 53.913 Linear
+rate 0.166667 53.913 Linear
+rate 0.333333 53.913 Linear
+rate 0.5 53.913 Linear
+rate 0.666667 53.913 Linear
+rate 0.833333 53.913 Linear
+rate 1 53.913 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 10 Linear
+speed 0.166667 10 Linear
+speed 0.333333 10 Linear
+speed 0.5 10 Linear
+speed 0.666667 10 Linear
+speed 0.833333 10 Linear
+speed 1 10 Linear
+speed_variance 0
+speed_up 0 283.505 Linear
+speed_up 0.166667 283.505 Linear
+speed_up 0.333333 283.505 Linear
+speed_up 0.5 283.505 Linear
+speed_up 0.666667 283.505 Linear
+speed_up 0.833333 283.505 Linear
+speed_up 1 283.505 Linear
+speed_up_variance 68.5397
+size 0 0 Linear
+size 0.166667 3.47826 Linear
+size 0.333333 3.47826 Linear
+size 0.5 2.6087 Linear
+size 0.666667 1.73913 Linear
+size 0.833333 0.869566 Linear
+size 1 0 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.3
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 1 Linear
+alpha 0.5 1 Linear
+alpha 0.666667 1 Linear
+alpha 0.833333 1 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact cyl metadata/effects/spells/viper_strike/rig.ao
+bone cyl joint2 the_rest
+end
+emitter
+source metadata/particles/viper_strike/hit/spinners.pet
+index 0
+material art/particles/orbs/dex/sparky_bits.mat
+texture sparky_bits.png
+texture_game Art/particles/orbs/dex/sparky_bits.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Velocity
+stretch 0 2.29811 Linear
+stretch 0.166667 2.44174 Linear
+stretch 0.333333 2.51355 Linear
+stretch 0.5 8.19478 Linear
+stretch 0.666667 2.29811 Linear
+stretch 0.833333 2.22629 Linear
+stretch 1 2.22629 Linear
+stretch_variance 0.826598
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.3
+emitter_duration_max 0.15
+infinite 0
+rate 0 74.7826 Linear
+rate 0.166667 74.7826 Linear
+rate 0.333333 74.7826 Linear
+rate 0.5 74.7826 Linear
+rate 0.666667 74.7826 Linear
+rate 0.833333 74.7826 Linear
+rate 1 74.7826 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 75.1356 Linear
+speed 0.166667 75.1356 Linear
+speed 0.333333 75.1356 Linear
+speed 0.5 75.1356 Linear
+speed 0.666667 75.1356 Linear
+speed 0.833333 75.1356 Linear
+speed 1 75.1356 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 4.34783 Linear
+size 0.166667 4.34783 Linear
+size 0.333333 4.34783 Linear
+size 0.5 10.4348 Linear
+size 0.666667 4.34783 Linear
+size 0.833333 4.34783 Linear
+size 1 4.34783 Linear
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.0347827 Linear
+alpha 0.333333 0.121739 Linear
+alpha 0.5 0.2 Linear
+alpha 0.666667 0.121739 Linear
+alpha 0.833333 0.052174 Linear
+alpha 1 0 Linear
+start 0 viperstrike_impact spinner4 metadata/effects/spells/viper_strike/rig.ao
+bone spinner4 joint8 spinner
+start 0 viperstrike_impact spinner3 metadata/effects/spells/viper_strike/rig.ao
+bone spinner3 joint9 spinner
+start 0 viperstrike_impact spinner2 metadata/effects/spells/viper_strike/rig.ao
+bone spinner2 joint10 spinner
+start 0 viperstrike_impact spinner1 metadata/effects/spells/viper_strike/rig.ao
+bone spinner1 joint11 spinner
+end
+emitter
+source metadata/particles/counter_orbs/frenzy/discharge.pet
+index 0
+material art/particles/orbs/dex/upward_bright.mat
+texture upward_bright.png
+texture_game Art/particles/orbs/dex/upward_bright.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 1.62844
+stretch 0.166667 2.2488
+stretch 0.333333 2.86916
+stretch 0.5 3.6446
+stretch 0.666667 4.18742
+stretch 0.833333 4.88532
+stretch 1 5.73831
+stretch_variance 0
+face ZLock
+offset 0 0
+locked_to_parent 1
+spread 0 0
+lifetime 0.15
+infinite 0
+rate 0 120
+rate 0.166667 120
+rate 0.333333 120
+rate 0.5 120
+rate 0.666667 120
+rate 0.833333 120
+rate 1 120
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 0.226087
+opacity 0.833333 0.113043
+opacity 1 0
+speed 0 3.91304
+speed 0.166667 3.91304
+speed 0.333333 3.91304
+speed 0.5 3.91304
+speed 0.666667 3.91304
+speed 0.833333 3.91304
+speed 1 3.91304
+speed_variance 0
+speed_up 0 14.3478
+speed_up 0.166667 14.3478
+speed_up 0.333333 14.3478
+speed_up 0.5 14.3478
+speed_up 0.666667 14.3478
+speed_up 0.833333 14.3478
+speed_up 1 14.3478
+speed_up_variance 0
+size 0 24.7826
+size 0.166667 24.7826
+size 0.333333 24.7826
+size 0.5 24.7826
+size 0.666667 24.7826
+size 0.833333 24.7826
+size 1 24.7826
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_finish orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/counter_orbs/frenzy/discharge.pet
+index 1
+material art/particles/orbs/dex/coldspark_up_dex.mat
+texture coldspark_up_dex.png
+texture_game Art/particles/orbs/dex/coldspark_up_dex.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 0.997967
+stretch 0.166667 0.997967
+stretch 0.333333 0.997967
+stretch 0.5 0.997967
+stretch 0.666667 0.997967
+stretch 0.833333 0.997967
+stretch 1 0.997967
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+spread 0 0
+lifetime 0.25
+infinite 0
+rate 0 50.4348
+rate 0.166667 50.4348
+rate 0.333333 50.4348
+rate 0.5 50.4348
+rate 0.666667 50.4348
+rate 0.833333 50.4348
+rate 1 50.4348
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 0.817391
+opacity 0.5 0.426087
+opacity 0.666667 0.226087
+opacity 0.833333 0.113043
+opacity 1 0
+speed 0 3.91304
+speed 0.166667 3.91304
+speed 0.333333 3.91304
+speed 0.5 3.91304
+speed 0.666667 3.91304
+speed 0.833333 3.91304
+speed 1 3.91304
+speed_variance 0
+speed_up 0 14.3478
+speed_up 0.166667 14.3478
+speed_up 0.333333 14.3478
+speed_up 0.5 14.3478
+speed_up 0.666667 14.3478
+speed_up 0.833333 14.3478
+speed_up 1 14.3478
+speed_up_variance 0
+size 0 16.5217
+size 0.166667 17.8261
+size 0.333333 20.4348
+size 0.5 23.0435
+size 0.666667 24.3478
+size 0.833333 26.5217
+size 1 29.1304
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_finish orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/counter_orbs/frenzy/discharge.pet
+index 2
+material Art/particles/warp_cirlce.mat
+texture warp_cirlce.png
+texture_game Art/particles/warp_cirlce.dds
+graph BasicColour
+graph Shimmer
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 0.997967
+stretch 0.166667 0.997967
+stretch 0.333333 0.997967
+stretch 0.5 0.997967
+stretch 0.666667 0.997967
+stretch 0.833333 0.997967
+stretch 1 0.997967
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+spread 0 0
+lifetime 0.3
+infinite 0
+rate 0 50.4348
+rate 0.166667 50.4348
+rate 0.333333 50.4348
+rate 0.5 50.4348
+rate 0.666667 50.4348
+rate 0.833333 50.4348
+rate 1 50.4348
+opacity 0 0
+opacity 0.166667 0.0665402
+opacity 0.333333 0.153497
+opacity 0.5 0.0752362
+opacity 0.666667 0.0394707
+opacity 0.833333 0.0131569
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 14.3478
+speed_up 0.166667 14.3478
+speed_up 0.333333 14.3478
+speed_up 0.5 14.3478
+speed_up 0.666667 14.3478
+speed_up 0.833333 14.3478
+speed_up 1 14.3478
+speed_up_variance 0
+size 0 7.3913
+size 0.166667 15.7954
+size 0.333333 25.6675
+size 0.5 33.5652
+size 0.666667 39.4885
+size 0.833333 42.4501
+size 1 44.4246
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_finish orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/counter_orbs/frenzy/discharge.pet
+index 3
+material art/particles/orbs/dex/coldspark_up_dex.mat
+texture coldspark_up_dex.png
+texture_game Art/particles/orbs/dex/coldspark_up_dex.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 0.997967
+stretch 0.166667 0.997967
+stretch 0.333333 0.997967
+stretch 0.5 0.997967
+stretch 0.666667 0.997967
+stretch 0.833333 0.997967
+stretch 1 0.997967
+stretch_variance 0
+face ZLock
+offset 0 0
+locked_to_parent 1
+spread 0 1.41372
+lifetime 0.26
+infinite 0
+rate 0 200
+rate 0.166667 200
+rate 0.333333 200
+rate 0.5 200
+rate 0.666667 200
+rate 0.833333 200
+rate 1 200
+opacity 0 0
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 99.5038
+speed 0.166667 99.5038
+speed 0.333333 99.5038
+speed 0.5 99.5038
+speed 0.666667 99.5038
+speed 0.833333 99.5038
+speed 1 99.5038
+speed_variance 46.7059
+speed_up 0 0.43478
+speed_up 0.166667 0.43478
+speed_up 0.333333 0.43478
+speed_up 0.5 0.43478
+speed_up 0.666667 0.43478
+speed_up 0.833333 0.43478
+speed_up 1 0.43478
+speed_up_variance 0
+size 0 0
+size 0.166667 2.17391
+size 0.333333 2.17391
+size 0.5 2.17391
+size 0.666667 2.17391
+size 0.833333 2.17391
+size 1 0
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_finish orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/viper_strike/bas.pet
+index 0
+material art/particles/monster_particles/rootspider/shiny_blood_spider_1.mat
+texture shiny_blood_spider_1.png
+texture_game Art/particles/monster_particles/rootspider/shiny_blood_spider_1.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 27.8261
+rate 0.166667 27.8261
+rate 0.333333 27.8261
+rate 0.5 27.8261
+rate 0.666667 27.8261
+rate 0.833333 27.8261
+rate 1 27.8261
+opacity 0 0.026087
+opacity 0.166667 0.486957
+opacity 0.333333 1
+opacity 0.5 0.808696
+opacity 0.666667 0.626087
+opacity 0.833333 0.330435
+opacity 1 0
+speed 0 10
+speed 0.166667 10
+speed 0.333333 10
+speed 0.5 10
+speed 0.666667 10
+speed 0.833333 10
+speed 1 10
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 7.82609
+size 0.166667 10.4507
+size 0.333333 13.9501
+size 0.5 18.3244
+size 0.666667 21.8239
+size 0.833333 26.1982
+size 1 30.5725
+size_variance 9.59684
+rotation_speed 0 0.086956
+rotation_speed 0.166667 0.086956
+rotation_speed 0.333333 0.086956
+rotation_speed 0.5 0.086956
+rotation_speed 0.666667 0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.086956
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/viper_strike/bas.pet
+index 1
+material art/particles/Viper_strike/center.mat
+texture center.png
+texture_game Art/particles/Viper_strike/center.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 3.47826
+rate 0.166667 3.47826
+rate 0.333333 3.47826
+rate 0.5 3.47826
+rate 0.666667 3.47826
+rate 0.833333 3.47826
+rate 1 3.47826
+opacity 0 0.026087
+opacity 0.166667 0.486957
+opacity 0.333333 1
+opacity 0.5 0.808696
+opacity 0.666667 0.626087
+opacity 0.833333 0.330435
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 24.3478
+size 0.166667 24.3478
+size 0.333333 24.3478
+size 0.5 24.3478
+size 0.666667 24.3478
+size 0.833333 24.3478
+size 1 24.3478
+size_variance 0
+rotation_speed 0 0.086956
+rotation_speed 0.166667 0.086956
+rotation_speed 0.333333 0.086956
+rotation_speed 0.5 0.086956
+rotation_speed 0.666667 0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.086956
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/viper_strike/bas.pet
+index 2
+material Art/particles/poisen_arrow/bits_sub_01.mat
+texture bits_sub_01.png
+texture_game Art/particles/poisen_arrow/bits_sub_01.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend Subtractive
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 24.3478
+rate 0.166667 24.3478
+rate 0.333333 24.3478
+rate 0.5 24.3478
+rate 0.666667 24.3478
+rate 0.833333 24.3478
+rate 1 24.3478
+opacity 0 0.026087
+opacity 0.166667 0.486957
+opacity 0.333333 1
+opacity 0.5 0.808696
+opacity 0.666667 0.626087
+opacity 0.833333 0.330435
+opacity 1 0
+speed 0 21.3043
+speed 0.166667 21.3043
+speed 0.333333 21.3043
+speed 0.5 21.3043
+speed 0.666667 21.3043
+speed 0.833333 21.3043
+speed 1 21.3043
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 21.3043
+size 0.166667 16.9565
+size 0.333333 13.913
+size 0.5 8.69565
+size 0.666667 6.52174
+size 0.833333 4.34783
+size 1 1.73913
+size_variance 0
+rotation_speed 0 0.086956
+rotation_speed 0.166667 0.086956
+rotation_speed 0.333333 0.086956
+rotation_speed 0.5 0.086956
+rotation_speed 0.666667 0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.086956
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/viper_strike/bas.pet
+index 3
+material art/particles/Viper_strike/spiral.mat
+texture spiral.png
+texture_game Art/particles/Viper_strike/spiral.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 3.47826
+rate 0.166667 3.47826
+rate 0.333333 3.47826
+rate 0.5 3.47826
+rate 0.666667 3.47826
+rate 0.833333 3.47826
+rate 1 3.47826
+opacity 0 0
+opacity 0.166667 0.0811373
+opacity 0.333333 0.17182
+opacity 0.5 0.114776
+opacity 0.666667 0.0644326
+opacity 0.833333 0.0214775
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 38.2609
+size 0.166667 38.2609
+size 0.333333 38.2609
+size 0.5 38.2609
+size 0.666667 38.2609
+size 0.833333 38.2609
+size 1 38.2609
+size_variance 3.69565
+rotation_speed 0 2.52174
+rotation_speed 0.166667 2.52174
+rotation_speed 0.333333 2.52174
+rotation_speed 0.5 2.52174
+rotation_speed 0.666667 2.52174
+rotation_speed 0.833333 2.52174
+rotation_speed 1 2.52174
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/viper_strike/bas.pet
+index 4
+material art/particles/monster_particles/rootspider/poisen_cloud.mat
+texture poisen_cloud.png
+texture_game Art/particles/monster_particles/rootspider/poisen_cloud.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 13.913
+rate 0.166667 13.913
+rate 0.333333 13.913
+rate 0.5 13.913
+rate 0.666667 13.913
+rate 0.833333 13.913
+rate 1 13.913
+opacity 0 0
+opacity 0.166667 0.0899481
+opacity 0.333333 0.146915
+opacity 0.5 0.113934
+opacity 0.666667 0.0569671
+opacity 0.833333 0.0209879
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 29.3312
+size 0.166667 31.9558
+size 0.333333 35.4552
+size 0.5 39.8295
+size 0.666667 43.329
+size 0.833333 47.7033
+size 1 52.0776
+size_variance 9.59684
+rotation_speed 0 0.086956
+rotation_speed 0.166667 0.086956
+rotation_speed 0.333333 0.086956
+rotation_speed 0.5 0.086956
+rotation_speed 0.666667 0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.086956
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle orbmid metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone orbmid spinny_joiner root
+end
+emitter
+source metadata/particles/viper_strike/spinners.pet
+index 0
+material art/particles/orbs/dex/sparky_bits.mat
+texture sparky_bits.png
+texture_game Art/particles/orbs/dex/sparky_bits.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 2.29811
+stretch 0.166667 2.44174
+stretch 0.333333 2.51355
+stretch 0.5 5.37289
+stretch 0.666667 2.29811
+stretch 0.833333 2.22629
+stretch 1 2.22629
+stretch_variance 0.826598
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0
+lifetime 0.6
+infinite 1
+rate 0 26.087
+rate 0.166667 26.087
+rate 0.333333 26.087
+rate 0.5 26.087
+rate 0.666667 26.087
+rate 0.833333 26.087
+rate 1 26.087
+opacity 0 0
+opacity 0.166667 0.450823
+opacity 0.333333 0.458031
+opacity 0.5 0.404364
+opacity 0.666667 0.446247
+opacity 0.833333 0.459519
+opacity 1 0
+speed 0 9.13044
+speed 0.166667 9.13044
+speed 0.333333 9.13044
+speed 0.5 9.13044
+speed 0.666667 9.13044
+speed 0.833333 9.13044
+speed 1 9.13044
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 1.30435
+size 0.333333 1.30435
+size 0.5 1.30435
+size 0.666667 1.30435
+size 0.833333 1.30435
+size 1 0
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle spin2 metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone spin2 spinny_02 spinny_joiner
+start 0 orb_idle spin1 metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone spin1 spinny_03 spinny_joiner
+start 0 orb_idle spin3 metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone spin3 spinny_04 spinny_joiner
+start 0 orb_idle spin4 metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone spin4 spinny_01 spinny_joiner
+end
+emitter
+source metadata/particles/viper_strike/cyl.pet
+index 0
+material Art/particles/poisen_arrow/bits_subactual.mat
+texture bits_subactual.png
+texture_game Art/particles/poisen_arrow/bits_subactual.dds
+graph BasicColour
+graph DisableLighting
+type CylinderEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face ZLock
+locked_to_parent 0
+spread 0 3.14159
+lifetime 0.6
+infinite 1
+rate 0 46.9565
+rate 0.166667 46.9565
+rate 0.333333 46.9565
+rate 0.5 46.9565
+rate 0.666667 46.9565
+rate 0.833333 46.9565
+rate 1 46.9565
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 0
+speed 0 -1.30435
+speed 0.166667 0.43478
+speed 0.333333 7.3913
+speed 0.5 10
+speed 0.666667 12.6087
+speed 0.833333 12.6087
+speed 1 12.6087
+speed_variance 8.69565
+speed_up 0 35.2174
+speed_up 0.166667 35.2174
+speed_up 0.333333 35.2174
+speed_up 0.5 35.2174
+speed_up 0.666667 35.2174
+speed_up 0.833333 35.2174
+speed_up 1 35.2174
+speed_up_variance 18.2609
+size 0 2.6087
+size 0.166667 2.6087
+size 0.333333 2.6087
+size 0.5 2.17391
+size 0.666667 1.73913
+size 0.833333 1.30435
+size 1 0
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.3
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle cyl metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone cyl spinny_joiner spinny_03
+end
+emitter
+source metadata/particles/viper_strike/suckin.pet
+index 0
+material Art/particles/poisen_arrow/bits_sub_01.mat
+texture bits_sub_01.png
+texture_game Art/particles/poisen_arrow/bits_sub_01.dds
+graph BasicColour
+type CircleEmitter
+frames 1 1
+blend Subtractive
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 24.3478
+rate 0.166667 24.3478
+rate 0.333333 24.3478
+rate 0.5 24.3478
+rate 0.666667 24.3478
+rate 0.833333 24.3478
+rate 1 24.3478
+opacity 0 0
+opacity 0.166667 0.286957
+opacity 0.333333 0.6
+opacity 0.5 0.408696
+opacity 0.666667 0.226087
+opacity 0.833333 0.0869565
+opacity 1 0
+speed 0 -16.087
+speed 0.166667 -16.087
+speed 0.333333 -16.087
+speed 0.5 -16.087
+speed 0.666667 -16.087
+speed 0.833333 -16.087
+speed 1 -16.087
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 17.3913
+size 0.166667 13.0435
+size 0.333333 10
+size 0.5 6.95652
+size 0.666667 4.34783
+size 0.833333 2.17391
+size 1 0
+size_variance 3.69565
+rotation_speed 0 0.086956
+rotation_speed 0.166667 0.086956
+rotation_speed 0.333333 0.086956
+rotation_speed 0.5 0.086956
+rotation_speed 0.666667 0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.086956
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 orb_idle suckin metadata/effects/spells/orbs/rig_poisonstrikes.ao
+bone suckin spinny_01 spinny_joiner spinny_03
+end

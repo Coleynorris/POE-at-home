@@ -1,0 +1,1481 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill double_strike
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/double_strike_02/doubleslash_01.ao
+from metadata/effects/spells/double_strike_02/doubleslash_02.ao
+from metadata/effects/spells/double_strike_02/bleedslash_01.ao
+from metadata/effects/spells/double_strike_02/bleedslash_02.ao
+note miscanimated r2269 DoubleStrikeImpact1 -> doubleslash_01.ao
+note miscanimated r2270 DoubleStrikeImpact2 -> doubleslash_02.ao
+note miscanimated r2271 DoubleStrikeImpactAgainstBleeding1 -> bleedslash_01.ao
+note miscanimated r2272 DoubleStrikeImpactAgainstBleeding2 -> bleedslash_02.ao
+note grantedeffects r280 DoubleStrike Animation null: the table does not name these files; picked by miscanimated ids (unverified); 1 = first strike unverified
+visited ao metadata/effects/spells/double_strike_02/doubleslash_01.ao
+visited ao metadata/effects/spells/double_strike_02/doubleslash_02.ao
+visited ao metadata/effects/spells/double_strike_02/bleedslash_01.ao
+visited ao metadata/effects/spells/double_strike_02/bleedslash_02.ao
+visited pet metadata/particles/double_strike_02/slash_impact.pet
+visited pet metadata/particles/double_strike_02/slash_impact_bleeding.pet
+visited mat art/particles/distortion/fat_shimmer.mat
+visited mat art/particles/double_strike_02/blood1.mat
+visited mat art/particles/double_strike_02/flash.mat
+visited mat art/particles/double_strike_02/flash_blood.mat
+visited mat art/particles/double_strike_02/slash_add.mat
+visited mat art/particles/double_strike_02/slash_blood.mat
+visited mat art/particles/double_strike_02/slash_multi.mat
+visited mat art/particles/double_strike_02/slash_spark.mat
+count emitters 12
+count trails 0
+count raw 48
+count mesh 4
+count distortion 2
+count unknown_curve 0
+count epk_unread 0
+count textures_named 8
+count textures_found 8
+
+emitter
+source metadata/particles/double_strike_02/slash_impact.pet
+index 0
+material Art/particles/double_strike_02/slash_add.mat
+texture slash_add.png
+texture_game Art/particles/double_strike_02/slash_add.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/double_strike_02/slashvolume.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 2.88773
+stretch 0.166667 2.76681
+stretch 0.333333 2.60558
+stretch 0.5 2.36599
+stretch 0.666667 2.10512
+stretch 0.833333 1.87903
+stretch 1 1.63555
+stretch_variance 0
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.73913
+emit_scale 0.166667 1.73913
+emit_scale 0.333333 1.73913
+emit_scale 0.5 1.73913
+emit_scale 0.666667 1.73913
+emit_scale 0.833333 1.73913
+emit_scale 1 1.73913
+spread 0 0
+lifetime 0.5
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 1
+opacity 0.166667 0.765217
+opacity 0.333333 0.652174
+opacity 0.5 0.591304
+opacity 0.666667 0.547826
+opacity 0.833333 0.504348
+opacity 1 0.486957
+speed 0 2000
+speed 0.166667 1269.57
+speed 0.333333 608.696
+speed 0.5 86.9565
+speed 0.666667 86.9565
+speed 0.833333 86.9565
+speed 1 86.9565
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 71.0397
+size 0.166667 71.0397
+size 0.333333 71.0397
+size 0.5 71.0397
+size 0.666667 71.0397
+size 0.833333 71.0397
+size 1 71.0397
+size_variance 1.85321
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.658824 0.34902
+colour 0.333333 1 0 0
+colour 0.5 0.87451 0 0
+colour 0.666667 0.615686 0 0
+colour 0.833333 0.423529 0 0
+colour 1 0.258824 0 0
+alpha 0 1
+alpha 0.166667 0.764706
+alpha 0.333333 0.65098
+alpha 0.5 0.588235
+alpha 0.666667 0.545098
+alpha 0.833333 0.501961
+alpha 1 0.486275
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/doubleslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/doubleslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact.pet
+index 1
+material Art/particles/double_strike_02/slash_multi.mat
+texture slash_multi.png
+texture_game Art/particles/double_strike_02/slash_multi.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+graph DisableZWrites
+graph expand
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/double_strike_02/slashvolume.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 2.88773
+stretch 0.166667 2.76681
+stretch 0.333333 2.60558
+stretch 0.5 2.36599
+stretch 0.666667 2.10512
+stretch 0.833333 1.87903
+stretch 1 1.63555
+stretch_variance 0
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.73913
+emit_scale 0.166667 1.73913
+emit_scale 0.333333 1.73913
+emit_scale 0.5 1.73913
+emit_scale 0.666667 1.73913
+emit_scale 0.833333 1.73913
+emit_scale 1 1.73913
+spread 0 0
+lifetime 0.5
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 1
+opacity 0.166667 0.765217
+opacity 0.333333 0.652174
+opacity 0.5 0.591304
+opacity 0.666667 0.547826
+opacity 0.833333 0.504348
+opacity 1 0.486957
+speed 0 2000
+speed 0.166667 1269.57
+speed 0.333333 608.696
+speed 0.5 86.9565
+speed 0.666667 86.9565
+speed 0.833333 86.9565
+speed 1 86.9565
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 71.0397
+size 0.166667 71.0397
+size 0.333333 71.0397
+size 0.5 71.0397
+size 0.666667 71.0397
+size 0.833333 71.0397
+size 1 71.0397
+size_variance 1.85321
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.658824 0.34902
+colour 0.333333 1 0 0
+colour 0.5 0.87451 0 0
+colour 0.666667 0.615686 0 0
+colour 0.833333 0.423529 0 0
+colour 1 0.258824 0 0
+alpha 0 1
+alpha 0.166667 0.764706
+alpha 0.333333 0.65098
+alpha 0.5 0.588235
+alpha 0.666667 0.545098
+alpha 0.833333 0.501961
+alpha 1 0.486275
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/doubleslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/doubleslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact.pet
+index 2
+material Art/particles/distortion/fat_shimmer.mat
+texture fat_shimmer.png
+texture_game Art/particles/distortion/fat_shimmer.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.80522
+stretch 0.166667 7.78435
+stretch 0.333333 9.64174
+stretch 0.5 10.4065
+stretch 0.666667 10.4065
+stretch 0.833333 10.4065
+stretch 1 10.4065
+stretch_variance 0.480879
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 2
+emit_scale 0.166667 2
+emit_scale 0.333333 2
+emit_scale 0.5 2
+emit_scale 0.666667 2
+emit_scale 0.833333 2
+emit_scale 1 2
+spread 0 0
+lifetime 0.35
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 0.556522
+opacity 0.166667 0.304348
+opacity 0.333333 0.13913
+opacity 0.5 0.0434783
+opacity 0.666667 0.00967865
+opacity 0.833333 0
+opacity 1 0
+speed 0 -2000
+speed 0.166667 1373.91
+speed 0.333333 254.122
+speed 0.5 254.122
+speed 0.666667 254.122
+speed 0.833333 254.122
+speed 1 254.122
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 16.6861
+size 0.166667 16.6861
+size 0.333333 16.6861
+size 0.5 16.6861
+size 0.666667 16.6861
+size 0.833333 16.6861
+size 1 16.6861
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.658824 0.34902
+colour 0.333333 1 0 0
+colour 0.5 0.87451 0 0
+colour 0.666667 0.615686 0 0
+colour 0.833333 0.423529 0 0
+colour 1 0.258824 0 0
+alpha 0 0.552941
+alpha 0.166667 0.301961
+alpha 0.333333 0.137255
+alpha 0.5 0.0431373
+alpha 0.666667 0.00784314
+alpha 0.833333 0
+alpha 1 0
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/doubleslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/doubleslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact.pet
+index 3
+material Art/particles/double_strike_02/slash_spark.mat
+texture slash_spark.png
+texture_game Art/particles/double_strike_02/slash_spark.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 2.96491
+stretch 0.166667 2.96491
+stretch 0.333333 2.96491
+stretch 0.5 2.96491
+stretch 0.666667 2.96491
+stretch 0.833333 2.96491
+stretch 1 2.96491
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -23.913
+gravity 0.166667 -23.913
+gravity 0.333333 -23.913
+gravity 0.5 -23.913
+gravity 0.666667 -23.913
+gravity 0.833333 -23.913
+gravity 1 -23.913
+gravity_variance 10.8696
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.5
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0.219911
+lifetime 0.18
+infinite 0
+rate 0 59.8083
+rate 0.166667 59.8083
+rate 0.333333 59.8083
+rate 0.5 59.8083
+rate 0.666667 59.8083
+rate 0.833333 59.8083
+rate 1 59.8083
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 2000
+speed 0.166667 1478.26
+speed 0.333333 713.043
+speed 0.5 191.304
+speed 0.666667 74.7417
+speed 0.833333 74.7417
+speed 1 74.7417
+speed_variance 26.754
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 3.56522
+size 0.166667 3.56522
+size 0.333333 3.56522
+size 0.5 3.56522
+size 0.666667 3.56522
+size 0.833333 3.3913
+size 1 0
+size_variance 2.6087
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/doubleslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/doubleslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact.pet
+index 4
+material Art/particles/double_strike_02/slash_spark.mat
+texture slash_spark.png
+texture_game Art/particles/double_strike_02/slash_spark.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 2.96491
+stretch 0.166667 2.96491
+stretch 0.333333 2.96491
+stretch 0.5 2.96491
+stretch 0.666667 2.96491
+stretch 0.833333 2.96491
+stretch 1 2.96491
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -118.199
+gravity 0.166667 -118.199
+gravity 0.333333 -118.199
+gravity 0.5 -118.199
+gravity 0.666667 -118.199
+gravity 0.833333 -118.199
+gravity 1 -118.199
+gravity_variance 26.7621
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.5
+flip_x 0
+flip_y 0
+emit_scale 0 1
+emit_scale 0.166667 1
+emit_scale 0.333333 1
+emit_scale 0.5 1
+emit_scale 0.666667 1
+emit_scale 0.833333 1
+emit_scale 1 1
+spread 0 0.471239
+lifetime 0.15
+infinite 0
+rate 0 20.0228
+rate 0.166667 20.0228
+rate 0.333333 20.0228
+rate 0.5 20.0228
+rate 0.666667 20.0228
+rate 0.833333 20.0228
+rate 1 20.0228
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 -1765.88
+speed 0.166667 -1151.66
+speed 0.333333 -660.286
+speed 0.5 -322.466
+speed 0.666667 -191.729
+speed 0.833333 -191.729
+speed 1 -191.729
+speed_variance 92.0298
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 2.43478
+size 0.166667 2.43478
+size 0.333333 2.43478
+size 0.5 2.43478
+size 0.666667 2.43478
+size 0.833333 2.26087
+size 1 0
+size_variance 2.21739
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/doubleslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/doubleslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact.pet
+index 5
+material Art/particles/double_strike_02/flash.mat
+texture flash.png
+texture_game Art/particles/double_strike_02/flash.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 19.6937
+stretch 0.166667 19.6937
+stretch 0.333333 19.6937
+stretch 0.5 19.6937
+stretch 0.666667 19.6937
+stretch 0.833333 19.6937
+stretch 1 19.6937
+stretch_variance 0.480879
+face YZLock
+offset 0 0.4
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.73913
+emit_scale 0.166667 1.73913
+emit_scale 0.333333 1.73913
+emit_scale 0.5 1.73913
+emit_scale 0.666667 1.73913
+emit_scale 0.833333 1.73913
+emit_scale 1 1.73913
+spread 0 0
+lifetime 0.3
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 1
+opacity 0.166667 0.443478
+opacity 0.333333 0.113043
+opacity 0.5 0
+opacity 0.666667 0
+opacity 0.833333 0
+opacity 1 0
+speed 0 2000
+speed 0.166667 2000
+speed 0.333333 2000
+speed 0.5 2000
+speed 0.666667 678.261
+speed 0.833333 52.1741
+speed 1 52.1741
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 8.32602
+size 0.166667 11.0118
+size 0.333333 11.0118
+size 0.5 11.0118
+size 0.666667 11.0118
+size 0.833333 11.0118
+size 1 11.0118
+size_variance 1.85321
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.443137
+alpha 0.333333 0.109804
+alpha 0.5 0
+alpha 0.666667 0
+alpha 0.833333 0
+alpha 1 0
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/doubleslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/doubleslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact_bleeding.pet
+index 0
+material Art/particles/double_strike_02/slash_add.mat
+texture slash_add.png
+texture_game Art/particles/double_strike_02/slash_add.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/double_strike_02/slashvolume.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 3.031
+stretch 0.166667 2.91008
+stretch 0.333333 2.74885
+stretch 0.5 2.50926
+stretch 0.666667 2.24839
+stretch 0.833333 2.0223
+stretch 1 1.77882
+stretch_variance 0.0753321
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.73913
+emit_scale 0.166667 1.73913
+emit_scale 0.333333 1.73913
+emit_scale 0.5 1.73913
+emit_scale 0.666667 1.73913
+emit_scale 0.833333 1.73913
+emit_scale 1 1.73913
+spread 0 0
+lifetime 0.5
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 1
+opacity 0.166667 0.765217
+opacity 0.333333 0.652174
+opacity 0.5 0.591304
+opacity 0.666667 0.547826
+opacity 0.833333 0.504348
+opacity 1 0.486957
+speed 0 2000
+speed 0.166667 1373.91
+speed 0.333333 747.826
+speed 0.5 226.087
+speed 0.666667 226.087
+speed 0.833333 226.087
+speed 1 226.087
+speed_variance 52.174
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 71.0397
+size 0.166667 71.0397
+size 0.333333 71.0397
+size 0.5 71.0397
+size 0.666667 71.0397
+size 0.833333 71.0397
+size 1 71.0397
+size_variance 1.85321
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.658824 0.34902
+colour 0.333333 1 0 0
+colour 0.5 0.87451 0 0
+colour 0.666667 0.615686 0 0
+colour 0.833333 0.423529 0 0
+colour 1 0.258824 0 0
+alpha 0 1
+alpha 0.166667 0.764706
+alpha 0.333333 0.65098
+alpha 0.5 0.588235
+alpha 0.666667 0.545098
+alpha 0.833333 0.501961
+alpha 1 0.486275
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/bleedslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/bleedslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact_bleeding.pet
+index 1
+material Art/particles/double_strike_02/slash_blood.mat
+texture slash_blood.png
+texture_game Art/particles/double_strike_02/slash_blood.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+graph DisableZWrites
+graph MuddleTexVariance
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/double_strike_02/slashvolume.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.44527
+stretch 0.166667 3.33523
+stretch 0.333333 2.59407
+stretch 0.5 1.96408
+stretch 0.666667 1.40821
+stretch 0.833333 1.07469
+stretch 1 0.852338
+stretch_variance 0.268951
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+emit_scale 0 1.73913
+emit_scale 0.166667 1.73913
+emit_scale 0.333333 1.73913
+emit_scale 0.5 1.73913
+emit_scale 0.666667 1.73913
+emit_scale 0.833333 1.73913
+emit_scale 1 1.73913
+spread 0 0
+lifetime 0.5
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 1
+opacity 0.166667 0.765217
+opacity 0.333333 0.652174
+opacity 0.5 0.591304
+opacity 0.666667 0.547826
+opacity 0.833333 0.504348
+opacity 1 0.486957
+speed 0 2000
+speed 0.166667 1269.57
+speed 0.333333 608.696
+speed 0.5 86.9565
+speed 0.666667 86.9565
+speed 0.833333 86.9565
+speed 1 86.9565
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 99.1233
+size 0.166667 101.744
+size 0.333333 104.365
+size 0.5 108.297
+size 0.666667 113.539
+size 0.833333 122.712
+size 1 133.196
+size_variance 7.10397
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.658824 0.34902
+colour 0.333333 1 0 0
+colour 0.5 0.87451 0 0
+colour 0.666667 0.615686 0 0
+colour 0.833333 0.423529 0 0
+colour 1 0.258824 0 0
+alpha 0 1
+alpha 0.166667 0.764706
+alpha 0.333333 0.65098
+alpha 0.5 0.588235
+alpha 0.666667 0.545098
+alpha 0.833333 0.501961
+alpha 1 0.486275
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/bleedslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/bleedslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact_bleeding.pet
+index 2
+material Art/particles/distortion/fat_shimmer.mat
+texture fat_shimmer.png
+texture_game Art/particles/distortion/fat_shimmer.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 0
+stretch 0.166667 2.51294
+stretch 0.333333 4.37033
+stretch 0.5 5.13514
+stretch 0.666667 5.13514
+stretch 0.833333 5.13514
+stretch 1 5.13514
+stretch_variance 0.480879
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 0
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 2
+emit_scale 0.166667 2
+emit_scale 0.333333 2
+emit_scale 0.5 2
+emit_scale 0.666667 2
+emit_scale 0.833333 2
+emit_scale 1 2
+spread 0 0
+lifetime 0.35
+infinite 0
+rate 0 168.756
+rate 0.166667 168.756
+rate 0.333333 168.756
+rate 0.5 168.756
+rate 0.666667 168.756
+rate 0.833333 168.756
+rate 1 168.756
+opacity 0 0.556522
+opacity 0.166667 0.304348
+opacity 0.333333 0.13913
+opacity 0.5 0.0434783
+opacity 0.666667 0.00967865
+opacity 0.833333 0
+opacity 1 0
+speed 0 -2000
+speed 0.166667 1373.91
+speed 0.333333 254.122
+speed 0.5 254.122
+speed 0.666667 254.122
+speed 0.833333 254.122
+speed 1 254.122
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 46.8026
+size 0.166667 46.8026
+size 0.333333 46.8026
+size 0.5 46.8026
+size 0.666667 46.8026
+size 0.833333 46.8026
+size 1 46.8026
+size_variance 6.17092
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 0.658824 0.34902
+colour 0.333333 1 0 0
+colour 0.5 0.87451 0 0
+colour 0.666667 0.615686 0 0
+colour 0.833333 0.423529 0 0
+colour 1 0.258824 0 0
+alpha 0 0.552941
+alpha 0.166667 0.301961
+alpha 0.333333 0.137255
+alpha 0.5 0.0431373
+alpha 0.666667 0.00784314
+alpha 0.833333 0
+alpha 1 0
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/bleedslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/bleedslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact_bleeding.pet
+index 3
+material Art/particles/double_strike_02/flash_blood.mat
+texture flash_blood.png
+texture_game Art/particles/double_strike_02/flash_blood.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 3.98246
+stretch 0.166667 3.98246
+stretch 0.333333 3.98246
+stretch 0.5 3.98246
+stretch 0.666667 3.98246
+stretch 0.833333 3.98246
+stretch 1 3.98246
+stretch_variance 0.113784
+face YZLock
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 1
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0
+gravity 0.166667 0
+gravity 0.333333 0
+gravity 0.5 0
+gravity 0.666667 0
+gravity 0.833333 0
+gravity 1 0
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+emit_scale 0 2
+emit_scale 0.166667 2
+emit_scale 0.333333 2
+emit_scale 0.5 2
+emit_scale 0.666667 2
+emit_scale 0.833333 2
+emit_scale 1 2
+spread 0 0
+lifetime 0.09
+infinite 0
+rate 0 101.882
+rate 0.166667 101.882
+rate 0.333333 101.882
+rate 0.5 101.882
+rate 0.666667 101.882
+rate 0.833333 101.882
+rate 1 101.882
+opacity 0 0
+opacity 0.166667 0
+opacity 0.333333 0
+opacity 0.5 0.608696
+opacity 0.666667 0.243478
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 0.434782
+speed 0.166667 0.434782
+speed 0.333333 0.434782
+speed 0.5 0.434782
+speed 0.666667 0.434782
+speed 0.833333 0.434782
+speed 1 0.434782
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 53.2143
+size 0.166667 53.2143
+size 0.333333 53.2143
+size 0.5 53.2143
+size 0.666667 53.2143
+size 0.833333 53.2143
+size 1 53.2143
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 0
+alpha 0.166667 0
+alpha 0.333333 0
+alpha 0.5 0.607843
+alpha 0.666667 0.243137
+alpha 0.833333 0.0666667
+alpha 1 0
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/bleedslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/bleedslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact_bleeding.pet
+index 4
+material Art/particles/double_strike_02/blood1.mat
+texture blood1.png
+texture_game Art/particles/double_strike_02/blood1.dds
+graph BasicColour
+graph DarkenTex
+graph Ambient
+graph DisableZWrites
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.9495
+stretch 0.166667 2.07533
+stretch 0.333333 2.29732
+stretch 0.5 2.51932
+stretch 0.666667 2.7096
+stretch 0.833333 2.89988
+stretch 1 2.99502
+stretch_variance 0.190281
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0.43478
+gravity 0.166667 0.43478
+gravity 0.333333 0.43478
+gravity 0.5 0.43478
+gravity 0.666667 0.43478
+gravity 0.833333 0.43478
+gravity 1 0.43478
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 0
+flip_y 0
+emit_scale 0 2
+emit_scale 0.166667 2
+emit_scale 0.333333 2
+emit_scale 0.5 2
+emit_scale 0.666667 2
+emit_scale 0.833333 2
+emit_scale 1 2
+spread 0 0.282743
+lifetime 0.25
+infinite 0
+rate 0 53.3524
+rate 0.166667 53.3524
+rate 0.333333 53.3524
+rate 0.5 53.3524
+rate 0.666667 53.3524
+rate 0.833333 53.3524
+rate 1 53.3524
+opacity 0 1
+opacity 0.166667 0.965217
+opacity 0.333333 0.869565
+opacity 0.5 0.73913
+opacity 0.666667 0.634783
+opacity 0.833333 0.53913
+opacity 1 0.486957
+speed 0 1555.18
+speed 0.166667 583.066
+speed 0.333333 310.161
+speed 0.5 229.896
+speed 0.666667 191.857
+speed 0.833333 191.857
+speed 1 191.857
+speed_variance 48.1596
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 30.0604
+size 0.166667 30.0604
+size 0.333333 30.0604
+size 0.5 30.0604
+size 0.666667 30.0604
+size 0.833333 30.0604
+size 1 30.0604
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.964706
+alpha 0.333333 0.866667
+alpha 0.5 0.737255
+alpha 0.666667 0.631373
+alpha 0.833333 0.537255
+alpha 1 0.486275
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/bleedslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/bleedslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end
+emitter
+source metadata/particles/double_strike_02/slash_impact_bleeding.pet
+index 5
+material Art/particles/double_strike_02/blood1.mat
+texture blood1.png
+texture_game Art/particles/double_strike_02/blood1.dds
+graph BasicColour
+graph DarkenTex
+graph Ambient
+graph DisableZWrites
+type PointEmitter
+frames 1 1
+blend AlphaTest
+rotation_lock 1
+stretch 0 1.96861
+stretch 0.166667 2.09444
+stretch 0.333333 2.31643
+stretch 0.5 2.53843
+stretch 0.666667 2.72871
+stretch 0.833333 2.91899
+stretch 1 3.01413
+stretch_variance 0.190281
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw is_scaled_to_parent 1
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0.43478
+gravity 0.166667 0.43478
+gravity 0.333333 0.43478
+gravity 0.5 0.43478
+gravity 0.666667 0.43478
+gravity 0.833333 0.43478
+gravity 1 0.43478
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+emit_scale 0 2
+emit_scale 0.166667 2
+emit_scale 0.333333 2
+emit_scale 0.5 2
+emit_scale 0.666667 2
+emit_scale 0.833333 2
+emit_scale 1 2
+spread 0 0.282743
+lifetime 0.2
+infinite 0
+rate 0 34.3311
+rate 0.166667 34.3311
+rate 0.333333 34.3311
+rate 0.5 34.3311
+rate 0.666667 34.3311
+rate 0.833333 34.3311
+rate 1 34.3311
+opacity 0 1
+opacity 0.166667 0.965217
+opacity 0.333333 0.869565
+opacity 0.5 0.73913
+opacity 0.666667 0.634783
+opacity 0.833333 0.53913
+opacity 1 0.486957
+speed 0 -923.059
+speed 0.166667 -511.608
+speed 0.333333 -238.703
+speed 0.5 -158.438
+speed 0.666667 -120.399
+speed 0.833333 -120.399
+speed 1 -120.399
+speed_variance 48.1596
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 30.0604
+size 0.166667 30.0604
+size 0.333333 30.0604
+size 0.5 30.0604
+size 0.666667 30.0604
+size 0.833333 30.0604
+size 1 30.0604
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 0.964706
+alpha 0.333333 0.866667
+alpha 0.5 0.737255
+alpha 0.666667 0.631373
+alpha 0.833333 0.537255
+alpha 1 0.486275
+start 0 animate slash_01 metadata/effects/spells/double_strike_02/bleedslash_01.ao
+bone slash_01 aux_slash_direction01 aux_slash
+start 0 animate slash_02 metadata/effects/spells/double_strike_02/bleedslash_02.ao
+bone slash_02 aux_slash_direction02 aux_slash
+end

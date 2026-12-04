@@ -877,6 +877,8 @@ public class ZoneScene extends Scene {
         updateArmaments();
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
+        // Viper Strike's poison orbs (spec 105): after the poison has ticked, so an orb ends on its poison's last update.
+        effects.updateViperOrbs();
         // The burn effect plays on each ignited monster, following it (SkillEffects.updateBurns).
         effects.updateBurns(instance.getMonsters());
         showGuardedHits();
@@ -3366,10 +3368,27 @@ public class ZoneScene extends Scene {
             strikeRolls += target != null ? 1 : 0;
             if (target != null && hits(target, tags)) {
                 lastStrikeLanded = true;
+                // Double Strike's effect against a bleeding monster: bleeding as this strike lands (before its own
+                // bleed roll).
+                boolean bledBefore = target.isBleeding();
                 Damage hit = stats.rollHit(damageRandom);
                 hitMonster(target, hit, stats);
                 lastStruck.add(new Struck(target, hit, false));
                 afterStrikeHit(target, stats);
+                double blow = Math.atan2(target.getFeetY() - player.getFeetY(), target.getFeetX() - player.getFeetX());
+                if (skill.getType() == GemType.DOUBLE_STRIKE) {
+                    // The game's slash at the struck monster's feet (DoubleStrikeArt, spec 105): the first strike's
+                    // file, or the second's (its place in this use's strikes).
+                    effects.addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), blow,
+                            lastUseStrikeUpdates.size() - 1, bledBefore);
+                } else if (skill.getType() == GemType.VIPER_STRIKE) {
+                    // The game's poison strike at the struck monster's feet, and its orb while the poison this hit
+                    // put on it ticks (ViperStrikeArt, spec 105).
+                    effects.addViperHit(target.getFeetX(), target.getFeetY(), blow);
+                    if (lastHitPoisoned) {
+                        effects.addViperOrb(target, blow);
+                    }
+                }
                 if (skill.getType() == GemType.HEAVY_STRIKE) {
                     // The game's hit on the body (HeavyStrikeArt, spec 082), the blow going from the player.
                     effects.addStrikeImpact(target.getFeetX(),

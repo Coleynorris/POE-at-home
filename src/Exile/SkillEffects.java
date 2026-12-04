@@ -777,6 +777,198 @@ public class SkillEffects {
         return splashArt;
     }
 
+    // Double Strike's hits (DoubleStrikeArt, spec 105): one play per strike that lands, at the struck monster's feet,
+    // along the blow, started on the update the strike hits (ZoneScene.release, before this update's update(): the play
+    // takes its first update there, so the first frame shows its first particles). The plays going on, the newest (kept
+    // after it ends), and how many were started. Seeded as the others (nextPlaySeed).
+    private final DoubleStrikeArt doubleArt = DoubleStrikeArt.get();
+    private final List<ParticlePlayer.Play> doublePlays = new ArrayList<>();
+    private ParticlePlayer.Play lastDouble;
+    private int doublesStarted;
+
+    // `strike`: 0 the first strike of the use, 1 the second; `bleeding`: the struck monster bled as it landed.
+    public ParticlePlayer.Play addDoubleStrikeHit(double feetX, double feetY, double angle, int strike,
+                                                  boolean bleeding) {
+        int part = DoubleStrikeArt.partOf(strike, bleeding);
+        if (!doubleArt.plays(part)) {
+            return null;
+        }
+        lastDouble = doubleArt.start(part, feetX, feetY, angle, nextPlaySeed());
+        doublePlays.add(lastDouble);
+        doublesStarted++;
+        return lastDouble;
+    }
+
+    // Test hooks: the plays going on, their live particles, the newest play, how many were started, the art.
+    public List<ParticlePlayer.Play> getDoublePlays() {
+        return doublePlays;
+    }
+
+    public int countDoubleParticles() {
+        return countParticles(doublePlays);
+    }
+
+    public ParticlePlayer.Play getLastDouble() {
+        return lastDouble;
+    }
+
+    public int getDoublesStarted() {
+        return doublesStarted;
+    }
+
+    public DoubleStrikeArt getDoubleArt() {
+        return doubleArt;
+    }
+
+    // Viper Strike (ViperStrikeArt, spec 105): the hit, one play per landing strike at the struck monster's feet,
+    // started as Double Strike's; the poison orb, one per monster the strike poisoned, playing at its feet while its
+    // poison ticks (updateViperOrbs), then the orb's end where it was. The hits and ends going on, the orbs, the newest
+    // of each, and how many were started.
+    private final ViperStrikeArt viperArt = ViperStrikeArt.get();
+    private final List<ParticlePlayer.Play> viperPlays = new ArrayList<>();
+    private final List<ViperOrb> viperOrbs = new ArrayList<>();
+    // An orb whose poison ended lives out its particles here.
+    private final List<ParticlePlayer.Play> viperOrbsFading = new ArrayList<>();
+    private ParticlePlayer.Play lastViperHit;
+    private ParticlePlayer.Play lastViperOrb;
+    private ParticlePlayer.Play lastViperOrbEnd;
+    private int viperHitsStarted;
+    private int viperOrbsStarted;
+    private int viperOrbEndsStarted;
+
+    // A poisoned monster's orb play.
+    private record ViperOrb(Monster monster, ParticlePlayer.Play play) {
+    }
+
+    public ParticlePlayer.Play addViperHit(double feetX, double feetY, double angle) {
+        if (!viperArt.plays(0)) {
+            return null;
+        }
+        lastViperHit = viperArt.start(0, feetX, feetY, angle, nextPlaySeed());
+        viperPlays.add(lastViperHit);
+        viperHitsStarted++;
+        return lastViperHit;
+    }
+
+    // The orb on a monster the strike poisoned; none when it has one already (its poison only lasts longer).
+    public ParticlePlayer.Play addViperOrb(Monster monster, double angle) {
+        if (!viperArt.plays(1)) {
+            return null;
+        }
+        for (ViperOrb orb : viperOrbs) {
+            if (orb.monster() == monster) {
+                return orb.play();
+            }
+        }
+        lastViperOrb = viperArt.start(1, monster.getFeetX(), monster.getFeetY(), angle, nextPlaySeed());
+        viperOrbs.add(new ViperOrb(monster, lastViperOrb));
+        viperOrbsStarted++;
+        return lastViperOrb;
+    }
+
+    // Each orb follows its monster; once its poison is over (or it died), the orb's emitters stop, its particles live
+    // out their life, and the orb's end plays there. Called by ZoneScene once a update after the monsters' poison has
+    // ticked (not in update(), which runs before it), so the orb ends on the update the poison ends.
+    public void updateViperOrbs() {
+        for (int i = viperOrbs.size() - 1; i >= 0; i--) {
+            ViperOrb orb = viperOrbs.get(i);
+            Monster monster = orb.monster();
+            orb.play().moveTo(monster.getFeetX(), monster.getFeetY());
+            if (monster.isPoisoned() && !monster.isDead()) {
+                orb.play().update();
+                continue;
+            }
+            orb.play().stop();
+            orb.play().update();
+            viperOrbs.remove(i);
+            viperOrbsFading.add(orb.play());
+            if (viperArt.plays(2)) {
+                lastViperOrbEnd = viperArt.start(2, monster.getFeetX(), monster.getFeetY(), 0, nextPlaySeed());
+                lastViperOrbEnd.update();
+                viperPlays.add(lastViperOrbEnd);
+                viperOrbEndsStarted++;
+            }
+        }
+    }
+
+    // Test hooks: the hit and end plays going on, the orbs going on and fading, their live particles, the newest of
+    // each, how many were started, the art.
+    public List<ParticlePlayer.Play> getViperPlays() {
+        return viperPlays;
+    }
+
+    public List<ParticlePlayer.Play> getViperOrbPlays() {
+        List<ParticlePlayer.Play> plays = new ArrayList<>();
+        for (ViperOrb orb : viperOrbs) {
+            plays.add(orb.play());
+        }
+        plays.addAll(viperOrbsFading);
+        return plays;
+    }
+
+    public int countViperParticles() {
+        int count = countParticles(viperPlays) + countParticles(viperOrbsFading);
+        for (ViperOrb orb : viperOrbs) {
+            count += orb.play().countParticles();
+        }
+        return count;
+    }
+
+    public int countViperOrbs() {
+        return viperOrbs.size();
+    }
+
+    public ParticlePlayer.Play getLastViperHit() {
+        return lastViperHit;
+    }
+
+    public ParticlePlayer.Play getLastViperOrb() {
+        return lastViperOrb;
+    }
+
+    public ParticlePlayer.Play getLastViperOrbEnd() {
+        return lastViperOrbEnd;
+    }
+
+    public int getViperHitsStarted() {
+        return viperHitsStarted;
+    }
+
+    public int getViperOrbsStarted() {
+        return viperOrbsStarted;
+    }
+
+    public int getViperOrbEndsStarted() {
+        return viperOrbEndsStarted;
+    }
+
+    public ViperStrikeArt getViperArt() {
+        return viperArt;
+    }
+
+    private static int countParticles(List<ParticlePlayer.Play> plays) {
+        int count = 0;
+        for (ParticlePlayer.Play play : plays) {
+            count += play.countParticles();
+        }
+        return count;
+    }
+
+    // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
+    private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading);
+
+    // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
+    private void drawStrikePlays(Canvas canvas, boolean onGround) {
+        for (List<ParticlePlayer.Play> plays : strikePlays) {
+            for (ParticlePlayer.Play play : plays) {
+                play.draw(canvas, onGround);
+            }
+        }
+        for (ViperOrb orb : viperOrbs) {
+            orb.play().draw(canvas, onGround);
+        }
+    }
+
     // A warcry's old ring on the ground at the end of its cast: a faint disc of the skill's colour with a
     // bright rim at the warcry's radius, fading out over about 400 ms. Drawn only when the game's cast effect
     // (WarcryArt) is switched off or its file gives the cast nothing to draw (addWarcryCast).
@@ -1901,6 +2093,9 @@ public class SkillEffects {
         updatePlays(crushPlays);
         updatePlays(warcryPlays);
         updatePlays(splashPlays);
+        updatePlays(doublePlays);
+        updatePlays(viperPlays);
+        updatePlays(viperOrbsFading);
         updatePlays(arrowFading);
         // An impact emits for its own length (BurningArrowArt.getImpactUpdates), then lives out its particles.
         for (int i = 0; i < arrowImpacts.size(); i++) {
@@ -2161,6 +2356,8 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : splashPlays) {
             play.draw(canvas, false);
         }
+        // Double Strike's and Viper Strike's camera-facing parts, over the creatures.
+        drawStrikePlays(canvas, false);
         // Burning Arrow's ended flights, impacts, muzzle flashes and the burns on ignited monsters, over the creatures.
         for (List<ParticlePlayer.Play> plays : arrowPlays) {
             for (int i = 0; i < plays.size(); i++) {
@@ -2387,6 +2584,8 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : splashPlays) {
             play.draw(canvas, true);
         }
+        // Double Strike's and Viper Strike's flat (XYLock) parts, under the creatures.
+        drawStrikePlays(canvas, true);
         // Flamewood's flat (XYLock) rings, under the creatures: the aura's round where a bolt landed, the surge at a
         // totem's feet as it fires (the impact has no flat emitter it can draw).
         for (List<ParticlePlayer.Play> plays : List.of(flameAuras, flameSurges, flameImpacts)) {
