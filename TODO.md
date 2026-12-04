@@ -989,7 +989,7 @@ cost, damage of one use against a fixed target, with and without the support).
     **Chance to Poison Support** (r330, new). Poison as a damage over time on the target (number shown in
     `notes.txt`).
   - Needs: G07 (spec 083).
-- [ ] G12 [ART] The Templar playable (user, 2026-12-03)
+- [x] G12 [ART] The Templar playable (user, 2026-12-03) (agent loop, 2026-12-03)
   - Values: T:characters r6; model `art/models/characters/templar/`; start weapon Driftwood Sceptre
     (T:baseitemtypes r589); start gem **Holy Strike** (T:skillgems r744, new) and support **Hallow Support**
     (r854, new), both as the installed game's data gives them (game data beats the wiki, OD13).
