@@ -862,7 +862,10 @@ target and the same use with one fitting support linked.
   - Done so far (agent loop, 2026-12-01): spec 087, Play Ground Slam's dust, wave and ring from the game's particle data.
   - Fireball: spec 086, blocked after 3 rejections, retried with notes (user, 2026-12-01); don't write a new
     Fireball spec. Next new slice: Heavy Strike, using the particle player spec 087 added.
-- [ ] F20 The other skills' effects from the game's particle data (user, 2026-12-01)
+- [x] F20 The other skills' effects from the game's particle data (user, 2026-12-01) (user, 2026-12-04)
+  - Done: specs 088–112 cover every skill and ailment that has game effect files. No game effect files exist
+    for the remaining supports (Momentum, Lifetap, Ancestral Call, Faster Attacks, Ruthless, Added Fire
+    Damage, Multiple Projectiles, Increased Area of Effect, Chance to Bleed); ticked by the user.
   - Game: as F19, for every other skill the player can use in scope: Molten Strike, Leap Slam, Shield Charge,
     Enduring Cry, Intimidating Cry, Decoy Totem (its circle and line), Steelskin, Vigilant Strike, Shield
     Crush, Vitality's aura, and the supports that change the look (Melee Splash, Added Fire Damage,
