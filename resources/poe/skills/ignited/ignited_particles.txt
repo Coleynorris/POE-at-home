@@ -1,0 +1,504 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill ignited
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/statusailments/ignited.epk
+note T:buffdefinitions r0 ignited BuffVisualsKey=ignited -> T:buffvisuals r2 ignited EPKFiles1[0] = metadata/effects/statusailments/ignited.epk (row number printed as _row 2 by lookup.py buffvisuals Id==ignited)
+note EPKFiles1 order (r2): ignited.epk twice, monsters/large_monsters/ignited.epk; EPKFiles2 = spells/supports/aurafy/fire.epk twice, aurafy/large_fire.epk (the skin look, not exported); the first entry read as the small monsters' file (UNVERIFIED reading of the order); the others not exported
+visited epk metadata/effects/statusailments/ignited.epk
+visited pet metadata/particles/conditions/burning.pet
+visited ao metadata/effects/statusailments/audio/fire.ao
+visited mat art/particles/conditions/large_monster/fire/fire_01_2x2.mat
+visited mat art/particles/conditions/large_monster/fire/fire_bits_2x2.mat
+visited mat art/particles/conditions/large_monster/fire/light_grad.mat
+visited mat art/particles/distortion/poison_shimmer.mat
+unread epk_feature metadata/effects/statusailments/ignited.epk RenderPasses not read
+unread epk_feature metadata/effects/statusailments/ignited.epk ParticleEffect not read (paths kept: 1)
+count emitters 4
+count trails 0
+count raw 30
+count mesh 0
+count distortion 1
+count unknown_curve 0
+count epk_unread 2
+count textures_named 2
+count textures_found 2
+
+emitter
+source metadata/particles/conditions/burning.pet
+index 0
+material Art/particles/distortion/poison_shimmer.mat
+texture poison_shimmer.png
+texture_game Art/particles/distortion/poison_shimmer.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type LineEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 2.18824 Linear
+stretch 0.166667 2.06138 Linear
+stretch 0.333333 1.90281 Linear
+stretch 0.5 1.74425 Linear
+stretch 0.666667 1.6491 Linear
+stretch 0.833333 1.52225 Linear
+stretch 1 1.3954 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 0.785398 Linear
+spread 1 0.785398 Linear
+lifetime 0.6
+emitter_duration_max 1
+infinite 1
+rate 0 34.7826 Linear
+rate 0.166667 34.7826 Linear
+rate 0.333333 34.7826 Linear
+rate 0.5 34.7826 Linear
+rate 0.666667 34.7826 Linear
+rate 0.833333 34.7826 Linear
+rate 1 34.7826 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 1
+speed 0 2.17391 Linear
+speed 0.166667 2.17391 Linear
+speed 0.333333 2.17391 Linear
+speed 0.5 2.17391 Linear
+speed 0.666667 2.17391 Linear
+speed 0.833333 2.17391 Linear
+speed 1 2.17391 Linear
+speed_variance 2.17391
+speed_up 0 59.3874 Linear
+speed_up 0.166667 59.3874 Linear
+speed_up 0.333333 59.3874 Linear
+speed_up 0.5 59.3874 Linear
+speed_up 0.666667 59.3874 Linear
+speed_up 0.833333 59.3874 Linear
+speed_up 1 59.3874 Linear
+speed_up_variance 28.4297
+size 0 28.9614 Linear
+size 0.166667 62.7263 Linear
+size 0.333333 60.2653 Linear
+size 0.5 55.4823 Linear
+size 0.666667 48.0913 Linear
+size 0.833333 39.8303 Linear
+size 1 28.9614 Linear
+size_variance 6.73913
+rotation_speed 0 1.30435 Linear
+rotation_speed 0.166667 1.30435 Linear
+rotation_speed 0.333333 1.30435 Linear
+rotation_speed 0.5 1.30435 Linear
+rotation_speed 0.666667 1.30435 Linear
+rotation_speed 0.833333 1.30435 Linear
+rotation_speed 1 1.30435 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.0173913 Linear
+alpha 0.333333 0.0252174 Linear
+alpha 0.5 0.0217392 Linear
+alpha 0.666667 0.0173913 Linear
+alpha 0.833333 0.00869566 Linear
+alpha 1 0 Linear
+start 0 - - metadata/effects/statusailments/ignited.epk
+end
+emitter
+source metadata/particles/conditions/burning.pet
+index 1
+material Art/particles/conditions/large_monster/fire/light_grad.mat
+texture -
+graph light_grad
+graph DarkenTex
+graph DisableLighting
+graph expand
+graph SoftAlphaParticle_PreLight
+type LineEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock Random
+stretch 0 1.02609 Linear
+stretch 0.166667 1.02609 Linear
+stretch 0.333333 1.02609 Linear
+stretch 0.5 1.02609 Linear
+stretch 0.666667 1.02609 Linear
+stretch 0.833333 1.02609 Linear
+stretch 1 1.02609 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111000111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.5
+emitter_duration_max 1
+infinite 1
+rate 0 13.913 Linear
+rate 0.166667 13.913 Linear
+rate 0.333333 13.913 Linear
+rate 0.5 13.913 Linear
+rate 0.666667 13.913 Linear
+rate 0.833333 13.913 Linear
+rate 1 13.913 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 1
+speed 0 0.43478 Linear
+speed 0.166667 0.43478 Linear
+speed 0.333333 0.43478 Linear
+speed 0.5 0.43478 Linear
+speed 0.666667 0.43478 Linear
+speed 0.833333 0.43478 Linear
+speed 1 0.43478 Linear
+speed_variance 0
+speed_up 0 75.4478 Linear
+speed_up 0.166667 75.4478 Linear
+speed_up 0.333333 75.4478 Linear
+speed_up 0.5 75.4478 Linear
+speed_up 0.666667 75.4478 Linear
+speed_up 0.833333 75.4478 Linear
+speed_up 1 75.4478 Linear
+speed_up_variance 28.867
+size 0 66.5776 Linear
+size 0.166667 88.7701 Linear
+size 0.333333 112.35 Linear
+size 0.5 128.994 Linear
+size 0.666667 147.025 Linear
+size 0.833333 158.122 Linear
+size 1 159.509 Linear
+size_variance 6.89514
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.365217 Linear
+alpha 0.333333 0.346163 Linear
+alpha 0.5 0.301701 Linear
+alpha 0.666667 0.241361 Linear
+alpha 0.833333 0.120681 Linear
+alpha 1 0 Linear
+start 0 - - metadata/effects/statusailments/ignited.epk
+end
+emitter
+source metadata/particles/conditions/burning.pet
+index 2
+material Art/particles/conditions/large_monster/fire/fire_01_2X2.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+graph fire_01_2X2
+graph DisableLighting
+graph DarkenTex
+graph MuddleTexVariance
+graph LUT
+type LineEmitter
+frames 2 2
+blend AlphaTest
+rotation_lock Random
+stretch 0 1.0087 Linear
+stretch 0.166667 1.0087 Linear
+stretch 0.333333 1.0087 Linear
+stretch 0.5 1.0087 Linear
+stretch 0.666667 1.0087 Linear
+stretch 0.833333 1.0087 Linear
+stretch 1 1.0087 Linear
+stretch_variance 0.104348
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.025
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.5
+emitter_duration_max 1
+infinite 1
+rate 0 20 Linear
+rate 0.166667 20 Linear
+rate 0.333333 20 Linear
+rate 0.5 20 Linear
+rate 0.666667 20 Linear
+rate 0.833333 20 Linear
+rate 1 20 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 100.042 Linear
+speed 0.166667 54.978 Linear
+speed 0.333333 13.8483 Linear
+speed 0.5 13.8483 Linear
+speed 0.666667 13.8483 Linear
+speed 0.833333 13.8483 Linear
+speed 1 13.8483 Linear
+speed_variance 8.26042
+speed_up 0 78.445 Linear
+speed_up 0.166667 58.5575 Linear
+speed_up 0.333333 43.0895 Linear
+speed_up 0.5 32.0409 Linear
+speed_up 0.666667 20.9923 Linear
+speed_up 0.833333 18.7826 Linear
+speed_up 1 14.3632 Linear
+speed_up_variance 12.1535
+size 0 25.4465 Linear
+size 0.166667 29.9897 Linear
+size 0.333333 34.6757 Linear
+size 0.5 38.7761 Linear
+size 0.666667 42.5835 Linear
+size 0.833333 45.8946 Linear
+size 1 47.7122 Linear
+size_variance 6.84307
+rotation_speed 0 0.434782 Linear
+rotation_speed 0.166667 0.434782 Linear
+rotation_speed 0.333333 0.434782 Linear
+rotation_speed 0.5 0.434782 Linear
+rotation_speed 0.666667 0.434782 Linear
+rotation_speed 0.833333 0.434782 Linear
+rotation_speed 1 0.434782 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.198563 Linear
+alpha 0.166667 0.763705 Linear
+alpha 0.333333 0.702609 Linear
+alpha 0.5 0.626238 Linear
+alpha 0.666667 0.51135 Linear
+alpha 0.833333 0.358609 Linear
+alpha 1 0.198563 Linear
+start 0 - - metadata/effects/statusailments/ignited.epk
+end
+emitter
+source metadata/particles/conditions/burning.pet
+index 3
+material Art/particles/conditions/large_monster/fire/fire_bits_2X2.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+graph fire_bits_2X2
+graph DisableLighting
+graph DarkenTex
+graph MuddleTexVariance
+graph LUT
+graph SoftAlphaParticle_PreLight
+type LineEmitter
+frames 2 2
+blend AlphaBlend
+rotation_lock Random
+stretch 0 1.0087 Linear
+stretch 0.166667 1.0087 Linear
+stretch 0.333333 1.0087 Linear
+stretch 0.5 1.0087 Linear
+stretch 0.666667 1.0087 Linear
+stretch 0.833333 1.0087 Linear
+stretch 1 1.0087 Linear
+stretch_variance 0.104348
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.025
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 0.166667 1 Linear
+emit_scale 0.333333 1 Linear
+emit_scale 0.5 1 Linear
+emit_scale 0.666667 1 Linear
+emit_scale 0.833333 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.6
+emitter_duration_max 1
+infinite 1
+rate 0 39.9603 Linear
+rate 0.166667 39.9603 Linear
+rate 0.333333 39.9603 Linear
+rate 0.5 39.9603 Linear
+rate 0.666667 39.9603 Linear
+rate 0.833333 39.9603 Linear
+rate 1 39.9603 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 42.078 Linear
+speed 0.166667 29.6375 Linear
+speed 0.333333 21.6759 Linear
+speed 0.5 15.1867 Linear
+speed 0.666667 12.6631 Linear
+speed 0.833333 12.6631 Linear
+speed 1 12.6631 Linear
+speed_variance 5.54874
+speed_up 0 80.2353 Linear
+speed_up 0.166667 56.5136 Linear
+speed_up 0.333333 38.3734 Linear
+speed_up 0.5 24.4195 Linear
+speed_up 0.666667 21.8939 Linear
+speed_up 0.833333 21.8939 Linear
+speed_up 1 21.8939 Linear
+speed_up_variance 7.9345
+size 0 28.5222 Linear
+size 0.166667 32.0363 Linear
+size 0.333333 35.8699 Linear
+size 0.5 40.023 Linear
+size 0.666667 43.2177 Linear
+size 0.833333 46.8747 Linear
+size 1 50.6247 Linear
+size_variance 4.1531
+rotation_speed 0 0.434782 Linear
+rotation_speed 0.166667 0.434782 Linear
+rotation_speed 0.333333 0.434782 Linear
+rotation_speed 0.5 0.434782 Linear
+rotation_speed 0.666667 0.434782 Linear
+rotation_speed 0.833333 0.434782 Linear
+rotation_speed 1 0.434782 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.5 1 1 1 Linear
+colour 0.666667 1 1 1 Linear
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.198563 Linear
+alpha 0.166667 0.878261 Linear
+alpha 0.333333 0.794253 Linear
+alpha 0.5 0.626238 Linear
+alpha 0.666667 0.473497 Linear
+alpha 0.833333 0.328393 Linear
+alpha 1 0.198563 Linear
+start 0 - - metadata/effects/statusailments/ignited.epk
+end

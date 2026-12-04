@@ -565,7 +565,16 @@ public class Monster extends Creature implements Damageable {
         }
         ignitePerSecond = perSecond;
         igniteUpdatesLeft = (int) Math.round(IGNITE_SECONDS * UPDATES_PER_SECOND);
+        ignitesTaken++;
         return true;
+    }
+
+    // The ignites that took so far: the ignited look (SkillEffects.updateAilments) sees a stronger one replacing the
+    // burning one by it. The look only.
+    private int ignitesTaken;
+
+    public int getIgnitesTaken() {
+        return ignitesTaken;
     }
 
     // One update of the ignite: its fire damage after the monster's fire resistance. Returns the life (and
