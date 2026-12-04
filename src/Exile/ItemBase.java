@@ -109,6 +109,9 @@ public enum ItemBase {
     // The Ranger's first skill gem (T:characters r3 StartSkillGem 139): T:baseitemtypes r1776
     // SkillGemBurningArrow, picture T:itemvisualidentity r9581 Art/2DItems/Gems/BurningArrow.dds.
     BURNING_ARROW_GEM(GemType.BURNING_ARROW),
+    // The Duelist's first skill gem (T:characters r4 StartSkillGem 18): T:baseitemtypes r1662
+    // SkillGemDoubleStrike, picture T:itemvisualidentity r9472 Art/2DItems/Gems/DoubleStrike.dds.
+    DOUBLE_STRIKE_GEM(GemType.DOUBLE_STRIKE),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

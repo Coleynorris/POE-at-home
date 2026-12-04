@@ -100,6 +100,13 @@ public class ActiveSkill implements Skill {
                 result.physicalToFire = GemType.BURNING_ARROW_FIRE_CONVERSION;
                 result.igniteChance = GemType.BURNING_ARROW_IGNITE_CHANCE;
             }
+            if (type == GemType.DOUBLE_STRIKE) {
+                // Each use strikes twice (ZoneScene.release, the second hit GemType.DOUBLE_STRIKE_GAP_MILLIS
+                // later), and each hit may cause bleeding (T:grantedeffectstatsets r280). Chance to Bleed's
+                // own 25 % is added to this one (SupportedSkill.ChanceToBleed: the stat adds up, unverified).
+                result.additionalHits = GemType.DOUBLE_STRIKE_ADDITIONAL_HITS;
+                result.bleedChance = GemType.DOUBLE_STRIKE_BLEED_CHANCE;
+            }
             if (type == GemType.VIGILANT_STRIKE) {
                 // Its hit Fortifies the player (ZoneScene.release, Player.fortify).
                 result.fortifyMillis = GemType.VIGILANT_STRIKE_FORTIFY_MILLIS;

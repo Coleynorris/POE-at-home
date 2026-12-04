@@ -519,9 +519,12 @@ public final class ItemTooltip {
             int next = GemType.RUTHLESS_EVERY - player.getRuthlessUses() % GemType.RUTHLESS_EVERY;
             mods.add("Ruthless Blow in " + next + (next == 1 ? " use" : " uses"));
         }
-        if (stats.bleedChance > 0) {
+        if (stats.bleedChance > 0 && stats.bleedMultiplier > 1) {
             mods.add(String.format(java.util.Locale.ROOT, "%.0f%% chance to cause Bleeding on Hit, %.0f%% more Bleeding Damage",
                     stats.bleedChance, (stats.bleedMultiplier - 1) * 100));
+        } else if (stats.bleedChance > 0) {
+            // Double Strike's own chance alone: no more bleeding damage to show.
+            mods.add(String.format(java.util.Locale.ROOT, "%.0f%% chance to cause Bleeding on Hit", stats.bleedChance));
         }
         if (stats.momentumSpeedPerStack > 0) {
             mods.add(String.format(java.util.Locale.ROOT, "%.0f%% increased Attack Speed per Momentum stack (%d now)",

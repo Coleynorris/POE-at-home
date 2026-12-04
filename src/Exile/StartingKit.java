@@ -34,9 +34,10 @@ public final class StartingKit {
     }
 
     // The class's start weapon (ClassStartItems) on open ground near the spawn point of the map,
-    // sockets empty. In the game its sockets are random; here two linked sockets of the colour of
-    // the class's start skill gem (red for the Marauder's Heavy Strike, blue for the Witch's Fireball,
-    // green for the Ranger's Burning Arrow).
+    // sockets empty. In the game its sockets are random; here two linked sockets, the first of the
+    // colour of the class's start skill gem, the second of its start support gem's (both red for the
+    // Marauder, blue for the Witch, green for the Ranger; green and red for the Duelist's Double Strike
+    // and Chance to Bleed).
     public static GroundItem groundWeapon(CharacterClass characterClass, ZoneMap map, Ground ground) {
         Item weapon = startWeapon(characterClass);
         double spawnX = map.getSpawnX();
@@ -62,8 +63,10 @@ public final class StartingKit {
         if (base == null || gem == null) {
             throw new IllegalStateException("No start weapon or gem built for the " + characterClass.getDisplayName());
         }
+        GemType support = ClassStartItems.supportGem(characterClass);
+        SocketColour second = support == null ? gem.getColour() : support.getColour();
         Item weapon = new Item(base);
-        weapon.setSockets(List.of(gem.getColour(), gem.getColour()), new boolean[]{true, false});
+        weapon.setSockets(List.of(gem.getColour(), second), new boolean[]{true, false});
         return weapon;
     }
 

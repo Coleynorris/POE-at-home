@@ -28,6 +28,9 @@ public class SkillStats {
     // damage with ailments).
     public double bleedChance;
     public double bleedMultiplier = 1;
+    // Double Strike: the strike lands this many more times per use (base_skill_number_of_additional_hits),
+    // each a hit of its own (ZoneScene.release).
+    public int additionalHits;
     // Chance (percent) that a hit with fire damage ignites (Burning Arrow: 25).
     public double igniteChance;
     // Ancestral Call: other monsters the strike also hits at once.
@@ -129,6 +132,7 @@ public class SkillStats {
         copy.extraRadiusUnits = extraRadiusUnits;
         copy.bleedChance = bleedChance;
         copy.bleedMultiplier = bleedMultiplier;
+        copy.additionalHits = additionalHits;
         copy.igniteChance = igniteChance;
         copy.spiritStrikes = spiritStrikes;
         copy.spiritStrikeDamage = spiritStrikeDamage;

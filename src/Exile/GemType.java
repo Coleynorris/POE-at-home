@@ -84,6 +84,15 @@ public enum GemType {
     // the reading is unverified, spec 100). It fires one burning arrow from a bow (ZoneScene.release).
     BURNING_ARROW("Burning Arrow", SocketColour.GREEN, "burning_arrow", tags(SkillTag.ATTACK, SkillTag.PROJECTILE,
             SkillTag.FIRE, SkillTag.BOW), 8, 280, -30, 0, 0, 0),
+    // The Duelist's first skill gem (T:characters r4 StartSkillGem -> T:skillgems r18 SkillGemDoubleStrike,
+    // Dexterity 100%, GemColour 2 = green; T:gemeffects r42 GemTags attack, melee, strike, physical;
+    // T:grantedeffects DoubleStrike; T:activeskills r29 double_strike, ActiveSkillTypes Attack,
+    // MeleeSingleTarget = our Strike tag, Melee, Physical). Level 1: mana 7, attack speed -20%
+    // (T:grantedeffectsperlevel r3103); BaseMultiplier 4380 (T:grantedeffectstatsetsperlevel r3081), read as
+    // Heavy Strike's 12430 is (100% + value / 100 = 143.8%; unverified, spec 101). Each use strikes twice
+    // (ZoneScene.release, secondStrike).
+    DOUBLE_STRIKE("Double Strike", SocketColour.GREEN, "double_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.STRIKE, SkillTag.PHYSICAL), 7, 143.8, -20, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -180,6 +189,29 @@ public enum GemType {
     // Bow), and the line saying so, built from the class as the game's "Requires a ..." lines are.
     private static final Set<String> BOW_WEAPONS = Set.of("Bow");
     public static final String REQUIRES_BOW = requiresLine("Bow");
+
+    // Double Strike's constant stats (T:grantedeffectstatsets r280 DoubleStrike ConstantStatsValues [1, 25]:
+    // base_skill_number_of_additional_hits, bleed_on_hit_with_attacks_%): one more hit per use, and a
+    // chance to cause bleeding with each hit. The second hit comes this long after the first: not in the
+    // tables (reference, worked numbers), the spec's 150 ms (unverified).
+    public static final int DOUBLE_STRIKE_ADDITIONAL_HITS = 1;
+    public static final int DOUBLE_STRIKE_BLEED_CHANCE = 25;
+    public static final int DOUBLE_STRIKE_GAP_MILLIS = 150;
+    // The item classes it can be used with (T:activeskills r29 double_strike WeaponRestriction_ItemClassesKeys;
+    // no Unarmed entry), and the line saying so, built from that list (requiresLine).
+    private static final Set<String> DOUBLE_STRIKE_WEAPONS = Set.of("Claw", "Dagger", "One Hand Sword",
+            "Thrusting One Hand Sword", "One Hand Axe", "One Hand Mace", "Sceptre", "Staff", "Two Hand Sword",
+            "Two Hand Axe", "Two Hand Mace", "Warstaff", "Rune Dagger");
+    // The game's stat text of bleed_on_hit_with_attacks_% (metadata/statdescriptions/skill_stat_descriptions.csd:
+    // "{0}% chance to cause Bleeding"), and Double Strike's description (T:activeskills r29), whole.
+    private static final String BLEED_CHANCE_LINE = "%d%% chance to cause Bleeding";
+    public static final String DOUBLE_STRIKE_DESCRIPTION = "Performs two fast strikes with a melee weapon.";
+    // The weapon classes that are melee weapons: every weapon class but the ranged ones (Bow, Wand). A
+    // weapon list made only of these reads "Requires a Melee Weapon" (requiresLine).
+    private static final Set<String> MELEE_WEAPON_CLASSES = Set.of("Claw", "Dagger", "One Hand Sword",
+            "Thrusting One Hand Sword", "One Hand Axe", "One Hand Mace", "Sceptre", "Staff", "Two Hand Sword",
+            "Two Hand Axe", "Two Hand Mace", "Warstaff", "Rune Dagger");
+    public static final String REQUIRES_DOUBLE_STRIKE_WEAPON = requiresLine(DOUBLE_STRIKE_WEAPONS);
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -703,6 +735,12 @@ public enum GemType {
                     (int) -getAttackSpeedChange(level) + "% less Attack Speed",
                     BURNING_ARROW_IGNITE_CHANCE + "% chance to Ignite",
                     BURNING_ARROW_FIRE_CONVERSION + "% of Physical Damage Converted to Fire Damage"));
+        } else if (this == DOUBLE_STRIKE) {
+            // The header lines as Heavy Strike's; the bleed line is the game's text for bleed_on_hit_with_attacks_%.
+            // Its extra hit (base_skill_number_of_additional_hits) has no line in the game's stat texts.
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+                    (int) -getAttackSpeedChange(level) + "% less Attack Speed",
+                    String.format(BLEED_CHANCE_LINE, DOUBLE_STRIKE_BLEED_CHANCE)));
         } else if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -724,6 +762,7 @@ public enum GemType {
             case GROUND_SLAM -> GROUND_SLAM_DESCRIPTION;
             case FIREBALL -> FIREBALL_DESCRIPTION;
             case BURNING_ARROW -> BURNING_ARROW_DESCRIPTION;
+            case DOUBLE_STRIKE -> DOUBLE_STRIKE_DESCRIPTION;
             case MOLTEN_STRIKE -> MOLTEN_STRIKE_DESCRIPTION;
             case SHIELD_CRUSH -> SHIELD_CRUSH_DESCRIPTION;
             case SHIELD_CHARGE -> SHIELD_CHARGE_DESCRIPTION;
@@ -941,6 +980,7 @@ public enum GemType {
             case LEAP_SLAM -> LEAP_SLAM_WEAPONS.contains(itemClass);
             case VIGILANT_STRIKE -> !NOT_MELEE_WEAPONS.contains(itemClass);
             case BURNING_ARROW -> BOW_WEAPONS.contains(itemClass);
+            case DOUBLE_STRIKE -> DOUBLE_STRIKE_WEAPONS.contains(itemClass);
             default -> true;
         };
     }
@@ -956,6 +996,7 @@ public enum GemType {
                 case VIGILANT_STRIKE -> REQUIRES_MELEE_WEAPON;
                 case LEAP_SLAM -> REQUIRES_LEAP_WEAPON;
                 case BURNING_ARROW -> REQUIRES_BOW;
+                case DOUBLE_STRIKE -> REQUIRES_DOUBLE_STRIKE_WEAPON;
                 default -> REQUIRES_SLAM_WEAPON;
             };
         }
@@ -966,6 +1007,19 @@ public enum GemType {
     static String requiresLine(String itemClass) {
         boolean vowel = "AEIOU".indexOf(Character.toUpperCase(itemClass.charAt(0))) >= 0;
         return "Requires " + (vowel ? "an " : "a ") + itemClass;
+    }
+
+    // The line of a weapon rule allowing several item classes: one class reads as above; a list made only of
+    // melee weapon classes (no Bow, Wand or bare hands) reads "Requires a Melee Weapon", as Vigilant Strike's
+    // description writes it. Any other list is named class by class.
+    static String requiresLine(Set<String> itemClasses) {
+        if (itemClasses.size() == 1) {
+            return requiresLine(itemClasses.iterator().next());
+        }
+        if (MELEE_WEAPON_CLASSES.containsAll(itemClasses)) {
+            return requiresLine("Melee Weapon");
+        }
+        return "Requires " + String.join(", ", new java.util.TreeSet<>(itemClasses));
     }
 
     public double getValue(int level) {

@@ -28,7 +28,7 @@ public class ZoneScene extends Scene {
     // How far the plain swing reaches when its blow lands: more than the longest reach a
     // swing starts at (Player.getReach, a Driftwood Club's 96 px), so a target can't step
     // out of a started blow by a few pixels.
-    private static final double ATTACK_REACH = 130;
+    static final double ATTACK_REACH = 130;
     // A click this close to a monster's feet also counts as a click on it (besides its body box).
     private static final double FEET_CLICK_RADIUS = 30;
     // Fraction of the player's swing at which the blow lands, and the frame of the Marauder's
@@ -413,6 +413,15 @@ public class ZoneScene extends Scene {
     private double aimX;
     private double aimY;
     private boolean blowLanded = true;
+    // Double Strike: the use's hits still to come after the first (SkillStats.additionalHits) and the updates
+    // until the next one (GemType.DOUBLE_STRIKE_GAP_MILLIS at 60 updates a second: 9). Test hooks: the update
+    // of each strike of the last use, and the hits rolled (landed or missed) by strikes since the scene began.
+    private static final int STRIKE_GAP_UPDATES = (int) Math.round(GemType.DOUBLE_STRIKE_GAP_MILLIS
+            * UPDATES_PER_SECOND / 1000);
+    private int strikesLeft;
+    private int nextStrikeIn;
+    private final List<Integer> lastUseStrikeUpdates = new java.util.ArrayList<>();
+    private int strikeRolls;
     // Test hooks (see forceAttackRolls, didLastStrikeLand).
     private Boolean forcedAttackRoll;
     // Test hooks (see getHitsLanded, forceCriticalStrikes).
@@ -2739,6 +2748,7 @@ public class ZoneScene extends Scene {
         // A totem's or a warcry's cast has no moment part-way: finishCast places the totem, or lets
         // out the warcry, at the end.
         boolean wholeCast = pendingSkill != null && takesEffectAtCastEnd(pendingSkill.getType());
+        updateFollowingStrikes();
         if (wholeCast) {
             if (player.getState() != Creature.State.ATTACK) {
                 blowLanded = true;
@@ -2754,11 +2764,79 @@ public class ZoneScene extends Scene {
                 plainBlows++;
                 hitMonsters();
             } else {
+                lastUseStrikeUpdates.clear();
+                lastUseStrikeUpdates.add(updateCount);
                 release(pendingSkill, pendingStats);
+                // Double Strike: its other hit follows on the same swing (updateFollowingStrikes).
+                strikesLeft = pendingStats.additionalHits;
+                nextStrikeIn = STRIKE_GAP_UPDATES;
             }
         } else if (player.getState() != Creature.State.ATTACK) {
             blowLanded = true;
         }
+    }
+
+    // Double Strike's next hit: STRIKE_GAP_UPDATES after the one before, on the same swing, at the monster in
+    // front then, with its own hit roll, damage roll, number, stun check and bleed roll (release). A swing cut
+    // off (a stun, death) loses the hits still to come; nothing more is spent for them.
+    private void updateFollowingStrikes() {
+        if (strikesLeft <= 0) {
+            return;
+        }
+        if (player.getState() != Creature.State.ATTACK || pendingSkill == null) {
+            strikesLeft = 0;
+            return;
+        }
+        nextStrikeIn--;
+        if (nextStrikeIn > 0) {
+            return;
+        }
+        strikesLeft--;
+        nextStrikeIn = STRIKE_GAP_UPDATES;
+        lastUseStrikeUpdates.add(updateCount);
+        SoundEffects.fire("swing");
+        release(pendingSkill, pendingStats);
+    }
+
+    // Test hooks: the update of each strike of the last strike use with more than one hit (Double Strike), the
+    // strikes' hit rolls (a monster in reach, landed or missed) since the scene began, and the gap between two
+    // strikes in updates.
+    public List<Integer> getLastUseStrikeUpdates() {
+        return lastUseStrikeUpdates;
+    }
+
+    public int getStrikeRolls() {
+        return strikeRolls;
+    }
+
+    public static int strikeGapUpdates() {
+        return STRIKE_GAP_UPDATES;
+    }
+
+    // Test hook: one use of a strike skill's numbers on a monster through the same path as release's strike
+    // (for each of its 1 + additionalHits hits: the hit roll against the monster's evasion, the damage roll,
+    // hitMonster with its bleed roll). Each hit's result: the damage rolled (null on a miss), the life the
+    // monster lost, and whether it was made to bleed.
+    public List<StrikeHit> strikeUseOnce(Monster monster, SkillStats stats, Set<SkillTag> tags) {
+        List<StrikeHit> result = new java.util.ArrayList<>();
+        for (int hit = 0; hit <= stats.additionalHits; hit++) {
+            if (monster.isDead()) {
+                break;
+            }
+            if (!hits(monster, tags)) {
+                result.add(new StrikeHit(null, 0, false));
+                continue;
+            }
+            double before = monster.getLife();
+            Damage rolled = stats.rollHit(damageRandom);
+            hitMonster(monster, rolled, stats);
+            result.add(new StrikeHit(rolled, before - monster.getLife(), lastHitBled));
+        }
+        return result;
+    }
+
+    // One hit of strikeUseOnce.
+    public record StrikeHit(Damage rolled, double lifeLost, boolean bled) {
     }
 
     // The skills whose cast takes effect at its very end: Decoy Totem and the warcries.
@@ -2897,6 +2975,7 @@ public class ZoneScene extends Scene {
         player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
         pendingSkill = null;
         blowLanded = false;
+        strikesLeft = 0;
         swingCount++;
     }
 
@@ -3178,6 +3257,7 @@ public class ZoneScene extends Scene {
             pendingSkill = skill;
             pendingStats = stats;
             blowLanded = false;
+            strikesLeft = 0;
             return;
         }
     }
@@ -3201,6 +3281,7 @@ public class ZoneScene extends Scene {
             Monster target = strikeTarget();
             lastStruck = new java.util.ArrayList<>();
             lastSplashed = new java.util.ArrayList<>();
+            strikeRolls += target != null ? 1 : 0;
             if (target != null && hits(target, tags)) {
                 lastStrikeLanded = true;
                 Damage hit = stats.rollHit(damageRandom);

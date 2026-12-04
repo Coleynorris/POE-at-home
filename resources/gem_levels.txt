@@ -67,6 +67,8 @@ gem	FLAMEWOOD	GemProgression8
 gem	ARCANE_SURGE	GemProgression1
 #   T:skillgems r139 (SkillGemBurningArrow)
 gem	BURNING_ARROW	GemProgression1
+#   T:skillgems r18 (SkillGemDoubleStrike)
+gem	DOUBLE_STRIKE	GemProgression1
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -105,6 +107,15 @@ active	BURNING_ARROW	3	4	8	-30	19470	-	-
 active	BURNING_ARROW	4	7	9	-30	20210	-	-
 active	BURNING_ARROW	5	11	9	-30	20950	-	-
 active	BURNING_ARROW	6	16	9	-30	21680	-	-
+#   Double Strike: T:grantedeffectsperlevel r3103-r3108 (DoubleStrike), T:grantedeffectstatsetsperlevel
+#   StatSet==DoubleStrike r3081-r3086 (BaseMultiplier = DamageEffectiveness, read as Heavy Strike's:
+#   4380 = 143.8%; the reading is unverified, spec 101).
+active	DOUBLE_STRIKE	1	1	7	-20	4380	-	-
+active	DOUBLE_STRIKE	2	2	7	-20	5120	-	-
+active	DOUBLE_STRIKE	3	4	7	-20	5940	-	-
+active	DOUBLE_STRIKE	4	7	7	-20	6820	-	-
+active	DOUBLE_STRIKE	5	11	8	-20	7790	-	-
+active	DOUBLE_STRIKE	6	16	8	-20	8860	-	-
 #   Molten Strike: T:grantedeffectsperlevel r15128-r15133, T:grantedeffectstatsetsperlevel r14998-r15003
 active	MOLTEN_STRIKE	1	1	6	0	2650	-	-
 active	MOLTEN_STRIKE	2	2	6	0	3240	-	-
