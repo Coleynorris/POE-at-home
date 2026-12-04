@@ -216,6 +216,11 @@ public final class EffectRig {
         return lengthSeconds;
     }
 
+    // The animation's key frames per second (its `framerate` in the .ast).
+    public double getFrameRate() {
+        return frameRate;
+    }
+
     public boolean has(String name) {
         return names.contains(name) || sockets.containsKey(name);
     }
@@ -229,6 +234,22 @@ public final class EffectRig {
         }
         double[][] bone = bone(names.indexOf(name), seconds);
         return bone[0];
+    }
+
+    // Whether the animation's keyframes were read (the .tracks.bin kept), not only the rest pose.
+    public boolean hasKeys() {
+        return !tracks.isEmpty();
+    }
+
+    // A bone's {position, scale, rotation (x, y, z, w)} in the rig at `seconds` into the animation (none for a name
+    // the rig does not have): what a skinned mesh's vertex bound to it is carried by (RigModel).
+    public double[][] pose(String name, double seconds) {
+        return bone(names.indexOf(name), seconds);
+    }
+
+    // A point given in a bone's own space (the pose of `pose`), in the rig's.
+    public static double[] apply(double[][] pose, double[] local) {
+        return place(pose, local);
     }
 
     // A bone's {position, scale, rotation (x, y, z, w)} in the rig, at a time.

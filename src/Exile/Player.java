@@ -1667,6 +1667,12 @@ public class Player extends Creature implements Damageable {
         return arcaneSurgeSpent;
     }
 
+    // The Arcane Surge buff while it is on (a renewal keeps the same Buff), or null: its look follows it
+    // (SkillEffects.updateBuffEffects).
+    public Buff getArcaneSurgeBuff() {
+        return hasArcaneSurge() ? arcaneSurgeBuff : null;
+    }
+
     public int getArcaneSurgeUpdatesLeft() {
         return hasArcaneSurge() ? arcaneSurgeBuff.getUpdatesLeft() : 0;
     }

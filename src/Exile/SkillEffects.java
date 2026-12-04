@@ -114,6 +114,17 @@ public class SkillEffects {
     private ParticlePlayer.Play lastFortifyHit;
     private int guardPlaysStarted;
     private int fortifyPlaysStarted;
+    // Arcane Surge Support's buff (spec 110), played as Steelskin's guard is: a play from the update the buff is
+    // gained, following the feet, stopped on the update it ends (or the player dies). A renewal keeps the same Buff
+    // (Player.startArcaneSurge), so it keeps its play.
+    private final BuffArt arcaneSurgeArt = BuffArt.get(BuffArt.ARCANE_SURGE);
+    private final List<ParticlePlayer.Play> arcaneSurgePlays = new ArrayList<>();
+    private Buff arcaneSurgeSeen;
+    private ParticlePlayer.Play arcaneSurgePlay;
+    private ParticlePlayer.Play lastArcaneSurgePlay;
+    private int arcaneSurgePlaysStarted;
+    // Frames its rune circle (RigModel) was drawn under the creatures (test hook).
+    private int arcaneSurgeModelDraws;
 
     // Vitality's aura on the player (BuffArt VITALITY, spec 094): its plays (one per lasting part) start on the
     // update the aura goes on and follow the player's feet while it is on; on the update it goes off (used again,
@@ -123,6 +134,9 @@ public class SkillEffects {
     private final BuffArt vitalityArt = BuffArt.get(BuffArt.VITALITY);
     private final java.util.Map<Item, List<ParticlePlayer.Play>> auraOn = new java.util.LinkedHashMap<>();
     private final List<ParticlePlayer.Play> auraPlays = new ArrayList<>();
+    // Every list of buff plays, in the order they are drawn (made once: nothing made per frame).
+    private final List<List<ParticlePlayer.Play>> allBuffPlays = List.of(guardPlays, fortifyPlays, arcaneSurgePlays,
+            auraPlays, fortifyHitPlays);
     private boolean auraSeenOnce;
     private int auraPlaysStarted;
     private int auraModelDraws;
@@ -2136,6 +2150,22 @@ public class SkillEffects {
             }
             fortifiedSeen = fortified;
         }
+        // Arcane Surge: a renewal keeps its Buff, so only a buff gained anew (or gone) changes the play.
+        Buff surge = player.getArcaneSurgeBuff();
+        if (surge != arcaneSurgeSeen) {
+            if (arcaneSurgePlay != null) {
+                arcaneSurgePlay.stop();
+                arcaneSurgePlay = null;
+            }
+            if (surge != null && arcaneSurgeArt.plays()) {
+                arcaneSurgePlay = arcaneSurgeArt.startBuff(x, y, nextPlaySeed(),
+                        surge.getUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
+                arcaneSurgePlays.add(arcaneSurgePlay);
+                lastArcaneSurgePlay = arcaneSurgePlay;
+                arcaneSurgePlaysStarted++;
+            }
+            arcaneSurgeSeen = surge;
+        }
         // The hits taken while Fortified since last update (counted from the first look, not from the game's start).
         int hits = player.getFortifiedHits();
         if (fortifiedHitsSeen >= 0 && fortifyArt.playsHit()) {
@@ -2151,12 +2181,16 @@ public class SkillEffects {
         if (fortifyPlay != null) {
             fortifyPlay.moveTo(x, y);
         }
+        if (arcaneSurgePlay != null) {
+            arcaneSurgePlay.moveTo(x, y);
+        }
         for (ParticlePlayer.Play play : fortifyHitPlays) {
             play.moveTo(x, y);
         }
         updateAuraEffects(player, x, y);
         updateBuffPlays(guardPlays);
         updateBuffPlays(fortifyPlays);
+        updateBuffPlays(arcaneSurgePlays);
         updateBuffPlays(auraPlays);
         updatePlays(fortifyHitPlays);
     }
@@ -2274,11 +2308,58 @@ public class SkillEffects {
     }
 
     public int countBuffPlays() {
-        return guardPlays.size() + fortifyPlays.size() + auraPlays.size() + fortifyHitPlays.size();
+        int count = 0;
+        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
+            count += plays.size();
+        }
+        return count;
     }
 
     public int countBuffPlaysStarted(String skill) {
         return skill.equals(BuffArt.STEELSKIN) ? guardPlaysStarted : fortifyPlaysStarted;
+    }
+
+    public BuffArt arcaneSurgeArt() {
+        return arcaneSurgeArt;
+    }
+
+    // Test hooks for Arcane Surge (spec 110): its newest play (kept after it ends), the plays started, its plays
+    // still going (also one finishing), the plays whose buff is up now, its live particles.
+    public ParticlePlayer.Play getLastArcaneSurgePlay() {
+        return lastArcaneSurgePlay;
+    }
+
+    public int countArcaneSurgePlaysStarted() {
+        return arcaneSurgePlaysStarted;
+    }
+
+    // Frames drawGround drew the rune circle in (the real draw path), and whether it is drawn now (the buff up).
+    public int countArcaneSurgeModelDraws() {
+        return arcaneSurgeModelDraws;
+    }
+
+    public boolean drawsArcaneSurgeModel() {
+        return arcaneSurgePlay != null && !arcaneSurgeArt.getRigModels().isEmpty();
+    }
+
+    public List<ParticlePlayer.Play> getArcaneSurgePlays() {
+        return arcaneSurgePlays;
+    }
+
+    public int countLiveArcaneSurgePlays() {
+        int count = 0;
+        for (ParticlePlayer.Play play : arcaneSurgePlays) {
+            count += play.isStopped() ? 0 : 1;
+        }
+        return count;
+    }
+
+    public int countArcaneSurgeParticles() {
+        int count = 0;
+        for (ParticlePlayer.Play play : arcaneSurgePlays) {
+            count += play.countParticles();
+        }
+        return count;
     }
 
     // Test hook: how many frames drawGround has drawn Fortify's model in (the real draw path, not a test probe).
@@ -2290,7 +2371,7 @@ public class SkillEffects {
 
     public int countBuffParticles() {
         int count = 0;
-        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, auraPlays, fortifyHitPlays)) {
+        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
             for (ParticlePlayer.Play play : plays) {
                 count += play.countParticles();
             }
@@ -2300,7 +2381,7 @@ public class SkillEffects {
 
     public List<double[]> buffPositions() {
         List<double[]> at = new ArrayList<>();
-        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, auraPlays, fortifyHitPlays)) {
+        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
             for (ParticlePlayer.Play play : plays) {
                 at.addAll(play.positions());
             }
@@ -2309,7 +2390,7 @@ public class SkillEffects {
     }
 
     private void drawBuffPlays(Canvas canvas, boolean onGround) {
-        for (List<ParticlePlayer.Play> plays : List.of(guardPlays, fortifyPlays, auraPlays, fortifyHitPlays)) {
+        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
             for (ParticlePlayer.Play play : plays) {
                 play.draw(canvas, onGround);
             }
@@ -2964,6 +3045,11 @@ public class SkillEffects {
         }
         // The buffs' and Fortify's hit camera-facing parts, over the creatures.
         drawBuffPlays(canvas, false);
+        // Arcane Surge's rune circle where it passes in front of the feet, over the creatures.
+        if (arcaneSurgePlay != null) {
+            arcaneSurgeArt.drawFrontModels(canvas, arcaneSurgePlay.getX(), arcaneSurgePlay.getY(),
+                    arcaneSurgePlay.getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
+        }
         drawMarks(canvas);
     }
 
@@ -3225,6 +3311,13 @@ public class SkillEffects {
         if (fortifyPlay != null) {
             fortifyArt.drawModels(canvas, fortifyPlay.getX(), fortifyPlay.getY());
             fortifyModelDraws++;
+        }
+        // Arcane Surge's rune circle while the buff is up: its part behind the feet (the part in front is drawn
+        // over the creatures, in draw).
+        if (arcaneSurgePlay != null) {
+            arcaneSurgeArt.drawModels(canvas, arcaneSurgePlay.getX(), arcaneSurgePlay.getY(),
+                    arcaneSurgePlay.getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
+            arcaneSurgeModelDraws++;
         }
         // Vitality's flat models while the aura is on (they go with it at once: a model has no particles to live
         // out).

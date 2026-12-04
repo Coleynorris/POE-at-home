@@ -29,10 +29,17 @@ import java.util.Map;
 // its affected_player.ao), both on the player for as long as the aura is on (startAura). Both .ao files are skinned
 // models with no particle: the rune circle's flat shapes are drawn as Fortify's are, aura_in.ao's red cylinder bands
 // as rings seen from above, turning as their material scrolls (Model, bandLayer).
+// Arcane Surge (spec 110) plays its buff part like Fortify's; its .ao's skinned model (the rune circle and the runes
+// and light strips round it) moves by its own rig, so it is posed each frame from the game's keyframes and drawn
+// half under, half over the creatures (RigModel), and loop_midline.pet's two emitters are born at the rig bone the
+// .ao attaches their effect to (placeOnRigs).
 public final class BuffArt {
     public static final String STEELSKIN = "steelskin";
     public static final String FORTIFY = "fortify";
     public static final String VITALITY = "vitality";
+    // Arcane Surge Support's buff (spec 110; arcane_surge_particles.txt from T:buffdefinitions r895 arcane_surge ->
+    // T:buffvisuals r744 arcane_surge -> support_gem_buff/arcane_surge/arcane_surge.epk).
+    public static final String ARCANE_SURGE = "arcane_surge";
     public static final String BUFF = "buff";
     public static final String HIT = "hit";
     // Vitality's two lasting parts (spec 094): the aura's own look and the look of a character it reaches.
@@ -41,6 +48,11 @@ public final class BuffArt {
     // The effect files whose emitters are the buff's own (named by T:buffvisuals, or attached by that .epk), and
     // the hit's (T:miscanimated r572 FortifyHit).
     public static final List<String> BUFF_FILES = List.of("iron_skin.epk", "fortifybuff.epk", "fortifybuff.ao");
+    // Arcane Surge's own (kept apart: attachrig.ao is a generic name another skill's file could use): its .epk
+    // attaches arcane_surge.ao (the rune circle, a skinned model moved by its own rig: RigModel), which attaches
+    // attachrig.ao at its bone aux_runecircle_mid (the rig whose continuous_effect is loop_midline.pet).
+    public static final List<String> ARCANE_SURGE_FILES = List.of("arcane_surge.epk", "arcane_surge.ao",
+            "attachrig.ao");
     public static final List<String> HIT_FILES = List.of("hit_fortify.ao");
     // Vitality's (T:buffvisuals r172 player_aura_life_regen): EPKFiles2 life_regen.epk and the .ao it attaches,
     // EPKFiles1 affected_player.epk and the .ao it attaches. Which list is the caster's look is unverified.
@@ -91,7 +103,7 @@ public final class BuffArt {
             }
             ParticleFile.Start start = block.starts().get(0);
             String effect = start.file().substring(start.file().lastIndexOf('/') + 1);
-            String part = partOf(effect);
+            String part = partOf(skill, effect);
             String line = "`start " + start.time() + " " + start.animation() + " " + start.boneGroup() + " "
                     + start.file() + "`";
             if (part == null || !phases.containsKey(part)) {
@@ -114,6 +126,7 @@ public final class BuffArt {
         }
         missing.putAll(player.getMissingTextures());
         loadModels();
+        placeOnRigs();
         warmUp();
     }
 
@@ -121,6 +134,14 @@ public final class BuffArt {
     public static String partOf(String effect) {
         return BUFF_FILES.contains(effect) ? BUFF : HIT_FILES.contains(effect) ? HIT
                 : AURA_FILES.contains(effect) ? AURA : AFFECTED_FILES.contains(effect) ? AFFECTED : null;
+    }
+
+    // The same for one skill's file: Arcane Surge's own names give its buff part, and only in its own file.
+    public static String partOf(String skill, String effect) {
+        if (ARCANE_SURGE.equals(skill)) {
+            return ARCANE_SURGE_FILES.contains(effect) ? BUFF : null;
+        }
+        return partOf(effect);
     }
 
     // A flat model a buff file attaches, drawn as its pictures for as long as the buff is up: the skinned mesh
@@ -178,7 +199,7 @@ public final class BuffArt {
 
         // The part it belongs to (BUFF, or Vitality's AURA or AFFECTED), by the .ao that names it.
         public String getPart() {
-            return partOf(ao);
+            return partOf(skill, ao);
         }
 
         public String getSkin() {
@@ -223,18 +244,99 @@ public final class BuffArt {
     private static final java.awt.Rectangle WHOLE = new java.awt.Rectangle();
 
     private final List<Model> models = new ArrayList<>();
+    // The skinned models moved by their own rig (Arcane Surge's rune circle), and what placing the emitters on them
+    // found (for the notes).
+    private final List<RigModel> rigModels = new ArrayList<>();
+    private final List<String> rigNotes = new ArrayList<>();
+
+    // An emitter whose start line names an effect a rigged model attaches at one of its bones (the .ao's
+    // AttachedAnimatedObject `attached_object`: "<bone> <.ao>"; Arcane Surge: attachrig.ao at aux_runecircle_mid) is
+    // born where that bone is, plus its bone group's first bone on the attached effect's own rig (EffectRig: aux_mid
+    // of attachrig.ast), at the emitter's start time: that point's height above the feet (Source.setShape, as
+    // HallowingFlameArt does). Its offset along the ground (x, y) is logged, not used: the player has one point per
+    // emitter, the play's.
+    private void placeOnRigs() {
+        for (RigModel rigged : rigModels) {
+            String aoText = GameMaterial.readText(folder + rigged.getAo() + ".json");
+            java.util.regex.Matcher attached = java.util.regex.Pattern.compile(
+                    "\"attached_object\"\\s*,\\s*\"value\"\\s*:\\s*\"(\\S+)\\s+([^\"]+)\"").matcher(aoText);
+            while (attached.find()) {
+                String bone = attached.group(1);
+                String effect = attached.group(2).substring(attached.group(2).lastIndexOf('/') + 1);
+                EffectRig own = new EffectRig(folder, effect);
+                rigNotes.addAll(own.getLog());
+                for (ParticlePlayer.Phase phase : phases.values()) {
+                    for (ParticlePlayer.Source source : phase.getSources()) {
+                        ParticleFile.Emitter block = source.getBlock();
+                        if (block.starts().isEmpty()) {
+                            continue;
+                        }
+                        ParticleFile.Start start = block.starts().get(0);
+                        if (!start.file().endsWith("/" + effect)) {
+                            continue;
+                        }
+                        String[] bones = block.text("bone", "").trim().split("\\s+");
+                        double[] local = bones.length > 1 && own.isLoaded() && own.has(bones[1])
+                                ? own.point(bones[1], start.time()) : new double[3];
+                        double[][] pose = rigged.getRig().pose(bone, start.time());
+                        double[] at = EffectRig.apply(pose, local);
+                        // The game's z points down: the point is -z above the feet.
+                        double up = -at[2];
+                        String name = String.format(java.util.Locale.ROOT, "%s at %s of %s (%.2f, %.2f, %.2f on it) "
+                                        + "on bone %s of %s, at (%.2f, %.2f, %.2f) at %.2f s: %.2f units up", block.type(),
+                                bones.length > 1 ? bones[1] : "-", effect, local[0], local[1], local[2], bone,
+                                rigged.getAo(), at[0], at[1], at[2], start.time(), up);
+                        source.setShape(0, up, name);
+                        // Along the ground, each particle is born where the bone is at that moment of the model's
+                        // loop (the model and the play start together).
+                        EffectRig rig = rigged.getRig();
+                        double loop = rig.getLengthSeconds();
+                        source.setPath(seconds -> {
+                            double[] there = EffectRig.apply(rig.pose(bone, loop > 0 ? seconds % loop : seconds),
+                                    local);
+                            return new double[]{there[0], there[1]};
+                        }, bone + " of " + rigged.getAo() + " over its " + loop + " s loop");
+                        given.computeIfPresent(block, (b, text) -> text + "; then placed on the rig " + bone + " of "
+                                + rigged.getAo() + " attaches " + effect + " at (BuffArt.placeOnRigs)");
+                        rigNotes.add(block.label() + ": " + name + "; along the ground born where " + bone + " is "
+                                + "at the time of the loop (Source.setPath, the model's axes); its height kept from "
+                                + "the start time (the bone's z is the same over the loop: see the poses); a particle "
+                                + "once born stays where it was born round the feet (the player has no bone to carry "
+                                + "it, locked_to_parent read as following the play's point), so they trail the bone");
+                    }
+                }
+            }
+        }
+    }
+
+    public List<RigModel> getRigModels() {
+        return rigModels;
+    }
+
+    public List<String> getRigNotes() {
+        return rigNotes;
+    }
 
     private void loadModels() {
         for (String visited : file.getVisited()) {
             String[] words = visited.split(" ", 2);
             String name = words.length < 2 ? "" : words[1].substring(words[1].lastIndexOf('/') + 1);
-            String part = partOf(name);
+            String part = partOf(skill, name);
             if (!words[0].equals("ao") || part == null || !LASTING.contains(part)) {
                 continue;
             }
             String aoText = GameMaterial.readText(folder + name + ".json");
             if (aoText == null) {
                 continue;
+            }
+            // A skinned model moved by its own rig, when the skill keeps the rig's keyframes and the mesh's glTF
+            // copy (Arcane Surge's rune circle): posed and drawn each frame.
+            if (ON_CASTER.contains(part) && aoText.contains("\"skeleton\"")) {
+                RigModel rigged = new RigModel(folder, name);
+                if (rigged.isLoaded()) {
+                    rigModels.add(rigged);
+                    continue;
+                }
             }
             Object ao = GameMaterial.Json.parse(aoText);
             String skin = findValue(ao, "skin");
@@ -732,12 +834,16 @@ public final class BuffArt {
         g.fillRect(0, 0, side, side);
         g.translate(side / 2.0 - x, side / 2.0 - y);
         Engine.Canvas canvas = new Engine.Canvas(g, probe);
+        double seconds = play == null ? 0 : play.getAge() * ParticlePlayer.SECONDS_PER_UPDATE;
         if (withModels) {
-            drawModels(canvas, x, y, play == null ? 0 : play.getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
+            drawModels(canvas, x, y, seconds);
         }
         if (play != null) {
             play.draw(canvas, true);
             play.draw(canvas, false);
+        }
+        if (withModels) {
+            drawFrontModels(canvas, x, y, seconds);
         }
         g.dispose();
         lastProbe = probe;
@@ -774,7 +880,7 @@ public final class BuffArt {
                 return true;
             }
         }
-        return false;
+        return !rigModels.isEmpty();
     }
 
     // Test hook: the probe picture measure() drew last (its centre is the point measured).
@@ -797,6 +903,18 @@ public final class BuffArt {
                 model.draw(canvas, x, y, seconds);
             }
         }
+        // A rigged model's part behind the feet, under the creatures too.
+        for (RigModel rigged : rigModels) {
+            rigged.draw(canvas, x, y, seconds, false);
+        }
+    }
+
+    // A rigged model's part in front of the feet (Arcane Surge's rune circle as it turns past the player), over the
+    // creatures: drawn after them.
+    public void drawFrontModels(Engine.Canvas canvas, double x, double y, double seconds) {
+        for (RigModel rigged : rigModels) {
+            rigged.draw(canvas, x, y, seconds, true);
+        }
     }
 
     // Plays each part once at loading, headless, drawn on an off-screen picture of the screen's size: the first
@@ -810,6 +928,7 @@ public final class BuffArt {
         try {
             Engine.Canvas canvas = new Engine.Canvas(g, screen);
             drawModels(canvas, Engine.Config.GAME_WIDTH / 2.0, Engine.Config.GAME_HEIGHT / 2.0);
+            drawFrontModels(canvas, Engine.Config.GAME_WIDTH / 2.0, Engine.Config.GAME_HEIGHT / 2.0, 0);
             for (ParticlePlayer.Phase phase : phases.values()) {
                 if (phase.getSources().isEmpty()) {
                     continue;
