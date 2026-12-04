@@ -978,7 +978,7 @@ cost, damage of one use against a fixed target, with and without the support).
     bow projectile attack (firing an arrow; an unarmed Ranger cannot use it, as in the game).
   - Needs: G07 (spec 083).
   - Done so far (agent loop, 2026-12-03): spec 099-ranger-playable, Make the Ranger playable with her own sprites, start bow, and her two start gems.
-- [ ] G10 [ART] The Duelist playable (user, 2026-12-03)
+- [x] G10 [ART] The Duelist playable (user, 2026-12-03) (agent loop, 2026-12-03)
   - Values: T:characters r4; model `art/models/characters/swordsman/`; start weapon Rusted Sword
     (T:baseitemtypes r507); start gem **Double Strike** (T:skillgems r18, new) and support **Chance to Bleed
     Support** (r329, already in `GemType`).
