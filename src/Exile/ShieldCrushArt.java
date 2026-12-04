@@ -278,8 +278,9 @@ public final class ShieldCrushArt {
         };
     }
 
-    // A SmoothStep node of the graph: 0 at its centre, 1 at centre + steepness (unverified reading).
-    private static double smooth(double value, double[] centreSteepness) {
+    // A SmoothStep node of the graph: 0 at its centre, 1 at centre + steepness (unverified reading; also read by
+    // PrismaticBurstArt).
+    static double smooth(double value, double[] centreSteepness) {
         double t = MeshPicture.clamp((value - centreSteepness[0]) / Math.max(1e-6, centreSteepness[1]));
         return t * t * (3 - 2 * t);
     }
@@ -295,8 +296,9 @@ public final class ShieldCrushArt {
         return null;
     }
 
-    // The first parameter value of the graph's node of this type and index, or null.
-    private static double[] node(Object graph, String type, int index) {
+    // The first parameter value of the graph's node of this type and index, or null (also read by
+    // PrismaticBurstArt).
+    static double[] node(Object graph, String type, int index) {
         if (!(graph instanceof Map<?, ?> map)) {
             return null;
         }

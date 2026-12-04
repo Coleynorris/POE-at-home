@@ -39,3 +39,6 @@ tools/agent-loop/state.json
 
 # Stray folders made by Windows paths written with backslashes in Bash
 /Projects*/
+
+### Agent loop: game files exported while working (never committed) ###
+tools/agent-loop/metadata/

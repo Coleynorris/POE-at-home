@@ -267,6 +267,29 @@ public final class ParticlePlayer {
         readsSubtractive = reads;
     }
 
+    // The live sources added from now on also read, from the copies kept beside the file: the channel the material's
+    // own graph takes as the alpha (GameMaterial.alphaChannel), and, for a material with no own graph, the picture its
+    // kept shared graph samples by default (GameMaterial.sharedGraphPicture). Off: the other skills keep their look.
+    private boolean readsGraphs;
+
+    // Spec 107: Prismatic Burst's smoke and lava splash.
+    public void setReadsGraphs(boolean reads) {
+        readsGraphs = reads;
+    }
+
+    // The particles that fall under the ground plane (below the height of the play's point) are not drawn: the
+    // game's ground hides them. Off: the other skills draw as before.
+    private boolean hidesBelowGround;
+
+    // Spec 107: Prismatic Burst's lava splash, which falls (its gravity) below the ground.
+    public void setHidesBelowGround(boolean hides) {
+        hidesBelowGround = hides;
+    }
+
+    public boolean hidesBelowGround() {
+        return hidesBelowGround;
+    }
+
     // The emitters to play, each with its texture (from `folder`, the file's PNG name) and look; every particle
     // born at the effect's start.
     public ParticlePlayer(String folder, List<ParticleFile.Emitter> emitters, List<Look> looks) {
@@ -772,6 +795,22 @@ public final class ParticlePlayer {
         private final boolean subtract;
         private final boolean alphaTest;
         private final boolean circle;
+        // `type SphereSurfaceEmitter`, `SphereEmitter`, `CylinderEmitter`: born on or in their shape only when the
+        // caller gives the shape from its effect's rig (setShape); else played as a point emitter, as before.
+        private final boolean sphereSurface;
+        private final boolean sphere;
+        // A sphere mesh's picture drawn standing (setStanding).
+        private boolean standing;
+        // Its alpha curve read by its painter, not as its opacity (setAlphaInPicture).
+        private boolean alphaInPicture;
+        // Its particles under the ground plane are not drawn (the player's setHidesBelowGround when it was added).
+        private final boolean hiddenBelowGround = hidesBelowGround;
+        private final boolean cylinder;
+        // The shape on the rig: its radius and its centre's height above the play's point (world units), and its
+        // name for the notes; shapeName null: none given.
+        private double shapeRadius;
+        private double shapeUp;
+        private String shapeName;
         private final String rotationLock;
         // A trail's `size` is a share of the span between the two bones of its bone group (TRAIL_SPAN); a trail on
         // one bone (Molten Strike's chunk trail: `bone midpt jnt_moltenChunk`) has no span, its size is read as
@@ -814,6 +853,9 @@ public final class ParticlePlayer {
         // the picture's own colour). Both read from the material's copies (GameMaterial).
         private boolean flipbookOnce;
         private final int albedoChannel;
+        // The picture's channel its graph takes as the alpha (-1: the picture's own alpha; read only when the player
+        // reads graphs, setReadsGraphs).
+        private final int alphaChannel;
         // The material's intensity gain (fireball_effect.txt `gain`, from the game's .mat: Final Intensity or
         // Multiplier), multiplying its colour as the tint does.
         private final double gain;
@@ -888,6 +930,9 @@ public final class ParticlePlayer {
             subtract = !additive && readsSubtractive && "Subtractive".equals(block.blend());
             alphaTest = "AlphaTest".equals(block.blend());
             circle = "CircleEmitter".equals(block.type());
+            sphereSurface = "SphereSurfaceEmitter".equals(block.type());
+            sphere = sphereSurface || "SphereEmitter".equals(block.type());
+            cylinder = "CylinderEmitter".equals(block.type());
             // `rotation_lock 1`, an older file's yes/no lock, is read as Velocity, as the burst player does
             // (unverified).
             String lock = block.text("rotation_lock", "Random");
@@ -931,6 +976,7 @@ public final class ParticlePlayer {
             rows = fromMaterial ? materialGrid[1] : fileRows;
             flipbookOnce = fromMaterial && material.playsFlipbookOnce();
             albedoChannel = material == null ? -1 : material.albedoChannel();
+            alphaChannel = material == null || !readsGraphs ? -1 : material.alphaChannel();
             prepare();
         }
 
@@ -948,6 +994,9 @@ public final class ParticlePlayer {
             // (GameMaterial; read only when the skill keeps a copy of the material).
             GameMaterial material = GameMaterial.load(folder, block.text("material", null));
             basePicture = material == null ? null : material.basePicture();
+            if (basePicture == null && material != null && readsGraphs) {
+                basePicture = material.sharedGraphPicture();
+            }
             String lutName = material == null ? null : material.lutPicture();
             BufferedImage texture = texture(basePicture != null ? basePicture : block.text("texture", "-"));
             if (texture == null) {
@@ -1191,6 +1240,11 @@ public final class ParticlePlayer {
                     double r = ((argb >> 16) & 255) / 255.0;
                     double g = ((argb >> 8) & 255) / 255.0;
                     double b = (argb & 255) / 255.0;
+                    if (alphaChannel >= 0) {
+                        // The graph's alpha is one channel of the picture (lava_splash_2X2: red; a DXT1 picture has
+                        // no alpha of its own).
+                        a = alphaChannel == 0 ? r : alphaChannel == 1 ? g : alphaChannel == 2 ? b : a;
+                    }
                     if (albedoChannel >= 0) {
                         // The graph's colour is one channel of the picture, grey (Basic_FlipbookSmoke: green).
                         double only = albedoChannel == 0 ? r : albedoChannel == 1 ? g : b;
@@ -1293,6 +1347,11 @@ public final class ParticlePlayer {
             return lifetimeVariance;
         }
 
+        // The colour channel its material's graph takes as the alpha (0..3: R, G, B, A), or -1 (setReadsGraphs).
+        public int getAlphaChannel() {
+            return alphaChannel;
+        }
+
         // The picture drawn in place of the file's texture (its material's own graph names it), or null.
         public String getBasePicture() {
             return basePicture;
@@ -1335,6 +1394,53 @@ public final class ParticlePlayer {
 
         public String getRingName() {
             return ringName;
+        }
+
+        // A sphere, sphere-surface or cylinder emitter: its shape on the effect's rig, `radius` world units round a
+        // centre `up` world units above the play's point (named for the notes). Ignored for other types. Read as
+        // (unverified): a sphere's particle leaves its centre in a direction uniform over the sphere and is born along
+        // it on the surface (SphereSurfaceEmitter) or anywhere inside, uniform in volume (SphereEmitter), sent along
+        // it (a negative speed: toward the centre); `spread` unused. A cylinder's is born on its rim at the centre's
+        // height, sent within the cone of `spread` round its axis (up), tilted any way. A point emitter's is its
+        // centre only: born there, `up` above the play's point (its radius unused).
+        public void setShape(double radius, double up, String name) {
+            if (sphere || cylinder || "PointEmitter".equals(block.type())) {
+                shapeRadius = radius;
+                shapeUp = up;
+                shapeName = name;
+            }
+        }
+
+        public String getShapeName() {
+            return shapeName;
+        }
+
+        public double getShapeRadius() {
+            return shapeRadius;
+        }
+
+        public double getShapeUp() {
+            return shapeUp;
+        }
+
+        // A mesh emitter whose material reads its alpha curve (the vertex alpha) as something else than its
+        // opacity (a flip-book's frame, a dissolve): its painter uses the curve, and it is drawn at full opacity.
+        public void setAlphaInPicture(boolean alphaInPicture) {
+            this.alphaInPicture = alphaInPicture;
+        }
+
+        public boolean isAlphaInPicture() {
+            return alphaInPicture;
+        }
+
+        // A mesh emitter whose mesh is a sphere: seen from any side its outline is a circle, so its picture (painted
+        // seen from above) is drawn standing, not squashed onto the ground by FLAT.
+        public void setStanding(boolean standing) {
+            this.standing = standing;
+        }
+
+        public boolean isStanding() {
+            return standing;
         }
 
         // Births one particle at its start when its rate x emitter_duration rounds to none.
@@ -1476,6 +1582,7 @@ public final class ParticlePlayer {
                             : flat ? "flat on the ground" : "facing the camera",
                     light ? "with the light (after the smoke)" : "first (see-through, no light)", scale,
                     (follow ? ", its particles ride with the head while it flies" : "")
+                            + (shapeName == null ? "" : ", born on its shape " + shapeName)
                             + (basePicture == null ? "" : ", picture " + basePicture + " (its material's own graph)")
                             + (lutPicture == null ? "" : ", recoloured by " + lutPicture + " (LUT)")
                             + (flatMesh == null ? "" : ", the flat mesh " + flatMesh + " drawn as its picture")
@@ -2146,7 +2253,13 @@ public final class ParticlePlayer {
             p.rotation = random.nextDouble() * Math.PI * 2;
             int frames = source.frames.length;
             p.frame = frames > 1 && !source.flipbookOnce ? random.nextInt(frames) : 0;
-            if (source.circle) {
+            if (source.shapeName != null && !source.sphere && !source.cylinder) {
+                // A point emitter given its centre on the rig (setShape): born that high, sent as any other.
+                p.up += source.shapeUp * source.scale;
+            }
+            if (source.shapeName != null && (source.sphere || source.cylinder)) {
+                bornOnShape(p, source);
+            } else if (source.circle) {
                 // A circle emitter sends its particles straight out from its centre, all round.
                 double around = random.nextDouble() * Math.PI * 2;
                 p.dirX = Math.cos(around);
@@ -2175,6 +2288,33 @@ public final class ParticlePlayer {
                 p.dirUp = Math.sin(tilt) * Math.sin(around);
             }
             return p;
+        }
+
+        // A particle of a source given its shape (Source.setShape): where it is born round the play's point and the
+        // way it is sent.
+        private void bornOnShape(Live p, Source source) {
+            double radius = source.shapeRadius * source.scale;
+            double around = random.nextDouble() * Math.PI * 2;
+            p.up += source.shapeUp * source.scale;
+            if (source.cylinder) {
+                p.outX = Math.cos(around) * radius;
+                p.outY = Math.sin(around) * radius;
+                double tilt = random.nextDouble() * Math.min(Math.PI, source.spread);
+                double turn = random.nextDouble() * Math.PI * 2;
+                p.dirX = Math.sin(tilt) * Math.cos(turn);
+                p.dirY = Math.sin(tilt) * Math.sin(turn);
+                p.dirUp = Math.cos(tilt);
+                return;
+            }
+            double z = random.nextDouble() * 2 - 1;
+            double ring = Math.sqrt(1 - z * z);
+            p.dirX = ring * Math.cos(around);
+            p.dirY = ring * Math.sin(around);
+            p.dirUp = z;
+            double r = source.sphereSurface ? radius : radius * Math.cbrt(random.nextDouble());
+            p.outX = p.dirX * r;
+            p.outY = p.dirY * r;
+            p.up += p.dirUp * r;
         }
 
         private double roll() {
@@ -2255,8 +2395,13 @@ public final class ParticlePlayer {
             Source s = p.source;
             double share = Math.min(1, p.age / p.lifetime);
             double size = Math.max(0, s.size.at(share) + p.sizeRoll) * s.emitScale.at(0) * s.scale;
-            double opacity = s.alpha.at(share) * s.opacity.at(share) * s.emitAlpha.at(0);
+            double opacity = (s.alphaInPicture ? 1 : s.alpha.at(share)) * s.opacity.at(share) * s.emitAlpha.at(0);
             if (size < 0.5 || opacity <= 0.004) {
+                return;
+            }
+            // Below the ground plane (its height under the play's ground): hidden, not drawn through the ground; it
+            // still lives its whole life (setHidesBelowGround).
+            if (s.hiddenBelowGround && p.up < 0 && p != still) {
                 return;
             }
             double length = size * s.stretch.at(share);
@@ -2328,7 +2473,9 @@ public final class ParticlePlayer {
             double k = size / s.meshPxPerUnit * (s.path != null ? pathScale : 1);
             AffineTransform place = new AffineTransform();
             place.translate(screenX, screenY);
-            place.scale(1, FLAT);
+            if (!s.standing) {
+                place.scale(1, FLAT);
+            }
             place.rotate(Math.atan2(p.dirY, p.dirX) + Math.PI / 2);
             place.scale(k, k);
             place.translate(-s.meshOrigin[0] + cut.x, -s.meshOrigin[1] + cut.y);

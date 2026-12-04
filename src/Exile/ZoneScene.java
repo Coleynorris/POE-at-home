@@ -525,13 +525,13 @@ public class ZoneScene extends Scene {
     private final java.util.List<ThrowHit> throwHits = new java.util.ArrayList<>();
     private final java.util.List<int[]> throwsReturned = new java.util.ArrayList<>();
     // Prismatic Burst Support (spec 104): when its spell was last triggered (zone time, ms; it waits out its cooldown
-    // after that), the flashes still drawn, and test hooks: the bursts triggered and those its cooldown held back, the
-    // most flashes at once, the last burst, and a forced element (null: chosen at random by the attributes).
+    // after that; its look is the game's effect, SkillEffects.addPrismaticBurst), and test hooks: the bursts triggered
+    // and those its cooldown held back, the most burst plays at once, the last burst, and a forced element (null:
+    // chosen at random by the attributes).
     private double lastBurstMillis = Double.NEGATIVE_INFINITY;
-    private final java.util.List<PrismaticBurst.Flash> burstFlashes = new java.util.ArrayList<>();
     private int burstsTriggered;
     private int burstsOnCooldown;
-    private int peakBurstFlashes;
+    private int peakBurstPlays;
     private Burst lastBurst;
     private PrismaticBurst.Element forcedBurstElement;
     // Melee Splash: the monsters the last strike use splashed (test hook), and Lifetap: the uses
@@ -748,10 +748,10 @@ public class ZoneScene extends Scene {
         armaments.clear();
         effects.clearArmamentPlays();
         holyStrikeTarget = null;
-        // Spectral Throw's weapons in flight and Prismatic Burst's flashes end with the area; the burst's cooldown is
+        // Spectral Throw's weapons in flight and Prismatic Burst's effects end with the area; the burst's cooldown is
         // the zone's own (neither is saved).
         thrownWeapons.clear();
-        burstFlashes.clear();
+        effects.clearBurstPlays();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -834,9 +834,10 @@ public class ZoneScene extends Scene {
         });
         // Flamewood's Avenging Flames: a spell's hit, it never misses; a kill is the player's.
         effects.updateFlames(instance.getMonsters(), this::damage);
-        // Spectral Throw's weapons fly out and back, hitting what they touch; Prismatic Burst's flashes fade.
+        // Spectral Throw's weapons fly out and back, hitting what they touch; then Prismatic Burst's effects take their
+        // update, those its bursts placed on this update included (spec 107).
         updateThrownWeapons();
-        updateBurstFlashes();
+        effects.updateBurstPlays();
         updatePortalCast();
         endStage(0);
         updateMovement();
@@ -1022,18 +1023,12 @@ public class ZoneScene extends Scene {
         drawQueue.addAll(figures);
         drawQueue.add(player);
         drawQueue.draw(canvas);
-        // In the air, over the characters: Spectral Throw's spinning weapons, then Prismatic Burst's flashes on the
-        // monsters they hit.
+        // In the air, over the characters: Spectral Throw's spinning weapons (Prismatic Burst's effect is drawn with
+        // the other skills' plays, SkillEffects).
         for (int i = 0; i < thrownWeapons.size(); i++) {
             SpectralThrow thrown = thrownWeapons.get(i);
             if (isNearScreen(thrown.getX(), thrown.getY())) {
                 thrown.draw(canvas);
-            }
-        }
-        for (int i = 0; i < burstFlashes.size(); i++) {
-            PrismaticBurst.Flash flash = burstFlashes.get(i);
-            if (isNearScreen(flash.getX(), flash.getY())) {
-                flash.draw(canvas);
             }
         }
         // The camera-facing part of the totems' effect, over the characters.
@@ -4583,18 +4578,9 @@ public class ZoneScene extends Scene {
             lost.add(before - monster.getLife());
         }
         lastBurst = new Burst(target, element, radius, now, hit, rolled, lost);
-        burstFlashes.add(new PrismaticBurst.Flash(x, y, radius, HeavyStrikeArt.BODY_SHARE * target.getHeadHeight(),
-                element));
-        peakBurstFlashes = Math.max(peakBurstFlashes, burstFlashes.size());
-    }
-
-    private void updateBurstFlashes() {
-        for (int i = burstFlashes.size() - 1; i >= 0; i--) {
-            burstFlashes.get(i).update();
-            if (burstFlashes.get(i).isOver()) {
-                burstFlashes.remove(i);
-            }
-        }
+        // The chosen element's effect at the hit monster's feet (the look only: no actor, no collision).
+        effects.addPrismaticBurst(element, x, y);
+        peakBurstPlays = Math.max(peakBurstPlays, effects.getBurstPlays().size());
     }
 
     // Test hooks for Spectral Throw: the weapons in flight (oldest first), the throws made, the most in the air at once
@@ -4623,14 +4609,14 @@ public class ZoneScene extends Scene {
     // Starts the peaks and the logs of the thrown weapons and bursts over (a capture scenario's next test).
     public void resetThrowAndBurstLogs() {
         peakThrown = thrownWeapons.size();
-        peakBurstFlashes = burstFlashes.size();
+        peakBurstPlays = effects.getBurstPlays().size();
         throwHits.clear();
         throwsReturned.clear();
     }
 
-    // Test hooks for Prismatic Burst: the bursts triggered and held back by the cooldown, the most flashes at once and
-    // those drawn now, the last burst, when it was (zone ms), its cooldown made ready (a test's next burst), and a
-    // forced element (null: chosen by the attributes).
+    // Test hooks for Prismatic Burst: the bursts triggered and held back by the cooldown, the most burst plays at once
+    // and those going on now, the last burst, when it was (zone ms), its cooldown made ready (a test's next burst), and
+    // a forced element (null: chosen by the attributes).
     public int getBurstsTriggered() {
         return burstsTriggered;
     }
@@ -4639,12 +4625,12 @@ public class ZoneScene extends Scene {
         return burstsOnCooldown;
     }
 
-    public int getPeakBurstFlashes() {
-        return peakBurstFlashes;
+    public int getPeakBurstPlays() {
+        return peakBurstPlays;
     }
 
-    public int countBurstFlashes() {
-        return burstFlashes.size();
+    public int countBurstPlays() {
+        return effects.getBurstPlays().size();
     }
 
     public Burst getLastBurst() {

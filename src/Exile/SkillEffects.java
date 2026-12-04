@@ -1134,6 +1134,61 @@ public class SkillEffects {
         return holyArt;
     }
 
+    // Prismatic Burst (PrismaticBurstArt, spec 107): the chosen element's burst at the hit monster's feet, started on
+    // the update ZoneScene.triggerPrismaticBurst places it and updated by ZoneScene after the bursts of that update are
+    // placed (updateBurstPlays), so the first frame shows its first particles. The plays going on, the newest, how many
+    // bursts asked for one and how many plays were started.
+    private final PrismaticBurstArt burstArt = PrismaticBurstArt.get();
+    private final List<ParticlePlayer.Play> burstPlays = new ArrayList<>();
+    private ParticlePlayer.Play lastBurstPlay;
+    private int burstMoments;
+    private int burstPlaysStarted;
+
+    public ParticlePlayer.Play addPrismaticBurst(PrismaticBurst.Element element, double feetX, double feetY) {
+        burstMoments++;
+        if (!burstArt.plays(element)) {
+            return null;
+        }
+        lastBurstPlay = burstArt.start(element, feetX, feetY, nextPlaySeed());
+        burstPlays.add(lastBurstPlay);
+        burstPlaysStarted++;
+        return lastBurstPlay;
+    }
+
+    public void updateBurstPlays() {
+        updatePlays(burstPlays);
+    }
+
+    // The area is left: its bursts' effects go with it.
+    public void clearBurstPlays() {
+        burstPlays.clear();
+    }
+
+    // Test hooks: the plays going on, their live particles, the newest, the bursts and plays counted, the art.
+    public List<ParticlePlayer.Play> getBurstPlays() {
+        return burstPlays;
+    }
+
+    public int countBurstParticles() {
+        return countParticles(burstPlays);
+    }
+
+    public ParticlePlayer.Play getLastBurstPlay() {
+        return lastBurstPlay;
+    }
+
+    public int getBurstMoments() {
+        return burstMoments;
+    }
+
+    public int getBurstPlaysStarted() {
+        return burstPlaysStarted;
+    }
+
+    public PrismaticBurstArt getBurstArt() {
+        return burstArt;
+    }
+
     private static int countParticles(List<ParticlePlayer.Play> plays) {
         int count = 0;
         for (ParticlePlayer.Play play : plays) {
@@ -1144,7 +1199,7 @@ public class SkillEffects {
 
     // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
     private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading,
-            holyPlays, armamentPlaysFading);
+            holyPlays, armamentPlaysFading, burstPlays);
 
     // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
     private void drawStrikePlays(Canvas canvas, boolean onGround) {

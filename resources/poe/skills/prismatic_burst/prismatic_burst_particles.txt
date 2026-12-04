@@ -1,0 +1,1300 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill prismatic_burst
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/elemental_burst/fire_burst.ao
+from metadata/effects/spells/elemental_burst/cold_burst.ao
+from metadata/effects/spells/elemental_burst/lightning_burst.ao
+note T:miscanimated r7144 PrismaticBurstFire -> metadata/effects/spells/elemental_burst/fire_burst.ao
+note T:miscanimated r7145 PrismaticBurstLightning -> metadata/effects/spells/elemental_burst/lightning_burst.ao
+note T:miscanimated r7146 PrismaticBurstCold -> metadata/effects/spells/elemental_burst/cold_burst.ao
+note T:grantedeffects r12767 PrismaticBurst (the spell Prismatic Burst Support r12766 triggers)
+visited ao metadata/effects/spells/elemental_burst/fire_burst.ao
+visited ao metadata/effects/spells/elemental_burst/cold_burst.ao
+visited ao metadata/effects/spells/elemental_burst/lightning_burst.ao
+visited pet metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/fire_explote.pet
+visited pet metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/cold_explote.pet
+visited pet metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/lightning_explote.pet
+visited mat art/particles/distortion/caustics.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/cold_core.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/cold_power.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/fire_core.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/fire_power.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/lava_splash_2x2.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/lightning2.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/lightning_core.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/lightning_power.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/smoke_2x2.mat
+visited mat art/particles/monster_particles/league_ritual/charges_ritual/textures/sparkling.mat
+count emitters 15
+count trails 0
+count raw 134
+count mesh 10
+count distortion 3
+count unknown_curve 8
+count epk_unread 0
+count textures_named 6
+count textures_found 6
+
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/fire_explote.pet
+index 0
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/fire_core.mat
+texture cloud_core.png
+texture_game Art/particles/monster_particles/League_Ritual/chaos_ritual/textures/cloud_core.dds
+graph fire_core
+graph DisableLighting
+graph BasicColour
+graph Mask_AlbedoLuminance
+graph DisableZWrites
+graph Fresnel_Emissive_Multi
+graph AlphaFade_Bias
+graph VTX_Expand
+graph AlbedoAdd_Tex
+graph Fresnel_Albedo_Multi
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlendNoGI
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1.84 Linear
+emit_scale 1 1.84 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.677
+emitter_duration_max 0.01
+infinite 0
+rate 0 258.76 Linear
+rate 1 258.76 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0.01
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.38983 Linear
+size 1 1 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0.2
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 0.836034 Linear
+alpha 1 0 Smooth
+start 0 animate cyl metadata/effects/spells/elemental_burst/fire_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/fire_explote.pet
+index 1
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/fire_power.mat
+texture energy_dxt1.png
+texture_game Art/particles/monster_particles/AtlasofWorldsBosses/Solaris_Lunaris/texture/energy_DXT1.dds
+tint 6 1 0.6398
+graph DisableLighting
+graph BasicColour
+graph Mask_AlbedoLuminance
+graph DisableZWrites
+graph UV_CTRLs
+graph Scroll_UVs
+graph MuddleTex_ByAlpha
+graph RGBMult_Albedo_HDR
+graph Mask_Sphere
+graph Alpha_SmoothStep_PreLight
+graph AddGrittyness_Albedo
+graph GlowEdge
+graph Emissive_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+raw rotation_offset -180 -180 -180
+raw rotation_offset_max 180 180 180
+raw instance_rotation_offset_min -180 -180 -180
+raw instance_rotation_offset_max 180 180 180
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.621
+emitter_duration_max 0.01
+infinite 0
+rate 0 1.15484 Linear
+rate 1 1.15484 Linear
+raw colour_variance 0 0 0 0.1
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0.01
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 1.14534 Linear
+size 1 2 Smooth
+size_variance 0
+rotation_speed 0 2.3093 Linear
+rotation_speed 1 -0.00000153482 Smooth
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.62109 Linear
+alpha 1 0 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/fire_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/fire_explote.pet
+index 2
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/sparkling.mat
+texture sparkling.png
+texture_game Art/particles/meteor_shower/sparkling.dds
+tint 1 1 1
+graph DisableLighting
+graph BasicColour
+graph RGBMult_Albedo_HDR
+type SphereSurfaceEmitter
+frames 4 1
+blend AlphaTestNoGI
+rotation_lock Velocity
+stretch 0 7.05509 Linear
+stretch 0.266667 1 Flat
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 0.5
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.797
+emitter_duration_max 0.01
+infinite 0
+rate 0 2223 Linear
+rate 1 2223 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 -2222 Linear
+speed 0.0954233 -198.27 Linear
+speed 1 -7.62793 Smooth
+speed_variance 5
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 5.56833 Smooth
+size 1 0.839791 Linear
+size_variance 0.7
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 7.60444 0.545984 0.122856 Linear
+colour 1 7.60444 0.545984 0.122856 Linear
+alpha 0 1 Linear
+alpha 1 1 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/fire_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/fire_explote.pet
+index 3
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/low_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.550738 Linear
+emit_scale 0.166667 0.550738 Linear
+emit_scale 0.333333 0.550738 Linear
+emit_scale 0.5 0.550738 Linear
+emit_scale 0.666667 0.550738 Linear
+emit_scale 0.833333 0.550738 Linear
+emit_scale 1 0.550738 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 0.166667 10 Linear
+rate 0.333333 10 Linear
+rate 0.5 10 Linear
+rate 0.666667 10 Linear
+rate 0.833333 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0.713529 Linear
+speed_up 0.166667 0.713529 Linear
+speed_up 0.333333 0.713529 Linear
+speed_up 0.5 0.713529 Linear
+speed_up 0.666667 0.713529 Linear
+speed_up 0.833333 0.713529 Linear
+speed_up 1 0.713529 Linear
+speed_up_variance 0
+size 0 400.935 Linear
+size 1 738.919 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.666667 1 1 1 Flat
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.400353 Linear
+alpha 0.666667 0.0282044 Flat
+alpha 0.833333 0.0282044 Linear
+alpha 1 0.0282041 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/fire_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/fire_explote.pet
+index 4
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/lava_splash_2X2.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+graph lava_splash_2X2
+graph DisableLighting
+graph HDR
+graph Col_Multi
+graph MuddleTex_ByAlpha
+graph Alpha_SmoothStep
+graph SoftAlphaParticle_PreLight
+type CylinderEmitter
+frames 2 2
+blend AlphaBlendNoGI
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Smooth
+stretch_variance 0.06
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 -1335.98 Smooth
+gravity 1 -2222 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.31138
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.600223 Linear
+emit_scale 1 0.600223 Linear
+spread 0 2.03367 Linear
+spread 1 2.03367 Linear
+lifetime 1
+emitter_duration_max 0.01
+infinite 0
+rate 0 1067.22 Linear
+rate 1 1067.22 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 222 Smooth
+speed 1 -0.0000534058 Linear
+speed_variance 5.09
+speed_up 0 306.608 Linear
+speed_up 1 -0.000290871 Smooth
+speed_up_variance 273.16
+size 0 0 Linear
+size 1 424.48 Smooth
+size_variance 17.46
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1.72327 0.299445 0.0466975 Smooth
+colour 1 1 0.0503517 0 Smooth
+alpha 0 0.844759 Smooth
+alpha 1 0 Smooth
+start 0 animate cyl metadata/effects/spells/elemental_burst/fire_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/cold_explote.pet
+index 0
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/cold_core.mat
+texture cloud_core.png
+texture_game Art/particles/monster_particles/League_Ritual/chaos_ritual/textures/cloud_core.dds
+graph cold_core
+graph DisableLighting
+graph BasicColour
+graph Mask_AlbedoLuminance
+graph DisableZWrites
+graph Fresnel_Emissive_Multi
+graph AlphaFade_Bias
+graph VTX_Expand
+graph AlbedoAdd_Tex
+graph Fresnel_Albedo_Multi
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlendNoGI
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1.84 Linear
+emit_scale 1 1.84 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.677
+emitter_duration_max 0.01
+infinite 0
+rate 0 258.76 Linear
+rate 1 258.76 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0.01
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.38983 Linear
+size 1 1 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0.2
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 0.836034 Linear
+alpha 1 0 Smooth
+start 0 animate cyl metadata/effects/spells/elemental_burst/cold_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/cold_explote.pet
+index 1
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/cold_power.mat
+texture energy_dxt1.png
+texture_game Art/particles/monster_particles/AtlasofWorldsBosses/Solaris_Lunaris/texture/energy_DXT1.dds
+tint 2 3 5
+graph DisableLighting
+graph BasicColour
+graph Mask_AlbedoLuminance
+graph DisableZWrites
+graph UV_CTRLs
+graph Scroll_UVs
+graph MuddleTex_ByAlpha
+graph RGBMult_Albedo_HDR
+graph Mask_Sphere
+graph Alpha_SmoothStep_PreLight
+graph AddGrittyness_Albedo
+graph GlowEdge
+graph Emissive_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+raw rotation_offset -180 -180 -180
+raw rotation_offset_max 180 180 180
+raw instance_rotation_offset_min -180 -180 -180
+raw instance_rotation_offset_max 180 180 180
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.621
+emitter_duration_max 0.01
+infinite 0
+rate 0 1.15484 Linear
+rate 1 1.15484 Linear
+raw colour_variance 0 0 0 0.1
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0.01
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 1.14534 Linear
+size 1 2 Smooth
+size_variance 0
+rotation_speed 0 2.3093 Linear
+rotation_speed 1 -0.00000153482 Smooth
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.62109 Linear
+alpha 1 0 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/cold_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/cold_explote.pet
+index 2
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/sparkling.mat
+texture sparkling.png
+texture_game Art/particles/meteor_shower/sparkling.dds
+tint 1 1 1
+graph DisableLighting
+graph BasicColour
+graph RGBMult_Albedo_HDR
+type SphereSurfaceEmitter
+frames 4 1
+blend AlphaTestNoGI
+rotation_lock Velocity
+stretch 0 7.05509 Linear
+stretch 0.266667 1 Flat
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 0.5
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.797
+emitter_duration_max 0.01
+infinite 0
+rate 0 2223 Linear
+rate 1 2223 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 -2222 Linear
+speed 0.0954233 -198.27 Linear
+speed 1 -7.62793 Smooth
+speed_variance 5
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 5.56833 Smooth
+size 1 0.839791 Linear
+size_variance 0.7
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 2.03355 3.23159 4.56509 Linear
+colour 1 2.03355 3.23159 4.56509 Linear
+alpha 0 1 Linear
+alpha 1 1 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/cold_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/cold_explote.pet
+index 3
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/low_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.550738 Linear
+emit_scale 0.166667 0.550738 Linear
+emit_scale 0.333333 0.550738 Linear
+emit_scale 0.5 0.550738 Linear
+emit_scale 0.666667 0.550738 Linear
+emit_scale 0.833333 0.550738 Linear
+emit_scale 1 0.550738 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 0.166667 10 Linear
+rate 0.333333 10 Linear
+rate 0.5 10 Linear
+rate 0.666667 10 Linear
+rate 0.833333 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0.713529 Linear
+speed_up 0.166667 0.713529 Linear
+speed_up 0.333333 0.713529 Linear
+speed_up 0.5 0.713529 Linear
+speed_up 0.666667 0.713529 Linear
+speed_up 0.833333 0.713529 Linear
+speed_up 1 0.713529 Linear
+speed_up_variance 0
+size 0 400.935 Linear
+size 1 738.919 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.666667 1 1 1 Flat
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.400353 Linear
+alpha 0.666667 0.0282044 Flat
+alpha 0.833333 0.0282044 Linear
+alpha 1 0.0282041 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/cold_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/cold_explote.pet
+index 4
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/smoke_2X2.mat
+texture muddle_double.png
+texture_game Art/particles/distortion/muddle_double.dds
+graph Smoke
+graph ForceCorrectLighting
+graph SoftAlphaParticle_PreLight
+graph MuddleTex
+graph Alpha_SmoothStep_PreLight
+type SphereEmitter
+frames 2 2
+blend DownScaledAlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 2 Linear
+emit_scale 1 2 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 2
+emitter_duration_max 0.01
+infinite 0
+rate 0 776.141 Linear
+rate 1 776.141 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 125.145 Linear
+speed 1 61.8615 Flat
+speed_variance 11.74
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 33.5571 Linear
+size 1 115.772 Flat
+size_variance 15.94
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1.59839 2.2606 3 Linear
+colour 0.121802 1.23273 1.74344 2.3137 Smooth
+colour 1 0 0 0 Smooth
+alpha 0 1 Linear
+alpha 0.121802 0.431887 Smooth
+alpha 1 0 Smooth
+start 0 animate cyl metadata/effects/spells/elemental_burst/cold_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/lightning_explote.pet
+index 0
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/lightning_core.mat
+texture cloud_core.png
+texture_game Art/particles/monster_particles/League_Ritual/chaos_ritual/textures/cloud_core.dds
+graph lightning_core
+graph DisableLighting
+graph BasicColour
+graph Mask_AlbedoLuminance
+graph DisableZWrites
+graph Fresnel_Emissive_Multi
+graph AlphaFade_Bias
+graph VTX_Expand
+graph AlbedoAdd_Tex
+graph Fresnel_Albedo_Multi
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlendNoGI
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1.84 Linear
+emit_scale 1 1.84 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.677
+emitter_duration_max 0.01
+infinite 0
+rate 0 258.76 Linear
+rate 1 258.76 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0.01
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.38983 Linear
+size 1 1 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0.2
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.238406 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 0.795807 Linear
+alpha 0.238406 0.680872 Linear
+alpha 1 0 Smooth
+start 0 animate cyl metadata/effects/spells/elemental_burst/lightning_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/lightning_explote.pet
+index 1
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/lightning_power.mat
+texture energy_dxt1.png
+texture_game Art/particles/monster_particles/AtlasofWorldsBosses/Solaris_Lunaris/texture/energy_DXT1.dds
+tint 0.8509 1.6 7
+graph DisableLighting
+graph BasicColour
+graph Mask_AlbedoLuminance
+graph DisableZWrites
+graph UV_CTRLs
+graph Scroll_UVs
+graph MuddleTex_ByAlpha
+graph RGBMult_Albedo_HDR
+graph Mask_Sphere
+graph Alpha_SmoothStep_PreLight
+graph AddGrittyness_Albedo
+graph GlowEdge
+graph Emissive_ByAlpha
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 2
+rotation_direction 0
+raw rotation_offset -180 -180 -180
+raw rotation_offset_max 180 180 180
+raw instance_rotation_offset_min -180 -180 -180
+raw instance_rotation_offset_max 180 180 180
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.621
+emitter_duration_max 0.01
+infinite 0
+rate 0 1.15484 Linear
+rate 1 1.15484 Linear
+raw colour_variance 0 0 0 0.1
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0.01
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 1.14534 Linear
+size 1 2 Smooth
+size_variance 0
+rotation_speed 0 2.3093 Linear
+rotation_speed 1 -0.00000153482 Smooth
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.62109 Linear
+alpha 1 0 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/lightning_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/lightning_explote.pet
+index 2
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/sparkling.mat
+texture sparkling.png
+texture_game Art/particles/meteor_shower/sparkling.dds
+tint 1 1 1
+graph DisableLighting
+graph BasicColour
+graph RGBMult_Albedo_HDR
+type SphereSurfaceEmitter
+frames 4 1
+blend AlphaTestNoGI
+rotation_lock Velocity
+stretch 0 7.05509 Linear
+stretch 0.266667 1 Flat
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+raw anim_speed_scale_on_death 0.5
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 0
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.797
+emitter_duration_max 0.01
+infinite 0
+rate 0 2223 Linear
+rate 1 2223 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 -2222 Linear
+speed 0.0954233 -198.27 Linear
+speed 1 -7.62793 Smooth
+speed_variance 5
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 5.56833 Smooth
+size 1 0.839791 Linear
+size_variance 0.7
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 0.660237 1.11035 12 Linear
+colour 1 0.660237 1.11035 12 Linear
+alpha 0 1 Linear
+alpha 1 1 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/lightning_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/lightning_explote.pet
+index 3
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/for_prtcls/low_sphere.fmt
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 0.166667 0 Linear
+gravity 0.333333 0 Linear
+gravity 0.5 0 Linear
+gravity 0.666667 0 Linear
+gravity 0.833333 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Mirror_Old
+raw emit_interval 1 0 0 0 0
+emit_scale 0 0.550738 Linear
+emit_scale 0.166667 0.550738 Linear
+emit_scale 0.333333 0.550738 Linear
+emit_scale 0.5 0.550738 Linear
+emit_scale 0.666667 0.550738 Linear
+emit_scale 0.833333 0.550738 Linear
+emit_scale 1 0.550738 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 0.166667 10 Linear
+rate 0.333333 10 Linear
+rate 0.5 10 Linear
+rate 0.666667 10 Linear
+rate 0.833333 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 0.166667 0 Linear
+speed 0.333333 0 Linear
+speed 0.5 0 Linear
+speed 0.666667 0 Linear
+speed 0.833333 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0.713529 Linear
+speed_up 0.166667 0.713529 Linear
+speed_up 0.333333 0.713529 Linear
+speed_up 0.5 0.713529 Linear
+speed_up 0.666667 0.713529 Linear
+speed_up 0.833333 0.713529 Linear
+speed_up 1 0.713529 Linear
+speed_up_variance 0
+size 0 400.935 Linear
+size 1 738.919 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 0.666667 1 1 1 Flat
+colour 0.833333 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0.400353 Linear
+alpha 0.666667 0.0282044 Flat
+alpha 0.833333 0.0282044 Linear
+alpha 1 0.0282041 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/lightning_burst.ao
+bone cyl aux_mid aux_cylw
+end
+emitter
+source metadata/effects/spells/monsters_effects/league_ritual/charges_ritual/pets/lightning_explote.pet
+index 4
+material Art/particles/monster_particles/League_Ritual/charges_ritual/textures/lightning2.mat
+texture lightning01_6x6_dxt1.png
+texture_game Art/particles/lib/lightning/lightning01_6x6_DXT1.dds
+graph DisableLighting
+graph HDR
+graph LuminanceFB_Once_AlphaSmoothStep
+graph ScaleMoveUV
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type SphereEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/low_sphere_nDS.fmt
+frames 1 1
+blend AlphaTest
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face NoLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw instance_rotation_offset_min -34.8 -19.2 -43.2
+raw instance_rotation_offset_max 34.8 19.2 43.2
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.25
+flip_x 1
+flip_y 1
+raw flip_mode Rotate
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Smooth
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.374
+emitter_duration_max 1
+infinite 0
+rate 0 28.8925 Linear
+rate 1 28.8925 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 0.99999 0.99999 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.657718 Linear
+size 1 0.657718 Linear
+size_variance 0.15
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 0.8166 1.20305 10 Linear
+colour 1 0.656599 0.52001 10 Linear
+alpha 0 0 Linear
+alpha 1 1 Linear
+start 0 animate cyl metadata/effects/spells/elemental_burst/lightning_burst.ao
+bone cyl aux_mid aux_cylw
+end

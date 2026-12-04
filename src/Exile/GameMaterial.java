@@ -260,6 +260,79 @@ public final class GameMaterial {
         return -1;
     }
 
+    // The channel of its picture the material's own graph takes as the alpha: a link from one channel of a sampled
+    // picture into AlbedoColor's `w`, straight or through one Multiply (lava_splash_2X2.fxgraph: the picture's red
+    // times the particle's alpha); 0 red, 1 green, 2 blue, 3 alpha; -1 when none (or no copy of the graph).
+    public int alphaChannel() {
+        Map<String, Object> graph = ownGraph();
+        if (graph == null) {
+            return -1;
+        }
+        List<Object> links = list(graph.get("links"));
+        for (Object link : links) {
+            if (!(link instanceof Map<?, ?> map) || !(map.get("src") instanceof Map<?, ?> src)
+                    || !(map.get("dst") instanceof Map<?, ?> dst) || !"AlbedoColor".equals(dst.get("type"))
+                    || !"w".equals(dst.get("swizzle"))) {
+                continue;
+            }
+            int channel = sampledChannel(src);
+            if (channel >= 0) {
+                return channel;
+            }
+            if ("Multiply".equals(src.get("type"))) {
+                for (Object into : links) {
+                    if (into instanceof Map<?, ?> other && other.get("dst") instanceof Map<?, ?> to
+                            && other.get("src") instanceof Map<?, ?> from && "Multiply".equals(to.get("type"))
+                            && String.valueOf(to.get("index")).equals(String.valueOf(src.get("index")))
+                            && sampledChannel(from) >= 0) {
+                        return sampledChannel(from);
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+
+    // One channel of a sampled picture a link starts from (its `swizzle` x / y / z / w), or -1.
+    private static int sampledChannel(Map<?, ?> src) {
+        if (src.get("type") instanceof String type && type.startsWith("Sample")
+                && src.get("swizzle") instanceof String swizzle && swizzle.length() == 1) {
+            return "xyzw".indexOf(swizzle);
+        }
+        return -1;
+    }
+
+    // The picture a shared graph of the material samples by default, read from that graph's copy kept beside the
+    // material (Smoke.fxgraph's `01.Smoke_tex`: smoke_BC7.dds): the first texture node of the first kept graph that
+    // has one, unless the material sets that parameter itself; as the PNG name the exporter gives it, or null.
+    public String sharedGraphPicture() {
+        for (Map<String, Object> instance : graphs) {
+            String parent = String.valueOf(instance.get("parent"));
+            String text = readText(folder + fileName(parent));
+            Object json = text == null ? null : Json.parse(text);
+            if (!(json instanceof Map<?, ?> graph)) {
+                continue;
+            }
+            for (Object node : list(graph.get("nodes"))) {
+                if (node instanceof Map<?, ?> map && map.get("type") instanceof String type
+                        && (type.equals("InputTexture") || type.equals("SampleTexture"))
+                        && map.get("custom_parameter") instanceof String custom) {
+                    String graphName = parent.substring(parent.lastIndexOf('/') + 1).replace(".fxgraph", "");
+                    Map<String, Object> set = parameter(graphName, custom);
+                    if (set != null && set.get("path") instanceof String path) {
+                        return pictureName(path);
+                    }
+                    List<Object> parameters = list(map.get("parameters"));
+                    if (!parameters.isEmpty() && parameters.get(0) instanceof Map<?, ?> first
+                            && first.get("path") instanceof String path) {
+                        return pictureName(path);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     // Whether that colour is given in sRGB (the game's `"srgb": true`).
     // The mask picture its AddMask_TexFinal graph multiplies the final picture by (its `Mask_tex`, as the PNG name
     // the exporter gives it), or null. Its `Use_R_channel` 1 takes the mask's red channel.
