@@ -118,6 +118,11 @@ public enum ItemBase {
     // Art/2DItems/Gems/Support/LesserPoison.dds.
     VIPER_STRIKE_GEM(GemType.VIPER_STRIKE),
     CHANCE_TO_POISON_GEM(GemType.CHANCE_TO_POISON),
+    // The Templar's start gems (T:characters r6 StartSkillGem 744, StartSupportGem 854): T:baseitemtypes r2393
+    // SkillGemHolyStrike, picture T:itemvisualidentity r9940 Art/2DItems/Gems/HolyStrikeGem.dds; T:baseitemtypes
+    // r5344 SupportGemHallow, picture T:itemvisualidentity r15376 Art/2DItems/Gems/Support/HallowingFlame.dds.
+    HOLY_STRIKE_GEM(GemType.HOLY_STRIKE),
+    HALLOW_GEM(GemType.HALLOW),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

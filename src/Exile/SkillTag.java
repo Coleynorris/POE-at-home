@@ -23,7 +23,10 @@ public enum SkillTag {
     TOTEM, MOVEMENT, TRAVEL, TOTEMABLE, AURA, HAS_RESERVATION, AREA_SPELL, WARCRY, TRIGGER, ARCANE, BOW,
     // CHAOS: a skill dealing chaos damage (Viper Strike; T:activeskills r149 Chaos, T:gemeffects r164 GemTags chaos)
     // and Chance to Poison Support's gem tag (T:gemeffects r593): shown on tag lines; no support looks for it.
-    CHAOS;
+    CHAOS,
+    // LIGHTNING and MINION: Holy Strike's (T:activeskills r1606 Lightning, Minion; T:gemeffects r1186 GemTags
+    // lightning, minion): shown on its tag line; no support looks for them.
+    LIGHTNING, MINION;
 
     public String getDisplayName() {
         // T:gemtags r14 Id "area" shows as "AoE" on PoE 1's gem tag lines (spec 072 audit fix).

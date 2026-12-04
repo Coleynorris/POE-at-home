@@ -645,17 +645,87 @@ public class Monster extends Creature implements Damageable {
     // A poisoned monster is drawn with a green haze over its body (the game tints the body green and puts a
     // poison icon on its life bar, reference F6; the project draws the haze, and the green tick numbers of
     // ZoneScene.updateBleeding). The haze is one soft oval made once and stretched over the standing body.
+    // A monster carrying Hallowing Flame gets an orange haze the same way (its icon is by the life bar: Hud).
     @Override
     public void draw(Engine.Canvas canvas) {
         super.draw(canvas);
-        if (!isPoisoned()) {
+        if (!isPoisoned() && !hasHallowingFlame()) {
             return;
         }
         int height = getHeadHeight();
         int width = (int) Math.round(height * POISON_HAZE_WIDTH);
         int feetX = (int) Math.round(getFeetX());
         int feetY = (int) Math.round(getFeetY() - getLift());
-        canvas.drawImage(poisonHaze(), feetX - width / 2, feetY - height, width, height + POISON_HAZE_BELOW_FEET);
+        if (isPoisoned()) {
+            canvas.drawImage(poisonHaze(), feetX - width / 2, feetY - height, width, height + POISON_HAZE_BELOW_FEET);
+        }
+        if (hasHallowingFlame()) {
+            canvas.drawImage(flameHaze(), feetX - width / 2, feetY - height, width, height + POISON_HAZE_BELOW_FEET);
+        }
+    }
+
+    // Hallowing Flame (Hallow Support; T:buffdefinitions r2705 hallowing_flame_debuff, its icon T:buffvisuals r2344): one
+    // per monster, a new one starts its time again. The next attack hit it takes uses it up (ZoneScene.hitMonster);
+    // death ends it (CancelOnDeath).
+    public static final String HALLOWING_FLAME_PICTURE = "poe/skills/hallowing_flame.png";
+    // The flame's orange (the game's flame is orange-gold, reference F6: the project's colour).
+    private static final java.awt.Color FLAME_ORANGE = new java.awt.Color(255, 150, 40);
+    private int hallowingFlameUpdatesLeft;
+    private static java.awt.image.BufferedImage flameHazeImage;
+
+    // Puts Hallowing Flame on it for this long (ms), or starts its time again. Nothing on a dead monster.
+    public void inflictHallowingFlame(int millis) {
+        if (isDead() || millis <= 0) {
+            return;
+        }
+        hallowingFlameUpdatesLeft = (int) Math.round(millis * UPDATES_PER_SECOND / 1000);
+    }
+
+    // Uses the flame up (the attack hit it boosts); false when it had none.
+    public boolean consumeHallowingFlame() {
+        if (!hasHallowingFlame()) {
+            return false;
+        }
+        hallowingFlameUpdatesLeft = 0;
+        return true;
+    }
+
+    // One update of the flame's time (ZoneScene, every monster of the zone each update).
+    public void updateHallowingFlame() {
+        if (hallowingFlameUpdatesLeft > 0) {
+            hallowingFlameUpdatesLeft--;
+        }
+    }
+
+    public boolean hasHallowingFlame() {
+        return hallowingFlameUpdatesLeft > 0 && !isDead();
+    }
+
+    public double getHallowingFlameSecondsLeft() {
+        return hasHallowingFlame() ? hallowingFlameUpdatesLeft / UPDATES_PER_SECOND : 0;
+    }
+
+    private static java.awt.image.BufferedImage flameHaze() {
+        if (flameHazeImage == null) {
+            flameHazeImage = haze(FLAME_ORANGE);
+        }
+        return flameHazeImage;
+    }
+
+    // A soft oval of this colour, strongest in the middle (the haze over a poisoned or flamed body).
+    private static java.awt.image.BufferedImage haze(java.awt.Color colour) {
+        int size = 64;
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(size, size,
+                java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D graphics = image.createGraphics();
+        java.awt.Color middle = new java.awt.Color(colour.getRed(), colour.getGreen(), colour.getBlue(),
+                POISON_HAZE_ALPHA);
+        java.awt.Color edge = new java.awt.Color(colour.getRed(), colour.getGreen(), colour.getBlue(), 0);
+        graphics.setPaint(new java.awt.RadialGradientPaint(size / 2f, size / 2f, size / 2f,
+                new float[]{0f, 1f}, new java.awt.Color[]{middle, edge}));
+        graphics.fillRect(0, 0, size, size);
+        graphics.dispose();
+        return image;
     }
 
     // The haze's width as a share of the body's height, and how far it reaches below the feet (px).
@@ -668,19 +738,7 @@ public class Monster extends Creature implements Damageable {
 
     private static java.awt.image.BufferedImage poisonHaze() {
         if (poisonHazeImage == null) {
-            int size = 64;
-            java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(size, size,
-                    java.awt.image.BufferedImage.TYPE_INT_ARGB);
-            java.awt.Graphics2D graphics = image.createGraphics();
-            java.awt.Color middle = new java.awt.Color(POISON_GREEN.getRed(), POISON_GREEN.getGreen(),
-                    POISON_GREEN.getBlue(), POISON_HAZE_ALPHA);
-            java.awt.Color edge = new java.awt.Color(POISON_GREEN.getRed(), POISON_GREEN.getGreen(),
-                    POISON_GREEN.getBlue(), 0);
-            graphics.setPaint(new java.awt.RadialGradientPaint(size / 2f, size / 2f, size / 2f,
-                    new float[]{0f, 1f}, new java.awt.Color[]{middle, edge}));
-            graphics.fillRect(0, 0, size, size);
-            graphics.dispose();
-            poisonHazeImage = image;
+            poisonHazeImage = haze(POISON_GREEN);
         }
         return poisonHazeImage;
     }

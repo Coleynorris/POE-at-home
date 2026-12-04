@@ -64,6 +64,7 @@ public class ActiveSkill implements Skill {
             // Shield Crush and Shield Charge: the gem's own damage plus its per-15 damage for each full 15 of the
             // shield's armour and evasion; the main hand's weapon damage is not used. Its speed
             // is the main hand's (or bare hands') attack time, as any attack.
+            result.attack = true;
             int[] range = shieldCrushRange(type, level, shieldDefence(player));
             double multiplier = stats.multiplier(Stat.PHYSICAL_DAMAGE, Stat.MELEE_PHYSICAL_DAMAGE);
             result.minPhysical = range[0] * multiplier;
@@ -82,6 +83,7 @@ public class ActiveSkill implements Skill {
             }
         } else if (type.getTags().contains(SkillTag.ATTACK)) {
             // The weapon's attack, or the class's bare hands (Characters table).
+            result.attack = true;
             double min = player.getExactAttackMinDamage();
             double max = player.getExactAttackMaxDamage();
             double speed = player.getAttacksPerSecond();
@@ -114,6 +116,15 @@ public class ActiveSkill implements Skill {
                 result.physicalToChaos = GemType.VIPER_STRIKE_CHAOS_CONVERSION;
                 result.poisonChance = GemType.VIPER_STRIKE_POISON_CHANCE;
                 result.poisonSeconds = GemType.VIPER_STRIKE_DURATION_MILLIS / 1000.0;
+            }
+            if (type == GemType.HOLY_STRIKE) {
+                // Half its physical damage becomes lightning (T:grantedeffectstatsets r11402), and each hit summons a
+                // Holy Armament, up to the level's number at once, dealing the level's less damage and reaching the
+                // level's extra range (T:grantedeffectstatsetsperlevel r76322; ZoneScene.summonArmament).
+                result.physicalToLightning = GemType.HOLY_STRIKE_LIGHTNING_CONVERSION;
+                result.armamentLimit = type.getMinionMaximum(level);
+                result.armamentDamagePercent = type.getMinionDamagePercent(level);
+                result.armamentReachUnits = type.getMinionMeleeRangeUnits(level);
             }
             if (type == GemType.VIGILANT_STRIKE) {
                 // Its hit Fortifies the player (ZoneScene.release, Player.fortify).

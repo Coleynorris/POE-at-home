@@ -33,6 +33,7 @@ public abstract class SupportedSkill implements Skill {
             case LIFETAP -> new Lifetap(skill, supportGem);
             case FLAMEWOOD -> new Flamewood(skill, supportGem);
             case ARCANE_SURGE -> new ArcaneSurge(skill, supportGem);
+            case HALLOW -> new Hallow(skill, supportGem);
             default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
@@ -103,6 +104,20 @@ public abstract class SupportedSkill implements Skill {
     public String describeSupportGems() {
         String rest = inner.describeSupportGems();
         return rest.isEmpty() ? support.getDisplayName() : support.getDisplayName() + ", " + rest;
+    }
+
+    // Hallow: the skill's melee hits inflict Hallowing Flame for the level's duration (hallowing_flame_duration_ms,
+    // 6000); the flame itself is the monster's (Monster.inflictHallowingFlame, ZoneScene.hitMonster). Only the player's
+    // own hits: a Holy Armament's numbers drop it (ZoneScene.armamentStats).
+    private static class Hallow extends SupportedSkill {
+        Hallow(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            stats.hallowingFlameMillis = (int) value();
+        }
     }
 
     // Gain a share of physical damage as extra fire damage.

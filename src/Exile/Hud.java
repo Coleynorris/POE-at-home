@@ -220,6 +220,10 @@ public class Hud {
     private static final Color TAUNT_EDGE = new Color(40, 0, 0);
     private static final Color TAUNT_RED = new Color(230, 40, 30);
     private static final Color BLEED_SHINE = new Color(255, 120, 120, 200);
+    // The Hallowing Flame icon beside a monster's small bar (px), scaled once from the game's 64 px icon.
+    private static final int HALLOWING_FLAME_ICON = 30;
+    private final BufferedImage hallowingFlameIcon = ImageLoader.scaled(
+            ImageLoader.load(Monster.HALLOWING_FLAME_PICTURE), HALLOWING_FLAME_ICON, HALLOWING_FLAME_ICON);
     private final BufferedImage buffFrame = load("Buff", 1);
     private final BufferedImage debuffFrame = load("Debuff", 1);
     private final BufferedImage buffNumber = load("BuffNumber", 1);
@@ -562,6 +566,21 @@ public class Hud {
             canvas.drawPolygon(new int[]{box.x + in * 2, box.x + box.width - in * 2, middle},
                     new int[]{headTop + in, headTop + in, box.y + box.height - in * 2}, colour);
         }
+    }
+
+    // A monster carrying Hallowing Flame (Hallow Support): the game's icon of the debuff (T:buffvisuals r2344
+    // hallowing_flame_debuff_visual, Art/2DArt/BuffIcons/HallowingFlameDebuff.dds), small, just right of its small
+    // life bar. World pixels.
+    public void drawHallowingFlameMark(Canvas canvas, Monster monster) {
+        Rectangle box = hallowingFlameMarkBox(monster);
+        canvas.drawImage(hallowingFlameIcon, box.x, box.y);
+    }
+
+    // Where that icon is, in world pixels (right of the small bar frame, centred on it).
+    public Rectangle hallowingFlameMarkBox(Monster monster) {
+        Rectangle bar = miniLifeBarBox(monster);
+        return new Rectangle(bar.x + bar.width + 4, bar.y + bar.height / 2 - HALLOWING_FLAME_ICON / 2,
+                HALLOWING_FLAME_ICON, HALLOWING_FLAME_ICON);
     }
 
     // Where a taunted monster's arrow is, in world pixels (centred over its small bar frame).

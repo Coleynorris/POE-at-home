@@ -72,6 +72,9 @@ gem	DOUBLE_STRIKE	GemProgression1
 #   T:skillgems r80 (SkillGemViperStrike), r330 (SupportGemLesserPoison = Chance to Poison)
 gem	VIPER_STRIKE	GemProgression1
 gem	CHANCE_TO_POISON	GemProgression1
+#   T:skillgems r744 (SkillGemHolyStrike), r854 (SupportGemHallow)
+gem	HOLY_STRIKE	GemProgression1
+gem	HALLOW	GemProgression1
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -128,6 +131,16 @@ active	VIPER_STRIKE	3	4	6	0	7220	-	-
 active	VIPER_STRIKE	4	7	6	0	8170	-	-
 active	VIPER_STRIKE	5	11	6	0	9220	-	-
 active	VIPER_STRIKE	6	16	7	0	10360	-	-
+#   Holy Strike: T:grantedeffectsperlevel r76988-r76993 (HolyStrike; AttackSpeedMultiplier +15, stored as such: Heavy
+#   Strike's row holds -15), T:grantedeffectstatsetsperlevel StatSet==HolyStrike r76322-r76327 (BaseMultiplier =
+#   DamageEffectiveness, read as Heavy Strike's: 5530 = 155.3%; the reading is unverified, spec 103). Its minion
+#   numbers are the minion lines below.
+active	HOLY_STRIKE	1	1	6	15	5530	-	-
+active	HOLY_STRIKE	2	2	6	15	6300	-	-
+active	HOLY_STRIKE	3	4	6	15	7120	-	-
+active	HOLY_STRIKE	4	7	6	15	7970	-	-
+active	HOLY_STRIKE	5	11	6	15	8870	-	-
+active	HOLY_STRIKE	6	16	7	15	9810	-	-
 #   Molten Strike: T:grantedeffectsperlevel r15128-r15133, T:grantedeffectstatsetsperlevel r14998-r15003
 active	MOLTEN_STRIKE	1	1	6	0	2650	-	-
 active	MOLTEN_STRIKE	2	2	6	0	3240	-	-
@@ -332,6 +345,16 @@ guard	STEELSKIN	4	109
 guard	STEELSKIN	5	145
 guard	STEELSKIN	6	188
 #
+# minion <GemType> <gem level> <minion_melee_range_+ (units)> <most minions at once> <minion damage +% final>
+#   A skill that summons minions. Holy Strike: T:grantedeffectstatsetsperlevel r76322-r76327 AdditionalStatsValues
+#   (minion_melee_range_+, base_holy_strike_maximum_number_of_animated_weapons, active_skill_minion_damage_+%_final)
+minion	HOLY_STRIKE	1	12	2	-60
+minion	HOLY_STRIKE	2	12	2	-48
+minion	HOLY_STRIKE	3	13	2	-36
+minion	HOLY_STRIKE	4	13	2	-24
+minion	HOLY_STRIKE	5	14	2	-12
+minion	HOLY_STRIKE	6	14	2	0
+#
 # support <GemType> <gem level> <PlayerLevelReq> <value>
 #   Ruthless: T:grantedeffectsperlevel r51130-r51135, T:grantedeffectstatsetsperlevel r50739-r50744
 #   (support_ruthless_big_hit_damage_+%_final; the ailment stat has the same values)
@@ -428,3 +451,14 @@ support	CHANCE_TO_POISON	3	4	40	2	3
 support	CHANCE_TO_POISON	4	7	40	2	4
 support	CHANCE_TO_POISON	5	11	40	2	5
 support	CHANCE_TO_POISON	6	16	40	4	5
+#   Hallow has one more field: support <GemType> <gem level> <PlayerLevelReq> <Hallowing Flame duration, ms>
+#   <hallowing_flame_magnitude_+%>.
+#   Hallow: T:grantedeffectsperlevel r80961-r80966 (PlayerLevelReq; CostMultiplier 110), T:grantedeffectstatsets
+#   r13016 (hallowing_flame_duration_ms 6000, the same at every level), T:grantedeffectstatsetsperlevel
+#   r80257-r80262 (hallowing_flame_magnitude_+%: only shown, the flame's base size is not in the tables)
+support	HALLOW	1	1	6000	0
+support	HALLOW	2	2	6000	0
+support	HALLOW	3	4	6000	4
+support	HALLOW	4	7	6000	4
+support	HALLOW	5	11	6000	8
+support	HALLOW	6	16	6000	8

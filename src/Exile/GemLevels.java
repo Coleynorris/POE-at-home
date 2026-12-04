@@ -53,6 +53,12 @@ public final class GemLevels {
     }
 
     private static final EnumMap<GemType, List<WarcryRow>> WARCRIES = new EnumMap<>(GemType.class);
+    // A minion skill's numbers per gem level: the minions' extra melee range in units (minion_melee_range_+), the
+    // most of them at once, and their more or less damage in percent (active_skill_minion_damage_+%_final).
+    public record MinionRow(int level, int meleeRangeUnits, int maximum, int damagePercent) {
+    }
+
+    private static final EnumMap<GemType, List<MinionRow>> MINIONS = new EnumMap<>(GemType.class);
     // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
     // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
     private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
@@ -109,6 +115,12 @@ public final class GemLevels {
     // A warcry's row at that level, or null (not a warcry, or no row for the level).
     public static WarcryRow warcry(GemType type, int level) {
         List<WarcryRow> rows = WARCRIES.get(type);
+        return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
+    }
+
+    // A minion skill's row at that level, or null (not a minion skill, or no row for the level).
+    public static MinionRow minion(GemType type, int level) {
+        List<MinionRow> rows = MINIONS.get(type);
         return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
     }
 
@@ -221,6 +233,13 @@ public final class GemLevels {
                     List<WarcryRow> rows = WARCRIES.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
                     check(rows.size() + 1 == Integer.parseInt(f[2]), line);
                     rows.add(new WarcryRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4])));
+                }
+                case "minion" -> {
+                    check(f.length == 6, line);
+                    List<MinionRow> rows = MINIONS.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(rows.size() + 1 == Integer.parseInt(f[2]), line);
+                    rows.add(new MinionRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
+                            Integer.parseInt(f[5])));
                 }
                 default -> check(false, line);
             }

@@ -537,6 +537,20 @@ public final class ItemTooltip {
                         stats.maxChaos));
             }
         }
+        if (stats.physicalToLightning > 0) {
+            // Holy Strike: the conversion and its armaments (spec 103).
+            mods.add(String.format(java.util.Locale.ROOT, "%.0f%% of Physical Damage Converted to Lightning Damage",
+                    stats.physicalToLightning));
+        }
+        if (stats.armamentLimit > 0) {
+            mods.add(String.format(java.util.Locale.ROOT, "Summons a Holy Armament on Hit for %.2f seconds, Maximum %d",
+                    GemType.HOLY_STRIKE_DURATION_MILLIS / 1000.0, stats.armamentLimit));
+        }
+        if (stats.hallowingFlameMillis > 0) {
+            // Hallow Support linked.
+            mods.add(String.format(java.util.Locale.ROOT, "Inflicts Hallowing Flame on Hit, %.2f seconds",
+                    stats.hallowingFlameMillis / 1000.0));
+        }
         if (stats.momentumSpeedPerStack > 0) {
             mods.add(String.format(java.util.Locale.ROOT, "%.0f%% increased Attack Speed per Momentum stack (%d now)",
                     stats.momentumSpeedPerStack, stats.momentumStacks));

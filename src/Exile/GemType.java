@@ -102,6 +102,15 @@ public enum GemType {
     // physical damage into chaos and may poison (ActiveSkill, ZoneScene.hitMonster).
     VIPER_STRIKE("Viper Strike", SocketColour.GREEN, "viper_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.STRIKE, SkillTag.DURATION, SkillTag.CHAOS), 6, 155.3, 0, 0, 0, 0),
+    // The Templar's first skill gem (T:characters r6 StartSkillGem -> T:skillgems r744 SkillGemHolyStrike, Strength
+    // 60% / Intelligence 40%, GemColour 1 = red; T:gemeffects r1186 GemTags minion, attack, melee, strike, lightning,
+    // duration; T:grantedeffects r11443 HolyStrike; T:activeskills r1606 holy_strike, ActiveSkillTypes Attack,
+    // MeleeSingleTarget = our Strike tag, Melee, Lightning, Duration, Minion). Level 1: mana 6, AttackSpeedMultiplier
+    // +15 (T:grantedeffectsperlevel r76988: 15% more attack speed, the sign as stored); BaseMultiplier 5530
+    // (T:grantedeffectstatsetsperlevel r76322), read as Heavy Strike's (155.3%; unverified, spec 103). Half its
+    // physical damage becomes lightning, and a hit summons a Holy Armament (ActiveSkill, ZoneScene.summonArmament).
+    HOLY_STRIKE("Holy Strike", SocketColour.RED, "holy_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
+            SkillTag.STRIKE, SkillTag.LIGHTNING, SkillTag.DURATION, SkillTag.MINION), 6, 155.3, 15, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -170,7 +179,16 @@ public enum GemType {
     // r6978 = 40); second and third values: its added chaos damage per level (T:grantedeffectstatsetsperlevel
     // r48364-r48369 BaseResolvedValues). Which skills it takes: supports.
     CHANCE_TO_POISON("Chance to Poison Support", SocketColour.GREEN, "chance_to_poison", 120,
-            tags(SkillTag.ATTACK, SkillTag.SPELL), tags(SkillTag.CHAOS), 40);
+            tags(SkillTag.ATTACK, SkillTag.SPELL), tags(SkillTag.CHAOS), 40),
+    // The Templar's first support gem (T:characters r6 StartSupportGem -> T:skillgems r854 SupportGemHallow, Strength
+    // 60% / Intelligence 40%, GemColour 1 = red; T:grantedeffects r13080 SupportHallow, letter ★, allowed type Melee,
+    // excluded SummonsTotem, RemoteMined, OtherThingUsesSkill, Trapped (no mine or trap here; totems are refused by
+    // supports); T:gemeffects r1299 GemTags physical, fire, support, melee, attack). Cost multiplier 110
+    // (T:grantedeffectsperlevel r80961). Value: hallowing_flame_duration_ms (T:grantedeffectstatsets r13016 = 6000);
+    // second value: hallowing_flame_magnitude_+% (T:grantedeffectstatsetsperlevel r80257-r80262). The supported
+    // skill's melee hits inflict Hallowing Flame (Monster.inflictHallowingFlame, ZoneScene.hitMonster).
+    HALLOW("Hallow Support", SocketColour.RED, "hallow", 110, tags(SkillTag.MELEE),
+            tags(SkillTag.PHYSICAL, SkillTag.FIRE, SkillTag.MELEE, SkillTag.ATTACK), 6000);
 
     // Avenging Flame's constants: its base radius (T:grantedeffectstatsets AvengingFlame ConstantStatsValues
     // [13], active_skill_base_area_of_effect_radius, units) and the cooldown between two bolts of one totem
@@ -251,6 +269,40 @@ public enum GemType {
     // grants_active_skill are not shown).
     private static final List<SkillTag> VIPER_STRIKE_TAG_ORDER = List.of(SkillTag.ATTACK, SkillTag.DURATION,
             SkillTag.MELEE, SkillTag.STRIKE, SkillTag.CHAOS);
+
+    // Holy Strike's constant stats (T:grantedeffectstatsets r11402 HolyStrike ConstantStatsValues [10000, 50, 2]:
+    // base_skill_effect_duration, skill_physical_damage_%_to_convert_to_lightning, base_from_skill_shock_art_variation
+    // (a look only, not used)). The duration is how long each Holy Armament lives (HolyArmament).
+    public static final int HOLY_STRIKE_LIGHTNING_CONVERSION = 50;
+    public static final int HOLY_STRIKE_DURATION_MILLIS = 10000;
+    // The item classes it can be used with (T:activeskills r1606 holy_strike WeaponRestriction_ItemClassesKeys, in the
+    // table's order; no Unarmed entry), and the line saying so, built from that list (requiresLine).
+    private static final List<String> HOLY_STRIKE_WEAPONS = List.of("One Hand Mace", "Two Hand Mace", "Staff",
+            "Warstaff", "Sceptre");
+    public static final String REQUIRES_HOLY_STRIKE_WEAPON = requiresLine(HOLY_STRIKE_WEAPONS);
+    // T:activeskills r1606 Description, whole.
+    public static final String HOLY_STRIKE_DESCRIPTION = "Infuse your weapon with holy energy and swing. Successfully "
+            + "hitting an enemy will summon forth a copy of your Main Hand weapon as a Holy Armament. These Holy "
+            + "Armaments are undamageable minions, and will attack the enemies you target with Holy Strike. Requires a "
+            + "Mace, Sceptre or Staff.";
+    // Its tag line's order (T:gemeffects r1186 GemTags: minion, attack, melee, strike, lightning, duration; strength
+    // and grants_active_skill are not shown).
+    private static final List<SkillTag> HOLY_STRIKE_TAG_ORDER = List.of(SkillTag.MINION, SkillTag.ATTACK,
+            SkillTag.MELEE, SkillTag.STRIKE, SkillTag.LIGHTNING, SkillTag.DURATION);
+
+    // Hallowing Flame (T:buffdefinitions r2705 hallowing_flame_debuff, stat self_attack_physical_damage_%_to_add_as_fire):
+    // the next attack hit on the monster gains this much of its physical damage as extra fire. Its size is in no
+    // dumped table (reference F5): the spec's 30%, unverified.
+    public static final int HALLOWING_FLAME_FIRE_PERCENT = 30;
+    // The buff's own text (T:buffdefinitions r2705 Description) and the support's (T:grantedeffects r13080
+    // SupportDescription).
+    public static final String HALLOWING_FLAME_TEXT = "The next attack hit against you will gain a portion of physical "
+            + "damage as extra fire.";
+    public static final String HALLOW_DESCRIPTION = "Supports melee attacks you use yourself. Does not modify skills "
+            + "used by minions.";
+    // Its tag line's order (T:gemeffects r1299 GemTags: physical, fire, support, melee, attack).
+    private static final List<SkillTag> HALLOW_TAG_ORDER = List.of(SkillTag.PHYSICAL, SkillTag.FIRE, SkillTag.MELEE,
+            SkillTag.ATTACK);
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -604,6 +656,20 @@ public enum GemType {
                         "Supported Skills: Adds " + (int) getSecondValue(level) + " to " + (int) getThirdValue(level)
                                 + " Chaos Damage");
             }
+            if (this == HALLOW) {
+                // The game's stat texts are not dumped: each fact in words close to the buff's own text (T:buffdefinitions
+                // r2705); the 30% is the spec's (unverified). Then the support's description (T:grantedeffects r13080).
+                List<String> lines = new java.util.ArrayList<>(List.of(levelLine, cost,
+                        String.format(java.util.Locale.ROOT, "Supported Skills inflict Hallowing Flame on Melee Hit "
+                                + "for %.2f seconds", getValue(level) / 1000.0),
+                        "The next Attack Hit against an enemy with Hallowing Flame gains "
+                                + HALLOWING_FLAME_FIRE_PERCENT + "% of its Physical Damage as Extra Fire Damage"));
+                if (getSecondValue(level) > 0) {
+                    lines.add((int) getSecondValue(level) + "% increased Hallowing Flame Magnitude");
+                }
+                lines.addAll(wrapped(HALLOW_DESCRIPTION, DESCRIPTION_WIDTH));
+                return lines;
+            }
             if (this == MOMENTUM) {
                 return List.of(levelLine, cost,
                         "Supported Skills gain a Momentum stack on use, up to " + momentumMaxStacks(level) + " stacks",
@@ -799,6 +865,17 @@ public enum GemType {
                     VIPER_STRIKE_CHAOS_CONVERSION + "% of Physical Damage Converted to Chaos Damage",
                     String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
                             VIPER_STRIKE_DURATION_MILLIS / 1000.0)));
+        } else if (this == HOLY_STRIKE) {
+            // The header lines as Heavy Strike's, its faster attack written as the other attacks write their slower
+            // one; the conversion line worded as Molten Strike's, the duration line as Steelskin's
+            // (base_skill_effect_duration), the armament line from base_holy_strike_maximum_number_of_animated_weapons
+            // (wording unverified: the stat texts are not dumped).
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+                    (int) getAttackSpeedChange(level) + "% more Attack Speed",
+                    HOLY_STRIKE_LIGHTNING_CONVERSION + "% of Physical Damage Converted to Lightning Damage",
+                    String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
+                            HOLY_STRIKE_DURATION_MILLIS / 1000.0),
+                    "Maximum " + getMinionMaximum(level) + " Holy Armaments"));
         } else if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -822,6 +899,7 @@ public enum GemType {
             case BURNING_ARROW -> BURNING_ARROW_DESCRIPTION;
             case DOUBLE_STRIKE -> DOUBLE_STRIKE_DESCRIPTION;
             case VIPER_STRIKE -> VIPER_STRIKE_DESCRIPTION;
+            case HOLY_STRIKE -> HOLY_STRIKE_DESCRIPTION;
             case MOLTEN_STRIKE -> MOLTEN_STRIKE_DESCRIPTION;
             case SHIELD_CRUSH -> SHIELD_CRUSH_DESCRIPTION;
             case SHIELD_CHARGE -> SHIELD_CHARGE_DESCRIPTION;
@@ -915,6 +993,24 @@ public enum GemType {
     // A totem skill's more totem life at a level, percent (0 for any other skill).
     public int getTotemLifeBonus(int level) {
         return GemLevels.totemLifeBonus(this, level);
+    }
+
+    // A skill that summons minions (Holy Strike's Holy Armaments): the most at once, their more or less damage
+    // (percent, active_skill_minion_damage_+%_final) and their extra melee range (units, minion_melee_range_+) at a
+    // level, from its minion lines in gem_levels.txt (0 for any other skill).
+    public int getMinionMaximum(int level) {
+        GemLevels.MinionRow row = GemLevels.minion(this, level);
+        return row == null ? 0 : row.maximum();
+    }
+
+    public int getMinionDamagePercent(int level) {
+        GemLevels.MinionRow row = GemLevels.minion(this, level);
+        return row == null ? 0 : row.damagePercent();
+    }
+
+    public int getMinionMeleeRangeUnits(int level) {
+        GemLevels.MinionRow row = GemLevels.minion(this, level);
+        return row == null ? 0 : row.meleeRangeUnits();
     }
 
     // A skill that puts a totem on the ground at the end of its cast (Decoy Totem).
@@ -1041,6 +1137,7 @@ public enum GemType {
             case BURNING_ARROW -> BOW_WEAPONS.contains(itemClass);
             case DOUBLE_STRIKE -> DOUBLE_STRIKE_WEAPONS.contains(itemClass);
             case VIPER_STRIKE -> VIPER_STRIKE_WEAPONS.contains(itemClass);
+            case HOLY_STRIKE -> HOLY_STRIKE_WEAPONS.contains(itemClass);
             default -> true;
         };
     }
@@ -1058,6 +1155,7 @@ public enum GemType {
                 case BURNING_ARROW -> REQUIRES_BOW;
                 case DOUBLE_STRIKE -> REQUIRES_DOUBLE_STRIKE_WEAPON;
                 case VIPER_STRIKE -> REQUIRES_VIPER_STRIKE_WEAPON;
+                case HOLY_STRIKE -> REQUIRES_HOLY_STRIKE_WEAPON;
                 default -> REQUIRES_SLAM_WEAPON;
             };
         }
@@ -1171,6 +1269,8 @@ public enum GemType {
                 : this == MELEE_SPLASH ? MELEE_SPLASH_TAG_ORDER
                 : this == FLAMEWOOD ? FLAMEWOOD_TAG_ORDER
                 : this == VIPER_STRIKE ? VIPER_STRIKE_TAG_ORDER
+                : this == HOLY_STRIKE ? HOLY_STRIKE_TAG_ORDER
+                : this == HALLOW ? HALLOW_TAG_ORDER
                 : this == ARCANE_SURGE ? ARCANE_SURGE_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {

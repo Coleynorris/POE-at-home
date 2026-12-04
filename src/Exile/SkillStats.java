@@ -20,6 +20,19 @@ public class SkillStats {
     public double physicalToFire;
     // Percent of the physical damage dealt as chaos instead (Viper Strike: 60).
     public double physicalToChaos;
+    // Percent of the physical damage dealt as lightning instead (Holy Strike: 50).
+    public double physicalToLightning;
+    // An attack's numbers (its hits are attack hits: they roll to hit, and use up a monster's Hallowing Flame); false
+    // for a spell's.
+    public boolean attack;
+    // Hallow Support: each melee hit of the player's use inflicts Hallowing Flame on the monster for this long (ms;
+    // 0: none). Never set on a Holy Armament's numbers (the support does not modify minions' skills).
+    public int hallowingFlameMillis;
+    // Holy Strike: a hit summons a Holy Armament, up to this many at once (0: the skill summons none); each armament's
+    // damage changed by armamentDamagePercent (-60: 60% less) and its reach grown by armamentReachUnits.
+    public int armamentLimit;
+    public double armamentDamagePercent;
+    public int armamentReachUnits;
     // Chance (percent) that a hit poisons (Viper Strike's 60, Chance to Poison's 40, added up), and how long
     // each poison lasts (seconds: the skill's duration, else Monster.POISON_BASE_SECONDS).
     public double poisonChance;
@@ -129,13 +142,17 @@ public class SkillStats {
         // All of it at 100 % (Burning Arrow), so no rounding leaves a sliver of physical damage.
         double converted = physicalToFire >= 100 ? physical : physical * physicalToFire / 100;
         double fire = minFire + random.nextDouble() * (maxFire - minFire) + converted;
+        // Holy Strike: its share of the physical roll becomes lightning (no random number drawn for it, so the other
+        // skills' rolls are unchanged).
+        double toLightning = physical * physicalToLightning / 100;
         if (physicalToChaos <= 0 && maxChaos <= 0) {
-            return new Damage(physical - converted, fire, 0, 0);
+            return new Damage(physical - converted - toLightning, fire, 0, toLightning);
         }
         // Viper Strike: its share of the physical roll becomes chaos; added chaos (Chance to Poison) is chaos
         // already, so the conversion doesn't touch it.
         double toChaos = physical * physicalToChaos / 100;
-        return new Damage(physical - converted - toChaos, fire, 0, 0, toChaos + rollChaos(random));
+        return new Damage(physical - converted - toChaos - toLightning, fire, 0, toLightning,
+                toChaos + rollChaos(random));
     }
 
     // A copy whose damage is multiplied by `factor` (Molten Strike's balls hit softer than its strike).
@@ -149,6 +166,12 @@ public class SkillStats {
         copy.minChaos = minChaos * factor;
         copy.maxChaos = maxChaos * factor;
         copy.physicalToChaos = physicalToChaos;
+        copy.physicalToLightning = physicalToLightning;
+        copy.attack = attack;
+        copy.hallowingFlameMillis = hallowingFlameMillis;
+        copy.armamentLimit = armamentLimit;
+        copy.armamentDamagePercent = armamentDamagePercent;
+        copy.armamentReachUnits = armamentReachUnits;
         copy.poisonChance = poisonChance;
         copy.poisonSeconds = poisonSeconds;
         copy.usesPerSecond = usesPerSecond;

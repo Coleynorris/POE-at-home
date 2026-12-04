@@ -499,6 +499,23 @@ public class ZoneScene extends Scene {
     private boolean lastHitIgnited;
     private boolean lastIgniteTook;
     private java.util.List<Struck> lastStruck = List.of();
+    // Holy Strike's armaments (spec 103), oldest first: the standing ones and those still fading out. The monster
+    // the player last hit with Holy Strike (their target) and where it stood then (a dead one's replacement is
+    // looked for around it). Test hooks: the armaments made since the zone began, the most standing at once, their
+    // attacks and misses, and the last hit an armament rolled.
+    private final java.util.List<HolyArmament> armaments = new java.util.ArrayList<>();
+    private Monster holyStrikeTarget;
+    private int armamentsMade;
+    private int peakArmaments;
+    private int armamentAttacks;
+    private int armamentMisses;
+    private Damage lastArmamentHit;
+    // Hallow Support: the extra fire the last hit gained by using up a Hallowing Flame (0: none), the flames
+    // inflicted and used up since the zone began, and the most monsters carrying one at once.
+    private double lastHallowExtraFire;
+    private int flamesInflicted;
+    private int flamesConsumed;
+    private int peakFlamed;
     // Melee Splash: the monsters the last strike use splashed (test hook), and Lifetap: the uses
     // refused because the life was not above the cost, with the line that says why.
     private java.util.List<Splashed> lastSplashed = List.of();
@@ -707,8 +724,11 @@ public class ZoneScene extends Scene {
         keyBindingPanel.close();
         minimap.forget();
         overlayMap.forget();
-        // A totem stays in the area it was put in: leaving takes it away.
+        // A totem stays in the area it was put in: leaving takes it away. The Holy Armaments too (they are not
+        // kept or saved).
         player.removeTotems();
+        armaments.clear();
+        holyStrikeTarget = null;
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -828,6 +848,8 @@ public class ZoneScene extends Scene {
                 monsterUpdates++;
             }
         }
+        // Holy Strike's armaments walk to their target and attack it (after the monsters have moved).
+        updateArmaments();
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
         // The burn effect plays on each ignited monster, following it (SkillEffects.updateBurns).
@@ -946,6 +968,13 @@ public class ZoneScene extends Scene {
                     drawQueue.add(totem);
                     totemsDrawn++;
                 }
+            }
+        }
+        // Holy Strike's armaments, sorted with the characters (those fading out too).
+        for (int i = 0; i < armaments.size(); i++) {
+            HolyArmament armament = armaments.get(i);
+            if (isNearScreen(armament.getFeetX(), armament.getFeetY())) {
+                drawQueue.add(armament);
             }
         }
         // The Portal cast's blue circle at the player's feet, filling as the cast goes on.
@@ -1547,8 +1576,9 @@ public class ZoneScene extends Scene {
         pickingUp = null;
         attackTarget = null;
         route = null;
-        // The player's totems fall with the player.
+        // The player's totems fall with the player, and her Holy Armaments fade away.
         player.removeTotems();
+        removeArmaments();
         talkTarget = null;
         containerTarget = null;
         portalTarget = null;
@@ -2841,6 +2871,7 @@ public class ZoneScene extends Scene {
             Damage rolled = stats.rollHit(damageRandom);
             hitMonster(monster, rolled, stats);
             result.add(new StrikeHit(rolled, before - monster.getLife(), lastHitBled));
+            afterStrikeHit(monster, stats);
         }
         return result;
     }
@@ -3297,6 +3328,7 @@ public class ZoneScene extends Scene {
                 Damage hit = stats.rollHit(damageRandom);
                 hitMonster(target, hit, stats);
                 lastStruck.add(new Struck(target, hit, false));
+                afterStrikeHit(target, stats);
                 if (skill.getType() == GemType.HEAVY_STRIKE) {
                     // The game's hit on the body (HeavyStrikeArt, spec 082), the blow going from the player.
                     effects.addStrikeImpact(target.getFeetX(),
@@ -3382,6 +3414,7 @@ public class ZoneScene extends Scene {
             Monster target = strikeTarget();
             if (target != null && hits(target, tags)) {
                 hitMonster(target, stats.rollHit(damageRandom), stats);
+                afterStrikeHit(target, stats);
             } else if (target == null) {
                 hitBarrelsInFront(ATTACK_REACH, aimX, aimY, stats.rollHit(damageRandom), true);
             }
@@ -4046,6 +4079,15 @@ public class ZoneScene extends Scene {
     // bleed, once per hit, for a hit with physical damage. The bleed deals 70% of the hit's
     // physical part per second, times the skill's bleeding multipliers (Monster.bleed).
     private void hitMonster(Monster monster, Damage hit, SkillStats stats) {
+        // Hallowing Flame: an attack hit (the player's or an armament's, not a spell's) uses up the monster's flame and
+        // gains GemType.HALLOWING_FLAME_FIRE_PERCENT of its physical damage after armour as extra fire, which the
+        // monster's fire resistance then lowers as any fire (Monster.takeHit).
+        lastHallowExtraFire = 0;
+        if (stats.attack && monster.consumeHallowingFlame()) {
+            lastHallowExtraFire = GemType.HALLOWING_FLAME_FIRE_PERCENT / 100.0 * monster.physicalAfterDefences(hit);
+            hit = new Damage(hit.physical(), hit.fire() + lastHallowExtraFire, hit.cold(), hit.lightning(), hit.chaos());
+            flamesConsumed++;
+        }
         // What a poison takes its share of: the hit's physical and chaos parts as dealt (after armour and chaos
         // resistance), measured before the hit changes the monster.
         double poisonBase = stats.poisonChance > 0
@@ -4086,7 +4128,13 @@ public class ZoneScene extends Scene {
     // Every bleeding monster loses life; a bleed can kill (a kill as any other). Its damage
     // shows as a floating number once a second; drops of blood fall from it.
     private void updateBleeding() {
+        int flamed = 0;
         for (Monster monster : instance.getMonsters()) {
+            // Hallowing Flame's time runs down (a debuff, not damage over time: it deals nothing by itself).
+            monster.updateHallowingFlame();
+            if (monster.hasHallowingFlame()) {
+                flamed++;
+            }
             if (monster.isBleeding()) {
                 boolean wasAlive = !monster.isDead();
                 monster.updateBleed();
@@ -4133,6 +4181,206 @@ public class ZoneScene extends Scene {
                         String.valueOf(Math.max(1, Math.round(poisoned))), POISON_TEXT);
             }
         }
+        peakFlamed = Math.max(peakFlamed, flamed);
+    }
+
+    // How far beside the monster an armament appears (px, toward the player, the second one on the other side),
+    // and how close it stays to the player while it has no target. The look only.
+    private static final double ARMAMENT_GAP = 55;
+    private static final double ARMAMENT_WAIT_GAP = 70;
+    // A dead target's replacement: the nearest living monster within this distance of it (px, spec 103).
+    private static final double ARMAMENT_RETARGET_RADIUS = 400;
+
+    // After a strike's hit lands on its target (release, strikeUseOnce): Hallow Support's flame on the monster (the
+    // hit that inflicts it has already been dealt, so it does not use it up), and Holy Strike's armament.
+    private void afterStrikeHit(Monster target, SkillStats stats) {
+        if (stats.hallowingFlameMillis > 0 && !target.isDead()) {
+            target.inflictHallowingFlame(stats.hallowingFlameMillis);
+            flamesInflicted++;
+        }
+        if (stats.armamentLimit > 0) {
+            holyStrikeTarget = target;
+            summonArmament(target, stats);
+        }
+    }
+
+    // Holy Strike's hit summons a copy of the main-hand weapon next to the monster: past the limit the oldest standing
+    // one is taken away first. Its numbers are made now, once: the strike's with the minion damage change
+    // (active_skill_minion_damage_+%_final), no flame and no summon of its own. No weapon of the allowed classes: none.
+    private void summonArmament(Monster target, SkillStats stats) {
+        Item weapon = player.getEquipment().get(EquipmentSlot.MAIN_HAND);
+        if (weapon == null || weapon.getBase().getAttackTimeMillis() <= 0
+                || !GemType.HOLY_STRIKE.allowsWeaponClass(player.getWeaponClass())) {
+            return;
+        }
+        int standing = countArmaments();
+        for (int i = 0; i < armaments.size() && standing >= stats.armamentLimit; i++) {
+            if (armaments.get(i).isActive()) {
+                armaments.get(i).remove();
+                standing--;
+            }
+        }
+        SkillStats armamentStats = stats.withDamageTimes(1 + stats.armamentDamagePercent / 100);
+        armamentStats.hallowingFlameMillis = 0;
+        armamentStats.armamentLimit = 0;
+        double reach = (player.getReachUnits() + stats.armamentReachUnits) * Player.PIXELS_PER_UNIT;
+        // Beside the monster on the player's side, turned a little left or right so two don't stand on each other.
+        double dx = player.getFeetX() - target.getFeetX();
+        double dy = player.getFeetY() - target.getFeetY();
+        double length = Math.hypot(dx, dy);
+        double towardX = length > 0 ? dx / length : 0;
+        double towardY = length > 0 ? dy / length : 1;
+        double side = armamentsMade % 2 == 0 ? 1 : -1;
+        double angle = Math.atan2(towardY, towardX) + side * Math.toRadians(60);
+        armamentsMade++;
+        armaments.add(new HolyArmament(armamentsMade, weapon.getBase(), armamentStats, reach,
+                1000 / stats.usesPerSecond, GemType.HOLY_STRIKE_DURATION_MILLIS,
+                target.getFeetX() + Math.cos(angle) * ARMAMENT_GAP, target.getFeetY() + Math.sin(angle) * ARMAMENT_GAP));
+        peakArmaments = Math.max(peakArmaments, countArmaments());
+    }
+
+    // Every armament: its time runs down; a standing one walks to the target (or stays by the player without one)
+    // and attacks it when its timer is ready. Those whose fade is over are let go.
+    private void updateArmaments() {
+        if (armaments.isEmpty()) {
+            return;
+        }
+        Monster target = armamentTarget();
+        double speed = player.getSpeed();
+        for (int i = 0; i < armaments.size(); i++) {
+            HolyArmament armament = armaments.get(i);
+            armament.update();
+            if (!armament.isActive()) {
+                continue;
+            }
+            if (target == null) {
+                armament.walkToward(player.getFeetX(), player.getFeetY(), speed, ARMAMENT_WAIT_GAP);
+            } else if (!armament.reaches(target)) {
+                armament.walkToward(target.getFeetX(), target.getFeetY(), speed, ARMAMENT_GAP);
+            } else if (armament.isReady()) {
+                armament.swingAt(target);
+                armamentAttack(armament, target);
+            }
+        }
+        for (int i = armaments.size() - 1; i >= 0; i--) {
+            if (armaments.get(i).isGone()) {
+                armaments.remove(i);
+            }
+        }
+    }
+
+    // The armaments' target: the monster the player last hit with Holy Strike; if it is dead, the nearest living
+    // monster within ARMAMENT_RETARGET_RADIUS of it (it becomes the target), else none.
+    private Monster armamentTarget() {
+        if (holyStrikeTarget == null || !holyStrikeTarget.isDead()) {
+            return holyStrikeTarget;
+        }
+        Monster best = null;
+        double bestDistance = ARMAMENT_RETARGET_RADIUS;
+        for (Monster monster : instance.getMonsters()) {
+            double distance = Math.hypot(monster.getFeetX() - holyStrikeTarget.getFeetX(),
+                    monster.getFeetY() - holyStrikeTarget.getFeetY());
+            if (!monster.isDead() && distance <= bestDistance) {
+                bestDistance = distance;
+                best = monster;
+            }
+        }
+        if (best != null) {
+            holyStrikeTarget = best;
+        }
+        return best;
+    }
+
+    // One armament attack: an attack hit, rolled with the player's accuracy against the monster's evasion, then the
+    // armament's numbers through hitMonster (a kill is the player's: rewardKill).
+    private void armamentAttack(HolyArmament armament, Monster target) {
+        armamentAttacks++;
+        if (!hits(target, ATTACK_TAGS)) {
+            armamentMisses++;
+            return;
+        }
+        lastArmamentHit = armament.getStats().rollHit(damageRandom);
+        hitMonster(target, lastArmamentHit, armament.getStats());
+    }
+
+    // The player's death: every standing armament stops and fades (also a test hook: the capture scenarios start a
+    // test over with none).
+    public void removeArmaments() {
+        for (int i = 0; i < armaments.size(); i++) {
+            armaments.get(i).remove();
+        }
+    }
+
+    // Test hooks for Holy Strike's armaments: those standing now, every one still drawn (oldest first), the most
+    // standing at once since the zone began (and starting that count over), the armaments made, their attacks and
+    // misses, the last hit one rolled, and their target.
+    public int countArmaments() {
+        int standing = 0;
+        for (int i = 0; i < armaments.size(); i++) {
+            if (armaments.get(i).isActive()) {
+                standing++;
+            }
+        }
+        return standing;
+    }
+
+    public List<HolyArmament> getArmaments() {
+        return List.copyOf(armaments);
+    }
+
+    public int getPeakArmaments() {
+        return peakArmaments;
+    }
+
+    public void resetPeaks() {
+        peakArmaments = countArmaments();
+        peakFlamed = 0;
+    }
+
+    public int getArmamentsMade() {
+        return armamentsMade;
+    }
+
+    public int getArmamentAttacks() {
+        return armamentAttacks;
+    }
+
+    public int getArmamentMisses() {
+        return armamentMisses;
+    }
+
+    public Damage getLastArmamentHit() {
+        return lastArmamentHit;
+    }
+
+    public Monster getArmamentTarget() {
+        return holyStrikeTarget;
+    }
+
+    // Test hooks for Hallow Support: the extra fire the last hit gained from a flame (0: none), the flames inflicted
+    // and used up since the zone began, and the most monsters carrying one at once.
+    public double getLastHallowExtraFire() {
+        return lastHallowExtraFire;
+    }
+
+    public int getFlamesInflicted() {
+        return flamesInflicted;
+    }
+
+    public int getFlamesConsumed() {
+        return flamesConsumed;
+    }
+
+    public int getPeakFlamed() {
+        return peakFlamed;
+    }
+
+    // Test hook: one armament's hit on a monster through its own path (hit roll with the player's accuracy, then
+    // hitMonster); the hit rolled, or null on a miss.
+    public Damage armamentHitOnce(HolyArmament armament, Monster monster) {
+        int misses = armamentMisses;
+        armamentAttack(armament, monster);
+        return armamentMisses > misses ? null : lastArmamentHit;
     }
 
     // Test hooks: every poison roll of the player's hits succeeds (true), fails (false), or is rolled (null); and
@@ -4819,7 +5067,7 @@ public class ZoneScene extends Scene {
                 continue;
             }
             boolean bar = showsLifeBar(monster, hovered, boss);
-            if (!bar && !monster.isBleeding() && !monster.isTauntedByWarcry()) {
+            if (!bar && !monster.isBleeding() && !monster.isTauntedByWarcry() && !monster.hasHallowingFlame()) {
                 // Nothing to draw (and some test monsters have no standing picture to measure).
                 continue;
             }
@@ -4832,6 +5080,9 @@ public class ZoneScene extends Scene {
             }
             if (monster.isTauntedByWarcry()) {
                 hud.drawTauntMark(canvas, monster);
+            }
+            if (monster.hasHallowingFlame()) {
+                hud.drawHallowingFlameMark(canvas, monster);
             }
             camera.unpin(canvas);
         }
