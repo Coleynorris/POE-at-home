@@ -883,6 +883,7 @@ target and the same use with one fitting support linked.
   - Done so far (agent loop, 2026-12-02): spec 096-melee-splash-particle-effect, Play Melee Splash's area effect from the game's particle data.
   - Done so far (agent loop, 2026-12-02): spec 097-flamewood-infernal-bolt-effect, Play Flamewood's fire bolt effects from the game's particle data.
   - Done so far (agent loop, 2026-12-02): spec 094-vitality-aura-effect, Play Vitality's aura effect from the game's particle data.
+  - Done so far (agent loop, 2026-12-03): spec 105-double-viper-strike-effects, Play Double Strike's slashes and Viper Strike's poison strike from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
