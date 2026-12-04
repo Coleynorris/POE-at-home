@@ -885,6 +885,7 @@ target and the same use with one fitting support linked.
   - Done so far (agent loop, 2026-12-02): spec 094-vitality-aura-effect, Play Vitality's aura effect from the game's particle data.
   - Done so far (agent loop, 2026-12-03): spec 105-double-viper-strike-effects, Play Double Strike's slashes and Viper Strike's poison strike from the game's particle data.
   - Done so far (agent loop, 2026-12-03): spec 106-holy-strike-effects, Play Holy Strike's hit and its Holy Armament's summon from the game's particle data.
+  - Done so far (agent loop, 2026-12-04): spec 107-prismatic-burst-effects, Play Prismatic Burst's fire, cold and lightning bursts from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
