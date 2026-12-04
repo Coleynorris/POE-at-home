@@ -1909,6 +1909,8 @@ public final class ParticlePlayer {
         private int updates;
         // The rig's distances times this (setPathScale; 1: the rig's own).
         private double pathScale = 1;
+        // How high above the play's point its particles are born, px (setLift; 0: on it).
+        private double lift;
         // The particle drawStill lays at the head (kept: nothing made per frame).
         private final Live still = new Live();
 
@@ -1978,6 +1980,17 @@ public final class ParticlePlayer {
 
         public double getPathScale() {
             return pathScale;
+        }
+
+        // Its particles (and trail points) born `lift` px above its point, which stays on the ground: a thing that
+        // flies at its own height over the ground point it follows (Spectral Throw's weapon). Set before its first
+        // update.
+        public void setLift(double lift) {
+            this.lift = lift;
+        }
+
+        public double getLift() {
+            return lift;
         }
 
         // Shares a cap on live particles with the other plays given the same budget (set before its first update).
@@ -2173,7 +2186,7 @@ public final class ParticlePlayer {
                     TrailPoint point = new TrailPoint();
                     point.x = x;
                     point.y = y;
-                    point.up = phase.sources.get(s).height;
+                    point.up = phase.sources.get(s).height + lift;
                     points.add(0, point);
                 }
             }
@@ -2244,7 +2257,7 @@ public final class ParticlePlayer {
                 p.bornX += dirX * forward - dirY * side;
                 p.bornY += (dirY * forward + dirX * side) * FLAT;
             }
-            p.up = source.height;
+            p.up = source.height + lift;
             // lifetime_variance is seconds either way (reference F7: "lifetime 0.7 ± 0.1"), uniform (unverified);
             // a roll under one update lives one update.
             p.lifetime = Math.max(SECONDS_PER_UPDATE, source.lifetime + roll() * source.lifetimeVariance);

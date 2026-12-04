@@ -16,8 +16,9 @@ import java.util.EnumMap;
 //
 // Range, speed and the return rule are not in the dumped tables (reference F5, unverified): 500 px out, 18 px an update
 // (Burning Arrow's speed, spec 100), back at the same speed. Its look: the weapon's own item picture (ItemArt), spinning,
-// tinted a pale spectral blue with a glow, and two fainter copies trailing it; no game effect file was found for the
-// plain gem (reference F7).
+// tinted a pale spectral blue with a glow, and two fainter copies trailing it: the game's weapon is a 3D model
+// (spectral_weapon_throw.sm) not drawn here, and its effect file names no trail or overlay emitter that would stand in
+// for them (spec 112 scope 4). The effect file's own particles ride on it besides (SpectralThrowArt, SkillEffects).
 public class SpectralThrow {
     private static final int UPDATES_PER_SECOND = 60;
     public static final double SPEED = 18;
@@ -26,7 +27,7 @@ public class SpectralThrow {
     // step (18 px), so no monster is jumped over.
     public static final double HIT_RADIUS = 34;
     // The look only: the picture's longest side (world px), its glow, its turn per update (radians), and the trail.
-    private static final int PICTURE_SIZE = 84;
+    static final int PICTURE_SIZE = 84;
     private static final int GLOW_SPREAD = 6;
     private static final Color GLOW = new Color(150, 225, 255);
     private static final Color TINT = new Color(185, 235, 255);
@@ -53,6 +54,8 @@ public class SpectralThrow {
     private double turnX;
     private double turnY;
     private int turnAge = -1;
+    // The way it flies now (radians on the ground): the throw's angle going out, toward the player coming back.
+    private double heading;
     private boolean over;
     private int age;
     private double spin;
@@ -76,6 +79,7 @@ public class SpectralThrow {
         this.y = y;
         this.dirX = Math.cos(angle);
         this.dirY = Math.sin(angle);
+        this.heading = angle;
         this.outLeft = Math.max(0, Math.min(RANGE, distance));
     }
 
@@ -113,6 +117,7 @@ public class SpectralThrow {
         double dx = playerX - x;
         double dy = playerY - y;
         double distance = Math.hypot(dx, dy);
+        heading = Math.atan2(dy, dx);
         if (distance <= SPEED) {
             x = playerX;
             y = playerY;
@@ -266,5 +271,9 @@ public class SpectralThrow {
 
     public double getLift() {
         return lift;
+    }
+
+    public double getHeading() {
+        return heading;
     }
 }

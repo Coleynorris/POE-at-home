@@ -1203,6 +1203,129 @@ public class SkillEffects {
         return burstArt;
     }
 
+    // Spectral Throw (SpectralThrowArt, spec 112): one flight play per thrown weapon, started on the update the weapon
+    // leaves the hand (ZoneScene.throwWeapons) and moved to its ground point every update, out and back
+    // (updateThrowPlays), its particles born at the weapon's height; on the update the weapon vanishes at the player it
+    // stops emitting and its particles live out their life (throwFading). An impact play at a monster's feet on each
+    // hit that lands (ZoneScene.throwHit). Each weapon's play is its own: the plays share nothing. The plays started
+    // and the newest of each, for the scenarios.
+    private record ThrowPlay(SpectralThrow thrown, ParticlePlayer.Play play) {
+    }
+
+    private final SpectralThrowArt throwArt = SpectralThrowArt.get();
+    private final List<ThrowPlay> throwFlights = new ArrayList<>();
+    private final List<ParticlePlayer.Play> throwFading = new ArrayList<>();
+    private final List<ParticlePlayer.Play> throwImpacts = new ArrayList<>();
+    private ParticlePlayer.Play lastThrowFlight;
+    private ParticlePlayer.Play lastThrowImpact;
+    private int throwFlightsStarted;
+    private int throwImpactsStarted;
+
+    public ParticlePlayer.Play addThrowFlight(SpectralThrow thrown) {
+        if (!throwArt.plays(SpectralThrowArt.FLIGHT)) {
+            return null;
+        }
+        lastThrowFlight = throwArt.start(SpectralThrowArt.FLIGHT, thrown.getX(), thrown.getY(), thrown.getHeading(),
+                nextPlaySeed());
+        lastThrowFlight.setLift(thrown.getLift());
+        throwFlights.add(new ThrowPlay(thrown, lastThrowFlight));
+        throwFlightsStarted++;
+        return lastThrowFlight;
+    }
+
+    // At the feet of the monster hit, along the way the weapon flies.
+    public ParticlePlayer.Play addThrowImpact(double feetX, double feetY, double angle) {
+        if (!throwArt.plays(SpectralThrowArt.IMPACT)) {
+            return null;
+        }
+        lastThrowImpact = throwArt.start(SpectralThrowArt.IMPACT, feetX, feetY, angle, nextPlaySeed());
+        throwImpacts.add(lastThrowImpact);
+        throwImpactsStarted++;
+        return lastThrowImpact;
+    }
+
+    // After the weapons have flown this update: each flight follows its weapon's ground point; a weapon gone (back at
+    // the player, or no longer among `inFlight`: taken away without returning, as on the player's death) stops its
+    // play's emitters on this update, and its particles live out their life.
+    public void updateThrowPlays(List<SpectralThrow> inFlight) {
+        for (int i = throwFlights.size() - 1; i >= 0; i--) {
+            ThrowPlay each = throwFlights.get(i);
+            each.play().moveTo(each.thrown().getX(), each.thrown().getY());
+            if (each.thrown().isOver() || !inFlight.contains(each.thrown())) {
+                each.play().stop();
+                throwFlights.remove(i);
+                throwFading.add(each.play());
+                continue;
+            }
+            each.play().update();
+        }
+        updatePlays(throwFading);
+        updatePlays(throwImpacts);
+    }
+
+    // Every weapon in the air vanished at once (the player died): their flights stop emitting now and their particles
+    // live out their life where they are.
+    public void endThrowFlights() {
+        for (ThrowPlay each : throwFlights) {
+            each.play().stop();
+            throwFading.add(each.play());
+        }
+        throwFlights.clear();
+    }
+
+    // The area is left: the throws' effects go with it.
+    public void clearThrowPlays() {
+        throwFlights.clear();
+        throwFading.clear();
+        throwImpacts.clear();
+    }
+
+    // Test hooks: the flights of the weapons in the air (in the order thrown), the plays living out their particles,
+    // the impacts, the live particles of all, the newest of each, the plays started, the art.
+    public List<ParticlePlayer.Play> getThrowFlights() {
+        List<ParticlePlayer.Play> plays = new ArrayList<>();
+        for (ThrowPlay each : throwFlights) {
+            plays.add(each.play());
+        }
+        return plays;
+    }
+
+    public List<ParticlePlayer.Play> getThrowFading() {
+        return throwFading;
+    }
+
+    public List<ParticlePlayer.Play> getThrowImpacts() {
+        return throwImpacts;
+    }
+
+    public int countThrowParticles() {
+        int count = countParticles(throwFading) + countParticles(throwImpacts);
+        for (ThrowPlay each : throwFlights) {
+            count += each.play().countParticles();
+        }
+        return count;
+    }
+
+    public ParticlePlayer.Play getLastThrowFlight() {
+        return lastThrowFlight;
+    }
+
+    public ParticlePlayer.Play getLastThrowImpact() {
+        return lastThrowImpact;
+    }
+
+    public int getThrowFlightsStarted() {
+        return throwFlightsStarted;
+    }
+
+    public int getThrowImpactsStarted() {
+        return throwImpactsStarted;
+    }
+
+    public SpectralThrowArt getThrowArt() {
+        return throwArt;
+    }
+
     // Hallowing Flame (HallowingFlameArt, spec 108): one play per flamed monster, started on the update the flame is
     // inflicted (ZoneScene.afterStrikeHit), following its feet while the flame lasts (updateHallowingFlames); once the
     // flame is gone (its time over, used up by a hit, the monster dead or no longer in the zone) the play stops emitting
@@ -1617,7 +1740,7 @@ public class SkillEffects {
 
     // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
     private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading,
-            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading, ailmentFading);
+            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading, ailmentFading, throwFading, throwImpacts);
 
     // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
     private void drawStrikePlays(Canvas canvas, boolean onGround) {
@@ -1633,6 +1756,9 @@ public class SkillEffects {
             each.play().draw(canvas, onGround);
         }
         for (HallowPlay each : hallowPlays) {
+            each.play().draw(canvas, onGround);
+        }
+        for (ThrowPlay each : throwFlights) {
             each.play().draw(canvas, onGround);
         }
         // The bleeding, poisoned and ignited looks (specs 109, 111).

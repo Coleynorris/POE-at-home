@@ -1,0 +1,468 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill spectral_throw
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/spectral_weapon_throw/rig.ao
+from metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao
+note T:grantedeffects r2881 SpectralThrow ActiveSkill=spectral_throw -> T:activeskills r367 spectral_throw (ActionType ThrownWeaponProjectile, GrantedEffect ThrownWeapon, SkillTotemId row 24)
+note flight: T:projectiles r94 Metadata/Projectiles/ThrownWeapon AOFiles = metadata/effects/spells/spectral_weapon_throw/rig.ao, LoopAnimationIds 1h_axe_throw; tied to the gem by the name ThrownWeapon (activeskills r367 GrantedEffect) only, no key (UNVERIFIED)
+note impact: T:miscanimated r271 ThrownWeaponMeleeImpact AOFile = metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao; tied to the gem by the name ThrownWeapon only (UNVERIFIED)
+note not used: metadata/effects/spells/spectral_spinning_weapon/rig.ao is T:miscanimated r1865 SpectralSpinningWeaponAttach, the skill T:activeskills r1220 spectral_spinning_weapon / T:grantedeffects r9217 SpectralSpinningWeapon, another skill
+visited ao metadata/effects/spells/spectral_weapon_throw/rig.ao
+visited ao metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao
+visited pet metadata/particles/spectral_weapon_throw/weapon_throw_small_mid.pet
+visited pet metadata/effects/spells/spectral_weapon_throw/pet/wind_blast.pet
+visited mat art/particles/distortion/caustics.mat
+visited mat art/particles/spectral_hammer/hammer_cast/blink_spiral.mat
+visited mat art/particles/spectral_weapon_throw/light_gradient.mat
+visited mat art/particles/spectral_weapon_throw/wind_gust.mat
+visited mat art/particles/spectral_weapon_throw/wind_gust_detail.mat
+count emitters 5
+count trails 0
+count raw 51
+count mesh 3
+count distortion 1
+count unknown_curve 2
+count epk_unread 0
+count textures_named 4
+count textures_found 4
+
+emitter
+source metadata/particles/spectral_weapon_throw/weapon_throw_small_mid.pet
+index 0
+material Art/particles/spectral_weapon_throw/light_gradient.mat
+texture light_gradient.png
+texture_game Art/particles/spectral_weapon_throw/light_gradient.dds
+graph BasicColour
+graph Ambient
+graph DarkenTex
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Random
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.4
+emitter_duration_max 1
+infinite 1
+rate 0 12.1739 Linear
+rate 0.166667 12.1739 Linear
+rate 0.333333 12.1739 Linear
+rate 0.5 12.1739 Linear
+rate 0.666667 12.1739 Linear
+rate 0.833333 12.1739 Linear
+rate 1 12.1739 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 1.30435 Linear
+speed 0.166667 1.30435 Linear
+speed 0.333333 1.30435 Linear
+speed 0.5 1.30435 Linear
+speed 0.666667 1.30435 Linear
+speed 0.833333 1.30435 Linear
+speed 1 1.30435 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 0.166667 0 Linear
+speed_up 0.333333 0 Linear
+speed_up 0.5 0 Linear
+speed_up 0.666667 0 Linear
+speed_up 0.833333 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 205.243 Linear
+size 0.166667 205.243 Linear
+size 0.333333 205.243 Linear
+size 0.5 205.243 Linear
+size 0.666667 205.243 Linear
+size 0.833333 205.243 Linear
+size 1 205.243 Linear
+size_variance 54.4246
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 0.333333 1 1 1 Linear
+colour 0.670352 1 1 1 Linear
+colour 1 1 1 1 Linear
+alpha 0 0 Linear
+alpha 0.166667 0.0076758 Linear
+alpha 0.333333 0.0194729 Linear
+alpha 0.670352 0.00588059 Linear
+alpha 1 0 Linear
+start 0 1h_axe_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 1h_claw_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 1h_dagger_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 1h_mace_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 1h_sword_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 2h_axe_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 2h_mace_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 2h_staff_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+start 0 2h_sword_throw mid metadata/effects/spells/spectral_weapon_throw/rig.ao
+bone mid weapon_spin up_particles
+end
+emitter
+source metadata/effects/spells/spectral_weapon_throw/pet/wind_blast.pet
+index 0
+material Art/particles/spectral_weapon_throw/wind_gust_detail.mat
+texture noise_cell_painted_01_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_cell_painted_01_Uncompressed.dds
+graph Basic_Slash
+graph Data_LuminanceFromAlpha
+graph UV_CTRLs
+graph VTX_U_Mask
+graph VTX_V_Mask
+graph AddGrittyness_Albedo
+graph RemapColor_HDR
+graph DisableZWrites
+graph Multiply_Alpha_PreLight
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock FixedLocal
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0.54
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw instance_rotation_offset_min 0 90 0
+raw instance_rotation_offset_max 0 90 0
+raw instance_position_offset_min -20 0 0
+raw instance_position_offset_max 20 0 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.5
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.182035 Linear
+size 1 0.403264 Flat
+size_variance 0.02
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Flat
+alpha 0 1 Linear
+alpha 1 0.0975941 Flat
+start 0 animate midline metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao
+bone midline aux_mid aux_mid_fwdpt
+end
+emitter
+source metadata/effects/spells/spectral_weapon_throw/pet/wind_blast.pet
+index 1
+material Art/particles/distortion/caustics.mat
+texture caustics.png
+texture_game Art/particles/distortion/caustics.dds
+graph BasicColour
+graph Shimmer
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/mid_sphere.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock Random
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 1
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 7 Linear
+emit_scale 1 7 Linear
+spread 0 1 Linear
+spread 1 1 Linear
+lifetime 0.25
+emitter_duration_max 0.01
+infinite 0
+rate 0 10 Linear
+rate 1 10 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.0495629 Linear
+size 1 0.161248 Smooth
+size_variance 0
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.01
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 0.391355 Linear
+alpha 1 0 Smooth
+start 0 animate midline metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao
+bone midline aux_mid aux_mid_fwdpt
+end
+emitter
+source metadata/effects/spells/spectral_weapon_throw/pet/wind_blast.pet
+index 2
+material Art/particles/Spectral_Hammer/hammer_cast/blink_spiral.mat
+texture blink_spiral_dxt5.png
+texture_game Art/particles/Spectral_Hammer/hammer_cast/blink_spiral_DXT5.dds
+graph BasicColour
+graph Ambient
+graph DarkenTex
+graph HDR
+graph ForceCorrectLighting
+type PointEmitter
+frames 1 1
+raw blend_mode Additive
+rotation_lock Velocity
+stretch 0 1 Linear
+stretch 0.166667 1 Linear
+stretch 0.333333 1 Linear
+stretch 0.5 1 Linear
+stretch 0.666667 1 Linear
+stretch 0.833333 1 Linear
+stretch 1 1 Linear
+stretch_variance 0
+face YZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 1
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.29
+flip_x 1
+flip_y 1
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.3
+emitter_duration_max 0.1
+infinite 0
+rate 0 20.8696 Linear
+rate 1 20.8696 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0.676157 Linear
+speed 1 0.676157 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 86.5601 Linear
+size 0.512354 176.026 Linear
+size 1 236.94 Linear
+size_variance 0
+rotation_speed 0 8.80244 Linear
+rotation_speed 0.166667 8.80244 Linear
+rotation_speed 0.333333 8.80244 Linear
+rotation_speed 0.5 8.80244 Linear
+rotation_speed 0.666667 8.80244 Linear
+rotation_speed 0.833333 8.80244 Linear
+rotation_speed 1 8.80244 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 0 Linear
+alpha 0.166667 0.806351 Linear
+alpha 1 0 Smooth
+start 0 animate midline metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao
+bone midline aux_mid aux_mid_fwdpt
+end
+emitter
+source metadata/effects/spells/spectral_weapon_throw/pet/wind_blast.pet
+index 3
+material Art/particles/spectral_weapon_throw/wind_gust.mat
+texture noise_cell_painted_01_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_cell_painted_01_Uncompressed.dds
+graph Basic_Slash
+graph Data_LuminanceFromAlpha
+graph UV_CTRLs
+graph UV_Rotate
+graph VTX_U_Mask
+graph VTX_V_Mask
+graph RemapColor_HDR
+graph Multiply_Alpha_PreLight
+graph DisableZWrites
+graph Ambient
+unread mesh emitter: drawn on a 3D mesh, not a flat picture
+type PointEmitter
+mesh Art/Models/Effects/template_models/normalized_prtcls/cleaveGeo01.fmt
+frames 1 1
+raw blend_mode AlphaBlend
+rotation_lock FixedLocal
+stretch 0 1 Linear
+stretch 1 1 Linear
+stretch_variance 0.54
+face XZLock
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw lock_mode 111111111
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+raw instance_rotation_offset_min 0 90 0
+raw instance_rotation_offset_max 0 90 0
+raw instance_position_offset_min -20 0 0
+raw instance_position_offset_max 20 0 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0.2
+flip_x 0
+flip_y 0
+raw flip_mode Rotate
+raw emit_interval 1 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 0 Linear
+spread 1 0 Linear
+lifetime 0.75
+emitter_duration_max 0.001
+infinite 0
+rate 0 832.66 Linear
+rate 1 832.66 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Essential
+speed 0 0 Linear
+speed 1 0 Linear
+speed_variance 0
+speed_up 0 0 Linear
+speed_up 1 0 Linear
+speed_up_variance 0
+size 0 0.122035 Linear
+size 1 0.343264 Smooth
+size_variance 0.06
+rotation_speed 0 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.001
+colour 0 1 1 1 Linear
+colour 1 1 1 1 Smooth
+alpha 0 1 Linear
+alpha 1 0.0975941 Smooth
+start 0 animate midline metadata/effects/spells/spectral_weapon_throw/spectralweaponthrow_impact.ao
+bone midline aux_mid aux_mid_fwdpt
+end

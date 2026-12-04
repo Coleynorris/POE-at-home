@@ -50,7 +50,7 @@ public class ZoneScene extends Scene {
     private static final double UPDATES_PER_SECOND = 60;
     // Fraction of a spell's animation at which it is released.
     private static final double CAST_MOMENT = 0.55;
-    private static final double PROJECTILE_SPREAD_DEGREES = 12;
+    static final double PROJECTILE_SPREAD_DEGREES = 12;
     // Ground Slam: a wedge in front of the player, this long at gem level 1 (the project's
     // value: the game's base radius is not in its tables); each level's extra radius
     // (active_skill_base_radius_+) adds Player.PIXELS_PER_UNIT per unit.
@@ -751,6 +751,7 @@ public class ZoneScene extends Scene {
         // Spectral Throw's weapons in flight and Prismatic Burst's effects end with the area; the burst's cooldown is
         // the zone's own (neither is saved).
         thrownWeapons.clear();
+        effects.clearThrowPlays();
         effects.clearBurstPlays();
         effects.clearHallowingFlames();
         effects.clearAilments();
@@ -839,6 +840,8 @@ public class ZoneScene extends Scene {
         // Spectral Throw's weapons fly out and back, hitting what they touch; then Prismatic Burst's effects take their
         // update, those its bursts placed on this update included (spec 107).
         updateThrownWeapons();
+        // Their effect follows them, the impacts of this update's hits included (spec 112).
+        effects.updateThrowPlays(thrownWeapons);
         effects.updateBurstPlays();
         updatePortalCast();
         endStage(0);
@@ -1628,6 +1631,8 @@ public class ZoneScene extends Scene {
         player.removeTotems();
         removeArmaments();
         thrownWeapons.clear();
+        // Their effect stops with them (spec 112); what it spawned fades out.
+        effects.endThrowFlights();
         talkTarget = null;
         containerTarget = null;
         portalTarget = null;
@@ -4500,8 +4505,11 @@ public class ZoneScene extends Scene {
         for (int i = 0; i < stats.projectiles; i++) {
             double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
             throwsMade++;
-            thrownWeapons.add(new SpectralThrow(throwsMade, weapon.getBase(), stats, player.getFeetX(), player.getFeetY(),
-                    angle + offset, distance, player.getThrowReleaseLift()));
+            SpectralThrow thrown = new SpectralThrow(throwsMade, weapon.getBase(), stats, player.getFeetX(),
+                    player.getFeetY(), angle + offset, distance, player.getThrowReleaseLift());
+            thrownWeapons.add(thrown);
+            // Its effect (spec 112): the look only, riding on it until it vanishes (no actor, no collision).
+            effects.addThrowFlight(thrown);
         }
         peakThrown = Math.max(peakThrown, thrownWeapons.size());
     }
@@ -4533,6 +4541,8 @@ public class ZoneScene extends Scene {
         if (hits(monster, ATTACK_TAGS)) {
             hit = thrown.getStats().rollHit(damageRandom);
             hitMonster(monster, hit, thrown.getStats());
+            // The impact's effect at its feet (spec 112), only for a hit that lands.
+            effects.addThrowImpact(monster.getFeetX(), monster.getFeetY(), thrown.getHeading());
         }
         keepLast(throwHits, new ThrowHit(thrown.getId(), monster, updateCount, thrown.getAge(), thrown.isReturning(), hit));
     }
