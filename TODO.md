@@ -890,6 +890,7 @@ target and the same use with one fitting support linked.
   - Done so far (agent loop, 2026-12-04): spec 109-bleed-poison-ailment-effects, Play the bleeding and poisoned looks on a monster from the game's particle data.
   - Done so far (agent loop, 2026-12-04): spec 110-arcane-surge-buff-effect, Play Arcane Surge's buff effect on the player from the game's particle data.
   - Done so far (agent loop, 2026-12-04): spec 111-ignited-ailment-effect, Play the burning look on an ignited monster from the game's particle data.
+  - Done so far (agent loop, 2026-12-04): spec 112-spectral-throw-effect, Play Spectral Throw's weapon trail, wind and impact from the game's particle data.
 
 ### Phase G — Screens and HUD parts the player sees in Act 1
 
