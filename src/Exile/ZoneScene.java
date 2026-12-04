@@ -746,6 +746,7 @@ public class ZoneScene extends Scene {
         // kept or saved).
         player.removeTotems();
         armaments.clear();
+        effects.clearArmamentPlays();
         holyStrikeTarget = null;
         // Spectral Throw's weapons in flight and Prismatic Burst's flashes end with the area; the burst's cooldown is
         // the zone's own (neither is saved).
@@ -875,6 +876,8 @@ public class ZoneScene extends Scene {
         }
         // Holy Strike's armaments walk to their target and attack it (after the monsters have moved).
         updateArmaments();
+        // Their effect follows them, and stops once one has faded (spec 106).
+        effects.updateArmamentPlays();
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
         // Viper Strike's poison orbs (spec 105): after the poison has ticked, so an orb ends on its poison's last update.
@@ -3388,6 +3391,12 @@ public class ZoneScene extends Scene {
                     if (lastHitPoisoned) {
                         effects.addViperOrb(target, blow);
                     }
+                } else if (skill.getType() == GemType.HOLY_STRIKE
+                        && GemType.HOLY_STRIKE.allowsWeaponClass(player.getWeaponClass())) {
+                    // The game's strike (HolyStrikeArt, spec 106): its trails swept along the swing that just ended,
+                    // from her feet to the struck monster's, over the attack's updates so far.
+                    effects.addHolyStrikeHit(player.getFeetX(), player.getFeetY(), target.getFeetX(), target.getFeetY(),
+                            blow, player.getStateUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
                 }
                 if (skill.getType() == GemType.HEAVY_STRIKE) {
                     // The game's hit on the body (HeavyStrikeArt, spec 082), the blow going from the player.
@@ -4302,9 +4311,12 @@ public class ZoneScene extends Scene {
         double side = armamentsMade % 2 == 0 ? 1 : -1;
         double angle = Math.atan2(towardY, towardX) + side * Math.toRadians(60);
         armamentsMade++;
-        armaments.add(new HolyArmament(armamentsMade, weapon.getBase(), armamentStats, reach,
+        HolyArmament armament = new HolyArmament(armamentsMade, weapon.getBase(), armamentStats, reach,
                 1000 / stats.usesPerSecond, GemType.HOLY_STRIKE_DURATION_MILLIS,
-                target.getFeetX() + Math.cos(angle) * ARMAMENT_GAP, target.getFeetY() + Math.sin(angle) * ARMAMENT_GAP));
+                target.getFeetX() + Math.cos(angle) * ARMAMENT_GAP, target.getFeetY() + Math.sin(angle) * ARMAMENT_GAP);
+        armaments.add(armament);
+        // The game's summon and standing effects on it (HolyStrikeArt, spec 106).
+        effects.addArmamentSummon(armament);
         peakArmaments = Math.max(peakArmaments, countArmaments());
     }
 

@@ -134,6 +134,73 @@ public final class GameMaterial {
         return out;
     }
 
+    // A curve a graph instance of the material sets (`Wind Velocity`, `Over-Life Multiplier`): its key points as
+    // {time, value, 1 when `Smooth`}, in the file's order, or null when it has none. A curve of one channel is kept
+    // under that channel's name (Scale_OverLife's `A`): read from there.
+    public double[][] points(String graph, String parameterName) {
+        Map<String, Object> parameter = parameter(graph, parameterName);
+        if (parameter != null && !(parameter.get("points") instanceof List<?>) && parameter.size() == 1
+                && parameter.values().iterator().next() instanceof Map<?, ?> channel) {
+            parameter = cast(channel);
+        }
+        if (parameter == null || !(parameter.get("points") instanceof List<?>)) {
+            return null;
+        }
+        List<Object> keys = list(parameter.get("points"));
+        double[][] out = new double[keys.size()][];
+        for (int i = 0; i < out.length; i++) {
+            Map<String, Object> key = cast((Map<?, ?>) keys.get(i));
+            out[i] = new double[]{key.get("time") instanceof Double t ? t : 0, key.get("value") instanceof Double v ? v : 0,
+                    "Smooth".equals(key.get("type")) ? 1 : 0};
+        }
+        return out;
+    }
+
+    // A colour curve a graph instance sets as one curve per channel (Channel_LookUpColor's `Color Look Up RGB`: R, G
+    // and B), read at `time` (straight between its keys), or null when it has none.
+    public double[] colourAt(String graph, String parameterName, double time) {
+        Map<String, Object> parameter = parameter(graph, parameterName);
+        if (parameter == null) {
+            return null;
+        }
+        double[] out = new double[3];
+        String[] channels = {"R", "G", "B"};
+        for (int c = 0; c < 3; c++) {
+            if (!(parameter.get(channels[c]) instanceof Map<?, ?> channel)) {
+                return null;
+            }
+            List<Object> keys = list(channel.get("points"));
+            double value = 0;
+            for (int i = 0; i < keys.size(); i++) {
+                Map<String, Object> key = cast((Map<?, ?>) keys.get(i));
+                double t = key.get("time") instanceof Double d ? d : 0;
+                double v = key.get("value") instanceof Double d ? d : 0;
+                if (i == 0 || t <= time) {
+                    value = v;
+                }
+                if (i > 0 && t > time) {
+                    Map<String, Object> before = cast((Map<?, ?>) keys.get(i - 1));
+                    double t0 = before.get("time") instanceof Double d ? d : 0;
+                    double v0 = before.get("value") instanceof Double d ? d : 0;
+                    value = time <= t0 ? v0 : v0 + (v - v0) * (time - t0) / (t - t0);
+                    break;
+                }
+            }
+            out[c] = value;
+        }
+        return out;
+    }
+
+    // The `variance` a curve parameter states (0 when none).
+    public double variance(String graph, String parameterName) {
+        Map<String, Object> parameter = parameter(graph, parameterName);
+        if (parameter != null && !parameter.containsKey("variance") && parameter.size() == 1
+                && parameter.values().iterator().next() instanceof Map<?, ?> channel) {
+            parameter = cast(channel);
+        }
+        return parameter != null && parameter.get("variance") instanceof Double v ? v : 0;
+    }
+
     // The flip-book grid a graph instance of the material sets (its `Number of Frames X & Y` parameter, such as
     // Basic_FlipbookSmoke's `03. Number of Frames X & Y`): {columns, rows}, or null. The grid of a picture the
     // material's graph cuts into frames itself, where the particle file says `frames 1 1`.

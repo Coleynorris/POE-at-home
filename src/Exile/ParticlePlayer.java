@@ -775,8 +775,8 @@ public final class ParticlePlayer {
         private final String rotationLock;
         // A trail's `size` is a share of the span between the two bones of its bone group (TRAIL_SPAN); a trail on
         // one bone (Molten Strike's chunk trail: `bone midpt jnt_moltenChunk`) has no span, its size is read as
-        // world units (span 1, unverified).
-        private final double span;
+        // world units (span 1, unverified). A skill that reads the span from its own rig sets it (setSpan).
+        private double span;
         private final double lifetime;
         private final double lifetimeVariance;
         private final double duration;
@@ -789,11 +789,14 @@ public final class ParticlePlayer {
         private final ParticleFile.Curve speed;
         private final ParticleFile.Curve speedUp;
         private final ParticleFile.Curve gravity;
-        private final ParticleFile.Curve size;
+        // A trail's size and alpha may be replaced by its material's curves along the trail (setTrailShape).
+        private ParticleFile.Curve size;
         private final ParticleFile.Curve rotationSpeed;
         private final ParticleFile.Curve stretch;
         private final ParticleFile.Curve colour;
-        private final ParticleFile.Curve alpha;
+        private ParticleFile.Curve alpha;
+        // A trail's alpha across its width (0 one edge, 1 the other; null: even), from its material (setTrailShape).
+        private ParticleFile.Curve across;
         private final ParticleFile.Curve opacity;
         private final ParticleFile.Curve emitAlpha;
         private final ParticleFile.Curve emitScale;
@@ -1204,6 +1207,10 @@ public final class ParticlePlayer {
                         double bright = Math.max(r, Math.max(g, b));
                         a *= smoothStep ? bright * bright * (3 - 2 * bright) : bright;
                     }
+                    if (across != null) {
+                        // A trail's picture is laid with its height across the strip (drawTrails).
+                        a *= Math.max(0, Math.min(1, across.at((y + 0.5) / heightPx)));
+                    }
                     if (lut != null) {
                         // The LUT graph looks the picture up along its lookup picture (left 0, right 1; along the
                         // row that holds the ramp: the most opaque one) by its alpha, the channel that holds the
@@ -1257,6 +1264,29 @@ public final class ParticlePlayer {
         // A trail's span (world units its `size` is multiplied by): TRAIL_SPAN, or 1 on one bone.
         public double getSpan() {
             return span;
+        }
+
+        // The span between its two bones as the effect's own rig gives it (world units), in place of TRAIL_SPAN.
+        public void setSpan(double span) {
+            this.span = span;
+        }
+
+        // A trail's shape as its material's graphs give it, for a file whose own curves are flat: its width (x the
+        // file's size) and alpha along the trail, head to tail (null: the file's), and its alpha across its width
+        // (null: even). Its pictures are prepared again (at loading).
+        public void setTrailShape(ParticleFile.Curve width, ParticleFile.Curve alongAlpha,
+                                  ParticleFile.Curve acrossAlpha) {
+            if (!trail) {
+                return;
+            }
+            if (width != null) {
+                size = width;
+            }
+            if (alongAlpha != null) {
+                alpha = alongAlpha;
+            }
+            across = acrossAlpha;
+            prepare();
         }
 
         public double getLifetimeVariance() {
@@ -1394,6 +1424,14 @@ public final class ParticlePlayer {
         // Particles per second at the emitter's start.
         public double getRate() {
             return rate.at(0);
+        }
+
+        public ParticleFile.Curve getAlpha() {
+            return alpha;
+        }
+
+        public ParticleFile.Curve getAcross() {
+            return across;
         }
 
         public ParticleFile.Curve getSize() {
@@ -1795,6 +1833,31 @@ public final class ParticlePlayer {
             }
             this.x = x;
             this.y = y;
+        }
+
+        // The head came straight from (fromX, fromY) to the play's point over the last `seconds` (a swing that ends
+        // as the play starts): each trail gets the points it would have taken on the way, one per update, aged by
+        // how long ago the head passed there (those past their lifetime are not added). Call once, before the
+        // first update; made once, not per frame.
+        public void sweep(double fromX, double fromY, double seconds) {
+            int steps = (int) Math.round(seconds / SECONDS_PER_UPDATE);
+            for (int s = 0; s < phase.sources.size(); s++) {
+                List<TrailPoint> points = trails.get(s);
+                Source source = phase.sources.get(s);
+                for (int k = 1; points != null && k <= steps; k++) {
+                    double ago = k * SECONDS_PER_UPDATE;
+                    if (ago >= source.lifetime) {
+                        break;
+                    }
+                    double share = (double) k / steps;
+                    TrailPoint point = new TrailPoint();
+                    point.x = x + (fromX - x) * share;
+                    point.y = y + (fromY - y) * share;
+                    point.up = source.height;
+                    point.age = ago;
+                    points.add(point);
+                }
+            }
         }
 
         // Scales the rig's distances of the sources placed on it (Source.setPath): where on the rig they are born,

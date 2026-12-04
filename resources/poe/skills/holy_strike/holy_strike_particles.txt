@@ -1,0 +1,226 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill holy_strike
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/holy_strike/holystrike_onehand.ao
+from metadata/effects/spells/holy_strike/holy_mace.ao
+from metadata/effects/spells/holy_strike/holy_mace_refresh.ao
+note holystrike_onehand.ao: T:grantedeffects r11443 HolyStrike names no effect file (Animation Melee, active skill holy_strike); the one-hand file is picked by the slot's name (unverified): the Driftwood Sceptre is a one-hand weapon
+note holy_mace.ao: T:miscanimated r7995 HolyStrikeWeaponSubstitute (EffectCategory 4), the armament's weapon by the row's name (unverified)
+note holy_mace_refresh.ao: T:miscanimated r7994 HolyStrikeRefresh, when it plays is unverified
+visited ao metadata/effects/spells/holy_strike/holystrike_onehand.ao
+visited ao metadata/effects/spells/holy_strike/holy_mace.ao
+visited ao metadata/effects/spells/holy_strike/holy_mace_refresh.ao
+visited trl metadata/effects/spells/holy_hammers/fx/holy_trail.trl
+visited pet metadata/effects/spells/holy_strike/fx/mace_fadein.pet
+visited mat metadata/effects/spells/holy_hammers/mat/holy_trail/blur_trail_01_r.mat
+visited mat metadata/effects/spells/holy_hammers/mat/holy_trail/holy_lightning_trail_01.mat
+visited mat metadata/effects/spells/holy_hammers/mat/holy_trail/holy_trail_01.mat
+count emitters 0
+count trails 3
+count raw 103
+count mesh 0
+count distortion 0
+count unknown_curve 0
+count epk_unread 0
+count textures_named 2
+count textures_found 2
+
+trail
+source metadata/effects/spells/holy_hammers/fx/holy_trail.trl
+index 0
+material Metadata/Effects/Spells/holy_hammers/mat/holy_trail/holy_trail_01.mat
+texture noise_caustic_011_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_caustic_011_Uncompressed.dds
+graph TRAIL_UVSelect
+graph BasicColour
+graph ForceAlpha
+graph LuminanceAlpha
+graph Alpha_Multiply
+graph ALPHA_TrailPhase_Mask
+graph ALPHA_TrailWidth_Mask
+graph DisableZWrites
+graph renderOrder_02
+graph VTX_TrailPhase_Scale
+graph DarkenTex_PreLight
+graph DisableLighting
+graph ALPHA_TrailGradient_Mask
+graph ChannelToChannel
+graph Channel_LookUpColor
+graph HDR
+graph ALPHA_EmitAlpha
+type Trail
+raw allow_short_teleports 0
+raw bounding_box 1500
+raw color_a 2 0 1 Linear 1 1 Linear
+raw color_b 2 0 1 Linear 1 1 Linear
+raw color_g 2 0 1 Linear 1 1 Linear
+raw color_r 2 0 1 Linear 1 1 Linear
+raw culling_priority Gameplay
+raw duration_length_ratio 1
+raw emit_color_a 2 0 1 Linear 1 1 Linear
+raw emit_color_b 2 0 1 Linear 1 1 Linear
+raw emit_color_g 2 0 1 Linear 1 1 Linear
+raw emit_color_r 2 0 1 Linear 1 1 Linear
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw has_bounding_box 1
+raw legacy_light 0
+locked_to_parent 0
+raw max_segment_length 40
+raw randomness_frequency 0.1
+raw reset_on_teleport 0
+raw rotation_offset 0 0 0 0 0 0
+raw scale 2 0 1 Linear 1 1 Linear
+lifetime 0.75
+raw segment_duration_variance 0
+raw spline_strength 1
+texture_stretch 1
+raw trail_length 1000
+raw trail_length_variance 0
+raw u_spline 1
+raw u_tessellation 1
+uv_mode 3
+raw v_spline 1
+raw v_tessellation 1
+raw velocity_model_x 2 0 0 Linear 1 0 Linear
+raw velocity_model_y 2 0 0 Linear 1 0 Linear
+raw velocity_model_z 2 0 0 Linear 1 0 Linear
+raw velocity_world_x 2 0 0 Linear 1 0 Linear
+raw velocity_world_y 2 0 0 Linear 1 0 Linear
+raw velocity_world_z 2 0 0 Linear 1 0 Linear
+start 0 animate oneh_sword metadata/effects/spells/holy_strike/holystrike_onehand.ao
+bone oneh_sword aux_onehand_sword aux_slash_onehand02
+end
+trail
+source metadata/effects/spells/holy_hammers/fx/holy_trail.trl
+index 1
+material Metadata/Effects/Spells/holy_hammers/mat/holy_trail/holy_lightning_trail_01.mat
+texture strike02_4x1_1024_dxt5.png
+texture_game Art/particles/FXLib/lightning/strike02_4x1_1024_DXT5.dds
+graph TRAIL_UVSelect
+graph BasicColourLod
+graph ForceAlpha
+graph LuminanceAlpha
+graph Alpha_Multiply
+graph ALPHA_TrailPhase_Mask
+graph ALPHA_TrailWidth_Mask
+graph DisableZWrites
+graph renderOrder_01
+graph VTX_TrailPhase_Scale
+graph DarkenTex_PreLight
+graph DisableLighting
+graph ALPHA_TrailGradient_Mask
+graph ChannelToChannel
+graph Channel_LookUpColor
+graph IndirectLightMult
+graph VTX_CurlNoise
+graph ALPHA_TrailGradient_Mask
+graph HDR
+graph ALPHA_EmitAlpha
+type Trail
+raw allow_short_teleports 0
+raw bounding_box 1500
+raw color_a 2 0 1 Linear 1 1 Linear
+raw color_b 2 0 1 Linear 1 1 Linear
+raw color_g 2 0 1 Linear 1 1 Linear
+raw color_r 2 0 1 Linear 1 1 Linear
+raw culling_priority Gameplay
+raw duration_length_ratio 1
+raw emit_color_a 2 0 1 Linear 1 1 Linear
+raw emit_color_b 2 0 1 Linear 1 1 Linear
+raw emit_color_g 2 0 1 Linear 1 1 Linear
+raw emit_color_r 2 0 1 Linear 1 1 Linear
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw has_bounding_box 1
+raw legacy_light 0
+locked_to_parent 0
+raw max_segment_length 40
+raw randomness_frequency 0.1
+raw reset_on_teleport 0
+raw rotation_offset 0 0 0 0 0 0
+raw scale 2 0 1 Linear 1 1 Linear
+lifetime 0.75
+raw segment_duration_variance 0
+raw spline_strength 1
+texture_stretch 1
+raw trail_length 1550
+raw trail_length_variance 0
+raw u_spline 1
+raw u_tessellation 1
+raw update_speed_multiplier_on_death 2.5
+uv_mode 3
+raw v_spline 1
+raw v_tessellation 1
+raw velocity_model_x 2 0 0 Linear 1 0 Linear
+raw velocity_model_y 2 0 0 Linear 1 0 Linear
+raw velocity_model_z 2 0 0 Linear 1 0 Linear
+raw velocity_world_x 2 0 0 Linear 1 0 Linear
+raw velocity_world_y 2 0 0 Linear 1 0 Linear
+raw velocity_world_z 2 0 0 Linear 1 0 Linear
+start 0 animate oneh_sword metadata/effects/spells/holy_strike/holystrike_onehand.ao
+bone oneh_sword aux_onehand_sword aux_slash_onehand02
+end
+trail
+source metadata/effects/spells/holy_hammers/fx/holy_trail.trl
+index 2
+material Metadata/Effects/Spells/holy_hammers/mat/holy_trail/blur_trail_01_R.mat
+texture noise_caustic_011_uncompressed.png
+texture_game Art/particles/FXLib/tileables/noise_caustic_011_Uncompressed.dds
+graph TRAIL_UVSelect
+graph BasicColour
+graph ForceAlpha
+graph LuminanceAlpha
+graph Alpha_Multiply
+graph ALPHA_TrailPhase_Mask
+graph ALPHA_TrailWidth_Mask
+graph MASK_TextureStatic
+graph DisableZWrites
+graph renderOrder_01
+graph VTX_TrailPhase_Scale
+graph ALPHA_TrailGradient_Mask
+graph POSTFX_TrailPhase_Blur
+graph ALPHA_EmitAlpha
+type Trail
+raw allow_short_teleports 0
+raw bounding_box 1500
+raw color_a 2 0 1 Linear 1 1 Linear
+raw color_b 2 0 1 Linear 1 1 Linear
+raw color_g 2 0 1 Linear 1 1 Linear
+raw color_r 2 0 1 Linear 1 1 Linear
+raw culling_priority Gameplay
+raw duration_length_ratio 1
+raw emit_color_a 2 0 1 Linear 1 1 Linear
+raw emit_color_b 2 0 1 Linear 1 1 Linear
+raw emit_color_g 2 0 1 Linear 1 1 Linear
+raw emit_color_r 2 0 1 Linear 1 1 Linear
+raw emit_scale 2 0 1 Linear 1 1 Linear
+raw has_bounding_box 1
+raw legacy_light 0
+locked_to_parent 0
+raw max_segment_length 40
+raw randomness_frequency 0.1
+raw reset_on_teleport 0
+raw rotation_offset 0 0 0 0 0 0
+raw scale 2 0 1 Linear 1 1 Linear
+lifetime 0.75
+raw segment_duration_variance 0
+raw spline_strength 1
+texture_stretch 1
+raw trail_length 1500
+raw trail_length_variance 0
+raw u_spline 1
+raw u_tessellation 1
+raw update_speed_multiplier_on_death 2.5
+uv_mode 3
+raw v_tessellation 0
+raw velocity_model_x 2 0 0 Linear 1 0 Linear
+raw velocity_model_y 2 0 0 Linear 1 0 Linear
+raw velocity_model_z 2 0 0 Linear 1 0 Linear
+raw velocity_world_x 2 0 0 Linear 1 0 Linear
+raw velocity_world_y 2 0 0 Linear 1 0 Linear
+raw velocity_world_z 2 0 0 Linear 1 0 Linear
+start 0 animate oneh_sword metadata/effects/spells/holy_strike/holystrike_onehand.ao
+bone oneh_sword aux_onehand_sword aux_slash_onehand02
+end

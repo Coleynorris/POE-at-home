@@ -106,6 +106,15 @@ public final class ParticleFile {
             smooth.add(at, eased);
         }
 
+        // A curve of one value from key points {time, value, 1 when eased} (a material's curve, GameMaterial.points).
+        public static Curve of(double[][] keys) {
+            Curve curve = new Curve();
+            for (double[] key : keys) {
+                curve.add(key[0], new double[]{key[1]}, key.length > 2 && key[2] != 0);
+            }
+            return curve;
+        }
+
         // A curve of one value (or one colour) that does not change.
         public static Curve constant(double... values) {
             Curve flat = new Curve();
@@ -598,6 +607,16 @@ public final class ParticleFile {
             }
         } catch (IOException e) {
             throw new IllegalStateException("Unable to read particle file: " + path, e);
+        }
+        return file;
+    }
+
+    // Reads lines in the same format made by another reader (GpuEmitterReader's blocks of a .pet's GPU emitters),
+    // named `path` in the notes.
+    public static ParticleFile parse(String path, List<String> text) {
+        ParticleFile file = new ParticleFile(path);
+        for (String line : text) {
+            file.read(line);
         }
         return file;
     }

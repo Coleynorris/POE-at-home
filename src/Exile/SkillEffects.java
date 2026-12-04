@@ -946,6 +946,194 @@ public class SkillEffects {
         return viperArt;
     }
 
+    // Holy Strike (HolyStrikeArt, spec 106): the strike's trails along the swing, drawn from the update its hit lands
+    // (started as Double Strike's); at a new armament's summon the refresh file's burst at its feet (SUMMON) and
+    // holy_mace.ao's `fadein` burst on it (ARMAMENT), and when its fade begins holy_mace.ao's `fadeout` burst on it;
+    // the armament's plays follow it until it is gone (updateArmamentPlays). The moments reached (counted whether or
+    // not a part has anything to play), the plays started, the newest of each.
+    private final HolyStrikeArt holyArt = HolyStrikeArt.get();
+    private final List<ParticlePlayer.Play> holyPlays = new ArrayList<>();
+    private final List<ArmamentPlay> armamentPlays = new ArrayList<>();
+    // An armament's play whose armament is gone lives out its particles here.
+    private final List<ParticlePlayer.Play> armamentPlaysFading = new ArrayList<>();
+    private ParticlePlayer.Play lastHolyStrike;
+    private ParticlePlayer.Play lastSummon;
+    private ParticlePlayer.Play lastArmamentPlay;
+    private ParticlePlayer.Play lastFadeOutPlay;
+    private int holyHitMoments;
+    private int summonMoments;
+    private int fadeOutMoments;
+    private int holyStrikesStarted;
+    private int summonsStarted;
+    private int armamentPlaysStarted;
+    private int fadeOutPlaysStarted;
+
+    // An armament's play: its `fadein` burst (which notes when the armament's fade began), or its `fadeout` one.
+    private static final class ArmamentPlay {
+        private final HolyArmament armament;
+        private final ParticlePlayer.Play play;
+        private final boolean fadeOut;
+        private boolean fadeSeen;
+
+        ArmamentPlay(HolyArmament armament, ParticlePlayer.Play play, boolean fadeOut) {
+            this.armament = armament;
+            this.play = play;
+            this.fadeOut = fadeOut;
+        }
+
+        HolyArmament armament() {
+            return armament;
+        }
+
+        ParticlePlayer.Play play() {
+            return play;
+        }
+
+        boolean fadeOut() {
+            return fadeOut;
+        }
+    }
+
+    // The strike's hit: its trails swept along the swing that just ended, from the player's feet (`fromX`, `fromY`)
+    // to the struck monster's (`feetX`, `feetY`) over `swingSeconds` (HolyStrikeArt.start).
+    public ParticlePlayer.Play addHolyStrikeHit(double fromX, double fromY, double feetX, double feetY, double angle,
+                                                double swingSeconds) {
+        holyHitMoments++;
+        if (!holyArt.plays(HolyStrikeArt.STRIKE)) {
+            return null;
+        }
+        lastHolyStrike = holyArt.startStrike(fromX, fromY, feetX, feetY, angle, swingSeconds, nextPlaySeed());
+        holyPlays.add(lastHolyStrike);
+        holyStrikesStarted++;
+        return lastHolyStrike;
+    }
+
+    // A new armament: the refresh file's burst at its feet, and holy_mace.ao's fade-in burst on it.
+    public void addArmamentSummon(HolyArmament armament) {
+        summonMoments++;
+        if (holyArt.plays(HolyStrikeArt.SUMMON)) {
+            lastSummon = holyArt.start(HolyStrikeArt.SUMMON, armament.getFeetX(), armament.getFeetY(), 0,
+                    nextPlaySeed());
+            holyPlays.add(lastSummon);
+            summonsStarted++;
+        }
+        if (holyArt.plays(HolyStrikeArt.ARMAMENT)) {
+            lastArmamentPlay = holyArt.start(HolyStrikeArt.ARMAMENT, armament.getFeetX(), armament.getFeetY(), 0,
+                    nextPlaySeed());
+            armamentPlays.add(new ArmamentPlay(armament, lastArmamentPlay, false));
+            armamentPlaysStarted++;
+        }
+    }
+
+    // Each armament's plays follow it; on the update its fade begins (its end age set) holy_mace.ao's fade-out burst
+    // starts on it; once it is gone its plays stop and their particles live out their life. Called by ZoneScene once
+    // an update after the armaments have moved (not in update(), which runs before).
+    public void updateArmamentPlays() {
+        for (int i = armamentPlays.size() - 1; i >= 0; i--) {
+            ArmamentPlay each = armamentPlays.get(i);
+            HolyArmament armament = each.armament();
+            if (!each.fadeOut() && !armament.isActive() && !each.fadeSeen) {
+                // Its fade began (on this update: this runs every update after the armaments have moved).
+                each.fadeSeen = true;
+                fadeOutMoments++;
+                if (holyArt.plays(HolyStrikeArt.ARMAMENT)) {
+                    lastFadeOutPlay = holyArt.start(HolyStrikeArt.ARMAMENT, armament.getFeetX(), armament.getFeetY(),
+                            0, nextPlaySeed());
+                    lastFadeOutPlay.update();
+                    armamentPlays.add(new ArmamentPlay(armament, lastFadeOutPlay, true));
+                    fadeOutPlaysStarted++;
+                }
+            }
+            each.play().moveTo(armament.getFeetX(), armament.getFeetY());
+            if (armament.isGone()) {
+                // No longer following it; its emitters run out as the file gives them (SkillEffects.update).
+                armamentPlays.remove(i);
+                armamentPlaysFading.add(each.play());
+                continue;
+            }
+            each.play().update();
+        }
+    }
+
+
+    // The area is left: the armaments go with it (ZoneScene.unload), so do their plays.
+    public void clearArmamentPlays() {
+        armamentPlays.clear();
+        armamentPlaysFading.clear();
+    }
+
+    // Test hooks: holy_mace.ao's fade-out moments reached and plays started, the newest.
+    public int getFadeOutMoments() {
+        return fadeOutMoments;
+    }
+
+    public int getFadeOutPlaysStarted() {
+        return fadeOutPlaysStarted;
+    }
+
+    public ParticlePlayer.Play getLastFadeOutPlay() {
+        return lastFadeOutPlay;
+    }
+
+    // Test hooks: the strike and summon plays going on, the armaments' plays (standing and fading), their live
+    // particles, the newest of each, the moments reached and the plays started, the art.
+    public List<ParticlePlayer.Play> getHolyPlays() {
+        return holyPlays;
+    }
+
+    public List<ParticlePlayer.Play> getArmamentPlays() {
+        List<ParticlePlayer.Play> plays = new ArrayList<>();
+        for (ArmamentPlay each : armamentPlays) {
+            plays.add(each.play());
+        }
+        plays.addAll(armamentPlaysFading);
+        return plays;
+    }
+
+    public int countHolyParticles() {
+        int count = countParticles(holyPlays) + countParticles(armamentPlaysFading);
+        for (ArmamentPlay each : armamentPlays) {
+            count += each.play().countParticles();
+        }
+        return count;
+    }
+
+    public ParticlePlayer.Play getLastHolyStrike() {
+        return lastHolyStrike;
+    }
+
+    public ParticlePlayer.Play getLastSummon() {
+        return lastSummon;
+    }
+
+    public ParticlePlayer.Play getLastArmamentPlay() {
+        return lastArmamentPlay;
+    }
+
+    public int getHolyHitMoments() {
+        return holyHitMoments;
+    }
+
+    public int getSummonMoments() {
+        return summonMoments;
+    }
+
+    public int getHolyStrikesStarted() {
+        return holyStrikesStarted;
+    }
+
+    public int getSummonsStarted() {
+        return summonsStarted;
+    }
+
+    public int getArmamentPlaysStarted() {
+        return armamentPlaysStarted;
+    }
+
+    public HolyStrikeArt getHolyArt() {
+        return holyArt;
+    }
+
     private static int countParticles(List<ParticlePlayer.Play> plays) {
         int count = 0;
         for (ParticlePlayer.Play play : plays) {
@@ -955,7 +1143,8 @@ public class SkillEffects {
     }
 
     // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
-    private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading);
+    private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading,
+            holyPlays, armamentPlaysFading);
 
     // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
     private void drawStrikePlays(Canvas canvas, boolean onGround) {
@@ -966,6 +1155,9 @@ public class SkillEffects {
         }
         for (ViperOrb orb : viperOrbs) {
             orb.play().draw(canvas, onGround);
+        }
+        for (ArmamentPlay each : armamentPlays) {
+            each.play().draw(canvas, onGround);
         }
     }
 
@@ -2096,6 +2288,8 @@ public class SkillEffects {
         updatePlays(doublePlays);
         updatePlays(viperPlays);
         updatePlays(viperOrbsFading);
+        updatePlays(holyPlays);
+        updatePlays(armamentPlaysFading);
         updatePlays(arrowFading);
         // An impact emits for its own length (BurningArrowArt.getImpactUpdates), then lives out its particles.
         for (int i = 0; i < arrowImpacts.size(); i++) {
