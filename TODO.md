@@ -983,7 +983,7 @@ cost, damage of one use against a fixed target, with and without the support).
     (T:baseitemtypes r507); start gem **Double Strike** (T:skillgems r18, new) and support **Chance to Bleed
     Support** (r329, already in `GemType`).
   - Needs: G07 (spec 083).
-- [ ] G11 [ART] The Shadow playable (user, 2026-12-03)
+- [x] G11 [ART] The Shadow playable (user, 2026-12-03) (agent loop, 2026-12-03)
   - Values: T:characters r5; model `art/models/characters/trickster/`; start weapon Glass Shank
     (T:baseitemtypes r418); start gem **Viper Strike** (T:skillgems r80, new: hits that poison) and support
     **Chance to Poison Support** (r330, new). Poison as a damage over time on the target (number shown in
