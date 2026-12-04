@@ -126,6 +126,11 @@ public class ActiveSkill implements Skill {
                 result.armamentDamagePercent = type.getMinionDamagePercent(level);
                 result.armamentReachUnits = type.getMinionMeleeRangeUnits(level);
             }
+            if (type == GemType.SPECTRAL_THROW) {
+                // Not a melee skill: the weapon's damage times the level's effectiveness and the player's physical
+                // damage modifiers (no melee ones), thrown as a spectral copy that flies out and back (ZoneScene).
+                result.thrownWeapon = true;
+            }
             if (type == GemType.VIGILANT_STRIKE) {
                 // Its hit Fortifies the player (ZoneScene.release, Player.fortify).
                 result.fortifyMillis = GemType.VIGILANT_STRIKE_FORTIFY_MILLIS;

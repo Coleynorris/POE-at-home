@@ -33,6 +33,12 @@ public class SkillStats {
     public int armamentLimit;
     public double armamentDamagePercent;
     public int armamentReachUnits;
+    // Prismatic Burst Support: the level of the linked gem (0: none). Each hit of the player's use triggers the
+    // Prismatic Burst spell at the monster hit, when its cooldown allows (ZoneScene.triggerPrismaticBurst). Never set
+    // on a Holy Armament's numbers (the support cannot modify minions' skills).
+    public int prismaticBurstLevel;
+    // Spectral Throw: the use throws a spectral copy of the weapon that flies out and returns (SpectralThrow).
+    public boolean thrownWeapon;
     // Chance (percent) that a hit poisons (Viper Strike's 60, Chance to Poison's 40, added up), and how long
     // each poison lasts (seconds: the skill's duration, else Monster.POISON_BASE_SECONDS).
     public double poisonChance;
@@ -172,6 +178,8 @@ public class SkillStats {
         copy.armamentLimit = armamentLimit;
         copy.armamentDamagePercent = armamentDamagePercent;
         copy.armamentReachUnits = armamentReachUnits;
+        copy.prismaticBurstLevel = prismaticBurstLevel;
+        copy.thrownWeapon = thrownWeapon;
         copy.poisonChance = poisonChance;
         copy.poisonSeconds = poisonSeconds;
         copy.usesPerSecond = usesPerSecond;

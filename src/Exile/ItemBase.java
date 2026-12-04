@@ -123,6 +123,11 @@ public enum ItemBase {
     // r5344 SupportGemHallow, picture T:itemvisualidentity r15376 Art/2DItems/Gems/Support/HallowingFlame.dds.
     HOLY_STRIKE_GEM(GemType.HOLY_STRIKE),
     HALLOW_GEM(GemType.HALLOW),
+    // The Scion's start gems (T:characters r2 StartSkillGem 209, StartSupportGem 735): Metadata/Items/Gems/
+    // SkillGemThrownWeapon, picture T:itemvisualidentity r9641 Art/2DItems/Gems/GhostlyThrow.dds; Metadata/Items/Gems/
+    // SupportGemPrismaticBurst, picture T:itemvisualidentity r9931 Art/2DItems/Gems/Support/ElementalBurstSupportGem.dds.
+    SPECTRAL_THROW_GEM(GemType.SPECTRAL_THROW),
+    PRISMATIC_BURST_GEM(GemType.PRISMATIC_BURST),
     // Breaking Some Eggs' reward (T:questrewards r48): T:baseitemtypes r2045 SkillGemSteelskin, picture
     // T:itemvisualidentity r9802 Art/2DItems/Gems/QuickGuardGem.dds.
     STEELSKIN_GEM(GemType.STEELSKIN),

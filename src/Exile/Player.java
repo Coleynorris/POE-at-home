@@ -384,10 +384,26 @@ public class Player extends Creature implements Damageable {
     public static final double BOW_RELEASE_FORWARD_UNITS = 59.84;
     public static final double BOW_RELEASE_UP_UNITS = 127.50;
     public static final double MODEL_HEIGHT_UNITS = 157.285;
-    // The swing's animation and the bow shot's (null: the class has no bow sheet), and which one plays now.
+    // The weapon throw (spec 104, Spectral Throw): the Scion's throwfast_sword animation of adventurer/rig.ast, rendered
+    // as poe/<class>/<class>_attack_throw (only the Scion's is rendered). rig.amd's throwfast_sword lasts 1000 ms with
+    // its `contact` stage (the weapon leaving the hand) at 266 ms; at 100 ms a sheet frame, frame 3 shows the release
+    // (2.66 rounded, as the bow's 3.99 is frame 4). The contact's position, in the model's units: 78.1 in front of
+    // the feet and 108.4 up (rig.amd's floats [3.20, -78.10, -108.40]; adventurer.sm is 159.9 units tall, its bounding
+    // box -159.923..0.006).
+    public static final double THROW_MILLIS = 1000;
+    public static final double THROW_RELEASE_MILLIS = 266;
+    public static final double THROW_RELEASE_SHARE = THROW_RELEASE_MILLIS / THROW_MILLIS;
+    public static final int THROW_RELEASE_FRAME = 3;
+    public static final double THROW_RELEASE_FORWARD_UNITS = 78.10;
+    public static final double THROW_RELEASE_UP_UNITS = 108.40;
+    public static final double THROW_MODEL_HEIGHT_UNITS = 159.923;
+    // The swing's animation, the bow shot's and the throw's (null: the class has no such sheet), and which one plays
+    // now.
     private ActorSprite swingSprite;
     private ActorSprite bowShotSprite;
+    private ActorSprite throwSprite;
     private boolean bowShot;
+    private boolean throwShot;
 
     public Player(CharacterClass characterClass, double feetX, double feetY) {
         super(feetX, feetY, characterClass.getSheets());
@@ -703,15 +719,19 @@ public class Player extends Creature implements Damageable {
         swingSprite = getSprite(State.ATTACK);
         String sheet = characterClass.getBowShotSheet();
         bowShotSprite = sheet == null ? null : new ActorSprite(sheet, light);
+        String throwSheet = characterClass.getThrowSheet();
+        throwSprite = throwSheet == null ? null : new ActorSprite(throwSheet, light);
         bowShot = false;
+        throwShot = false;
     }
 
     @Override
     public java.util.Set<String> getSheetKeys() {
         java.util.Set<String> keys = super.getSheetKeys();
-        String sheet = characterClass.getBowShotSheet();
-        if (sheet != null) {
-            keys.add(ActorSprite.sheetKey(sheet, getLight()));
+        for (String sheet : new String[]{characterClass.getBowShotSheet(), characterClass.getThrowSheet()}) {
+            if (sheet != null) {
+                keys.add(ActorSprite.sheetKey(sheet, getLight()));
+            }
         }
         return keys;
     }
@@ -719,14 +739,24 @@ public class Player extends Creature implements Damageable {
     // The next attack plays the bow shot (true; only when the class has its sheet) or the swing: its animation and
     // the moment its blow lands or its arrow leaves.
     public void useBowShot(boolean bow) {
-        boolean wanted = bow && bowShotSprite != null;
-        if (wanted == bowShot || swingSprite == null || getState() == State.ATTACK) {
+        useAttackSheet(bow, false);
+    }
+
+    // The next attack plays the bow shot, the weapon throw (each only when the class has its sheet) or the swing: its
+    // animation and the moment its blow lands, its arrow leaves or its weapon is thrown.
+    public void useAttackSheet(boolean bow, boolean thrown) {
+        boolean wantBow = bow && bowShotSprite != null;
+        boolean wantThrow = !wantBow && thrown && throwSprite != null;
+        if ((wantBow == bowShot && wantThrow == throwShot) || swingSprite == null || getState() == State.ATTACK) {
             return;
         }
-        bowShot = wanted;
-        useSprite(State.ATTACK, bowShot ? bowShotSprite : swingSprite);
+        bowShot = wantBow;
+        throwShot = wantThrow;
+        useSprite(State.ATTACK, bowShot ? bowShotSprite : throwShot ? throwSprite : swingSprite);
         if (bowShot) {
             setAttackContact(BOW_RELEASE_FRAME, BOW_RELEASE_SHARE);
+        } else if (throwShot) {
+            setAttackContact(THROW_RELEASE_FRAME, THROW_RELEASE_SHARE);
         } else {
             setAttackContact(ZoneScene.HIT_FRAME, ZoneScene.HIT_MOMENT);
         }
@@ -740,9 +770,23 @@ public class Player extends Creature implements Damageable {
         return bowShotSprite != null;
     }
 
-    // The share of the attack's time at which its blow lands (or its arrow leaves the bow).
+    public boolean isThrowShot() {
+        return throwShot;
+    }
+
+    public boolean hasThrowSheet() {
+        return throwSprite != null;
+    }
+
+    // The share of the attack's time at which its blow lands (or its arrow leaves the bow, or its weapon the hand).
     public double getAttackMoment() {
-        return bowShot ? BOW_RELEASE_SHARE : ZoneScene.HIT_MOMENT;
+        return bowShot ? BOW_RELEASE_SHARE : throwShot ? THROW_RELEASE_SHARE : ZoneScene.HIT_MOMENT;
+    }
+
+    // How far above the feet the thrown weapon leaves the hand, world px (the contact's height as a share of the model's
+    // height, times the standing picture's height, as the bow's).
+    public double getThrowReleaseLift() {
+        return THROW_RELEASE_UP_UNITS / THROW_MODEL_HEIGHT_UNITS * getHeadHeight();
     }
 
     // How far above the feet the arrow leaves the bow, in world px: the contact's height as a share of the model's

@@ -59,6 +59,13 @@ public final class GemLevels {
     }
 
     private static final EnumMap<GemType, List<MinionRow>> MINIONS = new EnumMap<>(GemType.class);
+    // The spell a support triggers, per support gem level (Prismatic Burst): its cooldown (ms) and stored uses, its
+    // base cold, fire and lightning damage ranges, and its extra radius in units (active_skill_base_radius_+).
+    public record BurstRow(int level, int cooldownMillis, int storedUses, int minCold, int maxCold, int minFire,
+                           int maxFire, int minLightning, int maxLightning, int extraRadiusUnits) {
+    }
+
+    private static final EnumMap<GemType, List<BurstRow>> BURSTS = new EnumMap<>(GemType.class);
     // Gems whose table effectiveness is the whole percentage x 100 (19020 = 190.2%), not the part
     // above 100% (a "whole" line before their rows; spec 054's reading for Vigilant Strike).
     private static final java.util.Set<GemType> WHOLE_EFFECTIVENESS = java.util.EnumSet.noneOf(GemType.class);
@@ -121,6 +128,12 @@ public final class GemLevels {
     // A minion skill's row at that level, or null (not a minion skill, or no row for the level).
     public static MinionRow minion(GemType type, int level) {
         List<MinionRow> rows = MINIONS.get(type);
+        return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
+    }
+
+    // A triggered spell's row at the support's level, or null (no such spell, or no row for the level).
+    public static BurstRow burst(GemType type, int level) {
+        List<BurstRow> rows = BURSTS.get(type);
         return rows == null || level < 1 || level > rows.size() ? null : rows.get(level - 1);
     }
 
@@ -240,6 +253,14 @@ public final class GemLevels {
                     check(rows.size() + 1 == Integer.parseInt(f[2]), line);
                     rows.add(new MinionRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
                             Integer.parseInt(f[5])));
+                }
+                case "burst" -> {
+                    check(f.length == 12, line);
+                    List<BurstRow> rows = BURSTS.computeIfAbsent(GemType.valueOf(f[1]), k -> new ArrayList<>());
+                    check(rows.size() + 1 == Integer.parseInt(f[2]), line);
+                    rows.add(new BurstRow(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]),
+                            Integer.parseInt(f[5]), Integer.parseInt(f[6]), Integer.parseInt(f[7]), Integer.parseInt(f[8]),
+                            Integer.parseInt(f[9]), Integer.parseInt(f[10]), Integer.parseInt(f[11])));
                 }
                 default -> check(false, line);
             }

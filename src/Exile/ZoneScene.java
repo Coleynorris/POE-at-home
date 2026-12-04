@@ -516,6 +516,24 @@ public class ZoneScene extends Scene {
     private int flamesInflicted;
     private int flamesConsumed;
     private int peakFlamed;
+    // Spectral Throw's weapons in flight (spec 104), oldest first. Test hooks: the throws made since the zone began,
+    // the most in the air at once, each roll a thrown weapon made on a monster (hit or miss), and each weapon that came
+    // back (its id and its updates of flight).
+    private final java.util.List<SpectralThrow> thrownWeapons = new java.util.ArrayList<>();
+    private int throwsMade;
+    private int peakThrown;
+    private final java.util.List<ThrowHit> throwHits = new java.util.ArrayList<>();
+    private final java.util.List<int[]> throwsReturned = new java.util.ArrayList<>();
+    // Prismatic Burst Support (spec 104): when its spell was last triggered (zone time, ms; it waits out its cooldown
+    // after that), the flashes still drawn, and test hooks: the bursts triggered and those its cooldown held back, the
+    // most flashes at once, the last burst, and a forced element (null: chosen at random by the attributes).
+    private double lastBurstMillis = Double.NEGATIVE_INFINITY;
+    private final java.util.List<PrismaticBurst.Flash> burstFlashes = new java.util.ArrayList<>();
+    private int burstsTriggered;
+    private int burstsOnCooldown;
+    private int peakBurstFlashes;
+    private Burst lastBurst;
+    private PrismaticBurst.Element forcedBurstElement;
     // Melee Splash: the monsters the last strike use splashed (test hook), and Lifetap: the uses
     // refused because the life was not above the cost, with the line that says why.
     private java.util.List<Splashed> lastSplashed = List.of();
@@ -729,6 +747,10 @@ public class ZoneScene extends Scene {
         player.removeTotems();
         armaments.clear();
         holyStrikeTarget = null;
+        // Spectral Throw's weapons in flight and Prismatic Burst's flashes end with the area; the burst's cooldown is
+        // the zone's own (neither is saved).
+        thrownWeapons.clear();
+        burstFlashes.clear();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -811,6 +833,9 @@ public class ZoneScene extends Scene {
         });
         // Flamewood's Avenging Flames: a spell's hit, it never misses; a kill is the player's.
         effects.updateFlames(instance.getMonsters(), this::damage);
+        // Spectral Throw's weapons fly out and back, hitting what they touch; Prismatic Burst's flashes fade.
+        updateThrownWeapons();
+        updateBurstFlashes();
         updatePortalCast();
         endStage(0);
         updateMovement();
@@ -992,6 +1017,20 @@ public class ZoneScene extends Scene {
         drawQueue.addAll(figures);
         drawQueue.add(player);
         drawQueue.draw(canvas);
+        // In the air, over the characters: Spectral Throw's spinning weapons, then Prismatic Burst's flashes on the
+        // monsters they hit.
+        for (int i = 0; i < thrownWeapons.size(); i++) {
+            SpectralThrow thrown = thrownWeapons.get(i);
+            if (isNearScreen(thrown.getX(), thrown.getY())) {
+                thrown.draw(canvas);
+            }
+        }
+        for (int i = 0; i < burstFlashes.size(); i++) {
+            PrismaticBurst.Flash flash = burstFlashes.get(i);
+            if (isNearScreen(flash.getX(), flash.getY())) {
+                flash.draw(canvas);
+            }
+        }
         // The camera-facing part of the totems' effect, over the characters.
         for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
             for (Totem totem : totems) {
@@ -1576,9 +1615,10 @@ public class ZoneScene extends Scene {
         pickingUp = null;
         attackTarget = null;
         route = null;
-        // The player's totems fall with the player, and her Holy Armaments fade away.
+        // The player's totems fall with the player, and her Holy Armaments fade away; thrown weapons in flight vanish.
         player.removeTotems();
         removeArmaments();
+        thrownWeapons.clear();
         talkTarget = null;
         containerTarget = null;
         portalTarget = null;
@@ -3292,8 +3332,9 @@ public class ZoneScene extends Scene {
                 }
             }
             double wanted = UPDATES_PER_SECOND / Math.max(0.1, stats.usesPerSecond);
-            // An arrow skill plays the bow shot (with its own release moment), any other the swing.
-            player.useBowShot(skill.getType().firesArrows());
+            // An arrow skill plays the bow shot, Spectral Throw the weapon throw (each with its own release moment), any
+            // other the swing.
+            player.useAttackSheet(skill.getType().firesArrows(), stats.thrownWeapon);
             player.playAttack(player.getStateDuration(Creature.State.ATTACK) / wanted);
             pendingSkill = skill;
             pendingStats = stats;
@@ -3371,6 +3412,9 @@ public class ZoneScene extends Scene {
                 effects.addArrowNow(player.getFeetX(), player.getFeetY(), angle + offset, stats, lift);
                 arrowsLaunched++;
             }
+        } else if (stats.thrownWeapon) {
+            // Spectral Throw: a spectral copy of the weapon flies toward the aim and back (updateThrownWeapons).
+            throwWeapons(angle, stats);
         } else if (tags.contains(SkillTag.PROJECTILE)) {
             double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
             for (int i = 0; i < stats.projectiles; i++) {
@@ -4093,6 +4137,11 @@ public class ZoneScene extends Scene {
         double poisonBase = stats.poisonChance > 0
                 ? monster.physicalAfterDefences(hit) + monster.chaosAfterResistance(hit) : 0;
         damage(monster, hit, stats.stunThresholdReduction);
+        // Prismatic Burst Support: every hit of the supported attack triggers its spell at the monster hit (its cooldown
+        // allowing); the spell's own hits go through damage, not here, so a burst never triggers another.
+        if (stats.prismaticBurstLevel > 0) {
+            triggerPrismaticBurst(monster, stats.prismaticBurstLevel);
+        }
         lastHitPoisoned = false;
         // Chance to Poison (Viper Strike's 60 %, the support's 40 %): rolled on every hit with physical or chaos
         // damage; a poison adds a stack of Monster.POISON_SHARE_PER_SECOND of that damage a second (Monster.poison).
@@ -4223,6 +4272,7 @@ public class ZoneScene extends Scene {
         SkillStats armamentStats = stats.withDamageTimes(1 + stats.armamentDamagePercent / 100);
         armamentStats.hallowingFlameMillis = 0;
         armamentStats.armamentLimit = 0;
+        armamentStats.prismaticBurstLevel = 0;
         double reach = (player.getReachUnits() + stats.armamentReachUnits) * Player.PIXELS_PER_UNIT;
         // Beside the monster on the player's side, turned a little left or right so two don't stand on each other.
         double dx = player.getFeetX() - target.getFeetX();
@@ -4381,6 +4431,220 @@ public class ZoneScene extends Scene {
         int misses = armamentMisses;
         armamentAttack(armament, monster);
         return armamentMisses > misses ? null : lastArmamentHit;
+    }
+
+    // One roll a thrown weapon made on a monster: the weapon's id, the zone update and the weapon's age it happened
+    // on, whether the weapon was on its way back, and the hit (null: it missed, no number shown, it flew on).
+    public record ThrowHit(int throwId, Monster monster, int update, int age, boolean returning, Damage hit) {
+    }
+
+    // One Prismatic Burst: the monster it was centred on, the element chosen, its radius, the zone time (ms), and each
+    // monster it hit with the damage rolled for it (before the monster's resistances) and the life that cost it.
+    public record Burst(Monster centre, PrismaticBurst.Element element, double radius, double millis,
+                        List<Monster> hit, List<Damage> rolled, List<Double> lifeLost) {
+    }
+
+    // The zone's clock: updates since it began, in milliseconds.
+    private double zoneMillis() {
+        return updateCount * 1000.0 / UPDATES_PER_SECOND;
+    }
+
+    // Spectral Throw's use: one spectral copy of the main-hand weapon per projectile (one without Multiple
+    // Projectiles, fanned as the Fireball's otherwise) leaves the player's hand toward the aim, out to the cursor or
+    // SpectralThrow.RANGE, whichever is nearer. The use was refused before (unmetWeaponLine) without a weapon of the
+    // gem's classes.
+    private void throwWeapons(double angle, SkillStats stats) {
+        Item weapon = player.getEquipment().get(EquipmentSlot.MAIN_HAND);
+        if (weapon == null) {
+            return;
+        }
+        double distance = Math.max(SpectralThrow.SPEED, Math.min(SpectralThrow.RANGE, Math.hypot(aimX, aimY)));
+        double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
+        for (int i = 0; i < stats.projectiles; i++) {
+            double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
+            throwsMade++;
+            thrownWeapons.add(new SpectralThrow(throwsMade, weapon.getBase(), stats, player.getFeetX(), player.getFeetY(),
+                    angle + offset, distance, player.getThrowReleaseLift()));
+        }
+        peakThrown = Math.max(peakThrown, thrownWeapons.size());
+    }
+
+    // Every thrown weapon flies one update; each living monster it touches that it may hit now (not rolled against in
+    // the last 225 ms) takes an attack roll; one back at the player is gone.
+    private void updateThrownWeapons() {
+        for (int i = thrownWeapons.size() - 1; i >= 0; i--) {
+            SpectralThrow thrown = thrownWeapons.get(i);
+            thrown.update(map, player.getFeetX(), player.getFeetY());
+            if (thrown.isOver()) {
+                keepLast(throwsReturned, new int[]{thrown.getId(), thrown.getAge(), thrown.getTurnAge()});
+                thrownWeapons.remove(i);
+                continue;
+            }
+            for (Monster monster : instance.getMonsters()) {
+                if (!monster.isDead() && thrown.touches(monster) && thrown.canHit(monster)) {
+                    thrown.remember(monster);
+                    throwHit(thrown, monster);
+                }
+            }
+        }
+    }
+
+    // A thrown weapon reaching a monster: an attack, so it rolls against the monster's evasion; a miss deals nothing and
+    // shows no number (the weapon flies on). A hit is the skill's hit (hitMonster: armour, then Prismatic Burst).
+    private void throwHit(SpectralThrow thrown, Monster monster) {
+        Damage hit = null;
+        if (hits(monster, ATTACK_TAGS)) {
+            hit = thrown.getStats().rollHit(damageRandom);
+            hitMonster(monster, hit, thrown.getStats());
+        }
+        keepLast(throwHits, new ThrowHit(thrown.getId(), monster, updateCount, thrown.getAge(), thrown.isReturning(), hit));
+    }
+
+    // The test logs keep only their last THROW_LOG_LIMIT entries, so a long game does not fill them up.
+    private static final int THROW_LOG_LIMIT = 2000;
+
+    private static <T> void keepLast(List<T> log, T entry) {
+        if (log.size() >= THROW_LOG_LIMIT) {
+            log.remove(0);
+        }
+        log.add(entry);
+    }
+
+    // Prismatic Burst at the monster a supported attack hit: refused while its cooldown runs (one stored use, the
+    // level's Cooldown since the last burst); else it chooses its element by the player's attributes and hits every
+    // living monster in its radius once with that element's damage. A spell: it never misses, armour does not touch
+    // it (Monster.takeHit lowers only physical damage with armour), each monster's resistance to the element does; it
+    // costs no mana, and its kills are the player's (damage, rewardKill).
+    private void triggerPrismaticBurst(Monster target, int level) {
+        GemLevels.BurstRow row = GemLevels.burst(GemType.PRISMATIC_BURST, level);
+        if (row == null) {
+            return;
+        }
+        double now = zoneMillis();
+        if (now - lastBurstMillis < row.cooldownMillis()) {
+            burstsOnCooldown++;
+            return;
+        }
+        lastBurstMillis = now;
+        burstsTriggered++;
+        Stats stats = player.getStats();
+        PrismaticBurst.Element element = forcedBurstElement != null ? forcedBurstElement
+                : PrismaticBurst.chooseElement(damageRandom, stats.get(Stat.STRENGTH), stats.get(Stat.DEXTERITY),
+                stats.get(Stat.INTELLIGENCE));
+        Stat elementDamage = element == PrismaticBurst.Element.FIRE ? Stat.FIRE_DAMAGE
+                : element == PrismaticBurst.Element.COLD ? Stat.COLD_DAMAGE : Stat.LIGHTNING_DAMAGE;
+        double multiplier = stats.multiplier(Stat.SPELL_DAMAGE, elementDamage, Stat.ELEMENTAL_DAMAGE, Stat.AREA_DAMAGE);
+        double radius = PrismaticBurst.radius(row);
+        double x = target.getFeetX();
+        double y = target.getFeetY();
+        List<Monster> hit = new java.util.ArrayList<>();
+        List<Damage> rolled = new java.util.ArrayList<>();
+        List<Double> lost = new java.util.ArrayList<>();
+        for (Monster monster : instance.getMonsters()) {
+            if (monster.isDead() || Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) > radius) {
+                continue;
+            }
+            Damage damage = PrismaticBurst.roll(row, element, damageRandom, multiplier);
+            double before = monster.getLife();
+            damage(monster, damage);
+            hit.add(monster);
+            rolled.add(damage);
+            lost.add(before - monster.getLife());
+        }
+        lastBurst = new Burst(target, element, radius, now, hit, rolled, lost);
+        burstFlashes.add(new PrismaticBurst.Flash(x, y, radius, HeavyStrikeArt.BODY_SHARE * target.getHeadHeight(),
+                element));
+        peakBurstFlashes = Math.max(peakBurstFlashes, burstFlashes.size());
+    }
+
+    private void updateBurstFlashes() {
+        for (int i = burstFlashes.size() - 1; i >= 0; i--) {
+            burstFlashes.get(i).update();
+            if (burstFlashes.get(i).isOver()) {
+                burstFlashes.remove(i);
+            }
+        }
+    }
+
+    // Test hooks for Spectral Throw: the weapons in flight (oldest first), the throws made, the most in the air at once
+    // (and starting that count over), each roll on a monster, and each weapon that came back ({id, updates of flight,
+    // update it turned}).
+    public List<SpectralThrow> getThrownWeapons() {
+        return List.copyOf(thrownWeapons);
+    }
+
+    public int getThrowsMade() {
+        return throwsMade;
+    }
+
+    public int getPeakThrown() {
+        return peakThrown;
+    }
+
+    public List<ThrowHit> getThrowHits() {
+        return List.copyOf(throwHits);
+    }
+
+    public List<int[]> getThrowsReturned() {
+        return List.copyOf(throwsReturned);
+    }
+
+    // Starts the peaks and the logs of the thrown weapons and bursts over (a capture scenario's next test).
+    public void resetThrowAndBurstLogs() {
+        peakThrown = thrownWeapons.size();
+        peakBurstFlashes = burstFlashes.size();
+        throwHits.clear();
+        throwsReturned.clear();
+    }
+
+    // Test hooks for Prismatic Burst: the bursts triggered and held back by the cooldown, the most flashes at once and
+    // those drawn now, the last burst, when it was (zone ms), its cooldown made ready (a test's next burst), and a
+    // forced element (null: chosen by the attributes).
+    public int getBurstsTriggered() {
+        return burstsTriggered;
+    }
+
+    public int getBurstsOnCooldown() {
+        return burstsOnCooldown;
+    }
+
+    public int getPeakBurstFlashes() {
+        return peakBurstFlashes;
+    }
+
+    public int countBurstFlashes() {
+        return burstFlashes.size();
+    }
+
+    public Burst getLastBurst() {
+        return lastBurst;
+    }
+
+    public double getLastBurstMillis() {
+        return lastBurstMillis;
+    }
+
+    public double getZoneMillis() {
+        return zoneMillis();
+    }
+
+    public void readyPrismaticBurst() {
+        lastBurstMillis = Double.NEGATIVE_INFINITY;
+    }
+
+    public void forceBurstElement(PrismaticBurst.Element element) {
+        forcedBurstElement = element;
+    }
+
+    // Test hook: one supported attack hit on a monster through the thrown weapon's own path (the attack roll, then
+    // hitMonster, which triggers the burst); the hit rolled, or null on a miss.
+    public Damage throwHitOnce(Monster monster, SkillStats stats) {
+        if (!hits(monster, ATTACK_TAGS)) {
+            return null;
+        }
+        Damage hit = stats.rollHit(damageRandom);
+        hitMonster(monster, hit, stats);
+        return hit;
     }
 
     // Test hooks: every poison roll of the player's hits succeeds (true), fails (false), or is rolled (null); and

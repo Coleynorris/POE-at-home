@@ -111,6 +111,15 @@ public enum GemType {
     // physical damage becomes lightning, and a hit summons a Holy Armament (ActiveSkill, ZoneScene.summonArmament).
     HOLY_STRIKE("Holy Strike", SocketColour.RED, "holy_strike", tags(SkillTag.ATTACK, SkillTag.MELEE,
             SkillTag.STRIKE, SkillTag.LIGHTNING, SkillTag.DURATION, SkillTag.MINION), 6, 155.3, 15, 0, 0, 0),
+    // The Scion's first skill gem (T:characters r2 StartSkillGem -> T:skillgems r209 SkillGemThrownWeapon, Strength 40% /
+    // Dexterity 60%, GemColour 2 = green; T:gemeffects SpectralThrow GemTags attack, projectile; T:grantedeffects r2881
+    // SpectralThrow; T:activeskills r367 spectral_throw, ActiveSkillTypes Attack, RangedAttack, Projectile,
+    // ProjectilesFromUser). Level 1: mana 5, AttackSpeedMultiplier +20 (T:grantedeffectsperlevel r27124: 20% more
+    // attack speed, the sign as stored, as Holy Strike's); BaseMultiplier 0 (T:grantedeffectstatsetsperlevel r26961),
+    // read as Heavy Strike's (100%; unverified, spec 104). It throws a spectral copy of the weapon that flies out and
+    // returns, hitting every monster on its way (ZoneScene.release, SpectralThrow).
+    SPECTRAL_THROW("Spectral Throw", SocketColour.GREEN, "spectral_throw", tags(SkillTag.ATTACK, SkillTag.PROJECTILE),
+            5, 100, 20, 0, 0, 0),
 
     // Supports: name, colour, cost multiplier (%), the tags of the skills they support
     // (any of them), and their value.
@@ -188,7 +197,17 @@ public enum GemType {
     // second value: hallowing_flame_magnitude_+% (T:grantedeffectstatsetsperlevel r80257-r80262). The supported
     // skill's melee hits inflict Hallowing Flame (Monster.inflictHallowingFlame, ZoneScene.hitMonster).
     HALLOW("Hallow Support", SocketColour.RED, "hallow", 110, tags(SkillTag.MELEE),
-            tags(SkillTag.PHYSICAL, SkillTag.FIRE, SkillTag.MELEE, SkillTag.ATTACK), 6000);
+            tags(SkillTag.PHYSICAL, SkillTag.FIRE, SkillTag.MELEE, SkillTag.ATTACK), 6000),
+    // The Scion's first support gem (T:characters r2 StartSupportGem -> T:skillgems r735 SupportGemPrismaticBurst,
+    // Dexterity 40% / Intelligence 60%, GemColour 3 = blue; T:grantedeffects r12766 SupportPrismaticBurst, letter J,
+    // allowed type Attack, excluded Triggered, RemoteMined, Trapped, DisallowTriggerSupports (no such skill here);
+    // T:gemeffects SupportPrismaticBurst GemTags spell, area, fire, cold, lightning, random_element, trigger). Cost
+    // multiplier 130 (T:grantedeffectsperlevel r76148). Value: trigger_prismatic_burst_on_hit_%_chance
+    // (T:grantedeffectstatsets r12707 = 100). The supported attack's hits trigger the Prismatic Burst spell
+    // (ZoneScene.triggerPrismaticBurst; its numbers are the burst lines of gem_levels.txt).
+    PRISMATIC_BURST("Prismatic Burst Support", SocketColour.BLUE, "prismatic_burst", 130, tags(SkillTag.ATTACK),
+            tags(SkillTag.SPELL, SkillTag.AREA, SkillTag.FIRE, SkillTag.COLD, SkillTag.LIGHTNING, SkillTag.RANDOM_ELEMENT,
+                    SkillTag.TRIGGER), 100);
 
     // Avenging Flame's constants: its base radius (T:grantedeffectstatsets AvengingFlame ConstantStatsValues
     // [13], active_skill_base_area_of_effect_radius, units) and the cooldown between two bolts of one totem
@@ -303,6 +322,42 @@ public enum GemType {
     // Its tag line's order (T:gemeffects r1299 GemTags: physical, fire, support, melee, attack).
     private static final List<SkillTag> HALLOW_TAG_ORDER = List.of(SkillTag.PHYSICAL, SkillTag.FIRE, SkillTag.MELEE,
             SkillTag.ATTACK);
+
+    // Spectral Throw's constant stat (T:grantedeffectstatsets r2889 spectral_throw_forget_hit_list_time_override): a
+    // monster the thrown weapon hit is forgotten after this long, so it can be hit again (on the way back).
+    public static final int SPECTRAL_THROW_FORGET_HIT_MILLIS = 225;
+    // The item classes it can be used with (T:activeskills r367 spectral_throw WeaponRestriction_ItemClassesKeys, in the
+    // table's order; no Bow, Wand or Unarmed entry), and the line saying so, built from that list (requiresLine: every
+    // melee class, so "Requires a Melee Weapon").
+    private static final List<String> SPECTRAL_THROW_WEAPONS = List.of("Claw", "Dagger", "One Hand Sword",
+            "Thrusting One Hand Sword", "One Hand Axe", "One Hand Mace", "Sceptre", "Staff", "Two Hand Sword",
+            "Two Hand Axe", "Two Hand Mace", "Warstaff", "Rune Dagger");
+    public static final String REQUIRES_SPECTRAL_THROW_WEAPON = requiresLine(SPECTRAL_THROW_WEAPONS);
+    // T:activeskills r367 Description, whole.
+    public static final String SPECTRAL_THROW_DESCRIPTION = "Throws a spectral copy of your melee weapon. It flies out "
+            + "and then returns to you, in a spinning attack that damages enemies in its path.";
+
+    // Prismatic Burst's spell (T:grantedeffects r12767 PrismaticBurst, T:activeskills r1827 prismatic_burst): its name,
+    // its critical strike chance (T:grantedeffectstatsetsperlevel r75482 SpellCritChance 500 = 5.00%; shown only: the
+    // game has no critical strikes yet), and its description, whole.
+    public static final String PRISMATIC_BURST_SPELL = "Prismatic Burst";
+    public static final double PRISMATIC_BURST_CRIT_CHANCE = 5;
+    public static final String PRISMATIC_BURST_SPELL_DESCRIPTION = "Chooses an element at random and deals damage of "
+            + "that type in an area. Having higher strength makes it more likely to choose fire, higher dexterity makes "
+            + "it more likely to choose cold, and higher intelligence makes it more likely to choose lightning.";
+    // Its radius around the monster hit, px: the base is not in the dumped tables (only active_skill_base_radius_+, 0
+    // at level 1, reference F6): the spec's 100 px (unverified); each extra unit adds Player.PIXELS_PER_UNIT.
+    public static final double PRISMATIC_BURST_RADIUS = 100;
+    // The support's line (worded from trigger_prismatic_burst_on_hit_%_chance; the stat texts are not dumped) and its
+    // description (T:grantedeffects r12766 SupportDescription), whole.
+    public static final String PRISMATIC_BURST_TRIGGER_LINE = "Supported Skills Trigger Prismatic Burst on Hit, %d%% chance";
+    public static final String PRISMATIC_BURST_DESCRIPTION = "Supports attacks, causing them to trigger the Prismatic "
+            + "Burst spell. Cannot support triggered attacks or attacks used by things other than you. Cannot modify the "
+            + "skills of minions.";
+    // Its tag line's order (T:gemeffects SupportPrismaticBurst GemTags: intelligence, support, grants_active_skill, spell,
+    // area, fire, cold, lightning, random_element, trigger; the attribute, support and grants_active_skill not shown).
+    private static final List<SkillTag> PRISMATIC_BURST_TAG_ORDER = List.of(SkillTag.SPELL, SkillTag.AREA, SkillTag.FIRE,
+            SkillTag.COLD, SkillTag.LIGHTNING, SkillTag.RANDOM_ELEMENT, SkillTag.TRIGGER);
 
     // Melee Splash's constant stat (T:grantedeffectstatsets r2623
     // support_melee_splash_damage_+%_final_for_splash): the splash hits deal this much less.
@@ -670,6 +725,24 @@ public enum GemType {
                 lines.addAll(wrapped(HALLOW_DESCRIPTION, DESCRIPTION_WIDTH));
                 return lines;
             }
+            if (this == PRISMATIC_BURST) {
+                // The trigger line from its stat; then the spell's own numbers at this level (cooldown as Steelskin's
+                // line, the damage worded as Fireball's, the critical chance as Shield Crush's), then the support's
+                // description (T:grantedeffects r12766).
+                GemLevels.BurstRow burst = GemLevels.burst(this, level);
+                List<String> lines = new java.util.ArrayList<>(List.of(levelLine, cost,
+                        String.format(PRISMATIC_BURST_TRIGGER_LINE, value)));
+                if (burst != null) {
+                    lines.add(String.format(java.util.Locale.ROOT, "%s: Cooldown Time %.2f sec, Critical Strike Chance "
+                                    + "%.2f%%", PRISMATIC_BURST_SPELL, burst.cooldownMillis() / 1000.0,
+                            PRISMATIC_BURST_CRIT_CHANCE));
+                    lines.add("Deals " + burst.minFire() + " to " + burst.maxFire() + " Fire, " + burst.minCold() + " to "
+                            + burst.maxCold() + " Cold or " + burst.minLightning() + " to " + burst.maxLightning()
+                            + " Lightning Damage");
+                }
+                lines.addAll(wrapped(PRISMATIC_BURST_DESCRIPTION, DESCRIPTION_WIDTH));
+                return lines;
+            }
             if (this == MOMENTUM) {
                 return List.of(levelLine, cost,
                         "Supported Skills gain a Momentum stack on use, up to " + momentumMaxStacks(level) + " stacks",
@@ -876,6 +949,11 @@ public enum GemType {
                     String.format(java.util.Locale.ROOT, "Base duration is %.2f seconds",
                             HOLY_STRIKE_DURATION_MILLIS / 1000.0),
                     "Maximum " + getMinionMaximum(level) + " Holy Armaments"));
+        } else if (this == SPECTRAL_THROW) {
+            // The header lines as Holy Strike's (its faster attack the same way); the projectile itself has no stat line
+            // at level 1 (its hit memory is a constant of the skill, not shown in the game).
+            lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
+                    (int) getAttackSpeedChange(level) + "% more Attack Speed"));
         } else if (this == MOLTEN_STRIKE) {
             // The game's stat texts are not dumped: the wording follows poewiki (unverified).
             lines = new java.util.ArrayList<>(List.of(levelLine, "Cost: " + getManaCost(level) + " Mana", damageLine,
@@ -900,6 +978,7 @@ public enum GemType {
             case DOUBLE_STRIKE -> DOUBLE_STRIKE_DESCRIPTION;
             case VIPER_STRIKE -> VIPER_STRIKE_DESCRIPTION;
             case HOLY_STRIKE -> HOLY_STRIKE_DESCRIPTION;
+            case SPECTRAL_THROW -> SPECTRAL_THROW_DESCRIPTION;
             case MOLTEN_STRIKE -> MOLTEN_STRIKE_DESCRIPTION;
             case SHIELD_CRUSH -> SHIELD_CRUSH_DESCRIPTION;
             case SHIELD_CHARGE -> SHIELD_CHARGE_DESCRIPTION;
@@ -1138,6 +1217,7 @@ public enum GemType {
             case DOUBLE_STRIKE -> DOUBLE_STRIKE_WEAPONS.contains(itemClass);
             case VIPER_STRIKE -> VIPER_STRIKE_WEAPONS.contains(itemClass);
             case HOLY_STRIKE -> HOLY_STRIKE_WEAPONS.contains(itemClass);
+            case SPECTRAL_THROW -> SPECTRAL_THROW_WEAPONS.contains(itemClass);
             default -> true;
         };
     }
@@ -1156,6 +1236,7 @@ public enum GemType {
                 case DOUBLE_STRIKE -> REQUIRES_DOUBLE_STRIKE_WEAPON;
                 case VIPER_STRIKE -> REQUIRES_VIPER_STRIKE_WEAPON;
                 case HOLY_STRIKE -> REQUIRES_HOLY_STRIKE_WEAPON;
+                case SPECTRAL_THROW -> REQUIRES_SPECTRAL_THROW_WEAPON;
                 default -> REQUIRES_SLAM_WEAPON;
             };
         }
@@ -1271,6 +1352,7 @@ public enum GemType {
                 : this == VIPER_STRIKE ? VIPER_STRIKE_TAG_ORDER
                 : this == HOLY_STRIKE ? HOLY_STRIKE_TAG_ORDER
                 : this == HALLOW ? HALLOW_TAG_ORDER
+                : this == PRISMATIC_BURST ? PRISMATIC_BURST_TAG_ORDER
                 : this == ARCANE_SURGE ? ARCANE_SURGE_TAG_ORDER : shownTags;
         for (SkillTag tag : ordered) {
             if (line.length() > 0) {

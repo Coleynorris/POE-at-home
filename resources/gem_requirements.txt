@@ -44,3 +44,5 @@ gem	VIPER_STRIKE	0	100	0	r80 SkillGemViperStrike
 gem	CHANCE_TO_POISON	0	100	0	r330 SupportGemLesserPoison (named Chance to Poison Support)
 gem	HOLY_STRIKE	60	0	40	r744 SkillGemHolyStrike
 gem	HALLOW	60	0	40	r854 SupportGemHallow
+gem	SPECTRAL_THROW	40	60	0	r209 SkillGemThrownWeapon (named Spectral Throw)
+gem	PRISMATIC_BURST	0	40	60	r735 SupportGemPrismaticBurst

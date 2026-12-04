@@ -34,6 +34,7 @@ public abstract class SupportedSkill implements Skill {
             case FLAMEWOOD -> new Flamewood(skill, supportGem);
             case ARCANE_SURGE -> new ArcaneSurge(skill, supportGem);
             case HALLOW -> new Hallow(skill, supportGem);
+            case PRISMATIC_BURST -> new PrismaticBurst(skill, supportGem);
             default -> throw new IllegalArgumentException(supportGem.getName() + " is not a support gem");
         };
     }
@@ -117,6 +118,20 @@ public abstract class SupportedSkill implements Skill {
         @Override
         protected void change(SkillStats stats) {
             stats.hallowingFlameMillis = (int) value();
+        }
+    }
+
+    // Prismatic Burst: each hit of the supported attack triggers the Prismatic Burst spell (its chance,
+    // trigger_prismatic_burst_on_hit_%_chance, is 100 at every level); the spell's numbers are the gem level's
+    // (ZoneScene.triggerPrismaticBurst). Only the cost multiplier (130) changes the attack itself.
+    private static class PrismaticBurst extends SupportedSkill {
+        PrismaticBurst(Skill inner, Item gem) {
+            super(inner, gem);
+        }
+
+        @Override
+        protected void change(SkillStats stats) {
+            stats.prismaticBurstLevel = level();
         }
     }
 

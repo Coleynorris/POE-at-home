@@ -132,6 +132,20 @@ public enum CharacterClass {
     private static final String BOW_SHOT_ANIMATION = "attack_bow";
     private static final Map<CharacterClass, String> BOW_SHEETS = new java.util.concurrent.ConcurrentHashMap<>();
 
+    // The weapon throw's sheet (poe/<class>/<class>_attack_throw, rendered from a throwing animation of the model:
+    // the Scion's throwfast_sword), or null when the class has none in the resources (only the Scion's is rendered).
+    // Spectral Throw plays it. Looked up once per class.
+    public String getThrowSheet() {
+        return THROW_SHEETS.computeIfAbsent(this, each -> {
+            String folder = each.displayName.toLowerCase(java.util.Locale.ROOT);
+            String sheet = "poe/" + folder + "/" + folder + "_" + THROW_ANIMATION;
+            return GameFiles.exists(sheet + ".png") && GameFiles.exists(sheet + ".properties") ? sheet : "";
+        }).transform(sheet -> sheet.isEmpty() ? null : sheet);
+    }
+
+    private static final String THROW_ANIMATION = "attack_throw";
+    private static final Map<CharacterClass, String> THROW_SHEETS = new java.util.concurrent.ConcurrentHashMap<>();
+
     // The idle sheet (title and creation screens, the NPC placeholder).
     public String getIdleSheet() {
         return SHEETS.computeIfAbsent(this, CharacterClass::sheetNames)[0];

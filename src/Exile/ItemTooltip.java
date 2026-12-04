@@ -546,6 +546,11 @@ public final class ItemTooltip {
             mods.add(String.format(java.util.Locale.ROOT, "Summons a Holy Armament on Hit for %.2f seconds, Maximum %d",
                     GemType.HOLY_STRIKE_DURATION_MILLIS / 1000.0, stats.armamentLimit));
         }
+        if (stats.prismaticBurstLevel > 0) {
+            // Prismatic Burst Support linked: its trigger line (trigger_prismatic_burst_on_hit_%_chance at its level).
+            mods.add(String.format(GemType.PRISMATIC_BURST_TRIGGER_LINE,
+                    (int) GemType.PRISMATIC_BURST.getValue(stats.prismaticBurstLevel)));
+        }
         if (stats.hallowingFlameMillis > 0) {
             // Hallow Support linked.
             mods.add(String.format(java.util.Locale.ROOT, "Inflicts Hallowing Flame on Hit, %.2f seconds",

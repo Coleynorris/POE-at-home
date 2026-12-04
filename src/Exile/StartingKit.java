@@ -37,7 +37,7 @@ public final class StartingKit {
     // sockets empty. In the game its sockets are random; here two linked sockets, the first of the
     // colour of the class's start skill gem, the second of its start support gem's (both red for the
     // Marauder, blue for the Witch, green for the Ranger; green and red for the Duelist's Double Strike
-    // and Chance to Bleed).
+    // and Chance to Bleed; green and blue for the Scion's Spectral Throw and Prismatic Burst).
     public static GroundItem groundWeapon(CharacterClass characterClass, ZoneMap map, Ground ground) {
         Item weapon = startWeapon(characterClass);
         double spawnX = map.getSpawnX();

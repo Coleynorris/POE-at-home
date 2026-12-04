@@ -75,6 +75,9 @@ gem	CHANCE_TO_POISON	GemProgression1
 #   T:skillgems r744 (SkillGemHolyStrike), r854 (SupportGemHallow)
 gem	HOLY_STRIKE	GemProgression1
 gem	HALLOW	GemProgression1
+#   T:skillgems r209 (SkillGemThrownWeapon = Spectral Throw), r735 (SupportGemPrismaticBurst)
+gem	SPECTRAL_THROW	GemProgression1
+gem	PRISMATIC_BURST	GemProgression1
 #
 # active <GemType> <gem level> <PlayerLevelReq> <mana cost> <AttackSpeedMultiplier %>
 #        <DamageEffectiveness (attacks, in 1/100 of a percent above the base: 12430 = 224.3%)>
@@ -141,6 +144,15 @@ active	HOLY_STRIKE	3	4	6	15	7120	-	-
 active	HOLY_STRIKE	4	7	6	15	7970	-	-
 active	HOLY_STRIKE	5	11	6	15	8870	-	-
 active	HOLY_STRIKE	6	16	7	15	9810	-	-
+#   Spectral Throw: T:grantedeffectsperlevel r27124-r27129 (SpectralThrow; CostAmounts, AttackSpeedMultiplier +20, stored
+#   as such as Holy Strike's +15), T:grantedeffectstatsetsperlevel StatSet==SpectralThrow r26961-r26966 (BaseMultiplier =
+#   DamageEffectiveness, read as Heavy Strike's: 0 = 100%, 260 = 102.6%; the reading is unverified, spec 104).
+active	SPECTRAL_THROW	1	1	5	20	0	-	-
+active	SPECTRAL_THROW	2	2	5	20	260	-	-
+active	SPECTRAL_THROW	3	4	5	20	530	-	-
+active	SPECTRAL_THROW	4	7	5	20	790	-	-
+active	SPECTRAL_THROW	5	11	6	20	1050	-	-
+active	SPECTRAL_THROW	6	16	6	20	1320	-	-
 #   Molten Strike: T:grantedeffectsperlevel r15128-r15133, T:grantedeffectstatsetsperlevel r14998-r15003
 active	MOLTEN_STRIKE	1	1	6	0	2650	-	-
 active	MOLTEN_STRIKE	2	2	6	0	3240	-	-
@@ -355,6 +367,19 @@ minion	HOLY_STRIKE	4	13	2	-24
 minion	HOLY_STRIKE	5	14	2	-12
 minion	HOLY_STRIKE	6	14	2	0
 #
+# burst <GemType> <gem level> <Cooldown ms> <StoredUses> <cold min> <cold max> <fire min> <fire max> <lightning min>
+#       <lightning max> <active_skill_base_radius_+ (units)>
+#   The spell a support triggers, by the support gem's level. Prismatic Burst (T:grantedeffects r12767 PrismaticBurst):
+#   T:grantedeffectsperlevel r76188-r76193 (Cooldown, StoredUses; no cost), T:grantedeffectstatsetsperlevel
+#   StatSet==PrismaticBurst r75482-r75487 (BaseResolvedValues: spell min / max base cold, fire, lightning damage;
+#   AdditionalStatsValues: active_skill_base_radius_+, base_cooldown_speed_+% (0, 3, 6, 9, 12, 15: not used here)).
+burst	PRISMATIC_BURST	1	800	1	3	5	3	5	1	7	0
+burst	PRISMATIC_BURST	2	800	1	4	5	4	5	1	8	0
+burst	PRISMATIC_BURST	3	800	1	5	7	5	7	1	11	1
+burst	PRISMATIC_BURST	4	800	1	7	10	7	10	1	16	1
+burst	PRISMATIC_BURST	5	800	1	11	16	11	16	1	25	2
+burst	PRISMATIC_BURST	6	800	1	18	26	18	26	2	42	2
+#
 # support <GemType> <gem level> <PlayerLevelReq> <value>
 #   Ruthless: T:grantedeffectsperlevel r51130-r51135, T:grantedeffectstatsetsperlevel r50739-r50744
 #   (support_ruthless_big_hit_damage_+%_final; the ailment stat has the same values)
@@ -462,3 +487,12 @@ support	HALLOW	3	4	6000	4
 support	HALLOW	4	7	6000	4
 support	HALLOW	5	11	6000	8
 support	HALLOW	6	16	6000	8
+#   Prismatic Burst: T:grantedeffectsperlevel r76148-r76153 (SupportPrismaticBurst; PlayerLevelReq; CostMultiplier 130),
+#   T:grantedeffectstatsets r12707 (trigger_prismatic_burst_on_hit_%_chance 100, the same at every level). The spell's
+#   own numbers are its burst lines above.
+support	PRISMATIC_BURST	1	1	100
+support	PRISMATIC_BURST	2	2	100
+support	PRISMATIC_BURST	3	4	100
+support	PRISMATIC_BURST	4	7	100
+support	PRISMATIC_BURST	5	11	100
+support	PRISMATIC_BURST	6	16	100

@@ -26,12 +26,19 @@ public enum SkillTag {
     CHAOS,
     // LIGHTNING and MINION: Holy Strike's (T:activeskills r1606 Lightning, Minion; T:gemeffects r1186 GemTags
     // lightning, minion): shown on its tag line; no support looks for them.
-    LIGHTNING, MINION;
+    LIGHTNING, MINION,
+    // COLD and RANDOM_ELEMENT: Prismatic Burst Support's gem tags (T:gemeffects SupportPrismaticBurst GemTags cold,
+    // random_element): shown on its tag line; no support looks for them.
+    COLD, RANDOM_ELEMENT;
 
     public String getDisplayName() {
         // T:gemtags r14 Id "area" shows as "AoE" on PoE 1's gem tag lines (spec 072 audit fix).
         if (this == AREA) {
             return "AoE";
+        }
+        // The gem tag random_element in words (the display text is not dumped: unverified wording).
+        if (this == RANDOM_ELEMENT) {
+            return "Random Element";
         }
         String name = name();
         return name.charAt(0) + name.substring(1).toLowerCase();
