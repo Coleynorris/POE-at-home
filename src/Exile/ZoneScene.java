@@ -752,6 +752,7 @@ public class ZoneScene extends Scene {
         // the zone's own (neither is saved).
         thrownWeapons.clear();
         effects.clearBurstPlays();
+        effects.clearHallowingFlames();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -883,6 +884,9 @@ public class ZoneScene extends Scene {
         updateBleeding();
         // Viper Strike's poison orbs (spec 105): after the poison has ticked, so an orb ends on its poison's last update.
         effects.updateViperOrbs();
+        // Hallowing Flame's look (spec 108): after the flames' time has run down, so a play stops on its flame's last
+        // update.
+        effects.updateHallowingFlames(instance.getMonsters());
         // The burn effect plays on each ignited monster, following it (SkillEffects.updateBurns).
         effects.updateBurns(instance.getMonsters());
         showGuardedHits();
@@ -4269,6 +4273,8 @@ public class ZoneScene extends Scene {
         if (stats.hallowingFlameMillis > 0 && !target.isDead()) {
             target.inflictHallowingFlame(stats.hallowingFlameMillis);
             flamesInflicted++;
+            // Its look on the monster (spec 108): a new play, or the one it has goes on.
+            effects.addHallowingFlame(target);
         }
         if (stats.armamentLimit > 0) {
             holyStrikeTarget = target;

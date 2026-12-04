@@ -1189,6 +1189,107 @@ public class SkillEffects {
         return burstArt;
     }
 
+    // Hallowing Flame (HallowingFlameArt, spec 108): one play per flamed monster, started on the update the flame is
+    // inflicted (ZoneScene.afterStrikeHit), following its feet while the flame lasts (updateHallowingFlames); once the
+    // flame is gone (its time over, used up by a hit, the monster dead or no longer in the zone) the play stops emitting
+    // and its particles live out their life. A hit renewing the flame starts no second play. The moments reached
+    // (counted whether or not the effect is shown), the plays started, the renewals, the newest play.
+    private final HallowingFlameArt hallowArt = HallowingFlameArt.get();
+    private final List<HallowPlay> hallowPlays = new ArrayList<>();
+    private final List<ParticlePlayer.Play> hallowPlaysFading = new ArrayList<>();
+    private ParticlePlayer.Play lastHallowPlay;
+    private int hallowMoments;
+    private int hallowPlaysStarted;
+    private int hallowRenewals;
+
+    // A flamed monster's play.
+    private record HallowPlay(Monster monster, ParticlePlayer.Play play) {
+    }
+
+    public ParticlePlayer.Play addHallowingFlame(Monster monster) {
+        hallowMoments++;
+        for (HallowPlay each : hallowPlays) {
+            if (each.monster() == monster) {
+                hallowRenewals++;
+                return each.play();
+            }
+        }
+        if (!hallowArt.plays()) {
+            return null;
+        }
+        lastHallowPlay = hallowArt.start(monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
+        hallowPlays.add(new HallowPlay(monster, lastHallowPlay));
+        hallowPlaysStarted++;
+        return lastHallowPlay;
+    }
+
+    // Each play follows its monster's feet; on the update its flame is gone it stops emitting. Called by ZoneScene once
+    // an update after the flames' time has run down (updateBleeding), with the zone's monsters.
+    public void updateHallowingFlames(List<Monster> inZone) {
+        for (int i = hallowPlays.size() - 1; i >= 0; i--) {
+            HallowPlay each = hallowPlays.get(i);
+            Monster monster = each.monster();
+            each.play().moveTo(monster.getFeetX(), monster.getFeetY());
+            if (monster.hasHallowingFlame() && inZone.contains(monster)) {
+                each.play().update();
+                continue;
+            }
+            each.play().stop();
+            each.play().update();
+            hallowPlays.remove(i);
+            hallowPlaysFading.add(each.play());
+        }
+    }
+
+    // The area is left: its monsters' flames go with it.
+    public void clearHallowingFlames() {
+        hallowPlays.clear();
+        hallowPlaysFading.clear();
+    }
+
+    // Test hooks: the plays (following and fading), their live particles, the newest, the counts, the art.
+    public List<ParticlePlayer.Play> getHallowPlays() {
+        List<ParticlePlayer.Play> plays = new ArrayList<>();
+        for (HallowPlay each : hallowPlays) {
+            plays.add(each.play());
+        }
+        plays.addAll(hallowPlaysFading);
+        return plays;
+    }
+
+    public int countHallowParticles() {
+        int count = countParticles(hallowPlaysFading);
+        for (HallowPlay each : hallowPlays) {
+            count += each.play().countParticles();
+        }
+        return count;
+    }
+
+    // The plays still following a flamed monster.
+    public int countHallowsFollowed() {
+        return hallowPlays.size();
+    }
+
+    public ParticlePlayer.Play getLastHallowPlay() {
+        return lastHallowPlay;
+    }
+
+    public int getHallowMoments() {
+        return hallowMoments;
+    }
+
+    public int getHallowPlaysStarted() {
+        return hallowPlaysStarted;
+    }
+
+    public int getHallowRenewals() {
+        return hallowRenewals;
+    }
+
+    public HallowingFlameArt getHallowArt() {
+        return hallowArt;
+    }
+
     private static int countParticles(List<ParticlePlayer.Play> plays) {
         int count = 0;
         for (ParticlePlayer.Play play : plays) {
@@ -1199,7 +1300,7 @@ public class SkillEffects {
 
     // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
     private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading,
-            holyPlays, armamentPlaysFading, burstPlays);
+            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading);
 
     // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
     private void drawStrikePlays(Canvas canvas, boolean onGround) {
@@ -1212,6 +1313,9 @@ public class SkillEffects {
             orb.play().draw(canvas, onGround);
         }
         for (ArmamentPlay each : armamentPlays) {
+            each.play().draw(canvas, onGround);
+        }
+        for (HallowPlay each : hallowPlays) {
             each.play().draw(canvas, onGround);
         }
     }
@@ -2345,6 +2449,7 @@ public class SkillEffects {
         updatePlays(viperOrbsFading);
         updatePlays(holyPlays);
         updatePlays(armamentPlaysFading);
+        updatePlays(hallowPlaysFading);
         updatePlays(arrowFading);
         // An impact emits for its own length (BurningArrowArt.getImpactUpdates), then lives out its particles.
         for (int i = 0; i < arrowImpacts.size(); i++) {

@@ -1402,9 +1402,12 @@ public final class ParticlePlayer {
         // it on the surface (SphereSurfaceEmitter) or anywhere inside, uniform in volume (SphereEmitter), sent along
         // it (a negative speed: toward the centre); `spread` unused. A cylinder's is born on its rim at the centre's
         // height, sent within the cone of `spread` round its axis (up), tilted any way. A point emitter's is its
-        // centre only: born there, `up` above the play's point (its radius unused).
+        // centre only: born there, `up` above the play's point (its radius unused); so is a GPU emitter on a bone
+        // (BonePointEmitter, and BoneLineEmitter born at its line's first bone: where along the line is not read).
         public void setShape(double radius, double up, String name) {
-            if (sphere || cylinder || "PointEmitter".equals(block.type())) {
+            String type = block.type();
+            if (sphere || cylinder || "PointEmitter".equals(type) || "BonePointEmitter".equals(type)
+                    || "BoneLineEmitter".equals(type)) {
                 shapeRadius = radius;
                 shapeUp = up;
                 shapeName = name;

@@ -1,0 +1,22 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill hallowing_flame
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/supports/hallowing_flame/holy_flame_charge.ao
+note T:buffvisuals r2344 hallowing_flame_debuff_visual BuffVisualOrbs=HallowingFlame
+note T:buffvisualorbs r204 HallowingFlame type Charge art HallowingFlameOrb
+note T:miscanimated r7997 HallowingFlameOrb -> metadata/effects/spells/supports/hallowing_flame/holy_flame_charge.ao
+visited ao metadata/effects/spells/supports/hallowing_flame/holy_flame_charge.ao
+visited pet metadata/effects/spells/supports/hallowing_flame/fx/holy_flame_orb.pet
+count emitters 0
+count trails 0
+count raw 0
+count mesh 0
+count distortion 0
+count unknown_curve 0
+count epk_unread 0
+count textures_named 0
+count textures_found 0
+
