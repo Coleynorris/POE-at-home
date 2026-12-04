@@ -994,7 +994,7 @@ cost, damage of one use against a fixed target, with and without the support).
     (T:baseitemtypes r589); start gem **Holy Strike** (T:skillgems r744, new) and support **Hallow Support**
     (r854, new), both as the installed game's data gives them (game data beats the wiki, OD13).
   - Needs: G07 (spec 083).
-- [ ] G13 [ART] The Scion playable (user, 2026-12-03)
+- [x] G13 [ART] The Scion playable (user, 2026-12-03) (agent loop, 2026-12-03)
   - Values: T:characters r2; model `art/models/characters/adventurer/`; start weapon Rusted Sword
     (T:baseitemtypes r507); start gem **Spectral Throw** (T:skillgems r209, new: throws a copy of the weapon
     that flies out and back) and support **Prismatic Burst Support** (r735, new). The Scion is unlocked from
