@@ -1290,6 +1290,247 @@ public class SkillEffects {
         return hallowArt;
     }
 
+    // The bleeding and poisoned looks (AilmentArt, spec 109): one look per ailment per monster, started on the update the
+    // ailment starts (startAilments: ZoneScene's hits come before updateAilments in its update), following its feet
+    // while the ailment lasts (updateAilments). A bleed plays its standing or its walking posture as the monster stands
+    // or moves (Monster.isMovingNow); a switch, or a stronger bleed replacing it, stops the old plays and starts new
+    // ones. A second poison stack starts nothing (counted). Once the ailment is gone (its time over, the monster dead
+    // or no longer in the zone) the plays stop emitting and their particles live out their life in ailmentFading.
+    private final AilmentArt ailmentArt = AilmentArt.get();
+    private final List<AilmentLook> ailmentLooks = new ArrayList<>();
+    private final List<ParticlePlayer.Play> ailmentFading = new ArrayList<>();
+    private AilmentLook lastBleedLook;
+    private AilmentLook lastPoisonLook;
+    private int bleedLooksStarted;
+    private int poisonLooksStarted;
+    private int bleedSwitches;
+    private int bleedsReplaced;
+    private int poisonStacksJoined;
+
+    // One ailment's look on a monster: its posture (AilmentArt.BLEED_STANDING, BLEED_WALKING, POISON), the steady play
+    // and the one-shot round playing (either null when the posture has none), and the monster's bleeds taken or poison
+    // stacks added when last seen.
+    public static final class AilmentLook {
+        private final Monster monster;
+        private final boolean poison;
+        private int posture;
+        private ParticlePlayer.Play steady;
+        private ParticlePlayer.Play round;
+        private int seen;
+
+        private AilmentLook(Monster monster, boolean poison) {
+            this.monster = monster;
+            this.poison = poison;
+        }
+
+        public Monster getMonster() {
+            return monster;
+        }
+
+        public boolean isPoison() {
+            return poison;
+        }
+
+        public int getPosture() {
+            return posture;
+        }
+
+        public ParticlePlayer.Play getSteady() {
+            return steady;
+        }
+
+        public ParticlePlayer.Play getRound() {
+            return round;
+        }
+    }
+
+    // Starts the looks a monster's ailments lack (each given its first update). Called by updateAilments for every
+    // monster of the zone; a scenario hitting between the zone's updates calls it after its hit.
+    public void startAilments(Monster monster) {
+        if (monster.isBleeding() && findLook(monster, false) == null) {
+            int posture = monster.isMovingNow() ? AilmentArt.BLEED_WALKING : AilmentArt.BLEED_STANDING;
+            if (ailmentArt.plays(posture)) {
+                AilmentLook look = new AilmentLook(monster, false);
+                look.seen = monster.getBleedsTaken();
+                startPosture(look, posture);
+                updateLook(look);
+                ailmentLooks.add(look);
+                lastBleedLook = look;
+                bleedLooksStarted++;
+            }
+        }
+        if (monster.isPoisoned() && findLook(monster, true) == null && ailmentArt.plays(AilmentArt.POISON)) {
+            AilmentLook look = new AilmentLook(monster, true);
+            look.seen = monster.getPoisonStacksAdded();
+            startPosture(look, AilmentArt.POISON);
+            updateLook(look);
+            ailmentLooks.add(look);
+            lastPoisonLook = look;
+            poisonLooksStarted++;
+        }
+    }
+
+    // Each look follows its monster's feet; a bleed's posture follows its moving; on the update the ailment is gone the
+    // look stops emitting. Called by ZoneScene once an update after the ailments have ticked (updateBleeding), with the
+    // zone's monsters.
+    public void updateAilments(List<Monster> inZone) {
+        updatePlays(ailmentFading);
+        for (int i = ailmentLooks.size() - 1; i >= 0; i--) {
+            AilmentLook look = ailmentLooks.get(i);
+            Monster monster = look.monster;
+            boolean lasts = (look.poison ? monster.isPoisoned() : monster.isBleeding()) && inZone.contains(monster)
+                    && ailmentArt.plays(look.posture);
+            if (!lasts) {
+                stopLook(look);
+                ailmentLooks.remove(i);
+                continue;
+            }
+            if (look.poison) {
+                poisonStacksJoined += monster.getPoisonStacksAdded() - look.seen;
+                look.seen = monster.getPoisonStacksAdded();
+            } else {
+                int posture = monster.isMovingNow() ? AilmentArt.BLEED_WALKING : AilmentArt.BLEED_STANDING;
+                if (monster.getBleedsTaken() != look.seen) {
+                    bleedsReplaced++;
+                    look.seen = monster.getBleedsTaken();
+                    stopLook(look);
+                    startPosture(look, posture);
+                } else if (posture != look.posture && ailmentArt.plays(posture)) {
+                    bleedSwitches++;
+                    stopLook(look);
+                    startPosture(look, posture);
+                }
+            }
+            // A one-shot part is played again once its round is over.
+            if (look.round != null && look.round.getAge() >= ailmentArt.getRoundUpdates(look.posture)) {
+                look.round.stop();
+                ailmentFading.add(look.round);
+                look.round = ailmentArt.startRound(look.posture, monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
+            }
+            updateLook(look);
+        }
+        for (int i = 0; i < inZone.size(); i++) {
+            startAilments(inZone.get(i));
+        }
+    }
+
+    private AilmentLook findLook(Monster monster, boolean poison) {
+        for (AilmentLook look : ailmentLooks) {
+            if (look.monster == monster && look.poison == poison) {
+                return look;
+            }
+        }
+        return null;
+    }
+
+    private void startPosture(AilmentLook look, int posture) {
+        Monster monster = look.monster;
+        look.posture = posture;
+        look.steady = ailmentArt.startSteady(posture, monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
+        look.round = ailmentArt.startRound(posture, monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
+    }
+
+    private static void updateLook(AilmentLook look) {
+        updateAt(look.steady, look.monster);
+        updateAt(look.round, look.monster);
+    }
+
+    private static void updateAt(ParticlePlayer.Play play, Monster monster) {
+        if (play != null) {
+            play.moveTo(monster.getFeetX(), monster.getFeetY());
+            play.update();
+        }
+    }
+
+    // The look's plays stop emitting (on this update) and live out their particles.
+    private void stopLook(AilmentLook look) {
+        if (look.steady != null) {
+            look.steady.stop();
+            look.steady.update();
+            ailmentFading.add(look.steady);
+        }
+        if (look.round != null) {
+            look.round.stop();
+            look.round.update();
+            ailmentFading.add(look.round);
+        }
+        look.steady = null;
+        look.round = null;
+    }
+
+    // The area is left: its monsters' ailments go with it.
+    public void clearAilments() {
+        ailmentLooks.clear();
+        ailmentFading.clear();
+    }
+
+    private void drawAilments(Canvas canvas, boolean onGround) {
+        for (AilmentLook look : ailmentLooks) {
+            if (look.steady != null) {
+                look.steady.draw(canvas, onGround);
+            }
+            if (look.round != null) {
+                look.round.draw(canvas, onGround);
+            }
+        }
+    }
+
+    // Test hooks: the looks following a monster, every play (following and fading), their live particles, the newest
+    // looks, the counts, the art.
+    public List<AilmentLook> getAilmentLooks() {
+        return ailmentLooks;
+    }
+
+    public List<ParticlePlayer.Play> getAilmentPlays() {
+        List<ParticlePlayer.Play> plays = new ArrayList<>();
+        for (AilmentLook look : ailmentLooks) {
+            if (look.steady != null) {
+                plays.add(look.steady);
+            }
+            if (look.round != null) {
+                plays.add(look.round);
+            }
+        }
+        plays.addAll(ailmentFading);
+        return plays;
+    }
+
+    public int countAilmentParticles() {
+        return countParticles(getAilmentPlays());
+    }
+
+    public AilmentLook getLastBleedLook() {
+        return lastBleedLook;
+    }
+
+    public AilmentLook getLastPoisonLook() {
+        return lastPoisonLook;
+    }
+
+    public int getBleedLooksStarted() {
+        return bleedLooksStarted;
+    }
+
+    public int getPoisonLooksStarted() {
+        return poisonLooksStarted;
+    }
+
+    public int getBleedSwitches() {
+        return bleedSwitches;
+    }
+
+    public int getBleedsReplaced() {
+        return bleedsReplaced;
+    }
+
+    public int getPoisonStacksJoined() {
+        return poisonStacksJoined;
+    }
+
+    public AilmentArt getAilmentArt() {
+        return ailmentArt;
+    }
+
     private static int countParticles(List<ParticlePlayer.Play> plays) {
         int count = 0;
         for (ParticlePlayer.Play play : plays) {
@@ -1300,7 +1541,7 @@ public class SkillEffects {
 
     // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
     private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading,
-            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading);
+            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading, ailmentFading);
 
     // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
     private void drawStrikePlays(Canvas canvas, boolean onGround) {
@@ -1318,6 +1559,8 @@ public class SkillEffects {
         for (HallowPlay each : hallowPlays) {
             each.play().draw(canvas, onGround);
         }
+        // The bleeding and poisoned looks (spec 109).
+        drawAilments(canvas, onGround);
     }
 
     // A warcry's old ring on the ground at the end of its cast: a faint disc of the skill's colour with a

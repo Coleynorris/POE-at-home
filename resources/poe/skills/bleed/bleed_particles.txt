@@ -1,0 +1,771 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill bleed
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/rupturing_strike/epk/standing.epk
+from metadata/effects/spells/rupturing_strike/epk/walking.epk
+note T:buffdefinitions r140 bleeding BuffVisualsKey=puncture -> T:buffvisuals r145 puncture EPKFiles1[0] = metadata/effects/spells/rupturing_strike/epk/standing.epk
+note T:buffdefinitions r141 bleeding_moving BuffVisualsKey=puncture_moving -> T:buffvisuals r146 puncture_moving EPKFiles1[0] = metadata/effects/spells/rupturing_strike/epk/walking.epk
+note EPKFiles1 order (r145 / r146): standing|walking twice, mid_standing|mid_walking, large_standing|large_walking; the first entry read as the small monsters' file (UNVERIFIED reading of the order and folder names); mid_ and large_ not exported
+visited epk metadata/effects/spells/rupturing_strike/epk/standing.epk
+visited epk metadata/effects/spells/rupturing_strike/epk/walking.epk
+visited pet metadata/particles/rupturing_strike/up.pet
+visited ao metadata/effects/spells/rupturing_strike/sound/still.ao
+visited pet metadata/particles/rupturing_strike/mid.pet
+visited ao metadata/effects/spells/rupturing_strike/sound/move.ao
+visited mat art/particles/distortion/poison_shimmer.mat
+visited mat art/particles/rupturing_strike/blood.mat
+visited mat art/particles/rupturing_strike/bloodbit_2.mat
+visited mat art/particles/rupturing_strike/bloodmist.mat
+visited mat art/particles/rupturing_strike/corpseexplosion_infernalbloe_colour.mat
+unread epk_feature metadata/effects/spells/rupturing_strike/epk/standing.epk ParticleEffect not read (paths kept: 1)
+unread epk_feature metadata/effects/spells/rupturing_strike/epk/walking.epk ParticleEffect not read (paths kept: 1)
+count emitters 8
+count trails 0
+count raw 13
+count mesh 0
+count distortion 1
+count unknown_curve 0
+count epk_unread 2
+count textures_named 5
+count textures_found 5
+
+emitter
+source metadata/particles/rupturing_strike/up.pet
+index 0
+material art/particles/rupturing_strike/blood.mat
+texture blood.png
+texture_game Art/particles/rupturing_strike/blood.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock Velocity
+stretch 0 10 Linear
+stretch 0.166667 10 Linear
+stretch 0.333333 8.69565 Linear
+stretch 0.5 6.78261 Linear
+stretch 0.666667 5.3913 Linear
+stretch 0.833333 3.04348 Linear
+stretch 1 1.21739 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.6
+emitter_duration_max 0.1
+infinite 1
+rate 0 83.4783 Linear
+rate 0.166667 83.4783 Linear
+rate 0.333333 83.4783 Linear
+rate 0.5 83.4783 Linear
+rate 0.666667 83.4783 Linear
+rate 0.833333 83.4783 Linear
+rate 1 83.4783 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Cosmetic
+speed 0 369.864 Linear
+speed 0.166667 280.207 Linear
+speed 0.333333 200.685 Linear
+speed 0.5 122.137 Linear
+speed 0.666667 85.8846 Linear
+speed 0.833333 61.7162 Linear
+speed 1 49.6319 Linear
+speed_variance 45.814
+speed_up 0 197.285 Linear
+speed_up 0.166667 161.655 Linear
+speed_up 0.333333 107.619 Linear
+speed_up 0.5 5.05859 Linear
+speed_up 0.666667 -116.348 Linear
+speed_up 0.833333 -278.223 Linear
+speed_up 1 -531.153 Linear
+speed_up_variance 146.699
+size 0 0 Linear
+size 0.166667 1.73913 Linear
+size 0.333333 2.60869 Linear
+size 0.5 2.17391 Linear
+size 0.666667 2.17391 Linear
+size 0.833333 0.869565 Linear
+size 1 0 Linear
+size_variance 0.652175
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 0.74902 0.74902 0.74902 Linear
+colour 0.333333 0.65098 0.65098 0.65098 Linear
+colour 0.5 0.490196 0.490196 0.490196 Linear
+colour 0.666667 0.286275 0.286275 0.286275 Linear
+colour 0.833333 0.211765 0.211765 0.211765 Linear
+colour 1 0.117647 0.117647 0.117647 Linear
+alpha 0 1 Linear
+alpha 0.166667 1 Linear
+alpha 0.333333 0.973913 Linear
+alpha 0.5 0.834783 Linear
+alpha 0.666667 0.608696 Linear
+alpha 0.833333 0.33913 Linear
+alpha 1 0 Linear
+start 0 - - metadata/effects/spells/rupturing_strike/epk/standing.epk
+end
+emitter
+source metadata/particles/rupturing_strike/up.pet
+index 1
+material Art/particles/rupturing_strike/bloodmist.mat
+texture bloodmist.png
+texture_game Art/particles/rupturing_strike/bloodmist.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock Random
+stretch 0 1.04348 Linear
+stretch 0.166667 1.04348 Linear
+stretch 0.333333 1.04348 Linear
+stretch 0.5 1.04348 Linear
+stretch 0.666667 1.04348 Linear
+stretch 0.833333 1.04348 Linear
+stretch 1 1.04348 Linear
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_bone 0
+raw is_locked_movement_to_bone 0
+raw scale_duration_to_parent 0
+raw emit_speed_threshold 0
+rotation_direction 0
+gravity 0 0 Linear
+gravity 1 0 Linear
+gravity_variance 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+raw emit_interval 1 0 0 0 0
+emit_scale 0 1 Linear
+emit_scale 1 1 Linear
+spread 0 3.14159 Linear
+spread 1 3.14159 Linear
+lifetime 0.6
+emitter_duration_max 0.1
+infinite 1
+rate 0 12.1739 Linear
+rate 0.166667 12.1739 Linear
+rate 0.333333 12.1739 Linear
+rate 0.5 12.1739 Linear
+rate 0.666667 12.1739 Linear
+rate 0.833333 12.1739 Linear
+rate 1 12.1739 Linear
+raw colour_variance 0 0 0 0
+emit_colour 0 1 1 1 Linear
+emit_colour 1 1 1 1 Linear
+emit_alpha 0 1 Linear
+emit_alpha 1 1 Linear
+raw priority Important
+raw culling_threshold 3
+speed 0 161.286 Linear
+speed 0.166667 95.0042 Linear
+speed 0.333333 72.9102 Linear
+speed 0.5 55.235 Linear
+speed 0.666667 37.5598 Linear
+speed 0.833333 34.5978 Linear
+speed 1 22.5135 Linear
+speed_variance 45.814
+speed_up 0 197.285 Linear
+speed_up 0.166667 161.655 Linear
+speed_up 0.333333 107.619 Linear
+speed_up 0.5 5.05859 Linear
+speed_up 0.666667 -116.348 Linear
+speed_up 0.833333 -278.223 Linear
+speed_up 1 -531.153 Linear
+speed_up_variance 146.699
+size 0 78.6291 Linear
+size 0.166667 94.6086 Linear
+size 0.333333 110.221 Linear
+size 0.5 122.108 Linear
+size 0.666667 137.56 Linear
+size 0.833333 150.636 Linear
+size 1 162.522 Linear
+size_variance 0.652175
+rotation_speed 0 0 Linear
+rotation_speed 0.166667 0 Linear
+rotation_speed 0.333333 0 Linear
+rotation_speed 0.5 0 Linear
+rotation_speed 0.666667 0 Linear
+rotation_speed 0.833333 0 Linear
+rotation_speed 1 0 Linear
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1 Linear
+colour 0.166667 0.74902 0.74902 0.74902 Linear
+colour 0.333333 0.65098 0.65098 0.65098 Linear
+colour 0.5 0.490196 0.490196 0.490196 Linear
+colour 0.666667 0.286275 0.286275 0.286275 Linear
+colour 0.833333 0.211765 0.211765 0.211765 Linear
+colour 1 0.117647 0.117647 0.117647 Linear
+alpha 0 0.826087 Linear
+alpha 0.166667 0.826087 Linear
+alpha 0.333333 0.8 Linear
+alpha 0.5 0.66087 Linear
+alpha 0.666667 0.452174 Linear
+alpha 0.833333 0.234783 Linear
+alpha 1 0 Linear
+start 0 - - metadata/effects/spells/rupturing_strike/epk/standing.epk
+end
+emitter
+source metadata/particles/rupturing_strike/mid.pet
+index 0
+material art/particles/rupturing_strike/blood.mat
+texture blood.png
+texture_game Art/particles/rupturing_strike/blood.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 1
+stretch 0 10
+stretch 0.166667 10
+stretch 0.333333 8.69565
+stretch 0.5 6.78261
+stretch 0.666667 5.3913
+stretch 0.833333 3.04348
+stretch 1 1.21739
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 3.14159
+lifetime 0.7
+infinite 1
+rate 0 68.8062
+rate 0.166667 68.8062
+rate 0.333333 68.8062
+rate 0.5 68.8062
+rate 0.666667 68.8062
+rate 0.833333 68.8062
+rate 1 68.8062
+opacity 0 0
+opacity 0.166667 0.635161
+opacity 0.333333 0.973913
+opacity 0.5 0.973913
+opacity 0.666667 0.973913
+opacity 0.833333 0.973913
+opacity 1 0.973913
+speed 0 369.864
+speed 0.166667 280.207
+speed 0.333333 200.685
+speed 0.5 122.137
+speed 0.666667 85.8846
+speed 0.833333 61.7162
+speed 1 49.6319
+speed_variance 86.8376
+speed_up 0 81.3299
+speed_up 0.166667 45.6999
+speed_up 0.333333 -8.33611
+speed_up 0.5 -110.897
+speed_up 0.666667 -232.303
+speed_up 0.833333 -394.178
+speed_up 1 -623.529
+speed_up_variance 146.699
+size 0 0
+size 0.166667 2.6087
+size 0.333333 3.47826
+size 0.5 2.17392
+size 0.666667 1.30435
+size 0.833333 0.434783
+size 1 0
+size_variance 0.652175
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 0.74902 0.74902 0.74902
+colour 0.333333 0.65098 0.65098 0.65098
+colour 0.5 0.490196 0.490196 0.490196
+colour 0.666667 0.286275 0.286275 0.286275
+colour 0.833333 0.211765 0.211765 0.211765
+colour 1 0.117647 0.117647 0.117647
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - metadata/effects/spells/rupturing_strike/epk/walking.epk
+end
+emitter
+source metadata/particles/rupturing_strike/mid.pet
+index 1
+material Art/particles/rupturing_strike/bloodmist.mat
+texture bloodmist.png
+texture_game Art/particles/rupturing_strike/bloodmist.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1.04348
+stretch 0.166667 1.04348
+stretch 0.333333 1.04348
+stretch 0.5 1.04348
+stretch 0.666667 1.04348
+stretch 0.833333 1.04348
+stretch 1 1.04348
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 3.14159
+lifetime 0.8
+infinite 1
+rate 0 33.0435
+rate 0.166667 33.0435
+rate 0.333333 33.0435
+rate 0.5 33.0435
+rate 0.666667 33.0435
+rate 0.833333 33.0435
+rate 1 33.0435
+opacity 0 0.396706
+opacity 0.166667 0.396706
+opacity 0.333333 0.333463
+opacity 0.5 0.281719
+opacity 0.666667 0.143734
+opacity 0.833333 0.0459949
+opacity 1 0
+speed 0 86.1666
+speed 0.166667 86.1666
+speed 0.333333 86.1666
+speed 0.5 86.1666
+speed 0.666667 86.1666
+speed 0.833333 86.1666
+speed 1 86.1666
+speed_variance 45.814
+speed_up 0 23.0936
+speed_up 0.166667 23.0936
+speed_up 0.333333 23.0936
+speed_up 0.5 23.0936
+speed_up 0.666667 23.0936
+speed_up 0.833333 23.0936
+speed_up 1 23.0936
+speed_up_variance 0
+size 0 86.7928
+size 0.166667 102.772
+size 0.333333 116.008
+size 0.5 127.894
+size 0.666667 144.536
+size 0.833333 158.799
+size 1 170.686
+size_variance 0.652175
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1
+colour 0.166667 0.74902 0.74902 0.74902
+colour 0.333333 0.65098 0.65098 0.65098
+colour 0.5 0.490196 0.490196 0.490196
+colour 0.666667 0.286275 0.286275 0.286275
+colour 0.833333 0.211765 0.211765 0.211765
+colour 1 0.117647 0.117647 0.117647
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - metadata/effects/spells/rupturing_strike/epk/walking.epk
+end
+emitter
+source metadata/particles/rupturing_strike/mid.pet
+index 2
+material Art/particles/rupturing_strike/bloodbit_2.mat
+texture bloodbit_2.png
+texture_game Art/particles/rupturing_strike/bloodbit_2.dds
+graph BasicColour
+graph Muddle
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1.04348
+stretch 0.166667 1.04348
+stretch 0.333333 1.04348
+stretch 0.5 1.04348
+stretch 0.666667 1.04348
+stretch 0.833333 1.04348
+stretch 1 1.04348
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 3.14159
+lifetime 0.6
+infinite 1
+rate 0 142.609
+rate 0.166667 142.609
+rate 0.333333 142.609
+rate 0.5 142.609
+rate 0.666667 142.609
+rate 0.833333 142.609
+rate 1 142.609
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.973913
+opacity 0.5 0.834783
+opacity 0.666667 0.608696
+opacity 0.833333 0.33913
+opacity 1 0
+speed 0 215.14
+speed 0.166667 117.61
+speed 0.333333 83.1873
+speed 0.5 43.0279
+speed 0.666667 25.8168
+speed 0.833333 20.0797
+speed 1 9.64865
+speed_variance 45.814
+speed_up 0 197.285
+speed_up 0.166667 161.655
+speed_up 0.333333 107.619
+speed_up 0.5 5.05859
+speed_up 0.666667 -116.348
+speed_up 0.833333 -278.223
+speed_up 1 -531.153
+speed_up_variance 146.699
+size 0 52.7877
+size 0.166667 54.5268
+size 0.333333 53.8005
+size 0.5 50.1432
+size 0.666667 41.4833
+size 0.833333 28.8746
+size 1 10.179
+size_variance 0.652175
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 0.74902 0.74902 0.74902
+colour 0.333333 0.65098 0.65098 0.65098
+colour 0.5 0.490196 0.490196 0.490196
+colour 0.666667 0.286275 0.286275 0.286275
+colour 0.833333 0.211765 0.211765 0.211765
+colour 1 0.117647 0.117647 0.117647
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - metadata/effects/spells/rupturing_strike/epk/walking.epk
+end
+emitter
+source metadata/particles/rupturing_strike/mid.pet
+index 3
+material Art/particles/rupturing_strike/bloodbit_2.mat
+texture bloodbit_2.png
+texture_game Art/particles/rupturing_strike/bloodbit_2.dds
+graph BasicColour
+graph Muddle
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1.04348
+stretch 0.166667 1.16522
+stretch 0.333333 1.28696
+stretch 0.5 1.4087
+stretch 0.666667 1.51304
+stretch 0.833333 1.63478
+stretch 1 1.75652
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 0.502655
+lifetime 0.6
+infinite 0
+rate 0 200
+rate 0.166667 200
+rate 0.333333 200
+rate 0.5 200
+rate 0.666667 200
+rate 0.833333 200
+rate 1 200
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.973913
+opacity 0.5 0.834783
+opacity 0.666667 0.608696
+opacity 0.833333 0.33913
+opacity 1 0
+speed 0 73.9728
+speed 0.166667 73.9728
+speed 0.333333 73.9728
+speed 0.5 73.9728
+speed 0.666667 73.9728
+speed 0.833333 73.9728
+speed 1 73.9728
+speed_variance 45.814
+speed_up 0 273.698
+speed_up 0.166667 189.698
+speed_up 0.333333 105.698
+speed_up 0.5 21.6981
+speed_up 0.666667 -62.3018
+speed_up 0.833333 -146.302
+speed_up 1 -230.302
+speed_up_variance 146.699
+size 0 47.3913
+size 0.166667 49.1304
+size 0.333333 48.4041
+size 0.5 44.7468
+size 0.666667 41.0895
+size 0.833333 35.2379
+size 1 27.9233
+size_variance 0.652175
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 0.74902 0.74902 0.74902
+colour 0.333333 0.65098 0.65098 0.65098
+colour 0.5 0.490196 0.490196 0.490196
+colour 0.666667 0.286275 0.286275 0.286275
+colour 0.833333 0.211765 0.211765 0.211765
+colour 1 0.117647 0.117647 0.117647
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - metadata/effects/spells/rupturing_strike/epk/walking.epk
+end
+emitter
+source metadata/particles/rupturing_strike/mid.pet
+index 4
+material Art/particles/distortion/poison_shimmer.mat
+texture poison_shimmer.png
+texture_game Art/particles/distortion/poison_shimmer.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1.01626
+stretch 0.166667 1.01626
+stretch 0.333333 1.01626
+stretch 0.5 1.01626
+stretch 0.666667 1.01626
+stretch 0.833333 1.01626
+stretch 1 1.01626
+stretch_variance 0
+face FaceCamera
+locked_to_parent 0
+spread 0 0.439823
+lifetime 0.5
+infinite 1
+rate 0 33.0435
+rate 0.166667 33.0435
+rate 0.333333 33.0435
+rate 0.5 33.0435
+rate 0.666667 33.0435
+rate 0.833333 33.0435
+rate 1 33.0435
+opacity 0 0
+opacity 0.166667 0.0242399
+opacity 0.333333 0.0802925
+opacity 0.5 0.0709502
+opacity 0.666667 0.0289112
+opacity 0.833333 0.0103908
+opacity 1 0
+speed 0 210.588
+speed 0.166667 210.588
+speed 0.333333 210.588
+speed 0.5 210.588
+speed 0.666667 210.588
+speed 0.833333 210.588
+speed 1 210.588
+speed_variance 3.77389
+speed_up 0 19.2491
+speed_up 0.166667 -28.9745
+speed_up 0.333333 -81.9868
+speed_up 0.5 -121.028
+speed_up 0.666667 -191.302
+speed_up 0.833333 -245.96
+speed_up 1 -316.235
+speed_up_variance 11.7124
+size 0 25.9437
+size 0.166667 34.7519
+size 0.333333 44.5626
+size 0.5 52.9018
+size 0.666667 61.5669
+size 0.833333 68.3065
+size 1 77.9344
+size_variance 8.04348
+rotation_speed 0 1.47826
+rotation_speed 0.166667 1.47826
+rotation_speed 0.333333 1.47826
+rotation_speed 0.5 1.47826
+rotation_speed 0.666667 1.47826
+rotation_speed 0.833333 1.47826
+rotation_speed 1 1.47826
+rotation_speed_variance 0
+emitter_duration 0.15
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - metadata/effects/spells/rupturing_strike/epk/walking.epk
+end
+emitter
+source metadata/particles/rupturing_strike/mid.pet
+index 5
+material Art/particles/rupturing_strike/corpseexplosion_infernalbloe_colour.mat
+texture corpseexplosion_infernalbloe_colour.png
+texture_game Art/particles/rupturing_strike/corpseexplosion_infernalbloe_colour.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend AlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+locked_to_parent 0
+spread 0 1
+lifetime 0.35
+infinite 1
+rate 0 15.6522
+rate 0.166667 15.6522
+rate 0.333333 15.6522
+rate 0.5 15.6522
+rate 0.666667 15.6522
+rate 0.833333 15.6522
+rate 1 15.6522
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.956522
+opacity 0.5 0.73913
+opacity 0.666667 0.26087
+opacity 0.833333 0.0782609
+opacity 1 0
+speed 0 10
+speed 0.166667 10
+speed 0.333333 10
+speed 0.5 10
+speed 0.666667 10
+speed 0.833333 10
+speed 1 10
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 34.171
+size 0.333333 79.9194
+size 0.5 121.65
+size 0.666667 169.675
+size 0.833333 217.7
+size 1 257.946
+size_variance 9.13043
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.1
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 - - metadata/effects/spells/rupturing_strike/epk/walking.epk
+end

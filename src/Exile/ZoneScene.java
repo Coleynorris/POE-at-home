@@ -753,6 +753,7 @@ public class ZoneScene extends Scene {
         thrownWeapons.clear();
         effects.clearBurstPlays();
         effects.clearHallowingFlames();
+        effects.clearAilments();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -882,6 +883,9 @@ public class ZoneScene extends Scene {
         effects.updateArmamentPlays();
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         updateBleeding();
+        // The bleeding and poisoned looks (spec 109): after the ailments have ticked, so a look starts on the update of
+        // its ailment's hit, takes the walking posture on an update the monster moved, and stops on the ailment's last.
+        effects.updateAilments(instance.getMonsters());
         // Viper Strike's poison orbs (spec 105): after the poison has ticked, so an orb ends on its poison's last update.
         effects.updateViperOrbs();
         // Hallowing Flame's look (spec 108): after the flames' time has run down, so a play stops on its flame's last

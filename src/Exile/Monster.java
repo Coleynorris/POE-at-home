@@ -489,7 +489,21 @@ public class Monster extends Creature implements Damageable {
         bleedUpdatesLeft = (int) Math.round(BLEED_SECONDS * UPDATES_PER_SECOND);
         lastX = getFeetX();
         lastY = getFeetY();
+        bleedsTaken++;
         return true;
+    }
+
+    // The bleeds that took and the poison stacks added so far: the bleeding and poisoned looks (SkillEffects.
+    // updateAilments) see a bleed replaced and a stack added by them. The look only.
+    private int bleedsTaken;
+    private int poisonStacksAdded;
+
+    public int getBleedsTaken() {
+        return bleedsTaken;
+    }
+
+    public int getPoisonStacksAdded() {
+        return poisonStacksAdded;
     }
 
     // One update of bleeding, after the monster has moved: it moved if its feet changed place
@@ -598,6 +612,7 @@ public class Monster extends Creature implements Damageable {
         poisonPerSecond[poisonStacks] = perSecond;
         poisonUpdatesLeft[poisonStacks] = (int) Math.round(seconds * UPDATES_PER_SECOND);
         poisonStacks++;
+        poisonStacksAdded++;
         return true;
     }
 
