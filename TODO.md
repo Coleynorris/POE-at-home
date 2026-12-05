@@ -232,6 +232,8 @@ The planner takes the first unchecked item of this list that doesn't wait for th
 **Needs** something not done yet, the needed item comes first, wherever it is in the steps, unless it is
 paused.
 
+First of all, before every item below (user, 2026-12-05): QA09 (invisible walls), even though the
+QA items otherwise wait for 1–9.
 0. Playtest bugs first (user, 2026-11-29): C11, C10, C12.
 1. The other classes (user, 2026-11-29; 2026-12-03): G08, G09, G10, G11, G12, G13, before everything
    below; only each class's start gems (rule above G08).
@@ -1459,6 +1461,17 @@ list as allowed.
   - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.
   - Needs: QA01–QA07.
   - Done so far (agent loop, 2026-12-04): spec 113-first-run-strand-leg-vs-real-game, Compare a scripted run along The Twilight Strand with a real run, every 20 seconds.
+- [ ] QA09 Invisible walls: places that block walking but show no wall (user, 2026-12-05)
+  - Game: every place the player can't walk into shows why: a cliff, rock wall, building or deep water.
+    Ours has blocked areas that only look like a dark shadow with the ground still visible through it:
+    at the start of The Twilight Strand, the wall on the right of the spawn is see-through and only looks
+    dark, but the player bumps into it as if it were solid. Find every such spot in each built zone
+    (blocked cells of the walkable grid with no wall, cliff or decoration drawn over them) and either
+    draw the game's own wall or cliff art there, or make the cell walkable where the real game lets
+    the player walk.
+  - Matches when: screenshots of the Strand's spawn and each other spot found, next to frames of the
+    same spots in the real game; `notes.txt` lists every spot found and what was done to it.
+  - Needs: nothing.
 
 ### Checks by the user (the planner skips these)
 
