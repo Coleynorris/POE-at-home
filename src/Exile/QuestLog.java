@@ -14,9 +14,11 @@ import java.util.Map;
 public final class QuestLog {
     private static final String FILE = "quests.txt";
 
-    // One row of T:queststates. row: the table's row; message: "" for none.
+    // One row of T:queststates. row: the table's row; message: "" for none; objective: what the
+    // quest tracker shows, the Message or, for a state with none, its map pin's text
+    // (MapPinsTexts; "" when it has neither).
     public record State(int row, String questId, int order, List<String> present, List<String> missing,
-                        String text, String message) {
+                        String text, String message, String objective) {
         public boolean fits(QuestFlags flags) {
             for (String flag : present) {
                 if (!flags.has(flag)) {
@@ -107,13 +109,19 @@ public final class QuestLog {
     }
 
     private QuestLog(List<String> lines) {
+        // The map pins' texts first (by state row): the states below take theirs.
+        Map<Integer, String> pins = new java.util.HashMap<>();
         for (String line : lines) {
-            int comment = line.indexOf(" # ");
-            String content = (comment >= 0 ? line.substring(0, comment) : line).trim();
-            if (content.isEmpty() || content.startsWith("#")) {
+            String[] fields = fieldsOf(line);
+            if (fields != null && fields[0].equals("pin")) {
+                pins.put(Integer.parseInt(fields[1]), fields[2].replace("\\n", "\n"));
+            }
+        }
+        for (String line : lines) {
+            String[] fields = fieldsOf(line);
+            if (fields == null) {
                 continue;
             }
-            String[] fields = content.split(" \\| ");
             switch (fields[0]) {
                 case "quest" -> quests.put(fields[1], new Quest(fields[1], fields[2], fields[3].equals("Optional"),
                         quests.size()));
@@ -123,12 +131,26 @@ public final class QuestLog {
                         throw new RuntimeException(FILE + ": state of an unknown quest: " + line);
                     }
                     String message = fields[6].equals("-") ? "" : fields[6];
+                    String objective = message.isEmpty() ? pins.getOrDefault(stateCount, "") : message;
                     quest.states.add(new State(stateCount++, fields[1], Integer.parseInt(fields[2]), flagList(fields[3]),
-                            flagList(fields[4]), fields[5].replace("\\n", "\n"), message));
+                            flagList(fields[4]), fields[5].replace("\\n", "\n"), message, objective));
+                }
+                case "pin" -> {
                 }
                 default -> throw new RuntimeException(FILE + ": unknown line: " + line);
             }
         }
+    }
+
+    // A line's fields (split by " | ", the comment after " # " dropped), or null for a blank or
+    // comment line.
+    private static String[] fieldsOf(String line) {
+        int comment = line.indexOf(" # ");
+        String content = (comment >= 0 ? line.substring(0, comment) : line).trim();
+        if (content.isEmpty() || content.startsWith("#")) {
+            return null;
+        }
+        return content.split(" \\| ");
     }
 
     private static List<String> flagList(String field) {

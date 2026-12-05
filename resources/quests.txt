@@ -6,9 +6,14 @@
 # Lines, fields split by " | ", a comment after " # " naming the table and row:
 #   quest | <T:quest Id> | <Name> | <Type: Normal or Optional>
 #   state | <quest id> | <Order> | <FlagsPresent, split by ","; - for none> | <FlagsMissing, the same> | <Text, a line break written \n> | <Message, - for none>
+#   pin | <T:queststates row> | <MapPinsTexts, a line break written \n>
 # Quests in T:quest row order (r0-8). States in T:queststates row order (r0-72): the
 # n-th state line is row n-1 of the table. Rows r45-r47 test flags of Act 3 (a3q13-...):
 # copied as they are, they never fit in an Act 1 game.
+# The quest tracker shows a state's Message; a state with no Message shows its map pin's
+# text instead (the real tracker in Lioneye's Watch, T:queststates r1: "Talk to Tarkleigh for
+# your reward", YouTube AvpS5iyn9mw at 312 s). Only those states have a pin line, copied with:
+#   python -X utf8 C:/Projects/poe-extract/scripts/lookup.py queststates Quest=a1q --cols Quest,Order,Message,MapPinsTexts --limit 80
 
 quest | a1q1 | Enemy at the Gate | Normal # T:quest r0
 quest | a1q5 | Mercy Mission | Normal # T:quest r1
@@ -93,3 +98,20 @@ state | a1q9 | 4 | a1q9-SeenBlockage,a2q6-SeenPiety | a1q9-SilkClue | The Empero
 state | a1q9 | 5 | a1q9-SeenBlockage | Visited-2_1,a1q9-SilkClue | The Emperor's Road, which leads to the Western Forest, has been blocked by Piety. Find another way around. | Find another way to the forest # T:queststates r70
 state | a1q9 | 6 | a1q9-QuestReceived | Visited-2_1,a1q9-SilkClue,Visited-1_4,Visited-1_4_0,Visited-1_5,Visited-1_6,Visited-1_7 | Tarkleigh wants you to find a path to the Emperor's Road and the inland forest it leads to. Search the Mud Flats for the entrance to the Submerged Passage to progress. | Enter the Submerged Passage in the Mud Flats # T:queststates r71
 state | a1q9 | 7 | a1q9-QuestReceived | Visited-2_1,a1q9-SilkClue | Tarkleigh wants you to find a path to the Emperor's Road and the inland forest it leads to. | Find the Emperor's Road # T:queststates r72
+
+pin | 1 | Talk to Tarkleigh for your reward # T:queststates r1
+pin | 2 | Open the Passive Skill Screen\nSpend your Passive Skill Point # T:queststates r2
+pin | 10 | Talk to Tarkleigh # T:queststates r10
+pin | 22 | Talk to Tarkleigh for your reward # T:queststates r22
+pin | 32 | Find the Medicine Chest # T:queststates r32
+pin | 37 | Talk to Bestel for your reward # T:queststates r37
+pin | 40 | Talk to Fairgraves # T:queststates r40
+pin | 45 | Find Fairgraves # T:queststates r45
+pin | 46 | Find Fairgraves # T:queststates r46
+pin | 47 | Find Fairgraves # T:queststates r47
+pin | 50 | Talk to Tarkleigh for your reward # T:queststates r50
+pin | 56 | Talk to Tarkleigh for your reward # T:queststates r56
+pin | 62 | Take the waypoint to the Coast and enter the Mud Flats\nEnter the Fetid Pool and kill all the monsters there # T:queststates r62
+pin | 63 | Travel up the Coast to the Mud Flats\nEnter the Fetid Pool and kill all the monsters there # T:queststates r63
+pin | 67 | Talk to Bestel for your reward # T:queststates r67
+pin | 69 | Find another way to the forest # T:queststates r69

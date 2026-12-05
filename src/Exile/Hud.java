@@ -979,17 +979,20 @@ public class Hud {
         if (text == null || text.isEmpty()) {
             return lines;
         }
-        StringBuilder line = new StringBuilder();
-        for (String word : text.split(" ")) {
-            String tried = line.length() == 0 ? word : line + " " + word;
-            if (line.length() > 0 && GameFont.width(canvas, tried, TRACKER_MESSAGE_SIZE, false) > TRACKER_TEXT_WIDTH) {
-                lines.add(line.toString());
-                line = new StringBuilder(word);
-            } else {
-                line = new StringBuilder(tried);
+        // A map pin's text can hold two objectives, one per line (T:queststates MapPinsTexts).
+        for (String part : text.split("\n")) {
+            StringBuilder line = new StringBuilder();
+            for (String word : part.split(" ")) {
+                String tried = line.length() == 0 ? word : line + " " + word;
+                if (line.length() > 0 && GameFont.width(canvas, tried, TRACKER_MESSAGE_SIZE, false) > TRACKER_TEXT_WIDTH) {
+                    lines.add(line.toString());
+                    line = new StringBuilder(word);
+                } else {
+                    line = new StringBuilder(tried);
+                }
             }
+            lines.add(line.toString());
         }
-        lines.add(line.toString());
         return lines;
     }
 

@@ -328,6 +328,7 @@ public final class CaptureScenarios {
         SCENARIOS.put("arcane_surge_effect", ArcaneSurgeEffect::new);
         SCENARIOS.put("arcane_surge_effect_frame_time", ArcaneSurgeEffectFrameTime::new);
         SCENARIOS.put("first_run_strand", FirstRunStrand::new);
+        SCENARIOS.put("first_run_town", () -> new FirstRunStrand(true));
     }
 
     private CaptureScenarios() {
@@ -13765,8 +13766,8 @@ public final class CaptureScenarios {
             then(1, () -> {
                 QuestLog.State state = QuestLog.get().quest("a1q1").currentState(flags);
                 note("AC4 a1q1 state Order " + state.order() + " (T:queststates r" + state.row() + "), message \""
-                        + state.message() + "\": the tracker shows the name only (what the real tracker shows for an "
-                        + "empty message is unverified)");
+                        + state.message() + "\": the tracker shows its map pin's text \"" + state.objective()
+                        + "\" (spec 114: the real tracker in town, YouTube AvpS5iyn9mw at 312 s)");
                 noteTracker("AC4", tracker);
                 note("AC4 banners shown unchanged = " + (tracker.getBannersShown() == shownBefore));
                 noteDrawn("AC4 quest_tracker_3");
@@ -70892,8 +70893,16 @@ public final class CaptureScenarios {
         private final double[] ourNearest = new double[MAX_UPDATES / SHOT_EVERY + 2];
 
         FirstRunStrand() {
-            // A run of up to 900 s plays 54 000 updates: unpaced, so it fits the capture's time limit.
-            FrameCapture.allowFrames(MAX_UPDATES + 6000);
+            this(false);
+        }
+
+        // townLeg: the run goes on into Lioneye's Watch up to Nessa's first talk (first_run_town,
+        // spec 114); the beach is played the same way but takes no shots of its own.
+        FirstRunStrand(boolean townLeg) {
+            this.townLeg = townLeg;
+            // A run of up to 900 s plays 54 000 updates (and the town leg up to 120 s more):
+            // unpaced, so it fits the capture's time limit.
+            FrameCapture.allowFrames(MAX_UPDATES + 6000 + TOWN_LIMIT);
             FrameCapture.setUnpaced(true);
             // Even unpaced, a run of 4-8 minutes drawn in full (about 9 ms a frame) is longer than the
             // capture's 90 s: one frame in DRAW_EVERY is drawn (and every shot), the others only update.
@@ -70942,10 +70951,18 @@ public final class CaptureScenarios {
                     noteMark(6);
                 }
                 loadingUpdates++;
-                shotIfDue(null);
+                if (townLeg) {
+                    watchMusic();
+                } else {
+                    shotIfDue(null);
+                }
                 return;
             }
             if (TOWN.equals(current.getArea().getId())) {
+                if (townLeg) {
+                    stepInTown(current);
+                    return;
+                }
                 if (townAt < 0) {
                     townAt = run;
                     release();
@@ -70969,7 +70986,11 @@ public final class CaptureScenarios {
             }
             drawnBefore = drawn;
             watch();
-            shotIfDue(current);
+            if (townLeg) {
+                rememberBeforeTown();
+            } else {
+                shotIfDue(current);
+            }
             if (player.isDead()) {
                 died = true;
                 FrameCapture.note(NAME + ": " + clock() + " the player died at " + place() + ", level " + player.getLevel()
@@ -72177,6 +72198,10 @@ public final class CaptureScenarios {
         private void finish() {
             done = true;
             release();
+            if (townLeg) {
+                finishTown();
+                return;
+            }
             try {
                 noteSummaries();
                 writeCompares();
@@ -72433,6 +72458,884 @@ public final class CaptureScenarios {
             graphics.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
                     java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             graphics.drawString(text, x + 8, y + size + 3);
+        }
+
+        // ---- The town leg (first_run_town, spec 114): from the gate into Lioneye's Watch to
+        // Nessa's first talk read and closed, on the same run, then the compare with one real run.
+
+        private static final String TOWN_NAME = "first_run_town";
+        // The run ends when Nessa's talk is closed, or after this much town time (spec item 1).
+        private static final int TOWN_LIMIT = 120 * PER_SECOND;
+        private static final String NESSA = "Metadata/NPC/Act1/Nessa";
+        // The arrival spot (the map's spawn, entrance.1_1_1=P) and Nessa's mark (npc.nessa) of
+        // resources/maps/lioneyes_watch.properties.
+        private static final double SPAWN_X = 1040;
+        private static final double SPAWN_Y = 2160;
+        private static final double NESSA_MARK_X = 2440;
+        private static final double NESSA_MARK_Y = 333;
+        // The scripted player's own choices: it clicks Nessa once she is this near, looks at her
+        // option list this long before picking a row.
+        private static final double CLICK_FROM = 600;
+        private static final int LOOK_UPDATES = 30;
+        // T:npctextaudio r1 NessaIntro2 (the Marauder's), word for word (lookup.py npctextaudio
+        // Id==NessaIntro2); the table's paragraph break "\r\n\r\n" is written as a blank line.
+        private static final String NESSA_INTRO_2 = "Tala moana, Marauder of Ngamakanui. No need to be surprised, Karui. "
+                + "My father and I were amongst those who tried to save your people from ignorance and damnation. My "
+                + "father paid for his arrogance with his life. I'm still paying for mine.\n\nI'm Nessa. And I suppose I "
+                + "should thank you ridding us of Hillock, that putrid giant you felled out there.\n\nBe careful in the "
+                + "days to come. Karui savagery is nothing when compared to the ferocity that is Wraeclast.";
+        // Its voice file (the same row's Mono_AudioFile).
+        private static final String NESSA_VOICE = "Audio/Dialogue/NPC/Nessa/Ne01d.ogg";
+        // The a1q1 journal text once the town is visited: T:queststates r1 (Order 1, FlagsPresent
+        // a1q1-KilledHillock and Visited-1_town). The spec names r3, which is the text before it:
+        // "... Enter through the gate for a reward." (Message "Enter town for your reward").
+        private static final String TARKLEIGH_TEXT = "You have killed Hillock, the zombie attacking the town. Talk to "
+                + "Tarkleigh for a reward.";
+        private static final String KILLED_HILLOCK = "a1q1-KilledHillock";
+
+        // The town leg's reference run (a second video: X2ePDOD67mo stops on the loading screen):
+        // "Act 1 Walkthrough Witch Class - PATH OF EXILE - PC Gameplay | No Commentary" (a Witch,
+        // current patch, 1080p, Portuguese client, no cuts from the Hillock fight through Nessa's
+        // talks). Frames: video-frames.py frames AvpS5iyn9mw 300 400 1 (f001 = 300 s). Its town time
+        // 0 is video 312 s: the loading screen at 310 and 311 s, the town (the palisade gate, the
+        // torch) at 312 s.
+        private static final String TOWN_VIDEO = "AvpS5iyn9mw";
+        private static final int TOWN_VIDEO_ZERO = 312;
+        private static final String TOWN_FRAMES = "tools/agent-loop/runs/.web-cache/video/AvpS5iyn9mw/300-400-1/";
+        private static final int TOWN_FRAMES_FIRST = 300;
+        private static final int TOWN_FRAMES_LAST = 399;
+        // The Witch stands about 110 px tall in the town frames (head to feet in f059, by eye).
+        private static final double TOWN_VIDEO_HEIGHT = 110;
+
+        // The pace marks of spec item 5, and the video's town times for them (-1: not shown).
+        private static final String[] TOWN_MARKS = {"loading screen over", "Nessa first in view",
+                "Nessa within click range", "her panel opened", "her text finished", "panel closed"};
+        private static final double[] TOWN_VIDEO_MARKS = {0, 43, 46, 47, 68.5, -1};
+        private static final String[] TOWN_VIDEO_EVIDENCE = {
+                "loading screen at 310-311 s (f011, f012), the town at 312 s (f013)",
+                "not in view at 354 s (f055), her name label at the top edge at 355 s (f056)",
+                "highlighted under the cursor about 1.3 heights away at 358 s (f059): estimated",
+                "the window on her first line at 359 s (f060)",
+                "her last paragraph shown at 379 s (f080), her next talk on at 382 s (f083): the middle",
+                "unverified: the player goes straight on to her next talk (the 'Charity' quest), the window "
+                        + "still open at 399 s (f100)"};
+        // The moment each of our event shots is paired with: the video's frame of the same event.
+        private static final String[] EVENT_SHOTS = {"nessa_in_view", "click_range", "panel_open", "talk"};
+        private static final int[] EVENT_VIDEO_SECONDS = {355, 358, 359, 379};
+
+        // One video frame read by eye: the NPCs with a name label in view, the nearest one's
+        // distance in the Witch's heights (-1: none), what it shows.
+        private record TownFrame(int videoSeconds, String npcs, double nearest, String shows) {
+        }
+
+        private static final TownFrame[] TOWN_VIDEO_FRAMES = {
+                new TownFrame(312, "none", -1, "the arrival inside the palisade gate, a torch, 'You have entered: "
+                        + "Lioneye's Watch' in the chat, the tracker 'Talk to Tarkleigh for your reward'"),
+                new TownFrame(313, "none", -1, "the arrival: the palisade gate and its torch"),
+                new TownFrame(355, "Nessa, Bestel", 5.0, "Nessa's and Bestel's labels at the top edge, the stash "
+                        + "chests"),
+                new TownFrame(358, "Nessa, Bestel", 1.3, "Nessa highlighted under the cursor, Bestel, the stash"),
+                new TownFrame(359, "Bestel", 0.7, "Nessa's window opened on her first line (her label under it)"),
+                new TownFrame(379, "none", 1.0, "Nessa's window on the last paragraph of her introduction"),
+        };
+
+        private enum TownStep { WALK, CLICK, LIST, READ, BACK, DONE }
+
+        private final boolean townLeg;
+        // Run update of the first update in town (-1: not yet), its step, Nessa and the way to her.
+        private int townStart = -1;
+        private TownStep townStep = TownStep.WALK;
+        private int townStepStart;
+        private Npc nessa;
+        private java.util.List<double[]> townRoute;
+        private int townRouteIndex;
+        private double townRouteLength;
+        private double arrivalX;
+        private double arrivalY;
+        private double townWalked;
+        private final int[] townMarks = {-1, -1, -1, -1, -1, -1};
+        private final double[] townMarkHeights = {-1, -1, -1, -1, -1, -1};
+        private String optionsShown = "none";
+        private String optionsAfter = "none";
+        private String spokenText;
+        private String spokenTitle;
+        private int scrolls;
+        private int talkShotAt = -1;
+        // The last Strand update's values (the arrival rules compare them with the first town update's).
+        private final int[] flasksBefore = {-1, -1, -1, -1, -1};
+        private double lifeBefore;
+        private double manaBefore;
+        private boolean visitedBefore;
+        private String journalBefore = "none";
+        private QuestLog.State stateBefore;
+        // Music and sounds from the gate on: the changes, the longest silence, the town's sounds.
+        private String townTrack;
+        private boolean townTrackSeen;
+        private int townSilent;
+        private int townLongestSilence;
+        private int fadeEndedAt = -1;
+        private int musicChangedAt = -1;
+        private final StringBuilder musicChanges = new StringBuilder();
+        private int[] sfxTownFirst;
+        private String lastTownSound = "none";
+        // Frame times in town (ms), the town's first two frames (its load) left out.
+        private final double[] townFrameMillis = new double[TOWN_LIMIT + 10];
+        private int townFrames;
+        // Our shots in town with their run and town updates, for the compare images.
+        private final java.util.List<String> townShotNames = new java.util.ArrayList<>();
+        private final java.util.List<int[]> townShotTimes = new java.util.ArrayList<>();
+        private final java.util.List<String> townShotNpcs = new java.util.ArrayList<>();
+        private final java.util.List<Double> townShotNearest = new java.util.ArrayList<>();
+        private int monstersSeenInTown;
+        private boolean bannerShot;
+
+        // Each Strand update: what the arrival rules are checked against (no new objects).
+        private void rememberBeforeTown() {
+            for (int i = 0; i < FLASK_SLOTS.length; i++) {
+                Item flask = player.getEquipment().get(FLASK_SLOTS[i]);
+                flasksBefore[i] = flask == null ? -1 : flask.getCharges();
+            }
+            lifeBefore = player.getLife();
+            manaBefore = player.getMana();
+            QuestFlags flags = zone.getQuestFlags();
+            visitedBefore = flags.has(QuestFlags.visitedFlag(TOWN));
+            stateBefore = QuestLog.get().quest("a1q1").currentState(flags);
+        }
+
+        // The music from the gate on (also under the loading screen): each change, the silences,
+        // the end of the cross-fade.
+        private void watchMusic() {
+            Music music = game.getMusic();
+            String track = music.getCurrentTrack();
+            if (!townTrackSeen || !java.util.Objects.equals(track, townTrack)) {
+                if (townTrackSeen) {
+                    musicChangedAt = run;
+                    fadeEndedAt = -1;
+                }
+                townTrackSeen = true;
+                townTrack = track;
+                String line = String.format(java.util.Locale.ROOT, "%s %s (fading out %s, fade updates left %d)",
+                        townClock(), track == null ? "silence" : track, music.getFadingOutTrack(),
+                        music.getFadeUpdatesLeft());
+                musicChanges.append(musicChanges.length() == 0 ? "" : "; ").append(line);
+                FrameCapture.note(TOWN_NAME + ": AC4 music now: " + line);
+            }
+            if (musicChangedAt >= 0 && fadeEndedAt < 0 && music.getFadeUpdatesLeft() == 0) {
+                fadeEndedAt = run;
+                FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 %s the cross-fade is over: the track "
+                                + "was switched under the loading screen (ZoneScene.load, Music.playFor) and its fade moves "
+                                + "with the zone's updates, so it ran from the first town update; now only %s plays",
+                        TOWN_NAME, townClock(), track));
+            }
+            if (track == null) {
+                townSilent++;
+                townLongestSilence = Math.max(townLongestSilence, townSilent);
+            } else {
+                townSilent = 0;
+            }
+        }
+
+        // [run time X s, town time Y s] (town time "-" before the town).
+        private String townClock() {
+            return townStart < 0 ? String.format(java.util.Locale.ROOT, "[run time %.2f s, town time -]", run / 60.0)
+                    : String.format(java.util.Locale.ROOT, "[run time %.2f s, town time %.2f s]", run / 60.0,
+                    (run - townStart) / 60.0);
+        }
+
+        private void stepInTown(ZoneScene current) {
+            if (townStart < 0) {
+                arriveInTown(current);
+            } else {
+                // The previous frame's time; the town's first two frames (its load) left out.
+                if (run - townStart >= 2) {
+                    townFrameMillis[townFrames++] = game.getLastFrameMillis();
+                }
+            }
+            watchTown();
+            townShotIfDue();
+            if (player.isDead()) {
+                died = true;
+                FrameCapture.note(TOWN_NAME + ": " + townClock() + " the player died in town");
+                finish();
+                return;
+            }
+            if (run - townStart >= TOWN_LIMIT) {
+                FrameCapture.note(TOWN_NAME + ": " + townClock() + " 120 s of town time reached before Nessa's talk "
+                        + "was closed: AC1 fails");
+                finish();
+                return;
+            }
+            playTown();
+        }
+
+        // The first update in town: the arrival rules, the way to Nessa and the arrival shot.
+        private void arriveInTown(ZoneScene current) {
+            townStart = run;
+            townAt = run;
+            release();
+            tapUntil = -1;
+            zone = current;
+            player = game.getPlayer();
+            talk = zone.getTalkPanel();
+            // Every frame of the town leg is drawn (the speed check covers them all).
+            FrameCapture.setDrawEvery(1);
+            arrivalX = player.getFeetX();
+            arrivalY = player.getFeetY();
+            lastX = arrivalX;
+            lastY = arrivalY;
+            for (Npc npc : zone.getNpcs()) {
+                if (NESSA.equals(npc.getId())) {
+                    nessa = npc;
+                }
+            }
+            townRoute = zone.routeBetween(arrivalX, arrivalY, nessa.getFeetX(), nessa.getFeetY());
+            double x = arrivalX;
+            double y = arrivalY;
+            for (double[] point : townRoute) {
+                townRouteLength += Math.hypot(point[0] - x, point[1] - y);
+                x = point[0];
+                y = point[1];
+            }
+            sfxTownFirst = new int[sfxIds.length];
+            java.util.Arrays.fill(sfxTownFirst, -1);
+            for (int i = 0; i < sfxIds.length; i++) {
+                sfxCounts[i] = game.getSoundEffects().getFiredCount(sfxIds[i]);
+            }
+            townMarks[0] = run;
+            noteTownMark(0);
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: beach leg (first_run_strand's code, seed %d, "
+                            + "no shots of its own): reached town = true at run time %.2f s; gate passed at %.2f s (spec 113's "
+                            + "mark), %d loading-screen updates between", TOWN_NAME, SEED, run / 60.0, marks[6] / 60.0,
+                    loadingUpdates));
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: %s arrived in %s (%s) by the Strand gate's own "
+                            + "exit (no teleport) at (%.0f, %.0f): %.0f px from the map's spawn (%.0f, %.0f) "
+                            + "(lioneyes_watch.properties entrance.1_1_1=P); Nessa at (%.0f, %.0f), her mark (%.0f, %.0f), "
+                            + "%.0f px as the crow flies; the path finder's way to her %d points, %.0f px", TOWN_NAME,
+                    townClock(), zone.getArea().getName(), TOWN, arrivalX, arrivalY,
+                    Math.hypot(arrivalX - SPAWN_X, arrivalY - SPAWN_Y), SPAWN_X, SPAWN_Y, nessa.getFeetX(),
+                    nessa.getFeetY(), NESSA_MARK_X, NESSA_MARK_Y, zone.distanceTo(nessa), townRoute.size(),
+                    townRouteLength));
+            noteArrivalRules();
+            townShot(TOWN_NAME + "_arrive");
+        }
+
+        // AC4: the arrival rules, each before (the last Strand update) and after (this first town update).
+        private void noteArrivalRules() {
+            StringBuilder before = new StringBuilder();
+            StringBuilder after = new StringBuilder();
+            boolean full = true;
+            for (int i = 0; i < FLASK_SLOTS.length; i++) {
+                Item flask = player.getEquipment().get(FLASK_SLOTS[i]);
+                if (flask == null) {
+                    continue;
+                }
+                before.append(before.length() == 0 ? "" : ", ").append(flask.getName()).append(' ')
+                        .append(flasksBefore[i]).append('/').append(flask.getBase().getMaxCharges());
+                after.append(after.length() == 0 ? "" : ", ").append(flask.getName()).append(' ')
+                        .append(flask.getCharges()).append('/').append(flask.getBase().getMaxCharges());
+                full &= flask.getCharges() == flask.getBase().getMaxCharges();
+            }
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 flasks before (last Strand update): [%s]; "
+                            + "after (first town update): [%s]; all full = %b (W:Town, TODO B08: entering a town refills "
+                            + "every flask; Player.refillInTown); life %.0f -> %.0f/%d, mana %.0f -> %.0f/%d", TOWN_NAME,
+                    before, after, full, lifeBefore, player.getLife(), player.getMaximumLife(), manaBefore,
+                    player.getMana(), player.getMaximumMana()));
+            QuestFlags flags = zone.getQuestFlags();
+            QuestLog.State state = QuestLog.get().quest("a1q1").currentState(flags);
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 quest flags: Visited-1_town before %b, after "
+                            + "%b; %s still set = %b", TOWN_NAME, visitedBefore, flags.has(QuestFlags.visitedFlag(TOWN)),
+                    KILLED_HILLOCK, flags.has(KILLED_HILLOCK)));
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 a1q1 journal before: T:queststates r%d \"%s\" "
+                            + "(message \"%s\"); after: T:queststates r%d \"%s\" (message \"%s\"); equals the Tarkleigh text "
+                            + "of T:queststates r1 word for word = %b", TOWN_NAME, stateBefore == null ? -1 : stateBefore.row(),
+                    stateBefore == null ? "none" : stateBefore.text(), stateBefore == null ? "" : stateBefore.message(),
+                    state == null ? -1 : state.row(), state == null ? "none" : state.text(),
+                    state == null ? "" : state.message(), state != null && TARKLEIGH_TEXT.equals(state.text())));
+            StringBuilder tracker = new StringBuilder();
+            for (QuestTracker.Line line : zone.getQuestTracker().getLines()) {
+                tracker.append(tracker.length() == 0 ? "" : " | ").append(line.name()).append(": ").append(line.message());
+            }
+            FrameCapture.note(TOWN_NAME + ": AC4 the quest tracker shows: [" + tracker + "] (shown = "
+                    + zone.getQuestTracker().isVisible() + ")");
+            AreaBanner banner = zone.getAreaBanner();
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 area-name banner (spec 064): visible = %b, "
+                            + "text \"%s\", opacity %.2f, updates left %d (shown on the arrival shot)", TOWN_NAME,
+                    banner.isVisible(), banner.getText(), banner.getAlpha(), banner.getUpdatesLeft()));
+            MusicTable.Line line = game.getMusic().getTable().lineFor(TOWN);
+            FrameCapture.note(TOWN_NAME + ": AC4 the town's track in resources/music.txt (T:music r5): "
+                    + (line == null ? "none" : line.trackId() + " (" + line.file() + ")") + "; playing now "
+                    + game.getMusic().getCurrentTrack() + ", fading out " + game.getMusic().getFadingOutTrack());
+        }
+
+        // Once per town update: the walk, the marks, what is in view, the sounds and the music.
+        private void watchTown() {
+            double x = player.getFeetX();
+            double y = player.getFeetY();
+            townWalked += Math.hypot(x - lastX, y - lastY);
+            lastX = x;
+            lastY = y;
+            double distance = zone.distanceTo(nessa);
+            // AC4: the area-name banner fades in over AreaBanner.FADE_IN_UPDATES, so the arrival shot
+            // (town time 0) shows it faint; this shot is its first fully shown update.
+            AreaBanner banner = zone.getAreaBanner();
+            if (!bannerShot && banner.isVisible() && banner.getAlpha() >= 1) {
+                bannerShot = true;
+                FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 %s area-name banner fully shown: "
+                                + "text \"%s\", opacity %.2f, updates left %d (shot %s_banner)", TOWN_NAME, townClock(),
+                        banner.getText(), banner.getAlpha(), banner.getUpdatesLeft(), TOWN_NAME));
+                townShot(TOWN_NAME + "_banner");
+            }
+            if (townMarks[1] < 0 && inView(nessa.getFeetX(), nessa.getFeetY())) {
+                townMarks[1] = run;
+                noteTownMark(1);
+                townShot(TOWN_NAME + "_nessa_in_view");
+            }
+            if (townMarks[2] < 0 && distance <= ZoneScene.TALK_RANGE) {
+                townMarks[2] = run;
+                noteTownMark(2);
+                townShot(TOWN_NAME + "_click_range");
+            }
+            if (townMarks[3] < 0 && talk.isOpen()) {
+                townMarks[3] = run;
+                noteTownMark(3);
+                townShot(TOWN_NAME + "_panel_open");
+            }
+            java.util.List<Monster> monsters = zone.getInstance().getMonsters();
+            for (int i = 0; i < monsters.size(); i++) {
+                if (!monsters.get(i).isDead() && inView(monsters.get(i).getFeetX(), monsters.get(i).getFeetY())) {
+                    monstersSeenInTown++;
+                }
+            }
+            SoundEffects effects = game.getSoundEffects();
+            for (int i = 0; i < sfxIds.length; i++) {
+                int count = effects.getFiredCount(sfxIds[i]);
+                if (count != sfxCounts[i]) {
+                    sfxCounts[i] = count;
+                    lastTownSound = sfxIds[i];
+                    if (sfxTownFirst[i] < 0) {
+                        sfxTownFirst[i] = run;
+                        FrameCapture.note(TOWN_NAME + ": " + townClock() + " cue: sound effect first played in town: "
+                                + sfxIds[i]);
+                    }
+                }
+            }
+            watchMusic();
+        }
+
+        private void noteTownMark(int index) {
+            townMarkHeights[index] = zone.distanceTo(nessa) / PLAYER_HEIGHT;
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: %s AC3 mark: %s (Nessa %.0f px = %.1f heights "
+                    + "away)", TOWN_NAME, townClock(), TOWN_MARKS[index], zone.distanceTo(nessa), townMarkHeights[index]));
+        }
+
+        // AC2: a shot at every multiple of 20 s of run time inside the town leg.
+        private void townShotIfDue() {
+            if (run % SHOT_EVERY == 0 && run != townStart) {
+                townShot(TOWN_NAME + "_t" + run / PER_SECOND);
+            }
+        }
+
+        // A shot and its line (spec item 2): run and town time, place, NPCs and monsters in view,
+        // life, mana, flasks, music and the last sound effect.
+        private void townShot(String shot) {
+            FrameCapture.request(shot);
+            StringBuilder npcs = new StringBuilder();
+            int npcCount = 0;
+            double nearest = -1;
+            String nearestName = "none";
+            for (Npc npc : zone.getNpcs()) {
+                double distance = zone.distanceTo(npc);
+                if (inView(npc.getFeetX(), npc.getFeetY())) {
+                    npcCount++;
+                    npcs.append(npcs.length() == 0 ? "" : ", ").append(npc.getName());
+                }
+                if (nearest < 0 || distance < nearest) {
+                    nearest = distance;
+                    nearestName = npc.getName();
+                }
+            }
+            int monsters = 0;
+            for (Monster monster : zone.getInstance().getMonsters()) {
+                if (!monster.isDead() && inView(monster.getFeetX(), monster.getFeetY())) {
+                    monsters++;
+                }
+            }
+            StringBuilder flasks = new StringBuilder();
+            for (EquipmentSlot slot : FLASK_SLOTS) {
+                Item flask = player.getEquipment().get(slot);
+                if (flask != null) {
+                    flasks.append(flasks.length() == 0 ? "" : ", ").append(flask.getCharges()).append('/')
+                            .append(flask.getBase().getMaxCharges());
+                }
+            }
+            townShotNames.add(shot);
+            townShotTimes.add(new int[]{run, run - townStart});
+            townShotNpcs.add(npcCount + " (" + (npcs.length() == 0 ? "none" : npcs) + ")");
+            townShotNearest.add(nearest / PLAYER_HEIGHT);
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC2 shot %s: run time %.2f s, town time %.2f s, "
+                            + "player at %s, NPCs in view %d [%s], nearest NPC %s %.0f px = %.2f player heights, monsters in "
+                            + "view %d, life %.0f/%d, mana %.0f/%d, flask charges [%s], music %s, last sound effect %s",
+                    TOWN_NAME, shot, run / 60.0, (run - townStart) / 60.0, place(), npcCount, npcs, nearestName, nearest,
+                    nearest / PLAYER_HEIGHT, monsters, player.getLife(), player.getMaximumLife(), player.getMana(),
+                    player.getMaximumMana(), flasks, game.getMusic().getCurrentTrack(), lastTownSound));
+        }
+
+        // The scripted player in town: walk to Nessa with the held button, click her, pick
+        // "Introduction", read it to its end (the mouse wheel scrolls it), Continue, Goodbye.
+        private void playTown() {
+            if (tapUntil >= 0) {
+                if (run >= tapUntil) {
+                    release();
+                    tapUntil = -1;
+                }
+                return;
+            }
+            switch (townStep) {
+                case WALK -> walkToNessa();
+                case CLICK -> clickNessa();
+                case LIST -> pickIntroduction();
+                case READ -> readIntroduction();
+                case BACK -> closeTalk();
+                default -> {
+                }
+            }
+        }
+
+        private void nextTownStep(TownStep step) {
+            townStep = step;
+            townStepStart = run;
+        }
+
+        private void walkToNessa() {
+            int sx = zone.getCamera().toScreenX(nessa.getFeetX());
+            int sy = zone.getCamera().toScreenY(nessa.getFeetY() - 50);
+            if (zone.distanceTo(nessa) < CLICK_FROM && onSafeScreen(sx, sy)) {
+                release();
+                nextTownStep(TownStep.CLICK);
+                return;
+            }
+            while (townRouteIndex < townRoute.size() - 1 && Math.hypot(townRoute.get(townRouteIndex)[0] - player.getFeetX(),
+                    townRoute.get(townRouteIndex)[1] - player.getFeetY()) < LOOK_AHEAD) {
+                townRouteIndex++;
+            }
+            double[] point = townRoute.isEmpty() ? new double[]{nessa.getFeetX(), nessa.getFeetY()}
+                    : townRoute.get(townRouteIndex);
+            walkToward(point[0], point[1]);
+            if (run - stuckSince >= 90) {
+                if (Math.hypot(player.getFeetX() - stuckX, player.getFeetY() - stuckY) < 30 && pressed
+                        && townRouteIndex < townRoute.size() - 1) {
+                    townRouteIndex++;
+                    release();
+                }
+                stuckX = player.getFeetX();
+                stuckY = player.getFeetY();
+                stuckSince = run;
+            }
+        }
+
+        // A click on her body (Npc click path): the game walks the player into talk range and opens
+        // her window.
+        private void clickNessa() {
+            if (talk.getList() != null) {
+                nextTownStep(TownStep.LIST);
+                return;
+            }
+            if (run - lastTap >= 120) {
+                FrameCapture.note(TOWN_NAME + ": " + townClock() + " clicking Nessa (" + Math.round(zone.distanceTo(nessa))
+                        + " px away)");
+                tapNpc(nessa);
+            }
+        }
+
+        private void pickIntroduction() {
+            if (talk.getSpeech() != null) {
+                NpcTalkPanel.Speech speech = talk.getSpeech();
+                spokenTitle = speech.getTitle();
+                spokenText = speech.getText();
+                FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: %s AC5 speech opened: \"%s\", %d lines (%d "
+                                + "shown at once), %d paragraphs", TOWN_NAME, townClock(), spokenTitle,
+                        speech.getLines().getLineCount(), speech.getLines().getVisibleLines(), speech.paragraphs()));
+                talkShotAt = run + 2;
+                nextTownStep(TownStep.READ);
+                return;
+            }
+            NpcTalkPanel.OptionList list = talk.getList();
+            if (list == null || run - townStepStart < LOOK_UPDATES) {
+                return;
+            }
+            if ("none".equals(optionsShown)) {
+                optionsShown = rowsOf(list);
+                FrameCapture.note(TOWN_NAME + ": " + townClock() + " AC5 Nessa's options shown (a new Marauder): "
+                        + optionsShown);
+            }
+            NpcTalkPanel.MenuRow row = list.row("Introduction");
+            if (row == null) {
+                FrameCapture.note(TOWN_NAME + ": " + townClock() + " no Introduction row: closing");
+                nextTownStep(TownStep.BACK);
+                return;
+            }
+            java.awt.Rectangle box = row.bounds();
+            tap(box.x + box.width / 2, box.y + box.height / 2);
+        }
+
+        private static String rowsOf(NpcTalkPanel.OptionList list) {
+            StringBuilder rows = new StringBuilder();
+            for (NpcTalkPanel.MenuRow row : list.getRows()) {
+                rows.append(rows.length() == 0 ? "" : ", ").append(row.getLabel());
+                if (row.getOption().row() >= 0 && row.getOption().category() != NpcTalk.Category.Goodbye) {
+                    rows.append(" (T:npctalk r").append(row.getOption().row()).append(')');
+                }
+            }
+            return "[" + rows + "]";
+        }
+
+        // Each screenful is read for READ_UPDATES, then the wheel scrolls on; at the end, Continue.
+        private void readIntroduction() {
+            NpcTalkPanel.Speech speech = talk.getSpeech();
+            if (speech == null) {
+                nextTownStep(TownStep.BACK);
+                return;
+            }
+            if (run == talkShotAt) {
+                townShot(TOWN_NAME + "_talk");
+            }
+            if (run - townStepStart < READ_UPDATES) {
+                return;
+            }
+            UiList lines = speech.getLines();
+            java.awt.Rectangle box = lines.bounds();
+            if (lines.getLastVisible() < lines.getLineCount() - 1) {
+                game.getMouse().placeAt(box.x + box.width / 2, box.y + box.height / 2);
+                game.getMouse().turnWheel(1);
+                scrolls++;
+                townStepStart = run;
+                return;
+            }
+            townMarks[4] = run;
+            noteTownMark(4);
+            java.awt.Rectangle button = speech.getContinueButton().bounds();
+            tap(button.x + button.width / 2, button.y + button.height / 2);
+            nextTownStep(TownStep.BACK);
+        }
+
+        // Back on the list (Introduction stays: T:npctalk r0 sets no quest flag, so nothing hides it
+        // once read); Goodbye closes her window.
+        private void closeTalk() {
+            if (!talk.isOpen()) {
+                townMarks[5] = run;
+                noteTownMark(5);
+                nextTownStep(TownStep.DONE);
+                finish();
+                return;
+            }
+            NpcTalkPanel.OptionList list = talk.getList();
+            if (list == null || run - townStepStart < LOOK_UPDATES) {
+                return;
+            }
+            if ("none".equals(optionsAfter)) {
+                optionsAfter = rowsOf(list);
+                FrameCapture.note(TOWN_NAME + ": " + townClock() + " AC5 Nessa's options after her introduction: "
+                        + optionsAfter + " (Introduction still listed = " + (list.row("Introduction") != null)
+                        + ": T:npctalk r0 sets no quest flag)");
+            }
+            if (run - lastTap >= 60) {
+                java.awt.Rectangle box = list.row("Goodbye").bounds();
+                tap(box.x + box.width / 2, box.y + box.height / 2);
+            }
+        }
+
+        // The end of the run: the summaries of items 3-10, the speed line, the compare images,
+        // the numbered differences and AC1's line.
+        private void finishTown() {
+            boolean town = townStart >= 0;
+            try {
+                if (town) {
+                    noteTownSummaries();
+                    writeTownCompares();
+                } else {
+                    FrameCapture.note(TOWN_NAME + ": the beach leg never reached the town (see its lines)");
+                }
+            } catch (RuntimeException e) {
+                exceptions++;
+                FrameCapture.note(TOWN_NAME + ": exception while writing the summaries: " + e);
+                e.printStackTrace();
+            }
+            boolean closed = townMarks[5] >= 0;
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: Nessa's talk closed = %b at town time %s (under "
+                            + "120 s = %b), player died = %b, exceptions = %d, reached town = %b at run time %s (under 900 s "
+                            + "= %b)", TOWN_NAME, closed, closed ? seconds(townMarks[5] - townStart) + " s" : "none",
+                    closed && townMarks[5] - townStart < TOWN_LIMIT, died, exceptions, town,
+                    town ? seconds(townStart) + " s" : "none", town && townStart < MAX_UPDATES));
+            game.stop();
+        }
+
+        private void noteTownSummaries() {
+            // AC2: the periodic shots expected inside the leg.
+            int end = townMarks[5] >= 0 ? townMarks[5] : run;
+            StringBuilder expected = new StringBuilder();
+            for (int multiple = (townStart / SHOT_EVERY + 1) * SHOT_EVERY; multiple <= end; multiple += SHOT_EVERY) {
+                expected.append(expected.length() == 0 ? "" : ", ").append(multiple / PER_SECOND);
+            }
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC2 the town leg runs from run time %.2f s to "
+                            + "%.2f s (%.2f s long): periodic shots expected at run times [%s] s%s; monsters seen in view over "
+                            + "the leg (updates x monsters) %d", TOWN_NAME, townStart / 60.0, end / 60.0, (end - townStart) / 60.0,
+                    expected, expected.length() == 0 ? " (the leg is under 20 s and holds no multiple: none expected)" : "",
+                    monstersSeenInTown));
+            // AC3: the pace marks, ours and the video's, and the whole run.
+            double gate = marks[6] / 60.0;
+            int previous = -1;
+            boolean inOrder = true;
+            for (int i = 0; i < TOWN_MARKS.length; i++) {
+                int mark = townMarks[i];
+                double ours = mark < 0 ? -1 : (mark - townStart) / 60.0;
+                double video = TOWN_VIDEO_MARKS[i];
+                FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC3 mark %d %s: ours town time %s (run time "
+                                + "%s, whole run %s) | video town time %s (video %s, whole run %s): %s", TOWN_NAME, i + 1,
+                        TOWN_MARKS[i], mark < 0 ? "not reached" : String.format(java.util.Locale.ROOT, "%.2f s", ours),
+                        mark < 0 ? "-" : seconds(mark) + " s", mark < 0 ? "-" : String.format(java.util.Locale.ROOT,
+                                "%.2f s", gate + ours), video < 0 ? "unverified" : String.format(java.util.Locale.ROOT, "%.1f s",
+                                video), video < 0 ? "-" : String.format(java.util.Locale.ROOT, "%.1f s", TOWN_VIDEO_ZERO + video),
+                        video < 0 ? "-" : String.format(java.util.Locale.ROOT, "%.1f s", VIDEO_MARKS[6] + video),
+                        TOWN_VIDEO_EVIDENCE[i]));
+                if (mark >= 0) {
+                    inOrder &= mark >= previous;
+                    previous = mark;
+                }
+            }
+            double opened = townMarks[3] < 0 ? -1 : (townMarks[3] - townStart) / 60.0;
+            double ratio = opened / TOWN_VIDEO_MARKS[3];
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC3 marks in order = %b; loading screen over to "
+                            + "panel opened: ours %.2f s (6-90 s = %b), video %.1f s, ratio %.2f (0.3-3.0 = %b)", TOWN_NAME,
+                    inOrder, opened, opened >= 6 && opened <= 90, TOWN_VIDEO_MARKS[3], ratio, ratio >= 0.3 && ratio <= 3.0));
+            double oursTotal = townMarks[5] < 0 ? -1 : gate + (townMarks[5] - townStart) / 60.0;
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC3 whole run: ours %.2f s, video %.1f s (ours: "
+                            + "the beach's gate passed %.2f s + town time to her panel closed; video: X2ePDOD67mo's gate passed "
+                            + "%d s + %s's town time to her introduction finished %.1f s, its panel closed unverified); ours "
+                            + "within 120-900 s = %b", TOWN_NAME, oursTotal, VIDEO_MARKS[6] + TOWN_VIDEO_MARKS[4], gate,
+                    VIDEO_MARKS[6], TOWN_VIDEO, TOWN_VIDEO_MARKS[4], oursTotal >= 120 && oursTotal <= 900));
+            // AC7: the layout, ours next to the video's.
+            int arrive = townShotNames.indexOf(TOWN_NAME + "_arrive");
+            int nearestShot = arrive;
+            for (int i = 0; i < townShotNames.size(); i++) {
+                if (townShotNearest.get(i) < townShotNearest.get(nearestShot) && !townShotNames.get(i).endsWith("_talk")) {
+                    nearestShot = i;
+                }
+            }
+            noteLayout("arrival", arrive, TOWN_VIDEO_FRAMES[0]);
+            noteLayout("Nessa nearest", nearestShot, TOWN_VIDEO_FRAMES[4]);
+            double straight = Math.hypot(NESSA_MARK_X - SPAWN_X, NESSA_MARK_Y - SPAWN_Y);
+            double walk = townWalked;
+            double lower = Math.min(2300, straight - ZoneScene.TALK_RANGE);
+            // The video's walk: its seconds of walking (312-319 s and 351-358 s) at the real game's
+            // walking speed measured from video frames (QaActors.REF_PLAYER_PX_PER_SECOND over REF_PLAYER_HEIGHT).
+            double videoWalkSeconds = (319 - 312) + (358 - 351);
+            double realHeightsPerSecond = QaActors.REF_PLAYER_PX_PER_SECOND / QaActors.REF_PLAYER_HEIGHT;
+            double videoHeights = videoWalkSeconds * realHeightsPerSecond;
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC7 walk from the arrival to Nessa: ours %.0f px "
+                            + "walked = %.1f heights (the spawn to her mark %.0f px as the crow flies; talk range %.0f px "
+                            + "(ZoneScene.TALK_RANGE), so the lower limit is %.0f px: within %.0f-4000 px = %b); video about "
+                            + "%.0f heights (unverified estimate: %.0f s of walking, 312-319 s and 351-358 s, at the real "
+                            + "game's %.2f heights/s, QaActors.REF_PLAYER_PX_PER_SECOND %.1f px/s / REF_PLAYER_HEIGHT %.0f px; "
+                            + "the video's player first walks to the Letters of the Exile): %s",
+                    TOWN_NAME, walk, walk / PLAYER_HEIGHT, straight, ZoneScene.TALK_RANGE, lower, lower,
+                    walk >= lower && walk <= 4000, videoHeights, videoWalkSeconds, realHeightsPerSecond,
+                    QaActors.REF_PLAYER_PX_PER_SECOND, QaActors.REF_PLAYER_HEIGHT,
+                    Math.abs(walk / PLAYER_HEIGHT - videoHeights) <= videoHeights * 0.3 ? "same"
+                            : "differs: the video's walk takes the detour to the Letters of the Exile (west of the gate); "
+                            + "ours goes straight up the ramp to her"));
+            // AC5: her talk.
+            String expectedText = NESSA_INTRO_2;
+            FrameCapture.note(TOWN_NAME + ": AC5 the speech \"" + spokenTitle + "\" equals T:npctextaudio r1 NessaIntro2 word "
+                    + "for word = " + expectedText.equals(spokenText) + "; text shown: \"" + (spokenText == null ? "none"
+                    : spokenText.replace("\n", "\\n")) + "\"");
+            FrameCapture.note(TOWN_NAME + ": AC5 options shown for a new character: " + optionsShown + " (resources/"
+                    + "npc_talk.txt: r0 Introduction shows; r4 Tarkleigh needs TarkleighIntroduced, r9 Bestel needs "
+                    + "BestelIntroduced: hidden; r5 Lioneye's Watch needs no flag and only a1q5-NessaCongratulated "
+                    + "missing: shown, as in the video, whose next talk after her introduction is that quest); after "
+                    + "reading: " + optionsAfter + "; the text took " + scrolls + " wheel scrolls to read to its end");
+            int before = 0;
+            for (int i = 0; i < sfxIds.length; i++) {
+                before += sfxTownFirst[i] >= 0 && townMarks[3] >= 0 && sfxTownFirst[i] >= townMarks[3] ? 1 : 0;
+            }
+            FrameCapture.note(TOWN_NAME + ": AC5 voice played = false: the build has no NPC speech sound path (spec 071 "
+                    + "left NPC speech, T:npctextaudio, out of its scope; nothing plays " + NESSA_VOICE + "). The file "
+                    + "exists in the game's files (poe_data_tools list: audio/dialogue/npc/nessa/ne01d.ogg), so it can "
+                    + "be unpacked later; sound effect ids first played after her window opened: " + before);
+            // Item 8: the cues.
+            StringBuilder sounds = new StringBuilder();
+            for (int i = 0; i < sfxIds.length; i++) {
+                if (sfxTownFirst[i] >= 0) {
+                    sounds.append(sounds.length() == 0 ? "" : ", ").append(sfxIds[i]).append(' ')
+                            .append(seconds(sfxTownFirst[i] - townStart)).append(" s");
+                }
+            }
+            FrameCapture.note(TOWN_NAME + ": cues: music changes from the gate on: " + musicChanges);
+            FrameCapture.note(TOWN_NAME + ": cues: sound effects first played in town with their town time: ["
+                    + sounds + "]; video: unverified (the frames carry no sound)");
+            int fadeFrom = Math.max(musicChangedAt, townStart);
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC4 music: %s -> %s, longest silence from the "
+                            + "gate on %.2f s (no gap over 2 s = %b); the cross-fade (Music.FADE_UPDATES %d updates = %.1f s, "
+                            + "TODO S02) ended at town time %s, %s after the first town update (within about 2 s = %b); "
+                            + "video: unverified (no sound in the frames)", TOWN_NAME,
+                    game.getMusic().getTable().lineFor(STRAND).trackId(), game.getMusic().getTable().lineFor(TOWN).trackId(),
+                    townLongestSilence / 60.0, townLongestSilence <= 120, Music.FADE_UPDATES, Music.FADE_UPDATES / 60.0,
+                    fadeEndedAt < 0 ? "never" : seconds(fadeEndedAt - townStart) + " s",
+                    fadeEndedAt < 0 || musicChangedAt < 0 ? "never" : seconds(fadeEndedAt - fadeFrom) + " s",
+                    fadeEndedAt >= 0 && musicChangedAt >= 0 && fadeEndedAt - fadeFrom <= 2 * PER_SECOND + 6));
+            // AC10: frame times in town.
+            java.util.List<Double> list = new java.util.ArrayList<>(townFrames);
+            int over = 0;
+            double sum = 0;
+            for (int i = 0; i < townFrames; i++) {
+                list.add(townFrameMillis[i]);
+                over += townFrameMillis[i] > 50 ? 1 : 0;
+                sum += townFrameMillis[i];
+            }
+            FrameCapture.note(frameTimeSummary(TOWN_NAME + ": AC10 frame times (update + draw) of every frame of the "
+                    + "town leg, all drawn (the loading screen's " + loadingUpdates + " updates and the town's first two "
+                    + "frames, its load, left out)", list) + "; frames over 50 ms " + over + "; average under 16.7 ms = "
+                    + (townFrames > 0 && sum / townFrames < 16.7));
+            noteTownDifferences(opened, ratio);
+        }
+
+        // AC7: our NPC count and nearest NPC at a shot, next to a video frame's.
+        private void noteLayout(String what, int shot, TownFrame frame) {
+            if (shot < 0) {
+                FrameCapture.note(TOWN_NAME + ": AC7 " + what + ": no shot");
+                return;
+            }
+            double ours = townShotNearest.get(shot);
+            boolean sameCount = townShotNpcs.get(shot).startsWith(frame.npcs().equals("none") ? "0"
+                    : String.valueOf(frame.npcs().split(", ").length));
+            String nearest = frame.nearest() < 0 ? "none" : String.format(java.util.Locale.ROOT, "%.1f", frame.nearest());
+            boolean sameDistance = frame.nearest() < 0 ? ours > 8 : Math.abs(ours - frame.nearest()) <= 1;
+            FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: AC7 %s (%s): ours NPCs in view %s, nearest %.2f "
+                            + "heights | video %s at %d s: NPCs with a label %s, nearest %s heights (%s): count %s, distance %s",
+                    TOWN_NAME, what, townShotNames.get(shot), townShotNpcs.get(shot), ours, TOWN_VIDEO, frame.videoSeconds(),
+                    frame.npcs(), nearest, frame.shows(), sameCount ? "same" : "differs: the video's camera shows "
+                            + "another part of the town (see the compare image)", sameDistance ? "same"
+                            : "differs: by " + String.format(java.util.Locale.ROOT, "%.1f", Math.abs(ours - Math.max(0,
+                            frame.nearest()))) + " heights"));
+        }
+
+        // AC8: the differences found, numbered.
+        private void noteTownDifferences(double opened, double ratio) {
+            String[] differences = {
+                    String.format(java.util.Locale.ROOT, "the walk to Nessa: the video's player first walks west to the "
+                            + "Letters of the Exile and reads them (video 319-351 s), then walks up to Nessa; ours walks "
+                            + "straight to her (panel opened at town time %.2f s, the video's at %.0f s, ratio %.2f). Left "
+                            + "out: the lore object is not in this build (belongs to QA03), and the scripted player reads "
+                            + "fast (allowed difference)", opened, TOWN_VIDEO_MARKS[3], ratio),
+                    "Nessa's first click: the real game opens her introduction at once (video 359 s: her window opens on "
+                            + "her text, no option list); ours opens her option list and the Introduction row is clicked. "
+                            + "Not fixable from the data: no column of T:npctalk known to the build says which option "
+                            + "opens by itself (QuestFlag4/5 are unknown); the window's look belongs to QA06",
+                    "after her introduction the real game goes straight on to her next talk, 'Lioneye's Watch' (T:npctalk "
+                            + "r5, the Medicine Chest quest: the video's tracker adds it at 382 s); ours goes back to her "
+                            + "option list, where that row shows (see the options line). Not fixable from the data (as "
+                            + "difference 2)",
+                    "her voice: the real game speaks her line (Ne01d.ogg) and scrolls her text along with it (video "
+                            + "359-379 s, no wheel); ours is silent and the wheel scrolls it. Left out: NPC speech belongs "
+                            + "to S03 (see the voice line)",
+                    "the area's name on arrival: the real client writes 'You have entered: Lioneye's Watch' in the chat "
+                            + "(video 312 s) and shows no banner in these frames; ours shows the area-name banner of spec "
+                            + "064. Left out: belongs to QA06",
+                    "the townsfolk: the real town has many unnamed people around Nessa's fire and Bestel (video 357 s); "
+                            + "ours has the three named NPCs only. Left out: belongs to QA03",
+                    "light, ground, buildings, the palisade gate and the NPCs' and panels' look. Left out: belongs to QA03 "
+                            + "and QA06",
+                    "the quest tracker on arrival: the real tracker reads 'Enemy at the Gate: Talk to Tarkleigh for your "
+                            + "reward' (video 312 s); ours showed the quest's name alone, because T:queststates r1 has an "
+                            + "empty Message. Fixed: a state with no Message shows its map pin's text (T:queststates r1 "
+                            + "MapPinsTexts; QuestLog.State.objective, resources/quests.txt pin lines); see the tracker "
+                            + "line and the arrival shot"};
+            for (int i = 0; i < differences.length; i++) {
+                FrameCapture.note(TOWN_NAME + ": AC8 difference " + (i + 1) + ": " + differences[i]);
+            }
+        }
+
+        // AC6: every town shot beside the video's frame (at the same town time, or of the same
+        // event for the event shots), and the contact sheet.
+        private void writeTownCompares() {
+            String directory = System.getProperty("capture.dir");
+            if (directory == null) {
+                return;
+            }
+            java.io.File folder = new java.io.File(directory);
+            java.util.List<java.awt.image.BufferedImage> pairs = new java.util.ArrayList<>();
+            java.util.List<String> captions = new java.util.ArrayList<>();
+            int real = 0;
+            for (int i = 0; i < townShotNames.size(); i++) {
+                String shot = townShotNames.get(i);
+                int runUpdates = townShotTimes.get(i)[0];
+                int townUpdates = townShotTimes.get(i)[1];
+                int event = java.util.Arrays.asList(EVENT_SHOTS).indexOf(shot.substring(TOWN_NAME.length() + 1));
+                int videoSeconds = event >= 0 ? EVENT_VIDEO_SECONDS[event]
+                        : TOWN_VIDEO_ZERO + (int) Math.round(townUpdates / 60.0);
+                java.io.File ours = new java.io.File(folder, shot + ".png");
+                java.io.File frame = new java.io.File(TOWN_FRAMES + String.format(java.util.Locale.ROOT, "f%03d.png",
+                        videoSeconds - TOWN_FRAMES_FIRST + 1));
+                String pairing = event >= 0 ? "the same event" : "the same town time";
+                if (videoSeconds > TOWN_FRAMES_LAST || !frame.isFile() || !ours.isFile()) {
+                    FrameCapture.note(TOWN_NAME + ": AC6 " + shot + ": unverified (no usable video frame at " + videoSeconds
+                            + " s, or the shot is missing)");
+                    continue;
+                }
+                try {
+                    java.awt.image.BufferedImage left = javax.imageio.ImageIO.read(ours);
+                    java.awt.image.BufferedImage right = javax.imageio.ImageIO.read(frame);
+                    int width = left.getWidth();
+                    int height = left.getHeight();
+                    java.awt.image.BufferedImage pair = new java.awt.image.BufferedImage(2 * width, height,
+                            java.awt.image.BufferedImage.TYPE_INT_RGB);
+                    java.awt.Graphics2D graphics = pair.createGraphics();
+                    graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                            java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    graphics.drawImage(left, 0, 0, null);
+                    graphics.drawImage(right, width, 0, width, height, null);
+                    String caption = String.format(java.util.Locale.ROOT, "%s | ours (left): run time %.2f s, town time "
+                                    + "%.2f s | video %s at %d s, town time %d s (right, %s)", shot, runUpdates / 60.0,
+                            townUpdates / 60.0, TOWN_VIDEO, videoSeconds, videoSeconds - TOWN_VIDEO_ZERO, pairing);
+                    caption(graphics, caption, 0, 0, 2 * width, 28);
+                    graphics.dispose();
+                    javax.imageio.ImageIO.write(pair, "png", new java.io.File(folder, shot + "_compare.png"));
+                    real++;
+                    pairs.add(pair);
+                    captions.add(caption);
+                    FrameCapture.note(TOWN_NAME + ": AC6 " + shot + "_compare.png written (" + pair.getWidth() + "x"
+                            + pair.getHeight() + "): \"" + caption + "\"");
+                } catch (java.io.IOException e) {
+                    FrameCapture.note(TOWN_NAME + ": AC6 " + shot + ": could not read or write the pictures: " + e);
+                }
+            }
+            FrameCapture.note(TOWN_NAME + ": AC6 real pairs " + real + " (at least 4 = " + (real >= 4) + ")");
+            if (pairs.isEmpty()) {
+                return;
+            }
+            // The contact sheet: every pair at a quarter of its size, two pairs a row, a caption above each.
+            int cellWidth = pairs.get(0).getWidth() / 4;
+            int cellHeight = pairs.get(0).getHeight() / 4;
+            int captionHeight = 24;
+            int rows = (pairs.size() + 1) / 2;
+            java.awt.image.BufferedImage sheet = new java.awt.image.BufferedImage(2 * cellWidth,
+                    rows * (cellHeight + captionHeight), java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D graphics = sheet.createGraphics();
+            graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                    java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for (int i = 0; i < pairs.size(); i++) {
+                int x = (i % 2) * cellWidth;
+                int y = (i / 2) * (cellHeight + captionHeight);
+                caption(graphics, captions.get(i), x, y, cellWidth, 9);
+                graphics.drawImage(pairs.get(i), x, y + captionHeight, cellWidth, cellHeight, null);
+            }
+            graphics.dispose();
+            try {
+                javax.imageio.ImageIO.write(sheet, "png", new java.io.File(folder, TOWN_NAME + "_overview.png"));
+                FrameCapture.note(TOWN_NAME + ": AC6 " + TOWN_NAME + "_overview.png written (" + sheet.getWidth() + "x"
+                        + sheet.getHeight() + ", " + pairs.size() + " pairs at a quarter size)");
+            } catch (java.io.IOException e) {
+                FrameCapture.note(TOWN_NAME + ": AC6 overview: could not write it: " + e);
+            }
         }
     }
 }

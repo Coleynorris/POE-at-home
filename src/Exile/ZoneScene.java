@@ -2250,6 +2250,12 @@ public class ZoneScene extends Scene {
         return Math.hypot(end[0] - toX, end[1] - toY);
     }
 
+    // Test hook: the player's route from one world point to another (the same search a click
+    // makes), its points after the start; capture scenarios walk it with the held button.
+    public List<double[]> routeBetween(double fromX, double fromY, double toX, double toY) {
+        return pathFinder.find(fromX, fromY, toX, toY, PLAYER_SEARCH_CELLS);
+    }
+
     public KeyBindingPanel getKeyBindingPanel() {
         return keyBindingPanel;
     }

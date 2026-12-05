@@ -10,7 +10,8 @@ import java.util.Map;
 // The quest tracker on the right of the HUD and the banner that tells a new objective (C07).
 // It reads the quest flags and the quest log of C06 and adds no quest data: each listed quest
 // shows its name and the Message of its current state. When the flags change it looks at
-// every quest's state again; a quest whose state's Order changed was "updated": its entry
+// every quest's state again (a state with no Message shows its map pin's text, see
+// QuestLog.State.objective); a quest whose state's Order changed was "updated": its entry
 // flashes, and a new state with a Message asks for a banner. The first look only remembers
 // the states, so a loaded game or a zone entered never shows old news.
 // Kept by the game session with the flags (InstanceCache), so it lasts from zone to zone.
@@ -95,11 +96,12 @@ public class QuestTracker {
                 }
             }
             orders.put(quest.getId(), state.order());
-            // A finished quest leaves the tracker.
+            // A finished quest leaves the tracker. Its line is the state's objective: the Message,
+            // or the map pin's text of a state with none (QuestLog.State).
             if (state.order() != 0) {
-                List<String> wrapped = state.message().isEmpty() ? List.of()
-                        : UiText.wrap(state.message(), MESSAGE_WIDTH);
-                listed.add(new Line(quest.getId(), quest.getName(), state.message(), wrapped));
+                List<String> wrapped = state.objective().isEmpty() ? List.of()
+                        : UiText.wrap(state.objective(), MESSAGE_WIDTH);
+                listed.add(new Line(quest.getId(), quest.getName(), state.objective(), wrapped));
             }
         }
         // Quests with no state any more (flags taken away by a test) are forgotten.
