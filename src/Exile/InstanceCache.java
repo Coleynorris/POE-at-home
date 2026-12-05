@@ -19,7 +19,7 @@ public class InstanceCache {
 
     private final Map<String, AreaInstance> instances = new HashMap<>();
     private final LongSupplier clock;
-    private final Random seeds = new Random();
+    private final Random seeds;
     // The character's quest flags, kept for the game session with the areas it went through.
     private final QuestFlags questFlags = new QuestFlags();
     // The character's activated waypoints and entered areas, kept beside the quest flags.
@@ -35,7 +35,17 @@ public class InstanceCache {
 
     // clock: gives the current time in milliseconds (replaceable, to test expiry).
     public InstanceCache(LongSupplier clock) {
+        this(clock, new Random());
+    }
+
+    // seed: the instances' rolls (monsters, packs) start from it, so a scripted run repeats.
+    public InstanceCache(LongSupplier clock, long seed) {
+        this(clock, new Random(seed));
+    }
+
+    private InstanceCache(LongSupplier clock, Random seeds) {
         this.clock = clock;
+        this.seeds = seeds;
     }
 
     public QuestFlags getQuestFlags() {

@@ -36,6 +36,15 @@ public class Hillock extends Monster {
     // tables have no value for it.
     private static final double SWORD_ATTACK_TIME = 0.8;
     private static final double UPDATES_PER_SECOND = 60;
+    // The extract's two sounds (ZombieBoss.ao SoundEvents, animation "extract"): the vocal at
+    // 0.2227 s and the sword pulled out at 0.5105 s of the animation. The animation lasts 44
+    // frames at 24 per second (art/models/monsters/zombieboss/rig.ast: animation "extract",
+    // framerate 24; its tracks' last key at 1.8333 s in the glTF export, models/zombieboss/
+    // hillock_unarmed.gltf accessor 924), so they come at these shares of it, whatever its
+    // played length (the 3 s cast time stretches it).
+    private static final double EXTRACT_ANIMATION_SECONDS = 44 / 24.0;
+    private static final double VOCAL_SHARE = 0.2227 / EXTRACT_ANIMATION_SECONDS;
+    private static final double SWORD_SHARE = 0.5105 / EXTRACT_ANIMATION_SECONDS;
     // Name of the thread that loads the sword sheets (capture scenarios wait for it).
     static final String LOADER_NAME = "Hillock sword sprites";
 
@@ -55,6 +64,9 @@ public class Hillock extends Monster {
     private int nextAttack;
     private int extracts;
     private int hitsIgnored;
+    // The extract's sounds already played (each once).
+    private boolean vocalPlayed;
+    private boolean swordPlayed;
 
     // level: the area's level.
     public Hillock(double feetX, double feetY, long seed, int level) {
@@ -136,6 +148,17 @@ public class Hillock extends Monster {
     @Override
     public void update() {
         super.update();
+        if (isExtracting()) {
+            double progress = getStateProgress();
+            if (!vocalPlayed && progress >= VOCAL_SHARE) {
+                vocalPlayed = true;
+                SoundEffects.fire("hillock_extract_vocal", getFeetX(), getFeetY());
+            }
+            if (!swordPlayed && progress >= SWORD_SHARE) {
+                swordPlayed = true;
+                SoundEffects.fire("hillock_extract_sword", getFeetX(), getFeetY());
+            }
+        }
         if (form == Form.EXTRACTING && getState() != State.SPECIAL && !isDead()) {
             // The sword is in his hand now: every animation from the sword set.
             form = Form.SWORD;

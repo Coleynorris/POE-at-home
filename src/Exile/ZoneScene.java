@@ -353,7 +353,9 @@ public class ZoneScene extends Scene {
     // Barrels broken in this zone, for capture scenarios.
     private int barrelsBroken;
     private boolean levelUpWasPressed;
-    private final ItemGenerator itemGenerator = new ItemGenerator(new java.util.Random());
+    // The barrels' and chests' rolls.
+    private final java.util.Random itemRandom = new java.util.Random();
+    private final ItemGenerator itemGenerator = new ItemGenerator(itemRandom);
     // What killed monsters drop (their rarity, level, and the act boss's rare).
     private final java.util.Random dropRandom = new java.util.Random();
     private final MonsterDrops monsterDrops = new MonsterDrops(dropRandom);
@@ -576,6 +578,8 @@ public class ZoneScene extends Scene {
     // The game's music (null: none), and the time load spent asking it for the area's track.
     private Music music;
     private long musicNanos;
+    // The spawn-to-exit route found when the chests were placed (getLoadRoute), or null.
+    private List<double[]> loadRoute;
 
     // The player is made once by the game and carried from zone to zone (gear, gems, life).
     public ZoneScene(AreaGraph graph, AreaDefinition area, InstanceCache cache,
@@ -1945,6 +1949,7 @@ public class ZoneScene extends Scene {
             return made;
         }
         List<double[]> route = routeToExit();
+        loadRoute = List.copyOf(route);
         for (String entry : list.split(";")) {
             String[] parts = entry.trim().split("@");
             double[] along = pointAlong(route, Double.parseDouble(parts[1].trim()));
@@ -1957,6 +1962,12 @@ public class ZoneScene extends Scene {
             made.add(chest);
         }
         return made;
+    }
+
+    // The way from the spawn to the exit found under the loading screen to place the chests
+    // (capture scenarios walk it without a long search during play), or null if none was.
+    public List<double[]> getLoadRoute() {
+        return loadRoute;
     }
 
     // The way from the spawn to the exit over walkable ground: points from the spawn on, or
@@ -2089,6 +2100,9 @@ public class ZoneScene extends Scene {
         if (!chest.open()) {
             return;
         }
+        // The chest's "open" animation plays its sound at time 0 (CopperChestEpic3.ao SoundEvents:
+        // Chests/CopperChests/Copper_Typeone_$(#).ogg, sfx.txt chest_open).
+        SoundEffects.fire("chest_open", chest.getFootX(), chest.getFootY());
         List<Item> items = chest.rollDrops(itemGenerator, damageRandom);
         // Clear of the chest's front, so its label doesn't cover the chest and the player can
         // walk up to it.
@@ -4756,6 +4770,15 @@ public class ZoneScene extends Scene {
 
     public void seedDamageRandom(long seed) {
         damageRandom.setSeed(seed);
+    }
+
+    // Test hook: every random source of the zone (hits, drops, barrels and chests, the skills'
+    // effects) starts over from one seed, so a scripted run repeats.
+    public void seedRandoms(long seed) {
+        damageRandom.setSeed(seed);
+        dropRandom.setSeed(seed + 1);
+        itemRandom.setSeed(seed + 2);
+        effects.seed(seed + 3);
     }
 
     public boolean hitOnce(Monster monster, SkillStats stats) {

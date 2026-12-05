@@ -23,3 +23,12 @@ gold_drop;soundeffects;r10 GoldDrop;gold_drop.wav;0.8
 flask_drink;soundeffects;r28 UseFlask;flask_drink.wav;0.8
 # No table row: UI_General.bank Click.
 ui_click;-;-;ui_click.wav;0.6
+# The Large Chest's "open" (T:chests r39 CopperChestEpic3, its .ao SoundEvents: time 0,
+# "Audio/Sound Effects/Chests/CopperChests/Copper_Typeone_$(#).ogg", volume 1.2): CopperChests.bank
+# Copper_Typeone_01..04. gain: 0.8 (the other lines' level) x 1.2, kept under 1.
+chest_open;chests;r39 CopperChestEpic3;chest_open_1.wav,chest_open_2.wav,chest_open_3.wav,chest_open_4.wav;0.96
+# Hillock pulling the sword out (T:monstervarieties r1193, ZombieBoss.ao SoundEvents, animation "extract"):
+# MonsterSounds/ZombieBoss/Extract_Vocal.ogg at 0.2227 s (volume 1.5) and Extract_Sword.ogg at 0.5105 s
+# (no volume: 1); _Monsters_ZombieBoss.bank samples ExtractVocal and ExtractSword. gain 0.8 x volume, at most 1.
+hillock_extract_vocal;monstervarieties;r1193 ZombieBossHillockNormal;hillock_extract_vocal.wav;1.0
+hillock_extract_sword;monstervarieties;r1193 ZombieBossHillockNormal;hillock_extract_sword.wav;0.8

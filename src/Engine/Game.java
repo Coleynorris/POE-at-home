@@ -29,15 +29,21 @@ public abstract class Game {
         Thread.currentThread().setPriority(Thread.MAX_PRIORITY);
         gameTime = new GameTime();
         while (playing) {
+            long updateStart = FrameCapture.isEnabled() ? System.nanoTime() : 0;
             update();
-            drawOnBuffer(engine.buildCanvas());
             if (FrameCapture.isEnabled()) {
-                FrameCapture.afterDraw(engine.getFrameImage());
-                if (FrameCapture.isOverTime()) {
-                    stop();
-                }
+                FrameCapture.setLastUpdateNanos(System.nanoTime() - updateStart);
             }
-            engine.drawOnScreen();
+            if (!FrameCapture.isEnabled() || FrameCapture.drawsFrame()) {
+                drawOnBuffer(engine.buildCanvas());
+                if (FrameCapture.isEnabled()) {
+                    FrameCapture.afterDraw(engine.getFrameImage());
+                }
+                engine.drawOnScreen();
+            }
+            if (FrameCapture.isEnabled() && FrameCapture.isOverTime()) {
+                stop();
+            }
             if (FrameCapture.isUnpaced()) {
                 // A capture run that must fit a long scripted walk in its time limit.
                 gameTime.countFrame();

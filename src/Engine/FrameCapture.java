@@ -24,6 +24,9 @@ public final class FrameCapture {
     private static final List<String> pending = new ArrayList<>();
     private static int frame;
     private static volatile boolean unpaced;
+    private static int drawEvery = 1;
+    private static int drawn;
+    private static long lastUpdateNanos;
 
     private FrameCapture() {
     }
@@ -72,6 +75,7 @@ public final class FrameCapture {
 
     static void afterDraw(BufferedImage image) {
         frame++;
+        drawn++;
         for (String name : pending) {
             try {
                 ImageIO.write(image, "png", new File(folder(), name + ".png"));
@@ -100,6 +104,37 @@ public final class FrameCapture {
 
     public static boolean isUnpaced() {
         return unpaced;
+    }
+
+    // While above 1, only every n-th frame (and every frame a shot was asked for) is drawn; the
+    // others only update the world. Only for capture runs whose scripted play is too long for
+    // the capture's time limit even unpaced: the drawn frames still take their full time.
+    public static void setDrawEvery(int frames) {
+        drawEvery = isEnabled() ? Math.max(1, frames) : 1;
+    }
+
+    // Asked by the frame loop after each update: draw this frame? A frame not drawn still counts.
+    static boolean drawsFrame() {
+        if (drawEvery <= 1 || !pending.isEmpty() || frame % drawEvery == 0) {
+            return true;
+        }
+        frame++;
+        return false;
+    }
+
+    // Frames drawn so far (a scenario tells a drawn frame's time from an update-only one).
+    public static int getDrawnFrames() {
+        return drawn;
+    }
+
+    // The last frame's update alone (no drawing), in nanoseconds: what an update-only frame
+    // costs (setDrawEvery). Only kept during a capture.
+    static void setLastUpdateNanos(long nanos) {
+        lastUpdateNanos = nanos;
+    }
+
+    public static long getLastUpdateNanos() {
+        return lastUpdateNanos;
     }
 
     private static File folder() {
