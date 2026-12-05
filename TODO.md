@@ -1454,7 +1454,7 @@ list as allowed.
   - Matches when: each panel open next to a frame of the same panel.
 - [x] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting (agent loop, 2026-11-29)
   - Matches when: each skill's frames next to frames of the same skill in a video.
-- [ ] QA08 The first ten minutes as one run: from waking on the beach to talking to Nessa, compared
+- [x] QA08 The first ten minutes as one run: from waking on the beach to talking to Nessa, compared (agent loop, 2026-12-04)
   with one full video of the same run (monster count and spacing, drops, pace, sounds and music cues)
   - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.
   - Needs: QA01–QA07.
