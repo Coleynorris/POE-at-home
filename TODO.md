@@ -1458,6 +1458,7 @@ list as allowed.
   with one full video of the same run (monster count and spacing, drops, pace, sounds and music cues)
   - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.
   - Needs: QA01–QA07.
+  - Done so far (agent loop, 2026-12-04): spec 113-first-run-strand-leg-vs-real-game, Compare a scripted run along The Twilight Strand with a real run, every 20 seconds.
 
 ### Checks by the user (the planner skips these)
 
