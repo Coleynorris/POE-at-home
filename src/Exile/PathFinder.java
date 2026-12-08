@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PathFinder {
     public static final int CELL = 24;
     // Size of the body the grid is made for (the player's; monsters are close enough).
-    private static final double BODY_RADIUS = 12;
+    static final double BODY_RADIUS = 12;
     private static final double DIAGONAL = Math.sqrt(2);
 
     private static final ConcurrentHashMap<String, PathFinder> LOADED = new ConcurrentHashMap<>();
@@ -34,6 +34,13 @@ public class PathFinder {
 
     public static PathFinder load(ZoneMap map, Ground ground) {
         return LOADED.computeIfAbsent(map.getName(), name -> new PathFinder(map, ground));
+    }
+
+    // Spec 115: why each cell of a zone's grid is blocked, by what is drawn there (WalkAudit).
+    // Works the cells out again with the same rule as the grid, so the capture switch
+    // (Terrain.invisibleWallsLook) can audit the look before the fixes.
+    static WalkAudit audit(ZoneMap map, Ground ground) {
+        return WalkAudit.run(map, ground, CELL, BODY_RADIUS);
     }
 
     // Forgets a zone's grid once no kept instance uses it.
@@ -271,6 +278,21 @@ public class PathFinder {
             }
         }
         return -1;
+    }
+
+    // For checks: true if a search from one point gets to the other (to its cell, or the
+    // walkable cell nearest it), however long the way.
+    boolean connects(double fromX, double fromY, double toX, double toY) {
+        int goal = nearestWalkable(cellOf(toX, toY));
+        List<double[]> path = find(fromX, fromY, toX, toY, walkable.length);
+        if (goal < 0) {
+            return false;
+        }
+        if (path.isEmpty()) {
+            return nearestWalkable(cellOf(fromX, fromY)) == goal;
+        }
+        double[] end = path.get(path.size() - 1);
+        return (end[0] == toX && end[1] == toY) || cellOf(end[0], end[1]) == goal;
     }
 
     // For checks: number of walkable cells.

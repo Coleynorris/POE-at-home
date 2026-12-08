@@ -98,6 +98,13 @@ public class ZoneObjects {
         });
         // Lit copies of the pictures, by sprite and light step.
         Map<String, BufferedImage> litImages = new HashMap<>();
+        // Where each solid sprite's footprint lies under its picture (spec 115), by sprite.
+        Map<String, boolean[]> footprints = new HashMap<>();
+        // Spec 115: the objects standing on an inner obstacle belong to its dark rock mass, so their
+        // final colour gets the same share of what it was as the rock gets of the sand
+        // (Terrain.REAL_ROCK_TO_SAND); one copy per picture.
+        Terrain terrain = Terrain.load(map);
+        Map<BufferedImage, BufferedImage> rockMass = new java.util.IdentityHashMap<>();
         boolean lookSection = false;
         for (String line : GameFiles.readLines(placements)) {
             if (line.startsWith(StrandLookPlacer.MARKER)) {
@@ -118,6 +125,16 @@ public class ZoneObjects {
             }
             Decoration decoration = place(fields[0], picture.apply(fields[0]), sprite,
                     Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), litImages);
+            if (!decoration.isFlat()) {
+                decoration.setFootDrawn(footprints.computeIfAbsent(fields[0], name -> Decoration.drawnFootprint(
+                        picture.apply(name), Integer.parseInt(sprite[1]), Integer.parseInt(sprite[2]),
+                        Integer.parseInt(sprite[4]), Integer.parseInt(sprite[5]), Integer.parseInt(sprite[6]),
+                        Integer.parseInt(sprite[7]))));
+            }
+            if (terrain.isInnerObstacleAt(decoration.getGroundX(), decoration.getGroundY())) {
+                decoration.setRockMassImage(rockMass.computeIfAbsent(decoration.getImage(),
+                        drawn -> Engine.ImageLoader.toCompatibleImage(shaded(drawn, Terrain.REAL_ROCK_TO_SAND))));
+            }
             if (lookSection) {
                 lookObjects.add(decoration);
             }
@@ -144,6 +161,7 @@ public class ZoneObjects {
                 k -> new ArrayList<>()).add(decoration);
         count++;
         decoration.setKind(kindOf(name));
+        decoration.setName(name);
         countsByKind.merge(decoration.getKind(), 1, Integer::sum);
         return decoration;
     }
@@ -181,6 +199,18 @@ public class ZoneObjects {
 
     // True if a body of this radius at (worldX, worldY) would be inside a solid object.
     public boolean isBlocked(double worldX, double worldY, double radius) {
+        return blockerAt(worldX, worldY, radius) != null;
+    }
+
+    // The solid object a body of this radius at (worldX, worldY) would be inside, or null.
+    // Only where its picture covers its footprint (spec 115, Decoration.blocks); the capture
+    // switch Terrain.invisibleWallsLook brings back the whole footprints of before.
+    public Decoration blockerAt(double worldX, double worldY, double radius) {
+        return blockerAt(worldX, worldY, radius, !Terrain.invisibleWallsLook());
+    }
+
+    // trimmed false: the whole footprint blocks, as before spec 115 (the audit's cause test).
+    Decoration blockerAt(double worldX, double worldY, double radius, boolean trimmed) {
         int firstColumn = Math.floorDiv((int) worldX - REACH, CELL_SIZE);
         int lastColumn = Math.floorDiv((int) worldX + REACH, CELL_SIZE);
         int firstRow = Math.floorDiv((int) worldY - REACH, CELL_SIZE);
@@ -192,13 +222,13 @@ public class ZoneObjects {
                     continue;
                 }
                 for (Decoration decoration : cell) {
-                    if (decoration.blocks(worldX, worldY, radius)) {
-                        return true;
+                    if (decoration.blocks(worldX, worldY, radius, trimmed)) {
+                        return decoration;
                     }
                 }
             }
         }
-        return false;
+        return null;
     }
 
     public int getCount() {

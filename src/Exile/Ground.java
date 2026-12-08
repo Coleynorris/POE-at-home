@@ -9,7 +9,7 @@ public class Ground {
     // Directions tried, in degrees away from the wanted one, when the way is blocked.
     private static final double[] SLIDE_TURNS = {0, 15, 30, 45, 60, 75, 88};
     // Points around the feet (in body radii) that must all be on walkable ground.
-    private static final double[][] BODY_POINTS = {
+    static final double[][] BODY_POINTS = {
             {0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0.7, 0.7}, {-0.7, 0.7}, {0.7, -0.7}, {-0.7, -0.7}};
 
     private final Terrain terrain;
@@ -20,6 +20,14 @@ public class Ground {
     public Ground(Terrain terrain, ZoneObjects objects) {
         this.terrain = terrain;
         this.objects = objects;
+    }
+
+    Terrain getTerrain() {
+        return terrain;
+    }
+
+    ZoneObjects getObjects() {
+        return objects;
     }
 
     // The containers of the instance the zone shows. Set after the path grid is made (it is

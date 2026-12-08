@@ -90,6 +90,13 @@ public class Terrain {
     static final int OBSTACLE_MAX_TILES = 4000;
     // An inner obstacle's ground: sand in the shadow of the objects standing on it.
     private static final double OBSTACLE_SHADOW = 0.68;
+    // Spec 115: an inner obstacle's top is the dark rock mass of the real frames. In the real spawn
+    // frame (video 7sCFij0umto at 5 s, f002.png) the rock mass above the waypoint (box 650,40
+    // 300x180, mean RGB 17, 21, 25) against the lit sand below it (box 500,620 300x180, mean RGB 40,
+    // 49, 55) is this share of the sand's colour per channel (logged by invisible_walls_strand, AC8).
+    // Both are final screen colours, so an obstacle's lit top is painted at this share of the final
+    // colour the sand would have at the same pixel (its wet shading and the night tint included).
+    static final double[] REAL_ROCK_TO_SAND = {17.0 / 40, 21.0 / 49, 25.0 / 55};
     // One pixel buffer per painting thread (the painter, and the game thread under the
     // lock), so painting a piece doesn't make a quarter megabyte of garbage each time.
     private static final ThreadLocal<int[]> PIXELS = ThreadLocal.withInitial(() -> new int[PIECE_SIZE * PIECE_SIZE]);
@@ -120,6 +127,8 @@ public class Terrain {
     private final int[] wetSand;
     private final int[] rockFace;
     private final int[] rockTop;
+    // plainTopBrightness, worked out once when the ground loads.
+    private final double plainTop;
     private final int[] water;
     // The zone's ambient tint (red, green, blue, strength 0-1), or null.
     private final double[] ambient;
@@ -261,12 +270,48 @@ public class Terrain {
             markInnerObstacles();
             shapeRock();
         }
+        plainTop = plainTopBrightness();
+    }
+
+    // The mean brightness of the rock top texture, lit as a plain top (0.9 x TOP_LIGHT, as in
+    // colourAt): an inner obstacle's shading is taken against it (spec 115).
+    private double plainTopBrightness() {
+        double sum = 0;
+        for (int texel : rockTop) {
+            sum += brightness(texel);
+        }
+        return Math.max(1, 0.9 * TOP_LIGHT * sum / rockTop.length);
+    }
+
+    // True where the terrain picture has an inner obstacle (a rock region touching no border).
+    boolean isInnerObstacleAt(double worldX, double worldY) {
+        if (!shaped) {
+            return false;
+        }
+        int x = (int) clamp(worldX / scaleX, 0, terrainWidth - 1);
+        int y = (int) clamp(worldY / scaleY, 0, terrainHeight - 1);
+        return (obstacle[y * terrainWidth + x] & 0xFF) >= 128;
+    }
+
+    // For capture notes: how the inner obstacles are coloured.
+    static String describeInnerObstacles() {
+        return String.format(java.util.Locale.ROOT, "inner obstacles: each pixel's lit top is RGB %.2f, %.2f, %.2f"
+                        + " of the final colour the sand would have at that pixel (the real spawn frame's rock / sand,"
+                        + " f002.png), shaded by the rock's own light; the rocks standing on them likewise",
+                REAL_ROCK_TO_SAND[0], REAL_ROCK_TO_SAND[1], REAL_ROCK_TO_SAND[2]);
     }
 
     // Test switch for capture scenarios (-Dexile.flatCliffs=true, set and cleared by the
     // scenario only): the cliffs painted flat and the inner obstacles as rock, as before C09.
     static boolean flatLook() {
         return Boolean.getBoolean("exile.flatCliffs");
+    }
+
+    // Test switch for capture scenarios (-Dexile.invisibleWalls=true, set and cleared by the
+    // scenario only): the ground painted as before spec 115, with its invisible walls: the inner
+    // obstacles as sand in shadow, and the floor's wandering edge drawn over blocked ground.
+    static boolean invisibleWallsLook() {
+        return Boolean.getBoolean("exile.invisibleWalls");
     }
 
     private boolean isRockPixel(int index) {
@@ -333,7 +378,9 @@ public class Terrain {
         return tail;
     }
 
-    // Cliff shading by height. Seen from above at an angle, a cliff's vertical side shows
+    // Cliff shading by height. The inner obstacles get it too (spec 115): blocked ground must
+    // show a wall, and painted as sand in shadow they were invisible walls.
+    // Seen from above at an angle, a cliff's vertical side shows
     // only where the cliff faces the viewer: it rises on screen from its foot (where the
     // sand starts, straight below) up to the edge of the top. So a rock pixel belongs to the
     // side wall when the sand lies straight below it, nearer than the wall's height.
@@ -348,7 +395,7 @@ public class Terrain {
             for (int x = 0; x < terrainWidth; x++) {
                 int index = y * terrainWidth + x;
                 topLight[index] = (byte) Math.round(LIGHT_UNIT * TOP_LIGHT);
-                if (!isRockPixel(index) || obstacle[index] != 0) {
+                if (!isRockPixel(index)) {
                     continue;
                 }
                 double light = TOP_LIGHT;
@@ -385,14 +432,15 @@ public class Terrain {
 
     // The wall's foot follows the picture's pixel columns, so a slanted cliff edge comes out
     // in steps: each row of the wall shares is averaged with its neighbours across (rock
-    // pixels only), so the steps blend into a slope.
+    // pixels only, of the same kind: a cliff band and an inner obstacle are not mixed), so the
+    // steps blend into a slope.
     private void smoothWalls() {
         byte[] wallCopy = wall.clone();
         byte[] shadeCopy = wallShade.clone();
         for (int y = 0; y < terrainHeight; y++) {
             for (int x = 0; x < terrainWidth; x++) {
                 int index = y * terrainWidth + x;
-                if (!isRockPixel(index) || obstacle[index] != 0) {
+                if (!isRockPixel(index)) {
                     continue;
                 }
                 int wallSum = 0;
@@ -401,7 +449,8 @@ public class Terrain {
                 int shades = 0;
                 for (int dx = -WALL_SMOOTH; dx <= WALL_SMOOTH; dx++) {
                     int px = x + dx;
-                    if (px < 0 || px >= terrainWidth || !isRockPixel(index + dx) || obstacle[index + dx] != 0) {
+                    if (px < 0 || px >= terrainWidth || !isRockPixel(index + dx)
+                            || obstacle[index + dx] != obstacle[index]) {
                         continue;
                     }
                     wallSum += wallCopy[index + dx] & 0xFF;
@@ -456,14 +505,14 @@ public class Terrain {
                 boolean rock = look[0] > 0.5 && look[2] < 0.5;
                 if (rock && look[1] > 0.5) {
                     run++;
-                    wallLight += brightness(colourAt(x, y, false));
+                    wallLight += brightness(colourAt(x, y, false, false));
                     wallPixels++;
                 } else {
                     if (run > 0 && !rock && !cut) {
                         runs.add(run);
                     }
                     if (rock && look[1] < 0.05) {
-                        topLightSum += brightness(colourAt(x, y, false));
+                        topLightSum += brightness(colourAt(x, y, false, false));
                         topPixels++;
                     }
                     run = 0;
@@ -630,6 +679,22 @@ public class Terrain {
         if (worldX < 0 || worldY < 0 || worldX >= worldWidth || worldY >= worldHeight) {
             return false;
         }
+        if (sandAt(worldX, worldY)) {
+            return true;
+        }
+        // Spec 115: where the floor's edge wanders (edgeJitter, the town), floor drawn over a
+        // blocked tile is walked on too: it looked walkable and stopped the player. Only ground is
+        // added, none taken away. The capture switch tests the tiles alone, as before.
+        if (edgeJitter > 0 && !invisibleWallsLook()) {
+            int pixelX = (int) Math.floor(worldX);
+            int pixelY = (int) Math.floor(worldY);
+            return sandAt(worldX + jitterX(pixelX, pixelY), worldY + jitterY(pixelX, pixelY));
+        }
+        return false;
+    }
+
+    // The terrain picture's sand share at a world point is at least half.
+    private boolean sandAt(double worldX, double worldY) {
         double fx = clamp((worldX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
         double fy = clamp((worldY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
         int x0 = (int) fx;
@@ -652,6 +717,20 @@ public class Terrain {
                 if (c >= 0 && r >= 0 && c * PIECE_SIZE < worldWidth && r * PIECE_SIZE < worldHeight) {
                     paintNow(c, r);
                 }
+            }
+        }
+    }
+
+    // Paints the pieces a view of the world (a box in world pixels) overlaps, on the calling thread:
+    // only those, where prepareAround also paints a margin round a whole screen.
+    public void prepareView(double left, double top, double width, double height) {
+        int firstColumn = Math.max(0, (int) Math.floor(left / PIECE_SIZE));
+        int firstRow = Math.max(0, (int) Math.floor(top / PIECE_SIZE));
+        int lastColumn = (int) Math.floor((left + width) / PIECE_SIZE);
+        int lastRow = (int) Math.floor((top + height) / PIECE_SIZE);
+        for (int r = firstRow; r <= lastRow && r * PIECE_SIZE < worldHeight; r++) {
+            for (int c = firstColumn; c <= lastColumn && c * PIECE_SIZE < worldWidth; c++) {
+                paintNow(c, r);
             }
         }
     }
@@ -739,13 +818,14 @@ public class Terrain {
         if (colour == null) {
             int step = PIECE_SIZE / PLACEHOLDER_SAMPLES;
             boolean flat = flatLook();
+            boolean hiddenWalls = invisibleWallsLook();
             double red = 0;
             double green = 0;
             double blue = 0;
             for (int y = 0; y < PLACEHOLDER_SAMPLES; y++) {
                 for (int x = 0; x < PLACEHOLDER_SAMPLES; x++) {
                     int sample = colourAt(column * PIECE_SIZE + x * step + step / 2,
-                            row * PIECE_SIZE + y * step + step / 2, flat);
+                            row * PIECE_SIZE + y * step + step / 2, flat, hiddenWalls);
                     red += channel(sample, 16);
                     green += channel(sample, 8);
                     blue += channel(sample, 0);
@@ -867,12 +947,13 @@ public class Terrain {
         // setRGB below copies the pixels into the image, so the buffer can be used again.
         int[] pixels = PIXELS.get();
         boolean flat = flatLook();
+        boolean hiddenWalls = invisibleWallsLook();
         for (int y = 0; y < PIECE_SIZE; y++) {
             if (stopOnRelease && released) {
                 return null;
             }
             for (int x = 0; x < PIECE_SIZE; x++) {
-                pixels[y * PIECE_SIZE + x] = colourAt(left + x, top + y, flat);
+                pixels[y * PIECE_SIZE + x] = colourAt(left + x, top + y, flat, hiddenWalls);
             }
             if (stopOnRelease) {
                 rowsPainted.incrementAndGet();
@@ -884,17 +965,66 @@ public class Terrain {
         return image;
     }
 
-    // flat: the rock as before C09 (one wall rule for every edge, obstacles as rock).
-    private int colourAt(int worldX, int worldY, boolean flat) {
-        // Read the terrain picture between its pixels, so edges come out smooth. A map made of
-        // tiles may ask for its edges to be shaken ("edgeJitter", pixels), so the line between
-        // floor and rock or water wanders instead of following the tiles (walking still does).
-        double sampleX = worldX;
-        double sampleY = worldY;
-        if (edgeJitter > 0) {
-            sampleX += edgeJitter * (valueNoise(worldX, worldY, 0) * 2 - 1);
-            sampleY += edgeJitter * (valueNoise(worldX, worldY, 1) * 2 - 1);
+    // Where the painter reads the terrain picture for a world pixel. A map made of tiles may ask
+    // for its edges to be shaken ("edgeJitter", pixels), so the line between floor and rock or
+    // water wanders instead of following the tiles. Walking follows the tiles, and since spec 115
+    // also the floor drawn past them (isSand).
+    private boolean jitters() {
+        return edgeJitter > 0;
+    }
+
+    private double jitterX(int worldX, int worldY) {
+        return edgeJitter * (valueNoise(worldX, worldY, 0) * 2 - 1);
+    }
+
+    private double jitterY(int worldX, int worldY) {
+        return edgeJitter * (valueNoise(worldX, worldY, 1) * 2 - 1);
+    }
+
+    // What is drawn at a world point, for the blocked-cell audit (WalkAudit): DRAWN_SAND when the
+    // sand texture makes at least half of the painted colour (the share isSand tests), else
+    // DRAWN_CLIFF or DRAWN_WATER by the larger of the two, or DRAWN_SHADOW for an inner obstacle
+    // painted as sand in shadow; with the look the switches give now.
+    static final int DRAWN_SAND = 0;
+    static final int DRAWN_SHADOW = 1;
+    static final int DRAWN_CLIFF = 2;
+    static final int DRAWN_WATER = 3;
+
+    int drawnAt(double worldX, double worldY, boolean hiddenWalls) {
+        // The painter shakes whole pixels: the shake of the pixel the point lies in.
+        int pixelX = (int) Math.floor(worldX);
+        int pixelY = (int) Math.floor(worldY);
+        boolean shaken = jitters();
+        double sampleX = shaken ? worldX + jitterX(pixelX, pixelY) : worldX;
+        double sampleY = shaken ? worldY + jitterY(pixelX, pixelY) : worldY;
+        double fx = clamp((sampleX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
+        double fy = clamp((sampleY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
+        int x0 = (int) fx;
+        int y0 = (int) fy;
+        int ia = y0 * terrainWidth + x0;
+        int ic = ia + terrainWidth;
+        // 0-255, read as isSand reads it.
+        double sandShare = blend(terrain[ia], terrain[ia + 1], terrain[ic], terrain[ic + 1], 16, fx - x0, fy - y0);
+        double rockShare = blend(terrain[ia], terrain[ia + 1], terrain[ic], terrain[ic + 1], 8, fx - x0, fy - y0);
+        double waterShare = Math.max(0, 255 - sandShare - rockShare);
+        if (sandShare >= 128) {
+            return DRAWN_SAND;
         }
+        if (rockShare >= waterShare) {
+            boolean shadow = shaped && hiddenWalls && !flatLook()
+                    && blendBytes(obstacle, ia, ia + 1, ic, ic + 1, fx - x0, fy - y0) >= 0.5;
+            return shadow ? DRAWN_SHADOW : DRAWN_CLIFF;
+        }
+        return DRAWN_WATER;
+    }
+
+    // flat: the rock as before C09 (one wall rule for every edge, obstacles as rock).
+    // hiddenWalls: as before spec 115 (inner obstacles as sand in shadow, see invisibleWallsLook).
+    private int colourAt(int worldX, int worldY, boolean flat, boolean hiddenWalls) {
+        // Read the terrain picture between its pixels, so edges come out smooth.
+        boolean shaken = jitters();
+        double sampleX = shaken ? worldX + jitterX(worldX, worldY) : worldX;
+        double sampleY = shaken ? worldY + jitterY(worldX, worldY) : worldY;
         double fx = clamp((sampleX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
         double fy = clamp((sampleY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
         int x0 = (int) fx;
@@ -916,8 +1046,16 @@ public class Terrain {
         double red = 0;
         double green = 0;
         double blue = 0;
+        // The sand's colour at this pixel (also what an inner obstacle's colour is taken from).
+        double sandRed = 0;
+        double sandGreen = 0;
+        double sandBlue = 0;
+        // Spec 115: the part of this pixel that is an inner obstacle drawn as rock, and its light
+        // against a plain lit top.
+        double obstaclePart = 0;
+        double obstacleLight = 0;
 
-        if (sandShare > 0) {
+        if (sandShare > 0 || (rockShare > 0 && shaped && !flat && !hiddenWalls)) {
             // Sand gets darker and cooler close to the water.
             double wet = 0.75 * clamp(1 - distance / 5, 0, 1);
             int colour = sand[sandTexel];
@@ -929,9 +1067,12 @@ public class Terrain {
                     colour = mix(colour, damp, smooth(clamp(1 - distance / WET_REACH, 0, 1)));
                 }
             }
-            red += sandShare * channel(colour, 16) * SAND_TINT[0] * (1 - 0.45 * wet);
-            green += sandShare * channel(colour, 8) * SAND_TINT[1] * (1 - 0.38 * wet);
-            blue += sandShare * channel(colour, 0) * SAND_TINT[2] * (1 - 0.28 * wet);
+            sandRed = channel(colour, 16) * SAND_TINT[0] * (1 - 0.45 * wet);
+            sandGreen = channel(colour, 8) * SAND_TINT[1] * (1 - 0.38 * wet);
+            sandBlue = channel(colour, 0) * SAND_TINT[2] * (1 - 0.28 * wet);
+            red += sandShare * sandRed;
+            green += sandShare * sandGreen;
+            blue += sandShare * sandBlue;
         }
         if (rockShare > 0 && (flat || !shaped)) {
             // The edge of a rock is its dark side wall; further in is its lighter top.
@@ -947,7 +1088,9 @@ public class Terrain {
             int ib = ia + 1;
             int ic = ia + terrainWidth;
             int id = ic + 1;
-            double obstacleShare = blendBytes(obstacle, ia, ib, ic, id, tx, ty);
+            // Spec 115: the inner obstacles are cliffs like the others (lit top, dark side), so the
+            // ground the body can't stand on shows why; the switch paints them as before.
+            double innerShare = blendBytes(obstacle, ia, ib, ic, id, tx, ty);
             double wallPart = blendBytes(wall, ia, ib, ic, id, tx, ty);
             double shade = blendBytes(wallShade, ia, ib, ic, id, tx, ty);
             double light = blendBytes(topLight, ia, ib, ic, id, tx, ty) / LIGHT_UNIT * 255.0;
@@ -957,16 +1100,37 @@ public class Terrain {
             int plain = rockTop[texel];
             int ground = sand[sandTexel];
             // Cliff: dark side wall where it faces the viewer, lit top elsewhere.
-            double cliff = rockShare * (1 - obstacleShare);
             double faceShade = shade * WALL_FACE_GAIN;
-            red += cliff * (faceChannel(face, 16) * faceShade * wallPart + channel(plain, 16) * 0.9 * light * (1 - wallPart));
-            green += cliff * (faceChannel(face, 8) * faceShade * wallPart + channel(plain, 8) * 0.9 * light * (1 - wallPart));
-            blue += cliff * (faceChannel(face, 0) * faceShade * wallPart + channel(plain, 0) * 0.9 * light * (1 - wallPart));
-            // Inner obstacle: sand in shadow; the rocks and wreck on it are objects.
-            double under = rockShare * obstacleShare * OBSTACLE_SHADOW;
-            red += under * channel(ground, 16) * SAND_TINT[0];
-            green += under * channel(ground, 8) * SAND_TINT[1];
-            blue += under * channel(ground, 0) * SAND_TINT[2];
+            double topLit = 0.9 * light * (1 - wallPart);
+            double faceRed = faceChannel(face, 16) * faceShade * wallPart;
+            double faceGreen = faceChannel(face, 8) * faceShade * wallPart;
+            double faceBlue = faceChannel(face, 0) * faceShade * wallPart;
+            double rockRed = faceRed + channel(plain, 16) * topLit;
+            double rockGreen = faceGreen + channel(plain, 8) * topLit;
+            double rockBlue = faceBlue + channel(plain, 0) * topLit;
+            double cliff = rockShare * (1 - innerShare);
+            red += cliff * rockRed;
+            green += cliff * rockGreen;
+            blue += cliff * rockBlue;
+            double inner = rockShare * innerShare;
+            if (hiddenWalls) {
+                // Inner obstacle before spec 115: sand in shadow; the rocks and wreck on it are objects.
+                double under = inner * OBSTACLE_SHADOW;
+                red += under * channel(ground, 16) * SAND_TINT[0];
+                green += under * channel(ground, 8) * SAND_TINT[1];
+                blue += under * channel(ground, 0) * SAND_TINT[2];
+            } else {
+                // Spec 115: a dark rock mass, its colour set after the zone light from the sand's.
+                // Its light against a plain lit top: the top's own (the lip along the edges facing
+                // the light brighter), and its side face's at most a plain top's share, since the
+                // stretched face texture is brighter than the top in streaks and a side wall
+                // facing the viewer is the dark part of a cliff.
+                obstaclePart = inner;
+                double faceLight = (0.299 * faceRed + 0.587 * faceGreen + 0.114 * faceBlue) / plainTop;
+                double topPart = (0.299 * (rockRed - faceRed) + 0.587 * (rockGreen - faceGreen)
+                        + 0.114 * (rockBlue - faceBlue)) / plainTop;
+                obstacleLight = Math.min(wallPart, faceLight) + topPart;
+            }
         }
         if (waterShare > 0) {
             // Shallow water shows the sea bed; it fades to dark blue further out.
@@ -982,13 +1146,19 @@ public class Terrain {
             green += waterShare * (channel(bed, 8) * 0.62 * (1 - deep) + 34 * deep + foam);
             blue += waterShare * (channel(bed, 0) * 0.80 * (1 - deep) + 60 * deep + foam);
         }
-        red *= LIGHT[0];
-        green *= LIGHT[1];
-        blue *= LIGHT[2];
-        if (ambient != null) {
-            red += (ambient[0] - red) * ambient[3];
-            green += (ambient[1] - green) * ambient[3];
-            blue += (ambient[2] - blue) * ambient[3];
+        // The zone light and the ambient tint (a blend towards its colour) on everything but the
+        // inner obstacle's part, which takes its final colour from the sand's below.
+        double strength = ambient == null ? 0 : ambient[3];
+        double rest = 1 - obstaclePart;
+        red = red * LIGHT[0] * (1 - strength) + (ambient == null ? 0 : ambient[0] * strength * rest);
+        green = green * LIGHT[1] * (1 - strength) + (ambient == null ? 0 : ambient[1] * strength * rest);
+        blue = blue * LIGHT[2] * (1 - strength) + (ambient == null ? 0 : ambient[2] * strength * rest);
+        if (obstaclePart > 0) {
+            // Spec 115: the real frame's rock / sand share of the final colour the sand would have
+            // here (REAL_ROCK_TO_SAND), at the rock's own light (lit lips brighter, faces darker).
+            red += obstaclePart * obstacleLight * REAL_ROCK_TO_SAND[0] * finalChannel(sandRed, 0, strength);
+            green += obstaclePart * obstacleLight * REAL_ROCK_TO_SAND[1] * finalChannel(sandGreen, 1, strength);
+            blue += obstaclePart * obstacleLight * REAL_ROCK_TO_SAND[2] * finalChannel(sandBlue, 2, strength);
         }
         if (torchLight != null) {
             double amount = torchLight.amountAt(worldX, worldY);
@@ -1030,6 +1200,12 @@ public class Terrain {
     // its cracks and ledges still read as rock under the night tint.
     private static double faceChannel(int colour, int shift) {
         return Math.max(0, FACE_MEAN + (channel(colour, shift) - FACE_MEAN) * FACE_CONTRAST);
+    }
+
+    // A colour channel (before the zone light) as it ends up on screen: the zone light, then the
+    // blend towards the ambient tint of this strength.
+    private double finalChannel(double value, int channel, double strength) {
+        return value * LIGHT[channel] * (1 - strength) + (ambient == null ? 0 : ambient[channel] * strength);
     }
 
     private static int pack(double red, double green, double blue) {
