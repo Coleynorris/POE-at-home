@@ -1461,7 +1461,7 @@ list as allowed.
   - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.
   - Needs: QA01–QA07.
   - Done so far (agent loop, 2026-12-04): spec 113-first-run-strand-leg-vs-real-game, Compare a scripted run along The Twilight Strand with a real run, every 20 seconds.
-- [ ] QA09 Invisible walls: places that block walking but show no wall (user, 2026-12-05)
+- [x] QA09 Invisible walls: places that block walking but show no wall (user, 2026-12-05) (agent loop, 2026-12-08)
   - Game: every place the player can't walk into shows why: a cliff, rock wall, building or deep water.
     Ours has blocked areas that only look like a dark shadow with the ground still visible through it:
     at the start of The Twilight Strand, the wall on the right of the spawn is see-through and only looks
