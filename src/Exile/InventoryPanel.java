@@ -141,7 +141,7 @@ public class InventoryPanel extends Window {
     private Rectangle lastTitleBox;
 
     public InventoryPanel(Inventory inventory, Equipment equipment) {
-        this(inventory, equipment, new ItemGenerator(new java.util.Random()));
+        this(inventory, equipment, new ItemGenerator(GameRandom.create("inventory items")));
     }
 
     public InventoryPanel(Inventory inventory, Equipment equipment, ItemGenerator orbs) {

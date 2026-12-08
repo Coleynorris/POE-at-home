@@ -369,7 +369,7 @@ public class Player extends Creature implements Damageable {
     private double life;
     private double mana;
     // Stun rolls of the hits that come without a random source of their own.
-    private final java.util.Random stunRandom = new java.util.Random();
+    private final java.util.Random stunRandom = GameRandom.create("player stun");
 
     // The bow shot (spec 100): the class's attack1_bow animation of its model's rig.ast, rendered as
     // poe/<class>/<class>_attack_bow (only the Ranger's is rendered). Its timing is the game's: rig.amd's

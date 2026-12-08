@@ -35,7 +35,7 @@ public class InstanceCache {
 
     // clock: gives the current time in milliseconds (replaceable, to test expiry).
     public InstanceCache(LongSupplier clock) {
-        this(clock, new Random());
+        this(clock, GameRandom.create("instances"));
     }
 
     // seed: the instances' rolls (monsters, packs) start from it, so a scripted run repeats.

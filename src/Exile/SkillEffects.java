@@ -54,7 +54,7 @@ public class SkillEffects {
     private ParticlePlayer.Play lastMoltenHit;
     private ParticlePlayer.Play lastMoltenLanding;
     // Unseeded play starts from the clock, so each zone's first strike does not play the same particles.
-    private long playSeed = System.nanoTime();
+    private long playSeed = GameRandom.seedFor("effect plays");
 
     // Leap Slam's effect (LeapSlamArt): the takeoffs and landings playing, and the newest of each (kept after it
     // ends). Seeded as Molten Strike's plays (nextPlaySeed).
@@ -1915,7 +1915,7 @@ public class SkillEffects {
     private final List<MagmaBall> balls = new ArrayList<>();
     private final List<Burst> bursts = new ArrayList<>();
     private final List<Wave> waves = new ArrayList<>();
-    private final Random random = new Random();
+    private final Random random = GameRandom.create("skill effects");
     // Projectiles ended by rock, a cliff or the map's edge since the zone began.
     private int stoppedByTerrain;
     // Where the last projectile to end was at that moment, or null.

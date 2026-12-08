@@ -42,6 +42,9 @@ public abstract class Game {
                 engine.drawOnScreen();
             }
             if (FrameCapture.isEnabled() && FrameCapture.isOverTime()) {
+                if (playing) {
+                    System.out.println("Capture stopped by the frame limit (the scenario did not stop the game itself)");
+                }
                 stop();
             }
             if (FrameCapture.isUnpaced()) {

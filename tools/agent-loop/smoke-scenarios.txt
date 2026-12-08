@@ -1,0 +1,47 @@
+# The smoke set: old scenarios that smoke.ps1 plays after every build. One name per line.
+# Keep the plain lines at about 20 short scenarios that together touch every main feature.
+# Lines starting with "+" are the extended set, played only with -Full (before a merge, after a big refactor).
+# Zones, travel, walking
+zone_start
+strand_town_round_trip
+invisible_walls_strand
++town_arrival
++invisible_walls_town
+# Town and NPCs
+town_npc_talk
+vendor_buy_purchase
++npc_menu
++stash_move
+# Combat and monsters
+attack_click
+combat_hit_chance
+death_screen
++sand_spitter_shoots
++ailment_effects
+# Skill families: strikes, slams, projectiles, movement, totem, aura, warcry, supports, spell
+molten_strike_use
+ground_slam_use
+g11_viper_strike
+g13_spectral_throw
+g09b_burning_arrow
+leap_slam_use
+decoy_totem_use
+vitality_use
+bleed_use
++g10_double_strike
++g12_holy_strike
++shield_charge_use
++warcry_use
++g08_arcane_surge_cast
+# Panels and HUD
+qa_inventory_kit
+charpanel_values
+tree_bubbles
++qa_hud_full
++escape_menu_open
++title_screen_flow
++quest_tracker_hillock
+# Items and save
+save_roundtrip
+currency_use
++mod_tiers_rolls

@@ -1,0 +1,8 @@
+# What smoke.ps1 ignores when it compares notes with a baseline: one regular expression per line.
+# Only what changes from run to run on the same code belongs here (timings, FPS, frame numbers,
+# temporary folders). A line starting with "line:" drops every whole line that matches.
+^\[frame \d+\]
+[+-]?\d+(\.\d+)? ?ms\b
+FPS( shown)? \d+
+exile-characters-\w+
+line:average <t>|slowest|frames over|loading frames|game-thread frames|drawn colour of|frame time|within <t>

@@ -8,7 +8,13 @@
 param(
     [Parameter(Mandatory = $true)][string]$Scenario,
     [Parameter(Mandatory = $true)][string]$OutDir,
-    [int]$TimeoutSec = 90
+    [int]$TimeoutSec = 90,
+    # A number: the game's dice are seeded with it (-Dexile.seed), so two runs of the scenario give
+    # the same notes. smoke.ps1 uses it; without it the dice are random, as in normal play.
+    [string]$Seed = '',
+    # The capture's own frame limit (-Dcapture.maxFrames, 3600 by default). Loading frames count
+    # too, and loading is slow on a busy machine: smoke.ps1 raises it so a scenario is not cut short.
+    [int]$MaxFrames = 0
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -25,6 +31,8 @@ $javaArgs = @(
     # Silent captures: the sound device is still opened and fed (same checks), at zero volume.
     # Set EXILE_CAPTURE_SOUND=1 to hear a capture.
     "-Daudio.mute=$(if ($env:EXILE_CAPTURE_SOUND) { 'false' } else { 'true' })",
+    $(if ($MaxFrames -gt 0) { "-Dcapture.maxFrames=$MaxFrames" } else { '-Dcapture.defaultFrames=true' }),
+    $(if ($Seed) { "-Dexile.seed=$Seed" } else { '-Dexile.unseeded=true' }),
     '-cp', "`"$classpath`"",
     'Exile.App'
 )

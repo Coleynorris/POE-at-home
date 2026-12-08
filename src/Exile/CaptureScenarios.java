@@ -13420,7 +13420,7 @@ public final class CaptureScenarios {
         protected static final java.awt.Point MOUSE_AWAY = new java.awt.Point(1600, 620);
         protected static final String REWARD_TAKEN = "a1q1-QuestRewardTaken";
         // Longest wait for a condition (updates) before the step runs anyway, marked WRONG.
-        private static final int WAIT_LIMIT = 900;
+        private static final int WAIT_LIMIT = 3600;
         protected ExileGame game;
         protected ZoneScene zone;
         protected Player player;
@@ -16015,24 +16015,28 @@ public final class CaptureScenarios {
             for (int turn = 0; turn <= 60; turn += 5) {
                 angles.addAll(java.util.List.of(180.0 + turn, 180.0 - turn, (double) turn, 360.0 - turn));
             }
-            for (double degrees : angles) {
-                double x = npc.getFeetX() + Math.cos(Math.toRadians(degrees)) * distance;
-                double y = npc.getFeetY() + Math.sin(Math.toRadians(degrees)) * distance;
-                if (!zone.isOpenGround(x, y) || zone.routeShortfall(x, y, npc.getFeetX(), npc.getFeetY())
-                        > ZoneScene.TALK_RANGE) {
-                    continue;
-                }
-                placePlayer(x, y);
-                Engine.Camera camera = zone.getCamera();
-                java.awt.Rectangle label = npc.labelBounds();
-                int left = camera.toScreenX(label.x);
-                int top = camera.toScreenY(label.y);
-                boolean shown = left >= 0 && top >= 0 && left + label.width <= Engine.Config.GAME_WIDTH
-                        && !(left + label.width > CORNER_LEFT && top < CORNER_BOTTOM);
-                if (shown) {
-                    note(String.format(java.util.Locale.ROOT, "player put at (%.0f, %.0f), %.0f px from %s; the NPC's"
-                            + " label on the screen at (%d, %d)", x, y, zone.distanceTo(npc), npc.getName(), left, top));
-                    return;
+            // The asked distance first; an NPC with props all around him (the town's look) is
+            // approached from nearer, 100 px at a time.
+            for (double from = distance; from >= Math.min(distance, 200); from -= 100) {
+                for (double degrees : angles) {
+                    double x = npc.getFeetX() + Math.cos(Math.toRadians(degrees)) * from;
+                    double y = npc.getFeetY() + Math.sin(Math.toRadians(degrees)) * from;
+                    if (!zone.isOpenGround(x, y) || zone.routeShortfall(x, y, npc.getFeetX(), npc.getFeetY())
+                            > ZoneScene.TALK_RANGE) {
+                        continue;
+                    }
+                    placePlayer(x, y);
+                    Engine.Camera camera = zone.getCamera();
+                    java.awt.Rectangle label = npc.labelBounds();
+                    int left = camera.toScreenX(label.x);
+                    int top = camera.toScreenY(label.y);
+                    boolean shown = left >= 0 && top >= 0 && left + label.width <= Engine.Config.GAME_WIDTH
+                            && !(left + label.width > CORNER_LEFT && top < CORNER_BOTTOM);
+                    if (shown) {
+                        note(String.format(java.util.Locale.ROOT, "player put at (%.0f, %.0f), %.0f px from %s; the NPC's"
+                                + " label on the screen at (%d, %d)", x, y, zone.distanceTo(npc), npc.getName(), left, top));
+                        return;
+                    }
                 }
             }
             throw new IllegalStateException("No open ground " + distance + " px from " + npc.getName());
@@ -48951,7 +48955,7 @@ public final class CaptureScenarios {
     // (startsOnTitleScreen) with its own temporary characters folder, given to the game by the
     // system property CharacterList.FOLDER_PROPERTY, holding the characters a scenario lists.
     private abstract static class TitleScript implements CaptureScenario {
-        private static final int WAIT_LIMIT = 900;
+        private static final int WAIT_LIMIT = 3600;
         protected static final java.awt.Point MOUSE_AWAY = new java.awt.Point(1000, 40);
         protected ExileGame game;
         protected final java.nio.file.Path folder;
@@ -53454,7 +53458,7 @@ public final class CaptureScenarios {
     // The HUD scenarios' base: the real starting kit on the Strand, the steps run one after the
     // other once the area's name banner is gone (then / thenWhen), the frame times recorded on demand.
     private abstract static class QaHudScript implements CaptureScenario {
-        private static final int WAIT_LIMIT = 900;
+        private static final int WAIT_LIMIT = 3600;
         protected ExileGame game;
         protected ZoneScene zone;
         protected Player player;

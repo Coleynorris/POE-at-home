@@ -99,7 +99,7 @@ public class Item {
     private int armour;
     private int evasion;
     private int energyShield;
-    private static final Random DEFENCE_ROLLS = new Random();
+    private static final Random DEFENCE_ROLLS = GameRandom.create("defence rolls");
     // Quality in percent, 0 to 20 (W:Quality, unverified): each point is 1 % increased physical
     // damage on a weapon, 1 % increased armour, evasion and energy shield on armour, added to the
     // item's own increases. No drop or currency gives it yet, and it is not saved.

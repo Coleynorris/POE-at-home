@@ -354,10 +354,10 @@ public class ZoneScene extends Scene {
     private int barrelsBroken;
     private boolean levelUpWasPressed;
     // The barrels' and chests' rolls.
-    private final java.util.Random itemRandom = new java.util.Random();
+    private final java.util.Random itemRandom = GameRandom.create("test items");
     private final ItemGenerator itemGenerator = new ItemGenerator(itemRandom);
     // What killed monsters drop (their rarity, level, and the act boss's rare).
-    private final java.util.Random dropRandom = new java.util.Random();
+    private final java.util.Random dropRandom = GameRandom.create("drops");
     private final MonsterDrops monsterDrops = new MonsterDrops(dropRandom);
     // Time spent in the drop rolls of kills, for capture scenarios.
     private long dropRollNanos;
@@ -419,7 +419,7 @@ public class ZoneScene extends Scene {
     private Route route;
     // Updates before a route that no longer fits may be searched again.
     private final Cooldown repath = new Cooldown();
-    private final java.util.Random damageRandom = new java.util.Random();
+    private final java.util.Random damageRandom = GameRandom.create("damage");
     private double aimX;
     private double aimY;
     private boolean blowLanded = true;
