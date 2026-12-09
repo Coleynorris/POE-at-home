@@ -1451,11 +1451,20 @@ list as allowed.
   of items and currency (colours, fonts, sizes)
   - Matches when: the full HUD at the same resolution next to a frame, and a ground full of labelled
     drops next to one.
-- [x] QA06 Every panel: inventory, character panel, passive tree, stash, vendors, world panel, quest (agent loop, 2026-11-29)
+- [ ] QA06 Every panel: inventory, character panel, passive tree, stash, vendors, world panel, quest
   journal, Escape menu, tooltips, speech panels
   - Matches when: each panel open next to a frame of the same panel.
-- [x] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting (agent loop, 2026-11-29)
+  - Done so far (agent loop, 2026-11-29): spec 081, the inventory panel and the item tooltips.
+  - Still to do (unticked 2026-12-08: spec 081 was only the first slice): character panel, passive tree,
+    stash, vendors (buy and sell), world panel, quest journal, Escape menu, speech panels. One or two
+    panels per spec, `completes_item: no` until the last one.
+- [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
   - Matches when: each skill's frames next to frames of the same skill in a video.
+  - Done so far (agent loop, 2026-11-29): spec 082, Heavy Strike and Ground Slam.
+  - Still to do (unticked 2026-12-08: spec 082 was only the first slice): Molten Strike, Shield Crush,
+    Leap Slam, Shield Charge, Steelskin, the warcry, Vitality, Fireball, Decoy Totem, the supports, and the
+    other classes' start gems (Burning Arrow, Double Strike, Viper Strike, Holy Strike, Spectral Throw,
+    Arcane Surge). Two or three skills per spec, `completes_item: no` until the last one.
 - [x] QA08 The first ten minutes as one run: from waking on the beach to talking to Nessa, compared (agent loop, 2026-12-04)
   with one full video of the same run (monster count and spacing, drops, pace, sounds and music cues)
   - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.
