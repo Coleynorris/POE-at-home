@@ -10,7 +10,7 @@ writing code and its reviewers fail a change that breaks it. Keep it short: when
 | `Engine` | The course engine (Doctrina). Nothing about this game. | `Game`, `Scene`, `Canvas`, `FrameCapture` |
 | `Exile` | Start-up and what every part shares. | `App`, `ExileGame`, `ExileGamePad`, `DevMode`, `GameFiles`, `GameRandom`, `CharacterSave` |
 | `Exile.actors` | What lives in a zone and its numbers. | `Creature`, `Player`, `Monster` and its kinds, `Npc`, `PassiveTree` |
-| `Exile.combat` | The rules of a fight. | `PlayerCombat`, `SkillBehaviour` and its classes, `Skill`, `SkillStats`, `Stats`, `Damage`, `Ailment`, `GemType` |
+| `Exile.combat` | The rules of a fight. | `PlayerCombat` and its helpers (`MovementSkills`, `HolyArmaments`, `ThrownWeapons`, `CombatLog`), `SkillBehaviour` and its classes, `Skill`, `SkillStats`, `Stats`, `Damage`, `Ailment`, `GemType` |
 | `Exile.effects` | What a skill looks like. | `ParticleArt` and the `*Art` classes, `ParticlePlayer`, `SkillEffects` |
 | `Exile.items` | Items, the bag, drops, shops' stock. | `Item`, `ItemGenerator`, `Inventory`, `Equipment`, `MonsterDrops` |
 | `Exile.ui` | Panels, windows, the HUD, the menus. | `UiPanel`, `Window`, `Hud`, `InventoryPanel`, `TitleScreen` |
@@ -28,6 +28,7 @@ the root `Exile` package unless every part of the game uses it.
 | To add | Do this | Not this |
 |---|---|---|
 | An active skill | A class implementing `SkillBehaviour` (or extending `StrikeBehaviour` / `AreaBehaviour`) in `Exile.combat`, and one line in `SkillBehaviours.of`. | A new `if` on the gem type in `PlayerCombat`. |
+| A skill that moves the player, summons or throws something that lives on | Its own class beside `MovementSkills`, `HolyArmaments` and `ThrownWeapons`, owned by `PlayerCombat`. | More fields and update methods in `PlayerCombat`. |
 | A skill's look from a particle file | A class extending `ParticleArt` in `Exile.effects`; warm up with `warmUpOn`. | Copying the fields and the warm-up of another `*Art` class. |
 | A damage-over-time ailment | A subclass of `Ailment` (or `StrongestAilment`) and one field in `Monster`, applied by `Monster.sufferFrom`. | New counters and timers written straight into `Monster`. |
 | A panel or window | A class extending `UiPanel` or `Window` in `Exile.ui`, built from the `Ui*` controls. | Drawing and hit-testing by hand in `ZoneRenderer` or `ZoneInput`. |

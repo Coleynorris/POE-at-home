@@ -271,10 +271,13 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     looks different.
   - Done so far (2026-12-08, by hand, branch `refactor/fable`): capture scenarios out of the game into
     `test/scenarios`; `ZoneScene` split (`PlayerCombat`, `ZoneRenderer`, `ZoneInput`, `ZonePortals`,
-    `ZoneExits`, `GroundLabels`); one `SkillBehaviour` class per kind of skill; `CombatLog`; `Ailment`
-    classes; `ParticleArt`; sub-packages; unit tests.
-  - Next candidates (2026-12-08): `PlayerCombat` (charges and leaps, armaments, thrown weapons and
-    Prismatic Burst each to their own class; the refusals of `useSkillFromBar`); `SkillEffects`;
+    `ZoneExits`, `GroundLabels`); `PlayerCombat` split (`MovementSkills`, `HolyArmaments`, `ThrownWeapons`);
+    one `SkillBehaviour` class per kind of skill; `CombatLog`; `Ailment` classes; `ParticleArt`;
+    sub-packages; unit tests.
+  - Next candidates (2026-12-08): `SkillEffects` (3,700 lines: one class per family of effects);
+    `PlayerCombat.useSkillFromBar` (its refusals and its per-skill starts into the `SkillBehaviour` classes);
+    removing the old-look switches `exile.flatCliffs` and `exile.invisibleWalls` with the "before" halves of
+    the scenarios of specs 039 and 115;
     `Terrain` (painting apart from the walkable ground); `InventoryPanel`; `BuffArt`; the `*Art` classes
     not yet on `ParticleArt` (`GroundSlamArt`, `DecoyTotemArt`, `HeavyStrikeArt`, `AilmentArt`); the NPC
     and container code still in `ZoneScene`.
