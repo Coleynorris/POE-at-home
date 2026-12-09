@@ -32,3 +32,7 @@ chest_open;chests;r39 CopperChestEpic3;chest_open_1.wav,chest_open_2.wav,chest_o
 # (no volume: 1); _Monsters_ZombieBoss.bank samples ExtractVocal and ExtractSword. gain 0.8 x volume, at most 1.
 hillock_extract_vocal;monstervarieties;r1193 ZombieBossHillockNormal;hillock_extract_vocal.wav;1.0
 hillock_extract_sword;monstervarieties;r1193 ZombieBossHillockNormal;hillock_extract_sword.wav;0.8
+# The character's level up (T:soundeffects r94 LevelUpStereo, SoundFile_2D "Audio/Sound Effects/Misc/StereoLevelUp.ogg").
+# The stereo sample's setup header is not in fmod.dll; General_Gameplay.bank's mono "levelup" (r95 LevelUp, same 7.6 s
+# sound) is used, extracted with SfxExtractor.
+level_up;soundeffects;r95 LevelUp;level_up.wav;0.8

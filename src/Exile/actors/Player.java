@@ -512,6 +512,7 @@ public class Player extends Creature implements Damageable {
             life = getMaximumLife();
             mana = getUnreservedMaximumMana();
             levelUpMessage.start(LEVEL_UP_MESSAGE_UPDATES);
+            SoundEffects.fire("level_up");
         }
     }
 
