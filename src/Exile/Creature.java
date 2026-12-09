@@ -90,7 +90,7 @@ public class Creature extends StaticActor {
         }
     }
 
-    protected Color getLight() {
+    public Color getLight() {
         return light;
     }
 

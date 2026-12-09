@@ -23,8 +23,8 @@ import java.util.regex.Pattern;
 // refresh resources/test/table_snapshot.txt; this copy of it lets a capture scenario (table_snapshot_export)
 // write the file where Python can't be run, and shows the two agree. Every group, field and rule here
 // follows the script's function of the same name: change both together.
-final class TableSnapshotExport {
-    static final String TABLES = "C:/Projects/poe-extract/out/tables/data/";
+public final class TableSnapshotExport {
+    public static final String TABLES = "C:/Projects/poe-extract/out/tables/data/";
     static final String RAW = "C:/Projects/poe-extract/out/raw/";
     private static final int PASSIVE_SEED = 72;
     private static final int PASSIVE_SAMPLE = 20;
@@ -37,7 +37,7 @@ final class TableSnapshotExport {
     }
 
     // The snapshot's lines (without the two header comments), and how many each group wrote.
-    static List<String> build(Map<String, Integer> counts) {
+    public static List<String> build(Map<String, Integer> counts) {
         TableSnapshotExport export = new TableSnapshotExport();
         export.run("monster_level", export::monsterLevel);
         export.run("monster_kind", export::monsterKind);
@@ -61,7 +61,7 @@ final class TableSnapshotExport {
         return export.lines;
     }
 
-    static List<String> header() {
+    public static List<String> header() {
         // Names this writer: the Java port, not the script (the script writes its own name; the value
         // lines of the two are the same format, and table_snapshot_export compares only those).
         return List.of("# PoE 1 table values for the table audit (spec 072). Written by TableSnapshotExport, the Java port",
@@ -82,15 +82,15 @@ final class TableSnapshotExport {
 
     private List<Map<String, Object>> table(String name) {
         return tables.computeIfAbsent(name, key -> Files.exists(Path.of(TABLES + key + ".datc64.json"))
-                ? CaptureScenarios.GameTable.read(key) : readCsv(TABLES + key + ".csv"));
+                ? GameTable.read(key) : readCsv(TABLES + key + ".csv"));
     }
 
     private static String refId(Object value) {
-        return CaptureScenarios.GameTable.refId(value);
+        return GameTable.refId(value);
     }
 
     private static List<String> refIds(Object value) {
-        return CaptureScenarios.GameTable.refIds(value);
+        return GameTable.refIds(value);
     }
 
     // {row number, row} of the first row whose column (or the Id it refers to) is the value.

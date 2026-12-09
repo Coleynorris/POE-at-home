@@ -24,7 +24,7 @@ import java.util.Map;
 // number comes from the file, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT. The pictures are drawn once at loading
 // (warmUp()) so the first hit costs no frame.
 public final class ViperStrikeArt {
-    static final String FOLDER = "poe/skills/viper_strike/";
+    public static final String FOLDER = "poe/skills/viper_strike/";
     static final String PARTICLE_FILE = FOLDER + "viper_strike_particles.txt";
     public static final String HIT = "hit";
     public static final String ORB = "orb";

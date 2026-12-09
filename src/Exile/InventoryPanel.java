@@ -86,7 +86,7 @@ public class InventoryPanel extends Window {
     private static final int GOLD_TEXT_SIZE = 18;
     private static final Color GOLD_STRIP = new Color(0, 0, 0, 150);
     // The strip's 1 px edge, read on inventory.png (the brightest row of its top edge).
-    static final Color GOLD_FRAME = new Color(74, 64, 45);
+    public static final Color GOLD_FRAME = new Color(74, 64, 45);
     private static final int COIN_INSET = 6;
     private static final int COIN_SIZE = 22;
     private static final Color GOLD_TEXT = new Color(205, 176, 88);

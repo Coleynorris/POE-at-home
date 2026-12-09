@@ -27,8 +27,8 @@ import java.util.Map;
 // material (loadRock); its rig's 0.6 s flight ("contact" event) is not played: the ball keeps the game's arc and
 // flight time.
 public final class MoltenStrikeArt {
-    static final String FOLDER = "poe/skills/moltenstrike/";
-    static final String PARTICLE_FILE = FOLDER + "moltenstrike_particles.txt";
+    public static final String FOLDER = "poe/skills/moltenstrike/";
+    public static final String PARTICLE_FILE = FOLDER + "moltenstrike_particles.txt";
     public static final String HIT_FILE = "heavy_molten_strike_hit.ao";
     public static final String FLIGHT_FILE = "chunks.ao";
     public static final String LANDING_FILE = "moltenchunk_impact.ao";

@@ -93,13 +93,13 @@ public class SandSpitter extends Monster {
 
     // The attack clip (1.1 s) plays within the attack time (990 ms), a little faster.
     @Override
-    protected double attackAnimationRate() {
+    public double attackAnimationRate() {
         return Math.max(getAttackSpeed(), getStateDuration(State.ATTACK) / (double) getAttackRestUpdates());
     }
 
     // The contact moment: the ball leaves its mouth toward where its target stands now.
     @Override
-    protected void landBlow(Damageable target, double dx, double dy, double distance) {
+    public void landBlow(Damageable target, double dx, double dy, double distance) {
         double angle = Math.atan2(dy, dx);
         pendingShot = new double[]{getFeetX() + Math.cos(angle) * MOUTH, getFeetY() + Math.sin(angle) * MOUTH, angle};
     }

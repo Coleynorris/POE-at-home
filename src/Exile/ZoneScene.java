@@ -28,7 +28,7 @@ public class ZoneScene extends Scene {
     // How far the plain swing reaches when its blow lands: more than the longest reach a
     // swing starts at (Player.getReach, a Driftwood Club's 96 px), so a target can't step
     // out of a started blow by a few pixels.
-    static final double ATTACK_REACH = 130;
+    public static final double ATTACK_REACH = 130;
     // A click this close to a monster's feet also counts as a click on it (besides its body box).
     private static final double FEET_CLICK_RADIUS = 30;
     // Fraction of the player's swing at which the blow lands, and the frame of the Marauder's
@@ -38,8 +38,8 @@ public class ZoneScene extends Scene {
     // 1:07.4-1:07.8, wind-up start to the weapon down, of a 0.8 s swing; reference F8: 40-60 %),
     // so the sheet plays its wind-up (frames 0-6) over the first half and its follow-through
     // over the second (Creature.setAttackContact). Before spec 082 the blow landed at 7/9.
-    static final double HIT_MOMENT = 0.5;
-    static final int HIT_FRAME = 7;
+    public static final double HIT_MOMENT = 0.5;
+    public static final int HIT_FRAME = 7;
     // The player can't walk closer than this to a monster.
     private static final double MONSTER_SPACING = 40;
     // Largest search for the player's path (cells), and how often it is found again
@@ -50,12 +50,12 @@ public class ZoneScene extends Scene {
     private static final double UPDATES_PER_SECOND = 60;
     // Fraction of a spell's animation at which it is released.
     private static final double CAST_MOMENT = 0.55;
-    static final double PROJECTILE_SPREAD_DEGREES = 12;
+    public static final double PROJECTILE_SPREAD_DEGREES = 12;
     // Ground Slam: a wedge in front of the player, this long at gem level 1 (the project's
     // value: the game's base radius is not in its tables); each level's extra radius
     // (active_skill_base_radius_+) adds Player.PIXELS_PER_UNIT per unit.
     public static final double SLAM_RADIUS = 230;
-    static final double SLAM_HALF_ANGLE_DEGREES = 40;
+    public static final double SLAM_HALF_ANGLE_DEGREES = 40;
     // Shield Charge: a monster whose feet are this close to the player's is touched by the charge
     // (the distance the player keeps from monsters when walking: their bodies meet there). A monster
     // pushed aside moves at least CHARGE_PUSH_LEAST px (else it is not pushed: it stops the charge);
@@ -2133,7 +2133,7 @@ public class ZoneScene extends Scene {
 
     // A hit on a barrel from outside the player's swing (capture scenarios), through the same
     // path as the player's hits.
-    void strike(Container container, Damage hit) {
+    public void strike(Container container, Damage hit) {
         hitContainer(container, hit);
     }
 
@@ -2381,7 +2381,7 @@ public class ZoneScene extends Scene {
 
     // A hit on a monster from outside the player's swing (capture scenarios), through the
     // same path as the player's hits: a kill gives experience and drops items.
-    void strike(Monster monster, Damage hit) {
+    public void strike(Monster monster, Damage hit) {
         damage(monster, hit);
     }
 

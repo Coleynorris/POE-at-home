@@ -37,7 +37,7 @@ import java.util.Map;
 // not the file's) are listed as not played with the reason. The pictures are drawn once at loading (warmUp()) so
 // the first bolt costs no frame.
 public final class FlamewoodArt {
-    static final String FOLDER = "poe/skills/flamewood/";
+    public static final String FOLDER = "poe/skills/flamewood/";
     static final String PARTICLE_FILE = FOLDER + "flamewood_particles.txt";
     public static final String SURGE_FILE = "surge_cast.ao";
     public static final String FLIGHT_FILE = "fire_mortar.ao";

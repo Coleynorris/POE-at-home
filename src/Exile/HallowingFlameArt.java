@@ -21,8 +21,8 @@ import java.util.Map;
 // flamed monster's feet (where the game hangs the orb on the monster is not in the files read: UNVERIFIED).
 // Every number comes from the files, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
 public final class HallowingFlameArt {
-    static final String FOLDER = "poe/skills/hallowing_flame/";
-    static final String PARTICLE_FILE = FOLDER + "hallowing_flame_particles.txt";
+    public static final String FOLDER = "poe/skills/hallowing_flame/";
+    public static final String PARTICLE_FILE = FOLDER + "hallowing_flame_particles.txt";
     public static final String EFFECT_FILE = "holy_flame_charge.ao";
     public static final String EFFECT_PATH = "metadata/effects/spells/supports/hallowing_flame/" + EFFECT_FILE;
     public static final String PICKED_BY = "T:buffvisuals r2344 hallowing_flame_debuff_visual BuffVisualOrbs "

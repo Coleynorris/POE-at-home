@@ -89,7 +89,7 @@ function Add-LoopNotes($path, $heading, $spec, $lines) {
 # The capture scenario names the game knows, read from the sources' registry lines.
 function Get-KnownScenarios($repo) {
     $names = @{}
-    foreach ($root in 'src', 'scenarios') {
+    foreach ($root in 'src', 'test') {
         $dir = Join-Path $repo $root
         if (-not (Test-Path $dir)) { continue }
         Get-ChildItem $dir -Recurse -Filter *.java | Select-String -Pattern '(?:SCENARIOS\.put|register)\("([a-z0-9_]+)"' -AllMatches |

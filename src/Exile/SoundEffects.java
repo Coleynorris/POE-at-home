@@ -182,7 +182,7 @@ public class SoundEffects {
     }
 
     // A play at a distance factor already worked out (0-1).
-    void ask(String eventId, double factor) {
+    public void ask(String eventId, double factor) {
         if (paused) {
             return;
         }

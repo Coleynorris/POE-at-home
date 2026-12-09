@@ -21,8 +21,8 @@ import java.util.Map;
 // from the file, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT. The pictures are drawn once at loading (warmUp()) so
 // the first throw costs no frame.
 public final class SpectralThrowArt {
-    static final String FOLDER = "poe/skills/spectral_throw/";
-    static final String PARTICLE_FILE = FOLDER + "spectral_throw_particles.txt";
+    public static final String FOLDER = "poe/skills/spectral_throw/";
+    public static final String PARTICLE_FILE = FOLDER + "spectral_throw_particles.txt";
     public static final String FLIGHT = "flight";
     public static final String IMPACT = "impact";
     public static final String FLIGHT_FILE = "rig.ao";

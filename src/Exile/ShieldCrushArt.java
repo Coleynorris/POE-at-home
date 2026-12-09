@@ -28,8 +28,8 @@ import java.util.Map;
 // both are mapped by the mesh's own shape round the origin (unverified reading). Other mesh and distortion emitters
 // are listed as not drawn. The pictures are drawn once at loading (warmUp()) so the first use costs no frame.
 public final class ShieldCrushArt {
-    static final String FOLDER = "poe/skills/shield_crush/";
-    static final String PARTICLE_FILE = FOLDER + "shield_crush_particles.txt";
+    public static final String FOLDER = "poe/skills/shield_crush/";
+    public static final String PARTICLE_FILE = FOLDER + "shield_crush_particles.txt";
     public static final String SWIPE = "swipe";
     public static final String WAVE = "wave";
     // The effect files whose emitters play with the swipe, and with each wave.

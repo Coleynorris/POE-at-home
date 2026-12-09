@@ -236,12 +236,12 @@ public class ZoneObjects {
     }
 
     // Decorations per kind (weed, rock, other), for capture scenarios.
-    Map<String, Integer> getCountsByKind() {
+    public Map<String, Integer> getCountsByKind() {
         return java.util.Collections.unmodifiableMap(countsByKind);
     }
 
     // Every decoration of the zone, for capture scenarios' checks.
-    List<Decoration> all() {
+    public List<Decoration> all() {
         List<Decoration> list = new ArrayList<>();
         for (List<Decoration> cell : cells.values()) {
             list.addAll(cell);
@@ -250,7 +250,7 @@ public class ZoneObjects {
     }
 
     // The objects StrandLookPlacer added, for capture scenarios' checks.
-    java.util.Set<Decoration> lookObjectsForCheck() {
+    public java.util.Set<Decoration> lookObjectsForCheck() {
         return java.util.Collections.unmodifiableSet(lookObjects);
     }
 
@@ -274,7 +274,7 @@ public class ZoneObjects {
     // hut, notice board, letter poles, chimney, ruin, torch), palisade (the camp wall at the
     // gate), debris (the small beach remains: fish, nests, shells, dead gulls, which hardly
     // show at night), or other (wreck, planks, driftwood, barrels).
-    static String kindOf(String sprite) {
+    public static String kindOf(String sprite) {
         if (sprite.contains("weed")) {
             return "weed";
         }

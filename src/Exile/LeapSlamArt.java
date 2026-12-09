@@ -24,8 +24,8 @@ import java.util.Map;
 // Distortion emitters are listed as not drawn (Phase.add, the file's `unread` reason), and so are the two whose
 // material bends the picture the same way through the Shimmer graph (shimmer()).
 public final class LeapSlamArt {
-    static final String FOLDER = "poe/skills/leapslam/";
-    static final String PARTICLE_FILE = FOLDER + "leapslam_particles.txt";
+    public static final String FOLDER = "poe/skills/leapslam/";
+    public static final String PARTICLE_FILE = FOLDER + "leapslam_particles.txt";
     // The effect file the tables name for the skill.
     public static final String RIG_FILE = "rig.ao";
     public static final String TAKEOFF = "takeoff";

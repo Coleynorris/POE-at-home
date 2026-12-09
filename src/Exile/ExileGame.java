@@ -71,6 +71,14 @@ public class ExileGame extends Game {
     private boolean stopped;
     // Scripted screenshot run (only with -Dcapture.dir, see Engine.FrameCapture).
     private CaptureScenario captureScenario;
+
+    public ExileGame() {
+    }
+
+    // A scripted run: the game plays this capture scenario (scenarios.CaptureApp hands it over).
+    public ExileGame(CaptureScenario scenario) {
+        captureScenario = scenario;
+    }
     private int updatesInZone = -1;
     // Time the last frame took to update and draw (not counting the wait for the next
     // frame or the copy to the window), for capture scenarios that compare frame times.
@@ -102,7 +110,9 @@ public class ExileGame extends Game {
         SoundEffects.setCurrent(soundEffects);
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
-            captureScenario = CaptureScenarios.get(FrameCapture.getScenario());
+            if (captureScenario == null) {
+                throw new IllegalStateException("A scripted run is started with scenarios.CaptureApp, which hands the game its scenario");
+            }
             MusicTable tones = captureScenario.musicTable();
             if (tones != null) {
                 music.useTable(tones);

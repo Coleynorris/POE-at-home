@@ -20,7 +20,7 @@ import java.util.Map;
 // Every number (lifetimes, rates, speeds, sizes, colours, alpha, blends) comes from the file, scaled only by
 // ParticlePlayer.PX_PER_WORLD_UNIT. The pictures are drawn once at loading (warmUp()) so the first hit costs no frame.
 public final class DoubleStrikeArt {
-    static final String FOLDER = "poe/skills/double_strike/";
+    public static final String FOLDER = "poe/skills/double_strike/";
     static final String PARTICLE_FILE = FOLDER + "double_strike_particles.txt";
     // The parts in this order: the first and second strike, then the same against a bleeding target.
     public static final String[] EFFECT_FILES = {"doubleslash_01.ao", "doubleslash_02.ao", "bleedslash_01.ao",

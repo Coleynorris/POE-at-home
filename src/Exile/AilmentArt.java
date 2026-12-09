@@ -30,9 +30,9 @@ public final class AilmentArt {
     public static final int IGNITE = 3;
     public static final int POSTURES = 4;
     public static final String[] NAMES = {"bleed standing", "bleed walking", "poison", "ignite"};
-    static final String BLEED_FOLDER = "poe/skills/bleed/";
-    static final String POISON_FOLDER = "poe/skills/poison/";
-    static final String IGNITE_FOLDER = "poe/skills/ignited/";
+    public static final String BLEED_FOLDER = "poe/skills/bleed/";
+    public static final String POISON_FOLDER = "poe/skills/poison/";
+    public static final String IGNITE_FOLDER = "poe/skills/ignited/";
     public static final String BLEED_FILE = BLEED_FOLDER + "bleed_particles.txt";
     public static final String POISON_FILE = POISON_FOLDER + "poison_particles.txt";
     public static final String IGNITE_FILE = IGNITE_FOLDER + "ignited_particles.txt";

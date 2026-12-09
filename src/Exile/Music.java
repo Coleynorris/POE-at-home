@@ -257,7 +257,7 @@ public class Music {
         return audio.isDeviceKnown();
     }
 
-    synchronized MusicTable getTable() {
+    public synchronized MusicTable getTable() {
         return table;
     }
 

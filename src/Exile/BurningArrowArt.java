@@ -24,7 +24,7 @@ import java.util.Map;
 // `unread` reason). The pictures are drawn once at loading (warmUp()) so the first arrow costs no frame.
 public final class BurningArrowArt {
     static final String FOLDER = "poe/skills/burningarrow/";
-    static final String PARTICLE_FILE = FOLDER + "burningarrow_particles.txt";
+    public static final String PARTICLE_FILE = FOLDER + "burningarrow_particles.txt";
     public static final String FLIGHT = "flight";
     public static final String IMPACT = "impact";
     public static final String FLASH = "flash";

@@ -18,8 +18,8 @@ import java.util.Map;
 // Mesh and distortion emitters are listed as not drawn (Phase.add, the file's `unread` reason); so are the two trails
 // (trailReason()). The pictures are drawn once at loading (warmUp()) so their first use costs no frame.
 public final class ShieldChargeArt {
-    static final String FOLDER = "poe/skills/shieldcharge/";
-    static final String PARTICLE_FILE = FOLDER + "shieldcharge_particles.txt";
+    public static final String FOLDER = "poe/skills/shieldcharge/";
+    public static final String PARTICLE_FILE = FOLDER + "shieldcharge_particles.txt";
     public static final String DASH = "dash";
     public static final String END = "end";
     // The effect files whose emitters play along the dash, and at its end.

@@ -361,7 +361,7 @@ public class Hud {
     }
 
     // How long the last drawBuffs with icons took (capture scenarios check the first one).
-    double getLastBuffDrawMillis() {
+    public double getLastBuffDrawMillis() {
         return lastBuffDrawNanos / 1e6;
     }
 

@@ -21,8 +21,8 @@ import java.util.List;
 // The effect is a one-shot (`infinite 0`): it starts with the totem's rise and is over when its last particle
 // dies; it is not looped over the totem's life.
 public final class DecoyTotemArt {
-    static final String FOLDER = "poe/skills/decoy_totem/";
-    static final String PARTICLE_FILE = FOLDER + "decoy_totem_particles.txt";
+    public static final String FOLDER = "poe/skills/decoy_totem/";
+    public static final String PARTICLE_FILE = FOLDER + "decoy_totem_particles.txt";
 
     private static DecoyTotemArt loaded;
     // Test hook: false hides every totem's effect (the effect still runs), for a picture without it.

@@ -23,9 +23,9 @@ import java.util.TreeSet;
 // a MISMATCH. A value the game cannot give is "missing" (a MISMATCH). An exception line that matches
 // no audit line is an "unused exception", counted as a mismatch. Nothing is kept after a run: the
 // snapshot is the caller's list, and the class has no static state.
-final class TableAudit {
-    static final String SNAPSHOT = "test/table_snapshot.txt";
-    static final String EXCEPTIONS = "test/table_audit_exceptions.txt";
+public final class TableAudit {
+    public static final String SNAPSHOT = "test/table_snapshot.txt";
+    public static final String EXCEPTIONS = "test/table_audit_exceptions.txt";
     // Numbers compare within this (integers and texts exactly: a difference of 1 is past it).
     static final double TOLERANCE = 0.001;
     // The groups of spec 072, in the order the notes list them.
@@ -33,12 +33,12 @@ final class TableAudit {
             "experience", "flask", "flask_charges", "item_base", "item_mod", "currency", "gem", "quest", "npc_talk",
             "vendor", "drops", "music_sfx", "area", "passive");
     static final String MISSING = "missing";
-    static final String NONE = "none";
+    public static final String NONE = "none";
 
     // Values the audit found different from the tables and this item changed in the game's files
     // (group;key;field;old;new;table;row). The "area" tag shows as "AoE" (T:gemtags r14, SkillTag) and
     // Vitality's CooldownGroup is the table's 36 (gem_levels.txt).
-    static final List<String> FIXES = List.of(
+    public static final List<String> FIXES = List.of(
             "gem;GROUND_SLAM;GemTags;Area,Attack,Melee,Slam;AoE,Attack,Melee,Slam;gemeffects;r29",
             "gem;MOLTEN_STRIKE;GemTags;Area,Attack,Fire,Melee,Projectile,Strike;AoE,Attack,Fire,Melee,Projectile,Strike;gemeffects;r426",
             "gem;SHIELD_CRUSH;GemTags;Area,Attack,Melee,Physical;AoE,Attack,Melee,Physical;gemeffects;r1074",
@@ -57,13 +57,13 @@ final class TableAudit {
             "gem;VITALITY;CooldownGroup_6;0;36;grantedeffectsperlevel;r17228");
 
     // One compared value.
-    record Line(String group, String key, String field, String game, String table, String tableName, String row,
+    public record Line(String group, String key, String field, String game, String table, String tableName, String row,
                 String result) {
-        String text() {
+        public String text() {
             return String.join(";", group, key, field, game, table, tableName, row, result);
         }
 
-        boolean ok() {
+        public boolean ok() {
             return result.equals("ok");
         }
 
@@ -74,12 +74,12 @@ final class TableAudit {
 
     // What a run found: every line, the exception lines that matched nothing, and counts per group
     // ({checked, ok, exceptions, mismatches}).
-    record Report(List<Line> lines, List<String> unusedExceptions, Map<String, int[]> counts, int snapshotLines) {
-        int checked() {
+    public record Report(List<Line> lines, List<String> unusedExceptions, Map<String, int[]> counts, int snapshotLines) {
+        public int checked() {
             return lines.size();
         }
 
-        int count(int column) {
+        public int count(int column) {
             int total = 0;
             for (int[] group : counts.values()) {
                 total += group[column];
@@ -87,11 +87,11 @@ final class TableAudit {
             return total;
         }
 
-        int mismatches() {
+        public int mismatches() {
             return count(3);
         }
 
-        Line find(String group, String key, String field) {
+        public Line find(String group, String key, String field) {
             for (Line line : lines) {
                 if (line.group.equals(group) && line.key.equals(key) && line.field.equals(field)) {
                     return line;
@@ -123,16 +123,16 @@ final class TableAudit {
         this.areas = areas;
     }
 
-    static List<String> readSnapshot() {
+    public static List<String> readSnapshot() {
         return GameFiles.readLines(SNAPSHOT);
     }
 
-    static List<String> readExceptions() {
+    public static List<String> readExceptions() {
         return GameFiles.readLines(EXCEPTIONS);
     }
 
     // Compares the game with the snapshot. areas: the game's loaded area graph (ExileGame.getAct1).
-    static Report run(List<String> snapshotLines, List<String> exceptionLines, AreaGraph areas) {
+    public static Report run(List<String> snapshotLines, List<String> exceptionLines, AreaGraph areas) {
         TableAudit audit = new TableAudit(areas);
         int count = audit.readLines(snapshotLines);
         audit.compareSnapshot();
@@ -190,7 +190,7 @@ final class TableAudit {
         lines.add(new Line(group, key, field, text(game), NONE, "-", "-", "MISMATCH"));
     }
 
-    static boolean same(String game, String table) {
+    public static boolean same(String game, String table) {
         if (game.equals(MISSING) || table.equals(MISSING)) {
             return false;
         }
@@ -251,7 +251,7 @@ final class TableAudit {
 
     // ------------------------------------------------------------ the game's values
 
-    private static String text(Object value) {
+    public static String text(Object value) {
         if (value == null) {
             return MISSING;
         }

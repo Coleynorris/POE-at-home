@@ -135,7 +135,7 @@ public final class StrandLookPlacer {
 
     // Rewrites <zone>.objects (zone: the map's path without extension, e.g.
     // resources/maps/twilight_strand) and returns what it did, as two lines.
-    static String place(Path zone, Path spriteSet) throws IOException {
+    public static String place(Path zone, Path spriteSet) throws IOException {
         Path objectsPath = Path.of(zone + ".objects");
         List<String> map = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(zone + ".map"), StandardCharsets.UTF_8)) {
@@ -440,7 +440,7 @@ public final class StrandLookPlacer {
 
     // The strand_look_exit spot: the walkable point GATE_SPOT_DISTANCE px from the gate's middle
     // nearest to straight below it (the beach side), turning out up to 85 degrees either way.
-    static double[] gateSpot(double gateX, double gateY, java.util.function.BiPredicate<Double, Double> walkable) {
+    public static double[] gateSpot(double gateX, double gateY, java.util.function.BiPredicate<Double, Double> walkable) {
         for (int turn = 0; turn <= 85; turn += 5) {
             for (int side : new int[]{1, -1}) {
                 double angle = Math.toRadians(90 + side * turn);

@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
     // World pixels per update, and how far a projectile flies.
-    static final double PROJECTILE_SPEED = 13;
+    public static final double PROJECTILE_SPEED = 13;
     private static final double PROJECTILE_RANGE = 1100;
     private static final double PROJECTILE_HIT = 34;
     // Projectiles are drawn this high above the ground (chest height).
@@ -72,7 +72,7 @@ public class SkillEffects {
     // The most live particles Shield Charge's plays hold together (spec 091 AC8: under 600). One charge (its dash and
     // its end, under 400 together) is under it and plays every particle the file gives; several charges at once share
     // it, and the particles past it are not born. A cap for drawing speed, not a number of the effect.
-    static final int CHARGE_PARTICLE_BUDGET = 599;
+    public static final int CHARGE_PARTICLE_BUDGET = 599;
     private final ParticlePlayer.Budget chargeBudget = new ParticlePlayer.Budget(CHARGE_PARTICLE_BUDGET);
 
     // Shield Crush's effect (ShieldCrushArt, spec 095): the swipe played when the skill is used and one wave play

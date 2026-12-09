@@ -24,8 +24,8 @@ import java.util.Map;
 // flip-books play once from the first frame, as their `anim_play_once 1` says (Source.setPlayOnce; this skill only).
 // The pictures are drawn once at loading (warmUp()) so the first splash costs no frame.
 public final class MeleeSplashArt {
-    static final String FOLDER = "poe/skills/melee_splash/";
-    static final String PARTICLE_FILE = FOLDER + "melee_splash_particles.txt";
+    public static final String FOLDER = "poe/skills/melee_splash/";
+    public static final String PARTICLE_FILE = FOLDER + "melee_splash_particles.txt";
     public static final String EFFECT_FILE = "melee_splash.ao";
     public static final String SPLASH = "splash";
 

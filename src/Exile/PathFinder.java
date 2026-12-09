@@ -39,7 +39,7 @@ public class PathFinder {
     // Spec 115: why each cell of a zone's grid is blocked, by what is drawn there (WalkAudit).
     // Works the cells out again with the same rule as the grid, so the capture switch
     // (Terrain.invisibleWallsLook) can audit the look before the fixes.
-    static WalkAudit audit(ZoneMap map, Ground ground) {
+    public static WalkAudit audit(ZoneMap map, Ground ground) {
         return WalkAudit.run(map, ground, CELL, BODY_RADIUS);
     }
 
@@ -282,7 +282,7 @@ public class PathFinder {
 
     // For checks: true if a search from one point gets to the other (to its cell, or the
     // walkable cell nearest it), however long the way.
-    boolean connects(double fromX, double fromY, double toX, double toY) {
+    public boolean connects(double fromX, double fromY, double toX, double toY) {
         int goal = nearestWalkable(cellOf(toX, toY));
         List<double[]> path = find(fromX, fromY, toX, toY, walkable.length);
         if (goal < 0) {

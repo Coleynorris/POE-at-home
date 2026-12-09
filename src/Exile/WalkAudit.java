@@ -18,7 +18,7 @@ import java.util.TreeMap;
 //                picture covers: an invisible wall
 // The unexplained cells that touch (8 neighbours) form one place. Used by capture scenarios
 // only; it reads the look the switches give now (Terrain.invisibleWallsLook).
-final class WalkAudit {
+public final class WalkAudit {
     static final String[] CLASSES = {"cliff", "water", "object", "border", "unexplained"};
     private static final int CLIFF = 0;
     private static final int WATER = 1;
@@ -27,18 +27,18 @@ final class WalkAudit {
     private static final int UNEXPLAINED = 4;
 
     // One place: unexplained cells that touch.
-    record Place(int number, double centreX, double centreY, List<Integer> cells, String cause) {
+    public record Place(int number, double centreX, double centreY, List<Integer> cells, String cause) {
     }
 
     final String zone;
-    final int columns;
+    public final int columns;
     final int rows;
-    final int cellSize;
-    final int blocked;
-    final int[] counts = new int[CLASSES.length];
+    public final int cellSize;
+    public final int blocked;
+    public final int[] counts = new int[CLASSES.length];
     // Class of each cell, -1 when walkable.
-    final byte[] classes;
-    final List<Place> places = new ArrayList<>();
+    public final byte[] classes;
+    public final List<Place> places = new ArrayList<>();
     final double millis;
     private final String[] causes;
 
@@ -200,7 +200,7 @@ final class WalkAudit {
         }
     }
 
-    int classAt(double worldX, double worldY) {
+    public int classAt(double worldX, double worldY) {
         int column = (int) Math.floor(worldX / cellSize);
         int row = (int) Math.floor(worldY / cellSize);
         if (column < 0 || row < 0 || column >= columns || row >= rows) {
@@ -209,7 +209,7 @@ final class WalkAudit {
         return classes[row * columns + column];
     }
 
-    String causeAt(double worldX, double worldY) {
+    public String causeAt(double worldX, double worldY) {
         int column = (int) Math.floor(worldX / cellSize);
         int row = (int) Math.floor(worldY / cellSize);
         if (column < 0 || row < 0 || column >= columns || row >= rows) {
@@ -218,12 +218,12 @@ final class WalkAudit {
         return causes[row * columns + column];
     }
 
-    static String className(int value) {
+    public static String className(int value) {
         return value < 0 ? "walkable" : CLASSES[value];
     }
 
     // The place a world point's cell belongs to, or null.
-    Place placeAt(double worldX, double worldY) {
+    public Place placeAt(double worldX, double worldY) {
         int column = (int) Math.floor(worldX / cellSize);
         int row = (int) Math.floor(worldY / cellSize);
         int cell = row * columns + column;
@@ -236,7 +236,7 @@ final class WalkAudit {
     }
 
     // One line: the zone, the grid, the blocked cells and the count per class.
-    String summary(String label) {
+    public String summary(String label) {
         Map<String, Integer> byClass = new LinkedHashMap<>();
         for (int i = 0; i < CLASSES.length; i++) {
             byClass.put(CLASSES[i], counts[i]);
@@ -247,7 +247,7 @@ final class WalkAudit {
     }
 
     // Where a place's cells are, as world pixels: {left, top, right, bottom}.
-    double[] bounds(Place place) {
+    public double[] bounds(Place place) {
         double[] box = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
         for (int cell : place.cells()) {
             double x = (cell % columns) * cellSize;

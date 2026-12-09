@@ -19,7 +19,7 @@ public final class ZoneResources {
     private ZoneResources() {
     }
 
-    static void setReleasing(boolean on) {
+    public static void setReleasing(boolean on) {
         releasing = on;
     }
 

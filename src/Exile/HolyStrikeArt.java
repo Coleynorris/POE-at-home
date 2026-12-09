@@ -26,7 +26,7 @@ import java.util.Map;
 // - The summon (holy_mace_refresh.ao): the same burst at the armament's feet at `teleport_in`, read as its summon.
 // Every number comes from the files, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
 public final class HolyStrikeArt {
-    static final String FOLDER = "poe/skills/holy_strike/";
+    public static final String FOLDER = "poe/skills/holy_strike/";
     static final String PARTICLE_FILE = FOLDER + "holy_strike_particles.txt";
     public static final int STRIKE = 0;
     public static final int ARMAMENT = 1;

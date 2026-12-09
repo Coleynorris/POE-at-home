@@ -772,7 +772,7 @@ public final class ParticlePlayer {
     // Colours a picture is prepared in along a colour curve that changes.
     private static final int COLOUR_STEPS = 12;
     // AlphaTest drops the pixels under this alpha.
-    static final double ALPHA_TEST = 0.5;
+    public static final double ALPHA_TEST = 0.5;
     // Opacity steps the blends are made in (once per picture), so drawing a particle allocates nothing.
     private static final int OPACITY_STEPS = 64;
 
@@ -1754,7 +1754,7 @@ public final class ParticlePlayer {
     // its own timeline, emitter_duration then its particles' lifetime, played again and again while the parent
     // lasts, each time with the file's own count, lifetime and curves (so at most one round of its particles
     // alive at a time when its lifetime is shorter than the cycle).
-    static boolean repeats(Source source, double parentDuration) {
+    public static boolean repeats(Source source, double parentDuration) {
         return source.scaleToParent && parentDuration > 0 && !source.infinite && !source.trail
                 && source.duration + source.lifetime > 0;
     }

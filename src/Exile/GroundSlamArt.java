@@ -42,19 +42,19 @@ public final class GroundSlamArt {
     // The wave's material intensity: flash1.mat's Col_RGB_Mult "Multiplier" 0.2919 (its colour 2 / 1.2547 / 0.5714
     // is the file's `tint`), read from C:/Projects/poe-extract/out/t02/groundslam/raw/art/particles/ground_slam_2/
     // flash1.mat; the exporter does not read the Multiplier, so it is held here and the export stays untouched.
-    static final double WAVE_GAIN = 0.2919;
+    public static final double WAVE_GAIN = 0.2919;
     // The wave is added light (AdditiveBlend). Java2D can't add, so its picture is worked out over the ground it
     // lands on: the Strand's sand as it shows on screen, the mean of a 120 px box where particle_player_ground_slam
     // lands its lone slam (sand_before.png, logged with each run). On other ground the sum is close, not exact.
     public static final Color WAVE_GROUND = new Color(83, 83, 79);
     // Dirt_Charge has no tint in its material (the game lights it from the scene): its grey taken to the brown
     // of the video's dust, about (125, 95, 65) on the texture's grey of 200 (EQYAeIBkVTA 3:43.3, f044).
-    static final double[] DUST_TINT = {0.62, 0.48, 0.34};
+    public static final double[] DUST_TINT = {0.62, 0.48, 0.34};
     // The thrown dust's pictures (ground_slam.pet #3 only) drawn this much more opaque than the texture (up to
     // full): the game's dust cone hides the ground on f044 (its material's SmoothStep, Muddle and lighting graphs,
     // which Java2D can't copy, thicken it); with the texture's own alpha times the file's alpha curve the cone is
     // all but gone on the sand at +150 ms. The ring (22 puffs over each other) keeps the texture's alpha.
-    static final double DUST_GAIN = 2.0;
+    public static final double DUST_GAIN = 2.0;
 
     // The wave runs from the feet to the spines' ends in this many updates: on the video the dust reaches the
     // cone's end one frame (0.1 s) after the weapon lands (YouTube EQYAeIBkVTA 3:43.2 -> 3:43.3).
@@ -66,7 +66,7 @@ public final class GroundSlamArt {
     private static final double SPINE_SPREAD_DEGREES = 42;
     // The spines end at the wedge's edge (the hit area, ZoneScene.slamRadius): the file's dust is thrown past them
     // (1.4 matched the old dust, drawn x1.4; without that factor such spines outgrew the dust and hid it).
-    static final double SPINE_REACH = 1.0;
+    public static final double SPINE_REACH = 1.0;
     private static final double SPINE_WIDTH = 32 * SPINE_REACH;
     private static final int SPINE_POINTS = 15;
     // The rubble texture is pale grey; the video's spines are dark rock, so it is darkened (chosen by eye on f045),

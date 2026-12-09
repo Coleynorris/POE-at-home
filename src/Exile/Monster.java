@@ -348,7 +348,7 @@ public class Monster extends Creature implements Damageable {
     // attack speed bonus). A normal monster plays its swing at the game clip's own length
     // (the Drowned's: 1.2 s, 72 updates), then waits out the rest of its attack time
     // (MonsterVarieties r1219 AttackSpeed 2400 ms = 144 updates between two swings).
-    protected double attackAnimationRate() {
+    public double attackAnimationRate() {
         return attackSpeed;
     }
 
@@ -383,7 +383,7 @@ public class Monster extends Creature implements Damageable {
 
     // The moment the attack lands (hitMoment of the swing). A melee blow hits its target only
     // if still in reach and in front.
-    protected void landBlow(Damageable target, double dx, double dy, double distance) {
+    public void landBlow(Damageable target, double dx, double dy, double distance) {
         // A totem gone during the swing takes nothing (the swing at the player keeps its old rule).
         if (target instanceof Totem && target.isDead()) {
             return;
@@ -970,7 +970,7 @@ public class Monster extends Creature implements Damageable {
     }
 
     // Back to full life (Hillock once he has pulled his sword out).
-    protected void refillLife() {
+    public void refillLife() {
         if (!isDead()) {
             life = maximumLife;
         }
@@ -984,6 +984,32 @@ public class Monster extends Creature implements Damageable {
         if (!isDead()) {
             shield = maximumShield;
         }
+    }
+
+    // Set-up of scripted runs: a monster with a chosen life total, one that never notices the
+    // player (range 0), one that drops nothing.
+    public void setMaximumLife(double value) {
+        maximumLife = value;
+    }
+
+    public void setNoticeRange(double value) {
+        noticeRange = value;
+    }
+
+    public void setDropsNothing(boolean value) {
+        dropsNothing = value;
+    }
+
+    public double getNoticeRange() {
+        return noticeRange;
+    }
+
+    public double getAttackReach() {
+        return attackReach;
+    }
+
+    public double getHitReach() {
+        return hitReach;
     }
 
     public double getMaximumLife() {
@@ -1124,7 +1150,7 @@ public class Monster extends Creature implements Damageable {
         return false;
     }
 
-    protected boolean isChasing() {
+    public boolean isChasing() {
         return chasing;
     }
 

@@ -24,7 +24,7 @@ import java.util.Map;
 // is started with angle 0, which no played emitter uses (their shapes send them all round).
 // Every number comes from the files, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
 public final class PrismaticBurstArt {
-    static final String FOLDER = "poe/skills/prismatic_burst/";
+    public static final String FOLDER = "poe/skills/prismatic_burst/";
     static final String PARTICLE_FILE = FOLDER + "prismatic_burst_particles.txt";
     // In the order of PrismaticBurst.Element: fire, cold, lightning.
     public static final String[] EFFECT_FILES = {"fire_burst.ao", "cold_burst.ao", "lightning_burst.ao"};

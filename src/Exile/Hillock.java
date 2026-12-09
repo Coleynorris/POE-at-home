@@ -46,7 +46,7 @@ public class Hillock extends Monster {
     private static final double VOCAL_SHARE = 0.2227 / EXTRACT_ANIMATION_SECONDS;
     private static final double SWORD_SHARE = 0.5105 / EXTRACT_ANIMATION_SECONDS;
     // Name of the thread that loads the sword sheets (capture scenarios wait for it).
-    static final String LOADER_NAME = "Hillock sword sprites";
+    public static final String LOADER_NAME = "Hillock sword sprites";
 
     private enum Form { UNARMED, EXTRACTING, SWORD }
 

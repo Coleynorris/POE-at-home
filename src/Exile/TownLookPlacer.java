@@ -134,7 +134,7 @@ public final class TownLookPlacer {
     }
 
     // Rewrites <zone>.objects and returns what it placed, one line per kind.
-    static String place(Path zone, Path spriteSet) throws IOException {
+    public static String place(Path zone, Path spriteSet) throws IOException {
         TownLookPlacer placer = new TownLookPlacer(zone, spriteSet);
         placer.placeAll();
         List<String> out = new ArrayList<>();

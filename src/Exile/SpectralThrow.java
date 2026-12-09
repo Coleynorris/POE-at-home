@@ -27,7 +27,7 @@ public class SpectralThrow {
     // step (18 px), so no monster is jumped over.
     public static final double HIT_RADIUS = 34;
     // The look only: the picture's longest side (world px), its glow, its turn per update (radians), and the trail.
-    static final int PICTURE_SIZE = 84;
+    public static final int PICTURE_SIZE = 84;
     private static final int GLOW_SPREAD = 6;
     private static final Color GLOW = new Color(150, 225, 255);
     private static final Color TINT = new Color(185, 235, 255);

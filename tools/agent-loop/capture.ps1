@@ -34,7 +34,7 @@ $javaArgs = @(
     $(if ($MaxFrames -gt 0) { "-Dcapture.maxFrames=$MaxFrames" } else { '-Dcapture.defaultFrames=true' }),
     $(if ($Seed) { "-Dexile.seed=$Seed" } else { '-Dexile.unseeded=true' }),
     '-cp', "`"$classpath`"",
-    'Exile.App'
+    'scenarios.CaptureApp'
 )
 $process = Start-Process -FilePath 'java' -ArgumentList $javaArgs -WorkingDirectory $repo `
     -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden

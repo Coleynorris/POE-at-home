@@ -114,7 +114,7 @@ public class Buff {
         return source;
     }
 
-    List<Modifier> getModifiers() {
+    public List<Modifier> getModifiers() {
         return modifiers;
     }
 }

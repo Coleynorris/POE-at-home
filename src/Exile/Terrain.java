@@ -112,7 +112,7 @@ public class Terrain {
     });
     // Test switch: paints missing pieces on the calling thread, as before the painter
     // existed, so a capture scenario can compare the two.
-    static volatile boolean paintOnCallingThread = false;
+    public static volatile boolean paintOnCallingThread = false;
 
     private final int[] terrain;
     private final int terrainWidth;
@@ -185,12 +185,12 @@ public class Terrain {
     private long paintingNow = -1;
     private volatile boolean released;
     // Counters for capture scenarios.
-    final AtomicInteger paintedByPainter = new AtomicInteger();
-    final AtomicInteger paintedOnCallingThread = new AtomicInteger();
-    final AtomicInteger placeholdersDrawn = new AtomicInteger();
-    final AtomicInteger stoppedWhilePainting = new AtomicInteger();
+    public final AtomicInteger paintedByPainter = new AtomicInteger();
+    public final AtomicInteger paintedOnCallingThread = new AtomicInteger();
+    public final AtomicInteger placeholdersDrawn = new AtomicInteger();
+    public final AtomicInteger stoppedWhilePainting = new AtomicInteger();
     // Rows the painter has painted, to show that it stops working on a released ground.
-    final AtomicInteger rowsPainted = new AtomicInteger();
+    public final AtomicInteger rowsPainted = new AtomicInteger();
 
     public static Terrain load(ZoneMap map) {
         return LOADED.computeIfAbsent(map.getName(), name -> new Terrain(map));
@@ -198,7 +198,7 @@ public class Terrain {
 
     // Forgets a zone's ground (and the pieces painted of it) once no kept instance uses it.
     // The painter drops what it still had to paint for it.
-    static void release(String mapName) {
+    public static void release(String mapName) {
         Terrain terrain = LOADED.remove(mapName);
         if (terrain != null) {
             terrain.stopPainting();
@@ -211,7 +211,7 @@ public class Terrain {
 
     // A second Terrain of a zone, kept under another name, for capture scenarios that need
     // one the zone doesn't draw. Forgotten with release(name).
-    static Terrain loadSeparate(String name, ZoneMap map) {
+    public static Terrain loadSeparate(String name, ZoneMap map) {
         return LOADED.computeIfAbsent(name, key -> new Terrain(map));
     }
 
@@ -294,7 +294,7 @@ public class Terrain {
     }
 
     // For capture notes: how the inner obstacles are coloured.
-    static String describeInnerObstacles() {
+    public static String describeInnerObstacles() {
         return String.format(java.util.Locale.ROOT, "inner obstacles: each pixel's lit top is RGB %.2f, %.2f, %.2f"
                         + " of the final colour the sand would have at that pixel (the real spawn frame's rock / sand,"
                         + " f002.png), shaded by the rock's own light; the rocks standing on them likewise",
@@ -488,7 +488,7 @@ public class Terrain {
     // screen shows them. Every 4th column is followed down; a run of wall pixels (more than
     // half wall) that ends on sand or water is one wall. Also the mean brightness of the
     // painted wall pixels against the painted top pixels.
-    String describeWalls(int left, int top, int width, int height) {
+    public String describeWalls(int left, int top, int width, int height) {
         if (!shaped) {
             return "no terrain picture: flat rock";
         }
@@ -554,7 +554,7 @@ public class Terrain {
     }
 
     // The middle of each inner obstacle (world pixels), for capture scenarios.
-    java.util.List<double[]> innerObstacleCentres() {
+    public java.util.List<double[]> innerObstacleCentres() {
         java.util.List<double[]> centres = new java.util.ArrayList<>();
         boolean[] seen = new boolean[terrain.length];
         int[] queue = new int[terrain.length];
@@ -846,7 +846,7 @@ public class Terrain {
     }
 
     // For capture scenarios: forgets every painted piece, as if the zone were new.
-    synchronized void clearPieces() {
+    public synchronized void clearPieces() {
         pieces.clear();
         spareImages.clear();
         placeholders.clear();
@@ -854,21 +854,21 @@ public class Terrain {
         wantedAhead.clear();
     }
 
-    synchronized int storedCount() {
+    public synchronized int storedCount() {
         return pieces.size();
     }
 
     // Pieces waiting for the painter.
-    synchronized int queueLength() {
+    public synchronized int queueLength() {
         return wantedOnScreen.size() + wantedAhead.size();
     }
 
-    synchronized BufferedImage storedPiece(int column, int row) {
+    public synchronized BufferedImage storedPiece(int column, int row) {
         return pieces.get(key(column, row));
     }
 
     // Asks the painter for a piece, as the screen would.
-    synchronized void request(int column, int row) {
+    public synchronized void request(int column, int row) {
         long key = key(column, row);
         if (!pieces.containsKey(key) && !isWaiting(key)) {
             wantedOnScreen.add(key);
@@ -877,13 +877,13 @@ public class Terrain {
     }
 
     // Paints a piece with the same code, without storing it (to compare with the painter's).
-    BufferedImage paintForCheck(int column, int row) {
+    public BufferedImage paintForCheck(int column, int row) {
         return paint(column * PIECE_SIZE, row * PIECE_SIZE);
     }
 
     // The colour the screen shows now for a world point (painted piece or placeholder),
     // or -1 when it has neither.
-    synchronized int shownColourAt(int worldX, int worldY) {
+    public synchronized int shownColourAt(int worldX, int worldY) {
         long key = key(worldX / PIECE_SIZE, worldY / PIECE_SIZE);
         BufferedImage image = pieces.get(key);
         if (image != null) {
@@ -894,7 +894,7 @@ public class Terrain {
     }
 
     // Shares of sand, rock and water (0-1) at a world point, as the painting reads them.
-    double[] sharesAt(double worldX, double worldY) {
+    public double[] sharesAt(double worldX, double worldY) {
         double fx = clamp((worldX + 0.5) / scaleX - 0.5, 0, terrainWidth - 1.001);
         double fy = clamp((worldY + 0.5) / scaleY - 0.5, 0, terrainHeight - 1.001);
         int x0 = (int) fx;
@@ -909,20 +909,20 @@ public class Terrain {
     }
 
     // The ground texture files this ground paints with (for capture notes).
-    String describeTextures() {
+    public String describeTextures() {
         return texturePrefix + "sand.png, " + (wetSand != null ? texturePrefix + "wet_sand.png, " : "")
                 + texturePrefix + "rock.png, " + texturePrefix + "rock_top.png, " + texturePrefix + "water.png";
     }
 
-    static int pieceSize() {
+    public static int pieceSize() {
         return PIECE_SIZE;
     }
 
-    static int maxPieces() {
+    public static int maxPieces() {
         return MAX_PIECES;
     }
 
-    static int piecesAheadPerFrame() {
+    public static int piecesAheadPerFrame() {
         return PIECES_AHEAD_PER_FRAME;
     }
 
@@ -985,12 +985,12 @@ public class Terrain {
     // sand texture makes at least half of the painted colour (the share isSand tests), else
     // DRAWN_CLIFF or DRAWN_WATER by the larger of the two, or DRAWN_SHADOW for an inner obstacle
     // painted as sand in shadow; with the look the switches give now.
-    static final int DRAWN_SAND = 0;
+    public static final int DRAWN_SAND = 0;
     static final int DRAWN_SHADOW = 1;
     static final int DRAWN_CLIFF = 2;
     static final int DRAWN_WATER = 3;
 
-    int drawnAt(double worldX, double worldY, boolean hiddenWalls) {
+    public int drawnAt(double worldX, double worldY, boolean hiddenWalls) {
         // The painter shakes whole pixels: the shake of the pixel the point lies in.
         int pixelX = (int) Math.floor(worldX);
         int pixelY = (int) Math.floor(worldY);

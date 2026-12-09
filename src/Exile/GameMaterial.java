@@ -404,7 +404,7 @@ public final class GameMaterial {
         return fileName(gamePath).replaceAll("\\.dds$", ".png");
     }
 
-    static String fileName(String gamePath) {
+    public static String fileName(String gamePath) {
         return gamePath.substring(gamePath.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
     }
 
