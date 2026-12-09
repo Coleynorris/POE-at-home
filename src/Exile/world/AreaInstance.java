@@ -10,6 +10,7 @@ import Exile.actors.Npc;
 import Exile.items.Rarity;
 import Exile.actors.SandSpitter;
 import Exile.audio.SoundEffects;
+import Exile.combat.PlayerCombat;
 import Engine.ChangeList;
 import Engine.Facing;
 
@@ -77,6 +78,13 @@ public class AreaInstance {
     private final DyingExileScene exileScene;
 
     public AreaInstance(AreaDefinition area, long seed) {
+        this(area, seed, null);
+    }
+
+    // questFlags: the character's flags; an act boss whose kill flag is set is not placed again
+    // (a new copy of the area after a reload or an expiry has no Hillock once he died). null:
+    // the boss is always placed.
+    public AreaInstance(AreaDefinition area, long seed, QuestFlags questFlags) {
         this.area = area;
         this.map = ZoneMap.load(area.getMapName());
         explored = new ExploredArea(map);
@@ -85,16 +93,34 @@ public class AreaInstance {
         playerY = map.getSpawnY();
         if (!area.isTown()) {
             Random random = new Random(seed);
-            spawnBoss(random);
+            Monster boss = spawnBoss(random);
             spawnMonsters(random);
+            // Removed only after the packs are placed: they keep the same places and the boss's
+            // clearing stays empty.
+            if (boss != null && isBossKilled(map.getSettings().getProperty("boss"), questFlags)) {
+                monsters.removeNow(boss);
+            }
         }
     }
 
-    // The area's boss, where its map settings put it (boss, bossX, bossY).
-    private void spawnBoss(Random random) {
+    // True when the boss of that kind (a map's "boss" setting) has died for this character: its
+    // quest flag is set. A boss with no such flag, or no flags given, counts as alive.
+    public static boolean isBossKilled(String kind, QuestFlags questFlags) {
+        if (kind == null || questFlags == null) {
+            return false;
+        }
+        String flag = switch (kind.trim()) {
+            case "hillock" -> PlayerCombat.KILLED_HILLOCK;
+            default -> null;
+        };
+        return flag != null && questFlags.has(flag);
+    }
+
+    // The area's boss, where its map settings put it (boss, bossX, bossY), or null.
+    private Monster spawnBoss(Random random) {
         String kind = map.getSettings().getProperty("boss");
         if (kind == null) {
-            return;
+            return null;
         }
         double x = GameFiles.decimal(map.getSettings(), "bossX");
         double y = GameFiles.decimal(map.getSettings(), "bossY");
@@ -105,6 +131,7 @@ public class AreaInstance {
         boss.load(map.getAmbient());
         boss.face(Facing.DOWN_LEFT);
         addMonsterNow(boss);
+        return boss;
     }
 
     // The monsters come in packs of 1 to 3 placed close together (MonsterPacks

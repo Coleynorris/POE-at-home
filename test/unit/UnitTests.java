@@ -10,6 +10,8 @@ import Exile.combat.Modifier;
 import Exile.world.PathFinder;
 import Exile.actors.Player;
 import Exile.world.QuestFlags;
+import Exile.world.AreaInstance;
+import Exile.combat.PlayerCombat;
 import Exile.items.Rarity;
 import Exile.combat.Requirements;
 import Exile.combat.SkillStats;
@@ -41,6 +43,7 @@ public final class UnitTests {
         run("PathFinder", UnitTests::pathFinder);
         run("ItemGenerator", UnitTests::itemGenerator);
         run("CharacterSave", UnitTests::characterSave);
+        run("BossKill", UnitTests::bossKill);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -275,6 +278,24 @@ public final class UnitTests {
             refused = true;
         }
         check("a file that is not a save is refused", refused);
+    }
+
+    // ---- BossKill: a new copy of the Strand places no Hillock once a1q1-KilledHillock is set ----
+    private static void bossKill() {
+        QuestFlags flags = new QuestFlags();
+        check("Hillock is placed before he died", !AreaInstance.isBossKilled("hillock", flags));
+        flags.set(PlayerCombat.KILLED_HILLOCK);
+        check("Hillock is not placed again after he died", AreaInstance.isBossKilled("hillock", flags));
+        check("no flags given: the boss is placed", !AreaInstance.isBossKilled("hillock", null));
+        check("a map with no boss", !AreaInstance.isBossKilled(null, flags));
+        String save = CharacterSave.write(new Player(CharacterClass.MARAUDER, 100, 100), new Stash(), flags,
+                new WaypointState());
+        try {
+            check("the kill is still known after saving and loading", AreaInstance.isBossKilled("hillock",
+                    CharacterSave.read(save).instances().getQuestFlags()));
+        } catch (CharacterSave.BadFile e) {
+            check("the save reads back (" + e.getMessage() + ")", false);
+        }
     }
 
     // ---- the small harness ----

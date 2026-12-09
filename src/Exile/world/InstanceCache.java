@@ -72,7 +72,7 @@ public class InstanceCache {
         removeExpired();
         AreaInstance instance = instances.get(area.getId());
         if (instance == null) {
-            instance = new AreaInstance(area, seeds.nextLong());
+            instance = new AreaInstance(area, seeds.nextLong(), questFlags);
             instances.put(area.getId(), instance);
         }
         instance.setLeftAt(-1);
