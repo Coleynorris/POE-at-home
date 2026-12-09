@@ -68,6 +68,22 @@ public class PathFinder {
         closed = new boolean[walkable.length];
     }
 
+    // A path finder over a grid given cell by cell (true = open ground), row after row: for the unit
+    // tests and for tools, with no map behind it.
+    public static PathFinder ofGrid(int columns, int rows, boolean[] walkable) {
+        return new PathFinder(columns, rows, walkable.clone());
+    }
+
+    private PathFinder(int columns, int rows, boolean[] walkable) {
+        this.columns = columns;
+        this.rows = rows;
+        this.walkable = walkable;
+        cost = new float[walkable.length];
+        cameFrom = new int[walkable.length];
+        visitedIn = new int[walkable.length];
+        closed = new boolean[walkable.length];
+    }
+
     // Waypoints (world positions) from (fromX, fromY) to (toX, toY), not including the
     // start, ending at the target (or as close to it as the grid allows). If the search
     // gives up after maxCells cells, the path leads to the closest point it reached.
