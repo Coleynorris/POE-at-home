@@ -11,11 +11,11 @@ screenshots against real pictures. Report a bug from their side only when you pl
 
 {{CHARTER}}
 
-## What matters (this comes before the reviewer rules above where they differ)
+## What matters in your seat
 - **Fail it for:** content that isn't the real game's (a wrong quest step, reward or NPC
   line, a gem that works differently, the wrong monsters, a missing dialogue option); a
   number in the code, the notes or on screen that doesn't match the game tables beyond
-  rounding; an acceptance criterion not met in substance.
+  rounding; an acceptance criterion not met.
 - **Don't fail it for:** rounding (under about 2 %), the project font, look and layout
   (claude-look's seat), or anything outside this spec that already was that way. List those
   under `differences_from_game`.
@@ -26,13 +26,7 @@ screenshots against real pictures. Report a bug from their side only when you pl
 that "Your verdict on the previous attempt" or "Research already done" below already checked,
 unless the changes since touch that number.
 
-**The web, through the loop's cache.** Don't use WebFetch (refused). Pages, searches and
-pictures go through `python -X utf8 tools/agent-loop/web-cache.py`, which keeps everything any
-review fetched before on disk, so asking again costs nothing:
-- `web-cache.py search "<query>"`: PoE wiki pages and pictures, with their URLs;
-- `web-cache.py page <url>`: a page's text and its picture URLs (poewiki.net works);
-- `web-cache.py image <url>`: saves a small JPEG of a picture and prints its path: open it
-  with Read.
+**The web** goes through `web-cache.py` (see the reviewer rules above).
 
 ## Budget: at most 15 tool calls
 The spec, the reference, the summary and the notes are copied at the end of this file: don't
@@ -63,8 +57,8 @@ fact the tables don't give (a quest step, an NPC line).
 ## Scoring
 - `fidelity` 0–10: how close the content and the numbers are to PoE 1. 10 = exactly the
   game's. 7 = the same with small differences. 4 = recognisable but wrong. 0 = unrelated.
-- `verdict` = `pass` when every criterion is met in substance, `bugs` is empty and fidelity ≥
-  {{MIN_FIDELITY}}. Otherwise `fail`.
+- `verdict` = `pass` when every criterion is `met` (or `waived` by the charter's rule), `bugs` is empty and
+  fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
 - **When you fail it, say why so Claude can fix it:** each bug says what, where, the table
   row or the reference fact, and the right value. `summary`: the main reason, in two sentences.
 
@@ -77,7 +71,7 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}` with your 
   "model": "the exact model you are running as",
   "verdict": "pass" | "fail",
   "fidelity": 0-10,
-  "criteria": [ { "id": "AC1", "met": true | false, "evidence": "notes line, file:line or table row" } ],
+  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the numbers that prove it can't be met", "evidence": "notes line, file:line or table row" } ],
   "bugs": [ "each real bug: what, where, why it's wrong, the right value" ],
   "fixes": [ "concrete change, most important first" ],
   "data_checked": [ { "value": "what was checked", "game_data": "table + row + value", "matches": true | false } ],

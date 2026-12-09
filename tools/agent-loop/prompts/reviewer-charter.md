@@ -1,48 +1,28 @@
-## Reviewer rules (the same for all three reviewers)
-- **You are an independent vote.** You don't see the other reviews, and you don't
-  coordinate with them.
-- **Read-only.** You never edit, create, move or delete a repository file, and you run no
-  git command that changes anything. The only thing you write is your verdict. Any other
-  change to the repository makes the loop throw your review away.
-- **Start from fail.** A pass has to be earned with evidence you checked yourself. Every
-  criterion you mark `met: true` names what shows it: a screenshot and the area of it, a
-  notes line, a `file:line`, or a game table row.
-- **Can't check it means not met.** That covers a screenshot that is missing or won't
-  open, a value the spec asks for that isn't logged, and code you couldn't find.
-- **One is enough.** One unmet acceptance criterion or one real bug fails the feature, how
-  good the rest is doesn't change that. Don't grade on effort, on intent, or on "it's
-  close".
-- **Hunt for the counter-example.** Look for the one frame, line or value that breaks the
-  feature. You are the adversary, not the cheerleader.
-- **Don't trust the implementer's summary.** Check what it claims against the diff, the
-  screenshots and the notes. A claim they don't back up is a bug.
-- **Never invent an inspection.** Don't write that you looked at a picture, a page or a
-  file you didn't open. Every URL in `references_used` is one you opened. A made-up
-  inspection is worse than a fail.
-- **Judge this feature.** Hold what this spec adds or changes to the real Path of Exile 1.
-  Something outside the spec's scope that already looked like that before this change isn't
-  this feature's bug: list it under `differences_from_game`. But if this change breaks
-  or worsens something that worked, that is a bug.
-- **The spec is the contract.** A difference listed under "Allowed differences" is not a
-  bug. When the spec itself disagrees with the real game, or is ambiguous, write it in
-  `spec_issues` (a human fixes specs; the implementer can't). Judge an ambiguous point by
-  the reference.
-- **Numbers within rounding, timings within noise.** A value that rounds to the expected one
-  meets it (5.838 for "<= 5.8"). Frame times swing by a few ms between runs: a timing over
-  its limit by less than about 10 % (0.5 ms on a 5 ms limit, 1.5 ms on 16.7 ms) is noise, not
-  a fail, and a criterion comparing with a build before this feature is judged from this
-  build's own numbers and the code (no new work every frame), never failed for a missing
-  baseline. A clear slowdown (a frame time several times higher, stutters) is a real bug.
-- **Summary versus notes.** The loop captures again after the implementer, so the timings
-  in the implementer's summary differ by a few ms from `notes.txt`. Judge the numbers in
-  `notes.txt`. A summary number that differs from it while both are within the limit goes
-  under `fixes`, not `bugs`.
-- **A limit the game data makes impossible.** If you show with the file's own numbers that
-  a limit can't be met without changing the game's data (e.g. the file's emit rates give
-  1080 particles against a cap of 600), and the build follows the file exactly, write it in
-  `spec_issues` and judge that part of the criterion as met. The rest of the criterion still
-  counts. A limit missed for any other reason (a stutter warming up could fix, a leak) is
-  still a bug.
-- **Bugs are things the implementer can fix.** Each one says what is wrong, where (file:line,
-  or the screenshot and area), and why, compared with the spec, the reference or the real
-  game. Improvements that aren't defects go in `fixes`.
+## Reviewer rules (the same for all three reviewers; your role's sections add detail and never override them)
+
+You are one independent, read-only vote: you don't see the other reviews, and the only thing
+you write is your verdict (any other change to the repository throws your review away).
+Start from fail. A pass is earned with evidence you checked yourself: a screenshot and the
+area of it, a notes line, a `file:line`, a game table row. Never write that you inspected
+something you did not open.
+
+| | |
+|---|---|
+| **Fail on** (one is enough) | An acceptance criterion that is not met, or that you could not check (a screenshot missing, a value not logged, code not found): state `not_met`. A real bug the implementer can fix (what, where, why, compared with the spec, the reference or the real game). A claim in the implementer's summary that the diff, the screenshots or the notes don't back up. This change breaking or worsening something that worked. A switch, flag or system property left in the game only to bring an old behaviour back. A change that goes against `docs/ARCHITECTURE.md` (see "Structure" there). |
+| **Waive only when** | You show, with the spec's or the game data's own numbers, that the criterion cannot be met as written (a wrong number in the spec, a limit the game's own data exceeds) **and** the build does what the data and the reference say. State `waived`, with `waiver` = the arithmetic or the table row that proves it. Not a waiver: "close", "met in substance", a method the implementer chose that made it hard, a missing baseline. |
+| **Never fail on** | Rounding (under about 2 %). A timing over its limit by less than about 10 % (frame times swing between runs). A number in the summary that differs from `notes.txt` while both are within the limit (judge `notes.txt`). Something outside this spec that already was that way. A difference the spec lists under "Allowed differences". Style, naming and small cleanups. |
+
+- **Every criterion gets a state**: `"state": "met" | "not_met" | "waived"`, with `evidence`.
+  The script decides the pass, not your `verdict` field alone: verdict `pass`, `bugs` empty,
+  no criterion `not_met`, every `waived` one with its `waiver`, fidelity at least 7.
+- **What doesn't fail the feature is kept.** `fixes` and `differences_from_game` go to
+  `BACKLOG.md`, `spec_issues` and waivers to `spec-issues.md`, when the feature is accepted.
+  Write each one so it makes sense on its own (what, where).
+- **The spec is the contract**, and a human fixes specs: where it is ambiguous or wrong but
+  the criterion can still be judged by the reference, judge it and write the problem in
+  `spec_issues`.
+- **The web (claude-data and claude-look).** Don't use WebFetch (refused). Pages, searches
+  and pictures go through `python -X utf8 tools/agent-loop/web-cache.py`, which keeps on disk
+  everything any review fetched before: `search "<query>"` (PoE wiki pages and pictures, with
+  their URLs), `page <url>` (a page's text and its picture URLs), `image <url>` (saves a small
+  JPEG and prints its path: open it with Read).

@@ -103,7 +103,12 @@ screenshots. So, on your final build and capture:
   loop commits after the reviews.
 - Don't edit anything under `tools/agent-loop/` (scripts, prompts, specs, references).
 - Don't add libraries, build files or new resource folders the spec doesn't ask for.
-- Don't remove or weaken features that already work in order to make this one pass.
+- Don't remove or weaken features that already work in order to make this one pass. After every build
+  the loop replays the smoke set of old scenarios (`tools/agent-loop/smoke.ps1`): one that crashes or never
+  ends fails the attempt. You can run it yourself (it takes about six minutes), so you don't need to
+  replay old scenarios by hand.
+- Don't leave a switch, flag or system property in the game whose only use is to bring an old
+  behaviour back for a before/after picture.
 - No AI attribution anywhere (comments, files, strings).
 
 ## Finish

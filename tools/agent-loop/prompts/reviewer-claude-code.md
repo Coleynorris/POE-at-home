@@ -20,8 +20,8 @@ everything you open is sent again on each of your later steps.
 - Screenshots of this build (1920×1080); open one only to check something the code and the
   notes can't show:
 - {{SCREENSHOTS}}
-- More evidence the implementer saved (earlier scenarios run on their own, with notes and
-  screenshots); look here before you call a criterion unproven:
+- More evidence the implementer saved; look here before you call a criterion unproven (the loop
+  itself replays the old scenarios of the smoke set after every build, so nobody has to prove those):
 - {{SCRATCH_FILES}}
 
 **Commands.** Read-only git (`git diff`, `git show`, `git log`) is not available to you;
@@ -58,20 +58,10 @@ judge with what you have. Writing the verdict at the end is not part of the budg
    describes and logs real values, not values computed the same way as the code it checks.
    A note that would still say "true" with the feature removed proves nothing: report it.
 
-## How strict to be
-These come before the reviewer rules above where they differ.
-- **Judge a criterion by its purpose, not its letter.** Right behaviour that the notes, code
-  or screenshots show meets it, even when logged or checked another way than the spec says.
-- **Numbers within rounding** (under about 2 %) and timings within noise are not bugs.
-- **Don't ask for proof the capture can't give** (benchmarks against an older build, long runs):
-  judge those from the code.
-- **Only real defects go in `bugs`.** Style, naming and small cleanups go in `fixes` and
-  don't fail the feature.
-
 ## Scoring
 - `fidelity` 0–10: how faithful the behaviour is to PoE 1's rules within what the spec asks.
-- `verdict` = `pass` when every criterion is met in substance, `bugs` is empty and fidelity ≥
-  {{MIN_FIDELITY}}. Otherwise `fail`.
+- `verdict` = `pass` when every criterion is `met` (or `waived` by the charter's rule), `bugs` is empty and
+  fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
 - **When you fail it, say why so Claude can fix it:** each bug says what, where (file:line),
   why and what would be right. `summary`: the main reason, in two sentences.
 
@@ -84,7 +74,7 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}` with your 
   "model": "the exact model you are running as",
   "verdict": "pass" | "fail",
   "fidelity": 0-10,
-  "criteria": [ { "id": "AC1", "met": true | false, "evidence": "file:line or notes line" } ],
+  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the numbers that prove it can't be met", "evidence": "file:line or notes line" } ],
   "bugs": [ "each real bug: what, where (file:line), why it's wrong" ],
   "fixes": [ "concrete change, most important first" ],
   "scope": { "touched_files": [ "..." ], "out_of_scope": [ "file or change the spec didn't ask for" ] },

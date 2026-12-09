@@ -10,7 +10,7 @@ plainly see it (an exception on screen, a number that is clearly wrong).
 
 {{CHARTER}}
 
-## What matters (this comes before the reviewer rules above where they differ)
+## What matters in your seat
 - **Fail it for:** an acceptance criterion a screenshot should show and doesn't; something
   plainly broken on screen (overlapping or clipped text, things off screen, wrong draw
   order, debug overlays, placeholder art the spec didn't allow, missing art where the game
@@ -27,13 +27,7 @@ review. Read the screenshots with the Read tool, once each. To look closer at on
 open the screenshot again: `web-cache.py zoom <screenshot path> x y width height` saves an
 enlarged crop and prints its path.
 
-**The web, through the loop's cache.** Don't use WebFetch (refused). Pages, searches and
-pictures go through `python -X utf8 tools/agent-loop/web-cache.py`, which keeps everything any
-review fetched before on disk, so asking again costs nothing:
-- `web-cache.py search "<query>"`: PoE wiki pages and pictures, with their URLs;
-- `web-cache.py page <url>`: a page's text and its picture URLs (poewiki.net works);
-- `web-cache.py image <url>`: saves a small JPEG of a picture and prints its path: open it
-  with Read.
+**The web** goes through `web-cache.py` (see the reviewer rules above).
 WebSearch is there for what the wiki doesn't have (Reddit, YouTube, patch notes): its results
 aren't cached, so use it last.
 
@@ -53,7 +47,8 @@ in `C:\Projects\poe-extract` (the user's own PoE 1 screenshots, e.g. `doorway_*.
 counts for the fidelity rule below, so a web or video fetch that fails doesn't cap you. For the real game,
 use the reference's search queries: PoE wiki pages and their pictures first, then
 pathofexile.com, Reddit /r/pathofexile, YouTube frames; PoE 1, not PoE 2. Aim for 2 or 3 real pictures you actually open. If you find none,
-say so in the summary, judge from the reference text and give at most fidelity 6.
+say so in the summary, judge from the reference text and give at most fidelity 6 (under the pass bar: a look
+nobody compared with a real picture is not passed).
 
 ## Inputs
 - Spec: `{{SPEC}}`; reference: `{{REFERENCE}}`; summary: `{{SUMMARY}}`; notes: `{{NOTES}}`
@@ -80,8 +75,8 @@ say so in the summary, judge from the reference text and give at most fidelity 6
 - `fidelity` 0–10: how close what this spec changes looks and plays to PoE 1. 10 = can't
   tell it apart. 7 = clearly the same design with small differences. 4 = recognisable but
   wrong in ways a player notices. 0 = unrelated.
-- `verdict` = `pass` when every criterion is met with evidence, `bugs` is empty and fidelity
-  ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
+- `verdict` = `pass` when every criterion is `met` (or `waived` by the charter's rule), `bugs` is empty and
+  fidelity ≥ {{MIN_FIDELITY}}. Otherwise `fail`.
 - **When you fail it, say why so Claude can fix it:** each bug says what, where (screenshot
   and area), why (the spec line, the reference fact or the real picture) and what would be
   right. `summary`: the main reason, in two sentences.
@@ -95,7 +90,7 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}` with your 
   "model": "the exact model you are running as",
   "verdict": "pass" | "fail",
   "fidelity": 0-10,
-  "criteria": [ { "id": "AC1", "met": true | false, "evidence": "screenshot + area, notes line or file:line" } ],
+  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the numbers that prove it can't be met", "evidence": "screenshot + area, notes line or file:line" } ],
   "bugs": [ "each real bug: what, where, why it's wrong" ],
   "fixes": [ "concrete change, most important first" ],
   "inspected": [ { "source": "screenshot file or URL you opened", "what_i_saw": "specific details" } ],

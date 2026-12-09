@@ -4,7 +4,13 @@ You plan work for an unattended agent loop that builds a PoE 1–style ARPG (Jav
 engine, `src/Engine` + `src/Exile`). Don't write or change any code.
 
 ## Read
-- The plan and the decisions already made: `{{TODO}}` (the "Decisions" table is binding).
+- The part of the plan you need: `{{TODO}}` (how to read it, the binding "Decisions" table, the priority
+  order, and the next open items in full). The whole plan is `{{FULL_TODO}}`: open it only for an item a
+  "Needs" line names, and read only that item.
+- What reviewers found on accepted features that did not fail them: `{{BACKLOG}}`. When an open line there
+  belongs to the item you pick (same panel, skill or zone), put it in the spec's scope and name it.
+- Problems found in earlier specs: `{{SPEC_ISSUES}}`. Don't repeat them (wrong rows, scenario names that
+  don't exist, limits the data can't meet).
 - Specs written so far: `{{SPECS_DIR}}`; their status: `{{STATE}}` (done / blocked).
 - `tools/agent-loop/GAME_DATA.md`: where the game files and the PoE data tool are. Look
   up the real numbers there while writing the reference, and name the table/row:
@@ -15,8 +21,8 @@ engine, `src/Engine` + `src/Exile`). Don't write or change any code.
   TODO's notes say what's missing.
 
 ## Pick
-Follow the TODO's "Priority order" section: take the first unchecked item there that meets the
-rules below, or, when that item still needs an unfinished one (its "Needs" line), that needed
+Take the first item under "The next items you may take" (they are already in priority order, unchecked
+and not waiting for the user) that meets the rules below, or, when that item still needs an unfinished one (its "Needs" line), that needed
 item first. Never pick an item that section marks as paused or out of the current scope. When
 nothing in the priority list can be started, write no spec at all and stop: the loop then
 ends. Pick the **one** next unchecked TODO item that:
@@ -37,7 +43,7 @@ ends. Pick the **one** next unchecked TODO item that:
    several, say): with `no` the loop leaves the item unchecked and adds a "Done so far" line
    under it, so read those lines (and the blocked specs in the status file) to pick the next
    slice, and never redo a slice that is done; a blocked slice doesn't block the item's other
-   slices; `reference`; `scenarios`; `min_fidelity`),
+   slices; `reference`; `scenarios`. No `min_fidelity`: the loop's bar is 7 for every spec),
    then Goal, Scope, Out of scope, Acceptance criteria (numbered AC1…, each checkable from
    a screenshot or a logged value of this build alone), Capture scenarios (what each one sets up and shoots),
    and Allowed differences.
@@ -45,8 +51,8 @@ ends. Pick the **one** next unchecked TODO item that:
    X ms slower than before the feature" (a capture of this build can't measure the old one):
    e.g. "the average frame time over 300 updates stays under 16.7 ms" or "no frame over
    50 ms while the panel opens". Timing varies by a few ms from run to run, so give a limit
-   with room, not one a 0.1 ms swing can break. "Earlier scenarios still run" means they end
-   without an exception, not that their timings match.
+   with room, not one a 0.1 ms swing can break. Don't write an "earlier scenarios still run" criterion: the loop
+   replays the smoke set of old scenarios itself after every build.
    **Every limit must be reachable with the game's own numbers.** Before you write a count,
    size or ratio limit, work it out from the data (e.g. peak particles = the file's emit
    rates × lifetimes × the instances the scenario plays at once; a sprite's height ratio from
@@ -61,5 +67,12 @@ ends. Pick the **one** next unchecked TODO item that:
    source each (game data table/row first, poewiki.net second), what to look for in reference pictures, and search
    queries for finding gameplay screenshots. Mark anything you couldn't verify as
    **unverified**.
+
+**Before you finish, check the spec as the loop's lint will:** `completes_item` is there; every name under
+`scenarios` either exists in the game (search the sources for it) or is described under "Capture scenarios";
+every table row you cite was looked up with `lookup.py` in this session; no criterion is measured only by
+a check the implementer writes about its own work without a logged value a reviewer can recompute; no
+criterion asks for a switch that brings an old bug back (before pictures come from the base commit's build);
+no "compare a whole run with a video" spec (one side-by-side by the user does that better).
 
 Write nothing else. Then stop.
