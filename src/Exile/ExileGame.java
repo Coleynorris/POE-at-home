@@ -131,6 +131,8 @@ public class ExileGame extends Game {
         music = Music.forGame();
         soundEffects = SoundEffects.forGame();
         SoundEffects.setCurrent(soundEffects);
+        // The engine starts with its debug boxes on; they show only in dev mode.
+        Config.DEBUG = DevMode.showsBoxes();
         if (FrameCapture.isEnabled()) {
             Config.DEBUG = false;
             if (captureScenario == null) {
