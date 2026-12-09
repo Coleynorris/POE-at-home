@@ -369,9 +369,10 @@ $implementerTools = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'Web
     'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1:*)',
     'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1:*)',
     'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/remove-files.ps1:*)',
-    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/smoke.ps1:*)')
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/smoke.ps1:*)',
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/unit-tests.ps1:*)')
 # remove-files.ps1 is the only way to delete: repo files only, never .git, tools/agent-loop or poe-extract.
-foreach ($script in 'build.ps1', 'capture.ps1', 'remove-files.ps1', 'smoke.ps1') {
+foreach ($script in 'build.ps1', 'capture.ps1', 'remove-files.ps1', 'smoke.ps1', 'unit-tests.ps1') {
     foreach ($form in "tools/agent-loop/$script", "./tools/agent-loop/$script", "& tools/agent-loop/$script", "& ./tools/agent-loop/$script") {
         $implementerTools += "PowerShell(${form}:*)"
     }
