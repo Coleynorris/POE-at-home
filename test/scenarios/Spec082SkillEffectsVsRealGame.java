@@ -165,8 +165,8 @@ public final class Spec082SkillEffectsVsRealGame {
                         SHOT, updates - swingStart, player.getStateProgress(), player.getCurrentFrame(),
                         player.getSprite(Creature.State.ATTACK).getFrameCount()));
             }
-            if (zone.getCombat().getLastStruck() != seen && hitUpdate < 0) {
-                seen = zone.getCombat().getLastStruck();
+            if (zone.getCombat().getLog().getLastStruck() != seen && hitUpdate < 0) {
+                seen = zone.getCombat().getLog().getLastStruck();
                 hitUpdate = updates - swingStart;
                 hitFrame = player.getCurrentFrame();
                 hitProgress = player.getStateProgress();
@@ -212,7 +212,7 @@ public final class Spec082SkillEffectsVsRealGame {
                 lifeBefore = target.getLife();
                 zone.getCombat().seedDamageRandom(52);
                 pointAtMonster(target);
-                seen = zone.getCombat().getLastStruck();
+                seen = zone.getCombat().getLog().getLastStruck();
                 watching = true;
                 pressKey(game, keyOf(GemType.HEAVY_STRIKE), true);
             });
@@ -327,9 +327,9 @@ public final class Spec082SkillEffectsVsRealGame {
         protected void everyUpdate() {
             super.everyUpdate();
             updates++;
-            if (watching && zone.getCombat().getLastSlammed() != seen) {
+            if (watching && zone.getCombat().getLog().getLastSlammed() != seen) {
                 watching = false;
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 slamAt = updates;
                 effect = zone.getEffects().getLastSlam();
                 for (Monster monster : line) {
@@ -390,7 +390,7 @@ public final class Spec082SkillEffectsVsRealGame {
                     double[] at = turned(layout[i], turn);
                     line.add(addDrowned(at[0], at[1], 120 + i, drownedLife()));
                 }
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 note(String.format(java.util.Locale.ROOT, "setup (as ground_slam_use): %s in the main hand, a Plate Vest "
                                 + "holding %s; standing Drowned (%.0f life) at %.1f, %.1f, %.1f px in front and %.1f px behind; "
                                 + "attack rolls forced to hit; wedge radius %.0f px",

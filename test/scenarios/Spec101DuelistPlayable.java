@@ -630,7 +630,7 @@ public final class Spec101DuelistPlayable {
             if (attackStart >= 0 && attackEnd < 0 && player.getState() != Creature.State.ATTACK) {
                 attackEnd = ticks;
             }
-            java.util.List<Integer> strikes = zone().getCombat().getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone().getCombat().getLog().getLastUseStrikeUpdates();
             if (firstStrikeTick < 0 && attackStart >= 0 && !strikes.isEmpty() && strikes.get(0) != strikeMark) {
                 firstStrikeTick = ticks;
             }
@@ -715,7 +715,7 @@ public final class Spec101DuelistPlayable {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                rollsBefore = zone().getCombat().getStrikeRolls();
+                rollsBefore = zone().getCombat().getLog().getStrikeRolls();
                 lifeBefore = target.getLife();
                 pressKey(game, strikeKey(), true);
             });
@@ -732,7 +732,7 @@ public final class Spec101DuelistPlayable {
                                 + "(equal = %b); hit rolls %d, the Drowned's life %.1f -> %.1f (no hit = %b); attacking = %b",
                         player.getWeaponClass(), distance(target, player), line, "Requires a Melee Weapon".equals(line),
                         GemType.REQUIRES_BOW, mana[0], player.getMana(), mana[0] == player.getMana(),
-                        zone.getCombat().getStrikeRolls() - rollsBefore, lifeBefore, target.getLife(), target.getLife() == lifeBefore,
+                        zone.getCombat().getLog().getStrikeRolls() - rollsBefore, lifeBefore, target.getLife(), target.getLife() == lifeBefore,
                         player.getState() == Creature.State.ATTACK));
                 note("AC7 the rule for the other skills unchanged: Heavy Strike unarmed -> "
                         + GemType.HEAVY_STRIKE.unmetWeaponLine(player) + ", Burning Arrow -> "
@@ -754,12 +754,12 @@ public final class Spec101DuelistPlayable {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                rollsBefore = zone().getCombat().getStrikeRolls();
+                rollsBefore = zone().getCombat().getLog().getStrikeRolls();
                 attackStart = -1;
                 attackEnd = -1;
                 firstStrikeTick = -1;
                 // The first strike of this use is the first one listed that is not the last use's.
-                java.util.List<Integer> strikes = zone().getCombat().getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone().getCombat().getLog().getLastUseStrikeUpdates();
                 strikeMark = strikes.isEmpty() ? -1 : strikes.get(0);
                 pressTick = ticks;
                 tracking = true;
@@ -771,7 +771,7 @@ public final class Spec101DuelistPlayable {
                 Player player = player();
                 SkillStats stats = zone().getCombat().getLastUseStats();
                 mana[1] = player.getMana();
-                java.util.List<Integer> strikes = zone().getCombat().getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone().getCombat().getLog().getLastUseStrikeUpdates();
                 int gap = strikes.size() < 2 ? -1 : strikes.get(1) - strikes.get(0);
                 double measured = (attackEnd - attackStart) * 1000.0 / SECOND;
                 double attackTime = 1000 / stats.usesPerSecond;
@@ -791,8 +791,8 @@ public final class Spec101DuelistPlayable {
                                 + "swing's hit moment, half of it), the second %d updates after the first = %.1f ms (150 +- 33 = "
                                 + "%b); hit rolls during the use %d (exactly two = %b)", label, strikes, strikes.size(),
                         firstStrikeTick - attackStart, gap, gap * 1000.0 / SECOND, gap >= 0
-                                && Math.abs(gap * 1000.0 / SECOND - 150) <= 33, zone().getCombat().getStrikeRolls() - rollsBefore,
-                        zone().getCombat().getStrikeRolls() - rollsBefore == 2));
+                                && Math.abs(gap * 1000.0 / SECOND - 150) <= 33, zone().getCombat().getLog().getStrikeRolls() - rollsBefore,
+                        zone().getCombat().getLog().getStrikeRolls() - rollsBefore == 2));
             });
         }
 
@@ -1021,7 +1021,7 @@ public final class Spec101DuelistPlayable {
                 zone.getCombat().forceBleedRolls(null);
                 sheetsBefore = ActorSprite.countSheets(true) + ActorSprite.countSheets(false);
                 duelistSheetsBefore = duelistSheetsLoaded();
-                rollsBefore = zone.getCombat().getStrikeRolls();
+                rollsBefore = zone.getCombat().getLog().getStrikeRolls();
                 StringBuilder distances = new StringBuilder();
                 for (Monster drowned : pack) {
                     distances.append(distances.length() == 0 ? "" : ", ").append(Math.round(distance(drowned, player)));
@@ -1040,7 +1040,7 @@ public final class Spec101DuelistPlayable {
             then(1, () -> {
                 ZoneScene zone = zone();
                 pressKey(game, strikeKey(), false);
-                note(frameTimeSummary("AC13 " + RUN + " updates, the Duelist using Double Strike (" + (zone.getCombat().getStrikeRolls()
+                note(frameTimeSummary("AC13 " + RUN + " updates, the Duelist using Double Strike (" + (zone.getCombat().getLog().getStrikeRolls()
                         - rollsBefore) + " strike hit rolls), at most " + mostBleeding + " Drowned bleeding at once (two or "
                         + "more = " + (mostBleeding >= 2) + ")", frames));
                 note(frameLimits("AC13", frames));

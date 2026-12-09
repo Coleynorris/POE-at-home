@@ -362,7 +362,7 @@ public final class Spec054VigilantStrikeFortify {
                 }
                 wearVigilant(player, vigil, null, null);
                 player.respawn(player.getFeetX(), player.getFeetY());
-                zone.getCombat().clearUseNeededShield();
+                zone.getCombat().getLog().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
                 placeMouse(MOUSE_AWAY);
@@ -374,7 +374,7 @@ public final class Spec054VigilantStrikeFortify {
                 pressKey(game, keyOf(GemType.VIGILANT_STRIKE), false);
             });
             then(60, () -> {
-                boolean refused = zone.getCombat().didUseRefuseWeapon();
+                boolean refused = zone.getCombat().getLog().didUseRefuseWeapon();
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 note(String.format(java.util.Locale.ROOT, "AC10 %s: weapon class \"%s\", allowed = %b; key pressed -> %s; "
                                 + "mana before %.3f, one update later %.3f (spent %.2f, the cost is 7); attacking = %b%s",
@@ -537,16 +537,16 @@ public final class Spec054VigilantStrikeFortify {
             }
             if (granted) {
                 FrameCapture.request("vigilant_strike_use_hit");
-                PlayerCombat.Struck struck = zone.getCombat().getLastStruck().isEmpty() ? null : zone.getCombat().getLastStruck().get(0);
+                PlayerCombat.Struck struck = zone.getCombat().getLog().getLastStruck().isEmpty() ? null : zone.getCombat().getLog().getLastStruck().get(0);
                 SkillStats stats = new ActiveSkill(vigil).computeStats(player);
                 note(String.format(java.util.Locale.ROOT, "AC3 vigilant_strike_use_hit, %d updates after the use: the "
                                 + "hit landed = %b on the Drowned, rolled %.2f (inside %.2f-%.2f = %b), its life %.2f -> "
                                 + "%.2f (lost %.2f after its armour %.0f); Fortify %s; Fortify granted by this use = %b",
-                        sinceUse, zone.getCombat().didLastStrikeLand(), struck == null ? 0 : struck.hit().total(), stats.minPhysical,
+                        sinceUse, zone.getCombat().getLog().didLastStrikeLand(), struck == null ? 0 : struck.hit().total(), stats.minPhysical,
                         stats.maxPhysical, struck != null && struck.hit().total() >= stats.minPhysical - 1e-9
                                 && struck.hit().total() <= stats.maxPhysical + 1e-9,
                         lifeBefore, target.getLife(), lifeBefore - target.getLife(), target.getArmour(),
-                        fortifyState(player), zone.getCombat().didLastUseFortify()));
+                        fortifyState(player), zone.getCombat().getLog().didLastUseFortify()));
                 note(String.format(java.util.Locale.ROOT, "AC9 at the hit shot: sweep cover %.3f, seconds shown %s",
                         player.cooldownShare(vigil), f1(player.cooldownSecondsLeft(vigil))));
             }
@@ -592,8 +592,8 @@ public final class Spec054VigilantStrikeFortify {
             if (sinceUse == 70) {
                 note(String.format(java.util.Locale.ROOT, "AC3 a use with no monster in reach (the Drowned %.0f px away): "
                                 + "used = %b, strike hit = %b, fortify = %b (%s)", distanceTo(target),
-                        player.getCooldown(vigil) != null && player.isOnCooldown(vigil), zone.getCombat().didLastStrikeLand(),
-                        zone.getCombat().didLastUseFortify(), fortifyState(player)));
+                        player.getCooldown(vigil) != null && player.isOnCooldown(vigil), zone.getCombat().getLog().didLastStrikeLand(),
+                        zone.getCombat().getLog().didLastUseFortify(), fortifyState(player)));
             } else if (sinceUse > 70 && !player.isOnCooldown(vigil)) {
                 player.respawn(standX, standY);
                 double[] at = openNear(75);
@@ -612,8 +612,8 @@ public final class Spec054VigilantStrikeFortify {
             if (sinceUse == 70) {
                 note(String.format(java.util.Locale.ROOT, "AC3 a use that misses the Drowned %.0f px away "
                                 + "(ZoneScene.forceAttackRolls(false)): used = true, strike hit = %b, its life %.1f -> "
-                                + "%.1f, fortify = %b (%s)", distanceTo(target), zone.getCombat().didLastStrikeLand(), lifeBefore,
-                        target.getLife(), zone.getCombat().didLastUseFortify(), fortifyState(player)));
+                                + "%.1f, fortify = %b (%s)", distanceTo(target), zone.getCombat().getLog().didLastStrikeLand(), lifeBefore,
+                        target.getLife(), zone.getCombat().getLog().didLastUseFortify(), fortifyState(player)));
                 zone.getCombat().forceAttackRolls(true);
             } else if (sinceUse > 70 && !player.isOnCooldown(vigil)) {
                 // Two monsters at once: Ancestral Call linked to the strike, a second Drowned near.
@@ -642,12 +642,12 @@ public final class Spec054VigilantStrikeFortify {
         private void twoMonsters(boolean used, boolean granted) {
             if (granted) {
                 int hits = 0;
-                for (PlayerCombat.Struck struck : zone.getCombat().getLastStruck()) {
+                for (PlayerCombat.Struck struck : zone.getCombat().getLog().getLastStruck()) {
                     hits += struck.hit() != null ? 1 : 0;
                 }
                 note(String.format(java.util.Locale.ROOT, "AC3 a hit on two monsters at once: monsters struck %d, hits "
                                 + "landed %d; Fortify %s; Fortify buffs %d (a single one = %b), %.1f s",
-                        zone.getCombat().getLastStruck().size(), hits, fortifyState(player), fortifyCount(player),
+                        zone.getCombat().getLog().getLastStruck().size(), hits, fortifyState(player), fortifyCount(player),
                         fortifyCount(player) == 1, player.getFortifyBuff().getUpdatesLeft() / 60.0));
             }
             if (sinceUse > 70 && !player.isOnCooldown(vigil)) {

@@ -305,7 +305,7 @@ public final class Spec053SteelskinCooldownSkills {
                         + player.cooldownShare(steel) + " (no sweep), buff icons " + player.getBuffs().size());
             });
             then(1, () -> {
-                lastInstant = zone.getCombat().getUsedInstant();
+                lastInstant = zone.getCombat().getLog().getUsedInstant();
                 manaBefore = player.getMana();
                 phase = 1;
                 press();
@@ -345,8 +345,8 @@ public final class Spec053SteelskinCooldownSkills {
                 pressKey(game, key, false);
                 releaseAt = -1;
             }
-            boolean used = zone.getCombat().getUsedInstant() != lastInstant;
-            lastInstant = zone.getCombat().getUsedInstant();
+            boolean used = zone.getCombat().getLog().getUsedInstant() != lastInstant;
+            lastInstant = zone.getCombat().getLog().getUsedInstant();
             if (removeDrownedAt >= 0 && tick >= removeDrownedAt) {
                 endHitTest();
                 removeDrownedAt = -1;
@@ -401,14 +401,14 @@ public final class Spec053SteelskinCooldownSkills {
                         slot, zone.getHud().sweepDrawnOn(slot)));
             } else if (sinceUse == 125) {
                 manaAtRefusal = player.getMana();
-                refusedBefore = zone.getCombat().getRefusedOnCooldown();
-                usesAtRefusal = zone.getCombat().getUsedInstant();
+                refusedBefore = zone.getCombat().getLog().getRefusedOnCooldown();
+                usesAtRefusal = zone.getCombat().getLog().getUsedInstant();
                 press();
             } else if (sinceUse == 128) {
                 FrameCapture.request("steelskin_use_refused");
                 note(String.format(java.util.Locale.ROOT, "in-game refusal: key pressed 125 updates after the use -> "
                                 + "refused %d time(s), used again = %b, mana %.2f -> %.2f (regeneration only), line \"%s\"",
-                        zone.getCombat().getRefusedOnCooldown() - refusedBefore, usesAtRefusal != zone.getCombat().getUsedInstant(),
+                        zone.getCombat().getLog().getRefusedOnCooldown() - refusedBefore, usesAtRefusal != zone.getCombat().getLog().getUsedInstant(),
                         manaAtRefusal, player.getMana(), zone.getClosedLine()));
             } else if (sinceUse > 128 && !player.isOnCooldown(steel)) {
                 note("ready again " + sinceUse + " updates after the use (expected about 270); the slot flashes for "

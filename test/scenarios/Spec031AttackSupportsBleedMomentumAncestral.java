@@ -248,7 +248,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             if (sinceBleed < 0) {
                 if (walker.isBleeding()) {
                     sinceBleed = 0;
-                    PlayerCombat.Struck struck = zone.getCombat().getLastStruck().isEmpty() ? null : zone.getCombat().getLastStruck().get(0);
+                    PlayerCombat.Struck struck = zone.getCombat().getLog().getLastStruck().isEmpty() ? null : zone.getCombat().getLog().getLastStruck().get(0);
                     physical = struck == null || struck.hit() == null ? 0 : struck.hit().physical();
                     perSecond = walker.getBleedBasePerSecond();
                     secondsLeft = walker.getBleedSecondsLeft();
@@ -805,7 +805,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 watching = false;
                 SkillStats stats = skillOf(GemType.HEAVY_STRIKE).computeStats(player);
                 SkillStats plain = new ActiveSkill(heavyStrike).computeStats(player);
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 StringBuilder list = new StringBuilder();
                 boolean inRange = true;
                 int extras = 0;
@@ -856,7 +856,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             });
             useOnce(false);
             then(1, () -> {
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 note("AC7 a single monster in range: struck " + struck.size() + " (" + (struck.isEmpty() ? "none"
                         : nameOf(struck.get(0).monster())) + "), only it = " + (struck.size() == 1
                         && struck.get(0).monster() == five.get(0)) + "; no exception (the scenario went on)");
@@ -902,14 +902,14 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 placeMouse(MOUSE_AWAY);
             });
             then(1, () -> {
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 StringBuilder names = new StringBuilder();
                 int extras = 0;
                 for (PlayerCombat.Struck one : struck) {
                     names.append(names.length() == 0 ? "" : ", ").append(nameOf(one.monster()));
                     extras += one.spirit() ? 1 : 0;
                 }
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLastMagmaBalls();
+                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
                 Monster main = five.get(0);
                 boolean fromMain = true;
                 for (SkillEffects.MagmaBall ball : balls) {

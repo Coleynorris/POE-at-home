@@ -298,7 +298,7 @@ public final class Spec096MeleeSplashParticleEffect {
             SkillEffects effects = zone.getEffects();
             java.util.List<ParticlePlayer.Play> plays = effects.getSplashPlays();
             int started = effects.getSplashesStarted() - startedBefore;
-            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
             StringBuilder text = new StringBuilder();
             int own = 0;
             int hitCount = 0;
@@ -322,7 +322,7 @@ public final class Spec096MeleeSplashParticleEffect {
                         Math.hypot(play.getX() - player.getFeetX(), play.getY() - player.getFeetY()), play.getAge()));
             }
             StringBuilder splashed = new StringBuilder();
-            for (PlayerCombat.Splashed one : zone.getCombat().getLastSplashed()) {
+            for (PlayerCombat.Splashed one : zone.getCombat().getLog().getLastSplashed()) {
                 splashed.append(splashed.length() == 0 ? "" : ", ").append(nameOf(one.monster())).append(" around ")
                         .append(nameOf(one.around()));
             }
@@ -345,12 +345,12 @@ public final class Spec096MeleeSplashParticleEffect {
             }
             StringBuilder text = new StringBuilder(f("mana %.4f before the press, %.4f on the strike's update; strike "
                     + "on update +%d of the press", manaBefore, manaAtStrike, strikeTick - pressTick));
-            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
             for (PlayerCombat.Struck one : struck) {
                 text.append(f("; struck %s: %s", nameOf(one.monster()),
                         one.hit() == null ? "missed" : f("%.4f physical", one.hit().total())));
             }
-            for (PlayerCombat.Splashed one : zone.getCombat().getLastSplashed()) {
+            for (PlayerCombat.Splashed one : zone.getCombat().getLog().getLastSplashed()) {
                 text.append(f("; splashed %s around %s (%.1f px): %s", nameOf(one.monster()), nameOf(one.around()),
                         one.distance(), one.hit() == null ? "missed" : f("%.4f physical (x%.4f of the strike's)",
                                 one.hit().total(), struck.isEmpty() || struck.get(0).hit() == null ? 0

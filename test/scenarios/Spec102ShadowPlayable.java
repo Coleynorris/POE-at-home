@@ -715,7 +715,7 @@ public final class Spec102ShadowPlayable {
             if (attackStart >= 0 && attackEnd < 0 && player.getState() != Creature.State.ATTACK) {
                 attackEnd = ticks;
             }
-            java.util.List<Integer> strikes = zone().getCombat().getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone().getCombat().getLog().getLastUseStrikeUpdates();
             if (firstStrikeTick < 0 && attackStart >= 0 && !strikes.isEmpty() && strikes.get(0) != strikeMark) {
                 firstStrikeTick = ticks;
             }
@@ -809,7 +809,7 @@ public final class Spec102ShadowPlayable {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                rollsBefore = zone().getCombat().getStrikeRolls();
+                rollsBefore = zone().getCombat().getLog().getStrikeRolls();
                 lifeBefore = target.getLife();
                 pressKey(game, viperKey(), true);
             });
@@ -832,7 +832,7 @@ public final class Spec102ShadowPlayable {
                         shot ? "shot g11_viper_strike_unarmed: " : "", label, player.getWeaponClass(),
                         distance(target, player), line, GemType.REQUIRES_VIPER_STRIKE_WEAPON,
                         GemType.REQUIRES_VIPER_STRIKE_WEAPON.equals(line), mana[0], player.getMana(),
-                        mana[0] == player.getMana(), zone.getCombat().getStrikeRolls() - rollsBefore, lifeBefore, target.getLife(),
+                        mana[0] == player.getMana(), zone.getCombat().getLog().getStrikeRolls() - rollsBefore, lifeBefore, target.getLife(),
                         target.getLife() == lifeBefore, player.getState() == Creature.State.ATTACK));
                 if (shot) {
                     note("AC7 the rule for the other skills unchanged: Double Strike unarmed -> "
@@ -856,11 +856,11 @@ public final class Spec102ShadowPlayable {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                rollsBefore = zone().getCombat().getStrikeRolls();
+                rollsBefore = zone().getCombat().getLog().getStrikeRolls();
                 attackStart = -1;
                 attackEnd = -1;
                 firstStrikeTick = -1;
-                java.util.List<Integer> strikes = zone().getCombat().getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone().getCombat().getLog().getLastUseStrikeUpdates();
                 strikeMark = strikes.isEmpty() ? -1 : strikes.get(0);
                 tracking = true;
                 pressKey(game, viperKey(), true);
@@ -885,8 +885,8 @@ public final class Spec102ShadowPlayable {
                                 + "AttackSpeedMultiplier 0): within 20 ms of 667 = %b", label, attackTime,
                         attackEnd - attackStart, measured, Math.abs(attackTime - 667) <= 20 && Math.abs(measured - 667) <= 20));
                 note(f("AC7 hits %s: at zone update %s, %d updates after the swing began; hit rolls during the use %d "
-                                + "(exactly one = %b)", label, zone().getCombat().getLastUseStrikeUpdates(), firstStrikeTick - attackStart,
-                        zone().getCombat().getStrikeRolls() - rollsBefore, zone().getCombat().getStrikeRolls() - rollsBefore == 1));
+                                + "(exactly one = %b)", label, zone().getCombat().getLog().getLastUseStrikeUpdates(), firstStrikeTick - attackStart,
+                        zone().getCombat().getLog().getStrikeRolls() - rollsBefore, zone().getCombat().getLog().getStrikeRolls() - rollsBefore == 1));
             });
         }
 
@@ -929,7 +929,7 @@ public final class Spec102ShadowPlayable {
                             rolled.chaos(), dummy.getArmour(), physical, dummy.getChaosResistance(), chaos, hit.lifeLost()));
                 }
                 hits++;
-                poisoned += zone.getCombat().didLastHitPoison() ? 1 : 0;
+                poisoned += zone.getCombat().getLog().didLastHitPoison() ? 1 : 0;
             }
             int supportedHits = 0;
             int supportedPoisoned = 0;
@@ -938,7 +938,7 @@ public final class Spec102ShadowPlayable {
             for (int i = 0; i < SIMULATED; i++) {
                 for (PlayerCombat.StrikeHit hit : zone.getCombat().strikeUseOnce(dummy, supported, tags)) {
                     supportedHits++;
-                    supportedPoisoned += zone.getCombat().didLastHitPoison() ? 1 : 0;
+                    supportedPoisoned += zone.getCombat().getLog().didLastHitPoison() ? 1 : 0;
                     supportedLowest = Math.min(supportedLowest, hit.rolled().chaos() - 0.6 * (hit.rolled().physical()
                             / 0.4));
                     supportedHighest = Math.max(supportedHighest, hit.rolled().chaos() - 0.6 * (hit.rolled().physical()
@@ -1213,7 +1213,7 @@ public final class Spec102ShadowPlayable {
                 zone.getCombat().forcePoisonRolls(null);
                 sheetsBefore = ActorSprite.countSheets(true) + ActorSprite.countSheets(false);
                 shadowSheetsBefore = shadowSheetsLoaded();
-                rollsBefore = zone.getCombat().getStrikeRolls();
+                rollsBefore = zone.getCombat().getLog().getStrikeRolls();
                 StringBuilder distances = new StringBuilder();
                 for (Monster drowned : pack) {
                     distances.append(distances.length() == 0 ? "" : ", ").append(Math.round(distance(drowned, player)));
@@ -1232,7 +1232,7 @@ public final class Spec102ShadowPlayable {
             then(1, () -> {
                 ZoneScene zone = zone();
                 pressKey(game, viperKey(), false);
-                note(frameTimeSummary("AC14 " + RUN + " updates, the Shadow using Viper Strike (" + (zone.getCombat().getStrikeRolls()
+                note(frameTimeSummary("AC14 " + RUN + " updates, the Shadow using Viper Strike (" + (zone.getCombat().getLog().getStrikeRolls()
                         - rollsBefore) + " strike hit rolls), five Drowned poisoned", frames));
                 note(frameLimits("AC14", frames));
                 note("AC14 peak poison stacks alive at once on the five: " + mostStacks + " (under 5 x 12 = 60 = "

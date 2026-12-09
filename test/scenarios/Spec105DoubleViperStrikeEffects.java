@@ -179,7 +179,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 zone.getCombat().seedDamageRandom(SEED);
                 player().setManaForTesting(player().getMaximumMana());
                 manaBefore = player().getMana();
-                java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone.getCombat().getLog().getLastUseStrikeUpdates();
                 mark = strikes.isEmpty() ? -1 : strikes.get(0);
                 seen = 0;
                 strikeTicks.clear();
@@ -229,11 +229,11 @@ public final class Spec105DoubleViperStrikeEffects {
             }
             ZoneScene zone = zone();
             SkillEffects effects = zone.getEffects();
-            java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone.getCombat().getLog().getLastUseStrikeUpdates();
             if (!strikes.isEmpty() && strikes.get(0) != mark && strikes.size() > seen) {
                 seen++;
                 strikeTicks.add(ticks);
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 hitTexts.add(struck.isEmpty() || struck.get(0).hit() == null ? "missed"
                         : f("hit %.4f physical", struck.get(0).hit().total()));
                 if (seen == 1) {
@@ -547,7 +547,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 zone.getCombat().seedDamageRandom(SEED);
                 player().setManaForTesting(player().getMaximumMana());
                 manaBefore = player().getMana();
-                java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone.getCombat().getLog().getLastUseStrikeUpdates();
                 mark = strikes.isEmpty() ? -1 : strikes.get(0);
                 hitTick = -1;
                 poisonEndTick = -1;
@@ -591,13 +591,13 @@ public final class Spec105DoubleViperStrikeEffects {
             }
             ZoneScene zone = zone();
             SkillEffects effects = zone.getEffects();
-            java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone.getCombat().getLog().getLastUseStrikeUpdates();
             if (hitTick < 0 && !strikes.isEmpty() && strikes.get(0) != mark) {
                 hitTick = ticks;
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 hitText = struck.isEmpty() || struck.get(0).hit() == null ? "missed"
                         : f("hit %.4f physical + %.4f chaos", struck.get(0).hit().physical(), struck.get(0).hit().chaos());
-                poisoned = !struck.isEmpty() && zone.getCombat().didLastHitPoison();
+                poisoned = !struck.isEmpty() && zone.getCombat().getLog().didLastHitPoison();
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
                 if (run != 3) {
                     ParticlePlayer.Play play = effects.getLastViperHit();
@@ -848,7 +848,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 over = 0;
                 aimed = 0;
                 lastMade = ParticlePlayer.getImagesMade();
-                rollsBefore = zone().getCombat().getStrikeRolls();
+                rollsBefore = zone().getCombat().getLog().getStrikeRolls();
             });
             for (int update = 0; update < RUN; update++) {
                 int at = update;
@@ -861,7 +861,7 @@ public final class Spec105DoubleViperStrikeEffects {
                     madeAfterFirst += made.get(i);
                 }
                 SkillEffects effects = zone().getEffects();
-                note(frameTimeSummary("AC10 " + label + " on ten Drowned (" + (zone().getCombat().getStrikeRolls() - rollsBefore)
+                note(frameTimeSummary("AC10 " + label + " on ten Drowned (" + (zone().getCombat().getLog().getStrikeRolls() - rollsBefore)
                         + " strike hit rolls, " + (duelist ? effects.getDoublesStarted() + " Double Strike plays"
                         : effects.getViperHitsStarted() + " Viper Strike hits, " + effects.getViperOrbsStarted()
                         + " orbs, " + effects.getViperOrbEndsStarted() + " orb ends") + " since the zone began)", measured));

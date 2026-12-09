@@ -3336,8 +3336,6 @@ public class ZoneScene extends Scene {
         canvas.drawString(x, y, text, Color.WHITE);
     }
 
-    // The player's fighting in a zone: using skills and attacks, what their hits do to the monsters, charges, leaps, totems and thrown weapons.\nIt works on its zone's actors (the player, the monsters, the effects), which stay with the ZoneScene (PlayerCombat).
-
     public PlayerCombat getCombat() {
         return combat;
     }

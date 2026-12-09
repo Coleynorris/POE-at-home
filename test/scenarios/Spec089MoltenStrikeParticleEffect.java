@@ -140,7 +140,7 @@ public final class Spec089MoltenStrikeParticleEffect {
             then(1, () -> {
                 watching = false;
                 SkillEffects effects = zone.getEffects();
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLastMagmaBalls();
+                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
                 StringBuilder points = new StringBuilder();
                 double ballDamage = 0;
                 for (SkillEffects.MagmaBall ball : balls) {
@@ -155,7 +155,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                 note(f("AC6 run %d use %d: strike hit %b, balls %d, landing points%s; ball hits rolled %.3f (before "
                                 + "defences); the Drowned lost %.4f life, now %.4f; after the last effect ended: live "
                                 + "Molten Strike particles %d, trail points %d, plays %d: 0 = %b", run, use,
-                        zone.getCombat().didLastStrikeLand(), balls.size(), points, ballDamage, lost, drowned.getLife(),
+                        zone.getCombat().getLog().didLastStrikeLand(), balls.size(), points, ballDamage, lost, drowned.getLife(),
                         effects.countMoltenParticles(), effects.countMoltenTrailPoints(), effects.countMoltenPlays(),
                         effects.countMoltenParticles() == 0 && effects.countMoltenTrailPoints() == 0));
             });
@@ -169,7 +169,7 @@ public final class Spec089MoltenStrikeParticleEffect {
             }
             SkillEffects effects = zone.getEffects();
             if (watched == null && zone.getCombat().countMagmaBallsInFlight() > 0) {
-                watched = zone.getCombat().getLastMagmaBalls();
+                watched = zone.getCombat().getLog().getLastMagmaBalls();
             }
             if (run == 2) {
                 if (watched != null && !watched.isEmpty() && watched.get(0).progress() >= 0.5

@@ -730,14 +730,14 @@ public final class Spec104ScionPlayable {
             }
             ZoneScene zone = zone();
             Player player = player();
-            if (zone.getCombat().getBurstsTriggered() != burstsSeen) {
-                burstsSeen = zone.getCombat().getBurstsTriggered();
+            if (zone.getCombat().getLog().getBurstsTriggered() != burstsSeen) {
+                burstsSeen = zone.getCombat().getLog().getBurstsTriggered();
                 if (burstShotTick == -1) {
                     burstShotTick = ticks + 3;
                 }
             }
             if (ticks == burstShotTick) {
-                PlayerCombat.Burst burst = zone.getCombat().getLastBurst();
+                PlayerCombat.Burst burst = zone.getCombat().getLog().getLastBurst();
                 FrameCapture.request("g13_burst");
                 note(f("AC9 shot g13_burst: 3 updates after a burst, burst effects playing %d; the burst centred on the "
                                 + "Drowned hit (at %.0f, %.0f), element %s (colour %s), radius %.0f px; monsters it hit %d, "
@@ -746,7 +746,7 @@ public final class Spec104ScionPlayable {
                         burst.hit().size(), burst.rolled()));
                 burstShotTick = -2;
             }
-            if (followed == null && tracking && zone.getCombat().getThrowsMade() > throwsBefore) {
+            if (followed == null && tracking && zone.getCombat().getLog().getThrowsMade() > throwsBefore) {
                 java.util.List<SpectralThrow> flying = zone.getCombat().getThrownWeapons();
                 followed = flying.get(flying.size() - 1);
                 throwFromX = player.getFeetX();
@@ -779,7 +779,7 @@ public final class Spec104ScionPlayable {
             lastMana = player.getMana();
             if (attackStart >= 0 && attackEnd < 0 && player.getState() != Creature.State.ATTACK) {
                 attackEnd = ticks;
-                throwsAtEnd = zone.getCombat().getThrowsMade();
+                throwsAtEnd = zone.getCombat().getLog().getThrowsMade();
             }
         }
 
@@ -823,14 +823,14 @@ public final class Spec104ScionPlayable {
                 target = drownedAt(angle, 200, 4101);
                 zone().getCombat().readyPrismaticBurst();
                 burstShotTick = -1;
-                burstsSeen = zone().getCombat().getBurstsTriggered();
+                burstsSeen = zone().getCombat().getLog().getBurstsTriggered();
             });
             use(null, "with Prismatic Burst", 6.5);
             thenWhen(() -> returnedTick >= 0 && burstShotTick == -2, 2, () -> note(f("AC9 bursts triggered by that use "
                             + "%d (a throw hits the Drowned out and back; the second hit came %.0f ms after the first, inside "
                             + "the 800 ms cooldown: held back %d); mana spent by the use %.3f = the throw's shown cost (the "
-                            + "burst costs none) = %b", zone().getCombat().getBurstsTriggered() - triggeredMark,
-                    hitGapMillis(target), zone().getCombat().getBurstsOnCooldown() - cooldownMark, manaSpent,
+                            + "burst costs none) = %b", zone().getCombat().getLog().getBurstsTriggered() - triggeredMark,
+                    hitGapMillis(target), zone().getCombat().getLog().getBurstsOnCooldown() - cooldownMark, manaSpent,
                     Math.abs(manaSpent - 7) < 0.01)));
             then(1, this::simulatedHits);
             then(1, this::simulatedBursts);
@@ -871,7 +871,7 @@ public final class Spec104ScionPlayable {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                throwsBefore = zone().getCombat().getThrowsMade();
+                throwsBefore = zone().getCombat().getLog().getThrowsMade();
                 lifeBefore = target.getLife();
                 pressKey(game, throwKey(), true);
             });
@@ -891,8 +891,8 @@ public final class Spec104ScionPlayable {
                                 + "thrown %d (none = %b), in the air %d; the Drowned's life %.1f -> %.1f; attacking = %b",
                         shot ? "shot g13_throw_unarmed: " : "", label, player.getWeaponClass(), distance(target, player),
                         line, GemType.REQUIRES_SPECTRAL_THROW_WEAPON, GemType.REQUIRES_SPECTRAL_THROW_WEAPON.equals(line),
-                        mana[0], player.getMana(), mana[0] == player.getMana(), zone.getCombat().getThrowsMade() - throwsBefore,
-                        zone.getCombat().getThrowsMade() == throwsBefore, zone.getCombat().getThrownWeapons().size(), lifeBefore, target.getLife(),
+                        mana[0], player.getMana(), mana[0] == player.getMana(), zone.getCombat().getLog().getThrowsMade() - throwsBefore,
+                        zone.getCombat().getLog().getThrowsMade() == throwsBefore, zone.getCombat().getThrownWeapons().size(), lifeBefore, target.getLife(),
                         player.getState() == Creature.State.ATTACK));
                 if (shot) {
                     note("AC7 Spectral Throw allows One Hand Sword = " + GemType.SPECTRAL_THROW.allowsWeaponClass(
@@ -927,9 +927,9 @@ public final class Spec104ScionPlayable {
                 returnedTick = -1;
                 followed = null;
                 shotName = shot;
-                throwsBefore = zone.getCombat().getThrowsMade();
-                triggeredMark = zone.getCombat().getBurstsTriggered();
-                cooldownMark = zone.getCombat().getBurstsOnCooldown();
+                throwsBefore = zone.getCombat().getLog().getThrowsMade();
+                triggeredMark = zone.getCombat().getLog().getBurstsTriggered();
+                cooldownMark = zone.getCombat().getLog().getBurstsOnCooldown();
                 tracking = true;
                 pressKey(game, throwKey(), true);
             });
@@ -971,7 +971,7 @@ public final class Spec104ScionPlayable {
         // The milliseconds between the first two rolls on a monster in the log (-1: fewer than two).
         private double hitGapMillis(Monster monster) {
             java.util.List<Integer> updates = new java.util.ArrayList<>();
-            for (PlayerCombat.ThrowHit hit : zone().getCombat().getThrowHits()) {
+            for (PlayerCombat.ThrowHit hit : zone().getCombat().getLog().getThrowHits()) {
                 if (hit.monster() == monster) {
                     updates.add(hit.update());
                 }
@@ -981,7 +981,7 @@ public final class Spec104ScionPlayable {
 
         private java.util.List<String> rollsOn(Monster monster) {
             java.util.List<String> rolls = new java.util.ArrayList<>();
-            for (PlayerCombat.ThrowHit hit : zone().getCombat().getThrowHits()) {
+            for (PlayerCombat.ThrowHit hit : zone().getCombat().getLog().getThrowHits()) {
                 if (hit.monster() == monster) {
                     rolls.add(f("throw %d, zone update %d, flight update %d, %s, %s", hit.throwId(), hit.update(),
                             hit.age(), hit.returning() ? "on the way back" : "on the way out",
@@ -997,7 +997,7 @@ public final class Spec104ScionPlayable {
                 java.util.List<String> rolls = rollsOn(target);
                 int out = 0;
                 int back = 0;
-                for (PlayerCombat.ThrowHit hit : zone().getCombat().getThrowHits()) {
+                for (PlayerCombat.ThrowHit hit : zone().getCombat().getLog().getThrowHits()) {
                     if (hit.monster() == target && hit.hit() != null) {
                         out += hit.returning() ? 0 : 1;
                         back += hit.returning() ? 1 : 0;
@@ -1025,7 +1025,7 @@ public final class Spec104ScionPlayable {
             then(1, () -> {
                 boolean first = false;
                 boolean second = false;
-                for (PlayerCombat.ThrowHit hit : zone().getCombat().getThrowHits()) {
+                for (PlayerCombat.ThrowHit hit : zone().getCombat().getLog().getThrowHits()) {
                     first |= hit.monster() == pair[0] && !hit.returning() && hit.hit() != null;
                     second |= hit.monster() == pair[1] && !hit.returning() && hit.hit() != null;
                 }
@@ -1043,7 +1043,7 @@ public final class Spec104ScionPlayable {
             use(null, "at a Drowned beside the turning point (500 px)", 5);
             then(1, () -> {
                 java.util.List<Integer> updates = new java.util.ArrayList<>();
-                for (PlayerCombat.ThrowHit hit : zone().getCombat().getThrowHits()) {
+                for (PlayerCombat.ThrowHit hit : zone().getCombat().getLog().getThrowHits()) {
                     if (hit.monster() == target) {
                         updates.add(hit.update());
                     }
@@ -1079,7 +1079,7 @@ public final class Spec104ScionPlayable {
                 zone.getCombat().forceAttackRolls(false);
             });
             then(6, () -> pressKey(game, throwKey(), false));
-            thenWhen(() -> !zone().getCombat().getThrowHits().isEmpty(), 1, () -> {
+            thenWhen(() -> !zone().getCombat().getLog().getThrowHits().isEmpty(), 1, () -> {
                 ZoneScene zone = zone();
                 java.util.List<SpectralThrow> flying = zone.getCombat().getThrownWeapons();
                 note(f("AC8 a miss (every hit roll forced to miss): rolls %s; the Drowned's life %.1f -> %.1f (no "
@@ -1090,7 +1090,7 @@ public final class Spec104ScionPlayable {
             });
             thenWhen(() -> zone().getCombat().getThrownWeapons().isEmpty(), 1, () -> {
                 zone().getCombat().forceAttackRolls(null);
-                java.util.List<int[]> back = zone().getCombat().getThrowsReturned();
+                java.util.List<int[]> back = zone().getCombat().getLog().getThrowsReturned();
                 note("AC8 after the miss the weapon came back: returned " + back.size() + " (flight "
                         + (back.isEmpty() ? "-" : back.get(back.size() - 1)[1] + " updates") + ")");
             });
@@ -1107,7 +1107,7 @@ public final class Spec104ScionPlayable {
             SkillStats plain = plainThrow();
             zone.getCombat().seedDamageRandom(100);
             zone.getCombat().forceAttackRolls(true);
-            int burstsBefore = zone.getCombat().getBurstsTriggered();
+            int burstsBefore = zone.getCombat().getLog().getBurstsTriggered();
             double lowest = Double.MAX_VALUE;
             double highest = 0;
             boolean armour = true;
@@ -1137,7 +1137,7 @@ public final class Spec104ScionPlayable {
                     factor, more, 4 * factor * more, 9 * factor * more, plain.minPhysical, plain.maxPhysical,
                     Math.abs(plain.minPhysical - 4 * factor * more) < 1e-9 && Math.abs(plain.maxPhysical - 9 * factor * more)
                             < 1e-9, Math.abs(lowest - 4) < 0.05 && Math.abs(highest - 9) < 0.05,
-                    zone.getCombat().getBurstsTriggered() - burstsBefore, zone.getCombat().getBurstsTriggered() == burstsBefore));
+                    zone.getCombat().getLog().getBurstsTriggered() - burstsBefore, zone.getCombat().getLog().getBurstsTriggered() == burstsBefore));
             note("AC8 armour: the life each hit took equals its physical damage after the Drowned's armour "
                     + "(Monster.physicalAfterDefences) = " + armour + "; first hits " + examples);
             zone.getInstance().removeMonstersNowIf(monster -> monster == dummy);
@@ -1206,7 +1206,7 @@ public final class Spec104ScionPlayable {
                 for (int i = 0; i < PER_ELEMENT; i++) {
                     zone.getCombat().readyPrismaticBurst();
                     zone.getCombat().throwHitOnce(dummy, supported);
-                    PlayerCombat.Burst burst = zone.getCombat().getLastBurst();
+                    PlayerCombat.Burst burst = zone.getCombat().getLog().getLastBurst();
                     Damage rolled = burst.rolled().get(0);
                     double amount = element == PrismaticBurst.Element.FIRE ? rolled.fire()
                             : element == PrismaticBurst.Element.COLD ? rolled.cold() : rolled.lightning();
@@ -1233,31 +1233,31 @@ public final class Spec104ScionPlayable {
             // A burst never misses: hit rolls forced to miss do not touch it (the burst has no roll); a hit forced to
             // land with every later roll forced to miss still bursts.
             zone.getCombat().readyPrismaticBurst();
-            int before = zone.getCombat().getBurstsTriggered();
+            int before = zone.getCombat().getLog().getBurstsTriggered();
             zone.getCombat().throwHitOnce(dummy, supported);
             zone.getCombat().forceAttackRolls(false);
-            PlayerCombat.Burst landed = zone.getCombat().getLastBurst();
+            PlayerCombat.Burst landed = zone.getCombat().getLog().getLastBurst();
             note(f("AC9 a burst with the player's attack rolls forced to miss right after its trigger: it hit %d monster(s) "
                             + "(a spell, no accuracy roll: never misses = %b)", landed.hit().size(),
-                    zone.getCombat().getBurstsTriggered() - before == 1 && !landed.hit().isEmpty()));
+                    zone.getCombat().getLog().getBurstsTriggered() - before == 1 && !landed.hit().isEmpty()));
             zone.getCombat().readyPrismaticBurst();
-            int beforeMiss = zone.getCombat().getBurstsTriggered();
+            int beforeMiss = zone.getCombat().getLog().getBurstsTriggered();
             Damage missed = zone.getCombat().throwHitOnce(dummy, supported);
             note(f("AC9 a supported hit roll forced to miss: hit = %s; bursts triggered %d (a miss triggers none = %b)",
-                    missed, zone.getCombat().getBurstsTriggered() - beforeMiss, zone.getCombat().getBurstsTriggered() == beforeMiss));
+                    missed, zone.getCombat().getLog().getBurstsTriggered() - beforeMiss, zone.getCombat().getLog().getBurstsTriggered() == beforeMiss));
             zone.getCombat().forceAttackRolls(null);
             // Two monsters in the area: one hit makes one burst, which hits both, and makes no other.
             Monster beside = drownedAt(angle, 240, 4602);
             zone.getCombat().forceAttackRolls(true);
             zone.getCombat().readyPrismaticBurst();
-            int beforePair = zone.getCombat().getBurstsTriggered();
+            int beforePair = zone.getCombat().getLog().getBurstsTriggered();
             zone.getCombat().throwHitOnce(dummy, supported);
             zone.getCombat().forceAttackRolls(null);
             note(f("AC9 one supported hit with a second Drowned %.0f px from the first (inside the radius): bursts "
                             + "triggered %d (count 1 per hit = %b), monsters the burst hit %d (a burst's hit is not an "
                             + "attack hit and triggers nothing)", Math.hypot(beside.getFeetX() - dummy.getFeetX(),
-                            beside.getFeetY() - dummy.getFeetY()), zone.getCombat().getBurstsTriggered() - beforePair,
-                    zone.getCombat().getBurstsTriggered() - beforePair == 1, zone.getCombat().getLastBurst().hit().size()));
+                            beside.getFeetY() - dummy.getFeetY()), zone.getCombat().getLog().getBurstsTriggered() - beforePair,
+                    zone.getCombat().getLog().getBurstsTriggered() - beforePair == 1, zone.getCombat().getLog().getLastBurst().hit().size()));
             zone.getInstance().removeMonstersNowIf(monster -> monster == dummy || monster == beside);
         }
 
@@ -1271,7 +1271,7 @@ public final class Spec104ScionPlayable {
             for (int i = 0; i < bursts; i++) {
                 zone().getCombat().readyPrismaticBurst();
                 zone().getCombat().throwHitOnce(dummy, supported);
-                counts[zone().getCombat().getLastBurst().element().ordinal()]++;
+                counts[zone().getCombat().getLog().getLastBurst().element().ordinal()]++;
             }
             return counts;
         }
@@ -1288,33 +1288,33 @@ public final class Spec104ScionPlayable {
                 zone.getCombat().readyPrismaticBurst();
                 player().setManaForTesting(player().getMaximumMana() / 2);
                 mana[0] = player().getMana();
-                triggeredMark = zone.getCombat().getBurstsTriggered();
+                triggeredMark = zone.getCombat().getLog().getBurstsTriggered();
                 zone.getCombat().throwHitOnce(dummy[0], socketedThrow());
                 burstMillis = zone.getCombat().getLastBurstMillis();
                 mana[1] = player().getMana();
                 note(f("AC9 a supported hit at zone time %.1f ms: bursts %d; mana before %.3f, after %.3f (a triggered "
                                 + "spell costs no mana: equal = %b)", zone.getCombat().getZoneMillis(),
-                        zone.getCombat().getBurstsTriggered() - triggeredMark, mana[0], mana[1], mana[0] == mana[1]));
+                        zone.getCombat().getLog().getBurstsTriggered() - triggeredMark, mana[0], mana[1], mana[0] == mana[1]));
             });
             then(36, () -> {
                 ZoneScene zone = zone();
-                int before = zone.getCombat().getBurstsTriggered();
-                int held = zone.getCombat().getBurstsOnCooldown();
+                int before = zone.getCombat().getLog().getBurstsTriggered();
+                int held = zone.getCombat().getLog().getBurstsOnCooldown();
                 zone.getCombat().throwHitOnce(dummy[0], socketedThrow());
                 note(f("AC9 a second hit at %.1f ms, %.1f ms after the burst: bursts %d (none = %b), held back by the "
                                 + "cooldown %d", zone.getCombat().getZoneMillis(), zone.getCombat().getZoneMillis() - burstMillis,
-                        zone.getCombat().getBurstsTriggered() - before, zone.getCombat().getBurstsTriggered() == before,
-                        zone.getCombat().getBurstsOnCooldown() - held));
+                        zone.getCombat().getLog().getBurstsTriggered() - before, zone.getCombat().getLog().getBurstsTriggered() == before,
+                        zone.getCombat().getLog().getBurstsOnCooldown() - held));
             });
             then(1, () -> {
                 ZoneScene zone = zone();
-                int before = zone.getCombat().getBurstsTriggered();
+                int before = zone.getCombat().getLog().getBurstsTriggered();
                 zone.getCombat().throwHitOnce(dummy[0], socketedThrow());
                 zone.getCombat().forceAttackRolls(null);
                 note(f("AC9 a third hit at %.1f ms, %.1f ms after the first burst: bursts %d (one = %b; cooldown %d ms, "
                                 + "stored uses %d, T:grantedeffectsperlevel r76188)", zone.getCombat().getZoneMillis(),
-                        zone.getCombat().getZoneMillis() - burstMillis, zone.getCombat().getBurstsTriggered() - before,
-                        zone.getCombat().getBurstsTriggered() - before == 1,
+                        zone.getCombat().getZoneMillis() - burstMillis, zone.getCombat().getLog().getBurstsTriggered() - before,
+                        zone.getCombat().getLog().getBurstsTriggered() - before == 1,
                         GemLevels.burst(GemType.PRISMATIC_BURST, 1).cooldownMillis(),
                         GemLevels.burst(GemType.PRISMATIC_BURST, 1).storedUses()));
                 zone.getInstance().removeMonstersNowIf(monster -> monster == dummy[0]);
@@ -1387,8 +1387,8 @@ public final class Spec104ScionPlayable {
                 zone.getCombat().resetThrowAndBurstLogs();
                 sheetsBefore = ActorSprite.countSheets(true) + ActorSprite.countSheets(false);
                 scionSheetsBefore = scionSheetsLoaded();
-                throwsBefore = zone.getCombat().getThrowsMade();
-                burstsBefore = zone.getCombat().getBurstsTriggered();
+                throwsBefore = zone.getCombat().getLog().getThrowsMade();
+                burstsBefore = zone.getCombat().getLog().getBurstsTriggered();
                 StringBuilder distances = new StringBuilder();
                 for (Monster drowned : pack) {
                     distances.append(distances.length() == 0 ? "" : ", ").append(Math.round(distance(drowned, player)));
@@ -1406,14 +1406,14 @@ public final class Spec104ScionPlayable {
             then(1, () -> {
                 ZoneScene zone = zone();
                 pressKey(game, throwKey(), false);
-                note(frameTimeSummary("AC14 " + RUN + " updates, the Scion using Spectral Throw (" + (zone.getCombat().getThrowsMade()
-                        - throwsBefore) + " weapons thrown, " + zone.getCombat().getThrowHits().size() + " hit rolls, "
-                        + (zone.getCombat().getBurstsTriggered() - burstsBefore) + " bursts)", frames));
+                note(frameTimeSummary("AC14 " + RUN + " updates, the Scion using Spectral Throw (" + (zone.getCombat().getLog().getThrowsMade()
+                        - throwsBefore) + " weapons thrown, " + zone.getCombat().getLog().getThrowHits().size() + " hit rolls, "
+                        + (zone.getCombat().getLog().getBurstsTriggered() - burstsBefore) + " bursts)", frames));
                 note(frameLimits("AC14", frames));
-                note("AC14 peak thrown weapons in the air at once: " + zone.getCombat().getPeakThrown() + " (2 or below = "
-                        + (zone.getCombat().getPeakThrown() <= 2) + ", never above 4 = " + (zone.getCombat().getPeakThrown() <= 4)
-                        + "); peak burst effects at once " + zone.getCombat().getPeakBurstPlays() + " (under 10 = "
-                        + (zone.getCombat().getPeakBurstPlays() < 10) + ")");
+                note("AC14 peak thrown weapons in the air at once: " + zone.getCombat().getLog().getPeakThrown() + " (2 or below = "
+                        + (zone.getCombat().getLog().getPeakThrown() <= 2) + ", never above 4 = " + (zone.getCombat().getLog().getPeakThrown() <= 4)
+                        + "); peak burst effects at once " + zone.getCombat().getLog().getPeakBurstPlays() + " (under 10 = "
+                        + (zone.getCombat().getLog().getPeakBurstPlays() < 10) + ")");
                 int sheetsAfter = ActorSprite.countSheets(true) + ActorSprite.countSheets(false);
                 note("AC14 sheets in memory: before " + sheetsBefore + ", after " + sheetsAfter + " (equal = "
                         + (sheetsBefore == sheetsAfter) + "); the Scion's six loaded before " + scionSheetsBefore

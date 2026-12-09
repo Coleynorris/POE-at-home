@@ -584,7 +584,7 @@ public final class Spec111IgnitedAilmentEffect {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
                 ignitingHit(replaced, arrow());
-                boolean took = zone.getCombat().didLastIgniteTake();
+                boolean took = zone.getCombat().getLog().didLastIgniteTake();
                 note(f("AC6 a stronger ignite replacing one: Burning Arrow's hit x 0.3 ignited a Drowned (%.4f/s), 500 ms "
                                 + "later a full hit: took = %b, now %.4f/s (stronger = %b), %.2f s left (renewed to 4 = %b)",
                         weakPerSecond, took, replaced.getIgniteBasePerSecond(),

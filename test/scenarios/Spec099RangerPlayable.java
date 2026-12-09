@@ -364,7 +364,7 @@ public final class Spec099RangerPlayable {
                 note(String.format(java.util.Locale.ROOT, "Burning Arrow's key (%s) pressed: mana %.1f -> %.1f (spec 100 "
                                 + "built the shot: its cost is spent), arrows launched %d",
                         player.getSkillBar().getKeyName(slotOf(GemType.BURNING_ARROW)), targetLife[0], player.getMana(),
-                        zone().getCombat().getArrowsLaunched()));
+                        zone().getCombat().getLog().getArrowsLaunched()));
                 zone().getCharacterPanel().toggle();
                 zone().getJournalPanel().toggle();
             });

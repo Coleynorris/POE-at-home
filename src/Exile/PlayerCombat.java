@@ -15,7 +15,9 @@ import java.util.Set;
 // The player's fighting in a zone: using skills and attacks, what their hits do to the monsters, charges, leaps, totems and thrown weapons.
 // It works on its zone's actors (the player, the monsters, the effects), which stay with the ZoneScene.
 public final class PlayerCombat {
-    private final ZoneScene zone;
+    final ZoneScene zone;
+    // What happened in the fights (counters, last results): written here, read by the scenarios.
+    final CombatLog log = new CombatLog();
 
     PlayerCombat(ZoneScene zone) {
         this.zone = zone;
@@ -77,28 +79,8 @@ public final class PlayerCombat {
     long dropRollNanos;
     // Test hook: replaces the chance roll of a kill's last drop (0: it drops, 1: it doesn't), or null.
     Double forcedDropRoll;
-    // The items the last kill dropped, for capture scenarios.
-    List<Item> lastDrops = List.of();
-    // Plain swings started (Space, a click on a monster, Shift + click), for capture scenarios.
-    int swingCount;
-    // Their blows that came down (at HIT_MOMENT of the swing), for capture scenarios.
-    int plainBlows;
-    // Skill and attack uses refused because the zone is a town, for capture scenarios.
-    int refusedInTown;
-    // Updates in which a skill key was pressed for a switched-off gem (capture scenarios), and
-    // whether the last such press was already logged.
-    int refusedDisabled;
     boolean lastUseRefusedDisabled;
-    // Burning Arrow (spec 100): arrows launched, and arrow hits rolled against a monster's evasion that hit or
-    // missed (a missed arrow flies on), since the zone was made.
-    int arrowsLaunched;
-    int arrowHits;
-    int arrowMisses;
-    // Updates in which a skill key was pressed while its cooldown ran, whether the last press was
-    // already logged, and the instant skills used (capture scenarios).
-    int refusedOnCooldown;
     boolean lastUseOnCooldown;
-    int usedInstant;
     boolean attackWasPressed;
 
     // The skill being used (null: the plain Space attack) and its numbers for this use.
@@ -112,31 +94,16 @@ public final class PlayerCombat {
             * ZoneScene.UPDATES_PER_SECOND / 1000);
     int strikesLeft;
     int nextStrikeIn;
-    final List<Integer> lastUseStrikeUpdates = new java.util.ArrayList<>();
-    int strikeRolls;
     // Test hooks (see forceAttackRolls, didLastStrikeLand).
     Boolean forcedAttackRoll;
-    // Test hooks (see getHitsLanded, forceCriticalStrikes).
-    int hitsLanded;
-    int attacksMissed;
     boolean forcedCritical;
-    boolean lastStrikeLanded;
-    boolean lastUseFortified;
     // Decoy Totem: where the totem of the cast going on goes, the last one put down, how many
     // were, and whether the last use was refused for its spot (with this line).
     public static final String NO_ROOM_FOR_TOTEM = "Cannot place a totem there";
     double totemX;
     double totemY;
-    Totem lastTotem;
-    int totemsPlaced;
-    boolean lastTotemRefused;
     // Flamewood: the last Avenging Flames launched in this zone (test hook; one per second at most per totem).
     final List<SkillEffects.AvengingFlame> avengingFlames = new java.util.ArrayList<>();
-    // Warcries: what the last one did at the end of its cast (a test hook), how many ended, and the old
-    // ring's colours (warm for Enduring Cry, red for Intimidating Cry: a guess), drawn only when the game's
-    // cast effect (WarcryArt) is switched off.
-    Player.WarcryUse lastWarcry;
-    int warcriesCast;
     static final Color ENDURING_RING = new Color(255, 190, 90);
     static final Color INTIMIDATING_RING = new Color(225, 45, 35);
     // Shield Charge: the skill and numbers of the charge going on, its report (also the last one's,
@@ -145,7 +112,6 @@ public final class PlayerCombat {
     public static final String CHARGE_TOO_SHORT = "Too close to charge";
     Skill chargeSkill;
     SkillStats chargeStats;
-    int chargesRefusedShort;
     // A side to push a monster standing right on the charge's line to (it changes each time).
     int pushSide = 1;
     // Leap Slam: the skill and numbers of the jump going on, its report (also the last one's, a test
@@ -159,61 +125,23 @@ public final class PlayerCombat {
     ParticlePlayer.Play leapTakeoff;
     // The charge's dash effect, moved with the feet and stopped when the charge ends; the look only.
     ParticlePlayer.Play chargeDashPlay;
-    int leapsRefused;
-    List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
-    List<SkillEffects.Wave> lastWaves = List.of();
-    boolean lastUseNeededShield;
-    boolean lastUseRefusedWeapon;
-    // Ground Slam's last use: each monster in its wedge, how far it stood, the hit before and
-    // after the close-target multiplier (null: the attack missed). Test hook.
-    List<Slammed> lastSlammed = List.of();
     // Test hooks (see forceBleedRolls, getLastStruck, hitOnce).
     Boolean forcedBleedRoll;
-    boolean lastHitBled;
     Boolean forcedPoisonRoll;
-    boolean lastHitPoisoned;
     // The same for the ignite roll (forceIgniteRolls); whether the last hit's roll ignited, and whether that
     // ignite took (a weaker one than the burning ignite is ignored).
     Boolean forcedIgniteRoll;
-    boolean lastHitIgnited;
-    boolean lastIgniteTook;
-    java.util.List<Struck> lastStruck = List.of();
-    int armamentsMade;
-    int peakArmaments;
-    int armamentAttacks;
-    int armamentMisses;
-    Damage lastArmamentHit;
-    // Hallow Support: the extra fire the last hit gained by using up a Hallowing Flame (0: none), the flames
-    // inflicted and used up since the zone began, and the most monsters carrying one at once.
-    double lastHallowExtraFire;
-    int flamesInflicted;
-    int flamesConsumed;
-    int peakFlamed;
-    int throwsMade;
-    int peakThrown;
-    final java.util.List<ThrowHit> throwHits = new java.util.ArrayList<>();
-    final java.util.List<int[]> throwsReturned = new java.util.ArrayList<>();
     // Prismatic Burst Support (spec 104): when its spell was last triggered (zone time, ms; it waits out its cooldown
     // after that; its look is the game's effect, SkillEffects.addPrismaticBurst), and test hooks: the bursts triggered
     // and those its cooldown held back, the most burst plays at once, the last burst, and a forced element (null:
     // chosen at random by the attributes).
     double lastBurstMillis = Double.NEGATIVE_INFINITY;
-    int burstsTriggered;
-    int burstsOnCooldown;
-    int peakBurstPlays;
-    Burst lastBurst;
     PrismaticBurst.Element forcedBurstElement;
-    // Melee Splash: the monsters the last strike use splashed (test hook), and Lifetap: the uses
-    // refused because the life was not above the cost, with the line that says why.
-    java.util.List<Splashed> lastSplashed = List.of();
     public static final String NOT_ENOUGH_LIFE = "Not enough life";
-    int refusedNoLife;
     // An aura (Vitality): the skill bar slot whose key switched it and is still held (-1: none): a
     // held key does not switch it again (T:activeskills r241 InstantNoRepeatWhenHeld); the switches
     // refused for want of mana (Player.NOT_ENOUGH_MANA shows) and the switches made (test hooks).
     int heldAuraSlot = -1;
-    int auraRefusedNoMana;
-    int auraSwitches;
     // A bleeding monster near the screen lets a drop of blood fall about once in this many updates.
     static final int DRIP_EVERY = 5;
 
@@ -229,7 +157,7 @@ public final class PlayerCombat {
         boolean free = zone.player.canAct() && !zone.isCastingPortal();
         if (attackPressed && !attackWasPressed && free) {
             if (zone.area.isTown()) {
-                refusedInTown++;
+                log.refusedInTown++;
             } else {
                 aim();
                 swing();
@@ -262,11 +190,11 @@ public final class PlayerCombat {
                 SoundEffects.fire("swing");
             }
             if (pendingSkill == null) {
-                plainBlows++;
+                log.plainBlows++;
                 hitMonsters();
             } else {
-                lastUseStrikeUpdates.clear();
-                lastUseStrikeUpdates.add(zone.updateCount);
+                log.lastUseStrikeUpdates.clear();
+                log.lastUseStrikeUpdates.add(zone.updateCount);
                 release(pendingSkill, pendingStats);
                 // Double Strike: its other hit follows on the same swing (updateFollowingStrikes).
                 strikesLeft = pendingStats.additionalHits;
@@ -294,20 +222,9 @@ public final class PlayerCombat {
         }
         strikesLeft--;
         nextStrikeIn = STRIKE_GAP_UPDATES;
-        lastUseStrikeUpdates.add(zone.updateCount);
+        log.lastUseStrikeUpdates.add(zone.updateCount);
         SoundEffects.fire("swing");
         release(pendingSkill, pendingStats);
-    }
-
-    // Test hooks: the update of each strike of the last strike use with more than one hit (Double Strike), the
-    // strikes' hit rolls (a monster in reach, landed or missed) since the scene began, and the gap between two
-    // strikes in updates.
-    public List<Integer> getLastUseStrikeUpdates() {
-        return lastUseStrikeUpdates;
-    }
-
-    public int getStrikeRolls() {
-        return strikeRolls;
     }
 
     public static int strikeGapUpdates() {
@@ -331,7 +248,7 @@ public final class PlayerCombat {
             double before = monster.getLife();
             Damage rolled = stats.rollHit(zone.damageRandom);
             hitMonster(monster, rolled, stats);
-            result.add(new StrikeHit(rolled, before - monster.getLife(), lastHitBled));
+            result.add(new StrikeHit(rolled, before - monster.getLife(), log.lastHitBled));
             afterStrikeHit(monster, stats);
         }
         return result;
@@ -366,17 +283,17 @@ public final class PlayerCombat {
             return;
         }
         if (pendingSkill.getType().isWarcry()) {
-            lastWarcry = zone.player.applyWarcry(pendingSkill.getGem(), zone.instance.getMonsters());
-            warcriesCast++;
+            log.lastWarcry = zone.player.applyWarcry(pendingSkill.getGem(), zone.instance.getMonsters());
+            log.warcriesCast++;
             // The game's cast effect at the feet (spec 092), or the old ring when it is off; the look only.
             zone.effects.addWarcryCast(pendingSkill.getType(), zone.player.getFeetX(), zone.player.getFeetY(), Warcry.RADIUS,
                     pendingSkill.getType() == GemType.INTIMIDATING_CRY ? INTIMIDATING_RING : ENDURING_RING);
         } else {
-            lastTotem = zone.player.placeTotem(pendingSkill.getGem(), totemX, totemY);
-            totemsPlaced++;
+            log.lastTotem = zone.player.placeTotem(pendingSkill.getGem(), totemX, totemY);
+            log.totemsPlaced++;
             // With Flamewood linked when the cast started, the totem answers enemy hits with Avenging Flame.
             if (pendingStats != null && pendingStats.flamewoodLevel > 0) {
-                lastTotem.makeFlamewood(pendingStats.flamewoodLevel, this::launchAvengingFlame);
+                log.lastTotem.makeFlamewood(pendingStats.flamewoodLevel, this::launchAvengingFlame);
             }
         }
     }
@@ -407,16 +324,6 @@ public final class PlayerCombat {
         return zone.effects.countFlames();
     }
 
-    // Test hooks: what the last warcry did at the end of its cast (null before the first), and how
-    // many warcry casts have ended.
-    public Player.WarcryUse getLastWarcry() {
-        return lastWarcry;
-    }
-
-    public int getWarcriesCast() {
-        return warcriesCast;
-    }
-
     // Where a use of a totem skill now would put the totem: the cursor, or the point at the
     // placement range on the line to it; null if that point is not open ground (rock, deep water,
     // a standing object). The game walks the player into range first (reference F7): here the
@@ -429,16 +336,6 @@ public final class PlayerCombat {
         double x = zone.player.getFeetX() + dx * scale;
         double y = zone.player.getFeetY() + dy * scale;
         return zone.isOpenGround(x, y) ? new double[]{x, y} : null;
-    }
-
-    // Test hooks: the last totem put down, how many were, and whether the last totem use was
-    // refused for its spot.
-    public Totem getLastTotem() {
-        return lastTotem;
-    }
-
-    public int getTotemsPlaced() {
-        return totemsPlaced;
     }
 
     public int getTotemsDrawn() {
@@ -454,10 +351,6 @@ public final class PlayerCombat {
             }
         }
         return live;
-    }
-
-    public boolean wasLastTotemRefused() {
-        return lastTotemRefused;
     }
 
     void aim() {
@@ -478,7 +371,7 @@ public final class PlayerCombat {
         pendingSkill = null;
         blowLanded = false;
         strikesLeft = 0;
-        swingCount++;
+        log.swingCount++;
     }
 
     // The left button as the attack button. A target from a click: walk until its feet are
@@ -508,7 +401,7 @@ public final class PlayerCombat {
                 zone.hasTarget = false;
                 zone.route = null;
                 if (zone.player.canAct() && zone.area.isTown()) {
-                    refusedInTown++;
+                    log.refusedInTown++;
                 } else if (zone.player.canAct()) {
                     zone.aimX = dx;
                     zone.aimY = dy;
@@ -529,7 +422,7 @@ public final class PlayerCombat {
             zone.route = null;
             zone.pickingUp = null;
             if (zone.player.canAct() && zone.inventoryPanel.getHeld() == null && zone.area.isTown()) {
-                refusedInTown++;
+                log.refusedInTown++;
             } else if (zone.player.canAct() && zone.inventoryPanel.getHeld() == null) {
                 zone.aimX = zone.camera.toWorldX(zone.mouse.getX()) - zone.player.getFeetX();
                 zone.aimY = zone.camera.toWorldY(zone.mouse.getY()) - zone.player.getFeetY();
@@ -537,58 +430,6 @@ public final class PlayerCombat {
                 swing();
             }
         }
-    }
-
-    // Plain swings started since the zone was made (capture scenarios count them).
-    public int getSwingCount() {
-        return swingCount;
-    }
-
-    // Blows of plain swings that came down (hit or miss) since the zone was made.
-    public int getPlainBlowCount() {
-        return plainBlows;
-    }
-
-    // Updates in which a skill or attack was asked for in a town and refused (capture scenarios).
-    public int getRefusedInTown() {
-        return refusedInTown;
-    }
-
-    // Updates in which a skill key was pressed but its gem is switched off (requirements).
-    public int getRefusedDisabled() {
-        return refusedDisabled;
-    }
-
-    // Test hooks: Burning Arrow's arrows launched, and the arrow hit rolls that hit and missed.
-    public int getArrowsLaunched() {
-        return arrowsLaunched;
-    }
-
-    public int getArrowHits() {
-        return arrowHits;
-    }
-
-    public int getArrowMisses() {
-        return arrowMisses;
-    }
-
-    // Updates in which a skill key was pressed while that skill's cooldown ran, and the instant
-    // skills used (capture scenarios).
-    public int getRefusedOnCooldown() {
-        return refusedOnCooldown;
-    }
-
-    public int getUsedInstant() {
-        return usedInstant;
-    }
-
-    // Aura switches made from the skill bar, and the ones refused for want of mana (capture scenarios).
-    public int getAuraSwitches() {
-        return auraSwitches;
-    }
-
-    public int getAuraRefusedNoMana() {
-        return auraRefusedNoMana;
     }
 
     // The monster a left click is attacking, or null (capture scenarios).
@@ -615,7 +456,7 @@ public final class PlayerCombat {
             }
             // No skill can be used in a town: nothing is cast and no mana is spent.
             if (zone.area.isTown()) {
-                refusedInTown++;
+                log.refusedInTown++;
                 return;
             }
             // A gem whose requirements are not met is switched off: the key does nothing.
@@ -625,7 +466,7 @@ public final class PlayerCombat {
                             + Requirements.of(skill.getGem()).unmet(zone.player) + " not met)");
                 }
                 lastUseRefusedDisabled = true;
-                refusedDisabled++;
+                log.refusedDisabled++;
                 continue;
             }
             lastUseRefusedDisabled = false;
@@ -634,8 +475,8 @@ public final class PlayerCombat {
             // in the middle of the screen says why.
             String weaponLine = skill.getType().unmetWeaponLine(zone.player);
             if (weaponLine != null) {
-                lastUseNeededShield |= weaponLine.equals(GemType.REQUIRES_SHIELD);
-                lastUseRefusedWeapon |= !weaponLine.equals(GemType.REQUIRES_SHIELD);
+                log.lastUseNeededShield |= weaponLine.equals(GemType.REQUIRES_SHIELD);
+                log.lastUseRefusedWeapon |= !weaponLine.equals(GemType.REQUIRES_SHIELD);
                 zone.closedLine = weaponLine;
                 zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                 continue;
@@ -646,7 +487,7 @@ public final class PlayerCombat {
             if (skill.getType().summonsTotem() && !zone.player.isOnCooldown(skill.getGem())) {
                 spot = totemSpot();
                 if (spot == null) {
-                    lastTotemRefused = true;
+                    log.lastTotemRefused = true;
                     zone.closedLine = NO_ROOM_FOR_TOTEM;
                     zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                     continue;
@@ -662,7 +503,7 @@ public final class PlayerCombat {
             if (skill.getType().isJump()) {
                 landing = leapLanding();
                 if (landing == null) {
-                    leapsRefused++;
+                    log.leapsRefused++;
                     zone.closedLine = NO_LANDING;
                     zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                     continue;
@@ -670,7 +511,7 @@ public final class PlayerCombat {
             } else if (skill.getType().isMovement()) {
                 chargeLength = chargeLength();
                 if (chargeLength <= 0) {
-                    chargesRefusedShort++;
+                    log.chargesRefusedShort++;
                     zone.closedLine = CHARGE_TOO_SHORT;
                     zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                     continue;
@@ -687,7 +528,7 @@ public final class PlayerCombat {
                 System.out.println("Skill: " + skill.getType().getDisplayName() + " not switched on: not enough mana ("
                         + String.format(java.util.Locale.ROOT, "%.1f", zone.player.getMana()) + " of "
                         + skill.getType().getManaReservation(skill.getGem().getGemLevel()) + ")");
-                auraRefusedNoMana++;
+                log.auraRefusedNoMana++;
                 zone.closedLine = Player.NOT_ENOUGH_MANA;
                 zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                 continue;
@@ -700,7 +541,7 @@ public final class PlayerCombat {
                             + " s left)");
                 }
                 lastUseOnCooldown = true;
-                refusedOnCooldown++;
+                log.refusedOnCooldown++;
                 zone.closedLine = Player.ON_COOLDOWN;
                 zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                 continue;
@@ -708,7 +549,7 @@ public final class PlayerCombat {
             lastUseOnCooldown = false;
             if (use == Player.SkillUse.NO_LIFE) {
                 // Lifetap: the life is not above the cost; nothing is spent, no swing, the line says why.
-                refusedNoLife++;
+                log.refusedNoLife++;
                 zone.closedLine = NOT_ENOUGH_LIFE;
                 zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
                 continue;
@@ -721,8 +562,8 @@ public final class PlayerCombat {
             if (skill.getType().isInstant()) {
                 // An instant skill (Steelskin, an aura's switch) has taken effect: no swing, the player
                 // keeps walking.
-                usedInstant++;
-                auraSwitches += aura ? 1 : 0;
+                log.usedInstant++;
+                log.auraSwitches += aura ? 1 : 0;
                 return;
             }
             aim();
@@ -738,7 +579,7 @@ public final class PlayerCombat {
             }
             if (spot != null) {
                 // The cast faces the spot; the totem appears when the cast ends (finishCast).
-                lastTotemRefused = false;
+                log.lastTotemRefused = false;
                 totemX = spot[0];
                 totemY = spot[1];
                 if (Math.hypot(totemX - zone.player.getFeetX(), totemY - zone.player.getFeetY()) >= 1) {
@@ -760,148 +601,12 @@ public final class PlayerCombat {
         }
     }
 
-    // The skill takes effect: a strike hits the nearest monster in front, an area skill
-    // every monster in its wedge, a projectile skill fires its projectiles. A strike is
-    // tested first: Molten Strike's Projectile and Area tags are for its balls, thrown from
-    // the monster its strike hit (none on a miss).
+    // The skill takes effect: what it does is its behaviour's job (SkillBehaviours picks it: a strike,
+    // an area hit, projectiles...).
     void release(Skill skill, SkillStats stats) {
-        double angle = Math.atan2(zone.aimY, zone.aimX);
-        Set<SkillTag> tags = skill.getTags();
-        lastStrikeLanded = false;
-        lastMagmaBalls = List.of();
-        if (stats.shieldWaves) {
-            // Shield Crush: the swipe sends its three waves toward the aim; each hits when it
-            // goes out (SkillEffects.updateWaves, later in this update for the first).
-            lastWaves = zone.effects.sendWaves(zone.player.getFeetX(), zone.player.getFeetY(), angle, stats);
-            zone.hitBarrelsInFront(lastWaves.get(lastWaves.size() - 1).getReach(), zone.aimX, zone.aimY,
-                    stats.rollHit(zone.damageRandom), false);
-        } else if (tags.contains(SkillTag.STRIKE)) {
-            Monster target = strikeTarget();
-            lastStruck = new java.util.ArrayList<>();
-            lastSplashed = new java.util.ArrayList<>();
-            strikeRolls += target != null ? 1 : 0;
-            if (target != null && hits(target, tags)) {
-                lastStrikeLanded = true;
-                // Double Strike's effect against a bleeding monster: bleeding as this strike lands (before its own
-                // bleed roll).
-                boolean bledBefore = target.isBleeding();
-                Damage hit = stats.rollHit(zone.damageRandom);
-                hitMonster(target, hit, stats);
-                lastStruck.add(new Struck(target, hit, false));
-                afterStrikeHit(target, stats);
-                double blow = Math.atan2(target.getFeetY() - zone.player.getFeetY(), target.getFeetX() - zone.player.getFeetX());
-                if (skill.getType() == GemType.DOUBLE_STRIKE) {
-                    // The game's slash at the struck monster's feet (DoubleStrikeArt, spec 105): the first strike's
-                    // file, or the second's (its place in this use's strikes).
-                    zone.effects.addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), blow,
-                            lastUseStrikeUpdates.size() - 1, bledBefore);
-                } else if (skill.getType() == GemType.VIPER_STRIKE) {
-                    // The game's poison strike at the struck monster's feet, and its orb while the poison this hit
-                    // put on it ticks (ViperStrikeArt, spec 105).
-                    zone.effects.addViperHit(target.getFeetX(), target.getFeetY(), blow);
-                    if (lastHitPoisoned) {
-                        zone.effects.addViperOrb(target, blow);
-                    }
-                } else if (skill.getType() == GemType.HOLY_STRIKE
-                        && GemType.HOLY_STRIKE.allowsWeaponClass(zone.player.getWeaponClass())) {
-                    // The game's strike (HolyStrikeArt, spec 106): its trails swept along the swing that just ended,
-                    // from her feet to the struck monster's, over the attack's updates so far.
-                    zone.effects.addHolyStrikeHit(zone.player.getFeetX(), zone.player.getFeetY(), target.getFeetX(), target.getFeetY(),
-                            blow, zone.player.getStateUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
-                }
-                if (skill.getType() == GemType.HEAVY_STRIKE) {
-                    // The game's hit on the body (HeavyStrikeArt, spec 082), the blow going from the player.
-                    zone.effects.addStrikeImpact(target.getFeetX(),
-                            target.getFeetY() - HeavyStrikeArt.BODY_SHARE * target.getHeadHeight(),
-                            Math.atan2(target.getFeetY() - zone.player.getFeetY(), target.getFeetX() - zone.player.getFeetX()));
-                }
-                if (stats.spiritStrikes > 0) {
-                    // Ancestral Call: the same swing strikes other monsters at once.
-                    zone.effects.addStrikeMark(target.getFeetX(), target.getFeetY(), false);
-                    spiritStrikes(target, stats, tags);
-                }
-                if (stats.splashRadius > 0) {
-                    // Melee Splash: each monster the swing hit splashes the ones around it.
-                    splash(stats, tags);
-                }
-                if (stats.strikeBalls > 0) {
-                    // The molten strike's hit on the monster it hits (the game's heavy_molten_strike_hit effect at
-                    // its feet, facing along the swing).
-                    zone.effects.addMoltenHit(target.getFeetX(), target.getFeetY(),
-                            Math.atan2(target.getFeetY() - zone.player.getFeetY(), target.getFeetX() - zone.player.getFeetX()));
-                    // Multiple Projectiles' extra projectiles are extra balls, as in the game.
-                    lastMagmaBalls = zone.effects.throwBalls(target.getFeetX(), target.getFeetY(),
-                            stats.strikeBalls + stats.projectiles - 1, stats,
-                            1 - GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE / 100.0, zone.map);
-                }
-            } else if (target == null) {
-                zone.hitBarrelsInFront(ATTACK_REACH, zone.aimX, zone.aimY, stats.rollHit(zone.damageRandom), true);
-            }
-            fortifyIfStruck(stats);
-        } else if (skill.getType().firesArrows()) {
-            // Burning Arrow: one arrow (more with Multiple Projectiles, fanned as the Fireball's) from her feet
-            // toward the aim, drawn at the bow's height, and the muzzle flash at the bow. Its hits are attack hits
-            // (arrowHit: they roll against the monster's evasion, and may ignite).
-            double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
-            double lift = zone.player.getBowReleaseLift();
-            zone.effects.addMuzzleFlash(zone.player.getFeetX() + Math.cos(angle) * Player.bowReleaseForward(),
-                    zone.player.getFeetY() + Math.sin(angle) * Player.bowReleaseForward(), lift, angle);
-            for (int i = 0; i < stats.projectiles; i++) {
-                double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
-                zone.effects.addArrowNow(zone.player.getFeetX(), zone.player.getFeetY(), angle + offset, stats, lift);
-                arrowsLaunched++;
-            }
-        } else if (stats.thrownWeapon) {
-            // Spectral Throw: a spectral copy of the weapon flies toward the aim and back (updateThrownWeapons).
-            throwWeapons(angle, stats);
-        } else if (tags.contains(SkillTag.PROJECTILE)) {
-            double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
-            for (int i = 0; i < stats.projectiles; i++) {
-                double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
-                // Fired before the projectiles move (no loop over them is running), so it
-                // joins at once and flies in this same update, as it always did.
-                zone.effects.addProjectileNow(zone.player.getFeetX(), zone.player.getFeetY(), angle + offset, stats);
-            }
-        } else if (tags.contains(SkillTag.AREA)) {
-            // Ground Slam: every monster in the wedge rolls its own hit, raised the more the
-            // closer it stands (SkillStats.closeTargetMultiplier).
-            double radius = slamRadius(stats);
-            double half = Math.toRadians(SLAM_HALF_ANGLE_DEGREES);
-            if (skill.getType() == GemType.GROUND_SLAM) {
-                // The game's dust, shock wave and rubble (GroundSlamArt, spec 082).
-                zone.effects.addSlam(zone.player.getFeetX(), zone.player.getFeetY(), radius, angle, half);
-            } else {
-                zone.effects.addFlash(zone.player.getFeetX(), zone.player.getFeetY(), radius, angle, half);
-            }
-            List<Slammed> slammed = new java.util.ArrayList<>();
-            for (Monster monster : zone.instance.getMonsters()) {
-                double dx = monster.getFeetX() - zone.player.getFeetX();
-                double dy = monster.getFeetY() - zone.player.getFeetY();
-                double distance = Math.hypot(dx, dy);
-                double off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle)));
-                if (distance > radius || off > half || monster.isDead()) {
-                    continue;
-                }
-                if (hits(monster, tags)) {
-                    Damage rolled = stats.rollHit(zone.damageRandom);
-                    Damage hit = rolled.times(stats.closeTargetMultiplier(distance, radius));
-                    hitMonster(monster, hit, stats);
-                    slammed.add(new Slammed(monster, distance, rolled, hit));
-                } else {
-                    slammed.add(new Slammed(monster, distance, null, null));
-                }
-            }
-            lastSlammed = slammed;
-            zone.hitBarrelsInFront(radius, zone.aimX, zone.aimY, stats.rollHit(zone.damageRandom), false);
-        } else {
-            Monster target = strikeTarget();
-            if (target != null && hits(target, tags)) {
-                hitMonster(target, stats.rollHit(zone.damageRandom), stats);
-                afterStrikeHit(target, stats);
-            } else if (target == null) {
-                zone.hitBarrelsInFront(ATTACK_REACH, zone.aimX, zone.aimY, stats.rollHit(zone.damageRandom), true);
-            }
-        }
+        log.lastStrikeLanded = false;
+        log.lastMagmaBalls = List.of();
+        SkillBehaviours.of(skill, stats).release(this, skill, stats, Math.atan2(zone.aimY, zone.aimX));
     }
 
     // How long a charge used now would be: the cursor's distance, at most the maximum distance; 0 when
@@ -1068,10 +773,6 @@ public final class PlayerCombat {
     // the clicks on the world made during a charge.
     public Charge getCharge() {
         return charge;
-    }
-
-    public int getChargesRefusedShort() {
-        return chargesRefusedShort;
     }
 
     public int getClicksDuringCharge() {
@@ -1350,10 +1051,6 @@ public final class PlayerCombat {
         return leap;
     }
 
-    public int getLeapsRefused() {
-        return leapsRefused;
-    }
-
     // One monster in a leap's slam: how far from the landing point it stood when the slam came, whether
     // it was on full life, the hit (null: the attack missed), whether the full-life rule stunned it,
     // and where it stood before and after the knock back.
@@ -1447,22 +1144,17 @@ public final class PlayerCombat {
     // Vigilant Strike: a use whose strike hit at least one monster Fortifies the player once,
     // however many it hit (Ancestral Call's extra strikes); a miss or a swing at nothing gives none.
     void fortifyIfStruck(SkillStats stats) {
-        lastUseFortified = false;
+        log.lastUseFortified = false;
         if (stats.fortifyMillis <= 0) {
             return;
         }
-        for (Struck struck : lastStruck) {
+        for (Struck struck : log.lastStruck) {
             if (struck.hit() != null) {
                 zone.player.fortify(stats.fortifyMillis);
-                lastUseFortified = true;
+                log.lastUseFortified = true;
                 return;
             }
         }
-    }
-
-    // Test hook: whether the last strike use Fortified the player.
-    public boolean didLastUseFortify() {
-        return lastUseFortified;
     }
 
     // Ancestral Call's extra strikes: the nearest other living monsters at least
@@ -1484,9 +1176,9 @@ public final class PlayerCombat {
             if (hits(monster, tags)) {
                 Damage hit = stats.rollHit(zone.damageRandom);
                 hitMonster(monster, hit, stats);
-                lastStruck.add(new Struck(monster, hit, true));
+                log.lastStruck.add(new Struck(monster, hit, true));
             } else {
-                lastStruck.add(new Struck(monster, null, true));
+                log.lastStruck.add(new Struck(monster, null, true));
             }
         }
     }
@@ -1499,10 +1191,10 @@ public final class PlayerCombat {
     void splash(SkillStats stats, Set<SkillTag> tags) {
         SkillStats splashStats = stats.withDamageTimes(1 + stats.splashDamage / 100);
         java.util.Set<Monster> done = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        for (Struck struck : lastStruck) {
+        for (Struck struck : log.lastStruck) {
             done.add(struck.monster());
         }
-        for (Struck struck : List.copyOf(lastStruck)) {
+        for (Struck struck : List.copyOf(log.lastStruck)) {
             Monster centre = struck.monster();
             if (struck.hit() == null) {
                 continue;
@@ -1523,14 +1215,9 @@ public final class PlayerCombat {
                     hit = splashStats.rollHit(zone.damageRandom);
                     hitMonster(monster, hit, splashStats);
                 }
-                lastSplashed.add(new Splashed(monster, centre, distance, hit));
+                log.lastSplashed.add(new Splashed(monster, centre, distance, hit));
             }
         }
-    }
-
-    // Test hook: the monsters the last strike use splashed (Melee Splash), in order.
-    public java.util.List<Splashed> getLastSplashed() {
-        return lastSplashed;
     }
 
     // Test hook: Melee Splash's effect plays going on (MeleeSplashArt).
@@ -1542,11 +1229,6 @@ public final class PlayerCombat {
     // use-time changes, such as Arcane Surge's more damage), or null.
     public SkillStats getLastUseStats() {
         return pendingStats;
-    }
-
-    // Test hook: the skill uses refused because the life was not above a Lifetap skill's cost.
-    public int getRefusedNoLife() {
-        return refusedNoLife;
     }
 
     // One monster splashed by a strike: the monster struck at the centre, how far from it, and the
@@ -1565,11 +1247,11 @@ public final class PlayerCombat {
         // Hallowing Flame: an attack hit (the player's or an armament's, not a spell's) uses up the monster's flame and
         // gains GemType.HALLOWING_FLAME_FIRE_PERCENT of its physical damage after armour as extra fire, which the
         // monster's fire resistance then lowers as any fire (Monster.takeHit).
-        lastHallowExtraFire = 0;
+        log.lastHallowExtraFire = 0;
         if (stats.attack && monster.consumeHallowingFlame()) {
-            lastHallowExtraFire = GemType.HALLOWING_FLAME_FIRE_PERCENT / 100.0 * monster.physicalAfterDefences(hit);
-            hit = new Damage(hit.physical(), hit.fire() + lastHallowExtraFire, hit.cold(), hit.lightning(), hit.chaos());
-            flamesConsumed++;
+            log.lastHallowExtraFire = GemType.HALLOWING_FLAME_FIRE_PERCENT / 100.0 * monster.physicalAfterDefences(hit);
+            hit = new Damage(hit.physical(), hit.fire() + log.lastHallowExtraFire, hit.cold(), hit.lightning(), hit.chaos());
+            log.flamesConsumed++;
         }
         // What a poison takes its share of: the hit's physical and chaos parts as dealt (after armour and chaos
         // resistance), measured before the hit changes the monster.
@@ -1581,26 +1263,26 @@ public final class PlayerCombat {
         if (stats.prismaticBurstLevel > 0) {
             triggerPrismaticBurst(monster, stats.prismaticBurstLevel);
         }
-        lastHitPoisoned = false;
+        log.lastHitPoisoned = false;
         // Chance to Poison (Viper Strike's 60 %, the support's 40 %): rolled on every hit with physical or chaos
         // damage; a poison adds a stack of Monster.POISON_SHARE_PER_SECOND of that damage a second (Monster.poison).
         if (poisonBase > 0 && !monster.isDead()) {
-            lastHitPoisoned = forcedPoisonRoll != null ? forcedPoisonRoll
+            log.lastHitPoisoned = forcedPoisonRoll != null ? forcedPoisonRoll
                     : zone.damageRandom.nextDouble() * 100 < stats.poisonChance;
-            if (lastHitPoisoned) {
+            if (log.lastHitPoisoned) {
                 monster.poison(Monster.POISON_SHARE_PER_SECOND * poisonBase, stats.poisonSeconds);
             }
         }
-        lastHitBled = false;
-        lastHitIgnited = false;
-        lastIgniteTook = false;
+        log.lastHitBled = false;
+        log.lastHitIgnited = false;
+        log.lastIgniteTook = false;
         // Chance to Ignite (Burning Arrow's 25 %): rolled on every hit that deals fire damage; the ignite burns
         // Monster.IGNITE_SHARE_PER_SECOND of the hit's fire damage a second (Monster.ignite).
         if (stats.igniteChance > 0 && hit.fire() > 0 && !monster.isDead()) {
-            lastHitIgnited = forcedIgniteRoll != null ? forcedIgniteRoll
+            log.lastHitIgnited = forcedIgniteRoll != null ? forcedIgniteRoll
                     : zone.damageRandom.nextDouble() * 100 < stats.igniteChance;
-            if (lastHitIgnited) {
-                lastIgniteTook = monster.ignite(Monster.IGNITE_SHARE_PER_SECOND * hit.fire());
+            if (log.lastHitIgnited) {
+                log.lastIgniteTook = monster.ignite(Monster.IGNITE_SHARE_PER_SECOND * hit.fire());
             }
         }
         if (stats.bleedChance <= 0 || hit.physical() <= 0 || monster.isDead()) {
@@ -1608,7 +1290,7 @@ public final class PlayerCombat {
         }
         boolean bleeds = forcedBleedRoll != null ? forcedBleedRoll : zone.damageRandom.nextDouble() * 100 < stats.bleedChance;
         if (bleeds) {
-            lastHitBled = true;
+            log.lastHitBled = true;
             monster.bleed(Monster.BLEED_SHARE_PER_SECOND * hit.physical() * stats.bleedMultiplier);
         }
     }
@@ -1669,7 +1351,7 @@ public final class PlayerCombat {
                         String.valueOf(Math.max(1, Math.round(poisoned))), POISON_TEXT);
             }
         }
-        peakFlamed = Math.max(peakFlamed, flamed);
+        log.peakFlamed = Math.max(log.peakFlamed, flamed);
     }
 
     // How far beside the monster an armament appears (px, toward the player, the second one on the other side),
@@ -1684,7 +1366,7 @@ public final class PlayerCombat {
     void afterStrikeHit(Monster target, SkillStats stats) {
         if (stats.hallowingFlameMillis > 0 && !target.isDead()) {
             target.inflictHallowingFlame(stats.hallowingFlameMillis);
-            flamesInflicted++;
+            log.flamesInflicted++;
             // Its look on the monster (spec 108): a new play, or the one it has goes on.
             zone.effects.addHallowingFlame(target);
         }
@@ -1721,16 +1403,16 @@ public final class PlayerCombat {
         double length = Math.hypot(dx, dy);
         double towardX = length > 0 ? dx / length : 0;
         double towardY = length > 0 ? dy / length : 1;
-        double side = armamentsMade % 2 == 0 ? 1 : -1;
+        double side = log.armamentsMade % 2 == 0 ? 1 : -1;
         double angle = Math.atan2(towardY, towardX) + side * Math.toRadians(60);
-        armamentsMade++;
-        HolyArmament armament = new HolyArmament(armamentsMade, weapon.getBase(), armamentStats, reach,
+        log.armamentsMade++;
+        HolyArmament armament = new HolyArmament(log.armamentsMade, weapon.getBase(), armamentStats, reach,
                 1000 / stats.usesPerSecond, GemType.HOLY_STRIKE_DURATION_MILLIS,
                 target.getFeetX() + Math.cos(angle) * ARMAMENT_GAP, target.getFeetY() + Math.sin(angle) * ARMAMENT_GAP);
         zone.armaments.add(armament);
         // The game's summon and standing effects on it (HolyStrikeArt, spec 106).
         zone.effects.addArmamentSummon(armament);
-        peakArmaments = Math.max(peakArmaments, countArmaments());
+        log.peakArmaments = Math.max(log.peakArmaments, countArmaments());
     }
 
     // Every armament: its time runs down; a standing one walks to the target (or stays by the player without one)
@@ -1788,13 +1470,13 @@ public final class PlayerCombat {
     // One armament attack: an attack hit, rolled with the player's accuracy against the monster's evasion, then the
     // armament's numbers through hitMonster (a kill is the player's: rewardKill).
     void armamentAttack(HolyArmament armament, Monster target) {
-        armamentAttacks++;
+        log.armamentAttacks++;
         if (!hits(target, ATTACK_TAGS)) {
-            armamentMisses++;
+            log.armamentMisses++;
             return;
         }
-        lastArmamentHit = armament.getStats().rollHit(zone.damageRandom);
-        hitMonster(target, lastArmamentHit, armament.getStats());
+        log.lastArmamentHit = armament.getStats().rollHit(zone.damageRandom);
+        hitMonster(target, log.lastArmamentHit, armament.getStats());
     }
 
     // The player's death: every standing armament stops and fades (also a test hook: the capture scenarios start a
@@ -1822,59 +1504,21 @@ public final class PlayerCombat {
         return List.copyOf(zone.armaments);
     }
 
-    public int getPeakArmaments() {
-        return peakArmaments;
-    }
-
     public void resetPeaks() {
-        peakArmaments = countArmaments();
-        peakFlamed = 0;
-    }
-
-    public int getArmamentsMade() {
-        return armamentsMade;
-    }
-
-    public int getArmamentAttacks() {
-        return armamentAttacks;
-    }
-
-    public int getArmamentMisses() {
-        return armamentMisses;
-    }
-
-    public Damage getLastArmamentHit() {
-        return lastArmamentHit;
+        log.peakArmaments = countArmaments();
+        log.peakFlamed = 0;
     }
 
     public Monster getArmamentTarget() {
         return zone.holyStrikeTarget;
     }
 
-    // Test hooks for Hallow Support: the extra fire the last hit gained from a flame (0: none), the flames inflicted
-    // and used up since the zone began, and the most monsters carrying one at once.
-    public double getLastHallowExtraFire() {
-        return lastHallowExtraFire;
-    }
-
-    public int getFlamesInflicted() {
-        return flamesInflicted;
-    }
-
-    public int getFlamesConsumed() {
-        return flamesConsumed;
-    }
-
-    public int getPeakFlamed() {
-        return peakFlamed;
-    }
-
     // Test hook: one armament's hit on a monster through its own path (hit roll with the player's accuracy, then
     // hitMonster); the hit rolled, or null on a miss.
     public Damage armamentHitOnce(HolyArmament armament, Monster monster) {
-        int misses = armamentMisses;
+        int misses = log.armamentMisses;
         armamentAttack(armament, monster);
-        return armamentMisses > misses ? null : lastArmamentHit;
+        return log.armamentMisses > misses ? null : log.lastArmamentHit;
     }
 
     // One roll a thrown weapon made on a monster: the weapon's id, the zone update and the weapon's age it happened
@@ -1906,14 +1550,14 @@ public final class PlayerCombat {
         double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
         for (int i = 0; i < stats.projectiles; i++) {
             double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
-            throwsMade++;
-            SpectralThrow thrown = new SpectralThrow(throwsMade, weapon.getBase(), stats, zone.player.getFeetX(),
+            log.throwsMade++;
+            SpectralThrow thrown = new SpectralThrow(log.throwsMade, weapon.getBase(), stats, zone.player.getFeetX(),
                     zone.player.getFeetY(), angle + offset, distance, zone.player.getThrowReleaseLift());
             zone.thrownWeapons.add(thrown);
             // Its effect (spec 112): the look only, riding on it until it vanishes (no actor, no collision).
             zone.effects.addThrowFlight(thrown);
         }
-        peakThrown = Math.max(peakThrown, zone.thrownWeapons.size());
+        log.peakThrown = Math.max(log.peakThrown, zone.thrownWeapons.size());
     }
 
     // Every thrown weapon flies one update; each living monster it touches that it may hit now (not rolled against in
@@ -1923,7 +1567,7 @@ public final class PlayerCombat {
             SpectralThrow thrown = zone.thrownWeapons.get(i);
             thrown.update(zone.map, zone.player.getFeetX(), zone.player.getFeetY());
             if (thrown.isOver()) {
-                keepLast(throwsReturned, new int[]{thrown.getId(), thrown.getAge(), thrown.getTurnAge()});
+                keepLast(log.throwsReturned, new int[]{thrown.getId(), thrown.getAge(), thrown.getTurnAge()});
                 zone.thrownWeapons.remove(i);
                 continue;
             }
@@ -1946,7 +1590,7 @@ public final class PlayerCombat {
             // The impact's effect at its feet (spec 112), only for a hit that lands.
             zone.effects.addThrowImpact(monster.getFeetX(), monster.getFeetY(), thrown.getHeading());
         }
-        keepLast(throwHits, new ThrowHit(thrown.getId(), monster, zone.updateCount, thrown.getAge(), thrown.isReturning(), hit));
+        keepLast(log.throwHits, new ThrowHit(thrown.getId(), monster, zone.updateCount, thrown.getAge(), thrown.isReturning(), hit));
     }
 
     // The test logs keep only their last THROW_LOG_LIMIT entries, so a long game does not fill them up.
@@ -1971,11 +1615,11 @@ public final class PlayerCombat {
         }
         double now = zoneMillis();
         if (now - lastBurstMillis < row.cooldownMillis()) {
-            burstsOnCooldown++;
+            log.burstsOnCooldown++;
             return;
         }
         lastBurstMillis = now;
-        burstsTriggered++;
+        log.burstsTriggered++;
         Stats stats = zone.player.getStats();
         PrismaticBurst.Element element = forcedBurstElement != null ? forcedBurstElement
                 : PrismaticBurst.chooseElement(zone.damageRandom, stats.get(Stat.STRENGTH), stats.get(Stat.DEXTERITY),
@@ -2000,10 +1644,10 @@ public final class PlayerCombat {
             rolled.add(damage);
             lost.add(before - monster.getLife());
         }
-        lastBurst = new Burst(target, element, radius, now, hit, rolled, lost);
+        log.lastBurst = new Burst(target, element, radius, now, hit, rolled, lost);
         // The chosen element's effect at the hit monster's feet (the look only: no actor, no collision).
         zone.effects.addPrismaticBurst(element, x, y);
-        peakBurstPlays = Math.max(peakBurstPlays, zone.effects.getBurstPlays().size());
+        log.peakBurstPlays = Math.max(log.peakBurstPlays, zone.effects.getBurstPlays().size());
     }
 
     // Test hooks for Spectral Throw: the weapons in flight (oldest first), the throws made, the most in the air at once
@@ -2013,51 +1657,16 @@ public final class PlayerCombat {
         return List.copyOf(zone.thrownWeapons);
     }
 
-    public int getThrowsMade() {
-        return throwsMade;
-    }
-
-    public int getPeakThrown() {
-        return peakThrown;
-    }
-
-    public List<ThrowHit> getThrowHits() {
-        return List.copyOf(throwHits);
-    }
-
-    public List<int[]> getThrowsReturned() {
-        return List.copyOf(throwsReturned);
-    }
-
     // Starts the peaks and the logs of the thrown weapons and bursts over (a capture scenario's next test).
     public void resetThrowAndBurstLogs() {
-        peakThrown = zone.thrownWeapons.size();
-        peakBurstPlays = zone.effects.getBurstPlays().size();
-        throwHits.clear();
-        throwsReturned.clear();
-    }
-
-    // Test hooks for Prismatic Burst: the bursts triggered and held back by the cooldown, the most burst plays at once
-    // and those going on now, the last burst, when it was (zone ms), its cooldown made ready (a test's next burst), and
-    // a forced element (null: chosen by the attributes).
-    public int getBurstsTriggered() {
-        return burstsTriggered;
-    }
-
-    public int getBurstsOnCooldown() {
-        return burstsOnCooldown;
-    }
-
-    public int getPeakBurstPlays() {
-        return peakBurstPlays;
+        log.peakThrown = zone.thrownWeapons.size();
+        log.peakBurstPlays = zone.effects.getBurstPlays().size();
+        log.throwHits.clear();
+        log.throwsReturned.clear();
     }
 
     public int countBurstPlays() {
         return zone.effects.getBurstPlays().size();
-    }
-
-    public Burst getLastBurst() {
-        return lastBurst;
     }
 
     public double getLastBurstMillis() {
@@ -2093,19 +1702,15 @@ public final class PlayerCombat {
         forcedPoisonRoll = poison;
     }
 
-    public boolean didLastHitPoison() {
-        return lastHitPoisoned;
-    }
-
     // An arrow reaching a monster (SkillEffects): an attack's hit, so it rolls against the monster's evasion; a
     // miss deals nothing, shows no number, and the arrow flies on (false). A hit is a skill's hit (hitMonster:
     // its damage, then its ignite roll).
     boolean hitByArrow(Monster monster, Damage hit, SkillStats stats) {
         if (!hits(monster, ATTACK_TAGS)) {
-            arrowMisses++;
+            log.arrowMisses++;
             return false;
         }
-        arrowHits++;
+        log.arrowHits++;
         hitMonster(monster, hit, stats);
         return true;
     }
@@ -2116,14 +1721,6 @@ public final class PlayerCombat {
     // whether the last hit's roll ignited, and whether that ignite took (not a weaker one ignored).
     public void forceIgniteRolls(Boolean ignite) {
         forcedIgniteRoll = ignite;
-    }
-
-    public boolean didLastHitIgnite() {
-        return lastHitIgnited;
-    }
-
-    public boolean didLastIgniteTake() {
-        return lastIgniteTook;
     }
 
     // Test hook: one hit of a skill's numbers on a monster through the same path as an arrow's (its hit roll
@@ -2171,13 +1768,7 @@ public final class PlayerCombat {
 
     public boolean hitOnce(Monster monster, SkillStats stats) {
         hitMonster(monster, stats.rollHit(zone.damageRandom), stats);
-        return lastHitBled;
-    }
-
-    // Test hook: the monsters the last strike use struck (the main target first, then
-    // Ancestral Call's extra ones; a missed extra strike has no hit).
-    public java.util.List<Struck> getLastStruck() {
-        return lastStruck;
+        return log.lastHitBled;
     }
 
     public int countStrikeMarks() {
@@ -2228,21 +1819,9 @@ public final class PlayerCombat {
                 : Defences.rolls(Defences.chanceToHit(zone.player.getStats().get(Stat.ACCURACY), monster.getEvasion()),
                 zone.damageRandom);
         if (!hit) {
-            attacksMissed++;
+            log.attacksMissed++;
         }
         return hit;
-    }
-
-    // Test hooks: the player's hits that landed on a living monster and the player's attack rolls
-    // that missed, since the zone was made; and every hit from now on made a critical strike
-    // (true) or not (false). The game has no critical strikes yet (GemType), so only a forced one
-    // plays the critical impact.
-    public int getHitsLanded() {
-        return hitsLanded;
-    }
-
-    public int getAttacksMissed() {
-        return attacksMissed;
     }
 
     public void forceCriticalStrikes(boolean critical) {
@@ -2254,23 +1833,6 @@ public final class PlayerCombat {
         forcedAttackRoll = hit;
     }
 
-    // Test hooks: whether the last skill use's strike hit a monster, and Molten Strike's last
-    // thrown balls (where each landed, the monsters it hurt and each hit).
-    public boolean didLastStrikeLand() {
-        return lastStrikeLanded;
-    }
-
-    public List<SkillEffects.MagmaBall> getLastMagmaBalls() {
-        return lastMagmaBalls;
-    }
-
-    // Test hooks: Shield Crush's last waves (reach, the monsters each hurt and each hit), the
-    // waves still going out or drawn, and whether a use was refused for want of a shield
-    // since the flag was last cleared.
-    public List<SkillEffects.Wave> getLastWaves() {
-        return lastWaves;
-    }
-
     public int countWaves() {
         return zone.effects.countWaves();
     }
@@ -2279,30 +1841,10 @@ public final class PlayerCombat {
         return zone.effects.countWavesShown();
     }
 
-    public boolean didUseNeedShield() {
-        return lastUseNeededShield;
-    }
-
-    public void clearUseNeededShield() {
-        lastUseNeededShield = false;
-        lastUseRefusedWeapon = false;
-    }
-
-    // Test hook: whether a use was refused for a weapon the skill doesn't allow (Ground Slam
-    // with a sword) since clearUseNeededShield.
-    public boolean didUseRefuseWeapon() {
-        return lastUseRefusedWeapon;
-    }
-
     // Ground Slam's wedge radius for a use's numbers: the level 1 radius plus the level's extra
     // units, all of it grown by the area multiplier's square root (Increased Area of Effect).
     public static double slamRadius(SkillStats stats) {
         return (SLAM_RADIUS + stats.extraRadiusUnits * Player.PIXELS_PER_UNIT) * Math.sqrt(stats.areaMultiplier);
-    }
-
-    // Test hook: the monsters in Ground Slam's wedge at its last use.
-    public List<Slammed> getLastSlammed() {
-        return lastSlammed;
     }
 
     // One monster in the wedge: its distance (px), the rolled hit and the hit it took after the
@@ -2339,7 +1881,7 @@ public final class PlayerCombat {
         boolean wasAlive = !monster.isDead();
         // Every hit of the player that lands on a living monster sounds where the monster stands.
         if (wasAlive) {
-            hitsLanded++;
+            log.hitsLanded++;
             SoundEffects.fire(forcedCritical ? "hit_crit" : "hit_flesh", monster.getFeetX(), monster.getFeetY());
         }
         monster.takeHit(hit, zone.damageRandom, stunThresholdReduction);
@@ -2361,7 +1903,7 @@ public final class PlayerCombat {
         long start = System.nanoTime();
         List<Item> drops = monsterDrops.rollFor(monster, forcedDropRoll);
         dropRollNanos += System.nanoTime() - start;
-        lastDrops = drops;
+        log.lastDrops = drops;
         for (int i = 0; i < drops.size(); i++) {
             double angle = Math.PI * 2 * i / drops.size();
             double spread = drops.size() > 1 ? DROP_SPREAD : 0;
@@ -2385,10 +1927,6 @@ public final class PlayerCombat {
         return dropRollNanos / 1e6;
     }
 
-    public List<Item> getLastDrops() {
-        return lastDrops;
-    }
-
     void hitMonsters() {
         // The plain swing is a melee attack too: Intimidating Cry's empower doubles it (and is used up
         // by it, hit or miss).
@@ -2406,4 +1944,9 @@ public final class PlayerCombat {
         }
         zone.hitBarrelsInFront(ATTACK_REACH, zone.aimX, zone.aimY, Damage.physical(zone.player.rollMeleeDamage(zone.damageRandom) * times), false);
     }
+
+    public CombatLog getLog() {
+        return log;
+    }
+
 }

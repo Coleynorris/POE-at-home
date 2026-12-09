@@ -108,7 +108,7 @@ public final class Spec023ChestsBarrelsRuthless {
             click(() -> onContainer(barrel));
             then(1, () -> {
                 FrameCapture.note("barrel_break: clicked the barrel at (" + game.getMouse().getX() + ", "
-                        + game.getMouse().getY() + "): swings so far " + zone.getCombat().getSwingCount());
+                        + game.getMouse().getY() + "): swings so far " + zone.getCombat().getLog().getSwingCount());
                 placeMouse(MOUSE_AWAY);
             });
             then(70, () -> {
@@ -116,7 +116,7 @@ public final class Spec023ChestsBarrelsRuthless {
             then(1, () -> {
                 FrameCapture.request("barrel_break_2");
                 FrameCapture.note("barrel_break: AC1 shot 2: player at " + playerPlace() + "; state " + barrel.getState()
-                        + "; barrel hits to break = " + barrel.getHitsTaken() + "; swings = " + zone.getCombat().getSwingCount());
+                        + "; barrel hits to break = " + barrel.getHitsTaken() + "; swings = " + zone.getCombat().getLog().getSwingCount());
                 FrameCapture.note("barrel_break: AC1 blocks movement before = " + blockedBefore + ", blocks movement after = "
                         + blocksMiddle(barrel) + "; items dropped = " + barrel.getItemsDropped() + " ("
                         + Math.round(Container.BARREL_DROP_CHANCE * 100) + "% roll, spec 023 / W:Barrel, unverified)");

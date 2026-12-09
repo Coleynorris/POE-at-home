@@ -162,7 +162,7 @@ public final class Spec052GroundSlamRows {
                 wield(weapon);
                 wearSlamVest();
                 player.respawn(player.getFeetX(), player.getFeetY());
-                zone.getCombat().clearUseNeededShield();
+                zone.getCombat().getLog().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
                 placeMouse(MOUSE_AWAY);
@@ -174,7 +174,7 @@ public final class Spec052GroundSlamRows {
                 pressKey(game, keyOf(GemType.GROUND_SLAM), false);
             });
             then(60, () -> {
-                boolean refused = zone.getCombat().didUseRefuseWeapon();
+                boolean refused = zone.getCombat().getLog().didUseRefuseWeapon();
                 note(String.format(java.util.Locale.ROOT, "AC5 %s: weapon class \"%s\", allowed = %b; key pressed -> "
                                 + "%s; mana before %.3f, one update later %.3f (spent %.3f, the cost is %d)%s; attacking = %b%s",
                         label, player.getWeaponClass(), GemType.GROUND_SLAM.allowsWeaponClass(player.getWeaponClass()),
@@ -221,9 +221,9 @@ public final class Spec052GroundSlamRows {
         @Override
         protected void everyUpdate() {
             super.everyUpdate();
-            if (watching && zone.getCombat().getLastSlammed() != seen) {
+            if (watching && zone.getCombat().getLog().getLastSlammed() != seen) {
                 watching = false;
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 FrameCapture.request("ground_slam_use");
                 for (Monster monster : line) {
                     if (monster.getState() == Creature.State.FLINCH) {
@@ -240,8 +240,8 @@ public final class Spec052GroundSlamRows {
                     uses++;
                 }
                 wasAttacking = attacking;
-                if (zone.getCombat().getLastSlammed() != seen) {
-                    seen = zone.getCombat().getLastSlammed();
+                if (zone.getCombat().getLog().getLastSlammed() != seen) {
+                    seen = zone.getCombat().getLog().getLastSlammed();
                     slamsSeen++;
                 }
             }
@@ -267,7 +267,7 @@ public final class Spec052GroundSlamRows {
                     double[] at = turned(layout[i], turn);
                     line.add(addDrowned(at[0], at[1], 120 + i, drownedLife()));
                 }
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 note(String.format(java.util.Locale.ROOT, "setup: %s in the main hand (class %s), a Plate Vest holding %s "
                                 + "(skill slot %d, key %s: the bar has no mouse button binding); player at (%.0f, %.0f); "
                                 + "standing Drowned (their own life %.0f, they never attack) at %.1f, %.1f, %.1f px in front and "
@@ -353,7 +353,7 @@ public final class Spec052GroundSlamRows {
                 uses = 0;
                 slamsSeen = 0;
                 wasAttacking = false;
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 counting = true;
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
             });
@@ -387,10 +387,10 @@ public final class Spec052GroundSlamRows {
                 wield(sword);
             });
             then(1, () -> {
-                zone.getCombat().clearUseNeededShield();
+                zone.getCombat().getLog().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
-                swings[0] = zone.getCombat().getSwingCount();
+                swings[0] = zone.getCombat().getLog().getSwingCount();
                 pointAtMonster(target[0]);
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
             });
@@ -405,8 +405,8 @@ public final class Spec052GroundSlamRows {
                                 + "px away (reach %.0f px), mouse on it; key pressed: refused = %b, attacking now = %b, plain swings %d; "
                                 + "mana before %.3f, one update later %.3f: mana before = mana after = %b; line \"%s\"",
                         sword.getName(), player.getWeaponClass(), distance(line.get(0)), player.getReach(),
-                        zone.getCombat().didUseRefuseWeapon(), player.getState() == Creature.State.ATTACK,
-                        zone.getCombat().getSwingCount() - swings[0], mana[0], mana[1], Math.abs(mana[0] - mana[1]) < 0.05,
+                        zone.getCombat().getLog().didUseRefuseWeapon(), player.getState() == Creature.State.ATTACK,
+                        zone.getCombat().getLog().getSwingCount() - swings[0], mana[0], mana[1], Math.abs(mana[0] - mana[1]) < 0.05,
                         zone.getClosedLine()));
             });
         }

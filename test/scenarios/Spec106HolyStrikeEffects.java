@@ -164,8 +164,8 @@ public final class Spec106HolyStrikeEffects {
                     zone.getCombat().strikeUseOnce(target, plainHoly(true), HOLY_TAGS);
                     zone.getCombat().removeArmaments();
                     note(f("run 2 set-up: one summon through strikeUseOnce taken away at once (armaments made %d: run "
-                            + "2's is number %d, odd as run 1's number 1)", zone.getCombat().getArmamentsMade(),
-                            zone.getCombat().getArmamentsMade() + 1));
+                            + "2's is number %d, odd as run 1's number 1)", zone.getCombat().getLog().getArmamentsMade(),
+                            zone.getCombat().getLog().getArmamentsMade() + 1));
                 }
                 target.refillLife();
                 aimAt(target);
@@ -200,8 +200,8 @@ public final class Spec106HolyStrikeEffects {
                                 + "armament's feet at its summon %s; its attacks %d; the Drowned's life now %.4f",
                         manaAtHit, zone.getCombat().getLastUseStats().manaCost, cost,
                         Math.abs(zone.getCombat().getLastUseStats().manaCost - cost) < 1e-9,
-                        hitTick < 0 ? -1 : hitTick - pressTick, hitText, zone.getCombat().getArmamentsMade() - madeBefore,
-                        samples.isEmpty() ? "-" : samples.get(0), zone.getCombat().getArmamentAttacks() - attacksBefore,
+                        hitTick < 0 ? -1 : hitTick - pressTick, hitText, zone.getCombat().getLog().getArmamentsMade() - madeBefore,
+                        samples.isEmpty() ? "-" : samples.get(0), zone.getCombat().getLog().getArmamentAttacks() - attacksBefore,
                         target.getLife());
                 if (thisRun >= 3) {
                     note("run " + thisRun + ": " + report[thisRun]);
@@ -241,9 +241,9 @@ public final class Spec106HolyStrikeEffects {
                     hitText = "none";
                     samples.clear();
                     presses = 0;
-                    madeBefore = zone.getCombat().getArmamentsMade();
+                    madeBefore = zone.getCombat().getLog().getArmamentsMade();
                     madeSeen = madeBefore;
-                    attacksBefore = zone.getCombat().getArmamentAttacks();
+                    attacksBefore = zone.getCombat().getLog().getArmamentAttacks();
                     hitMomentsBefore = effects.getHolyHitMoments();
                     summonMomentsBefore = effects.getSummonMoments();
                     strikesBefore = effects.getHolyStrikesStarted();
@@ -254,7 +254,7 @@ public final class Spec106HolyStrikeEffects {
                             thisRun == 3 ? ", Hallow Support linked, two uses" : "", SEED, target.getLife()));
                 }
                 player().setManaForTesting(player().getMaximumMana());
-                java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone.getCombat().getLog().getLastUseStrikeUpdates();
                 mark = strikes.isEmpty() ? -1 : strikes.get(0);
                 presses++;
                 if (first) {
@@ -274,10 +274,10 @@ public final class Spec106HolyStrikeEffects {
             }
             ZoneScene zone = zone();
             SkillEffects effects = zone.getEffects();
-            java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone.getCombat().getLog().getLastUseStrikeUpdates();
             if (!strikes.isEmpty() && strikes.get(0) != mark) {
                 mark = strikes.get(0);
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 boolean landed = !struck.isEmpty() && struck.get(0).hit() != null;
                 if (hitTick < 0) {
                     hitTick = ticks;
@@ -310,8 +310,8 @@ public final class Spec106HolyStrikeEffects {
                                 player().getFeetX(), player().getFeetY(), player().getStateUpdates(),
                                 play.countTrailPoints(), trails)));
             }
-            if (zone.getCombat().getArmamentsMade() > madeSeen) {
-                madeSeen = zone.getCombat().getArmamentsMade();
+            if (zone.getCombat().getLog().getArmamentsMade() > madeSeen) {
+                madeSeen = zone.getCombat().getLog().getArmamentsMade();
                 java.util.List<HolyArmament> all = zone.getCombat().getArmaments();
                 armament = all.get(all.size() - 1);
                 summonTick = ticks;
@@ -765,7 +765,7 @@ public final class Spec106HolyStrikeEffects {
                 zone.getCombat().strikeUseOnce(pack.get(1), plainHoly(true), HOLY_TAGS);
                 zone.getCombat().forceAttackRolls(null);
                 zone.getCombat().resetPeaks();
-                rollsBefore = zone.getCombat().getStrikeRolls();
+                rollsBefore = zone.getCombat().getLog().getStrikeRolls();
                 armamentLimit = hallowedHoly(true).armamentLimit;
                 HolyStrikeArt art = zone.getEffects().getHolyArt();
                 double strike = partBound(art.getPart(HolyStrikeArt.STRIKE));
@@ -806,15 +806,15 @@ public final class Spec106HolyStrikeEffects {
                 for (int i = 1; i < made.size(); i++) {
                     madeAfterFirst += made.get(i);
                 }
-                note(frameTimeSummary("AC9 " + RUN + " updates, the Templar using Holy Strike (" + (zone.getCombat().getStrikeRolls()
+                note(frameTimeSummary("AC9 " + RUN + " updates, the Templar using Holy Strike (" + (zone.getCombat().getLog().getStrikeRolls()
                         - rollsBefore) + " strike hit rolls, " + effects.getHolyHitMoments() + " strike moments, "
-                        + effects.getSummonMoments() + " summons, " + zone.getCombat().getArmamentAttacks() + " armament attacks; plays "
+                        + effects.getSummonMoments() + " summons, " + zone.getCombat().getLog().getArmamentAttacks() + " armament attacks; plays "
                         + "started: strike " + effects.getHolyStrikesStarted() + ", summon " + effects.getSummonsStarted()
                         + ", armament " + effects.getArmamentPlaysStarted() + ")", measured));
                 note(frameLimits("AC9", measured));
                 note(f("AC9 peak live Holy Strike particles %d; the bound %.0f, 1.5 x = %.0f: peak under it = %b; peak "
                                 + "armaments standing %d (limit %d); fade-out bursts started %d", peak, bound, 1.5 * bound,
-                        peak < 1.5 * bound, zone.getCombat().getPeakArmaments(), armamentLimit, effects.getFadeOutPlaysStarted()));
+                        peak < 1.5 * bound, zone.getCombat().getLog().getPeakArmaments(), armamentLimit, effects.getFadeOutPlaysStarted()));
                 note(f("AC9 new BufferedImages made by the particle player: %d on the first frame, %d on the %d frames "
                         + "after it: 0 per frame after the first = %b", made.isEmpty() ? 0 : made.get(0), madeAfterFirst,
                         Math.max(0, made.size() - 1), madeAfterFirst == 0));

@@ -213,7 +213,7 @@ public final class Spec094VitalityAuraEffect {
             }
             auraTrace.append(fmt("%d %.4f %.4f %d %d %.4f %b %s %d;", auraTick, player.getLife(), player.getMana(),
                     player.getReservedMana(), player.getUnreservedMaximumMana(),
-                    player.getStats().get(Stat.LIFE_REGENERATION), on, auraCooldown(), zone.getCombat().getAuraRefusedNoMana()));
+                    player.getStats().get(Stat.LIFE_REGENERATION), on, auraCooldown(), zone.getCombat().getLog().getAuraRefusedNoMana()));
             if (offAt >= 0 && goneAt < 0 && effects.countAuraParticles() == 0) {
                 goneAt = auraTick;
             }
@@ -225,7 +225,7 @@ public final class Spec094VitalityAuraEffect {
             auraEvents.append(fmt("%s at update %d (life %.4f, mana %.4f, reserved %d, life regeneration %.4f per "
                             + "second, cooldown %s, refusals %d); ", what, auraTick, player.getLife(), player.getMana(),
                     player.getReservedMana(), player.getStats().get(Stat.LIFE_REGENERATION), auraCooldown(),
-                    zone.getCombat().getAuraRefusedNoMana()));
+                    zone.getCombat().getLog().getAuraRefusedNoMana()));
         }
 
         private void auraSteps(SkillEffects effects) {

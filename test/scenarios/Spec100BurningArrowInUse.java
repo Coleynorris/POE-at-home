@@ -97,7 +97,7 @@ public final class Spec100BurningArrowInUse {
 
         private void track() {
             ZoneScene zone = zone();
-            if (releaseTick < 0 && zone.getCombat().getArrowsLaunched() > launchedBefore) {
+            if (releaseTick < 0 && zone.getCombat().getLog().getArrowsLaunched() > launchedBefore) {
                 releaseTick = ticks;
                 releaseFrame = player().getSprite(Creature.State.ATTACK).getCurrentFrame();
                 arrowsAtRelease = effects.countArrows();
@@ -132,7 +132,7 @@ public final class Spec100BurningArrowInUse {
                     crossed.add(CollisionRules.kindName(CollisionRules.kindAt(zone.getInstance().getMap(), at[0], at[1])));
                 }
             }
-            if (hitTick < 0 && zone.getCombat().getArrowHits() > hitsBefore) {
+            if (hitTick < 0 && zone.getCombat().getLog().getArrowHits() > hitsBefore) {
                 hitTick = ticks;
             }
             if (stopTick < 0 && effects.getStoppedByTerrain() > stoppedBefore) {
@@ -155,9 +155,9 @@ public final class Spec100BurningArrowInUse {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                launchedBefore = zone.getCombat().getArrowsLaunched();
-                hitsBefore = zone.getCombat().getArrowHits();
-                missesBefore = zone.getCombat().getArrowMisses();
+                launchedBefore = zone.getCombat().getLog().getArrowsLaunched();
+                hitsBefore = zone.getCombat().getLog().getArrowHits();
+                missesBefore = zone.getCombat().getLog().getArrowMisses();
                 stoppedBefore = effects.getStoppedByTerrain();
                 lifeBefore = target.getLife();
                 playerLifeBefore = player.getLife();
@@ -251,7 +251,7 @@ public final class Spec100BurningArrowInUse {
                 aimAt(target);
                 player.setManaForTesting(player.getMaximumMana());
                 mana[0] = player.getMana();
-                launchedBefore = zone().getCombat().getArrowsLaunched();
+                launchedBefore = zone().getCombat().getLog().getArrowsLaunched();
                 pressKey(game, arrowKey(), true);
             });
             then(2, () -> pressKey(game, arrowKey(), false));
@@ -266,7 +266,7 @@ public final class Spec100BurningArrowInUse {
                                 + "Crush's \"%s\"); mana %.2f -> %.2f (equal = %b); arrows launched %d, in the air %d; "
                                 + "attacking = %b", player.getWeaponClass(), distance(target, player), line,
                         "Requires a Bow".equals(line), GemType.REQUIRES_SHIELD, mana[0], player.getMana(),
-                        mana[0] == player.getMana(), zone.getCombat().getArrowsLaunched() - launchedBefore, effects.countArrows(),
+                        mana[0] == player.getMana(), zone.getCombat().getLog().getArrowsLaunched() - launchedBefore, effects.countArrows(),
                         player.getState() == Creature.State.ATTACK));
                 note("AC1 the same rule for the other classes' skills unchanged: Heavy Strike unarmed -> "
                         + GemType.HEAVY_STRIKE.unmetWeaponLine(player) + ", Fireball -> "
@@ -338,7 +338,7 @@ public final class Spec100BurningArrowInUse {
                     SkillEffects.ARROW_SPEED, SkillEffects.ARROW_SPEED == 18 && Math.abs(step - 18) < 0.01,
                     SkillEffects.ARROW_RANGE, SkillEffects.ARROW_RANGE == 1100));
             note(f("AC3 the shot's end: hit %b, missed %b, the Drowned's life %.1f -> %.1f; tiles crossed %s; skill "
-                            + "\"%s\"", hitTick >= 0, zone().getCombat().getArrowMisses() > missesBefore, lifeBefore, target.getLife(),
+                            + "\"%s\"", hitTick >= 0, zone().getCombat().getLog().getArrowMisses() > missesBefore, lifeBefore, target.getLife(),
                     crossed, skill.describeSupports()));
         }
 
@@ -362,7 +362,7 @@ public final class Spec100BurningArrowInUse {
                 lowest = Math.min(lowest, hit.fire());
                 highest = Math.max(highest, hit.fire());
                 physical = Math.max(physical, Math.abs(hit.physical()));
-                ignites += zone.getCombat().didLastHitIgnite() ? 1 : 0;
+                ignites += zone.getCombat().getLog().didLastHitIgnite() ? 1 : 0;
             }
             zone.getCombat().forceAttackRolls(null);
             int misses = 0;
@@ -476,7 +476,7 @@ public final class Spec100BurningArrowInUse {
                 note(f("AC5 a weaker hit at %.1f s (the shot's numbers x 0.25: fire %.3f, its ignite %.4f/s < %.4f/s): "
                                 + "roll ignited = %b, weaker ignite ignored = %b; the first stays: %.4f/s (unchanged = %b), "
                                 + "%.2f s left", update / (double) SECOND, weak.fire(), 0.9 * weak.fire(), before,
-                        zone.getCombat().didLastHitIgnite(), !zone.getCombat().didLastIgniteTake(), rare.getIgniteBasePerSecond(),
+                        zone.getCombat().getLog().didLastHitIgnite(), !zone.getCombat().getLog().didLastIgniteTake(), rare.getIgniteBasePerSecond(),
                         rare.getIgniteBasePerSecond() == before, rare.getIgniteSecondsLeft()));
             } else if (update == 5 * SECOND) {
                 double resistance = rare.getResistances()[0];
@@ -506,10 +506,10 @@ public final class Spec100BurningArrowInUse {
             zone.getCombat().forceAttackRolls(true);
             zone.getCombat().forceIgniteRolls(true);
             Damage weak = zone.getCombat().arrowHitOnce(drowned, shot.withDamageTimes(0.3));
-            boolean weakTook = zone.getCombat().didLastIgniteTake();
+            boolean weakTook = zone.getCombat().getLog().didLastIgniteTake();
             double weakPerSecond = drowned.getIgniteBasePerSecond();
             Damage strong = zone.getCombat().arrowHitOnce(drowned, shot);
-            boolean strongTook = zone.getCombat().didLastIgniteTake();
+            boolean strongTook = zone.getCombat().getLog().didLastIgniteTake();
             zone.getCombat().forceAttackRolls(null);
             zone.getCombat().forceIgniteRolls(null);
             note(f("AC5 a stronger one replaces it: a hit of fire %.3f ignites (took = %b, %.4f/s), then a hit of fire "
@@ -598,7 +598,7 @@ public final class Spec100BurningArrowInUse {
                                 + "ended at %s (%s); hits %d (no hit = %b), the Drowned's life %.1f -> %.1f",
                         crossed, stopTick >= 0, effects.getStoppedByTerrain() - stoppedBefore, xy(end),
                         end == null ? "-" : CollisionRules.kindName(CollisionRules.kindAt(zone().getInstance().getMap(),
-                                end[0], end[1])), zone().getCombat().getArrowHits() - hitsBefore, hitTick < 0, lifeBefore,
+                                end[0], end[1])), zone().getCombat().getLog().getArrowHits() - hitsBefore, hitTick < 0, lifeBefore,
                         target.getLife()));
                 zone().getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
             });
@@ -741,7 +741,7 @@ public final class Spec100BurningArrowInUse {
                 zone.getCombat().forceIgniteRolls(true);
                 sheetsBefore = ActorSprite.countSheets(true) + ActorSprite.countSheets(false);
                 artLoadsBefore = BurningArrowArt.countLoads();
-                launchedBefore = zone.getCombat().getArrowsLaunched();
+                launchedBefore = zone.getCombat().getLog().getArrowsLaunched();
                 StringBuilder distances = new StringBuilder();
                 for (Monster drowned : pack) {
                     distances.append(distances.length() == 0 ? "" : ", ").append(Math.round(distance(drowned, player)));
@@ -763,7 +763,7 @@ public final class Spec100BurningArrowInUse {
                 zone.getCombat().forceAttackRolls(null);
                 zone.getCombat().forceIgniteRolls(null);
                 note(frameTimeSummary("AC10 " + RUN + " updates, the Ranger shooting Burning Arrow "
-                        + (zone.getCombat().getArrowsLaunched() - launchedBefore) + " arrows (hits " + zone.getCombat().getArrowHits()
+                        + (zone.getCombat().getLog().getArrowsLaunched() - launchedBefore) + " arrows (hits " + zone.getCombat().getLog().getArrowHits()
                         + "), at most " + mostBurning + " Drowned burning at once (three or more = " + (mostBurning >= 3)
                         + ")", frames));
                 note(frameLimits("AC10", frames));

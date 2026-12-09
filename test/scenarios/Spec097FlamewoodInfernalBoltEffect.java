@@ -170,9 +170,9 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 manaSpent = manaBefore - player.getMana() + regen;
             }
-            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getCombat().getTotemsPlaced();
-                totem = zone.getCombat().getLastTotem();
+            if (zone.getCombat().getLog().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getLog().getTotemsPlaced();
+                totem = zone.getCombat().getLog().getLastTotem();
                 placedTick = tick;
                 double[] far = turned(new double[]{399.3, 12}, turn);
                 attackers.add(addWalkingDrowned(far[0], far[1], 9721, DROWNED_LIFE));
@@ -967,9 +967,9 @@ public final class Spec097FlamewoodInfernalBoltEffect {
         @Override
         protected void everyUpdate() {
             super.everyUpdate();
-            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getCombat().getTotemsPlaced();
-                totem = zone.getCombat().getLastTotem();
+            if (zone.getCombat().getLog().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getLog().getTotemsPlaced();
+                totem = zone.getCombat().getLog().getLastTotem();
                 // Ten Drowned (test only: 100 000 life) in two rings around the totem; taunted, they hit it.
                 for (int i = 0; i < 10; i++) {
                     double angle = Math.PI * 2 * i / 10;

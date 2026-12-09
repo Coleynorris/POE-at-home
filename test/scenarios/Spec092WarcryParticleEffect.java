@@ -228,8 +228,8 @@ public final class Spec092WarcryParticleEffect {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            if (zone.getCombat().getWarcriesCast() > castsSeen) {
-                castsSeen = zone.getCombat().getWarcriesCast();
+            if (zone.getCombat().getLog().getWarcriesCast() > castsSeen) {
+                castsSeen = zone.getCombat().getLog().getWarcriesCast();
                 endedAt = tick;
                 if (effects.getLastWarcryCast() != castBefore) {
                     cast = effects.getLastWarcryCast();
@@ -300,7 +300,7 @@ public final class Spec092WarcryParticleEffect {
 
         // AC6: what the cast did, the same text with the effect on and off when the gameplay is the same.
         private String runReport(int thisRun) {
-            Player.WarcryUse use = zone.getCombat().getLastWarcry();
+            Player.WarcryUse use = zone.getCombat().getLog().getLastWarcry();
             if (use == null || use.type() != RUN_TYPES[thisRun]) {
                 return "run " + (thisRun + 1) + ": no " + RUN_TYPES[thisRun].getDisplayName() + " cast ended  <-- WRONG";
             }

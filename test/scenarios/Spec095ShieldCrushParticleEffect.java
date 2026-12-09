@@ -121,7 +121,7 @@ public final class Spec095ShieldCrushParticleEffect {
                 then(2, () -> {
                     zone.getCombat().seedSkillEffects(SEED);
                     zone.getCombat().seedDamageRandom(SEED);
-                    seenWaves = zone.getCombat().getLastWaves();
+                    seenWaves = zone.getCombat().getLog().getLastWaves();
                     watched = null;
                     useTick = -1;
                     lastGoneTick = -1;
@@ -194,8 +194,8 @@ public final class Spec095ShieldCrushParticleEffect {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            if (watched == null && zone.getCombat().getLastWaves() != seenWaves) {
-                watched = zone.getCombat().getLastWaves();
+            if (watched == null && zone.getCombat().getLog().getLastWaves() != seenWaves) {
+                watched = zone.getCombat().getLog().getLastWaves();
                 useTick = tick;
                 manaAfter = player.getMana();
                 // Off the Drowned, so no name plate covers the shots (the use is aimed already).

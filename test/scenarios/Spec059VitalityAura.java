@@ -406,12 +406,12 @@ public final class Spec059VitalityAura {
                                 + "%d): %s; reserved band drawn %d px from the globe's top y %d to y %d (expected 28 / %d x "
                                 + "%d px = %d px, within 2 px = %b), the blue under it up to the mana; slot %d lit (aura on "
                                 + "= %b, box %s); buff \"%s\" icon %d at %s (top left); no mana spent, %d skill uses refused",
-                        player.getSkillBar().getKeyName(slotOf(GemType.VITALITY)), zone.getCombat().getAuraSwitches(),
+                        player.getSkillBar().getKeyName(slotOf(GemType.VITALITY)), zone.getCombat().getLog().getAuraSwitches(),
                         auraState(player, vitality), band, globe.y, globe.y + band, player.getMaximumMana(),
                         globe.height, expectedBand, Math.abs(band - expectedBand) <= 2, slotOf(GemType.VITALITY),
                         player.isAuraOn(vitality), box(slotBox(slotOf(GemType.VITALITY))),
                         buffIndex < 0 ? "none" : player.getBuffs().get(buffIndex).getName(), buffIndex,
-                        buffIndex < 0 ? "-" : box(zone.getHud().buffFrameBox(buffIndex)), zone.getCombat().getAuraRefusedNoMana()));
+                        buffIndex < 0 ? "-" : box(zone.getHud().buffFrameBox(buffIndex)), zone.getCombat().getLog().getAuraRefusedNoMana()));
                 // The mana is spent by Heavy Strike only: no regeneration while it is (testing).
                 player.getStats().add(Modifier.flat(Stat.MANA_REGENERATION_PERCENT,
                         -player.getStats().get(Stat.MANA_REGENERATION_PERCENT), TEST_SOURCE));
@@ -459,7 +459,7 @@ public final class Spec059VitalityAura {
                 note(String.format(java.util.Locale.ROOT, "AC3 difference on - off: %.3f life per second (10.0 +-0.5 = "
                         + "%b)", difference, Math.abs(difference - 10.0) <= 0.5));
                 // The mana is under the reservation now: a press through the key is refused.
-                refusedBefore = zone.getCombat().getAuraRefusedNoMana();
+                refusedBefore = zone.getCombat().getLog().getAuraRefusedNoMana();
                 manaBefore = player.getMana();
                 pressKey(game, key, true);
             });
@@ -467,7 +467,7 @@ public final class Spec059VitalityAura {
                 pressKey(game, key, false);
                 note(String.format(java.util.Locale.ROOT, "AC4 in play: the key pressed with %.2f mana (under the 28 "
                                 + "reserved): refused for want of mana = %b (\"%s\" shown in the middle of the screen), %s",
-                        manaBefore, zone.getCombat().getAuraRefusedNoMana() > refusedBefore, Player.NOT_ENOUGH_MANA,
+                        manaBefore, zone.getCombat().getLog().getAuraRefusedNoMana() > refusedBefore, Player.NOT_ENOUGH_MANA,
                         auraState(player, vitality)));
                 // Full life and mana again (the testing life taken off) for the switches.
                 player.getStats().removeSource(TEST_SOURCE);
@@ -487,7 +487,7 @@ public final class Spec059VitalityAura {
                     slowest = Math.max(slowest, frame);
                 }
                 note(String.format(java.util.Locale.ROOT, "AC9 switches made through the key %d in all, slowest frame "
-                                + "%.2f ms (under 50 ms = %b); last %s", zone.getCombat().getAuraSwitches(), slowest, slowest < 50,
+                                + "%.2f ms (under 50 ms = %b); last %s", zone.getCombat().getLog().getAuraSwitches(), slowest, slowest < 50,
                         auraState(player, vitality)));
                 frames = null;
                 player.getStats().removeSource(TEST_SOURCE);

@@ -636,7 +636,7 @@ public final class Spec060Warcries {
                 });
                 then(80, () -> pressKey(game, heavyKey, false));
                 then(1, () -> {
-                    java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                    java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                     PlayerCombat.Struck first = struck == null || struck.isEmpty() ? null : struck.get(0);
                     note(String.format(java.util.Locale.ROOT, "AC5 in play, Heavy Strike %d: hit %s; empowered attacks left "
                                     + "%d; plain range %s (an empowered hit is in twice that range)", strike,
@@ -691,7 +691,7 @@ public final class Spec060Warcries {
             then(2, () -> {
                 placePackAgain();
                 phase = "death";
-                castsSeen = zone.getCombat().getWarcriesCast();
+                castsSeen = zone.getCombat().getLog().getWarcriesCast();
                 note("AC6 before the cut cast: Enduring Cry on cooldown = " + player.isOnCooldown(enduring) + ", warcries "
                         + "ended " + castsSeen + ", taunted " + countTaunted() + ", " + cryState(player));
                 pressKey(game, keyOf(GemType.ENDURING_CRY), true);
@@ -702,8 +702,8 @@ public final class Spec060Warcries {
                         + " done, mana " + f2(player.getMana()) + "): the player dies");
                 player.takeDamage(1e9);
             });
-            then(1, () -> note("AC6 1.5 s later: dead = " + player.isDead() + ", warcries ended " + zone.getCombat().getWarcriesCast()
-                    + " (none more = " + (zone.getCombat().getWarcriesCast() == castsSeen) + "), taunted " + countTaunted()
+            then(1, () -> note("AC6 1.5 s later: dead = " + player.isDead() + ", warcries ended " + zone.getCombat().getLog().getWarcriesCast()
+                    + " (none more = " + (zone.getCombat().getLog().getWarcriesCast() == castsSeen) + "), taunted " + countTaunted()
                     + " (0 = " + (countTaunted() == 0) + "), buffs " + player.getBuffs().size() + "; " + cryState(player)));
             then(1, () -> game.stop());
         }
@@ -718,9 +718,9 @@ public final class Spec060Warcries {
             if (zone == null) {
                 return;
             }
-            if (zone.getCombat().getWarcriesCast() > castsSeen) {
-                castsSeen = zone.getCombat().getWarcriesCast();
-                Player.WarcryUse use = zone.getCombat().getLastWarcry();
+            if (zone.getCombat().getLog().getWarcriesCast() > castsSeen) {
+                castsSeen = zone.getCombat().getLog().getWarcriesCast();
+                Player.WarcryUse use = zone.getCombat().getLog().getLastWarcry();
                 String what = use.type() == GemType.INTIMIDATING_CRY ? "intimidating_" : "";
                 if (phase.equals("enduring") || phase.equals("intimidating")) {
                     FrameCapture.request("warcry_use_" + what + "ring");

@@ -301,7 +301,7 @@ public final class Spec028MoltenStrike {
             });
             then(1, () -> {
                 watching = false;
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLastMagmaBalls();
+                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
                 boolean othersHurt = false;
                 boolean struckHurt = false;
                 StringBuilder each = new StringBuilder();
@@ -330,7 +330,7 @@ public final class Spec028MoltenStrike {
                 }
                 boolean hurt = player.getLife() < livesBefore[0];
                 playerHurt |= hurt;
-                note("use " + number + ": strike hit = " + zone.getCombat().didLastStrikeLand() + ", ball count = " + balls.size()
+                note("use " + number + ": strike hit = " + zone.getCombat().getLog().didLastStrikeLand() + ", ball count = " + balls.size()
                         + ";" + each + "; struck one hurt by its own ball = " + struckHurt + "; another Drowned hurt by a "
                         + "ball = " + othersHurt + "; player hurt = " + hurt + "; life now " + lives());
                 if (number == 1) {
@@ -381,7 +381,7 @@ public final class Spec028MoltenStrike {
             });
             then(1, () -> {
                 note("AC4 a use that misses (ZoneScene.forceAttackRolls(false): every attack roll of the player "
-                        + "misses): strike hit = " + zone.getCombat().didLastStrikeLand() + ", balls = " + zone.getCombat().getLastMagmaBalls().size()
+                        + "misses): strike hit = " + zone.getCombat().getLog().didLastStrikeLand() + ", balls = " + zone.getCombat().getLog().getLastMagmaBalls().size()
                         + ", balls in the air = " + zone.getCombat().countMagmaBallsInFlight() + "; life " + lives());
                 zone.getCombat().forceAttackRolls(null);
             });
@@ -429,7 +429,7 @@ public final class Spec028MoltenStrike {
                                     + "left and right Drowned %s -> %d monster(s) hurt; most projectiles in the air %d; balls "
                                     + "thrown %d, balls in the air %d",
                             type.getDisplayName(), stats.minPhysical + stats.minFire, stats.maxPhysical + stats.maxFire, lost,
-                            hurt, projectiles[0], zone.getCombat().getLastMagmaBalls().size(), zone.getCombat().countMagmaBallsInFlight()));
+                            hurt, projectiles[0], zone.getCombat().getLog().getLastMagmaBalls().size(), zone.getCombat().countMagmaBallsInFlight()));
                 });
             }
         }
@@ -522,8 +522,8 @@ public final class Spec028MoltenStrike {
                 uses++;
             }
             wasAttacking = attacking;
-            if (zone.getCombat().getLastMagmaBalls() != lastSeen) {
-                lastSeen = zone.getCombat().getLastMagmaBalls();
+            if (zone.getCombat().getLog().getLastMagmaBalls() != lastSeen) {
+                lastSeen = zone.getCombat().getLog().getLastMagmaBalls();
                 ballsThrown += lastSeen.size();
             }
         }

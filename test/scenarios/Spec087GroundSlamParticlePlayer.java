@@ -56,9 +56,9 @@ public final class Spec087GroundSlamParticlePlayer {
         protected void everyUpdate() {
             super.everyUpdate();
             updates++;
-            if (watching && zone.getCombat().getLastSlammed() != seen) {
+            if (watching && zone.getCombat().getLog().getLastSlammed() != seen) {
                 watching = false;
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 slamAt = updates;
                 effect = zone.getEffects().getLastSlam();
                 flinched = drowned.getState() == Creature.State.FLINCH;
@@ -120,7 +120,7 @@ public final class Spec087GroundSlamParticlePlayer {
                 double turn = openTurn(layout);
                 double[] at = turned(layout[0], turn);
                 drowned = addDrowned(at[0], at[1], 120, drownedLife());
-                seen = zone.getCombat().getLastSlammed();
+                seen = zone.getCombat().getLog().getLastSlammed();
                 note(f("setup (as ground_slam_use): %s in the main hand, a Plate Vest holding %s; one standing Drowned "
                                 + "(%.0f life) %.1f px in front; attack rolls forced to hit; damage seed 52; wedge radius "
                                 + "%.0f px", club.getName(), gem(slam), drownedLife(),

@@ -387,8 +387,8 @@ public final class Spec071SoundEffects {
         // The update's landed hits and misses (the player's on the monsters, theirs on the player),
         // under the sound update that started what they asked for.
         private void countDamage() {
-            int playerLanded = zone.getCombat().getHitsLanded();
-            int playerMissed = zone.getCombat().getAttacksMissed();
+            int playerLanded = zone.getCombat().getLog().getHitsLanded();
+            int playerMissed = zone.getCombat().getLog().getAttacksMissed();
             int landed = monsterLanded();
             int missed = monsterMissed();
             int newLanded = playerLanded - lastPlayerLanded + landed - lastMonsterLanded;
@@ -503,8 +503,8 @@ public final class Spec071SoundEffects {
                 sounds().clearLog();
                 sounds().recordRequests(true);
                 fightStart = sounds().getUpdates();
-                lastPlayerLanded = zone.getCombat().getHitsLanded();
-                lastPlayerMissed = zone.getCombat().getAttacksMissed();
+                lastPlayerLanded = zone.getCombat().getLog().getHitsLanded();
+                lastPlayerMissed = zone.getCombat().getLog().getAttacksMissed();
                 lastMonsterLanded = monsterLanded();
                 lastMonsterMissed = monsterMissed();
                 fighting = true;

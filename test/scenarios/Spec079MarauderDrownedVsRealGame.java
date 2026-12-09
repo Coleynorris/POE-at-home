@@ -416,8 +416,8 @@ public final class Spec079MarauderDrownedVsRealGame {
             swings.clear();
             current = null;
             shot = false;
-            lastSwings = zone.getCombat().getSwingCount();
-            lastBlows = zone.getCombat().getPlainBlowCount();
+            lastSwings = zone.getCombat().getLog().getSwingCount();
+            lastBlows = zone.getCombat().getLog().getPlainBlowCount();
             pointAt(game, zone, target);
             game.getMouse().setLeftPressed(true);
         }
@@ -425,16 +425,16 @@ public final class Spec079MarauderDrownedVsRealGame {
         // A swing starts when the zone counts one; its blow when the zone counts a blow; it ends
         // when the player is no longer attacking, or when the next swing starts.
         private void trackPlayer(ZoneScene zone, Player player, int updatesInZone) {
-            if (zone.getCombat().getSwingCount() > lastSwings) {
-                lastSwings = zone.getCombat().getSwingCount();
+            if (zone.getCombat().getLog().getSwingCount() > lastSwings) {
+                lastSwings = zone.getCombat().getLog().getSwingCount();
                 if (current != null && current[2] < 0) {
                     current[2] = updatesInZone;
                 }
                 current = new int[]{updatesInZone, -1, -1};
                 swings.add(current);
             }
-            if (zone.getCombat().getPlainBlowCount() > lastBlows) {
-                lastBlows = zone.getCombat().getPlainBlowCount();
+            if (zone.getCombat().getLog().getPlainBlowCount() > lastBlows) {
+                lastBlows = zone.getCombat().getLog().getPlainBlowCount();
                 if (current != null && current[1] < 0) {
                     current[1] = updatesInZone;
                 }

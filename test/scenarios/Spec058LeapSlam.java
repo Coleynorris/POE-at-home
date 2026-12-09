@@ -990,7 +990,7 @@ public final class Spec058LeapSlam {
                 return;
             }
             if (tick == phaseAt + 4) {
-                refusedBefore = zone.getCombat().getLeapsRefused();
+                refusedBefore = zone.getCombat().getLog().getLeapsRefused();
                 jumpAt(rock[3], rock[2]);
                 return;
             }
@@ -1004,7 +1004,7 @@ public final class Spec058LeapSlam {
                         zone.getInstance().getMap().tileAt(cursorX, cursorY), zone.isOpenGround(cursorX, cursorY),
                         watched.isLandingMoved(), dash.getTravelled(), short_, short_ >= 40 - 1e-6, player.getFeetX(),
                         player.getFeetY(), zone.isOpenGround(player.getFeetX(), player.getFeetY()),
-                        zone.getCombat().getLeapsRefused() - refusedBefore));
+                        zone.getCombat().getLog().getLeapsRefused() - refusedBefore));
                 startSpeedRun();
             }
         }

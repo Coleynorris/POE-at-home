@@ -351,8 +351,8 @@ public final class Spec057MeleeSplashLifetap {
             SkillStats stats = skillOf(GemType.HEAVY_STRIKE).computeStats(player);
             SkillStats plain = new ActiveSkill(heavyStrike).computeStats(player);
             SkillStats splashStats = stats.withDamageTimes(1 + stats.splashDamage / 100);
-            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
-            java.util.List<PlayerCombat.Splashed> splashed = zone.getCombat().getLastSplashed();
+            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
+            java.util.List<PlayerCombat.Splashed> splashed = zone.getCombat().getLog().getLastSplashed();
             Monster main = four.get(0);
             mainHit = struck.isEmpty() || struck.get(0).hit() == null ? -1 : struck.get(0).hit().total();
             note(String.format(java.util.Locale.ROOT, "AC2 main strike on %s: hit %.2f (range %s, inside = %b)",
@@ -400,7 +400,7 @@ public final class Spec057MeleeSplashLifetap {
             });
             useOnce(GemType.HEAVY_STRIKE, false);
             then(1, () -> {
-                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
                 double hit = struck.isEmpty() || struck.get(0).hit() == null ? -1 : struck.get(0).hit().total();
                 StringBuilder hurt = new StringBuilder();
                 for (Monster monster : four) {
@@ -411,7 +411,7 @@ public final class Spec057MeleeSplashLifetap {
                 note(String.format(java.util.Locale.ROOT, "AC2 Heavy Strike without the gem (club %s), the same layout "
                                 + "and seed: monsters hurt: %s (only the main = %b); splashed %d; main hit %.2f, with the gem "
                                 + "%.2f (equal = %b)", gemsOf(club), hurt, hurt.toString().equals(NAMES[0]),
-                        zone.getCombat().getLastSplashed().size(), hit, mainHit, Math.abs(hit - mainHit) < 1e-9));
+                        zone.getCombat().getLog().getLastSplashed().size(), hit, mainHit, Math.abs(hit - mainHit) < 1e-9));
                 linkHeavy(splashGem);
             });
         }
@@ -439,8 +439,8 @@ public final class Spec057MeleeSplashLifetap {
                 zone.getInstance().removeMonstersNowIf(monster -> monster != main && !monster.isUnique());
             });
             useOnce(GemType.HEAVY_STRIKE, false);
-            then(1, () -> note("AC3 a single monster in range: struck " + zone.getCombat().getLastStruck().size() + ", splashed "
-                    + zone.getCombat().getLastSplashed().size() + " (no splash = " + zone.getCombat().getLastSplashed().isEmpty()
+            then(1, () -> note("AC3 a single monster in range: struck " + zone.getCombat().getLog().getLastStruck().size() + ", splashed "
+                    + zone.getCombat().getLog().getLastSplashed().size() + " (no splash = " + zone.getCombat().getLog().getLastSplashed().isEmpty()
                     + "); no exception (the scenario went on)"));
         }
 
@@ -458,14 +458,14 @@ public final class Spec057MeleeSplashLifetap {
             useOnce(GemType.MOLTEN_STRIKE, false);
             then(1, () -> {
                 StringBuilder names = new StringBuilder();
-                for (PlayerCombat.Splashed one : zone.getCombat().getLastSplashed()) {
+                for (PlayerCombat.Splashed one : zone.getCombat().getLog().getLastSplashed()) {
                     names.append(names.length() == 0 ? "" : ", ").append(nameOf(one.monster())).append(" around ")
                             .append(nameOf(one.around()));
                 }
-                int balls = zone.getCombat().getLastMagmaBalls().size();
-                note("AC3 Molten Strike with Melee Splash: struck " + zone.getCombat().getLastStruck().size() + " (" + (zone
-                        .getCombat().getLastStruck().isEmpty() ? "none" : nameOf(zone.getCombat().getLastStruck().get(0).monster())) + "); splash "
-                        + "hits " + zone.getCombat().getLastSplashed().size() + " (" + names + "); balls thrown " + balls + " (four = "
+                int balls = zone.getCombat().getLog().getLastMagmaBalls().size();
+                note("AC3 Molten Strike with Melee Splash: struck " + zone.getCombat().getLog().getLastStruck().size() + " (" + (zone
+                        .getCombat().getLog().getLastStruck().isEmpty() ? "none" : nameOf(zone.getCombat().getLog().getLastStruck().get(0).monster())) + "); splash "
+                        + "hits " + zone.getCombat().getLog().getLastSplashed().size() + " (" + names + "); balls thrown " + balls + " (four = "
                         + (balls == GemType.MOLTEN_STRIKE_BALLS) + ")");
             });
         }
@@ -505,21 +505,21 @@ public final class Spec057MeleeSplashLifetap {
             useOnce(GemType.HEAVY_STRIKE, false);
             then(1, () -> {
                 StringBuilder struck = new StringBuilder();
-                for (PlayerCombat.Struck one : zone.getCombat().getLastStruck()) {
+                for (PlayerCombat.Struck one : zone.getCombat().getLog().getLastStruck()) {
                     struck.append(struck.length() == 0 ? "" : "; ").append(nameOf(one.monster()))
                             .append(one.spirit() ? " (extra strike)" : " (main strike)").append(String.format(
                                     java.util.Locale.ROOT, " at %.0f,%.0f", one.monster().getFeetX(), one.monster().getFeetY()));
                 }
                 StringBuilder splashed = new StringBuilder();
-                for (PlayerCombat.Splashed one : zone.getCombat().getLastSplashed()) {
+                for (PlayerCombat.Splashed one : zone.getCombat().getLog().getLastSplashed()) {
                     splashed.append(splashed.length() == 0 ? "" : "; ").append(nameOf(one.monster()))
                             .append(String.format(java.util.Locale.ROOT, " at %.0f,%.0f, %.1f px from ", one.monster()
                                     .getFeetX(), one.monster().getFeetY(), one.distance())).append(nameOf(one.around()))
                             .append(one.around() == four.get(0) ? "" : String.format(java.util.Locale.ROOT, " (at %.0f,%.0f)",
                                     one.around().getFeetX(), one.around().getFeetY()));
                 }
-                note("AC3 Melee Splash + Ancestral Call: struck " + zone.getCombat().getLastStruck().size() + ": " + struck
-                        + " | splashed " + zone.getCombat().getLastSplashed().size() + ": " + splashed
+                note("AC3 Melee Splash + Ancestral Call: struck " + zone.getCombat().getLog().getLastStruck().size() + ": " + struck
+                        + " | splashed " + zone.getCombat().getLog().getLastSplashed().size() + ": " + splashed
                         + " | no exception (the scenario went on)");
                 linkHeavy(addedFire);
             });
@@ -613,7 +613,7 @@ public final class Spec057MeleeSplashLifetap {
         }
 
         private double lastHit() {
-            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
             return struck.isEmpty() || struck.get(0).hit() == null ? -1 : struck.get(0).hit().total();
         }
 
@@ -703,7 +703,7 @@ public final class Spec057MeleeSplashLifetap {
                     pointAtMonster(dummy);
                     was[0] = player.getLife();
                     was[1] = player.getMana();
-                    was[2] = zone.getCombat().getRefusedNoLife();
+                    was[2] = zone.getCombat().getLog().getRefusedNoLife();
                     pressKey(game, keyOf(GemType.HEAVY_STRIKE), true);
                 });
                 then(1, () -> {
@@ -712,7 +712,7 @@ public final class Spec057MeleeSplashLifetap {
                                     + "refusals counted %d -> %d; rule: refused when life <= cost",
                             life, was[0], player.getLife(), player.getLife() == was[0], was[1], player.getMana(),
                             player.getMana() >= was[1], player.getState() == Creature.State.ATTACK, player.getState(),
-                            (int) was[2], zone.getCombat().getRefusedNoLife()));
+                            (int) was[2], zone.getCombat().getLog().getRefusedNoLife()));
                     pressKey(game, keyOf(GemType.HEAVY_STRIKE), false);
                 });
                 then(5, () -> {
@@ -892,8 +892,8 @@ public final class Spec057MeleeSplashLifetap {
             boolean attacking = player.getState() == Creature.State.ATTACK;
             uses += attacking && !wasAttacking ? 1 : 0;
             wasAttacking = attacking;
-            if (zone.getCombat().getLastSplashed() != lastCounted) {
-                lastCounted = zone.getCombat().getLastSplashed();
+            if (zone.getCombat().getLog().getLastSplashed() != lastCounted) {
+                lastCounted = zone.getCombat().getLog().getLastSplashed();
                 splashHits += lastCounted.size();
             }
         }
@@ -916,7 +916,7 @@ public final class Spec057MeleeSplashLifetap {
                     double[] at = turned(layout[i], turn);
                     pack.add(addDrowned(at[0], at[1], 120 + i, 100000));
                 }
-                lastCounted = zone.getCombat().getLastSplashed();
+                lastCounted = zone.getCombat().getLog().getLastSplashed();
                 note("setup: ten standing Drowned 40 px apart, 95 to 135 px in front (life 100 000); Heavy Strike linked "
                         + "to \"" + skillOf(GemType.HEAVY_STRIKE).describeSupports() + "\" (vest " + gemsOf(vest) + "), cost "
                         + skillOf(GemType.HEAVY_STRIKE).computeStats(player).costText() + ", its key held down; attack "

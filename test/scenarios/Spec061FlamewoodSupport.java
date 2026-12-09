@@ -415,9 +415,9 @@ public final class Spec061FlamewoodSupport {
                         Math.abs(manaBefore - player.getMana() + regen - stats.shownManaCost()) < 0.01));
             }
             wasOnCooldown = onCooldown;
-            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getCombat().getTotemsPlaced();
-                totem = zone.getCombat().getLastTotem();
+            if (zone.getCombat().getLog().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getLog().getTotemsPlaced();
+                totem = zone.getCombat().getLog().getLastTotem();
                 sincePlaced = 0;
                 hitsSeen = 0;
                 hitTicks.clear();
@@ -772,9 +772,9 @@ public final class Spec061FlamewoodSupport {
         @Override
         protected void everyUpdate() {
             super.everyUpdate();
-            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getCombat().getTotemsPlaced();
-                totem = zone.getCombat().getLastTotem();
+            if (zone.getCombat().getLog().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getLog().getTotemsPlaced();
+                totem = zone.getCombat().getLog().getLastTotem();
                 // Ten Drowned (test only: 100 000 life) in two rings around the totem; taunted, they hit it.
                 for (int i = 0; i < 10; i++) {
                     double angle = Math.PI * 2 * i / 10;

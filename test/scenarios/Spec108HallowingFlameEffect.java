@@ -195,7 +195,7 @@ public final class Spec108HallowingFlameEffect {
                 ParticlePlayer.Play play = effects.getLastHallowPlay();
                 zone.getCombat().forceAttackRolls(true);
                 PlayerCombat.StrikeHit next = zone.getCombat().strikeUseOnce(target, plainHoly(false), HOLY_TAGS).get(0);
-                double extra = zone.getCombat().getLastHallowExtraFire();
+                double extra = zone.getCombat().getLog().getLastHallowExtraFire();
                 zone.getCombat().forceAttackRolls(null);
                 double expected = GemType.HALLOWING_FLAME_FIRE_PERCENT / 100.0 * target.physicalAfterDefences(next.rolled());
                 // The zone's updateHallowingFlames of this tick has run: the stop it gives on the hit's update.

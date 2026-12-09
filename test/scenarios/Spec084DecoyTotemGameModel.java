@@ -175,9 +175,9 @@ public final class Spec084DecoyTotemGameModel {
                 pressKey(game, key, false);
                 releaseAt = -1;
             }
-            boolean placed = zone.getCombat().getTotemsPlaced() > placedSeen;
-            placedSeen = zone.getCombat().getTotemsPlaced();
-            onUpdate(placed ? zone.getCombat().getLastTotem() : null);
+            boolean placed = zone.getCombat().getLog().getTotemsPlaced() > placedSeen;
+            placedSeen = zone.getCombat().getLog().getTotemsPlaced();
+            onUpdate(placed ? zone.getCombat().getLog().getLastTotem() : null);
         }
 
         // Every update, with the totem put down on it (or null).

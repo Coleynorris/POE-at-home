@@ -274,8 +274,8 @@ public final class Spec076TownWaypoint {
             then(5, () -> pointAtWorld(waypoint.getGroundX(), waypoint.getGroundY()));
             then(1, () -> {
                 clickDistance = markDistance();
-                swingsBefore = zone.getCombat().getSwingCount();
-                warcriesBefore = zone.getCombat().getWarcriesCast();
+                swingsBefore = zone.getCombat().getLog().getSwingCount();
+                warcriesBefore = zone.getCombat().getLog().getWarcriesCast();
                 usesBefore = zone.getWaypointUses();
                 attacked = false;
                 feetEverInside = false;
@@ -307,15 +307,15 @@ public final class Spec076TownWaypoint {
                 }
                 note(String.format(java.util.Locale.ROOT, "AC5 click used by the ring never attacked = %b (swings %d ->"
                                 + " %d, warcries %d -> %d, attack state seen = %b); feet inside the ring during the walk = %b",
-                        !attacked && zone.getCombat().getSwingCount() == swingsBefore && zone.getCombat().getWarcriesCast() == warcriesBefore,
-                        swingsBefore, zone.getCombat().getSwingCount(), warcriesBefore, zone.getCombat().getWarcriesCast(), attacked,
+                        !attacked && zone.getCombat().getLog().getSwingCount() == swingsBefore && zone.getCombat().getLog().getWarcriesCast() == warcriesBefore,
+                        swingsBefore, zone.getCombat().getLog().getSwingCount(), warcriesBefore, zone.getCombat().getLog().getWarcriesCast(), attacked,
                         feetEverInside));
                 game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
             });
             then(5, () -> FrameCapture.request("waypoint_click"));
             // A second click on the stone while the panel is open: it stays open, nothing else.
             then(2, () -> {
-                swingsBefore = zone.getCombat().getSwingCount();
+                swingsBefore = zone.getCombat().getLog().getSwingCount();
                 clickDistance = markDistance();
                 pointAtWorld(waypoint.getGroundX(), waypoint.getGroundY());
             });
@@ -325,7 +325,7 @@ public final class Spec076TownWaypoint {
             });
             then(1, () -> note(String.format(java.util.Locale.ROOT, "second click on the stone with the panel open: panel"
                             + " still open = %b, travel mode = %b, swings %d -> %d, attacked = %b, the player moved %.1f px",
-                    zone.getWorldPanel().isOpen(), zone.getWorldPanel().isTravelMode(), swingsBefore, zone.getCombat().getSwingCount(),
+                    zone.getWorldPanel().isOpen(), zone.getWorldPanel().isTravelMode(), swingsBefore, zone.getCombat().getLog().getSwingCount(),
                     attacked, Math.abs(markDistance() - clickDistance))));
             then(1, () -> {
                 zone.getWorldPanel().close();

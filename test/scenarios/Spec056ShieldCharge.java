@@ -755,7 +755,7 @@ public final class Spec056ShieldCharge {
         // AC3: the cursor 20 px away: refused, nothing spent.
         private void shortRun() {
             if (tick == phaseAt + 4) {
-                refusedBefore = zone.getCombat().getChargesRefusedShort();
+                refusedBefore = zone.getCombat().getLog().getChargesRefusedShort();
                 chargeAt(20, turn);
                 return;
             }
@@ -763,8 +763,8 @@ public final class Spec056ShieldCharge {
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 note(String.format(java.util.Locale.ROOT, "AC3 cursor 20 px away: refused = %b (refused uses %d), line \"%s\", "
                                 + "charge started = %b, mana %.3f -> %.3f (unchanged but for %d updates of regeneration "
-                                + "%.3f: %b), moved %.2f px", zone.getCombat().getChargesRefusedShort() > refusedBefore,
-                        zone.getCombat().getChargesRefusedShort() - refusedBefore, zone.getClosedLine(), watched != null, manaBefore,
+                                + "%.3f: %b), moved %.2f px", zone.getCombat().getLog().getChargesRefusedShort() > refusedBefore,
+                        zone.getCombat().getLog().getChargesRefusedShort() - refusedBefore, zone.getClosedLine(), watched != null, manaBefore,
                         player.getMana(), tick - pressedAt, regen, player.getMana() >= manaBefore - 1e-9,
                         Math.hypot(player.getFeetX() - fromX, player.getFeetY() - fromY)));
                 rock = findRock();
@@ -858,14 +858,14 @@ public final class Spec056ShieldCharge {
         private void noShieldRun() {
             if (tick == phaseAt + 4) {
                 wearShield(false);
-                zone.getCombat().clearUseNeededShield();
+                zone.getCombat().getLog().clearUseNeededShield();
                 chargeAt(300, turn);
                 return;
             }
             if (tick == pressedAt + 5 && pressedAt > phaseAt) {
                 note(String.format(java.util.Locale.ROOT, "AC5 the key pressed with no shield worn: refused for want of a "
                                 + "shield = %b, line \"%s\" (needs a shield), charge started = %b, mana %.3f -> %.3f "
-                                + "(unchanged = %b), moved %.2f px", zone.getCombat().didUseNeedShield(), zone.getClosedLine(),
+                                + "(unchanged = %b), moved %.2f px", zone.getCombat().getLog().didUseNeedShield(), zone.getClosedLine(),
                         watched != null, manaBefore, player.getMana(), player.getMana() >= manaBefore - 1e-9,
                         Math.hypot(player.getFeetX() - fromX, player.getFeetY() - fromY)));
                 wearShield(true);

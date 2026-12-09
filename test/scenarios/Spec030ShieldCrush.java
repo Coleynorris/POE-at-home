@@ -189,10 +189,10 @@ public final class Spec030ShieldCrush {
             java.util.List<?>[] wavesBefore = new java.util.List<?>[1];
             then(1, () -> {
                 wearShield(withShield);
-                zone.getCombat().clearUseNeededShield();
+                zone.getCombat().getLog().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
-                wavesBefore[0] = zone.getCombat().getLastWaves();
+                wavesBefore[0] = zone.getCombat().getLog().getLastWaves();
                 pressKey(game, keyOf(GemType.SHIELD_CRUSH), true);
             });
             then(70, () -> {
@@ -200,12 +200,12 @@ public final class Spec030ShieldCrush {
                 pressKey(game, keyOf(GemType.SHIELD_CRUSH), false);
             });
             then(1, () -> {
-                int waves = zone.getCombat().getLastWaves() == wavesBefore[0] ? 0 : zone.getCombat().getLastWaves().size();
+                int waves = zone.getCombat().getLog().getLastWaves() == wavesBefore[0] ? 0 : zone.getCombat().getLog().getLastWaves().size();
                 note(String.format(java.util.Locale.ROOT, "AC3 %s: mana before %.3f, one update later %.3f -> spent "
                                 + "%.3f (the gem's cost %d); waves created %d; requires shield = %b; line in the middle "
                                 + "of the screen \"%s\"",
                         withShield ? "shield worn" : "no shield in the off hand", mana[0], mana[1],
-                        spent(mana[0], mana[1]), GemType.SHIELD_CRUSH.getManaCost(1), waves, zone.getCombat().didUseNeedShield(),
+                        spent(mana[0], mana[1]), GemType.SHIELD_CRUSH.getManaCost(1), waves, zone.getCombat().getLog().didUseNeedShield(),
                         zone.getClosedLine()));
             });
         }
@@ -288,7 +288,7 @@ public final class Spec030ShieldCrush {
             if (!watching) {
                 return;
             }
-            if (sinceSwipe < 0 && zone.getCombat().getLastWaves() != seen && zone.getCombat().countWavesShown() > 0) {
+            if (sinceSwipe < 0 && zone.getCombat().getLog().getLastWaves() != seen && zone.getCombat().countWavesShown() > 0) {
                 sinceSwipe = 0;
                 FrameCapture.request("shield_crush_a");
                 note("shield_crush_a: the swipe frame, waves drawn = " + zone.getCombat().countWavesShown() + " of "
@@ -330,7 +330,7 @@ public final class Spec030ShieldCrush {
                 behind = addDrowned(turned(layout[3], turn)[0], turned(layout[3], turn)[1], 84, LIFE);
                 line = java.util.List.of(near, middle, far, behind);
                 pointAtMonster(middle);
-                seen = zone.getCombat().getLastWaves();
+                seen = zone.getCombat().getLog().getLastWaves();
                 note(String.format(java.util.Locale.ROOT, "setup: %s (armour %d) in the off hand; club sockets %s; Shield "
                                 + "Crush in skill slot %d (key %s: the skill bar's key, as the earlier skill scenarios use "
                                 + "it; the bar has no mouse button binding); player at (%.0f, %.0f); standing Drowned "
@@ -366,7 +366,7 @@ public final class Spec030ShieldCrush {
         }
 
         private void report(double[] before) {
-            java.util.List<SkillEffects.Wave> waves = zone.getCombat().getLastWaves();
+            java.util.List<SkillEffects.Wave> waves = zone.getCombat().getLog().getLastWaves();
             StringBuilder bands = new StringBuilder();
             for (SkillEffects.Wave wave : waves) {
                 bands.append(bands.length() == 0 ? "" : ", ").append("wave ").append(wave.getNumber()).append(' ')
@@ -423,7 +423,7 @@ public final class Spec030ShieldCrush {
             then(1, () -> {
                 player.respawn(standX, standY);
                 wearShield(false);
-                zone.getCombat().clearUseNeededShield();
+                zone.getCombat().getLog().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
                 pointAtMonster(middle);
@@ -438,7 +438,7 @@ public final class Spec030ShieldCrush {
                 FrameCapture.request("shield_crush_no_shield");
                 note(String.format(java.util.Locale.ROOT, "shield_crush_no_shield: no shield, key pressed: requires "
                                 + "shield = %b, line \"%s\", mana spent %.3f, waves going out %d, player attacking = %b",
-                        zone.getCombat().didUseNeedShield(), zone.getClosedLine(), spent(mana[0], mana[1]), zone.getCombat().countWaves(),
+                        zone.getCombat().getLog().didUseNeedShield(), zone.getClosedLine(), spent(mana[0], mana[1]), zone.getCombat().countWaves(),
                         player.getState() == Creature.State.ATTACK));
             });
             then(1, () -> wearShield(true));
@@ -556,13 +556,13 @@ public final class Spec030ShieldCrush {
                 uses++;
             }
             wasAttacking = attacking;
-            if (zone.getCombat().getLastWaves() != lastSeen) {
+            if (zone.getCombat().getLog().getLastWaves() != lastSeen) {
                 if (lastSeen != null) {
                     for (SkillEffects.Wave wave : lastSeen) {
                         hits += wave.getHurt().size();
                     }
                 }
-                lastSeen = zone.getCombat().getLastWaves();
+                lastSeen = zone.getCombat().getLog().getLastWaves();
                 wavesSent += lastSeen.size();
             }
         }
@@ -584,7 +584,7 @@ public final class Spec030ShieldCrush {
                     double[] at = turned(layout[i], turn);
                     pack.add(addDrowned(at[0], at[1], 90 + i, 100000));
                 }
-                lastSeen = zone.getCombat().getLastWaves();
+                lastSeen = zone.getCombat().getLog().getLastWaves();
                 note("setup: ten standing Drowned 95 to 155 px in front of the player (life 100 000 so none dies); "
                         + "Shield Crush in slot " + slotOf(GemType.SHIELD_CRUSH) + " with the shield worn, its key held "
                         + "down for the whole measure");

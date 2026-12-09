@@ -200,15 +200,15 @@ public final class Spec036TownNpcsPlaced {
             then(30, () -> {
                 pointAtNpc(npc(TARKLEIGH));
                 manaBefore = player.getMana();
-                refusedBefore = zone.getCombat().getRefusedInTown();
-                swingsBefore = zone.getCombat().getSwingCount();
+                refusedBefore = zone.getCombat().getLog().getRefusedInTown();
+                swingsBefore = zone.getCombat().getLog().getSwingCount();
                 note("AC5 skill on Q: " + describeQ() + "; mouse on " + hovered() + ", mana " + Math.round(manaBefore));
                 pressKey(game, java.awt.event.KeyEvent.VK_Q, true);
             });
             then(2, () -> pressKey(game, java.awt.event.KeyEvent.VK_Q, false));
             then(1, () -> {
-                int refused = zone.getCombat().getRefusedInTown() - refusedBefore;
-                boolean used = player.getMana() < manaBefore || zone.getCombat().getSwingCount() > swingsBefore;
+                int refused = zone.getCombat().getLog().getRefusedInTown() - refusedBefore;
+                boolean used = player.getMana() < manaBefore || zone.getCombat().getLog().getSwingCount() > swingsBefore;
                 note(String.format(java.util.Locale.ROOT, "AC5 Q held 30 updates over Tarkleigh: skill use in town = %s"
                                 + " (refused updates %d), mana %.1f -> %.1f (unchanged = %b), talk panel open = %b",
                         used ? "allowed" : refused > 0 ? "refused" : "nothing happened", refused, manaBefore,
@@ -218,12 +218,12 @@ public final class Spec036TownNpcsPlaced {
             });
             click();
             thenWhen(() -> zone.getTalkPanel().getList() != null || updates - clickedAt > OPEN_LIMIT, 1, () -> {
-                int refused = zone.getCombat().getRefusedInTown() - refusedBefore;
-                boolean used = player.getMana() < manaBefore || zone.getCombat().getSwingCount() > swingsBefore;
+                int refused = zone.getCombat().getLog().getRefusedInTown() - refusedBefore;
+                boolean used = player.getMana() < manaBefore || zone.getCombat().getLog().getSwingCount() > swingsBefore;
                 note(String.format(java.util.Locale.ROOT, "AC5 left click on Tarkleigh: skill use in town = %s, mana %.1f ->"
                                 + " %.1f (unchanged = %b), plain swings %d; talk panel open = %b, npc = %s, after %d"
                                 + " updates, distance %.1f px", used ? "allowed" : "refused", manaBefore, player.getMana(),
-                        player.getMana() == manaBefore, zone.getCombat().getSwingCount() - swingsBefore, zone.getTalkPanel().isOpen(),
+                        player.getMana() == manaBefore, zone.getCombat().getLog().getSwingCount() - swingsBefore, zone.getTalkPanel().isOpen(),
                         zone.getTalkPanel().getNpc() == null ? "none" : zone.getTalkPanel().getNpc().getName(),
                         updates - clickedAt, zone.distanceTo(npc(TARKLEIGH))));
                 game.getGamePad().press(KeyEvent.VK_ESCAPE);

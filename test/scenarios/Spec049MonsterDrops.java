@@ -180,7 +180,7 @@ public final class Spec049MonsterDrops {
                 zone.getCombat().forceDropRoll(1.0);
                 kill(first);
                 note("AC7 kill 1: Drowned killed by a hit with the drop roll forced to 1.0 (needs < 0.16): dead = "
-                        + first.isDead() + ", drops rolled " + zone.getCombat().getLastDrops().size());
+                        + first.isDead() + ", drops rolled " + zone.getCombat().getLog().getLastDrops().size());
             });
             then(2, () -> {
                 afterFailed = zone.getInstance().getGroundItems().size() - groundBefore;
@@ -188,7 +188,7 @@ public final class Spec049MonsterDrops {
                 zone.getCombat().forceDropRoll(0.0);
                 kill(second);
                 note("AC7 kill 2: Drowned killed by a hit with the drop roll forced to 0.0: dead = " + second.isDead()
-                        + ", drops rolled " + zone.getCombat().getLastDrops().size());
+                        + ", drops rolled " + zone.getCombat().getLog().getLastDrops().size());
             });
             then(2, () -> {
                 int afterSucceeded = zone.getInstance().getGroundItems().size() - groundBefore - afterFailed;
@@ -393,7 +393,7 @@ public final class Spec049MonsterDrops {
                             rarities[index], 4910 + index);
                     kill(monster);
                     killed.add(monster);
-                    dropped.add(zone.getCombat().getLastDrops());
+                    dropped.add(zone.getCombat().getLog().getLastDrops());
                 });
             }
             then(10, () -> zone.getCombat().forceDropRoll(null));

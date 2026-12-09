@@ -450,7 +450,7 @@ public final class Spec035LioneyesWatchMap {
                 game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
             });
             then(2, () -> {
-                note("town_rules.png: Q held in town, " + zone.getCombat().getRefusedInTown() + " refused uses so far, skill effects "
+                note("town_rules.png: Q held in town, " + zone.getCombat().getLog().getRefusedInTown() + " refused uses so far, skill effects "
                         + effects() + ", player state " + player.getState() + ", mana " + Math.round(player.getMana())
                         + " / " + player.getMaximumMana());
                 FrameCapture.request("town_rules");
@@ -531,18 +531,18 @@ public final class Spec035LioneyesWatchMap {
             note("before the test: player state " + player.getState() + ", can act = " + player.canAct() + ", feet " + feet()
                     + ", walking = " + (zone.getWalkTarget() != null));
             manaBefore = player.getMana();
-            refusedBefore = zone.getCombat().getRefusedInTown();
-            swingsBefore = zone.getCombat().getSwingCount();
+            refusedBefore = zone.getCombat().getLog().getRefusedInTown();
+            swingsBefore = zone.getCombat().getLog().getSwingCount();
             effectsBefore = effects();
         }
 
         private void castTestEnd(String label, String where) {
-            int refused = zone.getCombat().getRefusedInTown() - refusedBefore;
-            boolean used = player.getMana() < manaBefore || zone.getCombat().getSwingCount() > swingsBefore;
+            int refused = zone.getCombat().getLog().getRefusedInTown() - refusedBefore;
+            boolean used = player.getMana() < manaBefore || zone.getCombat().getLog().getSwingCount() > swingsBefore;
             note(String.format(java.util.Locale.ROOT, "%s: skill use in %s = %s (refused updates %d); mana %.1f -> %.1f"
                             + " (unchanged = %b); plain swings %d; skill effects %d -> %d (none added = %b)", label, where,
                     used ? "allowed" : refused > 0 ? "refused" : "nothing happened", refused, manaBefore, player.getMana(),
-                    player.getMana() == manaBefore, zone.getCombat().getSwingCount() - swingsBefore, effectsBefore, effects(),
+                    player.getMana() == manaBefore, zone.getCombat().getLog().getSwingCount() - swingsBefore, effectsBefore, effects(),
                     effects() <= effectsBefore));
         }
     }
