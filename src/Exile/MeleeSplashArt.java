@@ -23,7 +23,7 @@ import java.util.Map;
 // Shield Crush's single-shot emitters (spec 095), such an emitter births one at its start (unverified rule). Their
 // flip-books play once from the first frame, as their `anim_play_once 1` says (Source.setPlayOnce; this skill only).
 // The pictures are drawn once at loading (warmUp()) so the first splash costs no frame.
-public final class MeleeSplashArt {
+public final class MeleeSplashArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/melee_splash/";
     public static final String PARTICLE_FILE = FOLDER + "melee_splash_particles.txt";
     public static final String EFFECT_FILE = "melee_splash.ao";
@@ -33,13 +33,10 @@ public final class MeleeSplashArt {
     // Test hook: false switches the effect off (nothing is drawn for the splash), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     private ParticlePlayer.Phase splash;
     private EffectRig rig;
     // Each block of the file -> the part it was given and why (its start line), for the notes.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private final List<String> rigLog = new ArrayList<>();
 
     private MeleeSplashArt() {
@@ -166,13 +163,8 @@ public final class MeleeSplashArt {
 
     // Updates a warm-up play runs at most (a splash lasts under a second: AC3).
     private static final int WARM_UP_LIMIT = 120;
-    private double warmUpMillis;
 
     // Test hook: how long the warm-up took at loading.
-    public double getWarmUpMillis() {
-        return warmUpMillis;
-    }
-
     // The art, loaded the first time it is asked for (with the zone's skill effects) and kept.
     public static MeleeSplashArt get() {
         if (loaded == null) {
@@ -200,20 +192,12 @@ public final class MeleeSplashArt {
 
     // Test hooks: the file, the phase, the part each block was given, what could not be loaded, the rig and what
     // was read from it.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getSplash() {
         return splash;
     }
 
     public Map<ParticleFile.Emitter, String> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public EffectRig getRig() {

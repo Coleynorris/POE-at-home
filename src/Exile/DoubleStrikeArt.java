@@ -19,7 +19,7 @@ import java.util.Map;
 // (unverified). Mesh and distortion emitters are not played (Phase.add lists them with the file's `unread` reason).
 // Every number (lifetimes, rates, speeds, sizes, colours, alpha, blends) comes from the file, scaled only by
 // ParticlePlayer.PX_PER_WORLD_UNIT. The pictures are drawn once at loading (warmUp()) so the first hit costs no frame.
-public final class DoubleStrikeArt {
+public final class DoubleStrikeArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/double_strike/";
     static final String PARTICLE_FILE = FOLDER + "double_strike_particles.txt";
     // The parts in this order: the first and second strike, then the same against a bleeding target.
@@ -34,13 +34,9 @@ public final class DoubleStrikeArt {
     // Test hook: false switches the effect off (nothing is drawn for the strikes), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     private final ParticlePlayer.Phase[] parts = new ParticlePlayer.Phase[EFFECT_FILES.length];
     // Each block of the file -> the parts it was given, with the start line that gave it, for the notes.
     private final Map<ParticleFile.Emitter, List<String>> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
-    private double warmUpMillis;
 
     private DoubleStrikeArt() {
         try {
@@ -86,12 +82,7 @@ public final class DoubleStrikeArt {
     // draw of its pictures and blends costs tens of milliseconds, which would otherwise land in the frame of the
     // first hit. Changes nothing that is shown.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase part : parts) {
                 if (part.getSources().isEmpty()) {
                     continue;
@@ -104,10 +95,7 @@ public final class DoubleStrikeArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most (a hit's play lasts under a second: AC3).
@@ -144,24 +132,12 @@ public final class DoubleStrikeArt {
     }
 
     // Test hooks: the file, the parts, the parts each block was given, what could not be loaded, the warm-up time.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPart(int part) {
         return parts[part];
     }
 
     public Map<ParticleFile.Emitter, List<String>> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
-    }
-
-    public double getWarmUpMillis() {
-        return warmUpMillis;
     }
 
     public int countPictures() {

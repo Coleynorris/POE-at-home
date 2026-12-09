@@ -27,7 +27,7 @@ import java.util.Map;
 // grd_cone_scratch.mat's own graph). The translation's texture coordinates do not read (tiny increasing numbers), so
 // both are mapped by the mesh's own shape round the origin (unverified reading). Other mesh and distortion emitters
 // are listed as not drawn. The pictures are drawn once at loading (warmUp()) so the first use costs no frame.
-public final class ShieldCrushArt {
+public final class ShieldCrushArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/shield_crush/";
     public static final String PARTICLE_FILE = FOLDER + "shield_crush_particles.txt";
     public static final String SWIPE = "swipe";
@@ -40,8 +40,6 @@ public final class ShieldCrushArt {
     // Test hook: false switches the effect off (nothing is drawn for the waves), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     private EffectRig waveRig;
     // The rig's reach: the end of the ground band's bone group (world units), which a wave's band is scaled to.
     private double rigReach;
@@ -50,7 +48,6 @@ public final class ShieldCrushArt {
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
     // Each block of the file -> the part it was given and why (its start line), for the notes.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private final List<String> meshLog = new ArrayList<>();
 
     private ShieldCrushArt() {
@@ -339,12 +336,7 @@ public final class ShieldCrushArt {
     // draw of its pictures and blends costs tens of milliseconds, which would otherwise land in the frame of the
     // first use. Changes nothing that is shown.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase phase : phases.values()) {
                 if (phase.getSources().isEmpty()) {
                     continue;
@@ -357,21 +349,13 @@ public final class ShieldCrushArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most (a wave lasts under 3.5 s: AC3).
     private static final int WARM_UP_LIMIT = 220;
-    private double warmUpMillis;
 
     // Test hook: how long the warm-up took at loading.
-    public double getWarmUpMillis() {
-        return warmUpMillis;
-    }
-
     // The art, loaded the first time it is asked for (with the zone's skill effects) and kept.
     public static ShieldCrushArt get() {
         if (loaded == null) {
@@ -408,20 +392,12 @@ public final class ShieldCrushArt {
 
     // Test hooks: the file, the phases (by part), the part each block was given, what could not be loaded, the
     // wave's rig and its reach, what was read for the meshes.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String part) {
         return phases.get(part);
     }
 
     public Map<ParticleFile.Emitter, String> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public EffectRig getWaveRig() {

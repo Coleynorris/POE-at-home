@@ -20,7 +20,7 @@ import java.util.Map;
 // orb's own rig (Art/Models/Effects/counter_orbs/purple/rig.ast, read by EffectRig), above the play's point: the
 // flamed monster's feet (where the game hangs the orb on the monster is not in the files read: UNVERIFIED).
 // Every number comes from the files, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
-public final class HallowingFlameArt {
+public final class HallowingFlameArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/hallowing_flame/";
     public static final String PARTICLE_FILE = FOLDER + "hallowing_flame_particles.txt";
     public static final String EFFECT_FILE = "holy_flame_charge.ao";
@@ -33,16 +33,12 @@ public final class HallowingFlameArt {
     // Test hook: false switches the effect off (nothing is drawn for it), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
     private ParticleFile gpuFile;
     private GpuEmitterReader gpu;
-    private ParticlePlayer player;
     private ParticlePlayer.Phase part;
     // Each block -> how it was given to the part (or why not), with its start line, for the notes.
     private final Map<ParticleFile.Emitter, List<String>> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private final List<String> rigNotes = new ArrayList<>();
-    private double warmUpMillis;
 
     private HallowingFlameArt() {
         try {
@@ -194,10 +190,6 @@ public final class HallowingFlameArt {
 
     // Test hooks: the files, the GPU reader, the part, how each block was given, the rig's notes, what could not be
     // loaded, the warm-up time.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticleFile getGpuFile() {
         return gpuFile;
     }
@@ -216,14 +208,6 @@ public final class HallowingFlameArt {
 
     public List<String> getRigNotes() {
         return rigNotes;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
-    }
-
-    public double getWarmUpMillis() {
-        return warmUpMillis;
     }
 
     public int countPictures() {

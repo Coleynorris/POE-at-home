@@ -23,7 +23,7 @@ import java.util.Map;
 // the emitters' start time (ParticlePlayer.Source.setShape; UNVERIFIED reading). The burst has no direction: the play
 // is started with angle 0, which no played emitter uses (their shapes send them all round).
 // Every number comes from the files, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
-public final class PrismaticBurstArt {
+public final class PrismaticBurstArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/prismatic_burst/";
     static final String PARTICLE_FILE = FOLDER + "prismatic_burst_particles.txt";
     // In the order of PrismaticBurst.Element: fire, cold, lightning.
@@ -35,16 +35,12 @@ public final class PrismaticBurstArt {
     // Test hook: false switches the effect off (nothing is drawn for it), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     private final ParticlePlayer.Phase[] parts = new ParticlePlayer.Phase[EFFECT_FILES.length];
     // Each block of the file -> the parts it was given, with the start line that gave it, for the notes.
     private final Map<ParticleFile.Emitter, List<String>> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private final List<String> rigNotes = new ArrayList<>();
     // How each mesh emitter was read and drawn (spherePainter), or why not.
     private final List<String> meshNotes = new ArrayList<>();
-    private double warmUpMillis;
 
     private PrismaticBurstArt() {
         try {
@@ -360,12 +356,7 @@ public final class PrismaticBurstArt {
     // Plays each part once at loading, headless, on an off-screen picture of the screen's size: the first draw of
     // its pictures and blends would otherwise land in the frame of the first burst.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase part : parts) {
                 if (part.getSources().isEmpty()) {
                     continue;
@@ -378,10 +369,7 @@ public final class PrismaticBurstArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most (the other arts' value).
@@ -416,10 +404,6 @@ public final class PrismaticBurstArt {
 
     // Test hooks: the file, the parts, the parts each block was given, the rig's notes, what could not be loaded,
     // the warm-up time.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPart(PrismaticBurst.Element element) {
         return parts[element.ordinal()];
     }
@@ -434,14 +418,6 @@ public final class PrismaticBurstArt {
 
     public List<String> getMeshNotes() {
         return meshNotes;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
-    }
-
-    public double getWarmUpMillis() {
-        return warmUpMillis;
     }
 
     public int countPictures() {

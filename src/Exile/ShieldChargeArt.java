@@ -17,7 +17,7 @@ import java.util.Map;
 // file, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
 // Mesh and distortion emitters are listed as not drawn (Phase.add, the file's `unread` reason); so are the two trails
 // (trailReason()). The pictures are drawn once at loading (warmUp()) so their first use costs no frame.
-public final class ShieldChargeArt {
+public final class ShieldChargeArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/shieldcharge/";
     public static final String PARTICLE_FILE = FOLDER + "shieldcharge_particles.txt";
     public static final String DASH = "dash";
@@ -30,13 +30,10 @@ public final class ShieldChargeArt {
     // Test hook: false switches the effect off (the old flash comes back), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     // Part of the charge -> its phase.
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
     // Each block of the file -> the part it was given and why (its start line), for the notes.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
 
     private ShieldChargeArt() {
         try {
@@ -82,12 +79,7 @@ public final class ShieldChargeArt {
     // draw of its pictures and blends (and the drawing code's first runs) cost tens of milliseconds, which would
     // otherwise land in the frame the first charge starts or ends (spec 091 AC8). Changes nothing that is shown.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase phase : phases.values()) {
                 if (phase.getSources().isEmpty()) {
                     continue;
@@ -100,21 +92,13 @@ public final class ShieldChargeArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most (a part lasts 89 at most: AC3).
     private static final int WARM_UP_LIMIT = 200;
-    private double warmUpMillis;
 
     // Test hook: how long the warm-up took at loading.
-    public double getWarmUpMillis() {
-        return warmUpMillis;
-    }
-
     // Why a trail of the file is not played. shockwave.trl's two trails run through twelve bones of impact_aoe.ao's
     // `angle_aoe_02` animation (aux_trailpt1..6, 31..36), a sweep the rig moves in an arc; that rig's bones are not
     // exported, and a trail whose head stands still (the charge's end point) draws nothing. The second one is also a
@@ -166,20 +150,12 @@ public final class ShieldChargeArt {
     }
 
     // Test hooks: the file, the phases (by part), the part each block was given, what could not be loaded.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String part) {
         return phases.get(part);
     }
 
     public Map<ParticleFile.Emitter, String> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public int countPictures() {

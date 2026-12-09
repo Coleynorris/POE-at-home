@@ -23,7 +23,7 @@ import java.util.Map;
 // them). The file's `Subtractive` blends are drawn as subtracted light (ParticlePlayer.setReadsSubtractive). Every
 // number comes from the file, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT. The pictures are drawn once at loading
 // (warmUp()) so the first hit costs no frame.
-public final class ViperStrikeArt {
+public final class ViperStrikeArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/viper_strike/";
     static final String PARTICLE_FILE = FOLDER + "viper_strike_particles.txt";
     public static final String HIT = "hit";
@@ -40,13 +40,9 @@ public final class ViperStrikeArt {
     // Test hook: false switches the effect off (nothing is drawn for the strike), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     private final ParticlePlayer.Phase[] parts = new ParticlePlayer.Phase[PARTS.length];
     // Each block of the file -> the parts it was given, with the start line that gave it, for the notes.
     private final Map<ParticleFile.Emitter, List<String>> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
-    private double warmUpMillis;
 
     private ViperStrikeArt() {
         try {
@@ -95,12 +91,7 @@ public final class ViperStrikeArt {
     // Plays each part once at loading, headless, on an off-screen picture of the screen's size (the orb stopped after
     // its longest life): the first draw of its pictures and blends would otherwise land in the frame of the first hit.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase part : parts) {
                 if (part.getSources().isEmpty()) {
                     continue;
@@ -117,10 +108,7 @@ public final class ViperStrikeArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most.
@@ -151,24 +139,12 @@ public final class ViperStrikeArt {
     }
 
     // Test hooks: the file, the parts, the parts each block was given, what could not be loaded, the warm-up time.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPart(int part) {
         return parts[part];
     }
 
     public Map<ParticleFile.Emitter, List<String>> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
-    }
-
-    public double getWarmUpMillis() {
-        return warmUpMillis;
     }
 
     public int countPictures() {

@@ -17,7 +17,7 @@ import java.util.Map;
 // Scales: the projectile's own effect (fireball_new2.ao: the flight and the flash and smoke of its impact) is
 // drawn at the player's one world scale, ParticlePlayer.PX_PER_WORLD_UNIT, as Ground Slam's is; the area burst
 // (explode_new2.ao, marked `area` in fireball_effect.txt) is drawn at the skill's area, AREA_SCALE.
-public final class FireballArt {
+public final class FireballArt extends ParticleArt {
     private static final String FOLDER = "poe/skills/fireball/";
     private static final String SETTINGS = FOLDER + "fireball_effect.txt";
     // Kept for the earlier scenarios' notes (spec 062 turned the flight picture to 48 directions); the
@@ -45,12 +45,9 @@ public final class FireballArt {
 
     private static FireballArt loaded;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     private ParticlePlayer.Phase flight;
     private ParticlePlayer.Phase impact;
     // Parts that could not be loaded, with the reason.
-    private final Map<String, String> missing = new LinkedHashMap<>();
     // What fireball_effect.txt was read for: each key and how many lines had it.
     private final Map<String, Integer> settingsRead = new LinkedHashMap<>();
     // Material (lower case) -> intensity gain, from fireball_effect.txt's `gain` lines (each from its .mat).
@@ -188,10 +185,6 @@ public final class FireballArt {
         return impact.play(x, y, angle, SEED);
     }
 
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getFlight() {
         return flight;
     }
@@ -304,10 +297,6 @@ public final class FireballArt {
 
     public boolean allLoaded() {
         return missing.isEmpty();
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     // Each emitter and trail of the file: what it draws and when, or why it is left out.

@@ -36,7 +36,7 @@ import java.util.Map;
 // unverified). Mesh emitters, the Shimmer bend and the scorch decal (its picture is its lit material's own texture,
 // not the file's) are listed as not played with the reason. The pictures are drawn once at loading (warmUp()) so
 // the first bolt costs no frame.
-public final class FlamewoodArt {
+public final class FlamewoodArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/flamewood/";
     static final String PARTICLE_FILE = FOLDER + "flamewood_particles.txt";
     public static final String SURGE_FILE = "surge_cast.ao";
@@ -56,15 +56,12 @@ public final class FlamewoodArt {
     // Test hook: false switches the effect off (nothing is drawn for the bolt), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     // Moment -> its phase.
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
     // Each block of the file -> the moment it was given and why (its start line), or why it is not played.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
     // Each played block -> how its colour was read.
     private final Map<ParticleFile.Emitter, String> colours = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     // The flight's source drawn as the bolt's body at its head (drawHead).
     private ParticlePlayer.Source head;
     // The played blocks whose first particle is born on their start update (setAtLeastOne).
@@ -404,12 +401,7 @@ public final class FlamewoodArt {
     // draw of its pictures and blends costs tens of milliseconds, which would otherwise land in the frame of the
     // first bolt. Changes nothing that is shown.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase phase : phases.values()) {
                 if (phase.getSources().isEmpty()) {
                     continue;
@@ -429,22 +421,14 @@ public final class FlamewoodArt {
                     }
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most, and when its emitters are stopped (a moving flight emits until then).
     private static final int WARM_UP_LIMIT = 240;
     private static final int WARM_UP_FLIGHT = 30;
-    private double warmUpMillis;
 
     // Test hook: how long the warm-up took at loading.
-    public double getWarmUpMillis() {
-        return warmUpMillis;
-    }
-
     // The art, loaded the first time it is asked for (with the zone's skill effects) and kept.
     public static FlamewoodArt get() {
         if (loaded == null) {
@@ -483,10 +467,6 @@ public final class FlamewoodArt {
 
     // Test hooks: the file, the phases (by moment), the part each block was given, how each played block's colour
     // was read, what could not be loaded, the pictures held.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String moment) {
         return phases.get(moment);
     }
@@ -501,10 +481,6 @@ public final class FlamewoodArt {
 
     public Map<ParticleFile.Emitter, String> getColours() {
         return colours;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public int countPictures() {

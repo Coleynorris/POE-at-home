@@ -26,7 +26,7 @@ import java.util.Map;
 // each phase as not drawn. The ball's own rock (the skinned mesh chunks.sm of chunks.ao) is drawn from its mesh and
 // material (loadRock); its rig's 0.6 s flight ("contact" event) is not played: the ball keeps the game's arc and
 // flight time.
-public final class MoltenStrikeArt {
+public final class MoltenStrikeArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/moltenstrike/";
     public static final String PARTICLE_FILE = FOLDER + "moltenstrike_particles.txt";
     public static final String HIT_FILE = "heavy_molten_strike_hit.ao";
@@ -38,11 +38,8 @@ public final class MoltenStrikeArt {
     // Test hook: false switches the effect off (the old drawing comes back), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     // Effect file name -> its phase.
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     // The ball's rock (loadRock), drawn once; null when not read.
     private BufferedImage rock;
     private final List<String> rockLog = new ArrayList<>();
@@ -412,20 +409,12 @@ public final class MoltenStrikeArt {
     }
 
     // Test hooks: the file, the phases (by effect file name), what could not be loaded, the pictures held.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String effectFile) {
         return phases.get(effectFile);
     }
 
     public Map<String, ParticlePlayer.Phase> getPhases() {
         return phases;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public int countPictures() {

@@ -18,7 +18,7 @@ import java.util.Map;
 // blends) comes from the file, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
 // Mesh and distortion emitters are listed as not drawn (Phase.add, the file's `unread` reason). The pictures are
 // drawn once at loading (warmUp()) so the first cast costs no frame.
-public final class WarcryArt {
+public final class WarcryArt extends ParticleArt {
     public static final String CAST = "cast";
     // The effect files' default animation (the cast's own); a start line naming another is not the cast.
     public static final String CAST_ANIMATION = "warcry_instant";
@@ -30,12 +30,9 @@ public final class WarcryArt {
     private final GemType type;
     private final String folder;
     private final String particleFile;
-    private ParticleFile file;
-    private ParticlePlayer player;
     private ParticlePlayer.Phase cast;
     // Each block of the file -> the part it was given and why (its start line), for the notes.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
 
     private WarcryArt(GemType type) {
         this.type = type;
@@ -101,13 +98,8 @@ public final class WarcryArt {
 
     // Updates a warm-up play runs at most (the cast lasts under a second: AC3).
     private static final int WARM_UP_LIMIT = 200;
-    private double warmUpMillis;
 
     // Test hook: how long the warm-up took at loading.
-    public double getWarmUpMillis() {
-        return warmUpMillis;
-    }
-
     // The art of a warcry (Enduring Cry or Intimidating Cry), loaded the first time it is asked for (with the
     // zone's skill effects) and kept.
     public static WarcryArt get(GemType type) {
@@ -146,20 +138,12 @@ public final class WarcryArt {
         return folder;
     }
 
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getCast() {
         return cast;
     }
 
     public Map<ParticleFile.Emitter, String> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public int countPictures() {

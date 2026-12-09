@@ -33,7 +33,7 @@ import java.util.Map;
 // and light strips round it) moves by its own rig, so it is posed each frame from the game's keyframes and drawn
 // half under, half over the creatures (RigModel), and loop_midline.pet's two emitters are born at the rig bone the
 // .ao attaches their effect to (placeOnRigs).
-public final class BuffArt {
+public final class BuffArt extends ParticleArt {
     public static final String STEELSKIN = "steelskin";
     public static final String FORTIFY = "fortify";
     public static final String VITALITY = "vitality";
@@ -74,13 +74,10 @@ public final class BuffArt {
     private final String skill;
     private final String folder;
     private final String particleFile;
-    private ParticleFile file;
-    private ParticlePlayer player;
     // Part -> its phase.
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
     // Each block of the file -> the part it was given and why (its start line), for the notes.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
 
     private BuffArt(String skill) {
         this.skill = skill;
@@ -921,12 +918,7 @@ public final class BuffArt {
     // draw of its pictures and blends costs tens of milliseconds, which would otherwise land in the frame the buff
     // is gained (spec 093 AC9). Changes nothing that is shown.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             drawModels(canvas, Engine.Config.GAME_WIDTH / 2.0, Engine.Config.GAME_HEIGHT / 2.0);
             drawFrontModels(canvas, Engine.Config.GAME_WIDTH / 2.0, Engine.Config.GAME_HEIGHT / 2.0, 0);
             for (ParticlePlayer.Phase phase : phases.values()) {
@@ -941,21 +933,13 @@ public final class BuffArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most (a looping emitter would never end on its own).
     private static final int WARM_UP_LIMIT = 200;
-    private double warmUpMillis;
 
     // Test hook: how long the warm-up took at loading.
-    public double getWarmUpMillis() {
-        return warmUpMillis;
-    }
-
     // The art of a buff (STEELSKIN or FORTIFY), loaded the first time it is asked for (with the zone's skill
     // effects) and kept.
     public static BuffArt get(String skill) {
@@ -1024,10 +1008,6 @@ public final class BuffArt {
         return folder;
     }
 
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String part) {
         return phases.get(part);
     }
@@ -1038,10 +1018,6 @@ public final class BuffArt {
 
     public Map<ParticleFile.Emitter, String> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public int countPictures() {

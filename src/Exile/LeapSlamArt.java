@@ -23,7 +23,7 @@ import java.util.Map;
 // ParticlePlayer.PX_PER_WORLD_UNIT.
 // Distortion emitters are listed as not drawn (Phase.add, the file's `unread` reason), and so are the two whose
 // material bends the picture the same way through the Shimmer graph (shimmer()).
-public final class LeapSlamArt {
+public final class LeapSlamArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/leapslam/";
     public static final String PARTICLE_FILE = FOLDER + "leapslam_particles.txt";
     // The effect file the tables name for the skill.
@@ -36,13 +36,10 @@ public final class LeapSlamArt {
     // Test hook: false switches the effect off (the old flash comes back), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     // Part of the jump -> its phase.
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
     // Each block of the file -> the part it was given and why (its start line), for the notes.
     private final Map<ParticleFile.Emitter, String> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private boolean separated;
 
     private LeapSlamArt() {
@@ -174,10 +171,6 @@ public final class LeapSlamArt {
     }
 
     // Test hooks: the file, the phases (by part), the part each block was given, what could not be loaded.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String part) {
         return phases.get(part);
     }
@@ -188,10 +181,6 @@ public final class LeapSlamArt {
 
     public Map<ParticleFile.Emitter, String> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
     }
 
     public int countPictures() {

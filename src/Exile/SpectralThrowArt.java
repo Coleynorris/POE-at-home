@@ -20,7 +20,7 @@ import java.util.Map;
 // Mesh and distortion emitters are listed as not drawn (Phase.add keeps the file's `unread` reason). Every number comes
 // from the file, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT. The pictures are drawn once at loading (warmUp()) so
 // the first throw costs no frame.
-public final class SpectralThrowArt {
+public final class SpectralThrowArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/spectral_throw/";
     public static final String PARTICLE_FILE = FOLDER + "spectral_throw_particles.txt";
     public static final String FLIGHT = "flight";
@@ -39,15 +39,11 @@ public final class SpectralThrowArt {
     // Test hook: false switches the effect off (only the weapon's picture is drawn), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
-    private ParticlePlayer player;
     // Moment -> its phase.
     private final Map<String, ParticlePlayer.Phase> phases = new LinkedHashMap<>();
     // Each block -> how it was given to a moment (or why not), with its start lines, for the notes.
     private final Map<ParticleFile.Emitter, List<String>> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private final List<String> rigNotes = new ArrayList<>();
-    private double warmUpMillis;
 
     private SpectralThrowArt() {
         try {
@@ -134,12 +130,7 @@ public final class SpectralThrowArt {
     // stopped after their longest life, a moving flight moved along): the first draw of its pictures and blends would
     // otherwise land in the frame of the first throw. Changes nothing that is shown.
     private void warmUp() {
-        long start = System.nanoTime();
-        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(Engine.Config.GAME_WIDTH,
-                Engine.Config.GAME_HEIGHT, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = screen.createGraphics();
-        try {
-            Engine.Canvas canvas = new Engine.Canvas(g, screen);
+        warmUpOn(canvas -> {
             for (ParticlePlayer.Phase phase : phases.values()) {
                 if (phase.getSources().isEmpty()) {
                     continue;
@@ -157,10 +148,7 @@ public final class SpectralThrowArt {
                     play.draw(canvas, false);
                 }
             }
-        } finally {
-            g.dispose();
-        }
-        warmUpMillis = (System.nanoTime() - start) / 1e6;
+        });
     }
 
     // Updates a warm-up play runs at most (the other arts' value).
@@ -195,10 +183,6 @@ public final class SpectralThrowArt {
 
     // Test hooks: the file, the phases (by moment), how each block was given, the rig's notes, what could not be
     // loaded, the warm-up time, the pictures held.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticlePlayer.Phase getPhase(String moment) {
         return phases.get(moment);
     }
@@ -209,14 +193,6 @@ public final class SpectralThrowArt {
 
     public List<String> getRigNotes() {
         return rigNotes;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
-    }
-
-    public double getWarmUpMillis() {
-        return warmUpMillis;
     }
 
     public int countPictures() {

@@ -25,7 +25,7 @@ import java.util.Map;
 // - The armament (holy_mace.ao): mace_fadein.pet's burst on it at its `fadein` (the summon) and its `fadeout` (its fade).
 // - The summon (holy_mace_refresh.ao): the same burst at the armament's feet at `teleport_in`, read as its summon.
 // Every number comes from the files, scaled only by ParticlePlayer.PX_PER_WORLD_UNIT.
-public final class HolyStrikeArt {
+public final class HolyStrikeArt extends ParticleArt {
     public static final String FOLDER = "poe/skills/holy_strike/";
     static final String PARTICLE_FILE = FOLDER + "holy_strike_particles.txt";
     public static final int STRIKE = 0;
@@ -45,20 +45,16 @@ public final class HolyStrikeArt {
     // Test hook: false switches the effect off (nothing is drawn for it), for a picture without it.
     private static boolean shown = true;
 
-    private ParticleFile file;
     private ParticleFile gpuFile;
     private GpuEmitterReader gpu;
     private EffectRig rig;
-    private ParticlePlayer player;
     private final ParticlePlayer.Phase[] parts = new ParticlePlayer.Phase[EFFECT_FILES.length];
     // Each block of the files -> the parts it was given, with the start line that gave it, for the notes.
     private final Map<ParticleFile.Emitter, List<String>> given = new LinkedHashMap<>();
-    private final Map<String, String> missing = new LinkedHashMap<>();
     private final List<String> rigNotes = new ArrayList<>();
     // The trails' height above the ground (px) and span (world units), from the rig.
     private double trailHeight;
     private double trailSpan;
-    private double warmUpMillis;
 
     private HolyStrikeArt() {
         try {
@@ -301,10 +297,6 @@ public final class HolyStrikeArt {
 
     // Test hooks: the files, the reader of the GPU emitters, the rig, the parts, the parts each block was given, what
     // could not be loaded, the warm-up time.
-    public ParticleFile getFile() {
-        return file;
-    }
-
     public ParticleFile getGpuFile() {
         return gpuFile;
     }
@@ -331,14 +323,6 @@ public final class HolyStrikeArt {
 
     public Map<ParticleFile.Emitter, List<String>> getGiven() {
         return given;
-    }
-
-    public Map<String, String> getMissing() {
-        return missing;
-    }
-
-    public double getWarmUpMillis() {
-        return warmUpMillis;
     }
 
     public int countPictures() {
