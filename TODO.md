@@ -221,12 +221,16 @@ flags than the gems: league content, left out (base game only, user 2026-11-19).
 
 ---
 
-## Priority order (the planner follows it; scope set by the user 2026-11-20)
+## Priority order (the planner follows it; scope set by the user 2026-11-20, widened 2026-12-09)
 
-**Current scope: The Twilight Strand and Lioneye's Watch only** (user, 2026-11-20). Everything for the
-later zones is paused, not dropped: The Coast to Merveil's Lair (Z02-Z16 and their `Mxx`, `Bxx`, `Qxx`
-items), the Siren's Cadence gems (F14, F15) and T01 (one screenshot covers the town). The planner never
-picks a paused item, and stops (writes no spec) when nothing below is left.
+**Current scope: all of Act 1** (user, 2026-12-09; until then it was The Twilight Strand and Lioneye's
+Watch only). The Coast to Merveil's Lair (Z02-Z16 with their `Mxx`, `Bxx` and `Qxx` items), T01 and the
+Siren's Cadence gems (F14, F15) are in the list below (step 11). The planner stops (writes no spec) when
+nothing below is left that it can start.
+
+A zone's `Zxx-CAP` item waits for the user (the overlay screenshot). Until it is done, the zone's
+`Zxx-MAP` can't start, but its `[ART]` and monster items that don't need the map can (art comes from
+the game files, and a monster can be shown in The Twilight Strand first).
 
 The planner takes the first unchecked item of this list that doesn't wait for the user. If that item
 **Needs** something not done yet, the needed item comes first, wherever it is in the steps, unless it is
@@ -251,7 +255,25 @@ QA items otherwise wait for 1–9.
 8. Screens: G01, G02, G03, G04, G05, G06.
 9. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
 10. QA against the real game, only once 1–9 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
-    QA05, QA06, QA07, QA08. When these are done the loop stops.
+    QA05, QA06, QA07, QA08.
+11. The rest of Act 1 (user, 2026-12-09), zone by zone in play order: T01, then
+    The Coast: Z02-CAP, Z02-MAP, M02, M03, M04, M05, M06, B10;
+    The Tidal Island: Z03-CAP, Z03-MAP, M07, M08, B11;
+    The Mud Flats: Z04-CAP, Z04-MAP, M09, M10, B12, Q01;
+    The Fetid Pool: Z05-CAP, Z05-MAP, M11, M12, M13, B13;
+    The Submerged Passage: Z06-CAP, Z06-MAP, M14, M15;
+    The Flooded Depths: Z07-CAP, Z07-MAP, B14;
+    The Ledge: Z08-CAP, Z08-MAP, M16, M17, B15;
+    The Climb: Z09-CAP, Z09-MAP, M18, M19;
+    The Lower Prison: Z10-CAP, Z10-MAP, M20, M21;
+    The Upper Prison: Z11-CAP, Z11-MAP, M22, B16;
+    Prisoner's Gate: Z12-CAP, Z12-MAP, M23, M24;
+    The Ship Graveyard: Z13-CAP, Z13-MAP, M25, M26;
+    The Ship Graveyard Cave: Z14-CAP, Z14-MAP, B17;
+    The Cavern of Wrath: Z15-CAP, Z15-MAP, M27, M28;
+    The Cavern of Anger and Merveil's Lair: Z16-CAP, Z16-MAP, B18, B19;
+    the Siren's Cadence gems: F14, F15.
+    When these are done the loop stops.
 
 ## Steps (to do)
 
