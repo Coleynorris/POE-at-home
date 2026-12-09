@@ -264,6 +264,22 @@ function Invoke-Smoke($outDir, $logFile) {
     return ($LASTEXITCODE -eq 0)
 }
 
+# What the reviewers' diff leaves out: the spec and reference of the feature (inputs, not part of it).
+# Anything else under tools/agent-loop the implementer may not change (Restore-LoopFiles), except
+# the smoke lists, which a spec can change: those stay in the diff for the code reviewer.
+$reviewExcludes = @(':(exclude)tools/agent-loop/specs', ':(exclude)tools/agent-loop/references', ':(exclude)tools/agent-loop/runs')
+
+# The implementer may not change the loop itself (its scripts, prompts, specs, references and records):
+# a change there would go unreviewed, and could weaken the gate that judges it. Puts those files back
+# as they were at $from and returns their names. New files (the feature's spec and reference) are
+# left alone, and so are the smoke lists (see $reviewExcludes).
+function Restore-LoopFiles($from) {
+    $changed = @((Get-GitText diff --name-only --diff-filter=MD $from -- tools/agent-loop) -split "`n" |
+        Where-Object { $_ -and $_ -notmatch 'tools/agent-loop/smoke-(scenarios|ignore)\.txt$' })
+    foreach ($file in $changed) { Invoke-GitRaw checkout $from -- $file | Out-Null }
+    return $changed
+}
+
 # Fills {{NAME}} placeholders of a prompt template and writes the result to $outPath.
 # git's text output with its stderr warnings left out (they would end up in the diff).
 function Get-GitText {
@@ -275,7 +291,7 @@ function Get-GitText {
 # The code reviewer's diff: code in full; a big file that isn't code (a data table, generated text) as one
 # line, which the reviewer opens if it needs the content. Binary files are one line already.
 function Get-ReviewDiff($from) {
-    $files = @((Get-GitText diff --name-only $from -- . ':(exclude)tools/agent-loop') -split "`n" | Where-Object { $_ })
+    $files = @((Get-GitText diff --name-only $from -- . @reviewExcludes) -split "`n" | Where-Object { $_ })
     $parts = foreach ($file in $files) {
         $text = Get-GitText diff $from -- $file
         if ($file -notmatch '\.java$' -and $text.Length -gt 12000) {
@@ -709,6 +725,9 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $firstAttempt = 1
     }
 
+    # A refactor spec changes no picture and no game number: only the code reviewer judges it.
+    $reviewers = @(Get-ReviewersFor $spec.id $reviewers)
+    $voteRule = Get-VoteRule $reviewers
     $feedback = 'None: this is the first attempt.'
     if ($retryOf) {
         $lastDir = Get-ChildItem $retryRunDir -Directory -Filter 'attempt-*' |
@@ -726,9 +745,6 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             "Ignore any point about files under tools/agent-loop (specs, references) showing in the diff: that was a bug of the loop, now fixed. Don't change anything under tools/agent-loop.`n`n"
         $feedback += Get-Feedback $oldReviews $spec ([int]($lastDir.Name -replace '\D', '')) (Join-Path $lastDir.FullName 'screenshots')
     }
-    # A refactor spec changes no picture and no game number: only the code reviewer judges it.
-    $reviewers = @(Get-ReviewersFor $spec.id $reviewers)
-    $voteRule = Get-VoteRule $reviewers
     $accepted = $false
     # The Claude session of the last attempt, which the next attempt continues.
     $sessionId = $(if ($resume -and $resume.sessionId) { $resume.sessionId } else { '' })
@@ -790,6 +806,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             }
             $head = (Invoke-Git rev-parse HEAD).Trim()
             if ($head -ne $base) { Invoke-Git reset -q --soft $base | Out-Null }
+            $restored = @(Restore-LoopFiles $base)
+            if ($restored.Count) { Write-Host "Put back loop files the implementer changed: $($restored -join ', ')" -ForegroundColor Yellow }
 
             # 2. build, smoke set and capture, by the script itself (the implementer's word isn't enough)
             Write-Step 'Build + screenshots'
@@ -817,7 +835,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         Invoke-GitRaw add -A -N | Out-Null
         $diffPath = Join-Path $attemptDir 'changes.diff'
         # The loop's own files (spec, reference) are inputs, not part of the feature: keep them out of the diff.
-        Write-Text $diffPath ((& git diff $base -- . ':(exclude)tools/agent-loop') -join "`n")
+        Write-Text $diffPath ((& git diff $base -- . @reviewExcludes) -join "`n")
         $shots = @(Get-ChildItem $shotsDir -Filter *.png | ForEach-Object { $_.FullName })
         $notes = Join-Path $shotsDir 'notes.txt'
         $reviews = @()

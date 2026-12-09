@@ -30,7 +30,7 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
      which is always allowed: `python -X utf8 tools/agent-loop/run-script.py <script>.py ...`
      (a bare file name from `C:/Projects/poe-extract/scripts`, then the script's own arguments).
      Never write a stand-in copy of a script in Java or elsewhere because it "could not run".
-     The sprite scripts call Blender themselves (`C:\Program Files (x86)\Steam\steamapps\common\Blenderlender.exe`).
+     The sprite scripts call Blender themselves (`C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe`).
    - extract game textures and files: `C:/Projects/poe-extract/tool/poe_data_tools.exe -p 1
      --steam "C:\Program Files (x86)\Steam\steamapps\common\Path of Exile" dump-art
      C:/Projects/poe-extract/out/icons <path in the game, e.g. art/2ditems/flasks/sprint.dds>`
