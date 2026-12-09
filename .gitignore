@@ -35,10 +35,12 @@ docs/ARCHITECTURE.md
 # Agent loop working files
 tools/agent-loop/runs/
 tools/agent-loop/queue/
-tools/agent-loop/state.json
 
 # Stray folders made by Windows paths written with backslashes in Bash
 /Projects*/
 
 ### Agent loop: game files exported while working (never committed) ###
 tools/agent-loop/metadata/
+
+# Python caches
+__pycache__/

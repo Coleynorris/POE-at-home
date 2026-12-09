@@ -1,67 +1,54 @@
 # Agent loop: builds the game one feature at a time.
 #
-#   for each spec in specs/ that isn't done or blocked (state.json):
-#     branch agent/<id> from the test branch (never master)
+#   for each spec in specs/ that isn't done or blocked (state.json, tracked):
+#     lint the spec (loop-gate.ps1): a spec with a problem is blocked before any agent reads it
+#     branch agent/<id> from the base branch (main; never master)
 #     repeat up to -MaxAttempts:
-#       Claude (fresh session) implements the spec        -> prompts/implementer.md
-#       the script builds and runs every capture scenario  -> screenshots + notes
-#       three Claude reviewer sessions (the default -Panel), each a specialist, each on its own:
-#         claude-code  engineering: correctness, defects, scope, performance -> prompts/reviewer-claude-code.md
-#         claude-data  PoE 1 content and numbers vs the game tables          -> prompts/reviewer-claude-data.md
-#         claude-look  the screenshots vs real gameplay pictures              -> prompts/reviewer-claude-look.md
-#       (the older reviewers antigravity, copilot, deepseek, claude can still be put in -Panel;
-#        all get the shared rules of prompts/reviewer-charter.md)
-#       all reviewers pass (unanimous)
-#                  -> commit, fast-forward the test branch, tick the loop's TODO.md copy there
-#       otherwise  -> their findings go back to Claude for the next attempt, DeepSeek's
-#                     instructions for matching the real game first
-#       (without DEEPSEEK_API_KEY, or with -NoDeepSeek, both other reviewers must pass)
+#       Claude (the implementer) implements the spec            -> prompts/implementer.md
+#       the script builds, then plays the smoke set (smoke.ps1): any old scenario that crashes fails the attempt
+#       the script plays the spec's own capture scenarios        -> screenshots + notes
+#       three Claude reviewer sessions, each a specialist, each on its own (rules: prompts/reviewer-charter.md):
+#         claude-code  engineering: correctness, defects, structure, performance -> prompts/reviewer-claude-code.md
+#         claude-data  PoE 1 content and numbers vs the game tables              -> prompts/reviewer-claude-data.md
+#         claude-look  the screenshots vs real gameplay pictures                 -> prompts/reviewer-claude-look.md
+#       the script checks each verdict itself (loop-gate.ps1, Test-Pass): verdict pass, no bugs,
+#       every criterion met or waived with a reason, fidelity >= 7
+#       all reviewers pass -> commit, fast-forward the base branch, tick TODO.md, record state.json,
+#                             findings that didn't fail it go to BACKLOG.md, waivers and spec issues to spec-issues.md
+#       otherwise          -> the failed points go back to Claude for the next attempt
 #     still failing -> WIP commit kept on the branch, spec marked blocked
-#   no spec left -> Claude writes the next one from TODO.md (prompts/planner.md)
+#   no spec left -> a script check finds the next open TODO items of the priority list; if there is one,
+#                   Claude writes the next spec from them (prompts/planner.md); if none, the loop stops
 #
 # Usage (from the repo root):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1
 #   ... -MaxFeatures 1                  stop after one feature
-#   ... -Panel claude-code,claude-data,claude-look   the reviewers (the default); others: antigravity, copilot, deepseek, claude
-#   ... -AntigravityMode session        hand reviews to an open Antigravity session instead of the agy CLI
-#   ... -AntigravityMode gemini-cli     use the gemini CLI instead
-#   ... -DeepSeekModel <id>              DeepSeek model (default deepseek-flash, which takes images)
-#   ... -NoDeepSeek                     review with Antigravity and Copilot only
-#   ... -NoAntigravity                  review without Antigravity
-#   ... -NoClaudeReview                 review without the Claude reviewer (a Sonnet session)
-#   ... -ReviewerModel sonnet           the Claude reviewer's model
-#   ... -SkipBrokenReviewers            unattended runs: Copilot or DeepSeek out of usage is left out of the
-#                                     votes for the rest of the run; a reviewer that errors twice is left
-#                                     out of that feature (Claude out of usage still stops: run-forever.ps1 waits)
-#   ... -NoPlanner                    stop when the specs run out instead of writing new ones
-#   ... -PlannerModel opus            write specs with Opus instead of Sonnet
-#   ... -FreshAttempts                each attempt in a new Claude session (default: an attempt
-#                                     continues the last one's session, which saves Claude usage)
-#   ... -Push                           push the test branch after each accepted feature
+#   ... -Panel claude-code,claude-data,claude-look   the reviewers (the default); all must pass
+#   ... -ReviewerModel sonnet           the reviewers' model
+#   ... -SkipBrokenReviewers            unattended runs: a reviewer that wrote no verdict runs once more before the loop stops
+#   ... -NoPlanner                      stop when the specs run out instead of writing new ones
+#   ... -PlannerModel opus              write specs with Opus instead of Sonnet
+#   ... -FreshAttempts                  each attempt in a new Claude session (default: an attempt
+#                                       continues the last one's session, which saves Claude usage)
+#   ... -NoSmoke                        skip the smoke set (only to debug the loop itself)
+#   ... -Push                           push the base branch after each accepted feature
 #   ... -BaseBranch main                the branch the loop works on (master is refused)
 #   ... -Retry 002-minimap,003-x        retry blocked features first: Claude starts from the code of
-#                                     their last attempt and the reviews it got, with fresh attempts
-#                                     (a reviewer that passed the last attempt isn't called again)
+#                                       their last attempt and the reviews it got, with fresh attempts
+#                                       (every reviewer judges the retry; one that passed before gets only the changes since)
 #   ... -ContextWindow 400000           Claude's context cap in tokens (auto-compacts past it; 0 = model default)
 param(
     [int]$MaxFeatures = 0,
     [int]$MaxAttempts = 3,
-    [ValidateSet('agy', 'session', 'gemini-cli')][string]$AntigravityMode = 'agy',
-    [string]$AntigravityModel = 'gemini-3.8-flash-high',
     [int]$ReviewTimeoutMin = 45,
     [string]$ImplementerModel = 'opus',
     [string]$PlannerModel = 'sonnet',   # writing a spec is lighter work: Sonnet saves Claude usage
     [switch]$FreshAttempts,   # each attempt in a new Claude session instead of continuing the last one
-    [string]$CopilotModel = '',
-    [string]$GeminiModel = '',
-    [string]$DeepSeekModel = 'deepseek-flash',   # the DeepSeek model that takes images
-    [switch]$NoDeepSeek,
-    [switch]$NoAntigravity,   # review without Antigravity (e.g. while it is out of quota)
-    [switch]$NoClaudeReview,  # review without the Claude reviewer
-    [switch]$SkipBrokenReviewers,   # a reviewer out of usage (Copilot, DeepSeek) is left out instead of stopping the loop
+    [switch]$SkipBrokenReviewers,   # a reviewer that wrote no verdict (an error) runs once more
     [string]$ReviewerModel = 'sonnet',   # the Claude reviewers' model: cheaper than the implementer's
     [string[]]$Panel = @('claude-code', 'claude-data', 'claude-look'),   # the reviewers; all must pass
     [switch]$NoPlanner,
+    [switch]$NoSmoke,
     [switch]$Push,
     [string]$BaseBranch = 'main',
     [string[]]$Retry = @(),
@@ -78,12 +65,14 @@ $specsDir = Join-Path $loop 'specs'
 $refsDir = Join-Path $loop 'references'
 $promptsDir = Join-Path $loop 'prompts'
 $runsDir = Join-Path $loop 'runs'
-$queueDir = Join-Path $loop 'queue\antigravity'
 $statePath = Join-Path $loop 'state.json'
 $resumePath = Join-Path $runsDir 'resume.json'    # where to carry on after a reviewer ran out of usage
 $stoppedPath = Join-Path $runsDir 'STOPPED.txt'   # why the last run stopped, if it ran out of usage
 $pausePath = Join-Path $runsDir 'PAUSE'            # pause-loop.ps1 drops it: the loop stops at its next safe point
 $todoPath = Join-Path $repo 'TODO.md'
+$backlogPath = Join-Path $loop 'BACKLOG.md'           # findings that didn't fail a feature (tracked; the planner reads it)
+$specIssuesPath = Join-Path $loop 'spec-issues.md'    # waived criteria and spec problems (tracked; for the user)
+. (Join-Path $loop 'loop-gate.ps1')                   # the pass rule, the spec lint, the planner's input
 [Console]::OutputEncoding = [Text.Encoding]::UTF8   # git output (TODO.md) is UTF-8
 $utf8 = New-Object Text.UTF8Encoding $false
 
@@ -226,20 +215,53 @@ function Read-Spec($path) {
         if (-not $spec[$key]) { throw "Spec $path has no '$key' in its front matter" }
     }
     $spec.scenarioList = @($spec.scenarios -split '[,\s]+' | Where-Object { $_ })
-    if (-not $spec.min_fidelity) { $spec.min_fidelity = '7' }
+    # The pass bar is the script's (loop-gate.ps1), not the spec's: a spec can ask for more, never less.
+    $asked = 0.0
+    [void][double]::TryParse("$($spec.min_fidelity)", [ref]$asked)
+    $spec.min_fidelity = "$([Math]::Max([double]$MinFidelity, $asked))"
     return $spec
 }
 
 function Get-NextSpec {
     $state = Get-State
+    $known = $null
     foreach ($file in (Get-ChildItem $specsDir -Filter *.md | Sort-Object Name)) {
         $spec = Read-Spec $file.FullName
         $entry = $state.($spec.id)
         if ($spec.status -eq 'skip') { continue }
         if ($entry -and ($entry.status -eq 'done' -or $entry.status -eq 'blocked')) { continue }
+        # Lint before any agent reads it: a spec with a problem costs three rejected attempts otherwise.
+        if ($null -eq $known) { $known = @(Get-KnownScenarios $repo) }
+        $problems = @(Get-SpecLint $spec $known)
+        if ($problems.Count -gt 0) {
+            Write-Step "Spec $($spec.id) has problems and is blocked (see spec-issues.md):"
+            $problems | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+            Add-LoopNotes $specIssuesPath 'Spec issues (for the user: the loop cannot fix a spec)' $spec @($problems | ForEach-Object { "- SPEC LINT: $_" }) | Out-Null
+            Set-SpecState $spec.id 'blocked' "spec lint: $($problems -join '; ')"
+            Save-LoopRecord "Loop state: $($spec.id) blocked by its spec"
+            continue
+        }
         return $spec
     }
     return $null
+}
+
+# Commits the loop's own records (TODO.md, state.json, BACKLOG.md, spec-issues.md) when they changed.
+# They are tracked, so a fresh clone or a second PC knows what is done.
+function Save-LoopRecord($message) {
+    foreach ($file in $todoPath, $statePath, $backlogPath, $specIssuesPath) {
+        if (Test-Path $file) { Invoke-GitRaw add -f -- $file | Out-Null }
+    }
+    if (@(Invoke-GitRaw diff --cached --name-only | Where-Object { $_ }).Count -eq 0) { return }
+    Assert-CleanMessage $message
+    Invoke-Git commit -q -m $message | Out-Null
+}
+
+# Plays the smoke set (old scenarios) on the build just made. No tokens: only time.
+function Invoke-Smoke($outDir, $logFile) {
+    Invoke-Native 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $loop 'smoke.ps1'),
+        '-NoBuild', '-OutDir', $outDir) $logFile
+    return ($LASTEXITCODE -eq 0)
 }
 
 # Fills {{NAME}} placeholders of a prompt template and writes the result to $outPath.
@@ -250,8 +272,8 @@ function Get-GitText {
     try { return ((& git @args 2>$null) -join "`n") } finally { $ErrorActionPreference = $previous }
 }
 
-# Copilot's diff: code in full; a big file that isn't code (a data table, generated text) as one
-# line, which Copilot opens if it needs the content. Binary files are one line already.
+# The code reviewer's diff: code in full; a big file that isn't code (a data table, generated text) as one
+# line, which the reviewer opens if it needs the content. Binary files are one line already.
 function Get-ReviewDiff($from) {
     $files = @((Get-GitText diff --name-only $from -- . ':(exclude)tools/agent-loop') -split "`n" | Where-Object { $_ })
     $parts = foreach ($file in $files) {
@@ -305,8 +327,7 @@ function Get-UnchangedShots($shots, $oldAttemptDir) {
     } | ForEach-Object { Split-Path $_ -Leaf })
 }
 
-# What a Claude specialist (claude-data, claude-look, claude) gets from its own verdict on the last attempt, or,
-# on its first review of the feature, the research another reviewer already did on it: it reuses it instead
+# What claude-data and claude-look get from their own verdict on the last attempt: they reuse it instead
 # of fetching and looking it all up again.
 function Get-ReuseSection($reviewer, $runDir, $attempt, $otherRunDir, $shots, $attemptDir) {
     $fence = '```'
@@ -325,21 +346,6 @@ function Get-ReuseSection($reviewer, $runDir, $attempt, $otherRunDir, $shots, $a
         $same = @(Get-UnchangedShots $shots $oldDir)
         if ($same.Count) { $text += "- Screenshots identical to the ones you reviewed then (don't open them again; your notes on them stand): $($same -join ', ')`n" }
         return $text + "`n${fence}json`n$(Read-TextOr $own '{}')`n$fence"
-    }
-    $sources = $(if ($reviewer -eq 'claude-data') { 'copilot', 'claude' } else { 'deepseek', 'antigravity', 'claude' })
-    $keep = $(if ($reviewer -eq 'claude-data') { 'data_checked', 'references_used', 'differences_from_game' } else { 'inspected', 'references_used', 'differences_from_game', 'region_comparison' })
-    foreach ($source in $sources) {
-        $found = Find-PreviousVerdict $source $runDir ($attempt + 1) $otherRunDir
-        if (-not $found) { continue }
-        try { $old = Read-Text $found | ConvertFrom-Json } catch { continue }
-        $notes = [ordered]@{}
-        foreach ($key in $keep) { if ($old.$key) { $notes[$key] = $old.$key } }
-        if ($notes.Count -eq 0) { continue }
-        $json = ($notes | ConvertTo-Json -Depth 6 -Compress)
-        if ($json.Length -gt 20000) { $json = $json.Substring(0, 20000) + "`n... (cut)" }
-        return "## Research already done on this feature (by the $source reviewer, an earlier attempt)`n" +
-            "Its notes on the real game are below. Reuse them: don't search, fetch or look up again what they already cover, " +
-            "and judge this build yourself (its verdict on the code isn't yours).`n`n${fence}json`n$json`n$fence"
     }
     return ''
 }
@@ -362,9 +368,10 @@ function New-Prompt($template, $values, $outPath) {
 $implementerTools = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch',
     'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1:*)',
     'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1:*)',
-    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/remove-files.ps1:*)')
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/remove-files.ps1:*)',
+    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/smoke.ps1:*)')
 # remove-files.ps1 is the only way to delete: repo files only, never .git, tools/agent-loop or poe-extract.
-foreach ($script in 'build.ps1', 'capture.ps1', 'remove-files.ps1') {
+foreach ($script in 'build.ps1', 'capture.ps1', 'remove-files.ps1', 'smoke.ps1') {
     foreach ($form in "tools/agent-loop/$script", "./tools/agent-loop/$script", "& tools/agent-loop/$script", "& ./tools/agent-loop/$script") {
         $implementerTools += "PowerShell(${form}:*)"
     }
@@ -467,18 +474,6 @@ function Read-Verdict($path, $reviewer) {
     return $verdict
 }
 
-# A verdict list entry as one line of text (reviewers write strings, sometimes objects).
-function Format-Item($item) {
-    if ($null -eq $item) { return '' }
-    if ($item -is [string]) { return $item }
-    return ($item | ConvertTo-Json -Depth 4 -Compress)
-}
-
-function Test-Pass($verdict, $spec) {
-    return ($verdict.verdict -eq 'pass') -and ([double]$verdict.fidelity -ge [double]$spec.min_fidelity) -and
-           (@($verdict.bugs | Where-Object { $_ }).Count -eq 0)
-}
-
 function Get-TreeFingerprint {
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'   # git's line-ending warnings on stderr are only noise here
@@ -487,112 +482,9 @@ function Get-TreeFingerprint {
     return $text.GetHashCode()
 }
 
-# The Antigravity CLI. Its installer adds it to PATH, but shells opened before that don't see it.
-function Get-Agy {
-    $command = Get-Command agy -ErrorAction SilentlyContinue
-    if ($command) { return $command.Source }
-    $path = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
-    if (Test-Path $path) { return $path }
-    return $null
-}
-
-function Invoke-AntigravityReview($request, $verdictPath) {
-    if ($AntigravityMode -eq 'agy') {
-        # Headless: file edits are auto-approved (it writes only the verdict; the loop checks
-        # the tree). Terminal commands are refused: agy's print mode denies anything that
-        # needs a confirmation, and its allow rules (settings permissions.allow) aren't
-        # applied there (tested with agy 1.5.11), so the prompt tells it not to run any.
-        $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.",
-                  '--model', $AntigravityModel, '--add-dir', $repo, '--mode', 'accept-edits',
-                  # specs and references name files of our extraction folder; reading a file
-                  # outside the added folders is refused headless, and that ends the review
-                  '--add-dir', 'C:\Projects\poe-extract',
-                  '--print-timeout', "$($ReviewTimeoutMin)m")
-        Invoke-Native (Get-Agy) $cliArgs (Join-Path $request.attemptDir 'antigravity.log')
-        return
-    }
-    if ($AntigravityMode -eq 'gemini-cli') {
-        $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.", '--yolo')
-        if ($GeminiModel) { $cliArgs += @('-m', $GeminiModel) }
-        Invoke-Native 'gemini' $cliArgs (Join-Path $request.attemptDir 'antigravity.log')
-        return
-    }
-    # Session mode: drop the request in the queue; the Antigravity session picks it up with
-    # antigravity-wait.ps1, reviews, and writes the verdict file.
-    New-Item -ItemType Directory -Force $queueDir | Out-Null
-    $queueFile = Join-Path $queueDir "$($request.id).json"
-    Write-Text $queueFile ($request | ConvertTo-Json -Depth 5)
-    Write-Host "Waiting for the Antigravity session (request $queueFile, up to $ReviewTimeoutMin min)..." -ForegroundColor Yellow
-    $deadline = (Get-Date).AddMinutes($ReviewTimeoutMin)
-    while (-not (Test-Path $verdictPath) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 5 }
-    Start-Sleep -Seconds 2   # let the writer finish the file
-    Remove-Item $queueFile -ErrorAction SilentlyContinue
-}
-
-function Invoke-CopilotReview($request) {
-    # Writing files (its verdict) and read-only commands only; the loop checks the tree.
-    $cliArgs = @('-p', "Read the file $($request.prompt) and follow its instructions exactly.",
-              '--add-dir', $repo, '--allow-tool', 'write',
-              '--allow-tool', 'shell(git status:*)', '--allow-tool', 'shell(git diff:*)',
-              '--allow-tool', 'shell(git log:*)', '--allow-tool', 'shell(git show:*)',
-              '--allow-tool', 'shell(python -X utf8 C:/Projects/poe-extract/scripts/lookup.py:*)',
-              '--deny-tool', 'shell(git push)', '--deny-tool', 'shell(git commit)')
-    # No screenshots attached: DeepSeek judges the look, and every attached picture is sent again on each of
-    # Copilot's tool rounds. The prompt lists their paths, so it opens one only when it needs to.
-    if ($CopilotModel) { $cliArgs += @('--model', $CopilotModel) }
-    Invoke-Native 'copilot' $cliArgs (Join-Path $request.attemptDir 'copilot.log')
-    if (-not (Test-Path $request.verdict)) { Save-VerdictFromLog (Join-Path $request.attemptDir 'copilot.log') $request.verdict 'copilot' }
-}
-
-# A reviewer sometimes prints its verdict JSON in its answer instead of writing the file. The review
-# is done and paid for, so the verdict is taken from the log rather than running the review again.
-function Save-VerdictFromLog($logFile, $verdictPath, $reviewer) {
-    if (-not (Test-Path $logFile)) { return }
-    $text = (Get-Content $logFile -Raw -ErrorAction SilentlyContinue) -replace "`0", ''
-    if (-not $text) { return }
-    # The last complete JSON object with a verdict and criteria (it may lack the "reviewer" field).
-    $pos = $text.Length
-    while ($pos -gt 0 -and ($pos = $text.LastIndexOf('{', $pos - 1)) -ge 0) {
-        $end = Find-JsonEnd $text $pos
-        if ($end -gt $pos) {
-            try { $json = $text.Substring($pos, $end - $pos + 1) | ConvertFrom-Json -ErrorAction Stop } catch { $json = $null }
-            if ($json -and $json.verdict -and $null -ne $json.criteria) {
-                $json | Add-Member -NotePropertyName reviewer -NotePropertyValue $reviewer -Force
-                Write-Text $verdictPath ($json | ConvertTo-Json -Depth 8)
-                Write-Host "$reviewer printed its verdict instead of writing it: taken from its log" -ForegroundColor Yellow
-                return
-            }
-        }
-    }
-}
-
-# Index of the brace that closes the JSON object starting at $start (strings skipped), or -1.
-function Find-JsonEnd($text, $start) {
-    $depth = 0; $inString = $false; $escape = $false
-    for ($i = $start; $i -lt $text.Length; $i++) {
-        $c = $text[$i]
-        if ($inString) {
-            if ($escape) { $escape = $false } elseif ($c -eq '') { $escape = $true } elseif ($c -eq '"') { $inString = $false }
-            continue
-        }
-        if ($c -eq '"') { $inString = $true } elseif ($c -eq '{') { $depth++ } elseif ($c -eq '}') { $depth--; if ($depth -eq 0) { return $i } }
-    }
-    return -1
-}
-
-function Invoke-Review($reviewer, $request, $verdictPath) {
-    switch ($reviewer) {
-        'antigravity' { Invoke-AntigravityReview $request $verdictPath }
-        'copilot' { Invoke-CopilotReview $request }
-        { $_ -like 'claude*' } { Invoke-ClaudeReview $request }
-        'deepseek' { Invoke-DeepSeekReview $request }
-    }
-}
-
-# The Claude reviewer: a Sonnet session (Claude usage, not credits) that judges the spec on the
-# screenshots and the content against the real game. Read-only tools and lookup.py; it writes only
+# A Claude reviewer: a session of -ReviewerModel with its role's prompt. Read-only tools and lookup.py; it writes only
 # its verdict, and the loop's tree check throws the review away if it changes anything else.
-# Web pages and pictures go through web-cache.py (runs/.web-cache, shared with DeepSeek): what any review
+# Web pages and pictures go through web-cache.py (runs/.web-cache): what any review
 # fetched once is read from disk afterwards. WebFetch is refused: it isn't cached between sessions.
 function Invoke-ClaudeReview($request) {
     $tools = @('Read', 'Glob', 'Grep', 'Write', 'WebSearch') + @($implementerTools | Where-Object { $_ -match 'lookup\.py' })
@@ -605,49 +497,6 @@ function Invoke-ClaudeReview($request) {
         '--permission-mode', 'acceptEdits', '--allowedTools', ($tools -join ','),
         '--disallowedTools', ((@('Edit', 'NotebookEdit', 'WebFetch') + $deniedTools) -join ','))
     Invoke-Native 'claude' $cliArgs (Join-Path $request.attemptDir "$($request.reviewer).log")
-}
-
-# On automatic model selection Copilot can't name its model in the verdict ("Auto mode"),
-# but its log says which one it picked: "Copilot Fusion selected GPT-5.6 Luna because ...".
-# The name goes into the verdict file too, so the run's record shows it.
-function Set-CopilotModel($verdict, $logFile, $verdictPath) {
-    if (-not (Test-Path $logFile) -or -not (Test-Path $verdictPath)) { return }
-    $line = Select-String -Path $logFile -Pattern 'selected (.+?) because' | Select-Object -First 1
-    if (-not $line) { return }
-    $picked = $line.Matches[0].Groups[1].Value
-    if (-not $verdict.model -or $verdict.model -match '(?i)auto|unknown') {
-        $verdict | Add-Member -NotePropertyName model -NotePropertyValue "$picked (automatic selection)" -Force
-        Write-Text $verdictPath ($verdict | ConvertTo-Json -Depth 8)
-    }
-}
-
-# DeepSeek has no CLI: deepseek-review.py calls its API with the screenshots attached and
-# read-only tools (web search, web pages and pictures, zoom into a screenshot, read a repo
-# file), and writes the verdict the model returns. It reviews the look and the gameplay;
-# Copilot checks the numbers against the game data.
-function Invoke-DeepSeekReview($request) {
-    $cliArgs = @('-X', 'utf8', (Join-Path $loop 'deepseek-review.py'), '--prompt', $request.prompt,
-              '--verdict', $request.verdict, '--repo', $repo, '--model', $DeepSeekModel,
-              '--timeout-min', $ReviewTimeoutMin)
-    if ($request.previousDeepseek) { $cliArgs += @('--previous', $request.previousDeepseek) }
-    $cliArgs += @('--inline', $request.spec, $request.reference, $request.summary)
-    if ($request.notes) { $cliArgs += $request.notes }
-    if (@($request.screenshots).Count -gt 0) { $cliArgs += @('--shots') + @($request.screenshots) }
-    Invoke-Native 'python' $cliArgs (Join-Path $request.attemptDir 'deepseek.log')
-}
-
-# TODO.md is ignored on master. On the test branch the loop keeps its own tracked copy,
-# started from the todo branch, so what it ticks never reaches the real TODO.
-function Initialize-LoopTodo {
-    if (& git ls-files TODO.md) { return }
-    $source = 'origin/todo'
-    Invoke-GitRaw rev-parse --verify --quiet "${source}:TODO.md" | Out-Null
-    if ($LASTEXITCODE -ne 0) { $source = 'todo' }
-    $text = (& git show "${source}:TODO.md") -join "`n"
-    if ($LASTEXITCODE -ne 0 -or -not $text) { throw "No TODO.md on the todo branch to start the loop's copy from" }
-    Write-Text $todoPath ($text + "`n")
-    Invoke-Git add -f TODO.md | Out-Null
-    Invoke-Git commit -q -m "TODO copy for the test branch" | Out-Null
 }
 
 function Update-Todo($spec) {
@@ -674,9 +523,7 @@ function Update-Todo($spec) {
     }
     if (-not $found) { Write-Host "TODO item not found: '$($spec.todo_item)'" -ForegroundColor Yellow; return }
     [IO.File]::WriteAllLines($todoPath, $lines.ToArray(), $utf8)
-    Invoke-Git add -f TODO.md | Out-Null
-    Invoke-Git commit -q -m "TODO: $($spec.title)" | Out-Null
-}
+}   # committed by Save-LoopRecord, with state.json
 
 function Assert-CleanMessage($message) {
     if ($message -match '(?i)co-authored-by|generated with|claude|anthropic|copilot|gemini|antigravity') {
@@ -686,28 +533,15 @@ function Assert-CleanMessage($message) {
 
 # ---------------------------------------------------------------- checks
 
-$known = 'claude-code', 'claude-data', 'claude-look', 'claude', 'antigravity', 'copilot', 'deepseek'
+$known = 'claude-code', 'claude-data', 'claude-look'
 $Panel = @($Panel | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($name in $Panel) {
     if ($name -notin $known) { throw "Unknown reviewer '$name' in -Panel (known: $($known -join ', '))" }
     if (-not (Test-Path (Join-Path $promptsDir "reviewer-$name.md"))) { throw "prompts/reviewer-$name.md is missing" }
 }
-$reviewers = @($Panel | Where-Object {
-    -not (($_ -eq 'antigravity' -and $NoAntigravity) -or ($_ -eq 'claude' -and $NoClaudeReview) -or ($_ -eq 'deepseek' -and $NoDeepSeek)) })
-foreach ($tool in @('git', 'java', 'javac', 'claude') + @(if ('copilot' -in $reviewers) { 'copilot' })) {
+$reviewers = @($Panel)
+foreach ($tool in 'git', 'java', 'javac', 'claude') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
-}
-if ('antigravity' -in $reviewers -and $AntigravityMode -eq 'agy' -and -not (Get-Agy)) { throw 'agy (Antigravity CLI) not found' }
-if ('antigravity' -in $reviewers -and $AntigravityMode -eq 'gemini-cli' -and -not (Get-Command gemini -ErrorAction SilentlyContinue)) {
-    throw 'gemini not found on PATH'
-}
-if ('deepseek' -in $reviewers) {
-    if (-not $env:DEEPSEEK_API_KEY) {
-        Write-Host 'DEEPSEEK_API_KEY is not set: reviewing without DeepSeek.' -ForegroundColor Yellow
-        $reviewers = @($reviewers | Where-Object { $_ -ne 'deepseek' })
-    } elseif (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-        throw 'python not found on PATH (needed for the DeepSeek reviewer; or leave it out of -Panel)'
-    }
 }
 if ($reviewers.Count -eq 0) { throw 'No reviewer left in -Panel' }
 Write-Host "Review panel: $($reviewers -join ', ') (all must pass)" -ForegroundColor Cyan
@@ -745,54 +579,33 @@ if (Test-Path $resumePath) {
     if (& git status --porcelain --untracked-files=no) {
         throw "$BaseBranch has uncommitted changes: commit or stash them first (the loop commits on its own)"
     }
-    Initialize-LoopTodo
 }
 Remove-Item $stoppedPath -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $runsDir, $specsDir, $refsDir | Out-Null
 
-# The feedback for the next attempt, from the reviews of the last one.
+# The feedback for the next attempt, from the reviews of the last one: only what failed, and one
+# line per reviewer that passed. The full verdicts stay in the attempt's folder.
 function Get-Feedback($reviews, $spec, $attempt, $shotsDir) {
-    $passed = @($reviews | Where-Object { Test-Pass $_ $spec })
-    $failedNames = @($reviews | Where-Object { -not (Test-Pass $_ $spec) } | ForEach-Object { $_.reviewer }) -join ', '
-    $feedback = "The feature was rejected: $voteRule A pass means verdict pass, no bugs, fidelity >= $($spec.min_fidelity). This attempt got $($passed.Count) of $($reviews.Count); failed by: $failedNames.`n"
-    $deepseekReview = $reviews | Where-Object { $_.reviewer -eq 'deepseek' } | Select-Object -First 1
-    $deepseekSteps = @(if ($deepseekReview) { @($deepseekReview.instructions) + @($deepseekReview.bugs) | Where-Object { $_ } })
-    if ($deepseekSteps.Count -gt 0) {
-        $feedback += "`n## 1. First priority: DeepSeek's instructions to match the real game (do them in order)`n"
-        $step = 0
-        foreach ($item in $deepseekSteps) { $step++; $feedback += "$step. $(Format-Item $item)`n" }
-    }
-    $others = @($reviews | Where-Object { $_.reviewer -ne 'deepseek' -and -not (Test-Pass $_ $spec) })
-    if ($others.Count -gt 0) {
-        if ($deepseekSteps.Count -eq 0) {
-            $feedback += "`n## 1. Fix why the reviewers failed it`n"
-            $feedback += "Fix every point below. Where two reviewers disagree, a crash, a logic error, a number that doesn't match the game data " +
-                "or something the spec asks for wins over a matter of look. In your summary, list each point as fixed, or not fixed and why.`n"
-        } else {
-        $feedback += "`n## 2. Also fix: why the other reviewers failed it`n"
-        $feedback += "Compare each point with DeepSeek's instructions above. Where it doesn't conflict, fix it too. " +
-            "Where it does conflict on how the feature should look or behave, follow DeepSeek. A crash, a logic error, a number " +
-            "that doesn't match the game data, or something the spec asks for is never a conflict: always fix those. In your " +
-            "summary, list each point below as fixed, or not fixed and why (e.g. 'conflicts with DeepSeek step 2').`n"
-        }
-        foreach ($review in $others) {
-            $feedback += "`n### $($review.reviewer) (fail, fidelity $($review.fidelity)/10): $(Format-Item $review.summary)`n"
-            $point = 0
-            foreach ($bug in @($review.bugs | Where-Object { $_ })) { $point++; $feedback += "- $($review.reviewer) bug ${point}: $(Format-Item $bug)`n" }
-            foreach ($criterion in @($review.criteria | Where-Object { $_ -and $_.met -eq $false })) {
-                $feedback += "- $($review.reviewer): $($criterion.id) not met: $(Format-Item $criterion.evidence)`n"
-            }
-            if ([double]$review.fidelity -lt [double]$spec.min_fidelity) {
-                $feedback += "- $($review.reviewer): fidelity $($review.fidelity) is under $($spec.min_fidelity); its fixes say how to raise it.`n"
-            }
-            foreach ($fix in @($review.fixes | Where-Object { $_ }) | Select-Object -First 6) { $feedback += "- $($review.reviewer) suggests: $(Format-Item $fix)`n" }
-        }
-    }
-    $feedback += "`n## 3. All reviews of attempt $attempt in full`n"
+    $bar = [Math]::Max([double]$MinFidelity, [double]$spec.min_fidelity)
+    $feedback = "The feature was rejected: $voteRule A pass means: verdict pass, no bugs, every criterion met (or waived with a reason), fidelity >= $bar.`n" +
+        "Fix every point below. Where two reviewers disagree, a crash, a logic error, a number that doesn't match the game data " +
+        "or something the spec asks for wins over a matter of look. In your summary, list each point as fixed, or not fixed and why.`n"
     foreach ($review in $reviews) {
-        $feedback += "`n### $($review.reviewer): $($review.verdict), fidelity $($review.fidelity)/10`n``````json`n$($review | ConvertTo-Json -Depth 6)`n``````"
+        $failures = @(Get-GateFailures $review $bar)
+        if ($failures.Count -eq 0) {
+            $feedback += "`n### $($review.reviewer): pass (fidelity $($review.fidelity)/10). Keep what it passed as it is; it will see your changes.`n"
+            continue
+        }
+        $feedback += "`n### $($review.reviewer): fail (fidelity $($review.fidelity)/10): $(Get-GateText $review.summary)`n"
+        $feedback += "- Why the script failed it: $($failures -join '; ')`n"
+        $point = 0
+        foreach ($bug in @($review.bugs | Where-Object { $_ })) { $point++; $feedback += "- $($review.reviewer) bug ${point}: $(Get-GateText $bug)`n" }
+        foreach ($criterion in @($review.criteria | Where-Object { $_ -and (Get-CriterionState $_) -eq 'not_met' })) {
+            $feedback += "- $($review.reviewer): $($criterion.id) not met: $(Get-GateText $criterion.evidence)`n"
+        }
+        foreach ($fix in @($review.fixes | Where-Object { $_ }) | Select-Object -First 6) { $feedback += "- $($review.reviewer) suggests: $(Get-GateText $fix)`n" }
     }
-    $feedback += "`n`nScreenshots of that attempt: $shotsDir"
+    $feedback += "`nThe verdicts in full: $(Split-Path $shotsDir)\verdict-*.json (open one only if a point above is unclear). Screenshots of that attempt: $shotsDir"
     return $feedback
 }
 
@@ -850,13 +663,25 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
     }
     if (-not $spec) {
         if ($NoPlanner) { Write-Step 'No spec left. Done.'; break }
-        Write-Step 'No spec left: Claude writes the next one from TODO.md'
+        # A script check first: is any unticked item of the TODO's priority list startable without the user?
+        # If not, no planner session is started (it would only say "nothing left").
+        $todoLines = [IO.File]::ReadAllLines($todoPath, $utf8)
+        $candidates = @(Get-PlannerCandidates $todoLines)
+        if ($candidates.Count -eq 0) {
+            Write-Step 'No spec left, and no open item in the priority list of TODO.md that the loop can start. Stopping.'
+            Write-Host 'Add items to the "Priority order" section of TODO.md, or untick one that is not finished.' -ForegroundColor Yellow
+            break
+        }
+        Write-Step "No spec left: Claude writes the next one (next open items: $(@($candidates | Select-Object -First 3 | ForEach-Object { $_.id }) -join ', '))"
         $planDir = Join-Path $runsDir ("plan-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
         New-Item -ItemType Directory -Force $planDir | Out-Null
-        $todoSource = $todoPath
+        # The planner gets the priority list, the decisions and the next three items, not the whole plan.
+        $todoSource = Join-Path $planDir 'todo-extract.md'
+        [IO.File]::WriteAllLines($todoSource, @(Get-PlannerExtract $todoLines $candidates 3), $utf8)
         $prompt = New-Prompt 'planner.md' @{
-            TODO = $todoSource; SPECS_DIR = $specsDir; REFS_DIR = $refsDir; STATE = $statePath
-            EXAMPLE_SPEC = (Get-ChildItem $specsDir -Filter *.md | Select-Object -First 1).FullName
+            TODO = $todoSource; FULL_TODO = $todoPath; SPECS_DIR = $specsDir; REFS_DIR = $refsDir; STATE = $statePath
+            BACKLOG = $backlogPath; SPEC_ISSUES = $specIssuesPath
+            EXAMPLE_SPEC = (Get-ChildItem $specsDir -Filter *.md | Sort-Object Name | Select-Object -Last 1).FullName
         } (Join-Path $planDir 'planner-prompt.md')
         Invoke-Claude $prompt (Join-Path $planDir 'planner.log') -model $PlannerModel
         if (Test-OutOfQuota (Join-Path $planDir 'planner.log')) { Stop-OutOfQuota 'Claude (planner)' (Join-Path $planDir 'planner.log') }
@@ -890,20 +715,17 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             Sort-Object { [int]($_.Name -replace '\D', '') } | Select-Object -Last 1
         $oldReviews = @(Get-ChildItem $lastDir.FullName -Filter 'verdict-*.json' | Sort-Object Name |
             ForEach-Object { Read-Verdict $_.FullName ($_.BaseName -replace '^verdict-', '') })
-        # A reviewer that already passed the last attempt isn't called again: only the ones
-        # that failed it (or never reviewed it) judge the retry.
-        $stillToPass = @($allReviewers | Where-Object { $name = $_; -not @($oldReviews | Where-Object { $_.reviewer -eq $name -and (Test-Pass $_ $spec) }) })
-        if ($stillToPass.Count -gt 0) { $reviewers = $stillToPass }
+        # Every reviewer judges the retry: the code changes, so a reviewer that passed the last attempt
+        # gets its own verdict back with only the changes since (Get-ReuseSection, the code diff section).
         $feedback = "This feature was blocked after its earlier attempts and is now retried. The working tree already has the code of its last attempt ($($lastDir.FullName)): improve that code with the reviews below, don't start over.`n"
         if ($retryConflicts.Count -gt 0) {
             $feedback += "`nFirst: putting that code on top of the newer base left git conflict markers (<<<<<<< ======= >>>>>>>) in $($retryConflicts -join ', '). Resolve them by keeping both sides (the base's newer changes and this feature's), then build.`n"
         }
-        $feedback += "`nThe reviews below were written by $(@($oldReviews | ForEach-Object { $_.reviewer }) -join ', '). This time only $($reviewers -join ' and ') judge the feature$(if ($reviewers.Count -lt $allReviewers.Count) { " ($(@($allReviewers | Where-Object { $_ -notin $reviewers }) -join ' and ') already passed it and won't review again: keep what they approved as it is)" }), but fix every reviewer's valid points. " +
+        $feedback += "`nThe reviews below were written by $(@($oldReviews | ForEach-Object { $_.reviewer }) -join ', '). Every reviewer judges the retry (one that passed before sees only your changes since): fix every valid point, and keep what was approved as it is. " +
             "Ignore any point about files under tools/agent-loop (specs, references) showing in the diff: that was a bug of the loop, now fixed. Don't change anything under tools/agent-loop.`n`n"
         $feedback += Get-Feedback $oldReviews $spec ([int]($lastDir.Name -replace '\D', '')) (Join-Path $lastDir.FullName 'screenshots')
     }
     $voteRule = Get-VoteRule $reviewers
-    if ($reviewers.Count -ne $allReviewers.Count) { Write-Host "Judged by: $($reviewers -join ', ') (the others already passed it)" -ForegroundColor Cyan }
     $accepted = $false
     # The Claude session of the last attempt, which the next attempt continues.
     $sessionId = $(if ($resume -and $resume.sessionId) { $resume.sessionId } else { '' })
@@ -966,10 +788,18 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             $head = (Invoke-Git rev-parse HEAD).Trim()
             if ($head -ne $base) { Invoke-Git reset -q --soft $base | Out-Null }
 
-            # 2. build and capture, by the script itself (the implementer's word isn't enough)
+            # 2. build, smoke set and capture, by the script itself (the implementer's word isn't enough)
             Write-Step 'Build + screenshots'
             if (-not (Invoke-Build (Join-Path $attemptDir 'build.log'))) {
                 $feedback = "The build failed. javac output:`n``````n$(Read-Text (Join-Path $attemptDir 'build.log'))`n``````"
+                continue
+            }
+            # The regression gate: the smoke set of old scenarios must still play to the end.
+            if (-not $NoSmoke -and -not (Invoke-Smoke (Join-Path $attemptDir 'smoke') (Join-Path $attemptDir 'smoke.log'))) {
+                $feedback = "The build works, but the smoke set failed: an old scenario crashed or never finished on this build. " +
+                    "Fix what your change broke in the game. Don't change an old scenario or tools/agent-loop/smoke-scenarios.txt to make it pass, " +
+                    "unless the spec changes the behaviour that scenario checks. The smoke output (each scenario's logs are in $(Join-Path $attemptDir 'smoke')):`n``````n" +
+                    ((Get-Content (Join-Path $attemptDir 'smoke.log') -Tail 60 -ErrorAction SilentlyContinue) -join "`n") + "`n``````"
                 continue
             }
             if (-not (Invoke-Captures $spec $shotsDir (Join-Path $attemptDir 'capture.log'))) {
@@ -989,23 +819,20 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $notes = Join-Path $shotsDir 'notes.txt'
         $reviews = @()
         $fingerprint = Get-TreeFingerprint
-        # DeepSeek's last review of this feature (an earlier attempt, or the run a retry comes from):
-        # it reuses that research on the real game instead of doing it again.
         $otherRunDir = $(if ($retryOf) { $retryRunDir } else { '' })
-        $previousDeepseek = Find-PreviousVerdict 'deepseek' $runDir $attempt $otherRunDir
         Save-ReviewedTree (Join-Path $attemptDir 'reviewed-tree.txt')
         $fence = '```'
         $scratchFiles = @(Get-ChildItem (Join-Path $attemptDir 'scratch') -Recurse -File -ErrorAction SilentlyContinue |
             Select-Object -First 80 | ForEach-Object { $_.FullName })
         $scratchList = $(if ($scratchFiles.Count) { $scratchFiles -join "`n- " } else { '(none)' })
         foreach ($reviewer in $reviewers) {
-        # The code reviewer (copilot or claude-code) gets the diff in its prompt (no read rounds for it).
+        # The code reviewer (claude-code) gets the diff in its prompt (no read rounds for it).
         # After an earlier review of this feature it gets that verdict and only the changes since.
-        $previousCopilot = $(if ($reviewer -in 'copilot', 'claude-code') { Find-PreviousVerdict $reviewer $runDir $attempt $otherRunDir } else { '' })
-        $previousTree = $(if ($previousCopilot) { Read-TextOr (Join-Path (Split-Path $previousCopilot) 'reviewed-tree.txt') '' } else { '' })
-        if ($reviewer -notin 'copilot', 'claude-code') {
+        $previousCode = $(if ($reviewer -eq 'claude-code') { Find-PreviousVerdict $reviewer $runDir $attempt $otherRunDir } else { '' })
+        $previousTree = $(if ($previousCode) { Read-TextOr (Join-Path (Split-Path $previousCode) 'reviewed-tree.txt') '' } else { '' })
+        if ($reviewer -ne 'claude-code') {
             $diffSection = ''
-        } elseif ($previousCopilot -and $previousTree) {
+        } elseif ($previousCode -and $previousTree) {
             $diffSection = "## Changes since your last review`n" +
                 "The whole diff from the base is in $diffPath : open it only for context these changes don't give.`n`n" +
                 "${fence}diff`n$(Get-ReviewDiff $previousTree)`n$fence`n"
@@ -1013,14 +840,14 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             $diffSection = "## The code changes (the whole diff from the base, also in $diffPath)`n${fence}diff`n$(Get-ReviewDiff $base)`n$fence`n"
         }
         $previousSection = ''
-        if ($previousCopilot) {
+        if ($previousCode) {
             $previousSection = "## Your review of the previous attempt`n" +
                 "You reviewed an earlier attempt of this feature; your verdict is below, and Claude has changed the code since. " +
                 "First check each bug and unmet criterion of that verdict: fixed or not, with evidence. Then review the changes since that review" +
                 $(if ($previousTree) { ' (below)' } else { ' (the whole diff is below: the code you saw then was not kept)' }) +
                 " hunk by hunk, as in steps 2 to 7. A criterion you found met before, whose code and notes these changes don't touch, stays met: " +
                 "say so in its evidence instead of checking it again. Don't re-read files you checked before unless the changes touch them.`n`n" +
-                "${fence}json`n$(Read-TextOr $previousCopilot '{}')`n$fence`n"
+                "${fence}json`n$(Read-TextOr $previousCode '{}')`n$fence`n"
         }
             Test-Pause ([pscustomobject]@{
                     kind = 'reviews'; sessionId = $sessionId; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base; runDir = $runDir
@@ -1032,7 +859,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 spec = $spec.path; reference = (Join-Path $refsDir $spec.reference); diff = $diffPath
                 summary = (Join-Path $attemptDir 'implementer-summary.md'); screenshots = $shots
                 notes = $(if (Test-Path $notes) { $notes } else { '' }); verdict = $verdictPath
-                minFidelity = $spec.min_fidelity; prompt = ''; previousDeepseek = $previousDeepseek
+                minFidelity = $spec.min_fidelity; prompt = ''
             }
             $request.prompt = New-Prompt "reviewer-$reviewer.md" @{
                 CHARTER = $charter; VOTE = $voteRule
@@ -1045,18 +872,18 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 NOTES_TEXT = (Read-TextOr $request.notes '(no notes.txt: the capture logged nothing)')
                 PREVIOUS_REVIEW = $previousSection; DIFF_SECTION = $diffSection
                 SCRATCH_FILES = $scratchList
-                PREVIOUS_OWN = $(if ($reviewer -in 'claude', 'claude-data', 'claude-look') {
+                PREVIOUS_OWN = $(if ($reviewer -in 'claude-data', 'claude-look') {
                     Get-ReuseSection $reviewer $runDir $attempt $otherRunDir $shots $attemptDir } else { '' })
-                DATA_CHECK = $(if ($reviewer -in 'copilot', 'claude', 'claude-code', 'claude-data') {
+                DATA_CHECK = $(if ($reviewer -in 'claude-code', 'claude-data') {
                     'Look rows up in the extracted tables listed in GAME_DATA.md (read-only) with `python -X utf8 C:/Projects/poe-extract/scripts/lookup.py <table> <column>==<value> [--cols A,B]` (e.g. `lookup.py mods Id==MonsterRare2`). Don''t use `--dump`: it writes files.'
                 } else {
-                    'Don''t run any: in this session they are refused, and a refused command ends your review without a verdict. Copilot checks the numbers in the game data; for a number you can see on screen, compare it with the value the reference file gives.'
+                    'Don''t run any: in this session they are refused, and a refused command ends your review without a verdict. claude-data checks the numbers in the game data; for a number you can see on screen, compare it with the value the reference file gives.'
                 })
             } (Join-Path $attemptDir "reviewer-$reviewer-prompt.md")
             if ($resuming -and (Test-Path $verdictPath)) {
                 Write-Host "$reviewer reviewed this attempt before the stop: its verdict is kept"
             } else {
-                Invoke-Review $reviewer $request $verdictPath
+                Invoke-ClaudeReview $request
             }
             $reviewLog = Join-Path $attemptDir "$reviewer.log"
             # No verdict is never a judgement of the code: the tool ran out of usage or broke.
@@ -1065,24 +892,10 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and -not (Test-OutOfQuota $reviewLog)) {
                 Write-Host "$reviewer wrote no verdict (an error): it runs once more" -ForegroundColor Yellow
                 Copy-Item $reviewLog "$reviewLog.first-try" -ErrorAction SilentlyContinue
-                Invoke-Review $reviewer $request $verdictPath
+                Invoke-ClaudeReview $request
             }
-            # A Claude reviewer is never left out (every one of them must pass): out of usage or an error twice,
-            # the loop stops with resume.json and run-forever tries the review again after its wait.
-            # Unattended: a reviewer out of usage (Copilot, DeepSeek) is left out of the votes for the rest
-            # of the run, and one that errored twice is left out of this feature. Claude out of usage still
-            # stops the loop (its usage resets; run-forever.ps1 waits and starts the loop again).
-            if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and $reviewers.Count -gt 1 -and
-                -not ($reviewer -like 'claude*')) {
-                $outOfUsage = Test-OutOfQuota $reviewLog
-                $reviewers = @($reviewers | Where-Object { $_ -ne $reviewer })
-                if ($outOfUsage) { $allReviewers = @($allReviewers | Where-Object { $_ -ne $reviewer }) }
-                $what = $(if ($outOfUsage) { 'is out of usage: left out of the votes for the rest of this run' } else { 'wrote no verdict twice: left out of this feature''s votes' })
-                Write-Step "$reviewer $what (now judged by $($reviewers -join ', '))"
-                Add-Content -Path (Join-Path $runsDir 'skipped-reviewers.txt') -Encoding UTF8 -Value "$(Get-Date -Format 's') $($spec.id) attempt ${attempt}: $reviewer $what. Log: $reviewLog"
-                Send-Notice "Agent loop: $reviewer left out" $what
-                continue
-            }
+            # Every reviewer must pass, so none is ever left out: without a verdict (out of usage, or an error
+            # twice) the loop stops with resume.json, and the next run carries on with the missing reviews.
             if (-not (Test-Path $verdictPath)) {
                 $why = $(if (Test-OutOfQuota $reviewLog) { 'is out of usage' } else { 'stopped without writing a verdict (an error: see the end of its log)' })
                 Stop-OutOfQuota $reviewer $reviewLog ([pscustomobject]@{
@@ -1090,7 +903,6 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                     attempt = $attempt; codeHash = (Get-CodeHash $base); stoppedBy = $reviewer; reviewers = $reviewers; date = (Get-Date -Format 's') }) $why
             }
             $verdict = Read-Verdict $verdictPath $reviewer
-            if ($reviewer -eq 'copilot') { Set-CopilotModel $verdict (Join-Path $attemptDir 'copilot.log') $verdictPath }
             if ((Get-TreeFingerprint) -ne $fingerprint) {
                 $verdict.verdict = 'fail'
                 $verdict.bugs = @($verdict.bugs) + "$reviewer changed files in the repository (reviewers must only write their verdict). Review discarded."
@@ -1107,10 +919,6 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $passed = @($reviews | Where-Object { Test-Pass $_ $spec })
         Write-Host "Vote: $($passed.Count) of $($reviewers.Count) pass (all needed)" -ForegroundColor Cyan
         if ($passed.Count -eq $reviewers.Count) { $accepted = $true; break }
-        # The feedback, in priority order: 1. DeepSeek's steps to match the real game,
-        # 2. why Antigravity and Copilot failed it (their bugs and unmet criteria), which
-        # Claude checks against DeepSeek's steps and fixes too where they don't conflict,
-        # 3. every review in full.
         $feedback = Get-Feedback $reviews $spec $attempt $shotsDir
         # Paused here, the resumed run finds every verdict of this attempt and goes on to the next one.
         if ($attempt -lt $MaxAttempts) { Test-Pause ([pscustomobject]@{
@@ -1119,6 +927,13 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
     }
 
     # 5. commit or park
+    if ($accepted) {
+        # What the reviewers found that didn't fail the feature goes to tracked files, with the feature:
+        # BACKLOG.md (fixes, differences from the game) is read by the planner; spec-issues.md
+        # (waived criteria, spec problems) is for the user.
+        Add-LoopNotes $backlogPath 'Backlog (findings of accepted features that did not fail them; the planner reads this)' $spec @(Get-BacklogLines $spec $reviews) | Out-Null
+        Add-LoopNotes $specIssuesPath 'Spec issues (for the user: the loop cannot fix a spec)' $spec @(Get-SpecIssueLines $spec $reviews) | Out-Null
+    }
     Invoke-GitRaw add -A | Out-Null
     if ($accepted) {
         $message = $spec.title
@@ -1129,9 +944,10 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         # -D: the branch is merged (fast-forward above); its remote copy may be older, which -d refuses.
         Invoke-Git branch -q -D $branch | Out-Null
         Update-Todo $spec
+        Set-SpecState $spec.id 'done' "accepted on attempt $attempt"
+        Save-LoopRecord "TODO: $($spec.title)"
         if ($Push) { Invoke-Git push -q origin $BaseBranch | Out-Null }
         Remove-RemoteAgentBranch $branch
-        Set-SpecState $spec.id 'done' "accepted on attempt $attempt"
         Write-Step "ACCEPTED: $($spec.title)"
         $featuresDone++
     } else {
@@ -1141,6 +957,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         Push-AgentBranch $branch
         Invoke-Git switch -q $BaseBranch | Out-Null
         Set-SpecState $spec.id 'blocked' "rejected $MaxAttempts times; work kept on branch $branch; last feedback in $runDir"
+        Save-LoopRecord "Loop state: $($spec.id) blocked"
+        if ($Push) { Invoke-Git push -q origin $BaseBranch | Out-Null }
         Write-Step "BLOCKED: $($spec.title) (kept on $branch). Moving on."
     }
 }

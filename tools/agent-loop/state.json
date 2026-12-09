@@ -1,0 +1,577 @@
+{
+    "001-magic-rare-monsters":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 1",
+                                    "date":  "2026-11-18T20:57:36"
+                                },
+    "004-cooldown-class":  {
+                               "status":  "done",
+                               "note":  "accepted on attempt 1",
+                               "date":  "2026-11-19T09:53:17"
+                           },
+    "002-minimap":  {
+                        "status":  "done",
+                        "note":  "accepted on attempt 2",
+                        "date":  "2026-11-19T11:40:52"
+                    },
+    "003-key-binding-screen":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 1",
+                                   "date":  "2026-11-19T11:54:24"
+                               },
+    "005-safe-actor-changes":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 2",
+                                   "date":  "2026-11-19T13:21:40"
+                               },
+    "007-monster-values-from-tables":  {
+                                           "status":  "done",
+                                           "note":  "accepted on attempt 3",
+                                           "date":  "2026-11-19T14:50:37"
+                                       },
+    "006-free-zone-resources":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 1",
+                                    "date":  "2026-11-19T15:03:09"
+                                },
+    "008-player-base-values":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 2",
+                                   "date":  "2026-11-19T15:28:02"
+                               },
+    "009-monster-life-bars":  {
+                                  "status":  "done",
+                                  "note":  "accepted on attempt 2",
+                                  "date":  "2026-11-19T15:54:28"
+                              },
+    "010-ground-pieces-off-thread":  {
+                                         "status":  "done",
+                                         "note":  "accepted on attempt 1",
+                                         "date":  "2026-11-19T17:33:06"
+                                     },
+    "011-hillock-table-numbers":  {
+                                      "status":  "done",
+                                      "note":  "accepted on attempt 1",
+                                      "date":  "2026-11-19T18:01:51"
+                                  },
+    "012-death-screen":  {
+                             "status":  "done",
+                             "note":  "accepted on attempt 1",
+                             "date":  "2026-11-19T19:59:40"
+                         },
+    "013-flask-charges-by-rarity":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 1",
+                                        "date":  "2026-11-19T20:34:51"
+                                    },
+    "014-buff-icons":  {
+                           "status":  "done",
+                           "note":  "accepted on attempt 3",
+                           "date":  "2026-11-19T21:11:48"
+                       },
+    "015-damage-path-hit-armour-stun":  {
+                                            "status":  "done",
+                                            "note":  "accepted on attempt 1",
+                                            "date":  "2026-11-19T21:32:22"
+                                        },
+    "017-projectile-collision-layers":  {
+                                            "status":  "done",
+                                            "note":  "accepted on attempt 2",
+                                            "date":  "2026-11-19T22:40:26"
+                                        },
+    "016-attack-by-clicking":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 2",
+                                   "date":  "2026-11-19T22:57:45"
+                               },
+    "018-stackable-currency":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 3",
+                                   "date":  "2026-11-19T23:44:58"
+                               },
+    "019-real-starting-kit":  {
+                                  "status":  "done",
+                                  "note":  "accepted on attempt 2",
+                                  "date":  "2026-11-20T00:14:29"
+                              },
+    "020-ui-kit":  {
+                       "status":  "done",
+                       "note":  "accepted on attempt 2",
+                       "date":  "2026-11-20T01:20:40"
+                   },
+    "021-npc-talk":  {
+                         "status":  "done",
+                         "note":  "accepted on attempt 2",
+                         "date":  "2026-11-20T02:06:38"
+                     },
+    "022-dying-exile-hungry-corpse":  {
+                                          "status":  "done",
+                                          "note":  "accepted on attempt 2",
+                                          "date":  "2026-11-20T02:44:26"
+                                      },
+    "023-chests-barrels-ruthless":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 1",
+                                        "date":  "2026-11-20T03:18:20"
+                                    },
+    "024-quest-states-journal":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 2",
+                                     "date":  "2026-11-20T03:52:58"
+                                 },
+    "025-quest-tracker-hud":  {
+                                  "status":  "done",
+                                  "note":  "accepted on attempt 1",
+                                  "date":  "2026-11-20T05:00:44"
+                              },
+    "026-zone-exits":  {
+                           "status":  "done",
+                           "note":  "accepted on attempt 1",
+                           "date":  "2026-11-20T05:26:39"
+                       },
+    "027-gem-level-experience":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-11-20T06:25:50"
+                                 },
+    "028-molten-strike":  {
+                              "status":  "done",
+                              "note":  "accepted on attempt 2",
+                              "date":  "2026-11-20T07:07:58"
+                          },
+    "029-item-bases-data-file":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-11-20T07:29:53"
+                                 },
+    "030-shield-crush":  {
+                             "status":  "done",
+                             "note":  "accepted on attempt 2",
+                             "date":  "2026-11-20T08:02:52"
+                         },
+    "031-attack-supports-bleed-momentum-ancestral":  {
+                                                         "status":  "done",
+                                                         "note":  "accepted on attempt 1",
+                                                         "date":  "2026-11-20T08:45:14"
+                                                     },
+    "032-act1-dialogue-flags":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 2",
+                                    "date":  "2026-11-20T09:13:58"
+                                },
+    "033-quest-reward-window":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 1",
+                                    "date":  "2026-11-20T09:43:15"
+                                },
+    "034-town-npc-sprites":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 2",
+                                 "date":  "2026-11-20T10:28:30"
+                             },
+    "035-lioneyes-watch-map":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 2",
+                                   "date":  "2026-11-20T12:32:52"
+                               },
+    "036-town-npcs-placed":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 1",
+                                 "date":  "2026-11-27T00:16:42"
+                             },
+    "037-sand-spitter-sprites":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-11-27T00:36:54"
+                                 },
+    "038-sand-spitter-monster":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-11-27T01:05:06"
+                                 },
+    "039-twilight-strand-look":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-11-27T15:29:03"
+                                 },
+    "040-unidentified-items":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 1",
+                                   "date":  "2026-11-27T15:42:48"
+                               },
+    "041-vendor-sell":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 1",
+                            "date":  "2026-11-27T16:06:58"
+                        },
+    "042-world-panel":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 2",
+                            "date":  "2026-11-27T16:37:40"
+                        },
+    "043-town-portal":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 1",
+                            "date":  "2026-11-27T17:01:25"
+                        },
+    "044-stash":  {
+                      "status":  "done",
+                      "note":  "accepted on attempt 2",
+                      "date":  "2026-11-27T17:29:28"
+                  },
+    "045-vendor-buy":  {
+                           "status":  "done",
+                           "note":  "accepted on attempt 1",
+                           "date":  "2026-11-27T17:51:56"
+                       },
+    "046-quest-books":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 1",
+                            "date":  "2026-11-27T18:07:00"
+                        },
+    "047-modifier-tiers-by-item-level":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 1",
+                                             "date":  "2026-11-27T18:36:18"
+                                         },
+    "048-local-modifiers-and-quality":  {
+                                            "status":  "done",
+                                            "note":  "accepted on attempt 1",
+                                            "date":  "2026-11-27T18:55:21"
+                                        },
+    "049-monster-drops":  {
+                              "status":  "done",
+                              "note":  "accepted on attempt 1",
+                              "date":  "2026-11-27T19:12:58"
+                          },
+    "050-equip-requirements":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 1",
+                                   "date":  "2026-11-27T20:27:52"
+                               },
+    "051-character-panel-stats":  {
+                                      "status":  "done",
+                                      "note":  "accepted on attempt 2",
+                                      "date":  "2026-11-27T20:49:23"
+                                  },
+    "052-ground-slam-rows":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 1",
+                                 "date":  "2026-11-27T21:07:30"
+                             },
+    "053-steelskin-cooldown-skills":  {
+                                          "status":  "done",
+                                          "note":  "accepted on attempt 1",
+                                          "date":  "2026-11-27T21:35:22"
+                                      },
+    "054-vigilant-strike-fortify":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 2",
+                                        "date":  "2026-11-27T22:06:45"
+                                    },
+    "055-decoy-totem":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 1",
+                            "date":  "2026-11-27T22:36:41"
+                        },
+    "056-shield-charge":  {
+                              "status":  "done",
+                              "note":  "accepted on attempt 1",
+                              "date":  "2026-11-27T23:01:38"
+                          },
+    "057-melee-splash-lifetap":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-11-27T23:25:49"
+                                 },
+    "058-leap-slam":  {
+                          "status":  "done",
+                          "note":  "accepted on attempt 1",
+                          "date":  "2026-11-27T23:59:07"
+                      },
+    "059-vitality-aura":  {
+                              "status":  "done",
+                              "note":  "accepted on attempt 1",
+                              "date":  "2026-11-28T01:52:22"
+                          },
+    "060-warcries":  {
+                         "status":  "done",
+                         "note":  "accepted on attempt 1",
+                         "date":  "2026-11-28T17:41:01"
+                     },
+    "061-flamewood-support":  {
+                                  "status":  "done",
+                                  "note":  "accepted on attempt 1",
+                                  "date":  "2026-11-28T18:10:09"
+                              },
+    "062-fireball-effect-art":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 3",
+                                    "date":  "2026-11-28T18:58:09"
+                                },
+    "063-overlay-map":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 1",
+                            "date":  "2026-11-28T19:34:08"
+                        },
+    "064-area-name-banner":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 1",
+                                 "date":  "2026-11-28T19:58:00"
+                             },
+    "065-escape-menu":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 1",
+                            "date":  "2026-11-28T20:16:54"
+                        },
+    "066-skill-bar-tooltips":  {
+                                   "status":  "done",
+                                   "note":  "accepted on attempt 1",
+                                   "date":  "2026-11-28T20:37:58"
+                               },
+    "067-title-screen-character-creation":  {
+                                                "status":  "done",
+                                                "note":  "accepted on attempt 2",
+                                                "date":  "2026-11-28T21:21:45"
+                                            },
+    "068-passive-tree-link-art":  {
+                                      "status":  "done",
+                                      "note":  "accepted on attempt 2",
+                                      "date":  "2026-11-28T22:00:24"
+                                  },
+    "069-save-and-load-character":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 1",
+                                        "date":  "2026-11-28T22:35:23"
+                                    },
+    "070-music-per-area":  {
+                               "status":  "done",
+                               "note":  "accepted on attempt 3",
+                               "date":  "2026-11-28T23:48:38"
+                           },
+    "071-sound-effects":  {
+                              "status":  "done",
+                              "note":  "accepted on attempt 1",
+                              "date":  "2026-11-29T00:20:31"
+                          },
+    "072-table-audit":  {
+                            "status":  "done",
+                            "note":  "accepted on attempt 2",
+                            "date":  "2026-11-29T01:06:24"
+                        },
+    "073-chests-stash-game-art":  {
+                                      "status":  "done",
+                                      "note":  "accepted on attempt 2",
+                                      "date":  "2026-11-29T01:59:44"
+                                  },
+    "074-walk-back-to-the-strand":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 1",
+                                        "date":  "2026-11-29T02:17:54"
+                                    },
+    "076-town-waypoint":  {
+                              "status":  "done",
+                              "note":  "accepted on attempt 2",
+                              "date":  "2026-11-29T13:37:23"
+                          },
+    "078-town-look-vs-real-game":  {
+                                       "status":  "done",
+                                       "note":  "accepted on attempt 2",
+                                       "date":  "2026-11-29T16:46:12"
+                                   },
+    "079-marauder-drowned-vs-real-game":  {
+                                              "status":  "done",
+                                              "note":  "accepted on attempt 2",
+                                              "date":  "2026-11-29T17:43:41"
+                                          },
+    "080-hud-vs-real-game":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 2",
+                                 "date":  "2026-11-29T18:48:51"
+                             },
+    "081-inventory-panel-vs-real-game":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 2",
+                                             "date":  "2026-11-29T20:04:44"
+                                         },
+    "082-skill-effects-vs-real-game":  {
+                                           "status":  "done",
+                                           "note":  "accepted on attempt 2",
+                                           "date":  "2026-11-29T21:21:55"
+                                       },
+    "083-witch-playable":  {
+                               "status":  "done",
+                               "note":  "accepted on attempt 2",
+                               "date":  "2026-12-01T16:33:17"
+                           },
+    "084-decoy-totem-game-model":  {
+                                       "status":  "done",
+                                       "note":  "accepted on attempt 1",
+                                       "date":  "2026-12-01T17:16:35"
+                                   },
+    "085-particle-file-export":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 3",
+                                     "date":  "2026-12-01T17:54:15"
+                                 },
+    "087-ground-slam-particle-player":  {
+                                            "status":  "done",
+                                            "note":  "accepted on attempt 2",
+                                            "date":  "2026-12-01T19:51:47"
+                                        },
+    "088-decoy-totem-ground-effect":  {
+                                          "status":  "done",
+                                          "note":  "accepted on attempt 1",
+                                          "date":  "2026-12-01T20:09:45"
+                                      },
+    "075-zone-exits-in-world":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 3",
+                                    "date":  "2026-12-01T22:28:57"
+                                },
+    "086-fireball-particle-player":  {
+                                         "status":  "done",
+                                         "note":  "accepted on attempt 1",
+                                         "date":  "2026-12-01T22:49:27"
+                                     },
+    "077-strand-look-vs-real-game":  {
+                                         "status":  "done",
+                                         "note":  "accepted on attempt 1",
+                                         "date":  "2026-12-01T23:06:51"
+                                     },
+    "089-molten-strike-particle-effect":  {
+                                              "status":  "done",
+                                              "note":  "accepted on attempt 2",
+                                              "date":  "2026-12-01T23:54:26"
+                                          },
+    "090-leap-slam-particle-effect":  {
+                                          "status":  "done",
+                                          "note":  "accepted on attempt 3",
+                                          "date":  "2026-12-02T11:56:31"
+                                      },
+    "091-shield-charge-particle-effect":  {
+                                              "status":  "done",
+                                              "note":  "accepted on attempt 2",
+                                              "date":  "2026-12-02T12:37:08"
+                                          },
+    "092-warcry-particle-effect":  {
+                                       "status":  "done",
+                                       "note":  "accepted on attempt 1",
+                                       "date":  "2026-12-02T13:02:53"
+                                   },
+    "093-steelskin-fortify-buff-effect":  {
+                                              "status":  "done",
+                                              "note":  "accepted on attempt 3",
+                                              "date":  "2026-12-02T14:12:44"
+                                          },
+    "095-shield-crush-particle-effect":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 3",
+                                             "date":  "2026-12-02T17:27:56"
+                                         },
+    "096-melee-splash-particle-effect":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 1",
+                                             "date":  "2026-12-02T17:54:46"
+                                         },
+    "097-flamewood-infernal-bolt-effect":  {
+                                               "status":  "done",
+                                               "note":  "accepted on attempt 2",
+                                               "date":  "2026-12-02T19:17:14"
+                                           },
+    "094-vitality-aura-effect":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-12-02T20:32:22"
+                                 },
+    "098-arcane-surge-effect":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 1",
+                                    "date":  "2026-12-03T17:07:29"
+                                },
+    "099-ranger-playable":  {
+                                "status":  "done",
+                                "note":  "accepted on attempt 1",
+                                "date":  "2026-12-03T17:33:39"
+                            },
+    "100-burning-arrow-in-use":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-12-03T18:19:37"
+                                 },
+    "101-duelist-playable":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 1",
+                                 "date":  "2026-12-03T19:06:17"
+                             },
+    "102-shadow-playable":  {
+                                "status":  "done",
+                                "note":  "accepted on attempt 1",
+                                "date":  "2026-12-03T19:58:29"
+                            },
+    "103-templar-playable":  {
+                                 "status":  "done",
+                                 "note":  "accepted on attempt 1",
+                                 "date":  "2026-12-03T20:50:39"
+                             },
+    "104-scion-playable":  {
+                               "status":  "done",
+                               "note":  "accepted on attempt 1",
+                               "date":  "2026-12-03T21:57:52"
+                           },
+    "105-double-viper-strike-effects":  {
+                                            "status":  "done",
+                                            "note":  "accepted on attempt 1",
+                                            "date":  "2026-12-03T22:44:15"
+                                        },
+    "106-holy-strike-effects":  {
+                                    "status":  "done",
+                                    "note":  "accepted on attempt 2",
+                                    "date":  "2026-12-03T23:41:44"
+                                },
+    "107-prismatic-burst-effects":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 2",
+                                        "date":  "2026-12-04T12:43:01"
+                                    },
+    "108-hallowing-flame-effect":  {
+                                       "status":  "done",
+                                       "note":  "accepted on attempt 1",
+                                       "date":  "2026-12-04T13:18:33"
+                                   },
+    "109-bleed-poison-ailment-effects":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 1",
+                                             "date":  "2026-12-04T13:46:30"
+                                         },
+    "110-arcane-surge-buff-effect":  {
+                                         "status":  "done",
+                                         "note":  "accepted on attempt 2",
+                                         "date":  "2026-12-04T14:52:47"
+                                     },
+    "111-ignited-ailment-effect":  {
+                                       "status":  "done",
+                                       "note":  "accepted on attempt 1",
+                                       "date":  "2026-12-04T15:22:08"
+                                   },
+    "112-spectral-throw-effect":  {
+                                      "status":  "done",
+                                      "note":  "accepted on attempt 2",
+                                      "date":  "2026-12-04T16:07:04"
+                                  },
+    "113-first-run-strand-leg-vs-real-game":  {
+                                                  "status":  "done",
+                                                  "note":  "accepted on attempt 2",
+                                                  "date":  "2026-12-04T19:11:41"
+                                              },
+    "114-first-run-town-leg-vs-real-game":  {
+                                                "status":  "done",
+                                                "note":  "accepted on attempt 1",
+                                                "date":  "2026-12-04T19:53:33"
+                                            },
+    "115-invisible-walls":  {
+                                "status":  "done",
+                                "note":  "accepted on attempt 2",
+                                "date":  "2026-12-08T17:37:08"
+                            }
+}
