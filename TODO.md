@@ -232,6 +232,11 @@ The planner takes the first unchecked item of this list that doesn't wait for th
 **Needs** something not done yet, the needed item comes first, wherever it is in the steps, unless it is
 paused.
 
+**Refactor round (added 2026-12-08).** After every 10 accepted features the loop tells the planner that a
+refactor round is due, and the planner writes a refactor spec for RF01 (under "Steps", Phase RF) before
+the next feature of this list. RF01 is not in the list below on purpose: it is never finished, and the
+loop still stops when the list is done.
+
 First of all, before every item below (user, 2026-12-05): QA09 (invisible walls), even though the
 QA items otherwise wait for 1–9.
 0. Playtest bugs first (user, 2026-11-29): C11, C10, C12.
@@ -252,6 +257,27 @@ QA items otherwise wait for 1–9.
 
 Build order: A → B → C → D → E → F → G can all be done now (The Twilight Strand, or a panel opened by a
 capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items.
+
+### Phase RF — Keeping the code clean (one round every 10 features)
+
+- [ ] RF01 Refactor round: one clear clean-up of the code after every 10 accepted features (never ticked:
+  each round adds a "Done so far" line)
+  - Rules: `docs/STRUCTURE.md` (where each kind of code goes, what is not allowed).
+  - Pick from: the longest of the classes that file lists as not to grow; code written twice or more since
+    the last round; the open code-quality lines of `tools/agent-loop/BACKLOG.md`. One round is one move
+    ("split X out of Y", "one base class for A, B and C"), small enough for one session.
+  - Matches when: the old scenarios of the touched area give the same notes (`smoke.ps1 -Baseline`), the
+    unit tests pass, the named class is shorter or the repeated code exists once, and nothing plays or
+    looks different.
+  - Done so far (2026-12-08, by hand, branch `refactor/fable`): capture scenarios out of the game into
+    `test/scenarios`; `ZoneScene` split (`PlayerCombat`, `ZoneRenderer`, `ZoneInput`, `ZonePortals`,
+    `ZoneExits`, `GroundLabels`); one `SkillBehaviour` class per kind of skill; `CombatLog`; `Ailment`
+    classes; `ParticleArt`; sub-packages; unit tests.
+  - Next candidates (2026-12-08): `PlayerCombat` (charges and leaps, armaments, thrown weapons and
+    Prismatic Burst each to their own class; the refusals of `useSkillFromBar`); `SkillEffects`;
+    `Terrain` (painting apart from the walkable ground); `InventoryPanel`; `BuffArt`; the `*Art` classes
+    not yet on `ParticleArt` (`GroundSlamArt`, `DecoyTotemArt`, `HeavyStrikeArt`, `AilmentArt`); the NPC
+    and container code still in `ZoneScene`.
 
 ### Phase A — Engine upkeep
 

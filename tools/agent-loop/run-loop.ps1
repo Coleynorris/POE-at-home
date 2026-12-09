@@ -680,7 +680,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         [IO.File]::WriteAllLines($todoSource, @(Get-PlannerExtract $todoLines $candidates 3), $utf8)
         $prompt = New-Prompt 'planner.md' @{
             TODO = $todoSource; FULL_TODO = $todoPath; SPECS_DIR = $specsDir; REFS_DIR = $refsDir; STATE = $statePath
-            BACKLOG = $backlogPath; SPEC_ISSUES = $specIssuesPath
+            BACKLOG = $backlogPath; SPEC_ISSUES = $specIssuesPath; REFACTOR = (Get-RefactorLine (Get-State))
             EXAMPLE_SPEC = (Get-ChildItem $specsDir -Filter *.md | Sort-Object Name | Select-Object -Last 1).FullName
         } (Join-Path $planDir 'planner-prompt.md')
         Invoke-Claude $prompt (Join-Path $planDir 'planner.log') -model $PlannerModel
@@ -725,6 +725,8 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             "Ignore any point about files under tools/agent-loop (specs, references) showing in the diff: that was a bug of the loop, now fixed. Don't change anything under tools/agent-loop.`n`n"
         $feedback += Get-Feedback $oldReviews $spec ([int]($lastDir.Name -replace '\D', '')) (Join-Path $lastDir.FullName 'screenshots')
     }
+    # A refactor spec changes no picture and no game number: only the code reviewer judges it.
+    $reviewers = @(Get-ReviewersFor $spec.id $reviewers)
     $voteRule = Get-VoteRule $reviewers
     $accepted = $false
     # The Claude session of the last attempt, which the next attempt continues.

@@ -68,5 +68,7 @@ Options: `-MaxAttempts 3`, `-NoPlanner`, `-PlannerModel opus`, `-ReviewerModel s
 - A spec with a problem the script can see (no `completes_item`, a scenario that neither exists nor is
   described) is blocked before any agent reads it.
 - A rejected feature is kept as a WIP commit on `agent/<id>` and marked blocked, and the loop moves on.
-- Every tenth feature is a refactor spec (TODO.md, "RF" items): its acceptance is the smoke set giving the
+- Every tenth feature is a refactor spec (TODO.md, item RF01; `loop-gate.ps1` counts the features accepted
+  since the last spec named `<number>-refactor-...` and tells the planner when one is due; `docs/STRUCTURE.md`
+  holds the rules the code follows): its acceptance is the smoke set giving the
   same notes as before (`smoke.ps1 -Baseline`) with less code.

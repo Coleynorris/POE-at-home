@@ -6,6 +6,46 @@
 # The lowest fidelity a reviewer may pass a feature with. Fixed here: a spec can ask for more, never less.
 $MinFidelity = 7
 
+# After this many accepted features the planner writes a refactor spec (TODO.md, item RF01) before the next
+# feature. A refactor spec's name starts with "<number>-refactor". $RefactorBase is the last spec accepted
+# before the refactor of December 2026: the count starts after it.
+$RefactorEvery = 10
+$RefactorBase = 115
+
+# How many features were accepted since the last refactor round. $state: state.json as read by
+# ConvertFrom-Json (one property per spec, with its status).
+function Get-FeaturesSinceRefactor($state) {
+    $last = $RefactorBase
+    $features = @()
+    if (-not $state) { return 0 }
+    foreach ($entry in $state.PSObject.Properties) {
+        if ($entry.Value.status -ne 'done' -or $entry.Name -notmatch '^(\d+)-') { continue }
+        $number = [int]$Matches[1]
+        if ($entry.Name -match '^\d+-refactor') {
+            if ($number -gt $last) { $last = $number }
+        } else {
+            $features += $number
+        }
+    }
+    return @($features | Where-Object { $_ -gt $last }).Count
+}
+
+# The reviewers of a spec: all of them, except for a refactor spec ("<number>-refactor-..."), which shows
+# nothing new on screen and reads no game table: the code reviewer alone (when it is in the panel).
+function Get-ReviewersFor($specId, $reviewers) {
+    if ($specId -match '^\d+-refactor' -and $reviewers -contains 'claude-code') { return @('claude-code') }
+    return @($reviewers)
+}
+
+# The line the planner reads about the refactor round.
+function Get-RefactorLine($state) {
+    $since = Get-FeaturesSinceRefactor $state
+    if ($since -ge $RefactorEvery) {
+        return "A refactor round is **due**: $since features were accepted since the last one (one is due every $RefactorEvery)."
+    }
+    return "A refactor round is not due: $since of $RefactorEvery features accepted since the last one."
+}
+
 function Get-GateText($item) {
     if ($null -eq $item) { return '' }
     if ($item -is [string]) { return $item }

@@ -55,6 +55,16 @@ Check 'the extract holds the priority section and the first items' ((@(Get-Plann
 # Against the real files of this repo.
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Check 'the game''s scenarios are found in the sources' (@(Get-KnownScenarios $repo).Count -gt 100 -and 'zone_start' -in @(Get-KnownScenarios $repo))
+$history = '{"114-a":{"status":"done"},"115-b":{"status":"done"},"116-c":{"status":"done"},"117-d":{"status":"blocked"},"118-e":{"status":"done"}}' | ConvertFrom-Json
+Check 'features since the refactor: the done ones after spec 115' ((Get-FeaturesSinceRefactor $history) -eq 2)
+Check 'two features: a refactor round is not due' ((Get-RefactorLine $history) -match 'not due: 2 of 10')
+$long = '{' + ((116..126 | ForEach-Object { "`"$_-feature`":{`"status`":`"done`"}" }) -join ',') + '}'
+Check 'eleven features: a refactor round is due' ((Get-RefactorLine ($long | ConvertFrom-Json)) -match '\*\*due\*\*: 11 features')
+$after = '{' + ((116..126 | ForEach-Object { "`"$_-feature`":{`"status`":`"done`"}" }) -join ',') + ',"127-refactor-split-hud":{"status":"done"},"128-feature":{"status":"done"}}'
+Check 'an accepted refactor spec starts the count again' ((Get-FeaturesSinceRefactor ($after | ConvertFrom-Json)) -eq 1)
+Check 'a refactor spec is judged by the code reviewer alone' ((@(Get-ReviewersFor '127-refactor-split-hud' @('claude-code', 'claude-data', 'claude-look')) -join ',') -eq 'claude-code')
+Check 'a feature keeps every reviewer' (@(Get-ReviewersFor '128-leap-slam' @('claude-code', 'claude-data', 'claude-look')).Count -eq 3)
+Write-Host "state.json: $(Get-RefactorLine ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'state.json')) | ConvertFrom-Json))"
 $real = @(Get-PlannerCandidates ([IO.File]::ReadAllLines((Join-Path $repo 'TODO.md'))))
 Write-Host "TODO.md: next open items of the priority list: $(@($real | ForEach-Object { $_.id }) -join ', ')"
 

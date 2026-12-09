@@ -51,10 +51,25 @@ judge with what you have. Writing the verdict at the end is not part of the budg
 5. **Performance.** No new per-frame allocation in hot paths, no per-frame image loading,
    scaling or full-screen translucent fills (about 6.5 ms each in Java2D: bake at load), no
    work that grows without bound.
-6. **Scope and hygiene.** Files, features or refactors the spec didn't ask for, debug output
+6. **Scope and hygiene.** Files or features the spec didn't ask for, debug output
    or debug-only hooks in normal play and commented-out code are bugs. Test-only setup in
-   `CaptureScenarios.java` is allowed, and so is a `TODO` the spec asks for.
-7. **The capture scenarios are this project's tests.** Each one sets up what the spec
+   `test/scenarios` is allowed, and so is a `TODO` the spec asks for. A refactor of the code the
+   feature touches is allowed, and wanted when it is what makes the feature fit the structure: check
+   that it keeps the behaviour (the smoke set passed, the moved code is the same code). A refactor of
+   code the feature doesn't touch is out of scope.
+   **A refactor spec** (its id starts with `<number>-refactor`) is judged by you alone: the feature is the
+   move itself. Check that nothing but structure changed (same rules, same numbers, same draw order), that
+   the notes of the scenarios it names are the same as before, and that the code is simpler for it.
+7. **Structure (`docs/STRUCTURE.md`; read it, it is short).** Fail the change when it brings an old
+   pattern back: a new skill as a branch on the gem type in `PlayerCombat` instead of a
+   `SkillBehaviour` class; a particle effect's art that copies another `*Art` class instead of
+   extending `ParticleArt`; a `last…`, `count…` or `force…` field added to a game class for a scenario;
+   scenario code under `src/` or a game class naming a class of `test/`; a new class in the wrong
+   package (or in the root `Exile` package without need); more than about 60 lines added to one of the
+   classes the file lists as not to grow, or a new method over about 80 lines; `new Random()` instead of
+   `GameRandom`; a test key or debug text outside `DevMode`; a rule with numbers and no check in
+   `test/unit/UnitTests.java`. Name the file and line and say where the code belongs.
+8. **The capture scenarios are this project's tests.** Each one sets up what the spec
    describes and logs real values, not values computed the same way as the code it checks.
    A note that would still say "true" with the feature removed proves nothing: report it.
 

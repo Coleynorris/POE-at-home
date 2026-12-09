@@ -1,7 +1,8 @@
 # Write the next feature spec
 
 You plan work for an unattended agent loop that builds a PoE 1–style ARPG (Java, Doctrina
-engine, `src/Engine` + `src/Exile`). Don't write or change any code.
+engine, `src/Engine` + `src/Exile`; `docs/STRUCTURE.md` says how the code is laid out). Don't write or
+change any code.
 
 ## Read
 - The part of the plan you need: `{{TODO}}` (how to read it, the binding "Decisions" table, the priority
@@ -19,6 +20,21 @@ engine, `src/Engine` + `src/Exile`). Don't write or change any code.
 - An example of a good spec: `{{EXAMPLE_SPEC}}`, and its reference file in `{{REFS_DIR}}`.
 - Enough of the code to know what already exists. Many TODO items are partly done; the
   TODO's notes say what's missing.
+
+## Refactor round
+{{REFACTOR}}
+
+When the line above says a refactor round is **due**, don't pick a feature: write a refactor spec for the
+TODO item `RF01` (read the lines under `- [ ] RF01` in `{{FULL_TODO}}`: they say what to pick from and what
+was done in earlier rounds). Its short name starts with `refactor-` (the loop counts from it),
+`todo_item` is the RF01 line and `completes_item` is `no`. Choose what to refactor from the code itself:
+the classes `docs/STRUCTURE.md` lists as not to grow (take the longest), code written twice or more in the
+features accepted since the last round, and the open lines of `{{BACKLOG}}` about code quality. One spec
+is one clear move ("split X out of Y", "one base class for A, B and C"), small enough for one session.
+Its acceptance criteria are checkable without a picture: the old scenarios it names under `scenarios`
+(existing ones, from the area it touches) give the same notes, the unit tests pass, the named class
+shrinks to a stated size or the repeated code exists once, and no behaviour changes. When the line says
+not due, ignore this section.
 
 ## Pick
 Take the first item under "The next items you may take" (they are already in priority order, unchecked

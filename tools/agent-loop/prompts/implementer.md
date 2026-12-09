@@ -1,7 +1,8 @@
 # Implement one feature of the PoE 1–style ARPG
 
 You are working alone, without a human, in the Java project at the current directory
-(Doctrina engine in `src/Engine`, the game in `src/Exile`, art and data in `resources/`).
+(Doctrina engine in `src/Engine`, the game in `src/Exile` and its sub-packages, the capture scenarios and
+the unit tests in `test/`, art and data in `resources/`).
 This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
 
 ## Read first
@@ -48,18 +49,29 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
    in the order the feedback gives them. A crash, a logic error, a number that doesn't
    match the game data, or something the spec asks for always gets fixed. In your summary,
    list every point as fixed, or not fixed and why.
-5. Read the code you're changing, and follow its style: plain Java, short comments that
+5. Read `docs/STRUCTURE.md`: it says in which package and class each kind of code goes, and what is
+   not allowed. The reviewers fail a change that breaks it.
+6. Read the code you're changing, and follow its style: plain Java, short comments that
    explain why, and names in plain English.
 
 ## Do
 - Implement the spec in the main code (not only in a test path).
-- Add the capture scenario(s) the spec lists ({{SCENARIOS}}) to
-  `src/Exile/CaptureScenarios.java`. Each scenario sets up the situation the spec
+- Add the capture scenario(s) the spec lists ({{SCENARIOS}}) as one class
+  `test/scenarios/Spec<NNN><Name>.java` (copy the shape of a recent one: a
+  `static void register(ScenarioRegistry registry)` that registers each name) and one line for it in
+  `test/scenarios/ScenarioRegistry.java`. Shared helpers are in `ScenarioSupport`. Each scenario sets up the situation the spec
   describes, calls `FrameCapture.request("<shot name>")` for each screenshot the spec
   asks for, and `FrameCapture.note(...)` for values a reviewer can't see in a picture
   (life totals, chosen modifiers, timings). Then it calls `game.stop()`. Scenarios may
   use test-only setup (spawning a monster next to the player, moving the mouse with
   `game.getMouse()`), but the feature itself must work in normal play.
+- Put new code where `docs/STRUCTURE.md` says (a new skill is a `SkillBehaviour` class, a new effect a
+  `ParticleArt` class, a new panel a `UiPanel` class, and so on). When the class you have to change is
+  already long, or your change would add one more branch to a chain of `if`, **refactor first**: extract
+  a class, then add the feature to it. You may refactor the code you touch, with the same behaviour;
+  list what you moved in your summary. Don't refactor code the feature doesn't touch.
+- A rule with numbers (a formula, a roll, a requirement, a path) gets checks in
+  `test/unit/UnitTests.java`; run them: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/unit-tests.ps1`
 - Build: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1`
 - Capture: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1 -Scenario <name> -OutDir {{SCRATCH}}`
   Then **open the PNGs and look at them**. Compare them with the reference yourself
@@ -103,6 +115,9 @@ screenshots. So, on your final build and capture:
   loop commits after the reviews.
 - Don't edit anything under `tools/agent-loop/` (scripts, prompts, specs, references).
 - Don't add libraries, build files or new resource folders the spec doesn't ask for.
+- Don't add a field or a getter to a game class only so that a scenario can read it (`last…`, `count…`,
+  `force…`): record what happened in `CombatLog`, or return it from the method the scenario calls. Don't
+  put scenario code under `src/`, and don't make the game name a class of `test/`.
 - Don't remove or weaken features that already work in order to make this one pass. After every build
   the loop replays the smoke set of old scenarios (`tools/agent-loop/smoke.ps1`): one that crashes or never
   ends fails the attempt. You can run it yourself (it takes about six minutes), so you don't need to
