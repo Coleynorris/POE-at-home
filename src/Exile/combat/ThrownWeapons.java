@@ -42,7 +42,7 @@ public final class ThrownWeapons {
                     combat.zone.player.getFeetY(), angle + offset, distance, combat.zone.player.getThrowReleaseLift());
             combat.zone.thrownWeapons.add(thrown);
             // Its effect (spec 112): the look only, riding on it until it vanishes (no actor, no collision).
-            combat.zone.effects.addThrowFlight(thrown);
+            combat.zone.effects.getThrowEffects().addThrowFlight(thrown);
         }
         combat.log.peakThrown = Math.max(combat.log.peakThrown, combat.zone.thrownWeapons.size());
     }
@@ -75,7 +75,7 @@ public final class ThrownWeapons {
             hit = thrown.getStats().rollHit(combat.zone.damageRandom);
             combat.hitMonster(monster, hit, thrown.getStats());
             // The impact's effect at its feet (spec 112), only for a hit that lands.
-            combat.zone.effects.addThrowImpact(monster.getFeetX(), monster.getFeetY(), thrown.getHeading());
+            combat.zone.effects.getThrowEffects().addThrowImpact(monster.getFeetX(), monster.getFeetY(), thrown.getHeading());
         }
         keepLast(combat.log.throwHits, new PlayerCombat.ThrowHit(thrown.getId(), monster, combat.zone.updateCount, thrown.getAge(), thrown.isReturning(), hit));
     }
@@ -133,8 +133,8 @@ public final class ThrownWeapons {
         }
         combat.log.lastBurst = new PlayerCombat.Burst(target, element, radius, now, hit, rolled, lost);
         // The chosen element's effect at the hit monster's feet (the look only: no actor, no collision).
-        combat.zone.effects.addPrismaticBurst(element, x, y);
-        combat.log.peakBurstPlays = Math.max(combat.log.peakBurstPlays, combat.zone.effects.getBurstPlays().size());
+        combat.zone.effects.getThrowEffects().addPrismaticBurst(element, x, y);
+        combat.log.peakBurstPlays = Math.max(combat.log.peakBurstPlays, combat.zone.effects.getThrowEffects().getBurstPlays().size());
     }
 
     // Test hooks for Spectral Throw: the weapons in flight (oldest first), the throws made, the most in the air at once
@@ -147,13 +147,13 @@ public final class ThrownWeapons {
     // Starts the peaks and the logs of the thrown weapons and bursts over (a capture scenario's next test).
     public void resetThrowAndBurstLogs() {
         combat.log.peakThrown = combat.zone.thrownWeapons.size();
-        combat.log.peakBurstPlays = combat.zone.effects.getBurstPlays().size();
+        combat.log.peakBurstPlays = combat.zone.effects.getThrowEffects().getBurstPlays().size();
         combat.log.throwHits.clear();
         combat.log.throwsReturned.clear();
     }
 
     public int countBurstPlays() {
-        return combat.zone.effects.getBurstPlays().size();
+        return combat.zone.effects.getThrowEffects().getBurstPlays().size();
     }
 
     public double getLastBurstMillis() {

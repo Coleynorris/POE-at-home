@@ -9,7 +9,7 @@ final class ShieldCrushBehaviour implements SkillBehaviour {
     @Override
     public void release(PlayerCombat combat, Skill skill, SkillStats stats, double angle) {
         ZoneScene zone = combat.zone;
-        combat.log.lastWaves = zone.effects.sendWaves(zone.player.getFeetX(), zone.player.getFeetY(), angle, stats);
+        combat.log.lastWaves = zone.effects.getCrush().sendWaves(zone.player.getFeetX(), zone.player.getFeetY(), angle, stats);
         zone.hitBarrelsInFront(combat.log.lastWaves.get(combat.log.lastWaves.size() - 1).getReach(), zone.aimX, zone.aimY,
                 stats.rollHit(zone.damageRandom), false);
     }

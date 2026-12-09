@@ -96,7 +96,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 note(f("the Rusted Sword equipped (weapon class %s), Double Strike alone in its first socket (level %d); "
                                 + "skill on key %s", player.getWeaponClass(), strikeGem.getGemLevel(),
                         player.getSkillBar().getKeyName(slotOf(GemType.DOUBLE_STRIKE))));
-                DoubleStrikeArt art = zone().getEffects().getDoubleArt();
+                DoubleStrikeArt art = zone().getEffects().getStrikeHits().getDoubleArt();
                 ParticlePlayer.Phase[] phases = new ParticlePlayer.Phase[4];
                 for (int p = 0; p < 4; p++) {
                     phases[p] = art.getPart(p);
@@ -156,7 +156,7 @@ public final class Spec105DoubleViperStrikeEffects {
             then(3, () -> {
                 aimAt(target);
                 player().setManaForTesting(player().getMaximumMana());
-                startedBefore = zone().getEffects().getDoublesStarted();
+                startedBefore = zone().getEffects().getStrikeHits().getDoublesStarted();
                 pressKey(game, strikeKey(), true);
             });
             then(2, () -> pressKey(game, strikeKey(), false));
@@ -164,8 +164,8 @@ public final class Spec105DoubleViperStrikeEffects {
             });
             then(1, () -> note(f("AC8 no weapon (weapon class %s): Double Strike's key pressed with the Drowned in reach: "
                             + "middle line \"%s\"; effect plays started %d (0 = %b)", player().getWeaponClass(),
-                    zone().getClosedLine(), zone().getEffects().getDoublesStarted() - startedBefore,
-                    zone().getEffects().getDoublesStarted() == startedBefore)));
+                    zone().getClosedLine(), zone().getEffects().getStrikeHits().getDoublesStarted() - startedBefore,
+                    zone().getEffects().getStrikeHits().getDoublesStarted() == startedBefore)));
             // The refusal's middle line gone before the pictures.
             then(ZoneExits.CLOSED_LINE_UPDATES + 10, () -> {
             });
@@ -201,7 +201,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 playTicks.clear();
                 hitTexts.clear();
                 goneTick = -1;
-                startedBefore = zone.getEffects().getDoublesStarted();
+                startedBefore = zone.getEffects().getStrikeHits().getDoublesStarted();
                 pressTick = ticks;
                 run = thisRun;
                 note(f("run %d: the effect %s, attack rolls forced to %s, the strike's bleed roll forced to fail%s; seeds "
@@ -255,13 +255,13 @@ public final class Spec105DoubleViperStrikeEffects {
                     game.getMouse().placeAt(AWAY.x, AWAY.y);
                 }
             }
-            int started = effects.getDoublesStarted() - startedBefore;
+            int started = effects.getStrikeHits().getDoublesStarted() - startedBefore;
             if (started > playTicks.size()) {
                 playTicks.add(ticks);
-                ParticlePlayer.Play play = effects.getLastDouble();
+                ParticlePlayer.Play play = effects.getStrikeHits().getLastDouble();
                 int part = -1;
                 for (int p = 0; p < 4; p++) {
-                    part = play.getPhase() == effects.getDoubleArt().getPart(p) ? p : part;
+                    part = play.getPhase() == effects.getStrikeHits().getDoubleArt().getPart(p) ? p : part;
                 }
                 double angle = Math.atan2(target.getFeetY() - player().getFeetY(),
                         target.getFeetX() - player().getFeetX());
@@ -297,36 +297,36 @@ public final class Spec105DoubleViperStrikeEffects {
                 shot(0, sinceFirst == 0);
                 shot(1, sinceSecond == 0);
                 shot(2, sinceSecond == 18);
-                double longest = effects.getDoubleArt().getPart(1).longestLife();
+                double longest = effects.getStrikeHits().getDoubleArt().getPart(1).longestLife();
                 int limit = (int) Math.ceil(longest / DT - 1e-9) + 2;
                 if (sinceSecond == limit) {
-                    int[] lit = litAround(effects.getDoublePlays(), x, y);
+                    int[] lit = litAround(effects.getStrikeHits().getDoublePlays(), x, y);
                     note(f("AC5 run 1, %d updates after the second strike (its longest life %.3f s + 2 updates): lit "
                                     + "pixels %d, live particles %d, plays %d (all 0 = %b)", limit, longest, lit[0],
-                            effects.countDoubleParticles(), effects.getDoublePlays().size(), lit[0] == 0
-                                    && effects.countDoubleParticles() == 0));
+                            effects.getStrikeHits().countDoubleParticles(), effects.getStrikeHits().getDoublePlays().size(), lit[0] == 0
+                                    && effects.getStrikeHits().countDoubleParticles() == 0));
                 }
-                if (goneTick < 0 && playTicks.size() == 2 && effects.getDoublePlays().isEmpty()) {
+                if (goneTick < 0 && playTicks.size() == 2 && effects.getStrikeHits().getDoublePlays().isEmpty()) {
                     goneTick = ticks;
                     note(f("AC3 run 1: the second play's last particle gone %d updates after its start (its longest life "
                                     + "+ 2 = %d: within = %b); AC7 live Double Strike particles now %d (0 = %b)",
                             ticks - playTicks.get(1), limit, ticks - playTicks.get(1) <= limit,
-                            effects.countDoubleParticles(), effects.countDoubleParticles() == 0));
+                            effects.getStrikeHits().countDoubleParticles(), effects.getStrikeHits().countDoubleParticles() == 0));
                 }
             } else if (run == 2) {
                 shot(4, sinceFirst == 0);
             } else if (run == 3) {
                 shot(3, sinceFirst == 0);
                 if (sinceSecond == 0 || sinceSecond == 18) {
-                    int[] lit = litAround(effects.getDoublePlays(), x, y);
+                    int[] lit = litAround(effects.getStrikeHits().getDoublePlays(), x, y);
                     note(f("AC5 run 3 (bleeding), %s: lit pixels %d, live particles %d", sinceSecond == 0
                             ? "the second strike's update" : "300 ms after the second strike", lit[0],
-                            effects.countDoubleParticles()));
+                            effects.getStrikeHits().countDoubleParticles()));
                 }
             } else if (run == 4 && sinceFirst == 30) {
                 note(f("AC7 run 4: every attack roll forced to miss: strikes %d (%s), plays started %d (0 = %b)",
-                        strikeTicks.size(), hitTexts, effects.getDoublesStarted() - startedBefore,
-                        effects.getDoublesStarted() == startedBefore));
+                        strikeTicks.size(), hitTexts, effects.getStrikeHits().getDoublesStarted() - startedBefore,
+                        effects.getStrikeHits().getDoublesStarted() == startedBefore));
             }
         }
 
@@ -336,11 +336,11 @@ public final class Spec105DoubleViperStrikeEffects {
             }
             FrameCapture.request(SHOTS[s]);
             SkillEffects effects = zone().getEffects();
-            int[] lit = litAround(effects.getDoublePlays(), target.getFeetX(), target.getFeetY());
+            int[] lit = litAround(effects.getStrikeHits().getDoublePlays(), target.getFeetX(), target.getFeetY());
             note(f("AC5 %s: run %d, %d updates after the press, strikes so far %d, plays going on %d, live particles %d; "
                             + "lit pixels of the effect drawn alone round the Drowned %d (farthest %d px from its feet); "
                             + "the Drowned bleeding %b; life %.1f", SHOTS[s], run, ticks - pressTick, strikeTicks.size(),
-                    effects.getDoublePlays().size(), effects.countDoubleParticles(), lit[0], lit[1],
+                    effects.getStrikeHits().getDoublePlays().size(), effects.getStrikeHits().countDoubleParticles(), lit[0], lit[1],
                     target.isBleeding(), target.getLife()));
         }
 
@@ -377,16 +377,16 @@ public final class Spec105DoubleViperStrikeEffects {
             double angle = Math.atan2(target.getFeetY() - player().getFeetY(), target.getFeetX() - player().getFeetX());
             java.util.List<double[]> at = new java.util.ArrayList<>();
             for (int use = 0; use < 6 && at.size() < 16; use++) {
-                effects.addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), angle, 0, false);
+                effects.getStrikeHits().addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), angle, 0, false);
                 for (int i = 1; i <= 78; i++) {
                     effects.update(java.util.List.of(), player(), zone().getInstance().getMap(), (monster, hit) -> { },
                             hit -> { });
                     if (i == 9) {
-                        effects.addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), angle, 1, false);
+                        effects.getStrikeHits().addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), angle, 1, false);
                     }
                     // Its first update on the hit's own update (as in the game): 18 updates after it is its 19th.
                     if (i == 19) {
-                        for (ParticlePlayer.Play play : effects.getDoublePlays()) {
+                        for (ParticlePlayer.Play play : effects.getStrikeHits().getDoublePlays()) {
                             at.addAll(play.positions());
                         }
                     }
@@ -427,8 +427,8 @@ public final class Spec105DoubleViperStrikeEffects {
         }
 
         private java.util.List<ParticlePlayer.Play> allPlays() {
-            java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>(zone().getEffects().getViperPlays());
-            plays.addAll(zone().getEffects().getViperOrbPlays());
+            java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>(zone().getEffects().getStrikeHits().getViperPlays());
+            plays.addAll(zone().getEffects().getStrikeHits().getViperOrbPlays());
             return plays;
         }
 
@@ -463,7 +463,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 armDagger(false);
                 note(f("the Glass Shank equipped (weapon class %s), Viper Strike alone in its first socket (level %d)",
                         player().getWeaponClass(), viperGem.getGemLevel()));
-                ViperStrikeArt art = zone().getEffects().getViperArt();
+                ViperStrikeArt art = zone().getEffects().getStrikeHits().getViperArt();
                 ParticlePlayer.Phase[] phases = new ParticlePlayer.Phase[3];
                 for (int p = 0; p < 3; p++) {
                     phases[p] = art.getPart(p);
@@ -530,7 +530,7 @@ public final class Spec105DoubleViperStrikeEffects {
             then(3, () -> {
                 aimAt(target);
                 player().setManaForTesting(player().getMaximumMana());
-                hitsBefore = zone().getEffects().getViperHitsStarted();
+                hitsBefore = zone().getEffects().getStrikeHits().getViperHitsStarted();
                 pressKey(game, viperKey(), true);
             });
             then(2, () -> pressKey(game, viperKey(), false));
@@ -538,8 +538,8 @@ public final class Spec105DoubleViperStrikeEffects {
             });
             then(1, () -> note(f("AC8 no weapon (weapon class %s): Viper Strike's key pressed with the Drowned in reach: "
                             + "middle line \"%s\"; effect plays started %d (0 = %b), orbs %d", player().getWeaponClass(),
-                    zone().getClosedLine(), zone().getEffects().getViperHitsStarted() - hitsBefore,
-                    zone().getEffects().getViperHitsStarted() == hitsBefore, zone().getEffects().countViperOrbs())));
+                    zone().getClosedLine(), zone().getEffects().getStrikeHits().getViperHitsStarted() - hitsBefore,
+                    zone().getEffects().getStrikeHits().getViperHitsStarted() == hitsBefore, zone().getEffects().getStrikeHits().countViperOrbs())));
             // The refusal's middle line gone before the pictures.
             then(ZoneExits.CLOSED_LINE_UPDATES + 10, () -> {
             });
@@ -569,9 +569,9 @@ public final class Spec105DoubleViperStrikeEffects {
                 endTick = -1;
                 goneTick = -1;
                 hitText = "none";
-                hitsBefore = zone.getEffects().getViperHitsStarted();
-                orbsBefore = zone.getEffects().getViperOrbsStarted();
-                endsBefore = zone.getEffects().getViperOrbEndsStarted();
+                hitsBefore = zone.getEffects().getStrikeHits().getViperHitsStarted();
+                orbsBefore = zone.getEffects().getStrikeHits().getViperOrbsStarted();
+                endsBefore = zone.getEffects().getStrikeHits().getViperOrbEndsStarted();
                 pressTick = ticks;
                 run = thisRun;
                 note(f("run %d: the effect %s, attack rolls forced to %s, the poison roll forced to land; seeds %d; the "
@@ -590,10 +590,10 @@ public final class Spec105DoubleViperStrikeEffects {
                         lifeAt60, target.getLife(), target.isPoisoned());
                 if (thisRun == 3) {
                     note(f("AC7 run 3: every attack roll forced to miss: %s; hit plays started %d, orbs %d (0 = %b)",
-                            hitText, zone().getEffects().getViperHitsStarted() - hitsBefore,
-                            zone().getEffects().getViperOrbsStarted() - orbsBefore,
-                            zone().getEffects().getViperHitsStarted() == hitsBefore
-                                    && zone().getEffects().getViperOrbsStarted() == orbsBefore));
+                            hitText, zone().getEffects().getStrikeHits().getViperHitsStarted() - hitsBefore,
+                            zone().getEffects().getStrikeHits().getViperOrbsStarted() - orbsBefore,
+                            zone().getEffects().getStrikeHits().getViperHitsStarted() == hitsBefore
+                                    && zone().getEffects().getStrikeHits().getViperOrbsStarted() == orbsBefore));
                 }
                 run = 0;
             });
@@ -615,11 +615,11 @@ public final class Spec105DoubleViperStrikeEffects {
                 poisoned = !struck.isEmpty() && zone.getCombat().getLog().didLastHitPoison();
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
                 if (run != 3) {
-                    ParticlePlayer.Play play = effects.getLastViperHit();
-                    boolean started = effects.getViperHitsStarted() > hitsBefore;
+                    ParticlePlayer.Play play = effects.getStrikeHits().getLastViperHit();
+                    boolean started = effects.getStrikeHits().getViperHitsStarted() > hitsBefore;
                     note(f("AC8 run %d: hit on update +%d after the press; hit plays started this update %d, orbs %d; %s",
-                            run, ticks - pressTick, effects.getViperHitsStarted() - hitsBefore,
-                            effects.getViperOrbsStarted() - orbsBefore, !started ? "no play (the effect off)"
+                            run, ticks - pressTick, effects.getStrikeHits().getViperHitsStarted() - hitsBefore,
+                            effects.getStrikeHits().getViperOrbsStarted() - orbsBefore, !started ? "no play (the effect off)"
                                     : f("the hit's play started on the hit's update = %b; centre (%.1f, %.1f), the "
                                             + "Drowned's feet (%.1f, %.1f): %.2f px apart (within 2 = %b)",
                                     play.getAge() == 1, play.getX(), play.getY(), target.getFeetX(),
@@ -627,8 +627,8 @@ public final class Spec105DoubleViperStrikeEffects {
                                             play.getY() - target.getFeetY()),
                                     Math.hypot(play.getX() - target.getFeetX(), play.getY() - target.getFeetY()) <= 2)));
                     if (started) {
-                        ViperStrikeArt art = effects.getViperArt();
-                        for (ParticlePlayer.Play each : java.util.List.of(play, effects.getLastViperOrb())) {
+                        ViperStrikeArt art = effects.getStrikeHits().getViperArt();
+                        for (ParticlePlayer.Play each : java.util.List.of(play, effects.getStrikeHits().getLastViperOrb())) {
                             int part = each.getPhase() == art.getPart(0) ? 0 : 1;
                             java.util.Map<ParticleFile.Emitter, Integer> copies = new java.util.LinkedHashMap<>();
                             for (ParticlePlayer.Source source : each.getPhase().getSources()) {
@@ -662,9 +662,9 @@ public final class Spec105DoubleViperStrikeEffects {
             if (poisonEndTick < 0 && since > 0 && !target.isPoisoned() && poisoned) {
                 poisonEndTick = ticks;
             }
-            if (endTick < 0 && effects.getViperOrbEndsStarted() > endsBefore) {
+            if (endTick < 0 && effects.getStrikeHits().getViperOrbEndsStarted() > endsBefore) {
                 endTick = ticks;
-                ParticlePlayer.Play end = effects.getLastViperOrbEnd();
+                ParticlePlayer.Play end = effects.getStrikeHits().getLastViperOrbEnd();
                 note(f("AC6 run %d: the poison ended %d updates (%.2f s) after the hit; the orb's emitters stopped and "
                                 + "its end (orb_finish) started on update +%d after the hit (the poison's end = %b), at "
                                 + "(%.1f, %.1f), the Drowned's feet (%.1f, %.1f)", run, poisonEndTick - hitTick,
@@ -677,16 +677,16 @@ public final class Spec105DoubleViperStrikeEffects {
                         shot(s);
                     }
                 }
-                if (goneTick < 0 && endTick >= 0 && effects.countViperParticles() == 0) {
+                if (goneTick < 0 && endTick >= 0 && effects.getStrikeHits().countViperParticles() == 0) {
                     goneTick = ticks;
-                    double longest = Math.max(effects.getViperArt().getPart(1).longestLife(),
-                            effects.getViperArt().getPart(2).longestLife());
+                    double longest = Math.max(effects.getStrikeHits().getViperArt().getPart(1).longestLife(),
+                            effects.getStrikeHits().getViperArt().getPart(2).longestLife());
                     int limit = (int) Math.ceil(longest / DT - 1e-9) + 2;
                     note(f("AC3 run 1: the last Viper Strike particle (the orb's and its end's) gone %d updates after "
                                     + "the poison's end (the longer of the orb's and the end's longest life %.3f s + 2 "
                                     + "updates = %d: within = %b); AC7 live particles now %d, plays %d, orbs %d (0 = %b)",
-                            ticks - endTick, longest, limit, ticks - endTick <= limit, effects.countViperParticles(),
-                            effects.getViperPlays().size(), effects.countViperOrbs(), effects.countViperParticles() == 0));
+                            ticks - endTick, longest, limit, ticks - endTick <= limit, effects.getStrikeHits().countViperParticles(),
+                            effects.getStrikeHits().getViperPlays().size(), effects.getStrikeHits().countViperOrbs(), effects.getStrikeHits().countViperParticles() == 0));
                 }
             } else if (run == 2 && since == 0) {
                 shot(4);
@@ -703,8 +703,8 @@ public final class Spec105DoubleViperStrikeEffects {
             note(f("AC6 %s: run %d, +%d ms after the hit (%d updates): hit/end plays %d, orbs %d, live particles %d; lit "
                             + "pixels of the effect drawn alone round the Drowned %d (farthest %d px from its feet); the "
                             + "Drowned poisoned %b (%d stacks), life %.1f", SHOTS[s], run,
-                    (ticks - hitTick) * 1000 / 60, ticks - hitTick, effects.getViperPlays().size(),
-                    effects.countViperOrbs(), effects.countViperParticles(), lit[0], lit[1], target.isPoisoned(),
+                    (ticks - hitTick) * 1000 / 60, ticks - hitTick, effects.getStrikeHits().getViperPlays().size(),
+                    effects.getStrikeHits().countViperOrbs(), effects.getStrikeHits().countViperParticles(), lit[0], lit[1], target.isPoisoned(),
                     target.getPoisonStacks(), target.getLife()));
         }
 
@@ -734,13 +734,13 @@ public final class Spec105DoubleViperStrikeEffects {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
             double angle = Math.atan2(target.getFeetY() - player().getFeetY(), target.getFeetX() - player().getFeetX());
-            effects.addViperHit(target.getFeetX(), target.getFeetY(), angle);
+            effects.getStrikeHits().addViperHit(target.getFeetX(), target.getFeetY(), angle);
             for (int i = 0; i <= 18; i++) {
                 effects.update(java.util.List.of(), player(), zone().getInstance().getMap(), (monster, hit) -> { },
                         hit -> { });
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getViperPlays()) {
+            for (ParticlePlayer.Play play : effects.getStrikeHits().getViperPlays()) {
                 at.addAll(play.positions());
             }
             // More hits, one after another, if one left fewer than 16 particles alive then.
@@ -749,12 +749,12 @@ public final class Spec105DoubleViperStrikeEffects {
                     effects.update(java.util.List.of(), player(), zone().getInstance().getMap(), (monster, h) -> { },
                             h -> { });
                 }
-                effects.addViperHit(target.getFeetX(), target.getFeetY(), angle);
+                effects.getStrikeHits().addViperHit(target.getFeetX(), target.getFeetY(), angle);
                 for (int i = 0; i <= 18; i++) {
                     effects.update(java.util.List.of(), player(), zone().getInstance().getMap(), (monster, h) -> { },
                             h -> { });
                 }
-                for (ParticlePlayer.Play play : effects.getViperPlays()) {
+                for (ParticlePlayer.Play play : effects.getStrikeHits().getViperPlays()) {
                     at.addAll(play.positions());
                 }
             }
@@ -800,7 +800,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 bleedGem = ItemGenerator.gem(GemType.CHANCE_TO_BLEED);
                 armSword(false);
                 ringOfTen();
-                DoubleStrikeArt art = zone.getEffects().getDoubleArt();
+                DoubleStrikeArt art = zone.getEffects().getStrikeHits().getDoubleArt();
                 for (int p = 0; p < 4; p++) {
                     bounds.put(art.getPart(p), partBound(art.getPart(p)));
                 }
@@ -828,7 +828,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 poisonGem = ItemGenerator.gem(GemType.CHANCE_TO_POISON);
                 armDagger(false);
                 ringOfTen();
-                ViperStrikeArt art = zone.getEffects().getViperArt();
+                ViperStrikeArt art = zone.getEffects().getStrikeHits().getViperArt();
                 for (int p = 0; p < 3; p++) {
                     bounds.put(art.getPart(p), partBound(art.getPart(p)));
                 }
@@ -877,9 +877,9 @@ public final class Spec105DoubleViperStrikeEffects {
                 }
                 SkillEffects effects = zone().getEffects();
                 note(frameTimeSummary("AC10 " + label + " on ten Drowned (" + (zone().getCombat().getLog().getStrikeRolls() - rollsBefore)
-                        + " strike hit rolls, " + (duelist ? effects.getDoublesStarted() + " Double Strike plays"
-                        : effects.getViperHitsStarted() + " Viper Strike hits, " + effects.getViperOrbsStarted()
-                        + " orbs, " + effects.getViperOrbEndsStarted() + " orb ends") + " since the zone began)", measured));
+                        + " strike hit rolls, " + (duelist ? effects.getStrikeHits().getDoublesStarted() + " Double Strike plays"
+                        : effects.getStrikeHits().getViperHitsStarted() + " Viper Strike hits, " + effects.getStrikeHits().getViperOrbsStarted()
+                        + " orbs, " + effects.getStrikeHits().getViperOrbEndsStarted() + " orb ends") + " since the zone began)", measured));
                 note(frameLimits("AC10 " + label, measured));
                 note(f("AC10 %s: peak live particles %d, the bound of the plays alive then %.0f (ratio %.2f); the largest "
                                 + "bound of plays alive at once %.0f (at most %d plays); peak under 1.5 x that bound "
@@ -902,10 +902,10 @@ public final class Spec105DoubleViperStrikeEffects {
             } else {
                 lastMade = ParticlePlayer.getImagesMade();
             }
-            java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>(duelist ? effects.getDoublePlays()
-                    : effects.getViperPlays());
+            java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>(duelist ? effects.getStrikeHits().getDoublePlays()
+                    : effects.getStrikeHits().getViperPlays());
             if (!duelist) {
-                plays.addAll(effects.getViperOrbPlays());
+                plays.addAll(effects.getStrikeHits().getViperOrbPlays());
             }
             double bound = 0;
             int live = 0;
@@ -932,12 +932,12 @@ public final class Spec105DoubleViperStrikeEffects {
                 }
             }
             // The picture on the update a strike's play starts (its flash lasts 0.3 s, most of it in the first updates).
-            if (duelist && update >= 150 && effects.getLastDouble() != null && effects.getLastDouble().getAge() == 1
+            if (duelist && update >= 150 && effects.getStrikeHits().getLastDouble() != null && effects.getStrikeHits().getLastDouble().getAge() == 1
                     && !taken) {
                 taken = true;
                 FrameCapture.request("strike_effects_frame_time");
                 note(f("AC10 shot strike_effects_frame_time: the Duelist's run, update %d: Double Strike plays %d, live "
-                        + "particles %d", update, effects.getDoublePlays().size(), effects.countDoubleParticles()));
+                        + "particles %d", update, effects.getStrikeHits().getDoublePlays().size(), effects.getStrikeHits().countDoubleParticles()));
             }
         }
 

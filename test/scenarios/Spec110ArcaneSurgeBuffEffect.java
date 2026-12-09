@@ -106,7 +106,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
         }
 
         private BuffArt art() {
-            return effects.arcaneSurgeArt();
+            return effects.getBuffEffects().arcaneSurgeArt();
         }
 
         // Updates from the buff's end until its last particle may be gone: the longest lifetime (with its variance)
@@ -225,7 +225,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             seenLeft = 0;
             buffs = 0;
             startAt = endAt = goneAt = renewedAt = deathAt = -1;
-            playsAtRun = effects.countArcaneSurgePlaysStarted();
+            playsAtRun = effects.getBuffEffects().countArcaneSurgePlaysStarted();
             trace = new StringBuilder();
             aimAtFeet();
             pressKey(game, fireballKey(), true);
@@ -275,7 +275,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
         // The buff as the game has it after this update: gained, renewed, ended; and the play's state then.
         private void watchBuff(Player player) {
             Buff surge = player.getArcaneSurgeBuff();
-            ParticlePlayer.Play play = effects.getLastArcaneSurgePlay();
+            ParticlePlayer.Play play = effects.getBuffEffects().getLastArcaneSurgePlay();
             int left = player.getArcaneSurgeUpdatesLeft();
             if (surge != seen && surge != null) {
                 buffs++;
@@ -283,10 +283,10 @@ public final class Spec110ArcaneSurgeBuffEffect {
                     startAt = tick;
                 }
                 gainedAt = tick;
-                boolean started = effects.countArcaneSurgePlaysStarted() > playsAtRun + buffs - 1;
+                boolean started = effects.getBuffEffects().countArcaneSurgePlaysStarted() > playsAtRun + buffs - 1;
                 note(f("AC7 run %d: buff %d gained at update %d (%d updates left, %d of %d gone); plays started this run "
                                 + "%d; %s", run + 1, buffs, tick, left, BUFF_UPDATES - left, BUFF_UPDATES,
-                        effects.countArcaneSurgePlaysStarted() - playsAtRun, !BuffArt.isShown()
+                        effects.getBuffEffects().countArcaneSurgePlaysStarted() - playsAtRun, !BuffArt.isShown()
                                 ? "effect off: no play started = " + !started
                                 : f("a play started this update = %b (its age %d updates), its centre (%.2f, %.2f), the "
                                         + "feet (%.2f, %.2f): %.2f px apart (within 2 = %b)", started && play != null,
@@ -299,8 +299,8 @@ public final class Spec110ArcaneSurgeBuffEffect {
                 note(f("AC6 run %d: the buff renewed while on at update %d (the threshold reached again: %d -> %d updates "
                                 + "left, the same Buff); plays started this run %d (the renewal starts none: 1 play for "
                                 + "this buff = %b), plays whose buff is up %d", run + 1, tick, seenLeft, left,
-                        effects.countArcaneSurgePlaysStarted() - playsAtRun,
-                        effects.countArcaneSurgePlaysStarted() - playsAtRun == buffs, effects.countLiveArcaneSurgePlays()));
+                        effects.getBuffEffects().countArcaneSurgePlaysStarted() - playsAtRun,
+                        effects.getBuffEffects().countArcaneSurgePlaysStarted() - playsAtRun == buffs, effects.getBuffEffects().countLiveArcaneSurgePlays()));
             } else if (surge == null && seen != null) {
                 if (buffs == 1 && endAt < 0) {
                     endAt = tick;
@@ -311,7 +311,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
                                 ? "effect off: no play"
                                 : f("its play stopped this update = %b (not stopped the update before = %b), live "
                                         + "particles %d, plays whose buff is up %d", play.isStopped(), !stoppedBefore,
-                                play.countParticles(), effects.countLiveArcaneSurgePlays())));
+                                play.countParticles(), effects.getBuffEffects().countLiveArcaneSurgePlays())));
             }
             if (run == 0 && endAt >= 0 && goneAt < 0 && buffs == 1 && play != null && play.countParticles() == 0) {
                 goneAt = tick;
@@ -361,7 +361,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             }
             FrameCapture.request(shot);
             Player player = player();
-            ParticlePlayer.Play play = effects.getLastArcaneSurgePlay();
+            ParticlePlayer.Play play = effects.getBuffEffects().getLastArcaneSurgePlay();
             StringBuilder icons = new StringBuilder();
             for (Buff buff : player.getBuffs()) {
                 icons.append(icons.length() == 0 ? "" : ", ").append(buff.getName()).append(' ')
@@ -371,10 +371,10 @@ public final class Spec110ArcaneSurgeBuffEffect {
             String measured;
             if (play == null || !BuffArt.isShown()) {
                 measured = "effect off: no play started in this run (plays started this run "
-                        + (effects.countArcaneSurgePlaysStarted() - playsAtRun) + "), lit pixels 0";
+                        + (effects.getBuffEffects().countArcaneSurgePlaysStarted() - playsAtRun) + "), lit pixels 0";
             } else {
                 // The model only while the buff is up (as drawGround draws it), the particles always.
-                boolean model = effects.drawsArcaneSurgeModel();
+                boolean model = effects.getBuffEffects().drawsArcaneSurgeModel();
                 int[] m = art().measure(play, model, play.getX(), play.getY());
                 int[] particles = art().measure(play, false, play.getX(), play.getY());
                 lit = m[0];
@@ -382,7 +382,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
                                 + "farthest %d px (the rune circle drawn %b; the particles alone %d lit, farthest %d px); "
                                 + "play age %d updates, stopped %b, live particles %d; frames drawGround drew the rune "
                                 + "circle in so far %d", m[0], m[1], model, particles[0], particles[1], play.getAge(),
-                        play.isStopped(), play.countParticles(), effects.countArcaneSurgeModelDraws());
+                        play.isStopped(), play.countParticles(), effects.getBuffEffects().countArcaneSurgeModelDraws());
             }
             note(f("AC5 %s: %s (update %d of run %d); the Witch at (%.0f, %.0f), buff on %b (%d updates left), icons: %s; "
                             + "the Drowned %.0f px away; %s", shot, when, tick, run + 1, player.getFeetX(),
@@ -406,7 +406,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             if (on && lit == 0) {
                 note("AC5 " + shot + ": the buff is up and its effect is not lit  <-- WRONG");
             }
-            if (shot.equals("surge_effect_end") && (lit != 0 || effects.countArcaneSurgeParticles() != 0)) {
+            if (shot.equals("surge_effect_end") && (lit != 0 || effects.getBuffEffects().countArcaneSurgeParticles() != 0)) {
                 note("AC5 " + shot + ": the effect is still lit after the buff ended  <-- WRONG");
             }
         }
@@ -486,7 +486,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
                 }
                 case WALK -> walk(player);
                 case NEXT_RUN -> {
-                    if (effects.countProjectiles() == 0 && effects.countArcaneSurgeParticles() == 0
+                    if (effects.countProjectiles() == 0 && effects.getBuffEffects().countArcaneSurgeParticles() == 0
                             && tick > phaseAt + 10) {
                         startRun(run + 1);
                     }
@@ -496,7 +496,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
                         pressKey(game, fireballKey(), false);
                         game.getMouse().placeAt(AWAY.x, AWAY.y);
                         if (tick >= startAt + SECOND) {
-                            ParticlePlayer.Play play = effects.getLastArcaneSurgePlay();
+                            ParticlePlayer.Play play = effects.getBuffEffects().getLastArcaneSurgePlay();
                             note(f("AC7 the death: run 3 (effect on), the buff on for %d updates, its play stopped %b, live "
                                     + "particles %d; the player dies now. The scenario calls Player.die() between two "
                                     + "updates, so the stop is checked on the first update after it; no in-update death "
@@ -509,19 +509,19 @@ public final class Spec110ArcaneSurgeBuffEffect {
                     }
                 }
                 case DEATH_WAIT -> {
-                    ParticlePlayer.Play play = effects.getLastArcaneSurgePlay();
+                    ParticlePlayer.Play play = effects.getBuffEffects().getLastArcaneSurgePlay();
                     if (tick == deathAt + 1) {
                         note(f("AC7 the death: the first update after it (%d): buff on %b, the play stopped %b (its emitters "
                                         + "stop on the first update that sees the buff gone, as at the buff's end; the death "
                                         + "was applied between updates, so this is that update), plays whose buff is up %d, "
                                         + "live particles %d, the rune circle drawn %b", tick, player.hasArcaneSurge(),
-                                play.isStopped(), effects.countLiveArcaneSurgePlays(), play.countParticles(),
-                                effects.drawsArcaneSurgeModel()));
+                                play.isStopped(), effects.getBuffEffects().countLiveArcaneSurgePlays(), play.countParticles(),
+                                effects.getBuffEffects().drawsArcaneSurgeModel()));
                     }
                     if (play.countParticles() == 0 || tick > deathAt + endWait() + 10) {
                         note(f("AC7 the death: the last particle gone %d updates after it (the longest lifetime + 2 "
                                         + "updates = %d: within = %b); plays started in all %d", tick - deathAt, endWait(),
-                                tick - deathAt <= endWait() + 1, effects.countArcaneSurgePlaysStarted()));
+                                tick - deathAt <= endWait() + 1, effects.getBuffEffects().countArcaneSurgePlaysStarted()));
                         finish();
                     }
                 }
@@ -546,8 +546,8 @@ public final class Spec110ArcaneSurgeBuffEffect {
             note(f("AC6 run %d (effect %s): %s", run + 1, run == 0 ? "on" : "off", summaries[run]));
             note(f("AC6 run %d: after the buff ended and its effect finished (%d updates after the end): live Arcane Surge "
                             + "particles %d, its plays going on %d: 0 = %b", run + 1, tick - endAt,
-                    effects.countArcaneSurgeParticles(), effects.getArcaneSurgePlays().size(),
-                    effects.countArcaneSurgeParticles() == 0 && effects.getArcaneSurgePlays().isEmpty()));
+                    effects.getBuffEffects().countArcaneSurgeParticles(), effects.getBuffEffects().getArcaneSurgePlays().size(),
+                    effects.getBuffEffects().countArcaneSurgeParticles() == 0 && effects.getBuffEffects().getArcaneSurgePlays().isEmpty()));
             phaseAt = tick;
             phase = run == 0 ? RENEWAL : NEXT_RUN;
             if (run == 1) {
@@ -583,7 +583,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
         }
 
         private void walk(Player player) {
-            ParticlePlayer.Play play = effects.getLastArcaneSurgePlay();
+            ParticlePlayer.Play play = effects.getBuffEffects().getLastArcaneSurgePlay();
             boolean moved = Math.abs(player.getFeetX() - lastFeetX) > 1e-9;
             lastFeetX = player.getFeetX();
             if (moved && samples < 10 && (tick - phaseAt) % 3 == 0) {
@@ -608,7 +608,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
                 note(f("AC7 the walk: %d samples while she walked, the play's centre at most %.2f px from the feet "
                         + "(within 2 = %b); plays started in run 1 %d (the first buff, the second buff; the renewal "
                         + "none)", samples, worstFollow, samples == 10 && worstFollow <= 2,
-                        effects.countArcaneSurgePlaysStarted() - playsAtRun));
+                        effects.getBuffEffects().countArcaneSurgePlaysStarted() - playsAtRun));
                 phase = NEXT_RUN;
                 phaseAt = tick;
             }
@@ -918,7 +918,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
                                     + "held, aimed at the next Drowned every %d updates with the mana filled (test set-up); "
                                     + "the buff gained after %d updates; pictures made by the particle player so far %d "
                                     + "(prepared at loading: %d)", EVERY, waited, lastMade,
-                            effects.arcaneSurgeArt().countPictures()));
+                            effects.getBuffEffects().arcaneSurgeArt().countPictures()));
                 } else {
                     waited++;
                 }
@@ -937,11 +937,11 @@ public final class Spec110ArcaneSurgeBuffEffect {
             int made = ParticlePlayer.getImagesMade();
             madePerFrame.add(made - lastMade);
             lastMade = made;
-            peak = Math.max(peak, effects.countArcaneSurgeParticles());
+            peak = Math.max(peak, effects.getBuffEffects().countArcaneSurgeParticles());
             buffed += player.hasArcaneSurge() ? 1 : 0;
             if (game.getLastFrameMillis() > 33) {
                 slow.add(String.format(java.util.Locale.ROOT, "update %d: %.1f ms, %d live", counted,
-                        game.getLastFrameMillis(), effects.countArcaneSurgeParticles()));
+                        game.getLastFrameMillis(), effects.getBuffEffects().countArcaneSurgeParticles()));
             }
             if (counted % EVERY == 0) {
                 player.setManaForTesting(player.getMaximumMana());
@@ -953,8 +953,8 @@ public final class Spec110ArcaneSurgeBuffEffect {
                 FrameCapture.request("arcane_surge_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC9 shot arcane_surge_effect_frame_time at measured update "
                                 + "150: buff on %b, Arcane Surge plays going on %d, live particles %d, Fireballs in the air %d",
-                        player.hasArcaneSurge(), effects.getArcaneSurgePlays().size(),
-                        effects.countArcaneSurgeParticles(), effects.countProjectiles()));
+                        player.hasArcaneSurge(), effects.getBuffEffects().getArcaneSurgePlays().size(),
+                        effects.getBuffEffects().countArcaneSurgeParticles(), effects.countProjectiles()));
             }
         }
 
@@ -970,7 +970,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             // rate x (min(emitter duration, 4 s) + lifetime).
             double bound = 0;
             StringBuilder terms = new StringBuilder();
-            for (ParticlePlayer.Source source : effects.arcaneSurgeArt().getPhase(BuffArt.BUFF).getSources()) {
+            for (ParticlePlayer.Source source : effects.getBuffEffects().arcaneSurgeArt().getPhase(BuffArt.BUFF).getSources()) {
                 ParticleFile.Emitter block = source.getBlock();
                 double rate = block.curve("rate", 0).mean();
                 boolean loops = block.number("infinite", 0) != 0;
@@ -984,7 +984,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             note(String.format(java.util.Locale.ROOT, "AC9 peak live Arcane Surge particles %d; the bound from the file %s "
                             + "= %.2f (continuous emitters: rate x lifetime); 1.5 x the bound = %.2f: under = %b; the buff "
                             + "on in %d of %d measured updates; plays started %d (renewals start none)", peak, terms, bound,
-                    bound * 1.5, peak < bound * 1.5, buffed, SAMPLE, effects.countArcaneSurgePlaysStarted()));
+                    bound * 1.5, peak < bound * 1.5, buffed, SAMPLE, effects.getBuffEffects().countArcaneSurgePlaysStarted()));
             note(String.format(java.util.Locale.ROOT, "AC9 new BufferedImages made while drawing: %d in the first measured "
                             + "frame, %d in the %d frames after it (0 per frame after the first = %b); frames over 33 ms: %s",
                     madePerFrame.isEmpty() ? 0 : madePerFrame.get(0), madeAfterFirst, madePerFrame.size() - 1,

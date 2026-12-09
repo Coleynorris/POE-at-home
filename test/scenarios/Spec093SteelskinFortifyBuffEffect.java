@@ -130,7 +130,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                         (double) player.getMaximumLife(), (double) player.getMana(), gem(vigil), gem(steel), slotOf(GemType.VIGILANT_STRIKE),
                         slotOf(GemType.STEELSKIN), standX, standY, MONSTER_LIFE,
                         java.util.Arrays.toString(TARGET_AT), java.util.Arrays.toString(OTHER_AT), SEED));
-                for (BuffArt art : new BuffArt[]{zone.getEffects().steelskinArt(), zone.getEffects().fortifyArt()}) {
+                for (BuffArt art : new BuffArt[]{zone.getEffects().getBuffEffects().steelskinArt(), zone.getEffects().getBuffEffects().fortifyArt()}) {
                     fileLines(art);
                     emitterLines(art);
                     lifetimes(art);
@@ -238,20 +238,20 @@ public final class Spec093SteelskinFortifyBuffEffect {
                         note(f("AC7 Steelskin used again after its cooldown (%d updates after the first guard ended): a "
                                         + "new play: guard plays started %d (2 expected), live guard plays %d (1 expected: the "
                                         + "first one's emission stopped when its guard ended), the new play is not the "
-                                        + "first = %b", guard2At - guardEnd, effects.countBuffPlaysStarted(BuffArt.STEELSKIN),
-                                effects.countLiveBuffPlays(BuffArt.STEELSKIN), effects.countBuffPlaysStarted(BuffArt.STEELSKIN) == 2));
+                                        + "first = %b", guard2At - guardEnd, effects.getBuffEffects().countBuffPlaysStarted(BuffArt.STEELSKIN),
+                                effects.getBuffEffects().countLiveBuffPlays(BuffArt.STEELSKIN), effects.getBuffEffects().countBuffPlaysStarted(BuffArt.STEELSKIN) == 2));
                     }
                 } else {
                     if (guards == 1) {
                         guardEnd = tick;
                     }
                     event("Steelskin's guard ended");
-                    if (run == 0 && effects.getLastGuardPlay() != null) {
-                        ParticlePlayer.Play play = effects.getLastGuardPlay();
+                    if (run == 0 && effects.getBuffEffects().getLastGuardPlay() != null) {
+                        ParticlePlayer.Play play = effects.getBuffEffects().getLastGuardPlay();
                         note(f("AC3 Steelskin's guard %d ended at update %d of the run (%d after it was gained): its play "
                                         + "stopped = %b, live particles %d, live guard plays %d", guards, tick,
                                 tick - (guards == 1 ? guardAt : guard2At), play.isStopped(), play.countParticles(),
-                                effects.countLiveBuffPlays(BuffArt.STEELSKIN)));
+                                effects.getBuffEffects().countLiveBuffPlays(BuffArt.STEELSKIN)));
                     }
                 }
                 guardSeen = guard;
@@ -264,7 +264,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                 }
                 if (fortify != null && fortifySeen == null) {
                     fortAt = tick;
-                    drawsAtFortify = effects.getFortifyModelDraws();
+                    drawsAtFortify = effects.getBuffEffects().getFortifyModelDraws();
                     event("Fortify gained");
                 } else if (fortify != null) {
                     renewAt = tick;
@@ -273,9 +273,9 @@ public final class Spec093SteelskinFortifyBuffEffect {
                         note(f("AC7 a second Fortify while one is up (Vigilant Strike again, %d updates after the first): "
                                         + "Fortify buffs on the player %d, live Fortify buff plays %d (1 expected), Fortify "
                                         + "plays started %d (1 expected: the one up goes on), its play is still the first = %b",
-                                renewAt - fortAt, fortifyCount(player), effects.countLiveBuffPlays(BuffArt.FORTIFY),
-                                effects.countBuffPlaysStarted(BuffArt.FORTIFY),
-                                effects.countBuffPlaysStarted(BuffArt.FORTIFY) == 1));
+                                renewAt - fortAt, fortifyCount(player), effects.getBuffEffects().countLiveBuffPlays(BuffArt.FORTIFY),
+                                effects.getBuffEffects().countBuffPlaysStarted(BuffArt.FORTIFY),
+                                effects.getBuffEffects().countBuffPlaysStarted(BuffArt.FORTIFY) == 1));
                     }
                 } else {
                     fortEnd = tick;
@@ -298,8 +298,8 @@ public final class Spec093SteelskinFortifyBuffEffect {
             trace.append(f("%d %.4f %.4f %b %.4f %s %s;", tick, player.getLife(), player.getGuardLeft(),
                     player.isFortified(), player.getMana(), cooldown(steel), cooldown(vigil)));
             if (run == 0 && guards == 1 && guardEnd >= 0 && tick >= guardEnd && guardGoneAt < 0
-                    && effects.getLastGuardPlay() != null
-                    && effects.getLastGuardPlay().countParticles() == 0) {
+                    && effects.getBuffEffects().getLastGuardPlay() != null
+                    && effects.getBuffEffects().getLastGuardPlay().countParticles() == 0) {
                 guardGoneAt = tick;
             }
             shots(effects);
@@ -396,10 +396,10 @@ public final class Spec093SteelskinFortifyBuffEffect {
                     fortEnd - renewAt, hits.size(), String.join(" | ", hits), events);
             note(f("AC6 run %d (effects %s): %s", run + 1, run == 0 ? "on" : "off", summaries[run]));
             note(f("AC6 run %d: after the last effect ended (%d updates after Fortify ended): live buff particles %d, buff "
-                            + "plays going on %d: 0 = %b", run + 1, tick - fortEnd, effects.countBuffParticles(),
-                    effects.countBuffPlays(), effects.countBuffParticles() == 0 && effects.countBuffPlays() == 0));
+                            + "plays going on %d: 0 = %b", run + 1, tick - fortEnd, effects.getBuffEffects().countBuffParticles(),
+                    effects.getBuffEffects().countBuffPlays(), effects.getBuffEffects().countBuffParticles() == 0 && effects.getBuffEffects().countBuffPlays() == 0));
             if (run == 0) {
-                double longest = effects.steelskinArt().getPhase(BuffArt.BUFF).getSources().stream()
+                double longest = effects.getBuffEffects().steelskinArt().getPhase(BuffArt.BUFF).getSources().stream()
                         .mapToDouble(s -> s.getLifetime() + s.getLifetimeVariance())
                         .max().orElse(0);
                 int afterEnd = Math.max(0, guardGoneAt - guardEnd);
@@ -478,7 +478,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
             // The model's lit count is measured on a probe: the game's own draw (SkillEffects.drawGround) must have
             // drawn it too since Fortify was gained.
             if (player.isFortified() && fortAt >= 0) {
-                int draws = effects.getFortifyModelDraws() - drawsAtFortify;
+                int draws = effects.getBuffEffects().getFortifyModelDraws() - drawsAtFortify;
                 note(f("AC5 %s: frames SkillEffects.drawGround drew Fortify's model in since Fortify was gained: %d "
                         + "(%s)", shot, draws, BuffArt.isShown() ? "more than 0 expected" : "0 expected: effects off"));
                 if (BuffArt.isShown() == (draws == 0)) {
@@ -511,9 +511,9 @@ public final class Spec093SteelskinFortifyBuffEffect {
                     + "pixels of each effect drawn alone: ");
             String[] names = {"Steelskin's buff (newest play)", "Fortify's buff (newest play, with its model while up)",
                     "Fortify's hit (newest play)"};
-            ParticlePlayer.Play[] plays = {effects.getLastGuardPlay(), effects.getLastFortifyPlay(),
-                    effects.getLastFortifyHit()};
-            BuffArt[] arts = {effects.steelskinArt(), effects.fortifyArt(), effects.fortifyArt()};
+            ParticlePlayer.Play[] plays = {effects.getBuffEffects().getLastGuardPlay(), effects.getBuffEffects().getLastFortifyPlay(),
+                    effects.getBuffEffects().getLastFortifyHit()};
+            BuffArt[] arts = {effects.getBuffEffects().steelskinArt(), effects.getBuffEffects().fortifyArt(), effects.getBuffEffects().fortifyArt()};
             litNow = new int[3];
             for (int i = 0; i < plays.length; i++) {
                 ParticlePlayer.Play play = plays[i];
@@ -536,7 +536,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                     text.append(" (no live particle now)");
                 }
             }
-            text.append(f("; buff particles live in all %d", effects.countBuffParticles()));
+            text.append(f("; buff particles live in all %d", effects.getBuffEffects().countBuffParticles()));
             return text.toString();
         }
 
@@ -873,7 +873,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                             + "a count of hits taken while Fortified (no number). ZoneScene: none. Every emitter is played "
                             + "at the player's feet (height 0, as every earlier effect: the player's bones, such as "
                             + "Iron_Skin.epk's `chest_fx`, are not exported)", BuffArt.BUFF_FILES, BuffArt.HIT_FILES,
-                    zone.getEffects().steelskinArt().getWarmUpMillis(), zone.getEffects().fortifyArt().getWarmUpMillis()));
+                    zone.getEffects().getBuffEffects().steelskinArt().getWarmUpMillis(), zone.getEffects().getBuffEffects().fortifyArt().getWarmUpMillis()));
             note("AC1 left out (not exported): Metadata/Effects/Spells/fortify/surge/* (fortify_weapon_cl_unarm.ao, "
                     + "fortify_weapon_oneh.ao, fortify_weapon_twoh.ao, fortify_weapon_staff_main.ao, "
                     + "fortify_weapon_staff_off.ao, fortify_unarmed_l/_r.epk, fortify_two_hand_l/_r.epk, fortify_surge.epk, "
@@ -927,7 +927,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
         }
 
         private BuffArt[] arts() {
-            return new BuffArt[]{zone.getEffects().steelskinArt(), zone.getEffects().fortifyArt()};
+            return new BuffArt[]{zone.getEffects().getBuffEffects().steelskinArt(), zone.getEffects().getBuffEffects().fortifyArt()};
         }
 
         // AC8: the buffs and a Fortify hit played headless from the same seed (a player made for the numbers:
@@ -995,18 +995,18 @@ public final class Spec093SteelskinFortifyBuffEffect {
             Item gem = who.getEquipment().get(EquipmentSlot.BODY_ARMOUR).getSockets().get(2).getGem();
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
-            effects.updateBuffEffects(who);
+            effects.getBuffEffects().updateBuffEffects(who);
             use(who, gem);
             who.fortify(GemType.VIGILANT_STRIKE_FORTIFY_MILLIS);
             who.takeHit(Damage.physical(10), new java.util.Random(seed));
             java.util.List<double[]> at = new java.util.ArrayList<>();
             for (int update = 1; update <= 60; update++) {
-                effects.updateBuffEffects(who);
+                effects.getBuffEffects().updateBuffEffects(who);
                 if (update % 6 == 0) {
-                    at.addAll(effects.buffPositions());
+                    at.addAll(effects.getBuffEffects().buffPositions());
                 }
             }
-            lastAtSecond = effects.buffPositions();
+            lastAtSecond = effects.getBuffEffects().buffPositions();
             return at;
         }
     }
@@ -1050,7 +1050,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                                 + "ends, the cooldown reset: test set-up), Fortify given for 8 s, and a 1-damage hit on the "
                                 + "player each time the hit flash is over (every %d updates); pictures made by the particle "
                                 + "player before %d (prepared at loading: %d and %d)", hitCycle(), lastMade,
-                        zone.getEffects().steelskinArt().countPictures(), zone.getEffects().fortifyArt().countPictures()));
+                        zone.getEffects().getBuffEffects().steelskinArt().countPictures(), zone.getEffects().getBuffEffects().fortifyArt().countPictures()));
                 player.fortify(GemType.VIGILANT_STRIKE_FORTIFY_MILLIS);
                 guard();
                 hit();
@@ -1064,7 +1064,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
 
         // Updates from one hit to the next: the hit part's longest life.
         private int hitCycle() {
-            return (int) Math.ceil(zone.getEffects().fortifyArt().getPhase(BuffArt.HIT).longestLife()
+            return (int) Math.ceil(zone.getEffects().getBuffEffects().fortifyArt().getPhase(BuffArt.HIT).longestLife()
                     / ParticlePlayer.SECONDS_PER_UPDATE - 1e-9);
         }
 
@@ -1095,17 +1095,17 @@ public final class Spec093SteelskinFortifyBuffEffect {
             madePerFrame.add(made - lastMade);
             lastMade = made;
             SkillEffects effects = zone.getEffects();
-            peak = Math.max(peak, effects.countBuffParticles());
+            peak = Math.max(peak, effects.getBuffEffects().countBuffParticles());
             if (game.getLastFrameMillis() > 33) {
                 slow.add(String.format(java.util.Locale.ROOT, "update %d: %.1f ms, %d live", counted,
-                        game.getLastFrameMillis(), effects.countBuffParticles()));
+                        game.getLastFrameMillis(), effects.getBuffEffects().countBuffParticles()));
             }
             counted++;
             if (counted == 9) {
                 FrameCapture.request("buff_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC9 shot buff_effect_frame_time 150 ms after both buffs and "
                                 + "the first hit: guarded %b, fortified %b, buff plays %d, live particles %d",
-                        player.isGuarded(), player.isFortified(), effects.countBuffPlays(), effects.countBuffParticles()));
+                        player.isGuarded(), player.isFortified(), effects.getBuffEffects().countBuffPlays(), effects.getBuffEffects().countBuffParticles()));
             }
             if (!player.isGuarded()) {
                 guard();
@@ -1132,7 +1132,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                             + "taken while Fortified %d: average %.2f ms (under 16.7 = %b), slowest %.2f ms (no frame over "
                             + "50 = %b); peak live particles %d (under 600 = %b); warm-up at loading %.0f ms and %.0f ms",
                     measured.size(), guards, hitsGiven, average, average < 16.7, worst, worst <= 50, peak, peak < 600,
-                    zone.getEffects().steelskinArt().getWarmUpMillis(), zone.getEffects().fortifyArt().getWarmUpMillis()));
+                    zone.getEffects().getBuffEffects().steelskinArt().getWarmUpMillis(), zone.getEffects().getBuffEffects().fortifyArt().getWarmUpMillis()));
             note(String.format(java.util.Locale.ROOT, "AC9 new BufferedImages made by the particle player: %d on the first "
                             + "frame, %d on the %d frames after it: 0 per frame after the first = %b", madePerFrame.get(0),
                     madeAfterFirst, madePerFrame.size() - 1, madeAfterFirst == 0));

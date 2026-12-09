@@ -1,5 +1,6 @@
 package scenarios;
 
+import Exile.effects.CrushEffects;
 import Exile.combat.ActiveSkill;
 import Exile.actors.Creature;
 import Exile.items.EquipmentSlot;
@@ -246,8 +247,8 @@ public final class Spec030ShieldCrush {
                     withFire.shownManaCost()));
             Item area = ItemGenerator.gem(GemType.INCREASED_AREA_OF_EFFECT);
             SkillStats bigger = SupportedSkill.wrap(new ActiveSkill(crush), area).computeStats(player);
-            java.util.List<SkillEffects.Wave> plainWaves = new SkillEffects().sendWaves(0, 0, 0, plain);
-            java.util.List<SkillEffects.Wave> biggerWaves = new SkillEffects().sendWaves(0, 0, 0, bigger);
+            java.util.List<SkillEffects.Wave> plainWaves = new SkillEffects().getCrush().sendWaves(0, 0, 0, plain);
+            java.util.List<SkillEffects.Wave> biggerWaves = new SkillEffects().getCrush().sendWaves(0, 0, 0, bigger);
             note(String.format(java.util.Locale.ROOT, "AC7 with Increased Area of Effect: last wave reach %.1f px "
                             + "against %.1f px (x%.4f = sqrt(%.2f))",
                     biggerWaves.get(2).getReach(), plainWaves.get(2).getReach(),
@@ -263,15 +264,15 @@ public final class Spec030ShieldCrush {
                 socketCrush(null);
                 SkillStats stats = skillOf(GemType.SHIELD_CRUSH).computeStats(player);
                 StringBuilder reaches = new StringBuilder();
-                for (SkillEffects.Wave wave : new SkillEffects().sendWaves(0, 0, 0, stats)) {
+                for (SkillEffects.Wave wave : new SkillEffects().getCrush().sendWaves(0, 0, 0, stats)) {
                     reaches.append(reaches.length() == 0 ? "" : ", ").append(f2(wave.getInner())).append('-')
                             .append(f2(wave.getReach()));
                 }
                 note(String.format(java.util.Locale.ROOT, "wave bands (inner-reach, px) at gem level %d (extra radius %d "
                                 + "units x %.1f px): %s; arc %.0f degrees, %d updates (%.2f s) apart",
                         level, stats.extraRadiusUnits, Player.PIXELS_PER_UNIT, reaches,
-                        SkillEffects.WAVE_ANGLE_DEGREES, SkillEffects.WAVE_GAP_UPDATES,
-                        SkillEffects.WAVE_GAP_UPDATES / 60.0));
+                        SkillEffects.WAVE_ANGLE_DEGREES, CrushEffects.WAVE_GAP_UPDATES,
+                        CrushEffects.WAVE_GAP_UPDATES / 60.0));
             }
             crush.setGemLevelAndExperience(1, 0);
             note("AttackTime of T:grantedeffectsperlevel r72027 is 800 ms; the use plays at the main hand's attack "
@@ -313,7 +314,7 @@ public final class Spec030ShieldCrush {
                         + zone.getCombat().countWaves() + " sent; life " + lives());
             } else if (sinceSwipe >= 0) {
                 sinceSwipe++;
-                if (sinceSwipe == SkillEffects.WAVE_GAP_UPDATES) {
+                if (sinceSwipe == CrushEffects.WAVE_GAP_UPDATES) {
                     FrameCapture.request("shield_crush_b");
                     note("shield_crush_b: " + sinceSwipe + " updates (0.15 s) after the swipe, waves drawn = "
                             + zone.getCombat().countWavesShown() + " (the second going out); life " + lives());
@@ -392,7 +393,7 @@ public final class Spec030ShieldCrush {
                         .append(wave.getHurt().size()).append(')');
             }
             note("AC4 wave reaches (inner-reach): " + bands + "; arc " + SkillEffects.WAVE_ANGLE_DEGREES + " degrees, "
-                    + SkillEffects.WAVE_GAP_UPDATES + " updates (0.15 s) apart");
+                    + CrushEffects.WAVE_GAP_UPDATES + " updates (0.15 s) apart");
             note(String.format(java.util.Locale.ROOT, "AC4 waves sent toward %.1f degrees; the line of Drowned in front "
                             + "lies at %.1f degrees from the player (y down)",
                     Math.toDegrees(waves.get(0).getAngle()),

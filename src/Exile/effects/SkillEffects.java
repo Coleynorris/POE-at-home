@@ -1,6 +1,5 @@
 package Exile.effects;
 
-import Exile.combat.Buff;
 import Exile.world.CollisionRules;
 import Exile.world.Container;
 import Exile.combat.Damage;
@@ -10,9 +9,7 @@ import Exile.combat.HolyArmament;
 import Exile.items.Item;
 import Exile.actors.Monster;
 import Exile.actors.Player;
-import Exile.combat.PrismaticBurst;
 import Exile.combat.SkillStats;
-import Exile.combat.SpectralThrow;
 import Exile.combat.Totem;
 import Exile.world.ZoneMap;
 import Engine.Camera;
@@ -30,11 +27,23 @@ import java.util.function.Consumer;
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
 // sent out one after the other (Shield Crush), and short-lived area flashes (Ground Slam, the
 // magma bursts). The player's Fireball, Molten Strike, Leap Slam's, Shield Charge's, Shield Crush's and the
-// warcries' effects, Steelskin's and Fortify's buffs, Vitality's aura, Melee Splash's splash and Flamewood's Avenging
-// Flame are played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt, ShieldChargeArt,
+// warcries' effects, Steelskin's and Fortify's buffs, Vitality's aura, Melee Splash's splash and
+// Flamewood's Avenging
+// Flame are played from the game's own particle files (FireballArt, MoltenStrikeArt, LeapSlamArt,
+// ShieldChargeArt,
 // ShieldCrushArt, WarcryArt, BuffArt, MeleeSplashArt, FlamewoodArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 public class SkillEffects {
+    // The families of effects that have a class of their own; each keeps its plays and is updated and
+    // drawn from here. A new family of effects is a new class beside them, not more fields below.
+    final CrushEffects crush = new CrushEffects(this);
+    final BuffEffects buffEffects = new BuffEffects(this);
+    final HallowEffects hallow = new HallowEffects(this);
+    final ThrowEffects throwEffects = new ThrowEffects(this);
+    final HolyStrikeEffects holyStrike = new HolyStrikeEffects(this);
+    final StrikeHitEffects strikeHits = new StrikeHitEffects(this);
+    final FlamewoodEffects flamewood = new FlamewoodEffects(this);
+    final AilmentLooks ailmentLooks = new AilmentLooks(this);
     // World pixels per update, and how far a projectile flies.
     public static final double PROJECTILE_SPEED = 13;
     private static final double PROJECTILE_RANGE = 1100;
@@ -93,13 +102,8 @@ public class SkillEffects {
     // Shield Crush's effect (ShieldCrushArt, spec 095): the swipe played when the skill is used and one wave play
     // per wave, started on the update that wave hits; the plays going on, the newest of each (kept after it ends),
     // and how many of each were started. Seeded as the others (nextPlaySeed).
-    private final ShieldCrushArt crushArt = ShieldCrushArt.get();
-    private final List<ParticlePlayer.Play> crushPlays = new ArrayList<>();
-    private ParticlePlayer.Play lastCrushSwipe;
-    private ParticlePlayer.Play lastCrushWave;
-    private int crushUses;
-    private int crushSwipesStarted;
-    private int crushWavesStarted;
+    final ShieldCrushArt crushArt = ShieldCrushArt.get();
+    final List<ParticlePlayer.Play> crushPlays = new ArrayList<>();
 
     // The warcries' cast effects (WarcryArt, one per warcry): the plays going on and the newest (kept after it
     // ends). Seeded as the others (nextPlaySeed).
@@ -107,54 +111,13 @@ public class SkillEffects {
     private final WarcryArt intimidatingArt = WarcryArt.get(GemType.INTIMIDATING_CRY);
     private final List<ParticlePlayer.Play> warcryPlays = new ArrayList<>();
     private ParticlePlayer.Play lastWarcryCast;
-
-    // The buffs' looks on the player (BuffArt, spec 093): Steelskin's guard and Fortify. A buff play starts on the
-    // update its buff is gained and follows the player's feet; on the update the buff ends its emitters stop and
-    // its particles live their life out. One play per buff up: a Fortify renewed while up keeps its play, a new
-    // guard (Steelskin used again after its cooldown) is a new play. Fortify's hit flash plays at the player's
-    // feet on the update a hit is taken while Fortified. Seeded as the others (nextPlaySeed).
-    private final BuffArt steelskinArt = BuffArt.get(BuffArt.STEELSKIN);
-    private final BuffArt fortifyArt = BuffArt.get(BuffArt.FORTIFY);
-    private final List<ParticlePlayer.Play> guardPlays = new ArrayList<>();
-    private final List<ParticlePlayer.Play> fortifyPlays = new ArrayList<>();
-    private final List<ParticlePlayer.Play> fortifyHitPlays = new ArrayList<>();
-    // The buff each play shows (the guard's own Buff), and whether Fortify was up, as seen last update.
-    private Buff guardSeen;
-    private boolean fortifiedSeen;
-    private int fortifiedHitsSeen = -1;
-    private ParticlePlayer.Play guardPlay;
-    private ParticlePlayer.Play fortifyPlay;
-    private ParticlePlayer.Play lastGuardPlay;
-    private ParticlePlayer.Play lastFortifyPlay;
-    private ParticlePlayer.Play lastFortifyHit;
-    private int guardPlaysStarted;
-    private int fortifyPlaysStarted;
-    // Arcane Surge Support's buff (spec 110), played as Steelskin's guard is: a play from the update the buff is
-    // gained, following the feet, stopped on the update it ends (or the player dies). A renewal keeps the same Buff
-    // (Player.startArcaneSurge), so it keeps its play.
-    private final BuffArt arcaneSurgeArt = BuffArt.get(BuffArt.ARCANE_SURGE);
-    private final List<ParticlePlayer.Play> arcaneSurgePlays = new ArrayList<>();
-    private Buff arcaneSurgeSeen;
-    private ParticlePlayer.Play arcaneSurgePlay;
-    private ParticlePlayer.Play lastArcaneSurgePlay;
-    private int arcaneSurgePlaysStarted;
+    ParticlePlayer.Play guardPlay;
+    ParticlePlayer.Play fortifyPlay;
+    ParticlePlayer.Play arcaneSurgePlay;
     // Frames its rune circle (RigModel) was drawn under the creatures (test hook).
-    private int arcaneSurgeModelDraws;
-
-    // Vitality's aura on the player (BuffArt VITALITY, spec 094): its plays (one per lasting part) start on the
-    // update the aura goes on and follow the player's feet while it is on; on the update it goes off (used again,
-    // death, its gem taken out: whatever ends it) they stop and their particles live their life out. Keyed by the
-    // aura's gem, so a level change that remakes its buff keeps the same plays. A new zone's effects start them on
-    // their first update when the aura is already on (it stays on through a zone change, spec 059).
-    private final BuffArt vitalityArt = BuffArt.get(BuffArt.VITALITY);
-    private final java.util.Map<Item, List<ParticlePlayer.Play>> auraOn = new java.util.LinkedHashMap<>();
-    private final List<ParticlePlayer.Play> auraPlays = new ArrayList<>();
-    // Every list of buff plays, in the order they are drawn (made once: nothing made per frame).
-    private final List<List<ParticlePlayer.Play>> allBuffPlays = List.of(guardPlays, fortifyPlays, arcaneSurgePlays,
-            auraPlays, fortifyHitPlays);
-    private boolean auraSeenOnce;
-    private int auraPlaysStarted;
-    private int auraModelDraws;
+    int arcaneSurgeModelDraws;
+    final java.util.Map<Item, List<ParticlePlayer.Play>> auraOn = new java.util.LinkedHashMap<>();
+    int auraModelDraws;
 
     private final List<ParticlePlayer.Play> fireballImpacts = new ArrayList<>();
     private final List<ParticlePlayer.Play> fireballFading = new ArrayList<>();
@@ -272,17 +235,17 @@ public class SkillEffects {
     // One ball of magma: where it leaves and lands, the hit it deals, and (filled in when it
     // lands) the monsters it hurt and each hit, for the capture scenarios.
     public static final class MagmaBall {
-        private final double fromX;
-        private final double fromY;
-        private final double toX;
-        private final double toY;
-        private final double radius;
-        private final SkillStats stats;
-        private int updatesLeft = BALL_FLIGHT_UPDATES;
-        private final List<Monster> hurt = new ArrayList<>();
-        private final List<Damage> hits = new ArrayList<>();
+        public final double fromX;
+        public final double fromY;
+        public final double toX;
+        public final double toY;
+        public final double radius;
+        public final SkillStats stats;
+        public int updatesLeft = BALL_FLIGHT_UPDATES;
+        public final List<Monster> hurt = new ArrayList<>();
+        public final List<Damage> hits = new ArrayList<>();
         // The file's ball effect riding on it (chunks.ao), and its landing once it lands; null without the art.
-        private ParticlePlayer.Play flight;
+        public ParticlePlayer.Play flight;
         private ParticlePlayer.Play landing;
 
         MagmaBall(double fromX, double fromY, double toX, double toY, double radius, SkillStats stats) {
@@ -357,21 +320,21 @@ public class SkillEffects {
     // monster that set it off, and (filled in when it lands) each monster it burned with the life lost; its
     // effect's plays (null without the art, or with it switched off).
     public static final class AvengingFlame {
-        private final double fromX;
-        private final double fromY;
-        private final double toX;
-        private final double toY;
-        private final double radius;
-        private final double fireDamage;
+        public final double fromX;
+        public final double fromY;
+        public final double toX;
+        public final double toY;
+        public final double radius;
+        public final double fireDamage;
         private final Totem totem;
         private final Monster attacker;
-        private int updatesLeft = FLAME_FLIGHT_UPDATES;
-        private final List<Monster> burned = new ArrayList<>();
-        private final List<Double> lifeLost = new ArrayList<>();
-        private ParticlePlayer.Play surge;
-        private ParticlePlayer.Play flight;
-        private ParticlePlayer.Play impact;
-        private ParticlePlayer.Play aura;
+        public int updatesLeft = FLAME_FLIGHT_UPDATES;
+        public final List<Monster> burned = new ArrayList<>();
+        public final List<Double> lifeLost = new ArrayList<>();
+        public ParticlePlayer.Play surge;
+        public ParticlePlayer.Play flight;
+        public ParticlePlayer.Play impact;
+        public ParticlePlayer.Play aura;
 
         AvengingFlame(double fromX, double fromY, double toX, double toY, double radius, double fireDamage,
                       Totem totem, Monster attacker) {
@@ -461,163 +424,20 @@ public class SkillEffects {
         }
     }
 
-    private final List<AvengingFlame> flames = new ArrayList<>();
+    final List<AvengingFlame> flames = new ArrayList<>();
 
     // Flamewood's effect (FlamewoodArt, spec 097). The surges, landed bolts' fading flights, impacts and aura
     // rounds (one round of the aura's ring on the ground where a bolt landed) playing; a bolt in the air carries its
     // own flight. Seeded as the others (nextPlaySeed). Nothing is drawn when the effect is switched off or its file
     // gives nothing to draw.
-    private final FlamewoodArt flamewoodArt = FlamewoodArt.get();
-    private final List<ParticlePlayer.Play> flameSurges = new ArrayList<>();
-    private final List<ParticlePlayer.Play> flameFading = new ArrayList<>();
-    private final List<ParticlePlayer.Play> flameImpacts = new ArrayList<>();
-    private final List<ParticlePlayer.Play> flameAuras = new ArrayList<>();
+    final FlamewoodArt flamewoodArt = FlamewoodArt.get();
+    final List<ParticlePlayer.Play> flameSurges = new ArrayList<>();
+    final List<ParticlePlayer.Play> flameFading = new ArrayList<>();
+    final List<ParticlePlayer.Play> flameImpacts = new ArrayList<>();
+    final List<ParticlePlayer.Play> flameAuras = new ArrayList<>();
     // The flights of the bolts that landed on the last update: the bolt is at its landing point then, so its head
     // is drawn there that frame (and no more).
-    private final List<ParticlePlayer.Play> flightsJustLanded = new ArrayList<>();
-    private int flameSurgesStarted;
-    private int flameFlightsStarted;
-    private int flameImpactsStarted;
-    private int flameAurasStarted;
-
-    // A flamewood totem launches a bolt at (toX, toY). The surge starts at the totem's feet and the flight at the
-    // bolt's first point (over the totem's head), both aimed along the bolt's way; this runs after the update's
-    // updateFlames (a monster's blow), so each takes its first update here and the frame shows it.
-    public AvengingFlame launchFlame(Totem totem, double toX, double toY, double radius, double fireDamage,
-                                     Monster attacker) {
-        AvengingFlame flame = new AvengingFlame(totem.getFeetX(), totem.getFeetY(), toX, toY, radius, fireDamage,
-                totem, attacker);
-        flames.add(flame);
-        double aim = Math.atan2(toY - flame.fromY, toX - flame.fromX);
-        if (flamewoodArt.plays(FlamewoodArt.SURGE)) {
-            flame.surge = flamewoodArt.start(FlamewoodArt.SURGE, flame.fromX, flame.fromY, aim, nextPlaySeed());
-            flame.surge.update();
-            flameSurges.add(flame.surge);
-            flameSurgesStarted++;
-        }
-        if (flamewoodArt.plays(FlamewoodArt.FLIGHT)) {
-            double[] at = flame.at(0);
-            flame.flight = flamewoodArt.start(FlamewoodArt.FLIGHT, at[0], at[1], aim, nextPlaySeed());
-            flame.flight.update();
-            flameFlightsStarted++;
-        }
-        return flame;
-    }
-
-    // Moves the bolts; one landing burns each living monster whose feet are within its radius once,
-    // for its fixed fire damage (a spell: it always hits; hitMonster deals it through the monster's
-    // defences). The player and the totems are never hit. The bolt's flight rides on it along its arc; on the
-    // update it lands the flight stops emitting there (its trails and sparks live their lives out) and the
-    // impact and one round of the aura start at the landing point (their first update here, so the frame shows
-    // them).
-    public void updateFlames(List<Monster> monsters, BiConsumer<Monster, Damage> hitMonster) {
-        updatePlays(flameSurges);
-        updatePlays(flameFading);
-        updatePlays(flameImpacts);
-        updatePlays(flameAuras);
-        flightsJustLanded.clear();
-        for (int i = flames.size() - 1; i >= 0; i--) {
-            AvengingFlame flame = flames.get(i);
-            if (--flame.updatesLeft > 0) {
-                if (flame.flight != null) {
-                    double[] at = flame.at(flame.progress());
-                    flame.flight.moveTo(at[0], at[1]);
-                    flame.flight.update();
-                }
-                continue;
-            }
-            flames.remove(i);
-            if (flame.flight != null) {
-                flame.flight.moveTo(flame.toX, flame.toY);
-                flame.flight.update();
-                flame.flight.stop();
-                flameFading.add(flame.flight);
-                flightsJustLanded.add(flame.flight);
-            }
-            if (flamewoodArt.plays(FlamewoodArt.IMPACT)) {
-                flame.impact = flamewoodArt.start(FlamewoodArt.IMPACT, flame.toX, flame.toY,
-                        Math.atan2(flame.toY - flame.fromY, flame.toX - flame.fromX), nextPlaySeed());
-                flame.impact.update();
-                flameImpacts.add(flame.impact);
-                flameImpactsStarted++;
-            }
-            if (flamewoodArt.plays(FlamewoodArt.AURA)) {
-                // One round of its file (emitter_duration), aimed nowhere in particular (0): the fiery ring on
-                // the ground where the bolt fell (FlamewoodArt says why it is read so).
-                flame.aura = flamewoodArt.start(FlamewoodArt.AURA, flame.toX, flame.toY, 0, nextPlaySeed());
-                flame.aura.update();
-                flameAuras.add(flame.aura);
-                flameAurasStarted++;
-            }
-            for (Monster monster : monsters) {
-                if (monster.isDead()
-                        || Math.hypot(monster.getFeetX() - flame.toX, monster.getFeetY() - flame.toY) > flame.radius) {
-                    continue;
-                }
-                double before = monster.getLife();
-                hitMonster.accept(monster, new Damage(0, flame.fireDamage, 0, 0));
-                flame.burned.add(monster);
-                flame.lifeLost.add(before - monster.getLife());
-            }
-        }
-    }
-
-    public int countFlames() {
-        return flames.size();
-    }
-
-    // Test hooks for Flamewood's effect: the plays started of each moment, the plays going on (surges, landed
-    // bolts' fading flights, impacts, aura rounds, and the flights of the bolts in the air), their live particles,
-    // where each is drawn now, the art.
-    public int countFlameSurgesStarted() {
-        return flameSurgesStarted;
-    }
-
-    public int countFlameFlightsStarted() {
-        return flameFlightsStarted;
-    }
-
-    public int countFlameImpactsStarted() {
-        return flameImpactsStarted;
-    }
-
-    public int countFlameAurasStarted() {
-        return flameAurasStarted;
-    }
-
-    public List<ParticlePlayer.Play> flamePlays() {
-        List<ParticlePlayer.Play> all = new ArrayList<>(flameSurges);
-        for (AvengingFlame flame : flames) {
-            if (flame.flight != null) {
-                all.add(flame.flight);
-            }
-        }
-        all.addAll(flameFading);
-        all.addAll(flameImpacts);
-        all.addAll(flameAuras);
-        return all;
-    }
-
-    // The same (every play now belongs to a bolt: the aura's round is started by its landing).
-    public List<ParticlePlayer.Play> boltPlays() {
-        return flamePlays();
-    }
-
-    public List<ParticlePlayer.Play> getFlameAuras() {
-        return flameAuras;
-    }
-
-    public int countFlameParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : flamePlays()) {
-            count += play.countParticles() + play.countTrailPoints();
-        }
-        return count;
-    }
-
-    public FlamewoodArt getFlamewoodArt() {
-        return flamewoodArt;
-    }
+    final List<ParticlePlayer.Play> flightsJustLanded = new ArrayList<>();
 
     // Whether a bolt's fire head is drawn this frame: its bolt in the air, or landed on the last update.
     public boolean isHeadDrawn(ParticlePlayer.Play flight) {
@@ -631,33 +451,23 @@ public class SkillEffects {
         }
         return false;
     }
-
-    // Shield Crush's waves. Not in the game's tables (reference F7): the spec's guesses. Three
-    // waves leave the player one after the other, 0.15 s apart, each a band of the same 100
-    // degree arc, reaching 90, 150 and 210 px. Each band starts this far out (0, 60, 120), so
-    // waves 1 and 2 overlap from 60 to 90 px and waves 2 and 3 from 120 to 150 px: a monster
-    // there is hit twice, as the gem's text says. The level's extra radius lengthens each
-    // reach by units x Player.PIXELS_PER_UNIT; a bigger area scales both edges by its root.
-    public static final double[] WAVE_REACH = {90, 150, 210};
-    public static final double[] WAVE_INNER = {0, 60, 120};
     public static final double WAVE_ANGLE_DEGREES = 100;
-    public static final int WAVE_GAP_UPDATES = 9;
 
     // One wave: where it starts, its band, when it hits, and (filled in when it hits) the
     // monsters it hurt and each hit, for the capture scenarios; its look is the play of the
     // game's wave effect started when it hits (ShieldCrushArt), null when none plays.
     public static final class Wave {
         private final int number;
-        private final double x;
-        private final double y;
-        private final double angle;
+        public final double x;
+        public final double y;
+        public final double angle;
         private final double inner;
-        private final double reach;
-        private final SkillStats stats;
-        private int delay;
-        private ParticlePlayer.Play play;
-        private final List<Monster> hurt = new ArrayList<>();
-        private final List<Damage> hits = new ArrayList<>();
+        public final double reach;
+        public final SkillStats stats;
+        public int delay;
+        public ParticlePlayer.Play play;
+        public final List<Monster> hurt = new ArrayList<>();
+        public final List<Damage> hits = new ArrayList<>();
 
         Wave(int number, double x, double y, double angle, double inner, double reach, int delay, SkillStats stats) {
             this.number = number;
@@ -756,253 +566,18 @@ public class SkillEffects {
     private final List<StrikeMark> strikeMarks = new ArrayList<>();
     private final List<Drip> drips = new ArrayList<>();
     private final List<DamageNumber> numbers = new ArrayList<>();
-
-    // Melee Splash's effect (MeleeSplashArt, spec 096): one play per splash centre, at the struck monster's feet,
-    // started on the update the splash hits (ZoneScene.splash, before this update's update(): the play takes its
-    // first update there, so the first frame shows its first particles). The plays going on, the newest (kept after
-    // it ends), and how many were started. Seeded as the others (nextPlaySeed). Nothing is drawn when the effect is
-    // switched off or its file gives nothing to draw.
-    private final MeleeSplashArt splashArt = MeleeSplashArt.get();
-    private final List<ParticlePlayer.Play> splashPlays = new ArrayList<>();
-    private ParticlePlayer.Play lastSplash;
-    private int splashesStarted;
-
-    public ParticlePlayer.Play addSplash(double feetX, double feetY) {
-        if (!splashArt.playsSplash()) {
-            return null;
-        }
-        lastSplash = splashArt.start(feetX, feetY, nextPlaySeed());
-        splashPlays.add(lastSplash);
-        splashesStarted++;
-        return lastSplash;
-    }
-
-    // Test hooks: the plays going on, their live particles, the newest play, how many were started, the art.
-    public int countSplashPlays() {
-        return splashPlays.size();
-    }
-
-    public int countSplashParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : splashPlays) {
-            count += play.countParticles();
-        }
-        return count;
-    }
-
-    public List<ParticlePlayer.Play> getSplashPlays() {
-        return splashPlays;
-    }
-
-    public ParticlePlayer.Play getLastSplash() {
-        return lastSplash;
-    }
-
-    public int getSplashesStarted() {
-        return splashesStarted;
-    }
-
-    public MeleeSplashArt getSplashArt() {
-        return splashArt;
-    }
-
-    // Double Strike's hits (DoubleStrikeArt, spec 105): one play per strike that lands, at the struck monster's feet,
-    // along the blow, started on the update the strike hits (ZoneScene.release, before this update's update(): the play
-    // takes its first update there, so the first frame shows its first particles). The plays going on, the newest (kept
-    // after it ends), and how many were started. Seeded as the others (nextPlaySeed).
-    private final DoubleStrikeArt doubleArt = DoubleStrikeArt.get();
-    private final List<ParticlePlayer.Play> doublePlays = new ArrayList<>();
-    private ParticlePlayer.Play lastDouble;
-    private int doublesStarted;
-
-    // `strike`: 0 the first strike of the use, 1 the second; `bleeding`: the struck monster bled as it landed.
-    public ParticlePlayer.Play addDoubleStrikeHit(double feetX, double feetY, double angle, int strike,
-                                                  boolean bleeding) {
-        int part = DoubleStrikeArt.partOf(strike, bleeding);
-        if (!doubleArt.plays(part)) {
-            return null;
-        }
-        lastDouble = doubleArt.start(part, feetX, feetY, angle, nextPlaySeed());
-        doublePlays.add(lastDouble);
-        doublesStarted++;
-        return lastDouble;
-    }
-
-    // Test hooks: the plays going on, their live particles, the newest play, how many were started, the art.
-    public List<ParticlePlayer.Play> getDoublePlays() {
-        return doublePlays;
-    }
-
-    public int countDoubleParticles() {
-        return countParticles(doublePlays);
-    }
-
-    public ParticlePlayer.Play getLastDouble() {
-        return lastDouble;
-    }
-
-    public int getDoublesStarted() {
-        return doublesStarted;
-    }
-
-    public DoubleStrikeArt getDoubleArt() {
-        return doubleArt;
-    }
-
-    // Viper Strike (ViperStrikeArt, spec 105): the hit, one play per landing strike at the struck monster's feet,
-    // started as Double Strike's; the poison orb, one per monster the strike poisoned, playing at its feet while its
-    // poison ticks (updateViperOrbs), then the orb's end where it was. The hits and ends going on, the orbs, the newest
-    // of each, and how many were started.
-    private final ViperStrikeArt viperArt = ViperStrikeArt.get();
-    private final List<ParticlePlayer.Play> viperPlays = new ArrayList<>();
-    private final List<ViperOrb> viperOrbs = new ArrayList<>();
-    // An orb whose poison ended lives out its particles here.
-    private final List<ParticlePlayer.Play> viperOrbsFading = new ArrayList<>();
-    private ParticlePlayer.Play lastViperHit;
-    private ParticlePlayer.Play lastViperOrb;
-    private ParticlePlayer.Play lastViperOrbEnd;
-    private int viperHitsStarted;
-    private int viperOrbsStarted;
-    private int viperOrbEndsStarted;
-
-    // A poisoned monster's orb play.
-    private record ViperOrb(Monster monster, ParticlePlayer.Play play) {
-    }
-
-    public ParticlePlayer.Play addViperHit(double feetX, double feetY, double angle) {
-        if (!viperArt.plays(0)) {
-            return null;
-        }
-        lastViperHit = viperArt.start(0, feetX, feetY, angle, nextPlaySeed());
-        viperPlays.add(lastViperHit);
-        viperHitsStarted++;
-        return lastViperHit;
-    }
-
-    // The orb on a monster the strike poisoned; none when it has one already (its poison only lasts longer).
-    public ParticlePlayer.Play addViperOrb(Monster monster, double angle) {
-        if (!viperArt.plays(1)) {
-            return null;
-        }
-        for (ViperOrb orb : viperOrbs) {
-            if (orb.monster() == monster) {
-                return orb.play();
-            }
-        }
-        lastViperOrb = viperArt.start(1, monster.getFeetX(), monster.getFeetY(), angle, nextPlaySeed());
-        viperOrbs.add(new ViperOrb(monster, lastViperOrb));
-        viperOrbsStarted++;
-        return lastViperOrb;
-    }
-
-    // Each orb follows its monster; once its poison is over (or it died), the orb's emitters stop, its particles live
-    // out their life, and the orb's end plays there. Called by ZoneScene once a update after the monsters' poison has
-    // ticked (not in update(), which runs before it), so the orb ends on the update the poison ends.
-    public void updateViperOrbs() {
-        for (int i = viperOrbs.size() - 1; i >= 0; i--) {
-            ViperOrb orb = viperOrbs.get(i);
-            Monster monster = orb.monster();
-            orb.play().moveTo(monster.getFeetX(), monster.getFeetY());
-            if (monster.isPoisoned() && !monster.isDead()) {
-                orb.play().update();
-                continue;
-            }
-            orb.play().stop();
-            orb.play().update();
-            viperOrbs.remove(i);
-            viperOrbsFading.add(orb.play());
-            if (viperArt.plays(2)) {
-                lastViperOrbEnd = viperArt.start(2, monster.getFeetX(), monster.getFeetY(), 0, nextPlaySeed());
-                lastViperOrbEnd.update();
-                viperPlays.add(lastViperOrbEnd);
-                viperOrbEndsStarted++;
-            }
-        }
-    }
-
-    // Test hooks: the hit and end plays going on, the orbs going on and fading, their live particles, the newest of
-    // each, how many were started, the art.
-    public List<ParticlePlayer.Play> getViperPlays() {
-        return viperPlays;
-    }
-
-    public List<ParticlePlayer.Play> getViperOrbPlays() {
-        List<ParticlePlayer.Play> plays = new ArrayList<>();
-        for (ViperOrb orb : viperOrbs) {
-            plays.add(orb.play());
-        }
-        plays.addAll(viperOrbsFading);
-        return plays;
-    }
-
-    public int countViperParticles() {
-        int count = countParticles(viperPlays) + countParticles(viperOrbsFading);
-        for (ViperOrb orb : viperOrbs) {
-            count += orb.play().countParticles();
-        }
-        return count;
-    }
-
-    public int countViperOrbs() {
-        return viperOrbs.size();
-    }
-
-    public ParticlePlayer.Play getLastViperHit() {
-        return lastViperHit;
-    }
-
-    public ParticlePlayer.Play getLastViperOrb() {
-        return lastViperOrb;
-    }
-
-    public ParticlePlayer.Play getLastViperOrbEnd() {
-        return lastViperOrbEnd;
-    }
-
-    public int getViperHitsStarted() {
-        return viperHitsStarted;
-    }
-
-    public int getViperOrbsStarted() {
-        return viperOrbsStarted;
-    }
-
-    public int getViperOrbEndsStarted() {
-        return viperOrbEndsStarted;
-    }
-
-    public ViperStrikeArt getViperArt() {
-        return viperArt;
-    }
-
-    // Holy Strike (HolyStrikeArt, spec 106): the strike's trails along the swing, drawn from the update its hit lands
-    // (started as Double Strike's); at a new armament's summon the refresh file's burst at its feet (SUMMON) and
-    // holy_mace.ao's `fadein` burst on it (ARMAMENT), and when its fade begins holy_mace.ao's `fadeout` burst on it;
-    // the armament's plays follow it until it is gone (updateArmamentPlays). The moments reached (counted whether or
-    // not a part has anything to play), the plays started, the newest of each.
-    private final HolyStrikeArt holyArt = HolyStrikeArt.get();
-    private final List<ParticlePlayer.Play> holyPlays = new ArrayList<>();
-    private final List<ArmamentPlay> armamentPlays = new ArrayList<>();
+    final List<ParticlePlayer.Play> splashPlays = new ArrayList<>();
+    final List<ParticlePlayer.Play> holyPlays = new ArrayList<>();
+    final List<ArmamentPlay> armamentPlays = new ArrayList<>();
     // An armament's play whose armament is gone lives out its particles here.
-    private final List<ParticlePlayer.Play> armamentPlaysFading = new ArrayList<>();
-    private ParticlePlayer.Play lastHolyStrike;
-    private ParticlePlayer.Play lastSummon;
-    private ParticlePlayer.Play lastArmamentPlay;
-    private ParticlePlayer.Play lastFadeOutPlay;
-    private int holyHitMoments;
-    private int summonMoments;
-    private int fadeOutMoments;
-    private int holyStrikesStarted;
-    private int summonsStarted;
-    private int armamentPlaysStarted;
-    private int fadeOutPlaysStarted;
+    final List<ParticlePlayer.Play> armamentPlaysFading = new ArrayList<>();
 
     // An armament's play: its `fadein` burst (which notes when the armament's fade began), or its `fadeout` one.
-    private static final class ArmamentPlay {
+    static final class ArmamentPlay {
         private final HolyArmament armament;
-        private final ParticlePlayer.Play play;
+        public final ParticlePlayer.Play play;
         private final boolean fadeOut;
-        private boolean fadeSeen;
+        public boolean fadeSeen;
 
         ArmamentPlay(HolyArmament armament, ParticlePlayer.Play play, boolean fadeOut) {
             this.armament = armament;
@@ -1022,424 +597,12 @@ public class SkillEffects {
             return fadeOut;
         }
     }
-
-    // The strike's hit: its trails swept along the swing that just ended, from the player's feet (`fromX`, `fromY`)
-    // to the struck monster's (`feetX`, `feetY`) over `swingSeconds` (HolyStrikeArt.start).
-    public ParticlePlayer.Play addHolyStrikeHit(double fromX, double fromY, double feetX, double feetY, double angle,
-                                                double swingSeconds) {
-        holyHitMoments++;
-        if (!holyArt.plays(HolyStrikeArt.STRIKE)) {
-            return null;
-        }
-        lastHolyStrike = holyArt.startStrike(fromX, fromY, feetX, feetY, angle, swingSeconds, nextPlaySeed());
-        holyPlays.add(lastHolyStrike);
-        holyStrikesStarted++;
-        return lastHolyStrike;
-    }
-
-    // A new armament: the refresh file's burst at its feet, and holy_mace.ao's fade-in burst on it.
-    public void addArmamentSummon(HolyArmament armament) {
-        summonMoments++;
-        if (holyArt.plays(HolyStrikeArt.SUMMON)) {
-            lastSummon = holyArt.start(HolyStrikeArt.SUMMON, armament.getFeetX(), armament.getFeetY(), 0,
-                    nextPlaySeed());
-            holyPlays.add(lastSummon);
-            summonsStarted++;
-        }
-        if (holyArt.plays(HolyStrikeArt.ARMAMENT)) {
-            lastArmamentPlay = holyArt.start(HolyStrikeArt.ARMAMENT, armament.getFeetX(), armament.getFeetY(), 0,
-                    nextPlaySeed());
-            armamentPlays.add(new ArmamentPlay(armament, lastArmamentPlay, false));
-            armamentPlaysStarted++;
-        }
-    }
-
-    // Each armament's plays follow it; on the update its fade begins (its end age set) holy_mace.ao's fade-out burst
-    // starts on it; once it is gone its plays stop and their particles live out their life. Called by ZoneScene once
-    // an update after the armaments have moved (not in update(), which runs before).
-    public void updateArmamentPlays() {
-        for (int i = armamentPlays.size() - 1; i >= 0; i--) {
-            ArmamentPlay each = armamentPlays.get(i);
-            HolyArmament armament = each.armament();
-            if (!each.fadeOut() && !armament.isActive() && !each.fadeSeen) {
-                // Its fade began (on this update: this runs every update after the armaments have moved).
-                each.fadeSeen = true;
-                fadeOutMoments++;
-                if (holyArt.plays(HolyStrikeArt.ARMAMENT)) {
-                    lastFadeOutPlay = holyArt.start(HolyStrikeArt.ARMAMENT, armament.getFeetX(), armament.getFeetY(),
-                            0, nextPlaySeed());
-                    lastFadeOutPlay.update();
-                    armamentPlays.add(new ArmamentPlay(armament, lastFadeOutPlay, true));
-                    fadeOutPlaysStarted++;
-                }
-            }
-            each.play().moveTo(armament.getFeetX(), armament.getFeetY());
-            if (armament.isGone()) {
-                // No longer following it; its emitters run out as the file gives them (SkillEffects.update).
-                armamentPlays.remove(i);
-                armamentPlaysFading.add(each.play());
-                continue;
-            }
-            each.play().update();
-        }
-    }
-
-
-    // The area is left: the armaments go with it (ZoneScene.unload), so do their plays.
-    public void clearArmamentPlays() {
-        armamentPlays.clear();
-        armamentPlaysFading.clear();
-    }
-
-    // Test hooks: holy_mace.ao's fade-out moments reached and plays started, the newest.
-    public int getFadeOutMoments() {
-        return fadeOutMoments;
-    }
-
-    public int getFadeOutPlaysStarted() {
-        return fadeOutPlaysStarted;
-    }
-
-    public ParticlePlayer.Play getLastFadeOutPlay() {
-        return lastFadeOutPlay;
-    }
-
-    // Test hooks: the strike and summon plays going on, the armaments' plays (standing and fading), their live
-    // particles, the newest of each, the moments reached and the plays started, the art.
-    public List<ParticlePlayer.Play> getHolyPlays() {
-        return holyPlays;
-    }
-
-    public List<ParticlePlayer.Play> getArmamentPlays() {
-        List<ParticlePlayer.Play> plays = new ArrayList<>();
-        for (ArmamentPlay each : armamentPlays) {
-            plays.add(each.play());
-        }
-        plays.addAll(armamentPlaysFading);
-        return plays;
-    }
-
-    public int countHolyParticles() {
-        int count = countParticles(holyPlays) + countParticles(armamentPlaysFading);
-        for (ArmamentPlay each : armamentPlays) {
-            count += each.play().countParticles();
-        }
-        return count;
-    }
-
-    public ParticlePlayer.Play getLastHolyStrike() {
-        return lastHolyStrike;
-    }
-
-    public ParticlePlayer.Play getLastSummon() {
-        return lastSummon;
-    }
-
-    public ParticlePlayer.Play getLastArmamentPlay() {
-        return lastArmamentPlay;
-    }
-
-    public int getHolyHitMoments() {
-        return holyHitMoments;
-    }
-
-    public int getSummonMoments() {
-        return summonMoments;
-    }
-
-    public int getHolyStrikesStarted() {
-        return holyStrikesStarted;
-    }
-
-    public int getSummonsStarted() {
-        return summonsStarted;
-    }
-
-    public int getArmamentPlaysStarted() {
-        return armamentPlaysStarted;
-    }
-
-    public HolyStrikeArt getHolyArt() {
-        return holyArt;
-    }
-
-    // Prismatic Burst (PrismaticBurstArt, spec 107): the chosen element's burst at the hit monster's feet, started on
-    // the update ZoneScene.triggerPrismaticBurst places it and updated by ZoneScene after the bursts of that update are
-    // placed (updateBurstPlays), so the first frame shows its first particles. The plays going on, the newest, how many
-    // bursts asked for one and how many plays were started.
-    private final PrismaticBurstArt burstArt = PrismaticBurstArt.get();
-    private final List<ParticlePlayer.Play> burstPlays = new ArrayList<>();
-    private ParticlePlayer.Play lastBurstPlay;
-    private int burstMoments;
-    private int burstPlaysStarted;
-
-    public ParticlePlayer.Play addPrismaticBurst(PrismaticBurst.Element element, double feetX, double feetY) {
-        burstMoments++;
-        if (!burstArt.plays(element)) {
-            return null;
-        }
-        lastBurstPlay = burstArt.start(element, feetX, feetY, nextPlaySeed());
-        burstPlays.add(lastBurstPlay);
-        burstPlaysStarted++;
-        return lastBurstPlay;
-    }
-
-    public void updateBurstPlays() {
-        updatePlays(burstPlays);
-    }
-
-    // The area is left: its bursts' effects go with it.
-    public void clearBurstPlays() {
-        burstPlays.clear();
-    }
-
-    // Test hooks: the plays going on, their live particles, the newest, the bursts and plays counted, the art.
-    public List<ParticlePlayer.Play> getBurstPlays() {
-        return burstPlays;
-    }
-
-    public int countBurstParticles() {
-        return countParticles(burstPlays);
-    }
-
-    public ParticlePlayer.Play getLastBurstPlay() {
-        return lastBurstPlay;
-    }
-
-    public int getBurstMoments() {
-        return burstMoments;
-    }
-
-    public int getBurstPlaysStarted() {
-        return burstPlaysStarted;
-    }
-
-    public PrismaticBurstArt getBurstArt() {
-        return burstArt;
-    }
-
-    // Spectral Throw (SpectralThrowArt, spec 112): one flight play per thrown weapon, started on the update the weapon
-    // leaves the hand (ZoneScene.throwWeapons) and moved to its ground point every update, out and back
-    // (updateThrowPlays), its particles born at the weapon's height; on the update the weapon vanishes at the player it
-    // stops emitting and its particles live out their life (throwFading). An impact play at a monster's feet on each
-    // hit that lands (ZoneScene.throwHit). Each weapon's play is its own: the plays share nothing. The plays started
-    // and the newest of each, for the scenarios.
-    private record ThrowPlay(SpectralThrow thrown, ParticlePlayer.Play play) {
-    }
-
-    private final SpectralThrowArt throwArt = SpectralThrowArt.get();
-    private final List<ThrowPlay> throwFlights = new ArrayList<>();
-    private final List<ParticlePlayer.Play> throwFading = new ArrayList<>();
-    private final List<ParticlePlayer.Play> throwImpacts = new ArrayList<>();
-    private ParticlePlayer.Play lastThrowFlight;
-    private ParticlePlayer.Play lastThrowImpact;
-    private int throwFlightsStarted;
-    private int throwImpactsStarted;
-
-    public ParticlePlayer.Play addThrowFlight(SpectralThrow thrown) {
-        if (!throwArt.plays(SpectralThrowArt.FLIGHT)) {
-            return null;
-        }
-        lastThrowFlight = throwArt.start(SpectralThrowArt.FLIGHT, thrown.getX(), thrown.getY(), thrown.getHeading(),
-                nextPlaySeed());
-        lastThrowFlight.setLift(thrown.getLift());
-        throwFlights.add(new ThrowPlay(thrown, lastThrowFlight));
-        throwFlightsStarted++;
-        return lastThrowFlight;
-    }
-
-    // At the feet of the monster hit, along the way the weapon flies.
-    public ParticlePlayer.Play addThrowImpact(double feetX, double feetY, double angle) {
-        if (!throwArt.plays(SpectralThrowArt.IMPACT)) {
-            return null;
-        }
-        lastThrowImpact = throwArt.start(SpectralThrowArt.IMPACT, feetX, feetY, angle, nextPlaySeed());
-        throwImpacts.add(lastThrowImpact);
-        throwImpactsStarted++;
-        return lastThrowImpact;
-    }
-
-    // After the weapons have flown this update: each flight follows its weapon's ground point; a weapon gone (back at
-    // the player, or no longer among `inFlight`: taken away without returning, as on the player's death) stops its
-    // play's emitters on this update, and its particles live out their life.
-    public void updateThrowPlays(List<SpectralThrow> inFlight) {
-        for (int i = throwFlights.size() - 1; i >= 0; i--) {
-            ThrowPlay each = throwFlights.get(i);
-            each.play().moveTo(each.thrown().getX(), each.thrown().getY());
-            if (each.thrown().isOver() || !inFlight.contains(each.thrown())) {
-                each.play().stop();
-                throwFlights.remove(i);
-                throwFading.add(each.play());
-                continue;
-            }
-            each.play().update();
-        }
-        updatePlays(throwFading);
-        updatePlays(throwImpacts);
-    }
-
-    // Every weapon in the air vanished at once (the player died): their flights stop emitting now and their particles
-    // live out their life where they are.
-    public void endThrowFlights() {
-        for (ThrowPlay each : throwFlights) {
-            each.play().stop();
-            throwFading.add(each.play());
-        }
-        throwFlights.clear();
-    }
-
-    // The area is left: the throws' effects go with it.
-    public void clearThrowPlays() {
-        throwFlights.clear();
-        throwFading.clear();
-        throwImpacts.clear();
-    }
-
-    // Test hooks: the flights of the weapons in the air (in the order thrown), the plays living out their particles,
-    // the impacts, the live particles of all, the newest of each, the plays started, the art.
-    public List<ParticlePlayer.Play> getThrowFlights() {
-        List<ParticlePlayer.Play> plays = new ArrayList<>();
-        for (ThrowPlay each : throwFlights) {
-            plays.add(each.play());
-        }
-        return plays;
-    }
-
-    public List<ParticlePlayer.Play> getThrowFading() {
-        return throwFading;
-    }
-
-    public List<ParticlePlayer.Play> getThrowImpacts() {
-        return throwImpacts;
-    }
-
-    public int countThrowParticles() {
-        int count = countParticles(throwFading) + countParticles(throwImpacts);
-        for (ThrowPlay each : throwFlights) {
-            count += each.play().countParticles();
-        }
-        return count;
-    }
-
-    public ParticlePlayer.Play getLastThrowFlight() {
-        return lastThrowFlight;
-    }
-
-    public ParticlePlayer.Play getLastThrowImpact() {
-        return lastThrowImpact;
-    }
-
-    public int getThrowFlightsStarted() {
-        return throwFlightsStarted;
-    }
-
-    public int getThrowImpactsStarted() {
-        return throwImpactsStarted;
-    }
-
-    public SpectralThrowArt getThrowArt() {
-        return throwArt;
-    }
-
-    // Hallowing Flame (HallowingFlameArt, spec 108): one play per flamed monster, started on the update the flame is
-    // inflicted (ZoneScene.afterStrikeHit), following its feet while the flame lasts (updateHallowingFlames); once the
-    // flame is gone (its time over, used up by a hit, the monster dead or no longer in the zone) the play stops emitting
-    // and its particles live out their life. A hit renewing the flame starts no second play. The moments reached
-    // (counted whether or not the effect is shown), the plays started, the renewals, the newest play.
-    private final HallowingFlameArt hallowArt = HallowingFlameArt.get();
-    private final List<HallowPlay> hallowPlays = new ArrayList<>();
-    private final List<ParticlePlayer.Play> hallowPlaysFading = new ArrayList<>();
-    private ParticlePlayer.Play lastHallowPlay;
-    private int hallowMoments;
-    private int hallowPlaysStarted;
-    private int hallowRenewals;
+    final List<ParticlePlayer.Play> burstPlays = new ArrayList<>();
+    final List<HallowPlay> hallowPlays = new ArrayList<>();
+    final List<ParticlePlayer.Play> hallowPlaysFading = new ArrayList<>();
 
     // A flamed monster's play.
-    private record HallowPlay(Monster monster, ParticlePlayer.Play play) {
-    }
-
-    public ParticlePlayer.Play addHallowingFlame(Monster monster) {
-        hallowMoments++;
-        for (HallowPlay each : hallowPlays) {
-            if (each.monster() == monster) {
-                hallowRenewals++;
-                return each.play();
-            }
-        }
-        if (!hallowArt.plays()) {
-            return null;
-        }
-        lastHallowPlay = hallowArt.start(monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
-        hallowPlays.add(new HallowPlay(monster, lastHallowPlay));
-        hallowPlaysStarted++;
-        return lastHallowPlay;
-    }
-
-    // Each play follows its monster's feet; on the update its flame is gone it stops emitting. Called by ZoneScene once
-    // an update after the flames' time has run down (updateBleeding), with the zone's monsters.
-    public void updateHallowingFlames(List<Monster> inZone) {
-        for (int i = hallowPlays.size() - 1; i >= 0; i--) {
-            HallowPlay each = hallowPlays.get(i);
-            Monster monster = each.monster();
-            each.play().moveTo(monster.getFeetX(), monster.getFeetY());
-            if (monster.hasHallowingFlame() && inZone.contains(monster)) {
-                each.play().update();
-                continue;
-            }
-            each.play().stop();
-            each.play().update();
-            hallowPlays.remove(i);
-            hallowPlaysFading.add(each.play());
-        }
-    }
-
-    // The area is left: its monsters' flames go with it.
-    public void clearHallowingFlames() {
-        hallowPlays.clear();
-        hallowPlaysFading.clear();
-    }
-
-    // Test hooks: the plays (following and fading), their live particles, the newest, the counts, the art.
-    public List<ParticlePlayer.Play> getHallowPlays() {
-        List<ParticlePlayer.Play> plays = new ArrayList<>();
-        for (HallowPlay each : hallowPlays) {
-            plays.add(each.play());
-        }
-        plays.addAll(hallowPlaysFading);
-        return plays;
-    }
-
-    public int countHallowParticles() {
-        int count = countParticles(hallowPlaysFading);
-        for (HallowPlay each : hallowPlays) {
-            count += each.play().countParticles();
-        }
-        return count;
-    }
-
-    // The plays still following a flamed monster.
-    public int countHallowsFollowed() {
-        return hallowPlays.size();
-    }
-
-    public ParticlePlayer.Play getLastHallowPlay() {
-        return lastHallowPlay;
-    }
-
-    public int getHallowMoments() {
-        return hallowMoments;
-    }
-
-    public int getHallowPlaysStarted() {
-        return hallowPlaysStarted;
-    }
-
-    public int getHallowRenewals() {
-        return hallowRenewals;
-    }
-
-    public HallowingFlameArt getHallowArt() {
-        return hallowArt;
+    record HallowPlay(Monster monster, ParticlePlayer.Play play) {
     }
 
     // The bleeding and poisoned looks (AilmentArt, spec 109): one look per ailment per monster, started on the update the
@@ -1450,35 +613,23 @@ public class SkillEffects {
     // ignited monster: a stronger ignite replacing the burning one renews its time and starts no second play (counted).
     // Once the ailment is gone (its time over, the monster dead or no longer in the zone) the plays stop emitting and
     // their particles live out their life in ailmentFading.
-    private static final int BLEED_LOOK = 0;
-    private static final int POISON_LOOK = 1;
-    private static final int IGNITE_LOOK = 2;
-    private final AilmentArt ailmentArt = AilmentArt.get();
-    private final List<AilmentLook> ailmentLooks = new ArrayList<>();
-    private final List<ParticlePlayer.Play> ailmentFading = new ArrayList<>();
-    private AilmentLook lastBleedLook;
-    private AilmentLook lastPoisonLook;
-    private AilmentLook lastIgniteLook;
-    private int bleedLooksStarted;
-    private int poisonLooksStarted;
-    private int igniteLooksStarted;
-    private int bleedSwitches;
-    private int bleedsReplaced;
-    private int poisonStacksJoined;
-    private int ignitesReplaced;
+    static final int BLEED_LOOK = 0;
+    static final int POISON_LOOK = 1;
+    static final int IGNITE_LOOK = 2;
+    final List<ParticlePlayer.Play> ailmentFading = new ArrayList<>();
 
     // One ailment's look on a monster: which ailment (BLEED_LOOK, POISON_LOOK, IGNITE_LOOK), its posture (AilmentArt.
     // BLEED_STANDING, BLEED_WALKING, POISON, IGNITE), the steady play and the one-shot round playing (either null when
     // the posture has none), and the monster's bleeds taken, poison stacks added or ignites taken when last seen.
     public static final class AilmentLook {
-        private final Monster monster;
-        private final int ailment;
-        private int posture;
-        private ParticlePlayer.Play steady;
-        private ParticlePlayer.Play round;
-        private int seen;
+        public final Monster monster;
+        public final int ailment;
+        public int posture;
+        public ParticlePlayer.Play steady;
+        public ParticlePlayer.Play round;
+        public int seen;
 
-        private AilmentLook(Monster monster, int ailment) {
+        public AilmentLook(Monster monster, int ailment) {
             this.monster = monster;
             this.ailment = ailment;
         }
@@ -1508,244 +659,7 @@ public class SkillEffects {
         }
     }
 
-    // Starts the looks a monster's ailments lack (each given its first update). Called by updateAilments for every
-    // monster of the zone; a scenario hitting between the zone's updates calls it after its hit.
-    public void startAilments(Monster monster) {
-        if (monster.isBleeding() && findLook(monster, BLEED_LOOK) == null) {
-            int posture = monster.isMovingNow() ? AilmentArt.BLEED_WALKING : AilmentArt.BLEED_STANDING;
-            if (ailmentArt.plays(posture)) {
-                AilmentLook look = new AilmentLook(monster, BLEED_LOOK);
-                look.seen = monster.getBleedsTaken();
-                startPosture(look, posture);
-                updateLook(look);
-                ailmentLooks.add(look);
-                lastBleedLook = look;
-                bleedLooksStarted++;
-            }
-        }
-        if (monster.isPoisoned() && findLook(monster, POISON_LOOK) == null && ailmentArt.plays(AilmentArt.POISON)) {
-            AilmentLook look = new AilmentLook(monster, POISON_LOOK);
-            look.seen = monster.getPoisonStacksAdded();
-            startPosture(look, AilmentArt.POISON);
-            updateLook(look);
-            ailmentLooks.add(look);
-            lastPoisonLook = look;
-            poisonLooksStarted++;
-        }
-        if (monster.isIgnited() && findLook(monster, IGNITE_LOOK) == null && ailmentArt.plays(AilmentArt.IGNITE)) {
-            AilmentLook look = new AilmentLook(monster, IGNITE_LOOK);
-            look.seen = monster.getIgnitesTaken();
-            startPosture(look, AilmentArt.IGNITE);
-            updateLook(look);
-            ailmentLooks.add(look);
-            lastIgniteLook = look;
-            igniteLooksStarted++;
-        }
-    }
-
-    // Each look follows its monster's feet; a bleed's posture follows its moving; on the update the ailment is gone the
-    // look stops emitting. Called by ZoneScene once an update after the ailments have ticked (updateBleeding), with the
-    // zone's monsters.
-    public void updateAilments(List<Monster> inZone) {
-        updatePlays(ailmentFading);
-        for (int i = ailmentLooks.size() - 1; i >= 0; i--) {
-            AilmentLook look = ailmentLooks.get(i);
-            Monster monster = look.monster;
-            boolean ails = look.ailment == POISON_LOOK ? monster.isPoisoned()
-                    : look.ailment == IGNITE_LOOK ? monster.isIgnited() : monster.isBleeding();
-            boolean lasts = ails && inZone.contains(monster) && ailmentArt.plays(look.posture);
-            if (!lasts) {
-                stopLook(look);
-                ailmentLooks.remove(i);
-                continue;
-            }
-            if (look.ailment == POISON_LOOK) {
-                poisonStacksJoined += monster.getPoisonStacksAdded() - look.seen;
-                look.seen = monster.getPoisonStacksAdded();
-            } else if (look.ailment == IGNITE_LOOK) {
-                // A stronger ignite took the burning one's place: the same play goes on.
-                ignitesReplaced += monster.getIgnitesTaken() - look.seen;
-                look.seen = monster.getIgnitesTaken();
-            } else {
-                int posture = monster.isMovingNow() ? AilmentArt.BLEED_WALKING : AilmentArt.BLEED_STANDING;
-                if (monster.getBleedsTaken() != look.seen) {
-                    bleedsReplaced++;
-                    look.seen = monster.getBleedsTaken();
-                    stopLook(look);
-                    startPosture(look, posture);
-                } else if (posture != look.posture && ailmentArt.plays(posture)) {
-                    bleedSwitches++;
-                    stopLook(look);
-                    startPosture(look, posture);
-                }
-            }
-            // A one-shot part is played again once its round is over.
-            if (look.round != null && look.round.getAge() >= ailmentArt.getRoundUpdates(look.posture)) {
-                look.round.stop();
-                ailmentFading.add(look.round);
-                look.round = ailmentArt.startRound(look.posture, monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
-            }
-            updateLook(look);
-        }
-        for (int i = 0; i < inZone.size(); i++) {
-            startAilments(inZone.get(i));
-        }
-    }
-
-    private AilmentLook findLook(Monster monster, int ailment) {
-        for (AilmentLook look : ailmentLooks) {
-            if (look.monster == monster && look.ailment == ailment) {
-                return look;
-            }
-        }
-        return null;
-    }
-
-    private void startPosture(AilmentLook look, int posture) {
-        Monster monster = look.monster;
-        look.posture = posture;
-        look.steady = ailmentArt.startSteady(posture, monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
-        look.round = ailmentArt.startRound(posture, monster.getFeetX(), monster.getFeetY(), nextPlaySeed());
-    }
-
-    private static void updateLook(AilmentLook look) {
-        updateAt(look.steady, look.monster);
-        updateAt(look.round, look.monster);
-    }
-
-    private static void updateAt(ParticlePlayer.Play play, Monster monster) {
-        if (play != null) {
-            play.moveTo(monster.getFeetX(), monster.getFeetY());
-            play.update();
-        }
-    }
-
-    // The look's plays stop emitting (on this update) and live out their particles.
-    private void stopLook(AilmentLook look) {
-        if (look.steady != null) {
-            look.steady.stop();
-            look.steady.update();
-            ailmentFading.add(look.steady);
-        }
-        if (look.round != null) {
-            look.round.stop();
-            look.round.update();
-            ailmentFading.add(look.round);
-        }
-        look.steady = null;
-        look.round = null;
-    }
-
-    // The area is left: its monsters' ailments go with it.
-    public void clearAilments() {
-        ailmentLooks.clear();
-        ailmentFading.clear();
-    }
-
-    // All the looks in one batch of the canvas (the same pictures in the same order): the screen's rows are shared out
-    // to the cores once for the layer, not twice per play (spec 111 AC9: ten ignited monsters at once).
-    private void drawAilments(Canvas canvas, boolean onGround) {
-        canvas.beginBlended();
-        try {
-            for (AilmentLook look : ailmentLooks) {
-                if (look.steady != null) {
-                    look.steady.draw(canvas, onGround);
-                }
-                if (look.round != null) {
-                    look.round.draw(canvas, onGround);
-                }
-            }
-        } finally {
-            canvas.endBlended();
-        }
-    }
-
-    // Test hooks: the looks following a monster, every play (following and fading), their live particles, the newest
-    // looks, the counts, the art.
-    public List<AilmentLook> getAilmentLooks() {
-        return ailmentLooks;
-    }
-
-    public List<ParticlePlayer.Play> getAilmentPlays() {
-        List<ParticlePlayer.Play> plays = new ArrayList<>();
-        for (AilmentLook look : ailmentLooks) {
-            if (look.steady != null) {
-                plays.add(look.steady);
-            }
-            if (look.round != null) {
-                plays.add(look.round);
-            }
-        }
-        plays.addAll(ailmentFading);
-        return plays;
-    }
-
-    public int countAilmentParticles() {
-        return countParticles(getAilmentPlays());
-    }
-
-    public AilmentLook getLastBleedLook() {
-        return lastBleedLook;
-    }
-
-    public AilmentLook getLastPoisonLook() {
-        return lastPoisonLook;
-    }
-
-    public AilmentLook getLastIgniteLook() {
-        return lastIgniteLook;
-    }
-
-    public int getIgniteLooksStarted() {
-        return igniteLooksStarted;
-    }
-
-    public int getIgnitesReplaced() {
-        return ignitesReplaced;
-    }
-
-    // The live particles of the ignite's looks only (following and fading), for its own counts.
-    public int countIgniteParticles() {
-        int count = 0;
-        for (AilmentLook look : ailmentLooks) {
-            if (look.ailment == IGNITE_LOOK) {
-                count += look.steady == null ? 0 : look.steady.countParticles();
-                count += look.round == null ? 0 : look.round.countParticles();
-            }
-        }
-        for (ParticlePlayer.Play play : ailmentFading) {
-            ParticlePlayer.Phase part = play.getPhase();
-            boolean ignite = part == ailmentArt.getSteady(AilmentArt.IGNITE) || part == ailmentArt.getRounds(AilmentArt.IGNITE);
-            count += ignite ? play.countParticles() : 0;
-        }
-        return count;
-    }
-
-    public int getBleedLooksStarted() {
-        return bleedLooksStarted;
-    }
-
-    public int getPoisonLooksStarted() {
-        return poisonLooksStarted;
-    }
-
-    public int getBleedSwitches() {
-        return bleedSwitches;
-    }
-
-    public int getBleedsReplaced() {
-        return bleedsReplaced;
-    }
-
-    public int getPoisonStacksJoined() {
-        return poisonStacksJoined;
-    }
-
-    public AilmentArt getAilmentArt() {
-        return ailmentArt;
-    }
-
-    private static int countParticles(List<ParticlePlayer.Play> plays) {
+    static int countParticles(List<ParticlePlayer.Play> plays) {
         int count = 0;
         for (ParticlePlayer.Play play : plays) {
             count += play.countParticles();
@@ -1754,8 +668,8 @@ public class SkillEffects {
     }
 
     // The strikes' lists of plays that are drawn alike (made once: drawing makes no new list).
-    private final List<List<ParticlePlayer.Play>> strikePlays = List.of(doublePlays, viperPlays, viperOrbsFading,
-            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading, ailmentFading, throwFading, throwImpacts);
+    private final List<List<ParticlePlayer.Play>> strikePlays = List.of(strikeHits.doublePlays, strikeHits.viperPlays, strikeHits.viperOrbsFading,
+            holyPlays, armamentPlaysFading, burstPlays, hallowPlaysFading, ailmentFading, throwEffects.throwFading, throwEffects.throwImpacts);
 
     // Both strikes' plays drawn in one layer (flat ones under the creatures, the others over them).
     private void drawStrikePlays(Canvas canvas, boolean onGround) {
@@ -1764,7 +678,7 @@ public class SkillEffects {
                 play.draw(canvas, onGround);
             }
         }
-        for (ViperOrb orb : viperOrbs) {
+        for (StrikeHitEffects.ViperOrb orb : strikeHits.viperOrbs) {
             orb.play().draw(canvas, onGround);
         }
         for (ArmamentPlay each : armamentPlays) {
@@ -1773,11 +687,11 @@ public class SkillEffects {
         for (HallowPlay each : hallowPlays) {
             each.play().draw(canvas, onGround);
         }
-        for (ThrowPlay each : throwFlights) {
+        for (ThrowEffects.ThrowPlay each : throwEffects.throwFlights) {
             each.play().draw(canvas, onGround);
         }
         // The bleeding, poisoned and ignited looks (specs 109, 111).
-        drawAilments(canvas, onGround);
+        ailmentLooks.drawAilments(canvas, onGround);
     }
 
     // A warcry's old ring on the ground at the end of its cast: a faint disc of the skill's colour with a
@@ -1929,8 +843,8 @@ public class SkillEffects {
     private final List<Flash> flashes = new ArrayList<>();
     private final List<MagmaBall> balls = new ArrayList<>();
     private final List<Burst> bursts = new ArrayList<>();
-    private final List<Wave> waves = new ArrayList<>();
-    private final Random random = GameRandom.create("skill effects");
+    final List<Wave> waves = new ArrayList<>();
+    final Random random = GameRandom.create("skill effects");
     // Projectiles ended by rock, a cliff or the map's edge since the zone began.
     private int stoppedByTerrain;
     // Where the last projectile to end was at that moment, or null.
@@ -2312,294 +1226,6 @@ public class SkillEffects {
         return at;
     }
 
-    // Once an update, after the player and the monsters (ZoneScene.update): a buff gained this update starts its
-    // play, one that ended stops it, a hit taken while Fortified starts the hit flash; then every buff play takes
-    // its update (a new one its first, so the next frame shows its first particles). The look only: it reads the
-    // player and changes nothing of it.
-    public void updateBuffEffects(Player player) {
-        double x = player.getFeetX();
-        double y = player.getFeetY();
-        // Steelskin: a guard is its own Buff, so a new guard is a new play.
-        Buff guard = player.getGuardBuff();
-        if (guard != null && !player.getBuffs().contains(guard)) {
-            guard = null;
-        }
-        if (guard != guardSeen) {
-            if (guardPlay != null) {
-                guardPlay.stop();
-                guardPlay = null;
-            }
-            if (guard != null && steelskinArt.plays()) {
-                guardPlay = steelskinArt.startBuff(x, y, nextPlaySeed(), guard.getUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
-                guardPlays.add(guardPlay);
-                lastGuardPlay = guardPlay;
-                guardPlaysStarted++;
-            }
-            guardSeen = guard;
-        }
-        // Fortify: a renewal replaces the buff while it is up (spec 054), so only being up or not counts.
-        boolean fortified = player.isFortified();
-        if (fortified != fortifiedSeen) {
-            if (fortifyPlay != null) {
-                fortifyPlay.stop();
-                fortifyPlay = null;
-            }
-            if (fortified && fortifyArt.plays()) {
-                fortifyPlay = fortifyArt.startBuff(x, y, nextPlaySeed(),
-                        player.getFortifyBuff().getUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
-                fortifyPlays.add(fortifyPlay);
-                lastFortifyPlay = fortifyPlay;
-                fortifyPlaysStarted++;
-            }
-            fortifiedSeen = fortified;
-        }
-        // Arcane Surge: a renewal keeps its Buff, so only a buff gained anew (or gone) changes the play.
-        Buff surge = player.getArcaneSurgeBuff();
-        if (surge != arcaneSurgeSeen) {
-            if (arcaneSurgePlay != null) {
-                arcaneSurgePlay.stop();
-                arcaneSurgePlay = null;
-            }
-            if (surge != null && arcaneSurgeArt.plays()) {
-                arcaneSurgePlay = arcaneSurgeArt.startBuff(x, y, nextPlaySeed(),
-                        surge.getUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
-                arcaneSurgePlays.add(arcaneSurgePlay);
-                lastArcaneSurgePlay = arcaneSurgePlay;
-                arcaneSurgePlaysStarted++;
-            }
-            arcaneSurgeSeen = surge;
-        }
-        // The hits taken while Fortified since last update (counted from the first look, not from the game's start).
-        int hits = player.getFortifiedHits();
-        if (fortifiedHitsSeen >= 0 && fortifyArt.playsHit()) {
-            for (int i = fortifiedHitsSeen; i < hits; i++) {
-                lastFortifyHit = fortifyArt.startHit(x, y, nextPlaySeed());
-                fortifyHitPlays.add(lastFortifyHit);
-            }
-        }
-        fortifiedHitsSeen = hits;
-        if (guardPlay != null) {
-            guardPlay.moveTo(x, y);
-        }
-        if (fortifyPlay != null) {
-            fortifyPlay.moveTo(x, y);
-        }
-        if (arcaneSurgePlay != null) {
-            arcaneSurgePlay.moveTo(x, y);
-        }
-        for (ParticlePlayer.Play play : fortifyHitPlays) {
-            play.moveTo(x, y);
-        }
-        updateAuraEffects(player, x, y);
-        updateBuffPlays(guardPlays);
-        updateBuffPlays(fortifyPlays);
-        updateBuffPlays(arcaneSurgePlays);
-        updateBuffPlays(auraPlays);
-        updatePlays(fortifyHitPlays);
-    }
-
-    // Vitality: an aura gone off stops its plays, one gone on starts them; then they move to the feet.
-    private void updateAuraEffects(Player player, double x, double y) {
-        for (Item gem : new ArrayList<>(auraOn.keySet())) {
-            if (!player.isAuraOn(gem)) {
-                for (ParticlePlayer.Play play : auraOn.remove(gem)) {
-                    play.stop();
-                }
-                System.out.println("Aura effect: " + gem.getBase().getGem().getDisplayName()
-                        + " stopped (the aura went off), live plays " + countLiveAuraPlays());
-            }
-        }
-        for (Item gem : player.getAurasOn()) {
-            if (auraOn.containsKey(gem) || gem.getBase().getGem() != GemType.VITALITY || !vitalityArt.plays()) {
-                continue;
-            }
-            List<ParticlePlayer.Play> plays = vitalityArt.startAura(x, y, nextPlaySeed());
-            auraOn.put(gem, plays);
-            auraPlays.addAll(plays);
-            auraPlaysStarted++;
-            System.out.println("Aura effect: " + gem.getBase().getGem().getDisplayName() + " started ("
-                    + (auraSeenOnce ? "the aura went on" : "the aura was already on at this zone's first update")
-                    + "), live plays " + countLiveAuraPlays());
-        }
-        auraSeenOnce = true;
-        for (List<ParticlePlayer.Play> plays : auraOn.values()) {
-            for (ParticlePlayer.Play play : plays) {
-                play.moveTo(x, y);
-            }
-        }
-    }
-
-    public BuffArt vitalityArt() {
-        return vitalityArt;
-    }
-
-    // Test hooks: the auras whose effect plays now (one per aura on), the plays started, the frames drawGround drew
-    // the aura's models in.
-    public int countLiveAuraPlays() {
-        return auraOn.size();
-    }
-
-    public int countAuraPlaysStarted() {
-        return auraPlaysStarted;
-    }
-
-    public int getAuraModelDraws() {
-        return auraModelDraws;
-    }
-
-    public int countAuraParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : auraPlays) {
-            count += play.countParticles();
-        }
-        return count;
-    }
-
-    // The plays of the aura on (empty while off), and all aura plays still going (also those finishing).
-    public List<ParticlePlayer.Play> getLiveAuraPlays() {
-        List<ParticlePlayer.Play> live = new ArrayList<>();
-        for (List<ParticlePlayer.Play> plays : auraOn.values()) {
-            live.addAll(plays);
-        }
-        return live;
-    }
-
-    public List<ParticlePlayer.Play> getAuraPlays() {
-        return auraPlays;
-    }
-
-    // A buff play stays while its buff is up (not stopped), even with nothing alive (an emitter played once at the
-    // start, or none drawable); once stopped, until its last particle is gone.
-    private static void updateBuffPlays(List<ParticlePlayer.Play> plays) {
-        for (int i = plays.size() - 1; i >= 0; i--) {
-            ParticlePlayer.Play play = plays.get(i);
-            play.update();
-            if (play.isStopped() && play.isOver()) {
-                plays.remove(i);
-            }
-        }
-    }
-
-    public BuffArt steelskinArt() {
-        return steelskinArt;
-    }
-
-    public BuffArt fortifyArt() {
-        return fortifyArt;
-    }
-
-    // Test hooks: the newest play of each (kept after it ends); the buff plays whose buff is up now; all the plays
-    // going on (also those finishing); the plays started; live particles; where each is drawn now.
-    public ParticlePlayer.Play getLastGuardPlay() {
-        return lastGuardPlay;
-    }
-
-    public ParticlePlayer.Play getLastFortifyPlay() {
-        return lastFortifyPlay;
-    }
-
-    public ParticlePlayer.Play getLastFortifyHit() {
-        return lastFortifyHit;
-    }
-
-    public int countLiveBuffPlays(String skill) {
-        int count = 0;
-        for (ParticlePlayer.Play play : skill.equals(BuffArt.STEELSKIN) ? guardPlays : fortifyPlays) {
-            count += play.isStopped() ? 0 : 1;
-        }
-        return count;
-    }
-
-    public int countBuffPlays() {
-        int count = 0;
-        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
-            count += plays.size();
-        }
-        return count;
-    }
-
-    public int countBuffPlaysStarted(String skill) {
-        return skill.equals(BuffArt.STEELSKIN) ? guardPlaysStarted : fortifyPlaysStarted;
-    }
-
-    public BuffArt arcaneSurgeArt() {
-        return arcaneSurgeArt;
-    }
-
-    // Test hooks for Arcane Surge (spec 110): its newest play (kept after it ends), the plays started, its plays
-    // still going (also one finishing), the plays whose buff is up now, its live particles.
-    public ParticlePlayer.Play getLastArcaneSurgePlay() {
-        return lastArcaneSurgePlay;
-    }
-
-    public int countArcaneSurgePlaysStarted() {
-        return arcaneSurgePlaysStarted;
-    }
-
-    // Frames drawGround drew the rune circle in (the real draw path), and whether it is drawn now (the buff up).
-    public int countArcaneSurgeModelDraws() {
-        return arcaneSurgeModelDraws;
-    }
-
-    public boolean drawsArcaneSurgeModel() {
-        return arcaneSurgePlay != null && !arcaneSurgeArt.getRigModels().isEmpty();
-    }
-
-    public List<ParticlePlayer.Play> getArcaneSurgePlays() {
-        return arcaneSurgePlays;
-    }
-
-    public int countLiveArcaneSurgePlays() {
-        int count = 0;
-        for (ParticlePlayer.Play play : arcaneSurgePlays) {
-            count += play.isStopped() ? 0 : 1;
-        }
-        return count;
-    }
-
-    public int countArcaneSurgeParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : arcaneSurgePlays) {
-            count += play.countParticles();
-        }
-        return count;
-    }
-
-    // Test hook: how many frames drawGround has drawn Fortify's model in (the real draw path, not a test probe).
-    private int fortifyModelDraws;
-
-    public int getFortifyModelDraws() {
-        return fortifyModelDraws;
-    }
-
-    public int countBuffParticles() {
-        int count = 0;
-        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
-            for (ParticlePlayer.Play play : plays) {
-                count += play.countParticles();
-            }
-        }
-        return count;
-    }
-
-    public List<double[]> buffPositions() {
-        List<double[]> at = new ArrayList<>();
-        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
-            for (ParticlePlayer.Play play : plays) {
-                at.addAll(play.positions());
-            }
-        }
-        return at;
-    }
-
-    private void drawBuffPlays(Canvas canvas, boolean onGround) {
-        for (List<ParticlePlayer.Play> plays : allBuffPlays) {
-            for (ParticlePlayer.Play play : plays) {
-                play.draw(canvas, onGround);
-            }
-        }
-    }
-
     public int countFlashes() {
         return flashes.size();
     }
@@ -2627,7 +1253,7 @@ public class SkillEffects {
 
     // Seeds 7919 apart (as DecoyTotemArt's): java.util.Random's first draws of neighbouring seeds are nearly equal,
     // which made the balls of a strike roll alike.
-    private long nextPlaySeed() {
+    long nextPlaySeed() {
         return 7919L * playSeed++;
     }
 
@@ -2659,118 +1285,6 @@ public class SkillEffects {
         }
         balls.addAll(thrown);
         return thrown;
-    }
-
-    // Shield Crush: three waves from (x, y) toward `angle`. The first hits at once (in this
-    // update, through updateWaves), the others WAVE_GAP_UPDATES apart. The swipe's effect starts
-    // here, at (x, y) facing `angle`; the use is released in ZoneScene.updateAttack, before this
-    // update's update(), which plays its first update.
-    public List<Wave> sendWaves(double x, double y, double angle, SkillStats stats) {
-        crushUses++;
-        if (crushArt.playsSwipe()) {
-            lastCrushSwipe = crushArt.start(ShieldCrushArt.SWIPE, x, y, angle, nextPlaySeed());
-            crushPlays.add(lastCrushSwipe);
-            crushSwipesStarted++;
-        }
-        List<Wave> sent = new ArrayList<>();
-        double scale = Math.sqrt(stats.areaMultiplier);
-        double extra = stats.extraRadiusUnits * Player.PIXELS_PER_UNIT;
-        for (int i = 0; i < WAVE_REACH.length; i++) {
-            sent.add(new Wave(i + 1, x, y, angle, WAVE_INNER[i] * scale, (WAVE_REACH[i] + extra) * scale,
-                    i * WAVE_GAP_UPDATES, stats));
-        }
-        waves.addAll(sent);
-        return sent;
-    }
-
-    // A wave whose time has come hurts each living monster in its band once (through
-    // hitMonster, which rolls the hit chance and says whether it hit). Waves never hurt the
-    // player. On the update it hits, the wave's effect starts where the skill was used, facing
-    // its angle (this runs after update(): the play takes its first update here, so the frame
-    // shows its first update); the wave leaves the list as it hits, its play stays in crushPlays.
-    public void updateWaves(List<Monster> monsters, SkillHit hitMonster) {
-        for (int i = waves.size() - 1; i >= 0; i--) {
-            Wave wave = waves.get(i);
-            if (wave.delay > 0) {
-                wave.delay--;
-                continue;
-            }
-            if (wave.delay == 0) {
-                wave.delay = -1;
-                for (Monster monster : monsters) {
-                    if (monster.isDead() || !wave.covers(monster.getFeetX(), monster.getFeetY())) {
-                        continue;
-                    }
-                    Damage hit = wave.stats.rollHit(random);
-                    if (hitMonster.hit(monster, hit, wave.stats)) {
-                        wave.hurt.add(monster);
-                        wave.hits.add(hit);
-                    }
-                }
-                if (crushArt.playsWave()) {
-                    wave.play = crushArt.start(ShieldCrushArt.WAVE, wave.x, wave.y, wave.angle, nextPlaySeed());
-                    // The wave's rig laid out to its band: the rig's reach at the wave's.
-                    wave.play.setPathScale(crushArt.pathScale(wave.reach));
-                    wave.play.update();
-                    crushPlays.add(wave.play);
-                    lastCrushWave = wave.play;
-                    crushWavesStarted++;
-                }
-                // Its gameplay is done: it leaves the list (its effect plays on in crushPlays).
-                waves.remove(i);
-            }
-        }
-    }
-
-    // Test hooks for Shield Crush's effect: uses (sendWaves calls), swipe and wave plays started, the newest of
-    // each (kept after it ends), the plays going on and their live particles, where each is drawn now (in birth
-    // order, oldest play first), the plays themselves, the art.
-    public int countCrushUses() {
-        return crushUses;
-    }
-
-    public int countCrushSwipesStarted() {
-        return crushSwipesStarted;
-    }
-
-    public int countCrushWavesStarted() {
-        return crushWavesStarted;
-    }
-
-    public ParticlePlayer.Play getLastCrushSwipe() {
-        return lastCrushSwipe;
-    }
-
-    public ParticlePlayer.Play getLastCrushWave() {
-        return lastCrushWave;
-    }
-
-    public int countCrushPlays() {
-        return crushPlays.size();
-    }
-
-    public int countCrushParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : crushPlays) {
-            count += play.countParticles();
-        }
-        return count;
-    }
-
-    public List<double[]> crushPositions() {
-        List<double[]> at = new ArrayList<>();
-        for (ParticlePlayer.Play play : crushPlays) {
-            at.addAll(play.positions());
-        }
-        return at;
-    }
-
-    public List<ParticlePlayer.Play> getCrushPlays() {
-        return crushPlays;
-    }
-
-    public ShieldCrushArt getCrushArt() {
-        return crushArt;
     }
 
     // Waves sent and not yet hit (a wave leaves the list on the update it hits).
@@ -2971,9 +1485,9 @@ public class SkillEffects {
         updatePlays(crushPlays);
         updatePlays(warcryPlays);
         updatePlays(splashPlays);
-        updatePlays(doublePlays);
-        updatePlays(viperPlays);
-        updatePlays(viperOrbsFading);
+        updatePlays(strikeHits.doublePlays);
+        updatePlays(strikeHits.viperPlays);
+        updatePlays(strikeHits.viperOrbsFading);
         updatePlays(holyPlays);
         updatePlays(armamentPlaysFading);
         updatePlays(hallowPlaysFading);
@@ -3066,7 +1580,7 @@ public class SkillEffects {
     }
 
     // Plays one update of each play; those over (no particle or trail point left, emitters done) leave.
-    private static void updatePlays(List<ParticlePlayer.Play> plays) {
+    static void updatePlays(List<ParticlePlayer.Play> plays) {
         for (int i = plays.size() - 1; i >= 0; i--) {
             plays.get(i).update();
             if (plays.get(i).isOver()) {
@@ -3247,10 +1761,10 @@ public class SkillEffects {
             }
         }
         // The buffs' and Fortify's hit camera-facing parts, over the creatures.
-        drawBuffPlays(canvas, false);
+        buffEffects.drawBuffPlays(canvas, false);
         // Arcane Surge's rune circle where it passes in front of the feet, over the creatures.
         if (arcaneSurgePlay != null) {
-            arcaneSurgeArt.drawFrontModels(canvas, arcaneSurgePlay.getX(), arcaneSurgePlay.getY(),
+            buffEffects.arcaneSurgeArt.drawFrontModels(canvas, arcaneSurgePlay.getX(), arcaneSurgePlay.getY(),
                     arcaneSurgePlay.getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
         }
         drawMarks(canvas);
@@ -3514,16 +2028,16 @@ public class SkillEffects {
         // The buffs' flat models (Fortify's star ring) while their buff is up, and the buffs' and Fortify's hit flat
         // (XYLock) parts, under the creatures.
         if (guardPlay != null) {
-            steelskinArt.drawModels(canvas, guardPlay.getX(), guardPlay.getY());
+            buffEffects.steelskinArt.drawModels(canvas, guardPlay.getX(), guardPlay.getY());
         }
         if (fortifyPlay != null) {
-            fortifyArt.drawModels(canvas, fortifyPlay.getX(), fortifyPlay.getY());
-            fortifyModelDraws++;
+            buffEffects.fortifyArt.drawModels(canvas, fortifyPlay.getX(), fortifyPlay.getY());
+            buffEffects.fortifyModelDraws++;
         }
         // Arcane Surge's rune circle while the buff is up: its part behind the feet (the part in front is drawn
         // over the creatures, in draw).
         if (arcaneSurgePlay != null) {
-            arcaneSurgeArt.drawModels(canvas, arcaneSurgePlay.getX(), arcaneSurgePlay.getY(),
+            buffEffects.arcaneSurgeArt.drawModels(canvas, arcaneSurgePlay.getX(), arcaneSurgePlay.getY(),
                     arcaneSurgePlay.getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
             arcaneSurgeModelDraws++;
         }
@@ -3531,12 +2045,12 @@ public class SkillEffects {
         // out).
         for (List<ParticlePlayer.Play> plays : auraOn.values()) {
             if (!plays.isEmpty()) {
-                vitalityArt.drawModels(canvas, plays.get(0).getX(), plays.get(0).getY(),
+                buffEffects.vitalityArt.drawModels(canvas, plays.get(0).getX(), plays.get(0).getY(),
                         plays.get(0).getAge() * ParticlePlayer.SECONDS_PER_UPDATE);
                 auraModelDraws++;
             }
         }
-        drawBuffPlays(canvas, true);
+        buffEffects.drawBuffPlays(canvas, true);
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
             float r = (float) b.radius();
@@ -3692,4 +2206,44 @@ public class SkillEffects {
         }
         return positions;
     }
+
+    public AilmentLooks getAilmentEffects() {
+        return ailmentLooks;
+    }
+
+    public FlamewoodEffects getFlamewood() {
+        return flamewood;
+    }
+
+    public StrikeHitEffects getStrikeHits() {
+        return strikeHits;
+    }
+
+    public HolyStrikeEffects getHolyStrike() {
+        return holyStrike;
+    }
+
+    public ThrowEffects getThrowEffects() {
+        return throwEffects;
+    }
+
+    public HallowEffects getHallow() {
+        return hallow;
+    }
+
+    public BuffEffects getBuffEffects() {
+        return buffEffects;
+    }
+
+    public CrushEffects getCrush() {
+        return crush;
+    }
+
+
+
+
+
+
+
+
 }

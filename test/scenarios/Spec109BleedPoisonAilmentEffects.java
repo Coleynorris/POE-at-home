@@ -81,7 +81,7 @@ public final class Spec109BleedPoisonAilmentEffects {
             zone.getCombat().hitOnce(monster, stats);
             zone.getCombat().forceBleedRolls(null);
             zone.getCombat().forcePoisonRolls(null);
-            zone.getEffects().startAilments(monster);
+            zone.getEffects().getAilmentEffects().startAilments(monster);
         }
 
         // The parts of the three postures that have a played emitter, and their names.
@@ -232,15 +232,15 @@ public final class Spec109BleedPoisonAilmentEffects {
             });
             then(1, () -> {
                 SkillEffects effects = zone().getEffects();
-                begin(thisRun, BLEED, effects.getBleedLooksStarted());
+                begin(thisRun, BLEED, effects.getAilmentEffects().getBleedLooksStarted());
                 ailingHit(walker, heavy(), true);
-                look = effects.getBleedLooksStarted() > startedBefore ? effects.getLastBleedLook() : null;
+                look = effects.getAilmentEffects().getBleedLooksStarted() > startedBefore ? effects.getAilmentEffects().getLastBleedLook() : null;
                 lookPlay = look == null ? null : look.getSteady();
                 runText.append(f("bleed %.4f/s standing; ", walker.getBleedBasePerSecond()));
                 note(f("run %d: the effect %s, seeds %d; Heavy Strike's hit with the bleed forced on the standing Drowned: "
                                 + "bleeding %b, %.4f per second, %.2f s left; bleed looks started %d; %s", thisRun,
                         AilmentArt.isShown() ? "on" : "off", SEED, walker.isBleeding(), walker.getBleedBasePerSecond(),
-                        walker.getBleedSecondsLeft(), effects.getBleedLooksStarted() - startedBefore, startText()));
+                        walker.getBleedSecondsLeft(), effects.getAilmentEffects().getBleedLooksStarted() - startedBefore, startText()));
                 if (thisRun == 1) {
                     shot("ailment_bleed_a", walker);
                 }
@@ -261,15 +261,15 @@ public final class Spec109BleedPoisonAilmentEffects {
             });
             then(1, () -> {
                 SkillEffects effects = zone().getEffects();
-                begin(thisRun, POISON, effects.getPoisonLooksStarted());
-                joinedBefore = effects.getPoisonStacksJoined();
+                begin(thisRun, POISON, effects.getAilmentEffects().getPoisonLooksStarted());
+                joinedBefore = effects.getAilmentEffects().getPoisonStacksJoined();
                 ailingHit(target, viper(), false);
-                look = effects.getPoisonLooksStarted() > startedBefore ? effects.getLastPoisonLook() : null;
+                look = effects.getAilmentEffects().getPoisonLooksStarted() > startedBefore ? effects.getAilmentEffects().getLastPoisonLook() : null;
                 lookPlay = look == null ? null : look.getSteady();
                 note(f("run %d: the effect %s; Viper Strike's hit with the poison forced on a standing Drowned: stacks %d, "
                                 + "%.4f per second, %.2f s left; poison looks started %d; %s", thisRun,
                         AilmentArt.isShown() ? "on" : "off", target.getPoisonStacks(), target.getPoisonDamagePerSecond(),
-                        target.getPoisonStackSecondsLeft(0), effects.getPoisonLooksStarted() - startedBefore, startText()));
+                        target.getPoisonStackSecondsLeft(0), effects.getAilmentEffects().getPoisonLooksStarted() - startedBefore, startText()));
                 if (thisRun == 1) {
                     shot("ailment_poison_a", target);
                 }
@@ -336,14 +336,14 @@ public final class Spec109BleedPoisonAilmentEffects {
             SkillEffects effects = zone().getEffects();
             if (since == 30) {
                 // AC6: a weaker bleed (half the running one) is refused and starts nothing.
-                int before = effects.getBleedLooksStarted();
-                int replacedBefore = effects.getBleedsReplaced();
+                int before = effects.getAilmentEffects().getBleedLooksStarted();
+                int replacedBefore = effects.getAilmentEffects().getBleedsReplaced();
                 boolean took = walker.bleed(walker.getBleedBasePerSecond() / 2);
-                effects.startAilments(walker);
+                effects.getAilmentEffects().startAilments(walker);
                 note(f("run %d AC6 a weaker bleed (half the running %.4f/s) given at +500 ms: took %b; bleed looks started "
                                 + "by it %d, replacements %d (0 plays = %b)", run, walker.getBleedBasePerSecond(), took,
-                        effects.getBleedLooksStarted() - before, effects.getBleedsReplaced() - replacedBefore,
-                        effects.getBleedLooksStarted() == before && effects.getBleedsReplaced() == replacedBefore));
+                        effects.getAilmentEffects().getBleedLooksStarted() - before, effects.getAilmentEffects().getBleedsReplaced() - replacedBefore,
+                        effects.getAilmentEffects().getBleedLooksStarted() == before && effects.getAilmentEffects().getBleedsReplaced() == replacedBefore));
             }
             if (since == WALK_AT) {
                 runText.append(f("standing: %.4f/s now, moving %b; ", walker.getBleedDamagePerSecond(),
@@ -361,7 +361,7 @@ public final class Spec109BleedPoisonAilmentEffects {
                 note(f("run %d AC7 switch 1: isMovingNow() turned true on tick +%d, the look took the walking posture on "
                                 + "tick +%d (within 1 update = %b); the standing play stopped emitting, the walking one "
                                 + "started (switches counted %d)", run, walkTick - startTick, ticks - startTick,
-                        ticks - walkTick <= 1, effects.getBleedSwitches()));
+                        ticks - walkTick <= 1, effects.getAilmentEffects().getBleedSwitches()));
             }
             if (walkTick >= 0 && ticks - walkTick == SECOND) {
                 runText.append(f("walking: %.4f/s, moving %b; ", walker.getBleedDamagePerSecond(), walker.isMovingNow()));
@@ -396,7 +396,7 @@ public final class Spec109BleedPoisonAilmentEffects {
                 switchToStand = ticks;
                 note(f("run %d AC7 switch 2: isMovingNow() turned false on tick +%d, the look took the standing posture on "
                                 + "tick +%d (within 1 update = %b); switches counted %d", run, stopTick - startTick,
-                        ticks - startTick, ticks - stopTick <= 1, effects.getBleedSwitches()));
+                        ticks - startTick, ticks - stopTick <= 1, effects.getAilmentEffects().getBleedSwitches()));
             }
             if (since == LIFE_AT) {
                 runText.append(f("the bleeding Drowned's life after 5 s %.4f; mana %.2f; ", walker.getLife(),
@@ -414,9 +414,9 @@ public final class Spec109BleedPoisonAilmentEffects {
                 runText.append(f("poison: %d stacks, %.4f/s; ", stacks, target.getPoisonDamagePerSecond()));
                 note(f("run %d AC6 1 s after the first stack: %d stacks (3 = %b), poison %.4f/s; poison looks started by "
                                 + "the three %d (1 = %b), stacks joined to it %d (no new play)", run, stacks, stacks == 3,
-                        target.getPoisonDamagePerSecond(), effects.getPoisonLooksStarted() - startedBefore,
-                        effects.getPoisonLooksStarted() - startedBefore == 1 || !AilmentArt.isShown(),
-                        effects.getPoisonStacksJoined() - joinedBefore));
+                        target.getPoisonDamagePerSecond(), effects.getAilmentEffects().getPoisonLooksStarted() - startedBefore,
+                        effects.getAilmentEffects().getPoisonLooksStarted() - startedBefore == 1 || !AilmentArt.isShown(),
+                        effects.getAilmentEffects().getPoisonStacksJoined() - joinedBefore));
                 if (run == 1) {
                     shot("ailment_poison_b", target);
                 }
@@ -435,11 +435,11 @@ public final class Spec109BleedPoisonAilmentEffects {
             if (endTick < 0 && !ails && since > 0) {
                 endTick = ticks;
                 boolean following = false;
-                for (SkillEffects.AilmentLook each : effects.getAilmentLooks()) {
+                for (SkillEffects.AilmentLook each : effects.getAilmentEffects().getAilmentLooks()) {
                     following |= each.getMonster() == target;
                 }
-                double longest = effects.getAilmentArt().longestLife(stage == BLEED ? AilmentArt.BLEED_WALKING : posture);
-                longest = Math.max(longest, effects.getAilmentArt().longestLife(posture));
+                double longest = effects.getAilmentEffects().getAilmentArt().longestLife(stage == BLEED ? AilmentArt.BLEED_WALKING : posture);
+                longest = Math.max(longest, effects.getAilmentEffects().getAilmentArt().longestLife(posture));
                 endShotAt = ticks + (int) Math.ceil(longest / DT - 1e-9) + 2;
                 String what = stage == BLEED ? "bleed" : "poison";
                 runText.append(f("%s time %.2f s; ", what, since / (double) SECOND));
@@ -455,8 +455,8 @@ public final class Spec109BleedPoisonAilmentEffects {
                 }
                 note(f("run %d AC3 %d updates after the %s ended (the longest life + 2 updates): live ailment particles %d, "
                                 + "plays alive %d (0 = %b)", run, ticks - endTick, stage == BLEED ? "bleed" : "poison",
-                        effects.countAilmentParticles(), effects.getAilmentPlays().size(),
-                        effects.countAilmentParticles() == 0));
+                        effects.getAilmentEffects().countAilmentParticles(), effects.getAilmentEffects().getAilmentPlays().size(),
+                        effects.getAilmentEffects().countAilmentParticles() == 0));
                 endShot = true;
             }
         }
@@ -467,7 +467,7 @@ public final class Spec109BleedPoisonAilmentEffects {
             }
             FrameCapture.request(name);
             SkillEffects effects = zone().getEffects();
-            int[] lit = litAround(effects.getAilmentPlays(), monster.getFeetX(), monster.getFeetY());
+            int[] lit = litAround(effects.getAilmentEffects().getAilmentPlays(), monster.getFeetX(), monster.getFeetY());
             // From the hit's own step `ticks` is not counted yet for this update: that shot is the start's update.
             int since = Math.max(0, ticks - startTick);
             note(f("AC5 %s: run %d, %d updates (%d ms) after the ailment started; bleeding %b (%.2f s left, moving %b), "
@@ -475,13 +475,13 @@ public final class Spec109BleedPoisonAilmentEffects {
                             + "ailment plays drawn alone round the Drowned's feet %d (farthest %d px); the bleed mark "
                             + "(Hud.drawBleedMark) and the floating numbers stay", name, run, since, since * 1000 / 60,
                     monster.isBleeding(), monster.getBleedSecondsLeft(),
-                    monster.isMovingNow(), monster.getPoisonStacks(), effects.getAilmentLooks().size(),
-                    effects.getAilmentPlays().size(), effects.countAilmentParticles(), lit[0], lit[1]));
+                    monster.isMovingNow(), monster.getPoisonStacks(), effects.getAilmentEffects().getAilmentLooks().size(),
+                    effects.getAilmentEffects().getAilmentPlays().size(), effects.getAilmentEffects().countAilmentParticles(), lit[0], lit[1]));
         }
 
         // AC1, AC2, AC3: the files, what is played and what not, and why; each played emitter; its timing headless.
         private void ailmentFileNotes() {
-            AilmentArt art = zone().getEffects().getAilmentArt();
+            AilmentArt art = zone().getEffects().getAilmentEffects().getAilmentArt();
             if (!art.getMissing().isEmpty()) {
                 note("AC1 not loaded: " + art.getMissing() + "  <-- WRONG");
             }
@@ -595,7 +595,7 @@ public final class Spec109BleedPoisonAilmentEffects {
         // Scope 4: each posture played headless at the Drowned's feet for 2 s: the largest extent of its lit pixels
         // against the Drowned's drawn height.
         private void ailmentSizeNotes() {
-            AilmentArt art = zone().getEffects().getAilmentArt();
+            AilmentArt art = zone().getEffects().getAilmentEffects().getAilmentArt();
             int height = target.getSprite(Creature.State.IDLE).getShownHeight();
             for (int p = 0; p < 3; p++) {
                 java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>();
@@ -666,10 +666,10 @@ public final class Spec109BleedPoisonAilmentEffects {
                 still.add(drowned);
             }
             for (int i = 0; i < 18; i++) {
-                effects.updateAilments(still);
+                effects.getAilmentEffects().updateAilments(still);
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getAilmentPlays()) {
+            for (ParticlePlayer.Play play : effects.getAilmentEffects().getAilmentPlays()) {
                 at.addAll(play.positions());
             }
             return at;
@@ -687,8 +687,8 @@ public final class Spec109BleedPoisonAilmentEffects {
                 SkillEffects effects = zone.getEffects();
                 ailingHit(doomed, heavy(), true);
                 ailingHit(doomed, viper(), false);
-                SkillEffects.AilmentLook bleed = effects.getLastBleedLook();
-                SkillEffects.AilmentLook poison = effects.getLastPoisonLook();
+                SkillEffects.AilmentLook bleed = effects.getAilmentEffects().getLastBleedLook();
+                SkillEffects.AilmentLook poison = effects.getAilmentEffects().getLastPoisonLook();
                 ParticlePlayer.Play bleedPlay = bleed.getMonster() == doomed ? bleed.getSteady() : null;
                 ParticlePlayer.Play poisonPlay = poison.getMonster() == doomed ? poison.getSteady() : null;
                 // Its life down to 1 (test set-up), so the next hit kills it.
@@ -698,17 +698,17 @@ public final class Spec109BleedPoisonAilmentEffects {
                 zone.getCombat().hitOnce(doomed, heavy());
                 zone.getCombat().forceBleedRolls(null);
                 // The zone's updateAilments of this tick has run: the stop it gives on the death's update.
-                effects.updateAilments(zone.getInstance().getMonsters());
+                effects.getAilmentEffects().updateAilments(zone.getInstance().getMonsters());
                 note(f("AC7 ends on death: a bleeding and poisoned Drowned (looks started: bleed %b, poison %b) killed by "
                                 + "a hit: dead = %b, bleeding %b, poisoned %b; its bleed play stopped emitting on that update "
                                 + "= %b, its poison play = %b; looks still following it %d", bleedPlay != null,
                         poisonPlay != null, doomed.isDead(), doomed.isBleeding(), doomed.isPoisoned(),
                         bleedPlay != null && bleedPlay.isStopped(), poisonPlay != null && poisonPlay.isStopped(),
-                        effects.getAilmentLooks().size()));
+                        effects.getAilmentEffects().getAilmentLooks().size()));
             });
             then(90, () -> note(f("AC6 after both ailments ended and their effect finished: live ailment particles %d, "
-                            + "plays %d (0 = %b)", zone().getEffects().countAilmentParticles(),
-                    zone().getEffects().getAilmentPlays().size(), zone().getEffects().countAilmentParticles() == 0)));
+                            + "plays %d (0 = %b)", zone().getEffects().getAilmentEffects().countAilmentParticles(),
+                    zone().getEffects().getAilmentEffects().getAilmentPlays().size(), zone().getEffects().getAilmentEffects().countAilmentParticles() == 0)));
         }
     }
 
@@ -786,7 +786,7 @@ public final class Spec109BleedPoisonAilmentEffects {
                     ailingHit(drowned, viper, false);
                 }
             }
-            AilmentArt art = zone.getEffects().getAilmentArt();
+            AilmentArt art = zone.getEffects().getAilmentEffects().getAilmentArt();
             StringBuilder bleedTerms = new StringBuilder();
             StringBuilder poisonTerms = new StringBuilder();
             double perBleed = playBound(art, AilmentArt.BLEED_STANDING, 5, bleedTerms);
@@ -796,7 +796,7 @@ public final class Spec109BleedPoisonAilmentEffects {
                             + "forced), five given three stacks by three Viper Strike hits (poison forced; the stacks' time "
                             + "set to %.0f s in that copy of the skill's numbers, test set-up so the poison lasts the run); "
                             + "bleeding %d, poisoned with 3 stacks %d; looks %d", LIFE, STACK_SECONDS, countBleeding(),
-                    countPoisoned(), zone.getEffects().getAilmentLooks().size()));
+                    countPoisoned(), zone.getEffects().getAilmentEffects().getAilmentLooks().size()));
             note(f("AC9 bound from the files: a bleed (standing) play %s = %.2f; a poison play %s = %.2f; x 5 each = "
                     + "%.1f; 1.5 x = %.1f", bleedTerms, perBleed, poisonTerms, perPoison, bound, 1.5 * bound));
         }
@@ -828,14 +828,14 @@ public final class Spec109BleedPoisonAilmentEffects {
                 ailAll();
                 lastMade = ParticlePlayer.getImagesMade();
             }
-            peak = Math.max(peak, effects.countAilmentParticles());
+            peak = Math.max(peak, effects.getAilmentEffects().countAilmentParticles());
             fewestAiling = Math.min(fewestAiling, countBleeding() + countPoisoned());
             if (update >= 150 && !shotTaken) {
                 shotTaken = true;
                 FrameCapture.request("ailment_effects_frame_time");
                 note(f("AC9 shot ailment_effects_frame_time: update %d, bleeding %d, poisoned %d, looks %d, live "
                                 + "particles %d", update, countBleeding(), countPoisoned(),
-                        effects.getAilmentLooks().size(), effects.countAilmentParticles()));
+                        effects.getAilmentEffects().getAilmentLooks().size(), effects.getAilmentEffects().countAilmentParticles()));
             }
         }
     }

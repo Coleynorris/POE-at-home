@@ -129,7 +129,7 @@ public final class Spec107PrismaticBurstEffects {
         // emitters of rate x (emitter_duration + lifetime), times the bursts alive at once, ceil(the longest lifetime
         // / the cooldown) + 1. {per burst, bursts at once, the longest lifetime s, the element's index}.
         protected double[] particleBound() {
-            PrismaticBurstArt art = zone().getEffects().getBurstArt();
+            PrismaticBurstArt art = zone().getEffects().getThrowEffects().getBurstArt();
             double largest = 0;
             int which = 0;
             double longest = 0;
@@ -209,8 +209,8 @@ public final class Spec107PrismaticBurstEffects {
                         + report[0].equals(report[1]));
                 SkillEffects effects = zone().getEffects();
                 note(f("AC6 after the last effect: live Prismatic Burst particles %d, plays %d (0 = %b)",
-                        effects.countBurstParticles(), effects.getBurstPlays().size(),
-                        effects.countBurstParticles() == 0 && effects.getBurstPlays().isEmpty()));
+                        effects.getThrowEffects().countBurstParticles(), effects.getThrowEffects().getBurstPlays().size(),
+                        effects.getThrowEffects().countBurstParticles() == 0 && effects.getThrowEffects().getBurstPlays().isEmpty()));
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
             });
         }
@@ -218,7 +218,7 @@ public final class Spec107PrismaticBurstEffects {
         // AC5, AC7: one throw at the Drowned with the burst forced to `element`; its shots and lit pixels (watch).
         private void elementRun(PrismaticBurst.Element element) {
             thenWhen(() -> zone().getCombat().getThrown().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
-                    && zone().getEffects().getBurstPlays().isEmpty(), 3, () -> aimAlong(angle, 600));
+                    && zone().getEffects().getThrowEffects().getBurstPlays().isEmpty(), 3, () -> aimAlong(angle, 600));
             then(1, () -> {
                 ZoneScene zone = zone();
                 PrismaticBurstArt.setShown(true);
@@ -232,7 +232,7 @@ public final class Spec107PrismaticBurstEffects {
                 burstsSeen = zone.getCombat().getLog().getBurstsTriggered();
                 hitTick = -1;
                 pressTick = ticks;
-                limit = (int) Math.ceil(zone.getEffects().getBurstArt().getPart(element).longestLife() / DT - 1e-9) + 2;
+                limit = (int) Math.ceil(zone.getEffects().getThrowEffects().getBurstArt().getPart(element).longestLife() / DT - 1e-9) + 2;
                 running = element;
                 note(f("run %s: the burst forced to %s, attack rolls forced to hit, seeds %d; the throw's key pressed "
                         + "toward the Drowned", element.getWord(), element.getWord(), SEED));
@@ -260,7 +260,7 @@ public final class Spec107PrismaticBurstEffects {
                 hitTick = ticks;
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
                 PlayerCombat.Burst burst = zone.getCombat().getLog().getLastBurst();
-                ParticlePlayer.Play play = effects.getLastBurstPlay();
+                ParticlePlayer.Play play = effects.getThrowEffects().getLastBurstPlay();
                 double apart = Math.hypot(play.getX() - target.getFeetX(), play.getY() - target.getFeetY());
                 note(f("AC7 run %s: the burst triggered on update +%d after the press (element %s, centred on the Drowned "
                                 + "= %b); its play started on this update = %b (it took %d update, live particles %d); "
@@ -280,12 +280,12 @@ public final class Spec107PrismaticBurstEffects {
                 }
             }
             if (since == limit) {
-                double[] lit = litAndHue(effects.getBurstPlays(), target.getFeetX(), target.getFeetY());
-                double longest = effects.getBurstArt().getPart(running).longestLife();
+                double[] lit = litAndHue(effects.getThrowEffects().getBurstPlays(), target.getFeetX(), target.getFeetY());
+                double longest = effects.getThrowEffects().getBurstArt().getPart(running).longestLife();
                 note(f("AC3 / AC5 run %s: %d updates after the start (the part's longest life %.3f s = %d updates, + 2): "
                                 + "lit pixels round the Drowned %.0f, live particles %d, plays %d (0 = %b)",
-                        running.getWord(), since, longest, limit - 2, lit[0], effects.countBurstParticles(),
-                        effects.getBurstPlays().size(), lit[0] == 0 && effects.countBurstParticles() == 0));
+                        running.getWord(), since, longest, limit - 2, lit[0], effects.getThrowEffects().countBurstParticles(),
+                        effects.getThrowEffects().getBurstPlays().size(), lit[0] == 0 && effects.getThrowEffects().countBurstParticles() == 0));
             }
         }
 
@@ -293,11 +293,11 @@ public final class Spec107PrismaticBurstEffects {
             String name = "prismatic_burst_effect_" + running.getWord() + SUFFIX[s];
             FrameCapture.request(name);
             SkillEffects effects = zone().getEffects();
-            double[] lit = litAndHue(effects.getBurstPlays(), target.getFeetX(), target.getFeetY());
+            double[] lit = litAndHue(effects.getThrowEffects().getBurstPlays(), target.getFeetX(), target.getFeetY());
             note(f("AC5 shot %s: %d updates (%d ms) after the burst started; plays %d, live particles %d; lit pixels of "
                             + "the effect drawn alone round the Drowned %.0f (> 0 = %b; farthest %.0f px); their mean "
                             + "colour (%.0f, %.0f, %.0f) on the grey probe, mean hue %.0f degrees (%s)", name, since,
-                    since * 1000 / 60, effects.getBurstPlays().size(), effects.countBurstParticles(), lit[0], lit[0] > 0,
+                    since * 1000 / 60, effects.getThrowEffects().getBurstPlays().size(), effects.getThrowEffects().countBurstParticles(), lit[0], lit[0] > 0,
                     lit[1], lit[3], lit[4], lit[5], lit[2], hueName(lit[0], lit[2])));
         }
 
@@ -309,7 +309,7 @@ public final class Spec107PrismaticBurstEffects {
             StringBuilder text = new StringBuilder();
             double[] first = new double[1];
             int[] mark = new int[2];
-            thenWhen(() -> zone().getCombat().getThrown().getThrownWeapons().isEmpty() && zone().getEffects().getBurstPlays().isEmpty(), 1, () -> {
+            thenWhen(() -> zone().getCombat().getThrown().getThrownWeapons().isEmpty() && zone().getEffects().getThrowEffects().getBurstPlays().isEmpty(), 1, () -> {
                 ZoneScene zone = zone();
                 PrismaticBurstArt.setShown(on);
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
@@ -329,7 +329,7 @@ public final class Spec107PrismaticBurstEffects {
             then(18, () -> {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
-                mark[0] = effects.getBurstPlaysStarted();
+                mark[0] = effects.getThrowEffects().getBurstPlaysStarted();
                 mark[1] = zone.getCombat().getLog().getBurstsTriggered();
                 double before = player().getMana();
                 zone.getCombat().getThrown().throwHitOnce(pair[0], socketedThrow());
@@ -339,9 +339,9 @@ public final class Spec107PrismaticBurstEffects {
                 text.append(f("first hit: bursts %d, element %s, rolled %s, life lost %s, monsters hit %d; mana %.3f -> "
                                 + "%.3f (no cost = %b)", zone.getCombat().getLog().getBurstsTriggered() - mark[1], burst.element().getWord(),
                         burst.rolled(), burst.lifeLost(), burst.hit().size(), before, after, before == after));
-                ParticlePlayer.Play play = effects.getBurstPlaysStarted() > mark[0] ? effects.getLastBurstPlay() : null;
+                ParticlePlayer.Play play = effects.getThrowEffects().getBurstPlaysStarted() > mark[0] ? effects.getThrowEffects().getLastBurstPlay() : null;
                 note(f("AC7 effect %s, first hit: plays started %d; %s", on ? "on" : "off",
-                        effects.getBurstPlaysStarted() - mark[0], play == null ? "no play (the effect off)"
+                        effects.getThrowEffects().getBurstPlaysStarted() - mark[0], play == null ? "no play (the effect off)"
                                 : f("centre (%.1f, %.1f), the Drowned's feet (%.1f, %.1f): %.2f px (within 2 = %b)",
                                 play.getX(), play.getY(), pair[0].getFeetX(), pair[0].getFeetY(),
                                 Math.hypot(play.getX() - pair[0].getFeetX(), play.getY() - pair[0].getFeetY()),
@@ -350,8 +350,8 @@ public final class Spec107PrismaticBurstEffects {
                     FrameCapture.request("prismatic_burst_effect_no_effect");
                     note(f("AC5 shot prismatic_burst_effect_no_effect: the burst (%s) just triggered with the effect "
                                     + "off: plays %d, live particles %d, lit pixels round the Drowned %.0f",
-                            burst.element().getWord(), effects.getBurstPlays().size(), effects.countBurstParticles(),
-                            litAndHue(effects.getBurstPlays(), pair[0].getFeetX(), pair[0].getFeetY())[0]));
+                            burst.element().getWord(), effects.getThrowEffects().getBurstPlays().size(), effects.getThrowEffects().countBurstParticles(),
+                            litAndHue(effects.getThrowEffects().getBurstPlays(), pair[0].getFeetX(), pair[0].getFeetY())[0]));
                 }
             });
             then(36, () -> {
@@ -366,21 +366,21 @@ public final class Spec107PrismaticBurstEffects {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
                 int before = zone.getCombat().getLog().getBurstsTriggered();
-                int plays = effects.getBurstPlaysStarted();
+                int plays = effects.getThrowEffects().getBurstPlaysStarted();
                 double millis = zone.getCombat().getZoneMillis() - first[0];
                 zone.getCombat().getThrown().throwHitOnce(pair[1], socketedThrow());
                 PlayerCombat.Burst burst = zone.getCombat().getLog().getLastBurst();
                 text.append(f("; a hit on the second Drowned %.0f ms after the first burst: bursts %d (one = %b), element "
                                 + "%s, rolled %s", millis, zone.getCombat().getLog().getBurstsTriggered() - before,
                         zone.getCombat().getLog().getBurstsTriggered() - before == 1, burst.element().getWord(), burst.rolled()));
-                ParticlePlayer.Play play = effects.getBurstPlaysStarted() > plays ? effects.getLastBurstPlay() : null;
+                ParticlePlayer.Play play = effects.getThrowEffects().getBurstPlaysStarted() > plays ? effects.getThrowEffects().getLastBurstPlay() : null;
                 int alive = 0;
-                for (ParticlePlayer.Play each : effects.getBurstPlays()) {
+                for (ParticlePlayer.Play each : effects.getThrowEffects().getBurstPlays()) {
                     alive += each.isOver() ? 0 : 1;
                 }
                 note(f("AC7 effect %s, the second Drowned's burst %.0f ms after the first: plays started %d; %s; plays "
                                 + "alive at once %d%s", on ? "on" : "off", millis,
-                        effects.getBurstPlaysStarted() - plays, play == null ? "no play (the effect off)"
+                        effects.getThrowEffects().getBurstPlaysStarted() - plays, play == null ? "no play (the effect off)"
                                 : f("its centre (%.1f, %.1f), that Drowned's feet (%.1f, %.1f): %.2f px (within 2 = %b)",
                                 play.getX(), play.getY(), pair[1].getFeetX(), pair[1].getFeetY(),
                                 Math.hypot(play.getX() - pair[1].getFeetX(), play.getY() - pair[1].getFeetY()),
@@ -393,20 +393,20 @@ public final class Spec107PrismaticBurstEffects {
                 zone.getCombat().forceAttackRolls(false);
                 zone.getCombat().getThrown().readyPrismaticBurst();
                 int before = zone.getCombat().getLog().getBurstsTriggered();
-                int plays = effects.getBurstPlaysStarted();
+                int plays = effects.getThrowEffects().getBurstPlaysStarted();
                 Damage missed = zone.getCombat().getThrown().throwHitOnce(pair[0], socketedThrow());
                 zone.getCombat().forceAttackRolls(null);
                 text.append(f("; a missed hit (rolls forced to miss): hit %s, bursts %d", missed,
                         zone.getCombat().getLog().getBurstsTriggered() - before));
                 note(f("AC6 effect %s, a missed hit: hit = %s, bursts %d, plays started %d (0 = %b)", on ? "on" : "off",
-                        missed, zone.getCombat().getLog().getBurstsTriggered() - before, effects.getBurstPlaysStarted() - plays,
-                        effects.getBurstPlaysStarted() == plays));
+                        missed, zone.getCombat().getLog().getBurstsTriggered() - before, effects.getThrowEffects().getBurstPlaysStarted() - plays,
+                        effects.getThrowEffects().getBurstPlaysStarted() == plays));
             });
-            thenWhen(() -> zone().getEffects().getBurstPlays().isEmpty(), 1, () -> {
+            thenWhen(() -> zone().getEffects().getThrowEffects().getBurstPlays().isEmpty(), 1, () -> {
                 text.append(f("; the Drowned's life now %.4f and %.4f", pair[0].getLife(), pair[1].getLife()));
                 report[on ? 0 : 1] = text.toString();
                 note(f("AC6 effect %s: all plays over: live particles %d (0 = %b)", on ? "on" : "off",
-                        zone().getEffects().countBurstParticles(), zone().getEffects().countBurstParticles() == 0));
+                        zone().getEffects().getThrowEffects().countBurstParticles(), zone().getEffects().getThrowEffects().countBurstParticles() == 0));
             });
         }
 
@@ -465,7 +465,7 @@ public final class Spec107PrismaticBurstEffects {
 
         // AC1, AC2, AC3: the file, what each element plays and what not, the rig, each played emitter, the timing.
         private void burstFileNotes() {
-            PrismaticBurstArt art = zone().getEffects().getBurstArt();
+            PrismaticBurstArt art = zone().getEffects().getThrowEffects().getBurstArt();
             ParticleFile file = art.getFile();
             String[] parts = new String[ELEMENTS.length];
             ParticlePlayer.Phase[] phases = new ParticlePlayer.Phase[ELEMENTS.length];
@@ -581,7 +581,7 @@ public final class Spec107PrismaticBurstEffects {
         // Scope 4: each element's play headless at the Drowned's feet, every second update until it ends: the
         // farthest lit pixel from the feet against the burst's radius.
         private void burstSizeNotes() {
-            PrismaticBurstArt art = zone().getEffects().getBurstArt();
+            PrismaticBurstArt art = zone().getEffects().getThrowEffects().getBurstArt();
             GemLevels.BurstRow row = GemLevels.burst(GemType.PRISMATIC_BURST, burstGem.getGemLevel());
             double radius = PrismaticBurst.radius(row);
             for (PrismaticBurst.Element element : ELEMENTS) {
@@ -628,12 +628,12 @@ public final class Spec107PrismaticBurstEffects {
         private java.util.List<double[]> headless(PrismaticBurst.Element element, long seed) {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
-            effects.addPrismaticBurst(element, target.getFeetX(), target.getFeetY());
+            effects.getThrowEffects().addPrismaticBurst(element, target.getFeetX(), target.getFeetY());
             for (int i = 0; i < 18; i++) {
-                effects.updateBurstPlays();
+                effects.getThrowEffects().updateBurstPlays();
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getBurstPlays()) {
+            for (ParticlePlayer.Play play : effects.getThrowEffects().getBurstPlays()) {
                 at.addAll(play.positions());
             }
             return at;
@@ -680,7 +680,7 @@ public final class Spec107PrismaticBurstEffects {
                 }
                 zone.getCombat().getThrown().resetThrowAndBurstLogs();
                 burstsBefore = zone.getCombat().getLog().getBurstsTriggered();
-                playsBefore = zone.getEffects().getBurstPlaysStarted();
+                playsBefore = zone.getEffects().getThrowEffects().getBurstPlaysStarted();
                 bound = particleBound();
                 note(f("AC9 setup: the Rusted Sword with Spectral Throw and Prismatic Burst Support (\"%s\"), five "
                                 + "standing Drowned (life %.0f) 250 px around her; the key held, the aim on the next "
@@ -709,7 +709,7 @@ public final class Spec107PrismaticBurstEffects {
                 note(frameTimeSummary("AC9 " + RUN + " updates, the Scion using Spectral Throw (" + zone.getCombat().getLog().getThrowsMade()
                         + " weapons thrown, " + zone.getCombat().getLog().getThrowHits().size() + " hit rolls, "
                         + (zone.getCombat().getLog().getBurstsTriggered() - burstsBefore) + " bursts, "
-                        + (effects.getBurstPlaysStarted() - playsBefore) + " burst plays started)", measured));
+                        + (effects.getThrowEffects().getBurstPlaysStarted() - playsBefore) + " burst plays started)", measured));
                 note(frameLimits("AC9", measured));
                 double limit = bound[0] * bound[1];
                 note(f("AC9 peak live Prismatic Burst particles %d (peak plays at once %d); the bound %.0f, 1.5 x = %.0f: "
@@ -730,8 +730,8 @@ public final class Spec107PrismaticBurstEffects {
             } else {
                 lastMade = ParticlePlayer.getImagesMade();
             }
-            peak = Math.max(peak, effects.countBurstParticles());
-            peakPlays = Math.max(peakPlays, effects.getBurstPlays().size());
+            peak = Math.max(peak, effects.getThrowEffects().countBurstParticles());
+            peakPlays = Math.max(peakPlays, effects.getThrowEffects().getBurstPlays().size());
             if (update % EVERY == 0) {
                 player().setManaForTesting(player().getMaximumMana());
                 aimAt(pack.get(aimed++ % pack.size()));
@@ -740,15 +740,15 @@ public final class Spec107PrismaticBurstEffects {
                 }
             }
             // A fresh burst (at most 10 updates old, so its sparks and smoke are still out); any live one near the end.
-            ParticlePlayer.Play newest = effects.getLastBurstPlay();
+            ParticlePlayer.Play newest = effects.getThrowEffects().getLastBurstPlay();
             boolean fresh = newest != null && !newest.isOver() && newest.getAge() <= 10;
-            if (update >= 150 && !shotTaken && effects.countBurstParticles() > 0 && (fresh || update >= 280)) {
+            if (update >= 150 && !shotTaken && effects.getThrowEffects().countBurstParticles() > 0 && (fresh || update >= 280)) {
                 shotTaken = true;
                 FrameCapture.request("prismatic_burst_effect_frame_time");
-                ParticlePlayer.Play play = effects.getLastBurstPlay();
+                ParticlePlayer.Play play = effects.getThrowEffects().getLastBurstPlay();
                 note(f("AC9 shot prismatic_burst_effect_frame_time: update %d, burst plays %d, live particles %d, the "
-                                + "newest play %d updates old at (%.0f, %.0f)", update, effects.getBurstPlays().size(),
-                        effects.countBurstParticles(), play.getAge(), play.getX(), play.getY()));
+                                + "newest play %d updates old at (%.0f, %.0f)", update, effects.getThrowEffects().getBurstPlays().size(),
+                        effects.getThrowEffects().countBurstParticles(), play.getAge(), play.getX(), play.getY()));
             }
         }
     }

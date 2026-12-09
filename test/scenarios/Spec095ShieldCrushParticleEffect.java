@@ -1,5 +1,6 @@
 package scenarios;
 
+import Exile.effects.CrushEffects;
 import Exile.actors.ActorSprite;
 import Exile.actors.Creature;
 import Exile.effects.EffectRig;
@@ -106,7 +107,7 @@ public final class Spec095ShieldCrushParticleEffect {
                                 + "rolls seeded with %d at the start of each run", shield.getName(), shield.getArmour(),
                         gemsOf(club), slotOf(GemType.SHIELD_CRUSH),
                         player.getSkillBar().getKeyName(slotOf(GemType.SHIELD_CRUSH)), standX, standY, LIFE, SEED));
-                ShieldCrushArt art = zone.getEffects().getCrushArt();
+                ShieldCrushArt art = zone.getEffects().getCrush().getCrushArt();
                 fileLines(art);
                 emitterLines(art);
                 lifetimes(art);
@@ -245,34 +246,34 @@ public final class Spec095ShieldCrushParticleEffect {
                                 lit[1] / watched.get(w).getReach(), play.getPathScale()));
                     }
                 }
-                if (lastGoneTick < 0 && playStartTick[2] >= 0 && effects.countCrushPlays() == 0
-                        && effects.countCrushParticles() == 0) {
+                if (lastGoneTick < 0 && playStartTick[2] >= 0 && effects.getCrush().countCrushPlays() == 0
+                        && effects.getCrush().countCrushParticles() == 0) {
                     lastGoneTick = since;
-                    double longest = effects.getCrushArt().getPhase(ShieldCrushArt.WAVE).longestLife();
+                    double longest = effects.getCrush().getCrushArt().getPhase(ShieldCrushArt.WAVE).longestLife();
                     int limit = (int) Math.ceil(longest / DT - 1e-9) + 2;
                     note(f("AC3 the use's last particle gone %d updates after the use, %d after the last wave's start "
                                     + "(update %d); the wave part's longest life (start + emitter_duration + lifetime + "
                                     + "lifetime_variance) %.3f s = %d updates, + 2 = %d: within = %b", since,
                             since - playStartTick[2], playStartTick[2], longest, limit - 2, limit,
                             since - playStartTick[2] <= limit));
-                    int[] lit = lit(effects.getCrushPlays(), standX, standY, 0);
+                    int[] lit = lit(effects.getCrush().getCrushPlays(), standX, standY, 0);
                     note(f("AC6 after the last effect ended: live Shield Crush particles %d, plays %d, lit pixels %d: "
-                                    + "0 = %b; waves still listed %d", effects.countCrushParticles(),
-                            effects.countCrushPlays(), lit[0], effects.countCrushParticles() == 0 && lit[0] == 0,
+                                    + "0 = %b; waves still listed %d", effects.getCrush().countCrushParticles(),
+                            effects.getCrush().countCrushPlays(), lit[0], effects.getCrush().countCrushParticles() == 0 && lit[0] == 0,
                             zone.getCombat().countWaves()));
                 }
-                if (since == 60 + (int) Math.ceil(effects.getCrushArt().getPhase(ShieldCrushArt.WAVE).longestLife()
+                if (since == 60 + (int) Math.ceil(effects.getCrush().getCrushArt().getPhase(ShieldCrushArt.WAVE).longestLife()
                         / DT)) {
-                    int[] lit = lit(effects.getCrushPlays(), standX, standY, 0);
+                    int[] lit = lit(effects.getCrush().getCrushPlays(), standX, standY, 0);
                     note(f("AC5 at 1 s + the longest life (%d updates after the use): lit pixels of the effect %d, live "
-                            + "particles %d (0 expected = %b)", since, lit[0], effects.countCrushParticles(), lit[0] == 0));
+                            + "particles %d (0 expected = %b)", since, lit[0], effects.getCrush().countCrushParticles(), lit[0] == 0));
                 }
             } else if (since == 9 && taken.add("shield_crush_no_effect")) {
                 FrameCapture.request("shield_crush_no_effect");
-                int[] lit = lit(effects.getCrushPlays(), standX, standY, 0);
+                int[] lit = lit(effects.getCrush().getCrushPlays(), standX, standY, 0);
                 note(f("AC5 shield_crush_no_effect: the effect off, +150 ms after the use (as shield_crush_b): Shield "
                                 + "Crush plays %d, particles %d, lit pixels %d; waves hit so far %d; lives %s",
-                        effects.countCrushPlays(), effects.countCrushParticles(), lit[0], countHit(), lives()));
+                        effects.getCrush().countCrushPlays(), effects.getCrush().countCrushParticles(), lit[0], countHit(), lives()));
             }
         }
 
@@ -291,7 +292,7 @@ public final class Spec095ShieldCrushParticleEffect {
             }
             FrameCapture.request(shot);
             SkillEffects effects = zone.getEffects();
-            int[] lit = lit(effects.getCrushPlays(), standX, standY, 0);
+            int[] lit = lit(effects.getCrush().getCrushPlays(), standX, standY, 0);
             StringBuilder plays = new StringBuilder();
             for (int w = 0; w < watched.size(); w++) {
                 ParticlePlayer.Play play = watched.get(w).getPlay();
@@ -302,10 +303,10 @@ public final class Spec095ShieldCrushParticleEffect {
             note(f("AC5 %s: %s; the player at (%.0f, %.0f); swipe plays started %d (its part plays %d emitters), wave "
                             + "plays started %d%s; Shield Crush plays going on %d, live particles %d; lit pixels of the "
                             + "effect drawn alone around the player %d (farthest along the aim %d px)%s; lives %s", shot,
-                    when, player.getFeetX(), player.getFeetY(), effects.countCrushSwipesStarted(),
-                    effects.getCrushArt().getPhase(ShieldCrushArt.SWIPE).getSources().size(),
-                    effects.countCrushWavesStarted(), plays, effects.countCrushPlays(), effects.countCrushParticles(),
-                    lit[0], lit[1], lit[0] == 0 && effects.countCrushParticles() > 0
+                    when, player.getFeetX(), player.getFeetY(), effects.getCrush().countCrushSwipesStarted(),
+                    effects.getCrush().getCrushArt().getPhase(ShieldCrushArt.SWIPE).getSources().size(),
+                    effects.getCrush().countCrushWavesStarted(), plays, effects.getCrush().countCrushPlays(), effects.getCrush().countCrushParticles(),
+                    lit[0], lit[1], lit[0] == 0 && effects.getCrush().countCrushParticles() > 0
                             ? " (0 while particles live: their alpha curves are near 0 at this age)" : "", lives()));
         }
 
@@ -570,10 +571,10 @@ public final class Spec095ShieldCrushParticleEffect {
                 double[] a = source.getPath().at(t0);
                 double[] b = source.getPath().at(t1);
                 StringBuilder bands = new StringBuilder();
-                for (int w = 0; w < SkillEffects.WAVE_REACH.length; w++) {
-                    double scale = art.pathScale(SkillEffects.WAVE_REACH[w]);
+                for (int w = 0; w < CrushEffects.WAVE_REACH.length; w++) {
+                    double scale = art.pathScale(CrushEffects.WAVE_REACH[w]);
                     bands.append(f("%swave %d (reach %.0f px) x %.3f: %.1f -> %.1f px", w == 0 ? "" : "; ", w + 1,
-                            SkillEffects.WAVE_REACH[w], scale, -a[1] * scale * K, -b[1] * scale * K));
+                            CrushEffects.WAVE_REACH[w], scale, -a[1] * scale * K, -b[1] * scale * K));
                 }
                 note(f("AC2 rig: %s born on %s: at %.4f s (its start) %.1f units ahead, at %.4f s (start + "
                                 + "emitter_duration) %.1f units ahead (%.1f -> %.1f px unscaled); scaled to the bands: %s",
@@ -782,9 +783,9 @@ public final class Spec095ShieldCrushParticleEffect {
                 note("scope 4: no wave emitter played  <-- WRONG");
                 return;
             }
-            for (int w = 0; w < SkillEffects.WAVE_REACH.length; w++) {
+            for (int w = 0; w < CrushEffects.WAVE_REACH.length; w++) {
                 ParticlePlayer.Play play = phase.play(standX, standY, 0, 4242);
-                double scale = art.pathScale(SkillEffects.WAVE_REACH[w]);
+                double scale = art.pathScale(CrushEffects.WAVE_REACH[w]);
                 play.setPathScale(scale);
                 StringBuilder at = new StringBuilder();
                 // Its first update on the frame it starts (as SkillEffects.updateWaves), then 150, 300 and 500 ms.
@@ -797,11 +798,11 @@ public final class Spec095ShieldCrushParticleEffect {
                     int[] lit = lit(java.util.List.of(play), standX, standY, 0);
                     at.append(f("%s+%d ms: lit pixels %d, farthest along the aim %d px (ratio to the reach %.2f)",
                             at.length() == 0 ? "" : "; ", (mark - 1) * 1000 / 60, lit[0], lit[1],
-                            lit[1] / SkillEffects.WAVE_REACH[w]));
+                            lit[1] / CrushEffects.WAVE_REACH[w]));
                 }
                 note(f("scope 4 headless (seed 4242) wave %d, band %.0f-%.0f px, rig scaled x %.3f (%.0f px / (%.1f "
-                                + "units x %.4f)): %s", w + 1, SkillEffects.WAVE_INNER[w], SkillEffects.WAVE_REACH[w],
-                        scale, SkillEffects.WAVE_REACH[w], art.getRigReach(), K, at));
+                                + "units x %.4f)): %s", w + 1, CrushEffects.WAVE_INNER[w], CrushEffects.WAVE_REACH[w],
+                        scale, CrushEffects.WAVE_REACH[w], art.getRigReach(), K, at));
             }
         }
 
@@ -817,15 +818,15 @@ public final class Spec095ShieldCrushParticleEffect {
             StringBuilder events = new StringBuilder();
             for (int u = 0; u < 48 + 400; u++) {
                 if (u % 24 == 0 && u / 24 < 3) {
-                    int swipesBefore = effects.countCrushSwipesStarted();
-                    all.addAll(effects.sendWaves(standX, standY, 0, stats));
+                    int swipesBefore = effects.getCrush().countCrushSwipesStarted();
+                    all.addAll(effects.getCrush().sendWaves(standX, standY, 0, stats));
                     events.append(f("%suse %d on update %d: swipe plays started %d", events.length() == 0 ? "" : "; ",
-                            u / 24 + 1, u, effects.countCrushSwipesStarted() - swipesBefore));
+                            u / 24 + 1, u, effects.getCrush().countCrushSwipesStarted() - swipesBefore));
                 }
                 // As ZoneScene's update: the use (above, in updateAttack), the plays, then the waves.
                 effects.update(java.util.List.of(), player, zone.getInstance().getMap(), (monster, hit) -> { },
                         hit -> { });
-                effects.updateWaves(java.util.List.of(), (monster, hit, s) -> false);
+                effects.getCrush().updateWaves(java.util.List.of(), (monster, hit, s) -> false);
                 for (SkillEffects.Wave wave : all) {
                     if (!hitAt.containsKey(wave) && wave.hasHit()) {
                         hitAt.put(wave, u);
@@ -833,7 +834,7 @@ public final class Spec095ShieldCrushParticleEffect {
                     if (!playAt.containsKey(wave) && wave.getPlay() != null) {
                         playAt.put(wave, u);
                         events.append(f("; use %d wave %d play started on update %d (live plays after it %d)",
-                                all.indexOf(wave) / 3 + 1, wave.getNumber(), u, effects.countCrushPlays()));
+                                all.indexOf(wave) / 3 + 1, wave.getNumber(), u, effects.getCrush().countCrushPlays()));
                     }
                 }
             }
@@ -845,10 +846,10 @@ public final class Spec095ShieldCrushParticleEffect {
             note(f("AC7 uses %d; swipe plays started %d of 3 (the swipe part plays %d emitter: the slash mesh); wave "
                             + "plays started %d of 9; each wave's play "
                             + "started on the update of its own hit: %d of %d = %b; live plays at the end %d",
-                    effects.countCrushUses(), effects.countCrushSwipesStarted(),
-                    effects.getCrushArt().getPhase(ShieldCrushArt.SWIPE).getSources().size(),
-                    effects.countCrushWavesStarted(), same, all.size(), same == all.size() && all.size() == 9,
-                    effects.countCrushPlays()));
+                    effects.getCrush().countCrushUses(), effects.getCrush().countCrushSwipesStarted(),
+                    effects.getCrush().getCrushArt().getPhase(ShieldCrushArt.SWIPE).getSources().size(),
+                    effects.getCrush().countCrushWavesStarted(), same, all.size(), same == all.size() && all.size() == 9,
+                    effects.getCrush().countCrushPlays()));
         }
 
         // AC8: two uses' effects headless from the same seed, every particle's position 300 ms after the use.
@@ -879,13 +880,13 @@ public final class Spec095ShieldCrushParticleEffect {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
             SkillStats stats = skillOf(GemType.SHIELD_CRUSH).computeStats(player);
-            effects.sendWaves(standX, standY, 0, stats);
+            effects.getCrush().sendWaves(standX, standY, 0, stats);
             for (int i = 0; i <= 18; i++) {
                 effects.update(java.util.List.of(), player, zone.getInstance().getMap(), (monster, hit) -> { },
                         hit -> { });
-                effects.updateWaves(java.util.List.of(), (monster, hit, s) -> false);
+                effects.getCrush().updateWaves(java.util.List.of(), (monster, hit, s) -> false);
             }
-            return effects.crushPositions();
+            return effects.getCrush().crushPositions();
         }
     }
 
@@ -926,7 +927,7 @@ public final class Spec095ShieldCrushParticleEffect {
                                 + "effect) three Shield Crushes in the same update (SkillEffects.sendWaves from the "
                                 + "player's feet, aimed at 0, 120 and 240 degrees); pictures made by the particle player "
                                 + "before %d (prepared at loading: %d)", cycle(), lastMade,
-                        zone.getEffects().getCrushArt().countPictures()));
+                        zone.getEffects().getCrush().getCrushArt().countPictures()));
                 lastMade = ParticlePlayer.getImagesMade();
                 startThree();
                 counting = true;
@@ -938,15 +939,15 @@ public final class Spec095ShieldCrushParticleEffect {
 
         // Updates from one batch of uses to the next: the last wave's gap, then its effect's whole life.
         private int cycle() {
-            ParticlePlayer.Phase wave = zone.getEffects().getCrushArt().getPhase(ShieldCrushArt.WAVE);
-            return 2 * SkillEffects.WAVE_GAP_UPDATES + (int) Math.ceil(wave.longestLife()
+            ParticlePlayer.Phase wave = zone.getEffects().getCrush().getCrushArt().getPhase(ShieldCrushArt.WAVE);
+            return 2 * CrushEffects.WAVE_GAP_UPDATES + (int) Math.ceil(wave.longestLife()
                     / ParticlePlayer.SECONDS_PER_UPDATE - 1e-9) + 1;
         }
 
         private void startThree() {
             SkillStats stats = skillOf(GemType.SHIELD_CRUSH).computeStats(player);
             for (double aim : AIMS) {
-                zone.getEffects().sendWaves(player.getFeetX(), player.getFeetY(), aim, stats);
+                zone.getEffects().getCrush().sendWaves(player.getFeetX(), player.getFeetY(), aim, stats);
             }
             startedAt = counted;
             triples++;
@@ -963,17 +964,17 @@ public final class Spec095ShieldCrushParticleEffect {
             madePerFrame.add(made - lastMade);
             lastMade = made;
             SkillEffects effects = zone.getEffects();
-            peak = Math.max(peak, effects.countCrushParticles());
+            peak = Math.max(peak, effects.getCrush().countCrushParticles());
             if (game.getLastFrameMillis() > 33) {
                 slow.add(String.format(java.util.Locale.ROOT, "update %d (%d after its uses): %.1f ms, %d live",
-                        counted, counted - startedAt, game.getLastFrameMillis(), effects.countCrushParticles()));
+                        counted, counted - startedAt, game.getLastFrameMillis(), effects.getCrush().countCrushParticles()));
             }
             counted++;
             if (counted == 18) {
                 FrameCapture.request("shield_crush_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC9 shot shield_crush_effect_frame_time at +300 ms after the "
                                 + "first three uses: Shield Crush plays %d, live particles %d",
-                        effects.countCrushPlays(), effects.countCrushParticles()));
+                        effects.getCrush().countCrushPlays(), effects.getCrush().countCrushParticles()));
             }
             if (counted - startedAt == cycle() && counted < SAMPLE) {
                 startThree();
@@ -994,7 +995,7 @@ public final class Spec095ShieldCrushParticleEffect {
                             + "uses: average %.2f ms (under 16.7 = %b), slowest %.2f ms (no frame over 50 = %b); peak "
                             + "live particles %d (under 600 = %b); warm-up at loading %.0f ms", measured.size(), triples,
                     average, average < 16.7, worst, worst <= 50, peak, peak < 600,
-                    zone.getEffects().getCrushArt().getWarmUpMillis()));
+                    zone.getEffects().getCrush().getCrushArt().getWarmUpMillis()));
             note(String.format(java.util.Locale.ROOT, "AC9 new BufferedImages made by the particle player: %d on the first "
                             + "frame, %d on the %d frames after it: 0 per frame after the first = %b", madePerFrame.get(0),
                     madeAfterFirst, madePerFrame.size() - 1, madeAfterFirst == 0));

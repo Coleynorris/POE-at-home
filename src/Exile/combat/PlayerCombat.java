@@ -285,7 +285,7 @@ public final class PlayerCombat {
     void launchAvengingFlame(Totem totem, Monster attacker) {
         int level = totem.getFlamewoodLevel();
         double fire = GemType.flamewoodDamagePercent(level) / 100 * totem.getMaximumLife();
-        SkillEffects.AvengingFlame flame = zone.effects.launchFlame(totem, attacker.getFeetX(), attacker.getFeetY(),
+        SkillEffects.AvengingFlame flame = zone.effects.getFlamewood().launchFlame(totem, attacker.getFeetX(), attacker.getFeetY(),
                 GemType.flamewoodRadius(level), fire, attacker);
         avengingFlames.add(flame);
         // Only the recent ones are kept for the hooks.
@@ -301,7 +301,7 @@ public final class PlayerCombat {
     }
 
     public int countFlamesInFlight() {
-        return zone.effects.countFlames();
+        return zone.effects.getFlamewood().countFlames();
     }
 
     // Where a use of a totem skill now would put the totem: the cursor, or the point at the
@@ -738,7 +738,7 @@ public final class PlayerCombat {
                 continue;
             }
             // The game's splash effect at the struck monster's feet (MeleeSplashArt), whatever it splashes.
-            zone.effects.addSplash(centre.getFeetX(), centre.getFeetY());
+            zone.effects.getStrikeHits().addSplash(centre.getFeetX(), centre.getFeetY());
             for (Monster monster : zone.instance.getMonsters()) {
                 if (monster.isDead() || done.contains(monster)) {
                     continue;
@@ -760,7 +760,7 @@ public final class PlayerCombat {
 
     // Test hook: Melee Splash's effect plays going on (MeleeSplashArt).
     public int countSplashPlays() {
-        return zone.effects.countSplashPlays();
+        return zone.effects.getStrikeHits().countSplashPlays();
     }
 
     // Test hook: the numbers of the last skill use that started a cast or swing (after its supports'
@@ -899,7 +899,7 @@ public final class PlayerCombat {
             target.inflictHallowingFlame(stats.hallowingFlameMillis);
             log.flamesInflicted++;
             // Its look on the monster (spec 108): a new play, or the one it has goes on.
-            zone.effects.addHallowingFlame(target);
+            zone.effects.getHallow().addHallowingFlame(target);
         }
         if (stats.armamentLimit > 0) {
             zone.holyStrikeTarget = target;

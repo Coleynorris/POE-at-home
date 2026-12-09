@@ -8,9 +8,9 @@ final class ViperStrikeBehaviour extends StrikeBehaviour {
 
     @Override
     void showHit(PlayerCombat combat, Monster target, double blow, boolean bledBefore) {
-        combat.zone.effects.addViperHit(target.getFeetX(), target.getFeetY(), blow);
+        combat.zone.effects.getStrikeHits().addViperHit(target.getFeetX(), target.getFeetY(), blow);
         if (combat.log.lastHitPoisoned) {
-            combat.zone.effects.addViperOrb(target, blow);
+            combat.zone.effects.getStrikeHits().addViperOrb(target, blow);
         }
     }
 }

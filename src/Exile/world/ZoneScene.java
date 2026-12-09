@@ -437,15 +437,15 @@ public class ZoneScene extends Scene {
         // kept or saved).
         player.removeTotems();
         armaments.clear();
-        effects.clearArmamentPlays();
+        effects.getHolyStrike().clearArmamentPlays();
         holyStrikeTarget = null;
         // Spectral Throw's weapons in flight and Prismatic Burst's effects end with the area; the burst's cooldown is
         // the zone's own (neither is saved).
         thrownWeapons.clear();
-        effects.clearThrowPlays();
-        effects.clearBurstPlays();
-        effects.clearHallowingFlames();
-        effects.clearAilments();
+        effects.getThrowEffects().clearThrowPlays();
+        effects.getThrowEffects().clearBurstPlays();
+        effects.getHallow().clearHallowingFlames();
+        effects.getAilmentEffects().clearAilments();
         instance.rememberPlayer(player.getFeetX(), player.getFeetY());
         cache.leave(instance);
     }
@@ -524,7 +524,7 @@ public class ZoneScene extends Scene {
             return true;
         });
         // Shield Crush's waves too: each hit rolls on its own, also for a monster in two waves.
-        effects.updateWaves(instance.getMonsters(), (monster, hit, stats) -> {
+        effects.getCrush().updateWaves(instance.getMonsters(), (monster, hit, stats) -> {
             if (!combat.hits(monster, Set.of(SkillTag.ATTACK))) {
                 return false;
             }
@@ -532,13 +532,13 @@ public class ZoneScene extends Scene {
             return true;
         });
         // Flamewood's Avenging Flames: a spell's hit, it never misses; a kill is the player's.
-        effects.updateFlames(instance.getMonsters(), combat::damage);
+        effects.getFlamewood().updateFlames(instance.getMonsters(), combat::damage);
         // Spectral Throw's weapons fly out and back, hitting what they touch; then Prismatic Burst's effects take their
         // update, those its bursts placed on this update included (spec 107).
         combat.getThrown().updateThrownWeapons();
         // Their effect follows them, the impacts of this update's hits included (spec 112).
-        effects.updateThrowPlays(thrownWeapons);
-        effects.updateBurstPlays();
+        effects.getThrowEffects().updateThrowPlays(thrownWeapons);
+        effects.getThrowEffects().updateBurstPlays();
         zonePortals.updatePortalCast();
         endStage(0);
         input.updateMovement();
@@ -579,24 +579,24 @@ public class ZoneScene extends Scene {
         // Holy Strike's armaments walk to their target and attack it (after the monsters have moved).
         combat.getHolyArmaments().updateArmaments();
         // Their effect follows them, and stops once one has faded (spec 106).
-        effects.updateArmamentPlays();
+        effects.getHolyStrike().updateArmamentPlays();
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
         combat.updateBleeding();
         // The bleeding, poisoned and ignited looks (specs 109, 111): after the ailments have ticked, so a look starts on
         // the update of its ailment's hit, takes the walking posture on an update the monster moved, and stops on the
         // ailment's last.
-        effects.updateAilments(instance.getMonsters());
+        effects.getAilmentEffects().updateAilments(instance.getMonsters());
         // Viper Strike's poison orbs (spec 105): after the poison has ticked, so an orb ends on its poison's last update.
-        effects.updateViperOrbs();
+        effects.getStrikeHits().updateViperOrbs();
         // Hallowing Flame's look (spec 108): after the flames' time has run down, so a play stops on its flame's last
         // update.
-        effects.updateHallowingFlames(instance.getMonsters());
+        effects.getHallow().updateHallowingFlames(instance.getMonsters());
         // The burn effect plays on each ignited monster, following it (SkillEffects.updateBurns).
         effects.updateBurns(instance.getMonsters());
         combat.showGuardedHits();
         // After the player's buffs have ticked and the monsters' blows landed: Steelskin's and Fortify's looks
         // start, stop or flash on this update (spec 093); the look only.
-        effects.updateBuffEffects(player);
+        effects.getBuffEffects().updateBuffEffects(player);
         effects.updateMarks();
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
@@ -716,7 +716,7 @@ public class ZoneScene extends Scene {
         combat.getHolyArmaments().removeArmaments();
         thrownWeapons.clear();
         // Their effect stops with them (spec 112); what it spawned fades out.
-        effects.endThrowFlights();
+        effects.getThrowEffects().endThrowFlights();
         talkTarget = null;
         containerTarget = null;
         portalTarget = null;

@@ -99,7 +99,7 @@ public final class Spec094VitalityAuraEffect {
                 wearVigilant(player, vitality, null, null);
                 standOnSand();
                 auraKey = keyOf(GemType.VITALITY);
-                BuffArt art = zone.getEffects().vitalityArt();
+                BuffArt art = zone.getEffects().getBuffEffects().vitalityArt();
                 note(fmt("setup: the Strand, Marauder level %d (life %d, mana %.0f), %s in a Plate Vest (skill slot %d, "
                                 + "key %s, as vitality_use sets it up); the player at (%.0f, %.0f) on open sand; two standing "
                                 + "Drowned (life %.0f) %s and %s px away (seeds 9401, 9402 every run); skill effects and damage "
@@ -199,16 +199,16 @@ public final class Spec094VitalityAuraEffect {
                     switchesOn++;
                     if (switchesOn == 1) {
                         onAt = auraTick;
-                        drawsAtOn = effects.getAuraModelDraws();
+                        drawsAtOn = effects.getBuffEffects().getAuraModelDraws();
                     } else {
                         on2At = auraTick;
                     }
-                    lastPlays = effects.getLiveAuraPlays();
+                    lastPlays = effects.getBuffEffects().getLiveAuraPlays();
                     auraEvent("Vitality on (switch " + switchesOn + ")");
                     note(fmt("AC7 run %d: the aura went on (switch %d) at update %d: live aura plays %d (%s expected), "
                                     + "aura plays started %d, plays of its parts going on %d", auraRun + 1, switchesOn,
-                            auraTick, effects.countLiveAuraPlays(), BuffArt.isShown() ? "1" : "0: effect off",
-                            effects.countAuraPlaysStarted(), effects.getAuraPlays().size()));
+                            auraTick, effects.getBuffEffects().countLiveAuraPlays(), BuffArt.isShown() ? "1" : "0: effect off",
+                            effects.getBuffEffects().countAuraPlaysStarted(), effects.getBuffEffects().getAuraPlays().size()));
                 } else {
                     if (switchesOn == 1) {
                         offAt = auraTick;
@@ -222,14 +222,14 @@ public final class Spec094VitalityAuraEffect {
                     }
                     note(fmt("AC7 run %d: the aura went off (used again) at update %d: its plays stopped = %b, live "
                                     + "aura plays %d (0 expected), live aura particles %d", auraRun + 1, auraTick, stopped,
-                            effects.countLiveAuraPlays(), effects.countAuraParticles()));
+                            effects.getBuffEffects().countLiveAuraPlays(), effects.getBuffEffects().countAuraParticles()));
                 }
                 onSeen = on;
             }
             auraTrace.append(fmt("%d %.4f %.4f %d %d %.4f %b %s %d;", auraTick, player.getLife(), player.getMana(),
                     player.getReservedMana(), player.getUnreservedMaximumMana(),
                     player.getStats().get(Stat.LIFE_REGENERATION), on, auraCooldown(), zone.getCombat().getLog().getAuraRefusedNoMana()));
-            if (offAt >= 0 && goneAt < 0 && effects.countAuraParticles() == 0) {
+            if (offAt >= 0 && goneAt < 0 && effects.getBuffEffects().countAuraParticles() == 0) {
                 goneAt = auraTick;
             }
             auraShots(effects);
@@ -304,13 +304,13 @@ public final class Spec094VitalityAuraEffect {
                     + "events: %s", switchesOn, onAt, offAt, on2At, off2At, auraEvents);
             note(fmt("AC6 run %d (effect %s): %s", auraRun + 1, auraRun == 0 ? "shown" : "off", auraSummaries[auraRun]));
             note(fmt("AC6 run %d: %d updates after the last switch off: live aura particles %d, aura plays going on %d, "
-                            + "live aura plays %d: 0 = %b", auraRun + 1, auraTick - off2At, effects.countAuraParticles(),
-                    effects.getAuraPlays().size(), effects.countLiveAuraPlays(), effects.countAuraParticles() == 0
-                            && effects.getAuraPlays().isEmpty() && effects.countLiveAuraPlays() == 0));
+                            + "live aura plays %d: 0 = %b", auraRun + 1, auraTick - off2At, effects.getBuffEffects().countAuraParticles(),
+                    effects.getBuffEffects().getAuraPlays().size(), effects.getBuffEffects().countLiveAuraPlays(), effects.getBuffEffects().countAuraParticles() == 0
+                            && effects.getBuffEffects().getAuraPlays().isEmpty() && effects.getBuffEffects().countLiveAuraPlays() == 0));
             if (auraRun == 0) {
                 note(fmt("AC7 run 1: off then on again (update %d, %d after it went off): aura plays started in the run %d "
                                 + "(2 expected: a new play for each switch on), never two live at once for one aura",
-                        on2At, on2At - offAt, effects.countAuraPlaysStarted()));
+                        on2At, on2At - offAt, effects.getBuffEffects().countAuraPlaysStarted()));
                 note(fmt("AC3 in play: the aura went off at update %d; its last particle was gone at update %d, %d "
                                 + "updates after (the file has no particle emitter: none is ever born, so 0; the longest "
                                 + "lifetime + 2 updates = 2 updates: within = %b); its models are drawn only while the "
@@ -345,14 +345,14 @@ public final class Spec094VitalityAuraEffect {
                 icons.append(icons.length() == 0 ? "" : ", ").append(buff.getName());
             }
             int[] lit = auraLit(effects);
-            int draws = effects.getAuraModelDraws() - drawsAtOn;
+            int draws = effects.getBuffEffects().getAuraModelDraws() - drawsAtOn;
             note(fmt("AC5 %s: %s (update %d of run %d); the player at (%.0f, %.0f); aura on %b, reserved mana %d (the "
                             + "grey band on the mana globe: %d px drawn); buff icons: %s; Drowned near her %d; lit pixels of "
                             + "the effect drawn alone round the player: %d (farthest %d px); live aura plays %d, live "
                             + "particles %d; frames SkillEffects.drawGround drew the aura's models in since it went on: %d",
                     shot, when, auraTick, auraRun + 1, player.getFeetX(), player.getFeetY(), player.isAuraOn(vitality),
                     player.getReservedMana(), zone.getHud().getLastReservedHeight(), icons, nearby(), lit[0], lit[1],
-                    effects.countLiveAuraPlays(), effects.countAuraParticles(), draws));
+                    effects.getBuffEffects().countLiveAuraPlays(), effects.getBuffEffects().countAuraParticles(), draws));
             // The aura on with its effect shown but nothing lit fails the spec (AC5), as do model draws that do not
             // match the effect being shown.
             if (BuffArt.isShown() && player.isAuraOn(vitality) && (lit[0] == 0 || draws == 0)) {
@@ -368,8 +368,8 @@ public final class Spec094VitalityAuraEffect {
         // The effect alone round the player on a grey probe (BuffArt.measure): the plays of the aura on (or the last
         // ones, stopped, after it went off) and the models while it is on, as SkillEffects.drawGround draws them.
         private int[] auraLit(SkillEffects effects) {
-            BuffArt art = effects.vitalityArt();
-            java.util.List<ParticlePlayer.Play> live = effects.getLiveAuraPlays();
+            BuffArt art = effects.getBuffEffects().vitalityArt();
+            java.util.List<ParticlePlayer.Play> live = effects.getBuffEffects().getLiveAuraPlays();
             java.util.List<ParticlePlayer.Play> plays = live.isEmpty() ? lastPlays : live;
             if (!BuffArt.isShown() || plays.isEmpty()) {
                 return new int[]{0, 0};
@@ -557,10 +557,10 @@ public final class Spec094VitalityAuraEffect {
                 Player who = auraPlayer(gem, null, 10);
                 SkillEffects effects = new SkillEffects();
                 effects.seed(4242);
-                effects.updateBuffEffects(who);
+                effects.getBuffEffects().updateBuffEffects(who);
                 use(who, gem);
-                effects.updateBuffEffects(who);
-                int liveOn = effects.countLiveAuraPlays();
+                effects.getBuffEffects().updateBuffEffects(who);
+                int liveOn = effects.getBuffEffects().countLiveAuraPlays();
                 switch (way) {
                     case "used again" -> {
                         Engine.Cooldown cooldown = who.getCooldown(gem);
@@ -576,25 +576,25 @@ public final class Spec094VitalityAuraEffect {
                         who.update();
                     }
                 }
-                effects.updateBuffEffects(who);
+                effects.getBuffEffects().updateBuffEffects(who);
                 note(fmt("AC7 headless, the aura ended by %s: on before %b, live aura plays while on %d; after: aura on "
                                 + "%b, live aura plays %d (0 expected), plays still going %d, live particles %d", way, liveOn > 0,
-                        liveOn, who.isAuraOn(gem), effects.countLiveAuraPlays(), effects.getAuraPlays().size(),
-                        effects.countAuraParticles()));
+                        liveOn, who.isAuraOn(gem), effects.getBuffEffects().countLiveAuraPlays(), effects.getBuffEffects().getAuraPlays().size(),
+                        effects.getBuffEffects().countAuraParticles()));
             }
             Item gem = ItemGenerator.gem(GemType.VITALITY);
             Player who = auraPlayer(gem, null, 10);
             use(who, gem);
             SkillEffects oldZone = new SkillEffects();
-            oldZone.updateBuffEffects(who);
+            oldZone.getBuffEffects().updateBuffEffects(who);
             SkillEffects newZone = new SkillEffects();
-            int before = newZone.countLiveAuraPlays();
-            newZone.updateBuffEffects(who);
+            int before = newZone.getBuffEffects().countLiveAuraPlays();
+            newZone.getBuffEffects().updateBuffEffects(who);
             note(fmt("AC7 headless zone change: the aura on (%b) before the change; the old zone's effects had %d live "
                             + "aura play; the new zone's SkillEffects (a new ZoneScene makes its own) had %d before its first "
                             + "update and %d after it: the effect plays in the new zone from its first update (the log line "
                             + "\"Aura effect: Vitality started (the aura was already on at this zone's first update)\")",
-                    who.isAuraOn(gem), oldZone.countLiveAuraPlays(), before, newZone.countLiveAuraPlays()));
+                    who.isAuraOn(gem), oldZone.getBuffEffects().countLiveAuraPlays(), before, newZone.getBuffEffects().countLiveAuraPlays()));
             int switches = 0;
             int mostLive = 0;
             SkillEffects effects = new SkillEffects();
@@ -608,14 +608,14 @@ public final class Spec094VitalityAuraEffect {
                 }
                 use(switcher, again);
                 switches++;
-                effects.updateBuffEffects(switcher);
-                mostLive = Math.max(mostLive, effects.countLiveAuraPlays());
+                effects.getBuffEffects().updateBuffEffects(switcher);
+                mostLive = Math.max(mostLive, effects.getBuffEffects().countLiveAuraPlays());
                 counts.append(counts.length() == 0 ? "" : ", ").append(switcher.isAuraOn(again) ? "on" : "off")
-                        .append(' ').append(effects.countLiveAuraPlays());
+                        .append(' ').append(effects.getBuffEffects().countLiveAuraPlays());
             }
             note(fmt("AC7 headless: %d switches in a row (on, off, ...), the live aura plays after each: %s; most live at "
                     + "once %d (never two for one aura = %b); plays started %d", switches, counts, mostLive, mostLive <= 1,
-                    effects.countAuraPlaysStarted()));
+                    effects.getBuffEffects().countAuraPlaysStarted()));
         }
 
         // AC8: two headless plays from the same seed, 1 s after the aura went on.
@@ -675,18 +675,18 @@ public final class Spec094VitalityAuraEffect {
             Player who = auraPlayer(gem, null, 10);
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
-            effects.updateBuffEffects(who);
+            effects.getBuffEffects().updateBuffEffects(who);
             use(who, gem);
             for (int update = 1; update <= updates; update++) {
-                effects.updateBuffEffects(who);
+                effects.getBuffEffects().updateBuffEffects(who);
             }
-            lastPositions = effects.buffPositions();
-            java.util.List<ParticlePlayer.Play> plays = effects.getLiveAuraPlays();
+            lastPositions = effects.getBuffEffects().buffPositions();
+            java.util.List<ParticlePlayer.Play> plays = effects.getBuffEffects().getLiveAuraPlays();
             if (plays.isEmpty()) {
                 lastSamples = new int[32];
                 return new int[]{0, 0};
             }
-            BuffArt art = effects.vitalityArt();
+            BuffArt art = effects.getBuffEffects().vitalityArt();
             int[] m = art.measure(plays.get(0), true, plays.get(0).getX(), plays.get(0).getY());
             // 32 pixels round the band's middle, where it is drawn on the probe (centre = the feet, raised by the
             // band's height, the ring squashed as drawn).
@@ -718,7 +718,7 @@ public final class Spec094VitalityAuraEffect {
 
         // The middle of the red band's ring, in pixels: the mean of its inner and outer radii.
         private double bandMiddlePx() {
-            BuffArt.Layer band = firstBand(zone.getEffects().vitalityArt());
+            BuffArt.Layer band = firstBand(zone.getEffects().getBuffEffects().vitalityArt());
             return band == null ? 0 : (band.inner() + band.width() / 2) / 2 * SCALE;
         }
     }
@@ -789,7 +789,7 @@ public final class Spec094VitalityAuraEffect {
         }
 
         private int live(SkillEffects effects) {
-            return effects.countBuffParticles() + effects.countSlamParticles();
+            return effects.getBuffEffects().countBuffParticles() + effects.countSlamParticles();
         }
 
         @Override
@@ -814,7 +814,7 @@ public final class Spec094VitalityAuraEffect {
                 note(String.format(java.util.Locale.ROOT, "AC9 shot aura_effect_frame_time 150 ms in: aura on %b, "
                                 + "guarded %b, fortified %b, live aura plays %d, buff plays %d, slams playing %d, live "
                                 + "particles %d", player.isAuraOn(vitality), player.isGuarded(), player.isFortified(),
-                        effects.countLiveAuraPlays(), effects.countBuffPlays(), effects.countSlams(), live(effects)));
+                        effects.getBuffEffects().countLiveAuraPlays(), effects.getBuffEffects().countBuffPlays(), effects.countSlams(), live(effects)));
             }
             if (!player.isGuarded()) {
                 guard();
@@ -841,7 +841,7 @@ public final class Spec094VitalityAuraEffect {
                             + "%b, slams started %d: average %.2f ms (under 16.7 = %b), slowest %.2f ms (no frame over 50 "
                             + "= %b); peak live particles %d (under 700 = %b); Vitality's warm-up at loading %.0f ms",
                     measured.size(), player.isAuraOn(vitality), slams, average, average < 16.7, worst, worst <= 50, peak,
-                    peak < 700, zone.getEffects().vitalityArt().getWarmUpMillis()));
+                    peak < 700, zone.getEffects().getBuffEffects().vitalityArt().getWarmUpMillis()));
             note(String.format(java.util.Locale.ROOT, "AC9 new BufferedImages made by the particle player: %d on the first "
                             + "frame, %d on the %d frames after it: 0 per frame after the first = %b", madePerFrame.get(0),
                     madeAfterFirst, madePerFrame.size() - 1, madeAfterFirst == 0));

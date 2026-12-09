@@ -8,7 +8,7 @@ final class DoubleStrikeBehaviour extends StrikeBehaviour {
 
     @Override
     void showHit(PlayerCombat combat, Monster target, double blow, boolean bledBefore) {
-        combat.zone.effects.addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), blow,
+        combat.zone.effects.getStrikeHits().addDoubleStrikeHit(target.getFeetX(), target.getFeetY(), blow,
                 combat.log.lastUseStrikeUpdates.size() - 1, bledBefore);
     }
 }

@@ -71,15 +71,15 @@ public final class Spec111IgnitedAilmentEffect {
             Damage hit = zone.getCombat().arrowHitOnce(monster, stats);
             zone.getCombat().forceAttackRolls(null);
             zone.getCombat().forceIgniteRolls(null);
-            zone.getEffects().startAilments(monster);
+            zone.getEffects().getAilmentEffects().startAilments(monster);
             return hit;
         }
 
         // The ignite's plays (following and fading) of a SkillEffects.
         protected static java.util.List<ParticlePlayer.Play> ignitePlays(SkillEffects effects) {
-            AilmentArt art = effects.getAilmentArt();
+            AilmentArt art = effects.getAilmentEffects().getAilmentArt();
             java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getAilmentPlays()) {
+            for (ParticlePlayer.Play play : effects.getAilmentEffects().getAilmentPlays()) {
                 if (play.getPhase() == art.getSteady(AilmentArt.IGNITE) || play.getPhase() == art.getRounds(AilmentArt.IGNITE)) {
                     plays.add(play);
                 }
@@ -220,12 +220,12 @@ public final class Spec111IgnitedAilmentEffect {
             then(1, () -> {
                 SkillEffects effects = zone().getEffects();
                 begin(thisRun);
-                int started = effects.getIgniteLooksStarted();
+                int started = effects.getAilmentEffects().getIgniteLooksStarted();
                 int burnsBefore = effects.getBurnPlaysStarted();
                 double life = walker.getLife();
                 Damage hit = ignitingHit(walker, arrow());
                 lifeAfterHit = walker.getLife();
-                look = effects.getIgniteLooksStarted() > started ? effects.getLastIgniteLook() : null;
+                look = effects.getAilmentEffects().getIgniteLooksStarted() > started ? effects.getAilmentEffects().getLastIgniteLook() : null;
                 lookPlay = look == null ? null : look.getSteady();
                 double resistance = walker.getResistances()[0];
                 runText.append(f("hit fire %.4f (life %.4f -> %.4f); ignite %.4f/s before fire resistance (90%% of the "
@@ -237,7 +237,7 @@ public final class Spec111IgnitedAilmentEffect {
                                 + "ignited %b, %.4f per second, %.2f s left; ignite looks started %d (Burning Arrow's own burn "
                                 + "starts at the zone's next updateBurns: burn plays started so far %d); %s", thisRun,
                         AilmentArt.isShown() ? "on" : "off", SEED, walker.isIgnited(), walker.getIgniteBasePerSecond(),
-                        walker.getIgniteSecondsLeft(), effects.getIgniteLooksStarted() - started,
+                        walker.getIgniteSecondsLeft(), effects.getAilmentEffects().getIgniteLooksStarted() - started,
                         effects.getBurnPlaysStarted() - burnsBefore, startText()));
                 if (thisRun == 1) {
                     shot("ignited_effect_a");
@@ -287,17 +287,17 @@ public final class Spec111IgnitedAilmentEffect {
             if (since == WEAKER_AT) {
                 // AC6: a weaker ignite (half the burning one) is refused and starts nothing (read on the next update,
                 // after the zone's updateAilments has seen it).
-                weakerLooks = effects.getIgniteLooksStarted();
-                weakerReplaced = effects.getIgnitesReplaced();
+                weakerLooks = effects.getAilmentEffects().getIgniteLooksStarted();
+                weakerReplaced = effects.getAilmentEffects().getIgnitesReplaced();
                 weakerTook = walker.ignite(walker.getIgniteBasePerSecond() / 2);
-                effects.startAilments(walker);
+                effects.getAilmentEffects().startAilments(walker);
             }
             if (since == WEAKER_AT + 1) {
                 note(f("run %d AC6 a weaker ignite (half the burning %.4f/s) given at +500 ms: took %b; ignite looks "
                                 + "started by it %d, replacements %d (0 plays = %b)", run, walker.getIgniteBasePerSecond(),
-                        weakerTook, effects.getIgniteLooksStarted() - weakerLooks,
-                        effects.getIgnitesReplaced() - weakerReplaced, effects.getIgniteLooksStarted() == weakerLooks
-                                && effects.getIgnitesReplaced() == weakerReplaced));
+                        weakerTook, effects.getAilmentEffects().getIgniteLooksStarted() - weakerLooks,
+                        effects.getAilmentEffects().getIgnitesReplaced() - weakerReplaced, effects.getAilmentEffects().getIgniteLooksStarted() == weakerLooks
+                                && effects.getAilmentEffects().getIgnitesReplaced() == weakerReplaced));
             }
             if (since == B_AT) {
                 shot(run == 1 ? "ignited_effect_b" : "ignited_effect_no_effect");
@@ -345,10 +345,10 @@ public final class Spec111IgnitedAilmentEffect {
             if (endTick < 0 && !walker.isIgnited() && since > 0) {
                 endTick = ticks;
                 boolean following = false;
-                for (SkillEffects.AilmentLook each : effects.getAilmentLooks()) {
+                for (SkillEffects.AilmentLook each : effects.getAilmentEffects().getAilmentLooks()) {
                     following |= each.getMonster() == walker && each.isIgnite();
                 }
-                double longest = effects.getAilmentArt().longestLife(AilmentArt.IGNITE);
+                double longest = effects.getAilmentEffects().getAilmentArt().longestLife(AilmentArt.IGNITE);
                 endShotAt = ticks + (int) Math.ceil(longest / DT - 1e-9) + 2;
                 double burned = lifeAfterHit - walker.getLife();
                 runText.append(f("ignite time %.2f s (4.0 +- 0.1 = %b); total burn damage %.4f; ", since / (double) SECOND,
@@ -365,8 +365,8 @@ public final class Spec111IgnitedAilmentEffect {
                 }
                 note(f("run %d AC3 %d updates after the ignite ended (the longest life %.3f s + 2 updates): live ignite "
                                 + "particles %d, ignite plays alive %d (0 = %b)", run, ticks - endTick,
-                        effects.getAilmentArt().longestLife(AilmentArt.IGNITE), effects.countIgniteParticles(),
-                        ignitePlays(effects).size(), effects.countIgniteParticles() == 0));
+                        effects.getAilmentEffects().getAilmentArt().longestLife(AilmentArt.IGNITE), effects.getAilmentEffects().countIgniteParticles(),
+                        ignitePlays(effects).size(), effects.getAilmentEffects().countIgniteParticles() == 0));
                 endShot = true;
             }
         }
@@ -384,13 +384,13 @@ public final class Spec111IgnitedAilmentEffect {
                             + "Drowned's feet %d (farthest %d px); scope 4 Burning Arrow's own burn: plays on monsters %d, "
                             + "its live particles %d (art shown %b); the floating numbers stay (on screen %d)", name, run,
                     since, since * 1000 / 60, walker.isIgnited(), walker.getIgniteSecondsLeft(), moving,
-                    ignitePlays(effects).size(), effects.countIgniteParticles(), lit[0], lit[1], effects.countBurns(),
+                    ignitePlays(effects).size(), effects.getAilmentEffects().countIgniteParticles(), lit[0], lit[1], effects.countBurns(),
                     effects.countBurnParticles(), BurningArrowArt.isShown(), zone().getCombat().countDamageNumbers()));
         }
 
         // AC1, AC2, AC3: the file, what is played and what not, and why; each played emitter; its timing headless.
         private void igniteFileNotes() {
-            AilmentArt art = zone().getEffects().getAilmentArt();
+            AilmentArt art = zone().getEffects().getAilmentEffects().getAilmentArt();
             if (!art.getMissing().isEmpty()) {
                 note("AC1 not loaded: " + art.getMissing() + "  <-- WRONG");
             }
@@ -513,7 +513,7 @@ public final class Spec111IgnitedAilmentEffect {
         // Scope 5: the ignite played headless at the Drowned's feet for 2 s: the largest extent of its lit pixels
         // against the Drowned's drawn height.
         private void igniteSizeNotes() {
-            AilmentArt art = zone().getEffects().getAilmentArt();
+            AilmentArt art = zone().getEffects().getAilmentEffects().getAilmentArt();
             int height = target.getSprite(Creature.State.IDLE).getShownHeight();
             ParticlePlayer.Play play = art.startSteady(AilmentArt.IGNITE, target.getFeetX(), target.getFeetY(), 4242);
             if (play == null) {
@@ -570,7 +570,7 @@ public final class Spec111IgnitedAilmentEffect {
                 still.add(drowned);
             }
             for (int i = 0; i < 18; i++) {
-                effects.updateAilments(still);
+                effects.getAilmentEffects().updateAilments(still);
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
             for (ParticlePlayer.Play play : ignitePlays(effects)) {
@@ -589,12 +589,12 @@ public final class Spec111IgnitedAilmentEffect {
                 replaced.refillLife();
                 target = replaced;
                 SkillEffects effects = zone.getEffects();
-                startedBefore = effects.getIgniteLooksStarted();
-                replacedBefore = effects.getIgnitesReplaced();
+                startedBefore = effects.getAilmentEffects().getIgniteLooksStarted();
+                replacedBefore = effects.getAilmentEffects().getIgnitesReplaced();
                 ignitingHit(replaced, arrow().withDamageTimes(0.3));
                 weakPerSecond = replaced.getIgniteBasePerSecond();
-                firstPlay = effects.getLastIgniteLook() != null && effects.getLastIgniteLook().getMonster() == replaced
-                        ? effects.getLastIgniteLook().getSteady() : null;
+                firstPlay = effects.getAilmentEffects().getLastIgniteLook() != null && effects.getAilmentEffects().getLastIgniteLook().getMonster() == replaced
+                        ? effects.getAilmentEffects().getLastIgniteLook().getSteady() : null;
             });
             then(30, () -> {
                 ZoneScene zone = zone();
@@ -609,11 +609,11 @@ public final class Spec111IgnitedAilmentEffect {
             });
             then(1, () -> {
                 SkillEffects effects = zone().getEffects();
-                SkillEffects.AilmentLook now = effects.getLastIgniteLook();
-                int plays = effects.getIgniteLooksStarted() - startedBefore;
+                SkillEffects.AilmentLook now = effects.getAilmentEffects().getLastIgniteLook();
+                int plays = effects.getAilmentEffects().getIgniteLooksStarted() - startedBefore;
                 note(f("AC6 the replacement: ignite looks started by the two ignites %d (1 = %b); replacements counted %d; "
                                 + "the look still plays its first play = %b",
-                        plays, plays == 1, effects.getIgnitesReplaced() - replacedBefore,
+                        plays, plays == 1, effects.getAilmentEffects().getIgnitesReplaced() - replacedBefore,
                         now != null && now.getMonster() == replaced && now.getSteady() == firstPlay && firstPlay != null));
                 zone().getInstance().removeMonstersNowIf(monster -> monster == replaced);
             });
@@ -630,7 +630,7 @@ public final class Spec111IgnitedAilmentEffect {
                 target = doomed;
                 SkillEffects effects = zone.getEffects();
                 ignitingHit(doomed, arrow());
-                SkillEffects.AilmentLook ignite = effects.getLastIgniteLook();
+                SkillEffects.AilmentLook ignite = effects.getAilmentEffects().getLastIgniteLook();
                 ParticlePlayer.Play play = ignite != null && ignite.getMonster() == doomed ? ignite.getSteady() : null;
                 // Its life down to 1 (test set-up), so the next hit kills it.
                 doomed.setMaximumLife(1);
@@ -641,17 +641,17 @@ public final class Spec111IgnitedAilmentEffect {
                 zone.getCombat().forceAttackRolls(null);
                 zone.getCombat().forceIgniteRolls(null);
                 // The zone's updateAilments of this tick has run: the stop it gives on the death's update.
-                effects.updateAilments(zone.getInstance().getMonsters());
+                effects.getAilmentEffects().updateAilments(zone.getInstance().getMonsters());
                 note(f("AC7 ends on death: an ignited Drowned (look started %b) killed by a hit: dead = %b, ignited %b; its "
                                 + "ignite play stopped emitting on that update = %b; ignite looks still following it %d",
                         play != null, doomed.isDead(), doomed.isIgnited(), play != null && play.isStopped(),
-                        effects.getAilmentLooks().stream().filter(SkillEffects.AilmentLook::isIgnite).count()));
+                        effects.getAilmentEffects().getAilmentLooks().stream().filter(SkillEffects.AilmentLook::isIgnite).count()));
             });
             then(90, () -> {
                 SkillEffects effects = zone().getEffects();
                 note(f("AC6 after the ignites ended and the effect finished: live ignite particles %d, ignite plays %d "
-                                + "(0 = %b)", effects.countIgniteParticles(), ignitePlays(effects).size(),
-                        effects.countIgniteParticles() == 0 && ignitePlays(effects).isEmpty()));
+                                + "(0 = %b)", effects.getAilmentEffects().countIgniteParticles(), ignitePlays(effects).size(),
+                        effects.getAilmentEffects().countIgniteParticles() == 0 && ignitePlays(effects).isEmpty()));
             });
         }
     }
@@ -741,18 +741,18 @@ public final class Spec111IgnitedAilmentEffect {
                     ignitingHit(each, stats);
                 }
                 StringBuilder terms = new StringBuilder();
-                double perPlay = playBound(effects.getAilmentArt(), AilmentArt.IGNITE, Monster.IGNITE_SECONDS, terms);
+                double perPlay = playBound(effects.getAilmentEffects().getAilmentArt(), AilmentArt.IGNITE, Monster.IGNITE_SECONDS, terms);
                 bound = perPlay * drowned.size();
                 note(f("AC9 setup: ten standing Drowned (life %.0f) 90 px around her, each hit once by Burning Arrow (hit "
                                 + "and ignite forced): ignited %d; ignite looks %d; Burning Arrow's burns start at the next "
-                                + "update", LIFE, countIgnited(), effects.getIgniteLooksStarted()));
+                                + "update", LIFE, countIgnited(), effects.getAilmentEffects().getIgniteLooksStarted()));
                 note(f("AC9 bound from the file: one ignite play %s = %.2f; x 10 plays = %.1f; 1.5 x = %.1f", terms, perPlay,
                         bound, 1.5 * bound));
                 lastMade = ParticlePlayer.getImagesMade();
             }
             if (update == RENEW_AT) {
-                renewStarted = effects.getIgniteLooksStarted();
-                renewReplaced = effects.getIgnitesReplaced();
+                renewStarted = effects.getAilmentEffects().getIgniteLooksStarted();
+                renewReplaced = effects.getAilmentEffects().getIgnitesReplaced();
                 for (Monster each : drowned) {
                     each.ignite(2 * each.getIgniteBasePerSecond());
                 }
@@ -761,17 +761,17 @@ public final class Spec111IgnitedAilmentEffect {
                 note(f("AC9 at update %d each Drowned given an ignite twice as strong as its burning one (Monster.ignite, "
                                 + "test set-up, so the ignites last the run): ignite looks started by it %d, replacements "
                                 + "%d (no new play)",
-                        RENEW_AT, effects.getIgniteLooksStarted() - renewStarted,
-                        effects.getIgnitesReplaced() - renewReplaced));
+                        RENEW_AT, effects.getAilmentEffects().getIgniteLooksStarted() - renewStarted,
+                        effects.getAilmentEffects().getIgnitesReplaced() - renewReplaced));
             }
-            peak = Math.max(peak, effects.countIgniteParticles());
+            peak = Math.max(peak, effects.getAilmentEffects().countIgniteParticles());
             fewestIgnited = Math.min(fewestIgnited, countIgnited());
             if (update >= 150 && !shotTaken) {
                 shotTaken = true;
                 FrameCapture.request("ignited_effect_frame_time");
                 note(f("AC9 shot ignited_effect_frame_time: update %d, ignited %d, ignite plays %d, live ignite particles "
                                 + "%d; Burning Arrow's burns %d (%d particles)", update, countIgnited(),
-                        ignitePlays(effects).size(), effects.countIgniteParticles(), effects.countBurns(),
+                        ignitePlays(effects).size(), effects.getAilmentEffects().countIgniteParticles(), effects.countBurns(),
                         effects.countBurnParticles()));
             }
         }

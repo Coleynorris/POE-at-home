@@ -57,7 +57,7 @@ public final class HolyArmaments {
                 target.getFeetX() + Math.cos(angle) * ARMAMENT_GAP, target.getFeetY() + Math.sin(angle) * ARMAMENT_GAP);
         combat.zone.armaments.add(armament);
         // The game's summon and standing effects on it (HolyStrikeArt, spec 106).
-        combat.zone.effects.addArmamentSummon(armament);
+        combat.zone.effects.getHolyStrike().addArmamentSummon(armament);
         combat.log.peakArmaments = Math.max(combat.log.peakArmaments, countArmaments());
     }
 

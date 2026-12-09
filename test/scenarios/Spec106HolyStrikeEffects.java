@@ -121,8 +121,8 @@ public final class Spec106HolyStrikeEffects {
                 strike(r);
             }
             // Run 3's last armament's fade-out burst lives out (the armament parts' longest life).
-            thenWhen(() -> zone().getEffects().countHolyParticles() == 0
-                    && countLive(zone().getEffects().getArmamentPlays()) == 0, 1, () -> {
+            thenWhen(() -> zone().getEffects().getHolyStrike().countHolyParticles() == 0
+                    && countLive(zone().getEffects().getHolyStrike().getArmamentPlays()) == 0, 1, () -> {
             });
             then(1, () -> {
                 HolyStrikeArt.setShown(true);
@@ -132,8 +132,8 @@ public final class Spec106HolyStrikeEffects {
                         + "the armament's place at its summon, its attacks, mana, the Drowned's life at the end) = "
                         + report[1].equals(report[2]));
                 note(f("AC6 after the last effect: live Holy Strike particles %d, plays %d, armament plays %d (0 = %b)",
-                        zone().getEffects().countHolyParticles(), zone().getEffects().getHolyPlays().size(),
-                        zone().getEffects().getArmamentPlays().size(), zone().getEffects().countHolyParticles() == 0));
+                        zone().getEffects().getHolyStrike().countHolyParticles(), zone().getEffects().getHolyStrike().getHolyPlays().size(),
+                        zone().getEffects().getHolyStrike().getArmamentPlays().size(), zone().getEffects().getHolyStrike().countHolyParticles() == 0));
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
             });
         }
@@ -143,8 +143,8 @@ public final class Spec106HolyStrikeEffects {
             then(3, () -> {
                 aimAt(target);
                 player().setManaForTesting(player().getMaximumMana());
-                hitMomentsBefore = zone().getEffects().getHolyHitMoments();
-                summonMomentsBefore = zone().getEffects().getSummonMoments();
+                hitMomentsBefore = zone().getEffects().getHolyStrike().getHolyHitMoments();
+                summonMomentsBefore = zone().getEffects().getHolyStrike().getSummonMoments();
                 pressKey(game, holyKey(), true);
             });
             then(2, () -> pressKey(game, holyKey(), false));
@@ -155,9 +155,9 @@ public final class Spec106HolyStrikeEffects {
                 note(f("AC7 no weapon (weapon class %s): Holy Strike's key pressed with the Drowned in reach: middle line "
                                 + "\"%s\"; strike moments %d, summon moments %d, plays started %d (0 = %b)",
                         player().getWeaponClass(), zone().getClosedLine(),
-                        effects.getHolyHitMoments() - hitMomentsBefore, effects.getSummonMoments() - summonMomentsBefore,
-                        effects.getHolyStrikesStarted() + effects.getSummonsStarted() + effects.getArmamentPlaysStarted(),
-                        effects.getHolyHitMoments() == hitMomentsBefore && effects.getHolyStrikesStarted() == 0));
+                        effects.getHolyStrike().getHolyHitMoments() - hitMomentsBefore, effects.getHolyStrike().getSummonMoments() - summonMomentsBefore,
+                        effects.getHolyStrike().getHolyStrikesStarted() + effects.getHolyStrike().getSummonsStarted() + effects.getHolyStrike().getArmamentPlaysStarted(),
+                        effects.getHolyStrike().getHolyHitMoments() == hitMomentsBefore && effects.getHolyStrike().getHolyStrikesStarted() == 0));
             });
             // The refusal's middle line gone before the pictures.
             then(ZoneExits.CLOSED_LINE_UPDATES + 10, () -> {
@@ -226,9 +226,9 @@ public final class Spec106HolyStrikeEffects {
                 if (thisRun == 4) {
                     note(f("AC6 run 4: every attack roll forced to miss: %s; strike moments %d, strike plays started %d, "
                                     + "summons %d (0 strike plays = %b)", hitText,
-                            effects.getHolyHitMoments() - hitMomentsBefore, effects.getHolyStrikesStarted() - strikesBefore,
-                            effects.getSummonMoments() - summonMomentsBefore,
-                            effects.getHolyStrikesStarted() == strikesBefore));
+                            effects.getHolyStrike().getHolyHitMoments() - hitMomentsBefore, effects.getHolyStrike().getHolyStrikesStarted() - strikesBefore,
+                            effects.getHolyStrike().getSummonMoments() - summonMomentsBefore,
+                            effects.getHolyStrike().getHolyStrikesStarted() == strikesBefore));
                 }
                 if (thisRun == 3) {
                     note("AC7 run 3: the second armament (Hallow linked) sampled over its life, 10 times (its feet; the "
@@ -261,11 +261,11 @@ public final class Spec106HolyStrikeEffects {
                     madeBefore = zone.getCombat().getLog().getArmamentsMade();
                     madeSeen = madeBefore;
                     attacksBefore = zone.getCombat().getLog().getArmamentAttacks();
-                    hitMomentsBefore = effects.getHolyHitMoments();
-                    summonMomentsBefore = effects.getSummonMoments();
-                    strikesBefore = effects.getHolyStrikesStarted();
-                    summonsBefore = effects.getSummonsStarted();
-                    armamentPlaysBefore = effects.getArmamentPlaysStarted();
+                    hitMomentsBefore = effects.getHolyStrike().getHolyHitMoments();
+                    summonMomentsBefore = effects.getHolyStrike().getSummonMoments();
+                    strikesBefore = effects.getHolyStrike().getHolyStrikesStarted();
+                    summonsBefore = effects.getHolyStrike().getSummonsStarted();
+                    armamentPlaysBefore = effects.getHolyStrike().getArmamentPlaysStarted();
                     note(f("run %d: the effect %s, attack rolls forced to %s%s; seeds %d; the Drowned's life %.1f",
                             thisRun, HolyStrikeArt.isShown() ? "on" : "off", thisRun == 4 ? "miss" : "hit",
                             thisRun == 3 ? ", Hallow Support linked, two uses" : "", SEED, target.getLife()));
@@ -303,7 +303,7 @@ public final class Spec106HolyStrikeEffects {
                             struck.get(0).hit().lightning()) : "missed";
                 }
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
-                ParticlePlayer.Play play = effects.getHolyStrikesStarted() > strikesBefore ? effects.getLastHolyStrike()
+                ParticlePlayer.Play play = effects.getHolyStrike().getHolyStrikesStarted() > strikesBefore ? effects.getHolyStrike().getLastHolyStrike()
                         : null;
                 StringBuilder trails = new StringBuilder();
                 if (play != null) {
@@ -314,8 +314,8 @@ public final class Spec106HolyStrikeEffects {
                 }
                 note(f("AC7 run %d use %d: hit on update +%d after the press (%s); strike moments reached this run %d (on "
                                 + "this update), strike plays started %d; %s", run, presses, ticks - pressTick,
-                        landed ? "landed" : "missed", effects.getHolyHitMoments() - hitMomentsBefore,
-                        effects.getHolyStrikesStarted() - strikesBefore, play == null
+                        landed ? "landed" : "missed", effects.getHolyStrike().getHolyHitMoments() - hitMomentsBefore,
+                        effects.getHolyStrike().getHolyStrikesStarted() - strikesBefore, play == null
                                 ? "no play: " + (HolyStrikeArt.isShown() ? "missed" : "the effect off")
                                 : f("the play started on the hit's update = %b; its head (centre) (%.1f, %.1f), the "
                                         + "Drowned's feet (%.1f, %.1f): %.2f px apart (within 2 = %b); the swing swept "
@@ -335,15 +335,15 @@ public final class Spec106HolyStrikeEffects {
                 goneTick = -1;
                 samples.clear();
                 samples.add(f("(%.1f, %.1f)", armament.getFeetX(), armament.getFeetY()));
-                ParticlePlayer.Play summon = effects.getSummonsStarted() > summonsBefore ? effects.getLastSummon() : null;
-                ParticlePlayer.Play standing = effects.getArmamentPlaysStarted() > armamentPlaysBefore
-                        ? effects.getLastArmamentPlay() : null;
+                ParticlePlayer.Play summon = effects.getHolyStrike().getSummonsStarted() > summonsBefore ? effects.getHolyStrike().getLastSummon() : null;
+                ParticlePlayer.Play standing = effects.getHolyStrike().getArmamentPlaysStarted() > armamentPlaysBefore
+                        ? effects.getHolyStrike().getLastArmamentPlay() : null;
                 note(f("AC7 run %d: armament %d summoned on update +%d after the press (the hit's update = %b) at "
                                 + "(%.1f, %.1f); summon moments this run %d; summon plays started %d, armament plays "
                                 + "started %d; %s", run, armament.getId(), ticks - pressTick, ticks == hitTick
                                 || presses > 1, armament.getFeetX(), armament.getFeetY(),
-                        effects.getSummonMoments() - summonMomentsBefore, effects.getSummonsStarted() - summonsBefore,
-                        effects.getArmamentPlaysStarted() - armamentPlaysBefore, summon == null && standing == null
+                        effects.getHolyStrike().getSummonMoments() - summonMomentsBefore, effects.getHolyStrike().getSummonsStarted() - summonsBefore,
+                        effects.getHolyStrike().getArmamentPlaysStarted() - armamentPlaysBefore, summon == null && standing == null
                                 ? "no play: the effect off"
                                 : f("refresh (summon) play centre (%.1f, %.1f), %.2f px from its feet; holy_mace.ao "
                                         + "fade-in play centre (%.1f, %.1f), %.2f px from its feet (within 2 = %b)",
@@ -359,8 +359,8 @@ public final class Spec106HolyStrikeEffects {
             }
             if (run == 3 && armament != null && summonTick >= 0 && goneTick < 0 && ticks > summonTick
                     && (ticks - summonTick) % 60 == 0 && samples.size() < 10) {
-                ParticlePlayer.Play standing = effects.getArmamentPlaysStarted() > armamentPlaysBefore
-                        ? effects.getLastArmamentPlay() : null;
+                ParticlePlayer.Play standing = effects.getHolyStrike().getArmamentPlaysStarted() > armamentPlaysBefore
+                        ? effects.getHolyStrike().getLastArmamentPlay() : null;
                 samples.add(f("+%d: feet (%.1f, %.1f), play %s", ticks - summonTick, armament.getFeetX(),
                         armament.getFeetY(), standing == null ? "none" : f("(%.1f, %.1f)", standing.getX(),
                                 standing.getY())));
@@ -369,7 +369,7 @@ public final class Spec106HolyStrikeEffects {
                 return;
             }
             int since = ticks - hitTick;
-            HolyStrikeArt art = effects.getHolyArt();
+            HolyStrikeArt art = effects.getHolyStrike().getHolyArt();
             if (run == 1) {
                 for (int s = 0; s < 3; s++) {
                     if (since == SHOT_AT[s]) {
@@ -379,30 +379,30 @@ public final class Spec106HolyStrikeEffects {
                 double armamentLife = Math.max(art.getPart(HolyStrikeArt.ARMAMENT).longestLife(),
                         art.getPart(HolyStrikeArt.SUMMON).longestLife());
                 if (armament != null && armament.getEndAge() >= 0 && armament.getAge() == armament.getEndAge()) {
-                    ParticlePlayer.Play fade = effects.getFadeOutPlaysStarted() > 0 ? effects.getLastFadeOutPlay() : null;
+                    ParticlePlayer.Play fade = effects.getHolyStrike().getFadeOutPlaysStarted() > 0 ? effects.getHolyStrike().getLastFadeOutPlay() : null;
                     note(f("AC7 run 1: the armament's fade began (end age %d, its 10 s over) on update +%d after its "
                                     + "summon: fade-out moments %d, fade-out plays started %d; %s", armament.getEndAge(),
-                            ticks - summonTick, effects.getFadeOutMoments(), effects.getFadeOutPlaysStarted(),
+                            ticks - summonTick, effects.getHolyStrike().getFadeOutMoments(), effects.getHolyStrike().getFadeOutPlaysStarted(),
                             fade == null ? "no play" : f("centre (%.1f, %.1f), %.2f px from its feet (within 2 = %b)",
                                     fade.getX(), fade.getY(), Math.hypot(fade.getX() - armament.getFeetX(),
                                             fade.getY() - armament.getFeetY()), Math.hypot(fade.getX()
                                             - armament.getFeetX(), fade.getY() - armament.getFeetY()) <= 2)));
                 }
                 if (goneTick == ticks) {
-                    int[] lit = litAround(effects.getArmamentPlays(), armament.getFeetX(), armament.getFeetY());
+                    int[] lit = litAround(effects.getHolyStrike().getArmamentPlays(), armament.getFeetX(), armament.getFeetY());
                     note(f("AC5 run 1: the armament gone (its 10 s and its %d-update fade over) on update +%d after its "
                                     + "summon: its fade-out burst still lives (the file's embers live 1 to 3 s): lit "
                                     + "pixels round it %d, live particles of its plays %d", HolyArmament.FADE_OUT_UPDATES,
-                            ticks - summonTick, lit[0], countParticles(effects.getArmamentPlays())));
+                            ticks - summonTick, lit[0], countParticles(effects.getHolyStrike().getArmamentPlays())));
                     shotDTick = ticks + (int) Math.ceil(armamentLife / DT - 1e-9) + 2;
                 }
                 if (goneTick >= 0 && ticks == shotDTick) {
                     shot(3);
                     note(f("AC3 run 1: %d updates after the armament is gone (the armament parts' longest life %.3f s "
                                     + "from its fade's start, + 2 updates): live Holy Strike particles %d, plays alive %d "
-                                    + "(0 = %b)", ticks - goneTick, armamentLife, effects.countHolyParticles(),
-                            countLive(effects.getHolyPlays()) + countLive(effects.getArmamentPlays()),
-                            effects.countHolyParticles() == 0));
+                                    + "(0 = %b)", ticks - goneTick, armamentLife, effects.getHolyStrike().countHolyParticles(),
+                            countLive(effects.getHolyStrike().getHolyPlays()) + countLive(effects.getHolyStrike().getArmamentPlays()),
+                            effects.getHolyStrike().countHolyParticles() == 0));
                 }
                 double longest = art.getPart(HolyStrikeArt.STRIKE).getSources().get(0).getLifetime();
                 int limit = (int) Math.ceil(longest / DT - 1e-9) + 2;
@@ -425,8 +425,8 @@ public final class Spec106HolyStrikeEffects {
         // The strike plays going on (the hit's trails), out of the strike and summon plays.
         private java.util.List<ParticlePlayer.Play> strikePlays(SkillEffects effects) {
             java.util.List<ParticlePlayer.Play> strikes = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getHolyPlays()) {
-                if (play.getPhase() == effects.getHolyArt().getPart(HolyStrikeArt.STRIKE)) {
+            for (ParticlePlayer.Play play : effects.getHolyStrike().getHolyPlays()) {
+                if (play.getPhase() == effects.getHolyStrike().getHolyArt().getPart(HolyStrikeArt.STRIKE)) {
                     strikes.add(play);
                 }
             }
@@ -435,9 +435,9 @@ public final class Spec106HolyStrikeEffects {
 
         // The armament plays and the summon plays going on.
         private java.util.List<ParticlePlayer.Play> armamentSide(SkillEffects effects) {
-            java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>(effects.getArmamentPlays());
-            for (ParticlePlayer.Play play : effects.getHolyPlays()) {
-                if (play.getPhase() != effects.getHolyArt().getPart(HolyStrikeArt.STRIKE)) {
+            java.util.List<ParticlePlayer.Play> plays = new java.util.ArrayList<>(effects.getHolyStrike().getArmamentPlays());
+            for (ParticlePlayer.Play play : effects.getHolyStrike().getHolyPlays()) {
+                if (play.getPhase() != effects.getHolyStrike().getHolyArt().getPart(HolyStrikeArt.STRIKE)) {
                     plays.add(play);
                 }
             }
@@ -478,14 +478,14 @@ public final class Spec106HolyStrikeEffects {
                             + "live particles %d; lit pixels of the strike's trails drawn alone round the Drowned %d "
                             + "(farthest %d px), of the armament's bursts (summon, fade-in, fade-out) round the armament "
                             + "%s; armaments standing %d; the Drowned's life %.1f", SHOTS[s], run,
-                    ticks - hitTick, (ticks - hitTick) * 1000 / 60, effects.getHolyPlays().size(),
-                    effects.getArmamentPlays().size(), effects.countHolyParticles(), atMonster[0], atMonster[1],
+                    ticks - hitTick, (ticks - hitTick) * 1000 / 60, effects.getHolyStrike().getHolyPlays().size(),
+                    effects.getHolyStrike().getArmamentPlays().size(), effects.getHolyStrike().countHolyParticles(), atMonster[0], atMonster[1],
                     atArmament, zone().getCombat().getHolyArmaments().countArmaments(), target.getLife()));
         }
 
         // AC1, AC2: the files, what each part plays and what not, and why.
         private void fileNotes() {
-            HolyStrikeArt art = zone().getEffects().getHolyArt();
+            HolyStrikeArt art = zone().getEffects().getHolyStrike().getHolyArt();
             ParticleFile file = art.getFile();
             note("AC1 folder listing (poe_data_tools list \"metadata/effects/spells/holy_strike/*\"): holy_mace.ao, "
                     + "holy_mace_refresh.ao, holystrike_cl_unarmed.ao, holystrike_onehand.ao, holystrike_twohand.ao, "
@@ -662,7 +662,7 @@ public final class Spec106HolyStrikeEffects {
 
         // Scope 4: the strike part's size against the sceptre's reach, its biggest emitter against the Drowned.
         private void holySizeNotes() {
-            HolyStrikeArt art = zone().getEffects().getHolyArt();
+            HolyStrikeArt art = zone().getEffects().getHolyStrike().getHolyArt();
             ParticlePlayer.Play play = art.startStrike(player().getFeetX(), player().getFeetY(), target.getFeetX(),
                     target.getFeetY(), 0, player().getStateDuration(Creature.State.ATTACK) * PlayerCombat.HIT_MOMENT * DT, 4242);
             int farthest = litAround(java.util.List.of(play), target.getFeetX(), target.getFeetY())[1];
@@ -716,19 +716,19 @@ public final class Spec106HolyStrikeEffects {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
             double angle = Math.atan2(target.getFeetY() - player().getFeetY(), target.getFeetX() - player().getFeetX());
-            effects.addHolyStrikeHit(player().getFeetX(), player().getFeetY(), target.getFeetX(), target.getFeetY(),
+            effects.getHolyStrike().addHolyStrikeHit(player().getFeetX(), player().getFeetY(), target.getFeetX(), target.getFeetY(),
                     angle, 0.3);
-            effects.addArmamentSummon(armament);
+            effects.getHolyStrike().addArmamentSummon(armament);
             for (int i = 0; i < 18; i++) {
                 effects.update(java.util.List.of(), player(), zone().getInstance().getMap(), (monster, hit) -> { },
                         hit -> { });
-                effects.updateArmamentPlays();
+                effects.getHolyStrike().updateArmamentPlays();
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getHolyPlays()) {
+            for (ParticlePlayer.Play play : effects.getHolyStrike().getHolyPlays()) {
                 at.addAll(play.positions());
             }
-            for (ParticlePlayer.Play play : effects.getArmamentPlays()) {
+            for (ParticlePlayer.Play play : effects.getHolyStrike().getArmamentPlays()) {
                 at.addAll(play.positions());
             }
             return at;
@@ -784,7 +784,7 @@ public final class Spec106HolyStrikeEffects {
                 zone.getCombat().resetPeaks();
                 rollsBefore = zone.getCombat().getLog().getStrikeRolls();
                 armamentLimit = hallowedHoly(true).armamentLimit;
-                HolyStrikeArt art = zone.getEffects().getHolyArt();
+                HolyStrikeArt art = zone.getEffects().getHolyStrike().getHolyArt();
                 double strike = partBound(art.getPart(HolyStrikeArt.STRIKE));
                 double burst = partBound(art.getPart(HolyStrikeArt.ARMAMENT));
                 double summon = partBound(art.getPart(HolyStrikeArt.SUMMON));
@@ -824,14 +824,14 @@ public final class Spec106HolyStrikeEffects {
                     madeAfterFirst += made.get(i);
                 }
                 note(frameTimeSummary("AC9 " + RUN + " updates, the Templar using Holy Strike (" + (zone.getCombat().getLog().getStrikeRolls()
-                        - rollsBefore) + " strike hit rolls, " + effects.getHolyHitMoments() + " strike moments, "
-                        + effects.getSummonMoments() + " summons, " + zone.getCombat().getLog().getArmamentAttacks() + " armament attacks; plays "
-                        + "started: strike " + effects.getHolyStrikesStarted() + ", summon " + effects.getSummonsStarted()
-                        + ", armament " + effects.getArmamentPlaysStarted() + ")", measured));
+                        - rollsBefore) + " strike hit rolls, " + effects.getHolyStrike().getHolyHitMoments() + " strike moments, "
+                        + effects.getHolyStrike().getSummonMoments() + " summons, " + zone.getCombat().getLog().getArmamentAttacks() + " armament attacks; plays "
+                        + "started: strike " + effects.getHolyStrike().getHolyStrikesStarted() + ", summon " + effects.getHolyStrike().getSummonsStarted()
+                        + ", armament " + effects.getHolyStrike().getArmamentPlaysStarted() + ")", measured));
                 note(frameLimits("AC9", measured));
                 note(f("AC9 peak live Holy Strike particles %d; the bound %.0f, 1.5 x = %.0f: peak under it = %b; peak "
                                 + "armaments standing %d (limit %d); fade-out bursts started %d", peak, bound, 1.5 * bound,
-                        peak < 1.5 * bound, zone.getCombat().getLog().getPeakArmaments(), armamentLimit, effects.getFadeOutPlaysStarted()));
+                        peak < 1.5 * bound, zone.getCombat().getLog().getPeakArmaments(), armamentLimit, effects.getHolyStrike().getFadeOutPlaysStarted()));
                 note(f("AC9 new BufferedImages made by the particle player: %d on the first frame, %d on the %d frames "
                         + "after it: 0 per frame after the first = %b", made.isEmpty() ? 0 : made.get(0), madeAfterFirst,
                         Math.max(0, made.size() - 1), madeAfterFirst == 0));
@@ -848,7 +848,7 @@ public final class Spec106HolyStrikeEffects {
             } else {
                 lastMade = ParticlePlayer.getImagesMade();
             }
-            peak = Math.max(peak, effects.countHolyParticles());
+            peak = Math.max(peak, effects.getHolyStrike().countHolyParticles());
             if (update % EVERY == 0) {
                 player().setManaForTesting(player().getMaximumMana());
                 aimAt(pack.get(aimed++ % pack.size()));
@@ -861,7 +861,7 @@ public final class Spec106HolyStrikeEffects {
                 FrameCapture.request("holy_strike_effect_frame_time");
                 note(f("AC9 shot holy_strike_effect_frame_time: update %d, armaments standing %d, strike plays %d, "
                                 + "armament plays %d, live particles %d", update, zone().getCombat().getHolyArmaments().countArmaments(),
-                        effects.getHolyPlays().size(), effects.getArmamentPlays().size(), effects.countHolyParticles()));
+                        effects.getHolyStrike().getHolyPlays().size(), effects.getHolyStrike().getArmamentPlays().size(), effects.getHolyStrike().countHolyParticles()));
             }
         }
     }

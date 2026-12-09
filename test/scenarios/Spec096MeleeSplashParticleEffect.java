@@ -133,7 +133,7 @@ public final class Spec096MeleeSplashParticleEffect {
                         splashStats.maxPhysical / stats.maxPhysical,
                         Math.abs(splashStats.minPhysical / stats.minPhysical - 0.6) < 0.01
                                 && Math.abs(splashStats.maxPhysical / stats.maxPhysical - 0.6) < 0.01));
-                MeleeSplashArt art = zone.getEffects().getSplashArt();
+                MeleeSplashArt art = zone.getEffects().getStrikeHits().getSplashArt();
                 fileLines(art);
                 emitterLines(art);
                 lifetimes(art);
@@ -194,7 +194,7 @@ public final class Spec096MeleeSplashParticleEffect {
                 playTick = -1;
                 lastGoneTick = -1;
                 java.util.Arrays.fill(hitTick, -1);
-                startedBefore = zone.getEffects().getSplashesStarted();
+                startedBefore = zone.getEffects().getStrikeHits().getSplashesStarted();
                 pressTick = tick;
                 manaBefore = player.getMana();
                 note(f("run %d: the effect %s (MeleeSplashArt.setShown(%b)); seeds reset to %d; lives %s", thisRun,
@@ -239,16 +239,16 @@ public final class Spec096MeleeSplashParticleEffect {
                 // Off the Drowned, so no name plate covers the shots (the strike is aimed already).
                 placeMouse(MOUSE_AWAY);
             }
-            if (playTick < 0 && effects.getSplashesStarted() > startedBefore) {
+            if (playTick < 0 && effects.getStrikeHits().getSplashesStarted() > startedBefore) {
                 playTick = tick;
                 if (run == 3) {
                     centresLine();
                 } else {
-                    ParticlePlayer.Play play = effects.getLastSplash();
+                    ParticlePlayer.Play play = effects.getStrikeHits().getLastSplash();
                     note(f("AC7 run %d: plays started on this update %d, on the strike's update = %b (strike update "
                                     + "%d, play update %d); centre (%.1f, %.1f), the struck Drowned's feet (%.1f, %.1f), "
                                     + "the player (%.1f, %.1f): on the struck one = %b, differs from the player = %b",
-                            run, effects.getSplashesStarted() - startedBefore, playTick == strikeTick,
+                            run, effects.getStrikeHits().getSplashesStarted() - startedBefore, playTick == strikeTick,
                             strikeTick - pressTick, playTick - pressTick, play.getX(), play.getY(), three[0].getFeetX(),
                             three[0].getFeetY(), player.getFeetX(), player.getFeetY(),
                             play.getX() == three[0].getFeetX() && play.getY() == three[0].getFeetY(),
@@ -265,40 +265,40 @@ public final class Spec096MeleeSplashParticleEffect {
                 for (int s = 0; s < SHOT_AT.length; s++) {
                     if (since == SHOT_AT[s] && taken.add(SHOTS[s])) {
                         FrameCapture.request(SHOTS[s]);
-                        int[] lit = ShieldCrushEffect.lit(effects.getSplashPlays(), x, y, 0);
+                        int[] lit = ShieldCrushEffect.lit(effects.getStrikeHits().getSplashPlays(), x, y, 0);
                         note(f("AC5 %s: +%d ms after the strike (%d updates): splash plays %d, live particles %d; lit "
                                         + "pixels of the effect drawn alone around the struck Drowned %d (farthest to the "
                                         + "right %d px)%s; lives %s", SHOTS[s], SHOT_AT[s] * 1000 / 60, SHOT_AT[s],
-                                effects.countSplashPlays(), effects.countSplashParticles(), lit[0], lit[1],
+                                effects.getStrikeHits().countSplashPlays(), effects.getStrikeHits().countSplashParticles(), lit[0], lit[1],
                                 SHOT_AT[s] == 9 ? f(" (lit at 150 ms = %b)", lit[0] > 0) : "", lives()));
                     }
                 }
-                double longest = effects.getSplashArt().getSplash().longestLife();
-                if (lastGoneTick < 0 && playTick >= 0 && effects.countSplashPlays() == 0
-                        && effects.countSplashParticles() == 0) {
+                double longest = effects.getStrikeHits().getSplashArt().getSplash().longestLife();
+                if (lastGoneTick < 0 && playTick >= 0 && effects.getStrikeHits().countSplashPlays() == 0
+                        && effects.getStrikeHits().countSplashParticles() == 0) {
                     lastGoneTick = tick;
                     int limit = (int) Math.ceil(longest / DT - 1e-9) + 2;
-                    int[] lit = ShieldCrushEffect.lit(effects.getSplashPlays(), x, y, 0);
+                    int[] lit = ShieldCrushEffect.lit(effects.getStrikeHits().getSplashPlays(), x, y, 0);
                     note(f("AC3 the play's last particle gone %d updates after its start (update of the strike +%d); "
                                     + "the longest life (start + emitter_duration + lifetime + lifetime_variance) %.3f s = "
                                     + "%d updates, + 2 = %d: within = %b", tick - playTick, since, longest, limit - 2,
                             limit, tick - playTick <= limit));
                     note(f("AC6 after the last effect ended: live splash particles %d, plays %d, lit pixels %d: 0 = %b",
-                            effects.countSplashParticles(), effects.countSplashPlays(), lit[0],
-                            effects.countSplashParticles() == 0 && lit[0] == 0));
+                            effects.getStrikeHits().countSplashParticles(), effects.getStrikeHits().countSplashPlays(), lit[0],
+                            effects.getStrikeHits().countSplashParticles() == 0 && lit[0] == 0));
                 }
                 if (since == 60 + (int) Math.ceil(longest / DT)) {
-                    int[] lit = ShieldCrushEffect.lit(effects.getSplashPlays(), x, y, 0);
+                    int[] lit = ShieldCrushEffect.lit(effects.getStrikeHits().getSplashPlays(), x, y, 0);
                     note(f("AC5 at 1 s + the longest life (%d updates after the strike): lit pixels of the effect %d, "
-                            + "live particles %d (0 expected = %b)", since, lit[0], effects.countSplashParticles(),
+                            + "live particles %d (0 expected = %b)", since, lit[0], effects.getStrikeHits().countSplashParticles(),
                             lit[0] == 0));
                 }
             } else if (since == 9 && taken.add("melee_splash_no_effect")) {
                 FrameCapture.request("melee_splash_no_effect");
-                int[] lit = ShieldCrushEffect.lit(effects.getSplashPlays(), x, y, 0);
+                int[] lit = ShieldCrushEffect.lit(effects.getStrikeHits().getSplashPlays(), x, y, 0);
                 note(f("AC5 melee_splash_no_effect: the effect off, +150 ms after the strike (as melee_splash_b): splash "
                                 + "plays %d, particles %d, lit pixels %d; damage numbers SkillEffects holds %d; lives %s",
-                        effects.countSplashPlays(), effects.countSplashParticles(), lit[0], effects.countNumbers(),
+                        effects.getStrikeHits().countSplashPlays(), effects.getStrikeHits().countSplashParticles(), lit[0], effects.countNumbers(),
                         lives()));
             }
         }
@@ -306,8 +306,8 @@ public final class Spec096MeleeSplashParticleEffect {
         // AC7: the plays of the swing with Ancestral Call, each against its struck monster.
         private void centresLine() {
             SkillEffects effects = zone.getEffects();
-            java.util.List<ParticlePlayer.Play> plays = effects.getSplashPlays();
-            int started = effects.getSplashesStarted() - startedBefore;
+            java.util.List<ParticlePlayer.Play> plays = effects.getStrikeHits().getSplashPlays();
+            int started = effects.getStrikeHits().getSplashesStarted() - startedBefore;
             java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLog().getLastStruck();
             StringBuilder text = new StringBuilder();
             int own = 0;
@@ -345,7 +345,7 @@ public final class Spec096MeleeSplashParticleEffect {
                             + "update %d (one per struck monster hit = %b), on the strike's update = %b; each centred on "
                             + "its own struck monster's feet: %d of %d%s; live splash plays %d",
                     struckNames, hitCount, splashed.length() == 0 ? "none" : splashed, started, started == hitCount,
-                    playTick == strikeTick, own, started, text, effects.countSplashPlays()));
+                    playTick == strikeTick, own, started, text, effects.getStrikeHits().countSplashPlays()));
         }
 
         // AC6: what the strike did, the same text for both runs when the gameplay is the same.
@@ -705,14 +705,14 @@ public final class Spec096MeleeSplashParticleEffect {
         private java.util.List<double[]> splashHeadless(long seed) {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
-            effects.addSplash(three[0].getFeetX(), three[0].getFeetY());
-            effects.addSplash(three[1].getFeetX(), three[1].getFeetY());
+            effects.getStrikeHits().addSplash(three[0].getFeetX(), three[0].getFeetY());
+            effects.getStrikeHits().addSplash(three[1].getFeetX(), three[1].getFeetY());
             for (int i = 0; i <= 18; i++) {
                 effects.update(java.util.List.of(), player, zone.getInstance().getMap(), (monster, hit) -> { },
                         hit -> { });
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.getSplashPlays()) {
+            for (ParticlePlayer.Play play : effects.getStrikeHits().getSplashPlays()) {
                 at.addAll(play.positions());
             }
             return at;
@@ -773,7 +773,7 @@ public final class Spec096MeleeSplashParticleEffect {
                                 + "whole life) six splashes in the same update (SkillEffects.addSplash at two Drowned of "
                                 + "each group: three strikes, each splashing round its main target and a spirit "
                                 + "strike's); pictures made by the particle player before %d (prepared at loading: %d)",
-                        cycle(), lastMade, zone.getEffects().getSplashArt().countPictures()));
+                        cycle(), lastMade, zone.getEffects().getStrikeHits().getSplashArt().countPictures()));
                 lastMade = ParticlePlayer.getImagesMade();
                 startSix();
                 counting = true;
@@ -788,13 +788,13 @@ public final class Spec096MeleeSplashParticleEffect {
         }
 
         private int cycle() {
-            return (int) Math.ceil(zone.getEffects().getSplashArt().getSplash().longestLife()
+            return (int) Math.ceil(zone.getEffects().getStrikeHits().getSplashArt().getSplash().longestLife()
                     / ParticlePlayer.SECONDS_PER_UPDATE - 1e-9) + 1;
         }
 
         private void startSix() {
             for (Monster monster : centres) {
-                zone.getEffects().addSplash(monster.getFeetX(), monster.getFeetY());
+                zone.getEffects().getStrikeHits().addSplash(monster.getFeetX(), monster.getFeetY());
             }
             startedAt = counted;
             batches++;
@@ -811,16 +811,16 @@ public final class Spec096MeleeSplashParticleEffect {
             madePerFrame.add(made - lastMade);
             lastMade = made;
             SkillEffects effects = zone.getEffects();
-            peak = Math.max(peak, effects.countSplashParticles());
+            peak = Math.max(peak, effects.getStrikeHits().countSplashParticles());
             if (game.getLastFrameMillis() > 33) {
                 slow.add(f("update %d (%d after its splashes): %.1f ms, %d live", counted, counted - startedAt,
-                        game.getLastFrameMillis(), effects.countSplashParticles()));
+                        game.getLastFrameMillis(), effects.getStrikeHits().countSplashParticles()));
             }
             counted++;
             if (counted == 9) {
                 FrameCapture.request("melee_splash_effect_frame_time");
                 note(f("AC9 shot melee_splash_effect_frame_time at +150 ms after the first six splashes: splash plays "
-                        + "%d, live particles %d", effects.countSplashPlays(), effects.countSplashParticles()));
+                        + "%d, live particles %d", effects.getStrikeHits().countSplashPlays(), effects.getStrikeHits().countSplashParticles()));
             }
             if (counted - startedAt == cycle() && counted < SAMPLE) {
                 startSix();
@@ -840,7 +840,7 @@ public final class Spec096MeleeSplashParticleEffect {
             note(f("AC9 %d updates measured (the first left out), %d times six splashes: average %.2f ms (under 16.7 = "
                             + "%b), slowest %.2f ms (no frame over 50 = %b); peak live particles %d (under 600 = %b); "
                             + "warm-up at loading %.0f ms", measured.size(), batches, average, average < 16.7, worst,
-                    worst <= 50, peak, peak < 600, zone.getEffects().getSplashArt().getWarmUpMillis()));
+                    worst <= 50, peak, peak < 600, zone.getEffects().getStrikeHits().getSplashArt().getWarmUpMillis()));
             note(f("AC9 new BufferedImages made by the particle player: %d on the first frame, %d on the %d frames after "
                             + "it: 0 per frame after the first = %b", madePerFrame.get(0), madeAfterFirst,
                     madePerFrame.size() - 1, madeAfterFirst == 0));

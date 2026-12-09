@@ -110,7 +110,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                                 + "rolls seeded with %d before each cast", player.getLevel(), standX, standY,
                         skillOf(GemType.DECOY_TOTEM).describeSupports(), stats.manaCost, stats.costText(),
                         stats.flamewoodLevel, DROWNED_LIFE, SEED));
-                FlamewoodArt art = zone.getEffects().getFlamewoodArt();
+                FlamewoodArt art = zone.getEffects().getFlamewood().getFlamewoodArt();
                 addedFireDamage();
                 fileLines(art);
                 emitterLines(art);
@@ -144,8 +144,8 @@ public final class Spec097FlamewoodInfernalBoltEffect {
             flightSamples.clear();
             flamesSeen = zone.getCombat().getAvengingFlames().size();
             SkillEffects effects = zone.getEffects();
-            startedBefore = new int[]{effects.countFlameSurgesStarted(), effects.countFlameFlightsStarted(),
-                    effects.countFlameImpactsStarted(), effects.countFlameAurasStarted()};
+            startedBefore = new int[]{effects.getFlamewood().countFlameSurgesStarted(), effects.getFlamewood().countFlameFlightsStarted(),
+                    effects.getFlamewood().countFlameImpactsStarted(), effects.getFlamewood().countFlameAurasStarted()};
             pressWhenReady = true;
             note(f("run %d: %s; Decoy Totem linked to \"%s\"", r, r == 1 ? "the effect on" : r == 2
                     ? "the effect off (FlamewoodArt.setShown(false))" : "the effect on, WITHOUT the Flamewood gem",
@@ -249,7 +249,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 note(f("AC8 in the game run, 300 ms after the landing: the first bolt's impact play holds %d live "
                         + "particles", first.getImpact() == null ? 0 : first.getImpact().countParticles()));
             }
-            double longest = longestAfterLanding(effects.getFlamewoodArt());
+            double longest = longestAfterLanding(effects.getFlamewood().getFlamewoodArt());
             if (run == 1 && goneTick < 0 && boltOver(first)) {
                 goneTick = tick;
                 int limit = (int) Math.ceil(longest / DT - 1e-9) + 2;
@@ -265,15 +265,15 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                         + "effect %d (0 expected = %b)", after, lit[0], lit[0] == 0));
             }
             boolean totemGone = totem == null || !player.getTotems().contains(totem);
-            if (after > 60 && totemGone && effects.flamePlays().isEmpty()) {
+            if (after > 60 && totemGone && effects.getFlamewood().flamePlays().isEmpty()) {
                 note(f("AC6 run %d after the last effect ended (the totem gone, %d updates after the first landing): "
                                 + "Flamewood plays %d, live particles and trail points %d: 0 = %b", run, after,
-                        effects.flamePlays().size(), effects.countFlameParticles(), effects.countFlameParticles() == 0));
+                        effects.getFlamewood().flamePlays().size(), effects.getFlamewood().countFlameParticles(), effects.getFlamewood().countFlameParticles() == 0));
                 report[run] = runReport();
                 nextRun();
             } else if (tick - placedTick > RUN_LIMIT) {
                 note(f("run %d: the totem still stands or plays go on after %d updates (plays %d, totem standing %b); "
-                        + "the run's report taken now", run, RUN_LIMIT, effects.flamePlays().size(), !totemGone));
+                        + "the run's report taken now", run, RUN_LIMIT, effects.getFlamewood().flamePlays().size(), !totemGone));
                 report[run] = runReport();
                 nextRun();
             }
@@ -352,7 +352,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
         private void shot(String name, String when) {
             FrameCapture.request(name);
             SkillEffects effects = zone.getEffects();
-            FlamewoodArt art = effects.getFlamewoodArt();
+            FlamewoodArt art = effects.getFlamewood().getFlamewoodArt();
             int[] atTotem = first.getSurge() == null ? new int[]{0, 0}
                     : ShieldCrushEffect.lit(java.util.List.of(first.getSurge()), first.getFromX(), first.getFromY(), 0);
             ParticlePlayer.Play flight = first.getFlight();
@@ -383,8 +383,8 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                             + "(its surge) %d; along the bolt (its flight, centred on its head (%.0f, %.0f)) %d, its fire "
                             + "head %s; around the landing point (its impact and aura ring) %d (the impact's sparks alone "
                             + "%d); trails drawn now: %s; the totem at (%.0f, %.0f), the landing point (%.0f, %.0f); "
-                            + "lives %s", name, when, bolts, zone.getCombat().countFlamesInFlight(), effects.flamePlays().size(),
-                    effects.getFlameAuras().size(), effects.countFlameParticles(), atTotem[0],
+                            + "lives %s", name, when, bolts, zone.getCombat().countFlamesInFlight(), effects.getFlamewood().flamePlays().size(),
+                    effects.getFlamewood().getFlameAuras().size(), effects.getFlamewood().countFlameParticles(), atTotem[0],
                     flight == null ? 0 : flight.getX(), flight == null ? 0 : flight.getY(), alongBolt[0],
                     inAir ? head + " lit px" : "not drawn (landed before this update)", atLanding[0], sparks[0],
                     trails.length() == 0 ? "none" : trails, first.getFromX(), first.getFromY(), first.getLandX(),
@@ -414,8 +414,8 @@ public final class Spec097FlamewoodInfernalBoltEffect {
             note(f("AC7 run %d: bolt 1 triggered on update %d after the totem was placed; surge plays started on this "
                             + "update %d, flight plays %d; surge centre %s (the totem's feet (%.1f, %.1f): equal = %b); "
                             + "flight starts at %s (the bolt's first point over the totem's head (%.1f, %.1f): equal = %b)",
-                    run, launchTick - placedTick, effects.countFlameSurgesStarted() - startedBefore[0],
-                    effects.countFlameFlightsStarted() - startedBefore[1],
+                    run, launchTick - placedTick, effects.getFlamewood().countFlameSurgesStarted() - startedBefore[0],
+                    effects.getFlamewood().countFlameFlightsStarted() - startedBefore[1],
                     surge == null ? "none" : f("(%.1f, %.1f)", surge.getX(), surge.getY()), totem.getFeetX(),
                     totem.getFeetY(), surge != null && surge.getX() == totem.getFeetX() && surge.getY() == totem.getFeetY(),
                     flight == null ? "none" : f("(%.1f, %.1f)", flight.getX(), flight.getY()), start[0], start[1],
@@ -444,7 +444,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                             + "impact centre %s = the landing point (%.1f, %.1f): %b; differs from the totem's feet "
                             + "(%.1f, %.1f) by %.1f px; the flight's centre during the flight: %s (%d samples, each "
                             + "different from the others and from both ends = %b)", run, landTick - launchTick,
-                    effects.countFlameImpactsStarted() - startedBefore[2],
+                    effects.getFlamewood().countFlameImpactsStarted() - startedBefore[2],
                     impact == null ? "none" : f("(%.1f, %.1f)", impact.getX(), impact.getY()), end[0], end[1],
                     impact != null && impact.getX() == end[0] && impact.getY() == end[1], totem.getFeetX(),
                     totem.getFeetY(), Math.hypot(end[0] - totem.getFeetX(), end[1] - totem.getFeetY()),
@@ -473,7 +473,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 }
             }
             if (run == 1) {
-                FlamewoodArt art = effects.getFlamewoodArt();
+                FlamewoodArt art = effects.getFlamewood().getFlamewoodArt();
                 ParticlePlayer.Source head = art.getHead();
                 if (head != null) {
                     ParticleFile.Emitter block = head.getBlock();
@@ -515,8 +515,8 @@ public final class Spec097FlamewoodInfernalBoltEffect {
         // AC7: the totem without the gem, the same Drowned hitting it.
         private void noGem() {
             SkillEffects effects = zone.getEffects();
-            int[] now = {effects.countFlameSurgesStarted(), effects.countFlameFlightsStarted(),
-                    effects.countFlameImpactsStarted(), effects.countFlameAurasStarted()};
+            int[] now = {effects.getFlamewood().countFlameSurgesStarted(), effects.getFlamewood().countFlameFlightsStarted(),
+                    effects.getFlamewood().countFlameImpactsStarted(), effects.getFlamewood().countFlameAurasStarted()};
             int plays = 0;
             for (int i = 0; i < 4; i++) {
                 plays += now[i] - startedBefore[i];
@@ -939,13 +939,13 @@ public final class Spec097FlamewoodInfernalBoltEffect {
             Totem probe = new Totem(player, standX, standY, 4, 0, GemType.TOTEM_DURATION_MILLIS);
             probe.makeFlamewood(1, (t, m) -> { });
             double[] to = turned(new double[]{300, 0}, turn);
-            effects.launchFlame(probe, standX + to[0] - player.getFeetX(), standY + to[1] - player.getFeetY(),
+            effects.getFlamewood().launchFlame(probe, standX + to[0] - player.getFeetX(), standY + to[1] - player.getFeetY(),
                     GemType.flamewoodRadius(1), 34.4, null);
             for (int i = 0; i < SkillEffects.FLAME_FLIGHT_UPDATES + 18; i++) {
-                effects.updateFlames(java.util.List.of(), (monster, damage) -> { });
+                effects.getFlamewood().updateFlames(java.util.List.of(), (monster, damage) -> { });
             }
             java.util.List<double[]> at = new java.util.ArrayList<>();
-            for (ParticlePlayer.Play play : effects.boltPlays()) {
+            for (ParticlePlayer.Play play : effects.getFlamewood().boltPlays()) {
                 at.addAll(play.positions());
             }
             return at;
@@ -999,7 +999,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
             madePerFrame.add(made - lastMade);
             lastMade = made;
             SkillEffects effects = zone.getEffects();
-            peak = Math.max(peak, effects.countFlameParticles());
+            peak = Math.max(peak, effects.getFlamewood().countFlameParticles());
             counted++;
             // The shot on the first update after 100 with a bolt in the air (or at 250 if none).
             if (!shotTaken && counted >= 100 && (zone.getCombat().countFlamesInFlight() > 0 || counted == 250)) {
@@ -1007,8 +1007,8 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 FrameCapture.request("flamewood_effect_frame_time");
                 note(f("AC9 shot flamewood_effect_frame_time at update " + counted + " of the measure: bolts in the air %d, "
                                 + "Flamewood plays %d (aura rounds %d), live particles and trail points %d",
-                        zone.getCombat().countFlamesInFlight(), effects.flamePlays().size(), effects.getFlameAuras().size(),
-                        effects.countFlameParticles()));
+                        zone.getCombat().countFlamesInFlight(), effects.getFlamewood().flamePlays().size(), effects.getFlamewood().getFlameAuras().size(),
+                        effects.getFlamewood().countFlameParticles()));
             }
         }
 
@@ -1033,7 +1033,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                                 + "far %d (Flamewood's prepared at loading: %d)", PLAYER_LEVEL,
                         skillOf(GemType.DECOY_TOTEM).describeSupports(), totem != null,
                         totem == null ? 0 : totem.getMaximumLife(), ParticlePlayer.getImagesMade(),
-                        zone.getEffects().getFlamewoodArt().countPictures()));
+                        zone.getEffects().getFlamewood().getFlamewoodArt().countPictures()));
                 lastMade = ParticlePlayer.getImagesMade();
                 measuring = true;
             });
@@ -1052,7 +1052,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                                 + "= %b); bolts launched %d, hits on the totem %d; warm-up at loading %.0f ms",
                         measured.size(), average, average < 16.7, worst, worst <= 50, peak, peak < 600,
                         totem == null ? 0 : totem.getBoltsLaunched(), totem == null ? 0 : totem.getBlowsLanded(),
-                        zone.getEffects().getFlamewoodArt().getWarmUpMillis()));
+                        zone.getEffects().getFlamewood().getFlamewoodArt().getWarmUpMillis()));
                 note(f("AC9 new BufferedImages made by the particle player: %d on the first frame, %d on the %d frames "
                                 + "after it: 0 per frame after the first = %b", madePerFrame.get(0), madeAfterFirst,
                         madePerFrame.size() - 1, madeAfterFirst == 0));

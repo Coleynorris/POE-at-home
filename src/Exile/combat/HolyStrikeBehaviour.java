@@ -15,7 +15,7 @@ final class HolyStrikeBehaviour extends StrikeBehaviour {
         if (!GemType.HOLY_STRIKE.allowsWeaponClass(player.getWeaponClass())) {
             return;
         }
-        combat.zone.effects.addHolyStrikeHit(player.getFeetX(), player.getFeetY(), target.getFeetX(), target.getFeetY(),
+        combat.zone.effects.getHolyStrike().addHolyStrikeHit(player.getFeetX(), player.getFeetY(), target.getFeetX(), target.getFeetY(),
                 blow, player.getStateUpdates() * ParticlePlayer.SECONDS_PER_UPDATE);
     }
 }
