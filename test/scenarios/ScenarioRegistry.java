@@ -128,6 +128,7 @@ public final class ScenarioRegistry {
         Spec112SpectralThrowEffect.register(this);
         Spec113FirstRunStrandLegVsRealGame.register(this);
         Spec115InvisibleWalls.register(this);
+        Spec116VendorWindowsVsRealGame.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

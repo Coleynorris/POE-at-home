@@ -44,6 +44,7 @@ public final class UnitTests {
         run("ItemGenerator", UnitTests::itemGenerator);
         run("CharacterSave", UnitTests::characterSave);
         run("BossKill", UnitTests::bossKill);
+        run("VendorStock", UnitTests::vendorStock);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -93,6 +94,28 @@ public final class UnitTests {
         equal("getInt rounds down", 12, rounded.getInt(Stat.ARMOUR));
         near("flatFrom counts one source's flat only", 10, rounded.flatFrom(Stat.ARMOUR, "base"));
         near("flatFrom ignores other sources", 0, rounded.flatFrom(Stat.ARMOUR, "tree"));
+    }
+
+    // ---- VendorStock: the 24 items fit the real window's 12 x 11 grid (spec 116) ----
+    private static void vendorStock() {
+        equal("the stock grid has the real window's 12 columns", 12, Exile.items.VendorStock.COLUMNS);
+        equal("the stock grid has the real window's 11 rows", 11, Exile.items.VendorStock.ROWS);
+        boolean allFit = true;
+        String missing = "";
+        for (int level = 1; level <= 12; level++) {
+            for (long seed = 0; seed < 20; seed++) {
+                Exile.items.VendorStock stock = new Exile.items.VendorStock(level, seed * 7919 + level);
+                boolean fit = stock.getItems().size() == Exile.items.VendorStock.SIZE;
+                for (String out : stock.getLeftOut()) {
+                    fit &= !out.endsWith("(no room)");
+                }
+                if (!fit && missing.isEmpty()) {
+                    missing = " (first miss: level " + level + ", seed " + seed + ": " + stock.getItems().size() + " items)";
+                }
+                allFit &= fit;
+            }
+        }
+        check("24 items fit in 12 x 11 for levels 1-12, 20 seeds each" + missing, allFit);
     }
 
     // ---- Damage ----

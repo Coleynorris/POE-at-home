@@ -33,8 +33,10 @@ import java.util.function.Consumer;
 // unidentified magic or rare item gives twice as many.
 // A frameless panel of the UI kit: a click anywhere on it is its own (it never walks the player).
 public class VendorSellPanel extends UiPanel {
-    // The picture at 68 % of its atlas size (1048 x 1084), as the NPC windows.
-    public static final double PICTURE_SCALE = 0.68;
+    // The vendor windows' pictures at 67.2 % of their atlas size (this one 1048 x 1084): the
+    // real Purchase window (tarkleigh_shop.png, spec 116) shows VendorBuy's visible frame, 1029
+    // atlas pixels wide, 922 px wide at 2560 x 1440: 0.896 at 1440p = 0.672 at 1080p.
+    public static final double PICTURE_SCALE = 0.672;
     private static final String ART = "poe/ui/npc/";
     // Places on the picture (atlas pixels, measured on 4x crops of VendorSell): the dark upper
     // field runs from column 45 to 1001 and row 139 to 535, the lower one from row 594 to 991;
@@ -59,10 +61,12 @@ public class VendorSellPanel extends UiPanel {
     private static final int PLATE_RIGHT = 310;
     private static final int PLATE_TOP = 1000;
     private static final int PLATE_BOTTOM = 1062;
-    // The tabs start right of the bar's left ornament (atlas column 100); the close button ends
-    // left of its right ornament (column 925).
+    // The tabs start right of the bar's left ornament (atlas column 100); the close button's
+    // middle on the bar's right ornament (column 1008, row 44), where the real Purchase window,
+    // whose bar is the same, has it (tarkleigh_shop.png, spec 116).
     private static final int TABS_LEFT = 100;
-    private static final int CLOSE_RIGHT = 925;
+    private static final int CLOSE_X = 1008;
+    private static final int CLOSE_Y = 44;
     public static final int COLUMNS = Inventory.COLUMNS;
     public static final int ROWS = Inventory.ROWS;
     private static final int OFFER_PAD = 12;
@@ -131,8 +135,8 @@ public class VendorSellPanel extends UiPanel {
         sellTab = add(new Tab(this, scaled(TABS_LEFT) + tabWidth, tabTop, tabWidth, "Sell", active, TAB_ACTIVE_TEXT));
         BufferedImage[] cross = closeCrossLooks();
         int crossSize = scaled(cross[0].getWidth());
-        closeCross = add(new CloseCross(this, scaled(CLOSE_RIGHT) - crossSize,
-                (scaled(BAR_TOP) + scaled(BAR_BOTTOM) - crossSize) / 2, crossSize, cross, this::close));
+        closeCross = add(new CloseCross(this, scaled(CLOSE_X) - crossSize / 2, scaled(CLOSE_Y) - crossSize / 2,
+                crossSize, cross, this::close));
     }
 
     @Override
@@ -481,6 +485,24 @@ public class VendorSellPanel extends UiPanel {
     public Point closeCrossCentre() {
         return new Point(closeCross.bounds().x + closeCross.bounds().width / 2,
                 closeCross.bounds().y + closeCross.bounds().height / 2);
+    }
+
+    public Rectangle closeBounds() {
+        return closeCross.bounds();
+    }
+
+    // The visible frame on the screen (VendorSell's columns 12 to 1034, rows 12 to 1070 with the
+    // plate under it; the rest is its soft shadow).
+    public Rectangle frameBounds() {
+        return new Rectangle(left + scaled(12), top + scaled(12), scaled(1034) - scaled(12), scaled(1070) - scaled(12));
+    }
+
+    // The plaque over the upper ("Items to Sell") or the lower ("Vendor's Offer") field.
+    public Rectangle plaqueBounds(boolean upper) {
+        int plaqueTop = upper ? UPPER_PLAQUE_TOP : LOWER_PLAQUE_TOP;
+        int plaqueBottom = upper ? UPPER_PLAQUE_BOTTOM : LOWER_PLAQUE_BOTTOM;
+        return new Rectangle(left + scaled(PLAQUE_LEFT), top + scaled(plaqueTop), scaled(PLAQUE_RIGHT) - scaled(PLAQUE_LEFT),
+                scaled(plaqueBottom) - scaled(plaqueTop));
     }
 
     @Override
