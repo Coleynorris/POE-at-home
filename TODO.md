@@ -272,9 +272,13 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
   - Done so far (2026-12-08, by hand, branch `refactor/fable`): capture scenarios out of the game into
     `test/scenarios`; `ZoneScene` split (`PlayerCombat`, `ZoneRenderer`, `ZoneInput`, `ZonePortals`,
     `ZoneExits`, `GroundLabels`); `PlayerCombat` split (`MovementSkills`, `HolyArmaments`, `ThrownWeapons`);
+    `SkillEffects` split by family (`AilmentLooks`, `BuffEffects`, `CrushEffects`, `FlamewoodEffects`,
+    `HallowEffects`, `HolyStrikeEffects`, `StrikeHitEffects`, `ThrowEffects`);
     one `SkillBehaviour` class per kind of skill; `CombatLog`; `Ailment` classes; `ParticleArt`;
     sub-packages; unit tests.
-  - Next candidates (2026-12-08): `SkillEffects` (3,700 lines: one class per family of effects);
+  - Next candidates (2026-12-08): the rest of `SkillEffects` (2,250 lines: projectiles and arrows, molten
+    balls, leap / charge / warcry plays, marks and numbers; then one small interface for a family, so its
+    `update` and `draw` loop over them);
     `PlayerCombat.useSkillFromBar` (its refusals and its per-skill starts into the `SkillBehaviour` classes);
     removing the old-look switches `exile.flatCliffs` and `exile.invisibleWalls` with the "before" halves of
     the scenarios of specs 039 and 115;

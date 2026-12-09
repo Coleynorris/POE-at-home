@@ -29,6 +29,7 @@ the root `Exile` package unless every part of the game uses it.
 |---|---|---|
 | An active skill | A class implementing `SkillBehaviour` (or extending `StrikeBehaviour` / `AreaBehaviour`) in `Exile.combat`, and one line in `SkillBehaviours.of`. | A new `if` on the gem type in `PlayerCombat`. |
 | A skill that moves the player, summons or throws something that lives on | Its own class beside `MovementSkills`, `HolyArmaments` and `ThrownWeapons`, owned by `PlayerCombat`. | More fields and update methods in `PlayerCombat`. |
+| The plays of a new family of effects (started, updated, drawn, counted) | Its own class in `Exile.effects` beside `BuffEffects`, `CrushEffects`, `ThrowEffects`..., owned by `SkillEffects`, which calls its update and draw. | More lists and `add…` / `update…` / `get…` methods in `SkillEffects`. |
 | A skill's look from a particle file | A class extending `ParticleArt` in `Exile.effects`; warm up with `warmUpOn`. | Copying the fields and the warm-up of another `*Art` class. |
 | A damage-over-time ailment | A subclass of `Ailment` (or `StrongestAilment`) and one field in `Monster`, applied by `Monster.sufferFrom`. | New counters and timers written straight into `Monster`. |
 | A panel or window | A class extending `UiPanel` or `Window` in `Exile.ui`, built from the `Ui*` controls. | Drawing and hit-testing by hand in `ZoneRenderer` or `ZoneInput`. |
