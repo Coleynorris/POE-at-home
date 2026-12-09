@@ -1513,6 +1513,7 @@ list as allowed.
   - Still to do (unticked 2026-12-08: spec 081 was only the first slice): character panel, passive tree,
     stash, vendors (buy and sell), world panel, quest journal, Escape menu, speech panels. One or two
     panels per spec, `completes_item: no` until the last one.
+  - Done so far (agent loop, 2026-12-09): spec 116-vendor-windows-vs-real-game, Match the vendor purchase and sell windows to the real game.
 - [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
   - Matches when: each skill's frames next to frames of the same skill in a video.
   - Done so far (agent loop, 2026-11-29): spec 082, Heavy Strike and Ground Slam.
