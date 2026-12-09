@@ -11,3 +11,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
   untick the item if what it left out still matters to you.
 - Specs 113 and 114 ("compare a whole run with a video") cost the most and produced lists of differences
   for items already ticked. The planner is now told not to write that kind of spec.
+
+## 116-vendor-windows-vs-real-game (2026-12-09)
+- SPEC LINT: scenario 'qa_vendor_buy_window' is neither in the game nor described under 'Capture scenarios'
+- SPEC LINT: scenario 'qa_vendor_buy_hover' is neither in the game nor described under 'Capture scenarios'
+- SPEC LINT: scenario 'qa_vendor_sell_window' is neither in the game nor described under 'Capture scenarios'

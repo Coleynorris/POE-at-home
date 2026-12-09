@@ -573,5 +573,10 @@
                                 "status":  "done",
                                 "note":  "accepted on attempt 2",
                                 "date":  "2026-12-08T17:37:08"
-                            }
+                            },
+    "116-vendor-windows-vs-real-game":  {
+                                            "status":  "blocked",
+                                            "note":  "spec lint: scenario \u0027qa_vendor_buy_window\u0027 is neither in the game nor described under \u0027Capture scenarios\u0027; scenario \u0027qa_vendor_buy_hover\u0027 is neither in the game nor described under \u0027Capture scenarios\u0027; scenario \u0027qa_vendor_sell_window\u0027 is neither in the game nor described under \u0027Capture scenarios\u0027",
+                                            "date":  "2026-12-09T17:28:30"
+                                        }
 }
