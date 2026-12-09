@@ -82,7 +82,7 @@ public final class Spec043TownPortal {
                         player.getHeadHeight(), (double) TownPortal.getOvalHeight() / player.getHeadHeight()));
                 note("AC2 mouse on the portal at (" + game.getMouse().getX() + ", " + game.getMouse().getY()
                         + "): label \"" + zone.getLastPortalLabel() + "\" (owner line \"" + open.getOwnerName()
-                        + "\"), box " + box(zone.getLastExitPromptBox()) + "; twin " + open.getTwin().describe()
+                        + "\"), box " + box(zone.getRenderer().getLastExitPromptBox()) + "; twin " + open.getTwin().describe()
                         + " (it gets its spot when the town is built)");
                 FrameCapture.request("portal_cast_done");
             });
@@ -134,7 +134,7 @@ public final class Spec043TownPortal {
             });
             then(2, () -> {
                 note("AC3 mouse on the twin: label \"" + zone.getLastPortalLabel() + "\", box "
-                        + box(zone.getLastExitPromptBox()));
+                        + box(zone.getRenderer().getLastExitPromptBox()));
                 FrameCapture.request("portal_travel");
             });
             clickPortal(() -> first.getTwin());

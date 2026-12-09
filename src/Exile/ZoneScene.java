@@ -17,11 +17,6 @@ import java.util.Set;
 // mouse (a left click sets where to go; holding the button keeps following the cursor; a
 // click on a monster walks into reach and attacks it; with Shift held a click attacks in place).
 public class ZoneScene extends Scene {
-    private static final int TEXT_SIZE = 28;
-    private static final int TITLE_SIZE = 40;
-    private static final Color TARGET = new Color(255, 230, 120, 160);
-    private static final Color SHADOW = new Color(0, 0, 0, 170);
-    private static final Color FOOTPRINT = new Color(255, 60, 60, 110);
     private static final double ARRIVAL_DISTANCE = 6;
     // The player's feet need this much room from a wall.
     static final double BODY_RADIUS = 12;
@@ -36,41 +31,8 @@ public class ZoneScene extends Scene {
     private static final int REPATH_UPDATES = 10;
     private static final int MONSTER_SEARCHES_PER_UPDATE = 2;
     static final double UPDATES_PER_SECOND = 60;
-    private static final int AIR_SHADOW_WIDTH = 44;
-    private static final int AIR_SHADOW_HEIGHT = 18;
-    private static final Color AIR_SHADOW = new Color(0, 0, 0, 90);
-    // A boss's life bar shows while it is alive and the player is this close.
-    private static final double BOSS_BAR_RANGE = 1400;
     // The player walks up next to a clicked item before picking it up.
     private static final double PICK_UP_REACH = 30;
-    // An item's picture lies this far below its spot, so the name label (which ends 4 px
-    // above the spot) doesn't cover it.
-    private static final int GROUND_PICTURE_DROP = 12;
-    private static final int LABEL_SIZE = 22;
-    private static final Color LABEL_BACK = new Color(0, 0, 0, 200);
-    // Items' ground labels as the game draws them (spec 080, measured on YouTube _by-r2rX5WY at
-    // 11:30, native 1080p, three stacked magic labels): the name in small capitals (GameFont,
-    // capitals 12.5 px high) on a dark box 29 px high with no edge, 12 px of box each side of the
-    // text, the labels of a pile stacked 1 px apart. The box is about 86 % opaque (the sand reads
-    // through at about a seventh of its brightness).
-    public static final int ITEM_LABEL_SIZE = 19;
-    public static final int ITEM_LABEL_HEIGHT = 29;
-    private static final int ITEM_LABEL_PAD = 12;
-    private static final int ITEM_LABEL_BASELINE = 20;
-    public static final Color ITEM_LABEL_BACK = new Color(0, 0, 0, 220);
-    // The label under the mouse: a lighter, opaque box with an edge in its text colour (the
-    // project's reading of the game's highlight; no frame shows a hovered label: unverified).
-    public static final Color ITEM_LABEL_HOVER_BACK = new Color(40, 40, 54, 240);
-    // The box's bottom is this far above the item's spot (its picture lies GROUND_PICTURE_DROP under it).
-    public static final int ITEM_LABEL_ABOVE_SPOT = 4;
-    // Label text colours by kind (PoE's default item filter colours; currency, gems and quest
-    // items have their own, the rest the colour of their rarity).
-    public static final Color CURRENCY_LABEL = new Color(170, 158, 130);
-    public static final Color GEM_LABEL = new Color(27, 162, 155);
-    public static final Color QUEST_LABEL = new Color(74, 230, 58);
-    private static final Color LABEL_SHADOW = new Color(0, 0, 0, 160);
-    // Space between two stacked ground labels.
-    private static final int LABEL_GAP = 1;
     // Updates without getting closer to a clicked point before the player gives up.
     private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
@@ -80,65 +42,21 @@ public class ZoneScene extends Scene {
     private static final double HOVER_HALF_WIDTH = 32;
     private static final double HOVER_HEIGHT = 120;
     private static final double HOVER_BELOW_FEET = 15;
-    private static final int PLATE_UNDER_BOSS_BAR = 12;
-    // The zone's name and monster count, then the FPS counter (ExileGame), right-aligned
-    // with the minimap. In the game the quest tracker sits right under the minimap (spec 080),
-    // so these lines go under the tracker (the first baseline 56 px under its plate's bottom:
-    // the 40 px name's capitals then stand clear of the plate by about 27 px), or under the
-    // minimap while no quest shows. A tracker so tall that the lines would reach the right
-    // frame (its top less CORNER_CLEAR) puts them beside it instead, left of its plate.
-    // M doesn't move them.
-    private static final int CORNER_UNDER = 56;
-    private static final int LINE_GAP = 36;
-    private static final int CORNER_CLEAR = 16;
-    private static final int CORNER_BESIDE = 16;
-    // The first corner line's baseline and the lines' right edge, as last drawn.
-    private int cornerLineY = Minimap.bottom() + CORNER_UNDER;
-    private int cornerRight = Config.GAME_WIDTH - Minimap.MARGIN;
-    // The key help: entries wrapped to lines no wider than HELP_WIDTH, centred between the
-    // HUD's left frame (ends near x 555) and right frame (starts near x 1360), the last line's
-    // baseline just above the experience bar. PoE shows no key list on screen, so only the
-    // main keys show (two short lines); the whole list shows while F1 is held.
-    private static final int HELP_WIDTH = 760;
-    private static final int HELP_LINE = 34;
-    private static final int HELP_LAST_BASELINE = 1040;
-    private static final String HELP_GAP = "    ";
     // Zone exits (spec 026): the mouse on an exit's tiles, or this close to them, points at
     // it and shows the area behind it in a label next to the cursor (ground label style).
     public static final double EXIT_HOVER_REACH = 40;
-    private static final int EXIT_LABEL_SIZE = 28;
-    private static final Color EXIT_LABEL_EDGE = new Color(170, 160, 140);
-    // The label's corner from the cursor: right of it and above, clear of the pointer.
-    private static final int EXIT_LABEL_FROM_CURSOR = 22;
     // A click on a closed exit says why for 2 s in the middle of the screen (above the
     // player's head); a lock opening shows its line at the top middle for 4 s, above the
     // objective banner (BANNER_TOP).
     public static final int CLOSED_LINE_UPDATES = 120;
     public static final int OPEN_LINE_UPDATES = 240;
-    private static final int CLOSED_LINE_BASELINE = 380;
-    private static final int OPEN_LINE_BASELINE = 135;
-    private static final int OPEN_LINE_SIZE = 36;
     public static final String GATE_CLOSED = "The gate is closed";
     public static final String NO_RETURN = "You cannot go back there";
     public static final String NOT_BUILT = "(not built yet)";
-    // Room between the objective banner and a hovered monster's name plate under it.
-    private static final int PLATE_UNDER_BANNER = 12;
-    // The FPS counter while the inventory is open: left of the panel, under the help text,
-    // so it doesn't read as part of the help's first line.
-    private static final int FPS_BESIDE_WINDOW_Y = 160;
-    // Room the "FPS 60" line takes left of its right end (28 px text, with a margin).
-    private static final int FPS_WIDTH = 110;
-    // Room the zone's name and monster line take at the right edge (their longest line,
-    // "Monster level: 1    Monsters left: 99", is about 440 px at 28 px).
-    private static final int CORNER_INFO_WIDTH = 460;
-    // The quest tracker's plate top: 8 px under the minimap (y 285 on the real HUD, spec 080).
-    public static final int QUEST_TRACKER_TOP = Minimap.bottom() + 8;
     // The objective banner's top, the same in every frame (spec 025: about 150; 170 keeps it
     // under the boss bar at the top edge and under the FPS line drawn at y 160 beside an open
     // inventory).
     public static final int BANNER_TOP = 170;
-    // Room between the boss bar's frame and the level-up lines (its ornament hangs under it).
-    private static final int LEVEL_UP_UNDER_BOSS_BAR = 30;
     // A click on an NPC walks the player until its feet are this close, then opens the talk
     // window; walking further than CLOSE_DISTANCE away closes it (spec 021, both unverified:
     // they match how near and how far it feels in the game).
@@ -174,17 +92,12 @@ public class ZoneScene extends Scene {
     public static final double PORTAL_ENTER_REACH = 40;
     public static final double PORTAL_ARRIVAL_DISTANCE = 100;
     public static final String NO_PORTALS = "You cannot use portals here";
-    private static final Color NO_PORTALS_COLOUR = new Color(230, 60, 50);
     // In the town the twin stands this far from the waypoint (not in the game data: unverified).
     private static final double TWIN_FROM_WAYPOINT_X = -220;
     private static final double TWIN_FROM_WAYPOINT_Y = 80;
     // How often the zone asks the cache to drop the instances that expired (updates).
     private static final int EXPIRY_CHECK_UPDATES = 60;
-    private static final Color CAST_GLOW = new Color(70, 150, 255, 90);
-    private static final Color CAST_RING = new Color(120, 190, 255, 120);
-
-    private Rectangle lastExitPromptBox;
-    private String lastExitLabel;
+    String lastExitLabel;
     // The exit a click is walking the player to (it travels on reaching one of its tiles), or null.
     private ZoneMap.Exit exitTarget;
     // The area to travel to, asked by reaching an exit, for the game to take (takeTravelRequest).
@@ -194,7 +107,7 @@ public class ZoneScene extends Scene {
     // Whether each exit was open at the last update (to catch a lock opening).
     private boolean[] exitWasOpen = new boolean[0];
     // The objects drawn on the exits whose map names one (exitArt), sorted with the characters.
-    private List<ExitArt> exitArts = List.of();
+    List<ExitArt> exitArts = List.of();
     // Where a capture holds the camera (holdCameraOn), or null: on the player.
     private double[] cameraFocus;
     // Nanoseconds load spent making the exits' objects (test hook).
@@ -202,38 +115,36 @@ public class ZoneScene extends Scene {
     // The closed exit's line and the opened lock's line, with the updates they still show.
     String closedLine;
     int closedLineLeft;
-    private String openLine;
+    String openLine;
     private int openLineLeft;
-    private List<String> lastHelpLines = List.of();
     private final AreaGraph graph;
     final AreaDefinition area;
     private final InstanceCache cache;
     final ExileGamePad gamePad;
     final MouseController mouse;
     final Camera camera = new Camera();
-    private final DrawQueue drawQueue = new DrawQueue();
     // Standing pictures sorted with the characters but outside play: art shown before its
     // monster exists (a capture of new sprite sheets). Empty in normal play.
-    private final List<Engine.StaticActor> figures = new java.util.ArrayList<>();
+    final List<Engine.StaticActor> figures = new java.util.ArrayList<>();
     AreaInstance instance;
     ZoneMap map;
-    private Terrain terrain;
-    private ZoneObjects objects;
+    Terrain terrain;
+    ZoneObjects objects;
     // The light of the zone's torches (the town), or null: the scene draws their flames.
-    private TorchLight torchLight;
+    TorchLight torchLight;
     Player player;
     // Made in load, under the loading screen: they read and scale their pictures, which held
     // the frame that takes an exit for about 100 ms when they were made with the zone.
-    private Hud hud;
-    private DeathPanel deathPanel;
+    Hud hud;
+    DeathPanel deathPanel;
     // The player was dead at the last update (to catch the moment of death).
     private boolean wasDead;
-    private final Minimap minimap;
+    final Minimap minimap;
     // The overlay map (Tab), one for the whole game like the minimap.
-    private final OverlayMap overlayMap;
+    final OverlayMap overlayMap;
     // Where the map's waypoint stands (world px), or NaN where the map has none.
-    private double waypointX = Double.NaN;
-    private double waypointY = Double.NaN;
+    double waypointX = Double.NaN;
+    double waypointY = Double.NaN;
     // Clicks on the waypoint stone that reached it (useWaypoint), for the capture notes.
     private int waypointUses;
     private double lastWaypointUseDistance = Double.NaN;
@@ -251,14 +162,14 @@ public class ZoneScene extends Scene {
     // True from a click the inventory used until the button is released: no walking.
     boolean clickTaken;
     InventoryPanel inventoryPanel;
-    private CharacterPanel characterPanel;
+    CharacterPanel characterPanel;
     KeyBindingPanel keyBindingPanel;
     private boolean keyBindingWasPressed;
     // The UI kit's test panel (Y), drawn over the other windows.
-    private UiKitTestPanel uiKitPanel;
+    UiKitTestPanel uiKitPanel;
     private boolean uiKitWasPressed;
     // The menu Escape opens when nothing else is open (Resume, Options, Exit...).
-    private EscapeMenu escapeMenu;
+    EscapeMenu escapeMenu;
     // Updates of this zone so far (capture runs check the world keeps running under the menu).
     int updateCount;
     // Test hooks: zones made, zones loaded and not unloaded (a zone loads on the loader thread),
@@ -269,33 +180,33 @@ public class ZoneScene extends Scene {
     // The world panel (U): the act's map with the quest journal under it, and the character's
     // quest flags it reads.
     final QuestFlags questFlags;
-    private WorldPanel worldPanel;
+    WorldPanel worldPanel;
     // The waypoint a click on the world panel chose, for the game to take (takeWaypointRequest).
     private String waypointRequest;
     private boolean journalWasPressed;
     // The quest tracker and objective banner (kept by the game session), and its switch (V).
-    private final QuestTracker questTracker;
+    final QuestTracker questTracker;
     private boolean questTrackerWasPressed;
     // The area's name shown large for a few seconds on every arrival (each arrival is a new
     // ZoneScene loaded): not again on a panel opening or a checkpoint resurrection.
-    private final AreaBanner areaBanner = new AreaBanner();
+    final AreaBanner areaBanner = new AreaBanner();
     // Updates until the next look for a living Hillock near the player.
     private int questCheckIn;
-    private PassiveTreeScreen treeScreen;
+    PassiveTreeScreen treeScreen;
     private boolean treeWasPressed;
     // The zone's NPCs (its map settings place them, the instance keeps them), and the talk window.
-    private List<Npc> npcs = new java.util.ArrayList<>();
+    List<Npc> npcs = new java.util.ArrayList<>();
     // NPCs a capture scenario adds to the zone (CaptureScenario.extraNpcs), "" for none.
     private String testNpcs = "";
-    private NpcTalkPanel talkPanel;
+    NpcTalkPanel talkPanel;
     // A vendor's sell window (left), opened from the talk list's "Sell Items" with the inventory.
-    private VendorSellPanel vendorPanel;
+    VendorSellPanel vendorPanel;
     // Tarkleigh's purchase window (spec 045), docked left like the sell window.
-    private VendorBuyPanel buyPanel;
+    VendorBuyPanel buyPanel;
     // The game's stash, and its window (left), opened by a click on the town's stash chest with
     // the inventory on the right.
     private final Stash stash;
-    private StashPanel stashPanel;
+    StashPanel stashPanel;
     // The NPC a click is walking the player to (its window opens on arrival), or null.
     private Npc talkTarget;
     // The barrel or chest a click is walking the player to (a barrel is attacked once in
@@ -308,7 +219,7 @@ public class ZoneScene extends Scene {
     final java.util.Random itemRandom = GameRandom.create("test items");
     final ItemGenerator itemGenerator = new ItemGenerator(itemRandom);
     // Labels of the items on the ground, as last drawn (screen rectangles), for clicks.
-    private final List<Object[]> labels = new java.util.ArrayList<>();
+    final List<Object[]> labels = new java.util.ArrayList<>();
     // The ground item the player is walking to, to pick it up on arrival.
     GroundItem pickingUp;
     // The monster a left click is attacking, or null. While the button is held it stays the
@@ -322,6 +233,9 @@ public class ZoneScene extends Scene {
     Ground ground;
     final SkillEffects effects = new SkillEffects();
     final PlayerCombat combat = new PlayerCombat(this);
+    // The drawing of the zone, and the name labels of the items on the ground.
+    final ZoneRenderer renderer = new ZoneRenderer(this);
+    final GroundLabels groundLabels = new GroundLabels(this);
 
     {
         // An arrow reaching a monster is an attack's hit (hitByArrow).
@@ -342,8 +256,6 @@ public class ZoneScene extends Scene {
     double aimY;
     // The player's walk frame at the last update (-1: not walking), for the footsteps.
     private int lastWalkFrame = -1;
-    // Totems put in the draw queue on the last frame (standing and sinking; test hook).
-    int totemsDrawn;
     int clicksDuringCharge;
     // Holy Strike's armaments (spec 103), oldest first: the standing ones and those still fading out. The monster
     // the player last hit with Holy Strike (their target) and where it stood then (a dead one's replacement is
@@ -359,13 +271,13 @@ public class ZoneScene extends Scene {
     private int updatesWithoutProgress;
     // The Portal cast: updates left (0: none running), its length, the stack right-clicked
     // (one scroll is taken from it when the portal opens) and where the cursor was.
-    private int portalCastLeft;
+    int portalCastLeft;
     private int portalCastUpdates;
     private Item castScroll;
     private double castAimX;
     private double castAimY;
     // The refusal's red line and the updates it still shows, and why the last cast was refused.
-    private String portalMessage;
+    String portalMessage;
     private int portalMessageLeft;
     private String lastPortalRefusal;
     // The portal a click is walking the player to, and the one he reached (the game takes him
@@ -377,9 +289,8 @@ public class ZoneScene extends Scene {
     private TownPortal arrivalPortal;
     private boolean closeOnArrival;
     // The player's portals standing in this zone, found again each update.
-    private List<TownPortal> portals = List.of();
-    private TownPortal hoveredPortal;
-    private String lastPortalLabel;
+    List<TownPortal> portals = List.of();
+    String lastPortalLabel;
     private int expiryCheckIn = EXPIRY_CHECK_UPDATES;
     // The game's music (null: none), and the time load spent asking it for the area's track.
     private Music music;
@@ -571,11 +482,11 @@ public class ZoneScene extends Scene {
 
     // How long the last frame spent in each stage, so a slow frame can be told apart
     // (ExileGame prints them for a frame over its limit).
-    private static final String[] STAGES = {"update", "movement", "explored", "terrain", "world", "minimap", "hud"};
+    static final String[] STAGES = {"update", "movement", "explored", "terrain", "world", "minimap", "hud"};
     private final long[] stageNanos = new long[STAGES.length];
-    private long stageStart;
+    long stageStart;
 
-    private void endStage(int stage) {
+    void endStage(int stage) {
         long now = System.nanoTime();
         stageNanos[stage] = now - stageStart;
         stageStart = now;
@@ -589,6 +500,11 @@ public class ZoneScene extends Scene {
                     .append(String.format(java.util.Locale.ROOT, "%.1f", stageNanos[i] / 1e6));
         }
         return text.toString();
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        renderer.draw(canvas);
     }
 
     @Override
@@ -733,189 +649,6 @@ public class ZoneScene extends Scene {
         // The ground around the player is explored, whether the minimap shows or not.
         instance.getExplored().revealAround(player.getFeetX(), player.getFeetY());
         endStage(2);
-    }
-
-    @Override
-    public void draw(Canvas canvas) {
-        ItemTooltip.forgetDrawn();
-        if (treeScreen.isOpen()) {
-            // The tree covers the whole screen: no need to draw the zone under it.
-            treeScreen.draw(canvas, mouse.getX(), mouse.getY());
-            return;
-        }
-        stageStart = System.nanoTime();
-        camera.apply(canvas);
-        terrain.draw(canvas, camera);
-        endStage(3);
-        // Objects lying on the ground first; standing ones are sorted with the characters.
-        for (Decoration decoration : objects.visibleTo(camera)) {
-            if (decoration.isFlat()) {
-                decoration.draw(canvas);
-            } else {
-                drawQueue.add(decoration);
-            }
-        }
-        // The exits' ramps lie on the ground like those objects (exitGround).
-        for (ExitArt art : exitArts) {
-            art.drawGround(canvas, camera.getX(), camera.getY(), Config.GAME_WIDTH, Config.GAME_HEIGHT);
-        }
-        // Broken barrels and the waypoint's stone floor lie flat like those objects; standing
-        // barrels and chests are sorted with the characters. The stash or waypoint under the
-        // mouse lights up.
-        Container hoveredContainer = containerAt(mouse.getX(), mouse.getY());
-        for (Container container : instance.getContainers()) {
-            container.setMouseOver(container == hoveredContainer);
-            if (!isNearScreen(container.getFootX(), container.getFootY())) {
-                continue;
-            }
-            if (container.isFlat()) {
-                container.draw(canvas);
-            } else {
-                drawQueue.add(container);
-            }
-        }
-        // The exits' objects: closed while the exit can't be used (the Strand's gate until
-        // Hillock dies), open after; read from the quest flags, so a return visit or a kept
-        // instance shows the right one.
-        for (ExitArt art : exitArts) {
-            art.show(exitClosedReason(art.getExit()) == null);
-            // The whole picture against the screen: it stands far above its ground point.
-            if (art.getBounds().intersects(camera.getX(), camera.getY(), Config.GAME_WIDTH, Config.GAME_HEIGHT)) {
-                drawQueue.add(art);
-            }
-        }
-        // Items lie on the ground under the characters, their name labels come later on top.
-        drawGroundItemPictures(canvas);
-        // Fire bursts on the ground (Molten Strike), under the characters standing in them.
-        effects.drawGround(canvas);
-        // The Decoy Totems' ground effect (DecoyTotemArt), under the totems and the characters.
-        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
-            for (Totem totem : totems) {
-                if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
-                    totem.drawGroundEffect(canvas);
-                }
-            }
-        }
-        // The walking point's marker; none on a monster being attacked.
-        if (hasTarget && attackTarget == null) {
-            canvas.drawCircle((int) targetX - 8, (int) targetY - 8, 16, TARGET);
-        }
-        // In the air (Leap Slam), a shadow stays on the ground under the player's feet.
-        if (player.isInTheAir()) {
-            canvas.drawArc((int) player.getFeetX() - AIR_SHADOW_WIDTH / 2, (int) player.getFeetY() - AIR_SHADOW_HEIGHT / 2,
-                    AIR_SHADOW_WIDTH, AIR_SHADOW_HEIGHT, 0, 360, AIR_SHADOW);
-        }
-        for (Creature monster : instance.getMonsters()) {
-            if (isNearScreen(monster)) {
-                drawQueue.add(monster);
-            }
-        }
-        for (Npc npc : npcs) {
-            drawQueue.add(npc);
-        }
-        // The player's totems, sorted with the characters: the standing ones and those still sinking.
-        totemsDrawn = 0;
-        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
-            for (Totem totem : totems) {
-                if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
-                    drawQueue.add(totem);
-                    totemsDrawn++;
-                }
-            }
-        }
-        // Holy Strike's armaments, sorted with the characters (those fading out too).
-        for (int i = 0; i < armaments.size(); i++) {
-            HolyArmament armament = armaments.get(i);
-            if (isNearScreen(armament.getFeetX(), armament.getFeetY())) {
-                drawQueue.add(armament);
-            }
-        }
-        // The Portal cast's blue circle at the player's feet, filling as the cast goes on.
-        if (isCastingPortal()) {
-            drawCastCircle(canvas);
-        }
-        // The town portals, sorted with the characters; the one under the mouse brighter.
-        hoveredPortal = inventoryPanel.getHeld() == null ? portalAt(mouse.getX(), mouse.getY()) : null;
-        for (TownPortal portal : portals) {
-            if (isNearScreen(portal.getFeetX(), portal.getFeetY())) {
-                portal.setHovered(portal == hoveredPortal);
-                drawQueue.add(portal);
-            }
-        }
-        drawQueue.addAll(figures);
-        drawQueue.add(player);
-        drawQueue.draw(canvas);
-        // In the air, over the characters: Spectral Throw's spinning weapons (Prismatic Burst's effect is drawn with
-        // the other skills' plays, SkillEffects).
-        for (int i = 0; i < thrownWeapons.size(); i++) {
-            SpectralThrow thrown = thrownWeapons.get(i);
-            if (isNearScreen(thrown.getX(), thrown.getY())) {
-                thrown.draw(canvas);
-            }
-        }
-        // The camera-facing part of the totems' effect, over the characters.
-        for (List<Totem> totems : List.of(player.getTotems(), player.getSinkingTotems())) {
-            for (Totem totem : totems) {
-                if (isNearScreen(totem.getFeetX(), totem.getFeetY())) {
-                    totem.drawAirEffect(canvas);
-                }
-            }
-        }
-        // The torches' flames (their light on the ground and objects is painted in already).
-        if (torchLight != null) {
-            torchLight.drawFlames(canvas, camera);
-        }
-        effects.draw(canvas, camera);
-        // The world's light, before the life bars, numbers and labels, which stay readable.
-        // It works on the screen's pixels, so the camera's transform doesn't matter here.
-        drawLightPool(canvas);
-        drawLifeBars(canvas);
-        effects.drawNumbers(canvas, camera);
-        // The NPCs' names over their heads, the one under the mouse brighter. A label the
-        // talk window covers is left out: through the window's see-through body it would read
-        // as part of the window's text.
-        // The same for the zone's name, monster count and FPS lines under the minimap.
-        Npc hoveredNpc = npcAt(mouse.getX(), mouse.getY());
-        Rectangle window = talkPanel.bounds();
-        Rectangle corner = inventoryPanel.isOpen() ? null : new Rectangle(cornerRight + Minimap.MARGIN - CORNER_INFO_WIDTH,
-                Minimap.bottom(), CORNER_INFO_WIDTH, cornerLineY + 2 * LINE_GAP + 12 - Minimap.bottom());
-        // And the quest tracker's lines (where the last frame drew them).
-        Rectangle tracker = inventoryPanel.isOpen() ? null : hud.getLastTrackerBox();
-        // And the FPS line left of the open inventory (fpsPlace), which a label would cross.
-        Point fps = inventoryPanel.isOpen() ? fpsPlace() : null;
-        Rectangle fpsLine = fps == null ? null : new Rectangle(fps.x - FPS_WIDTH, fps.y - LINE_GAP, FPS_WIDTH, LINE_GAP + 8);
-        for (Npc npc : npcs) {
-            Rectangle onScreen = labelOnScreen(npc.labelBounds());
-            if ((window == null || !window.intersects(onScreen)) && (corner == null || !corner.intersects(onScreen))
-                    && (tracker == null || !tracker.intersects(onScreen))
-                    && (fpsLine == null || !fpsLine.intersects(onScreen))) {
-                drawPinned(canvas, npc.labelBounds(), () -> npc.drawLabel(canvas, npc == hoveredNpc));
-            }
-        }
-        // A chest's name while the mouse is over it (D02's labels); none under the talk window.
-        if (hoveredContainer != null) {
-            Rectangle onScreen = labelOnScreen(hoveredContainer.labelBounds());
-            if (window == null || !window.intersects(onScreen)) {
-                Container labelled = hoveredContainer;
-                drawPinned(canvas, labelled.labelBounds(), () -> labelled.drawLabel(canvas));
-            }
-        }
-        if (Config.DEBUG) {
-            for (Decoration decoration : objects.visibleTo(camera)) {
-                decoration.drawFootprint(canvas, FOOTPRINT);
-            }
-        }
-        camera.reset(canvas);
-        drawGroundItems(canvas);
-        if (player.isDead()) {
-            // The world goes dark behind the death panel; the HUD stays bright.
-            deathPanel.drawDarkening(canvas);
-        }
-        endStage(4);
-        drawHud(canvas);
-        // The menu over every window, the HUD and the tooltips (only the loading screen covers it).
-        escapeMenu.draw(canvas, mouse.getX(), mouse.getY());
-        endStage(6);
     }
 
     // Once a second: a living Hillock within SEEN_HILLOCK_RANGE of the player sets
@@ -1518,33 +1251,6 @@ public class ZoneScene extends Scene {
         if (point != null) {
             camera.centerOn(point[0], point[1]);
         }
-    }
-
-    // Where the FPS counter goes: its right end and its line, or null while the passive tree
-    // covers the whole screen. Under the zone's name and monster line, right-aligned with
-    // them; left of the inventory while it is open, so it never covers a window.
-    public Point fpsPlace() {
-        if (treeScreen.isOpen()) {
-            return null;
-        }
-        if (inventoryPanel.isOpen()) {
-            int x = inventoryPanel.getLeft() - Minimap.MARGIN;
-            // A tooltip drawn this frame over that place (a bag item's, which reaches left of the
-            // panel): the counter goes under the tooltip.
-            Rectangle tip = ItemTooltip.getLastDrawn();
-            if (tip != null && tip.intersects(new Rectangle(x - FPS_WIDTH, FPS_BESIDE_WINDOW_Y - LINE_GAP, FPS_WIDTH,
-                    LINE_GAP))) {
-                return new Point(x, tip.y + tip.height + LINE_GAP);
-            }
-            // The talk window reaching that corner (it hangs at the top middle): the line goes
-            // under it instead of over its rows.
-            Rectangle window = talkPanel.bounds();
-            if (window != null && window.x + window.width > x - FPS_WIDTH && window.y < FPS_BESIDE_WINDOW_Y) {
-                return new Point(x, window.y + window.height + LINE_GAP);
-            }
-            return new Point(x, FPS_BESIDE_WINDOW_Y);
-        }
-        return new Point(cornerRight, cornerLineY + 2 * LINE_GAP);
     }
 
     // Where the player is walking to (world pixels), or null (capture scenarios).
@@ -2356,7 +2062,7 @@ public class ZoneScene extends Scene {
                 clickTaken = true;
             }
             if (!clickTaken) {
-                GroundItem item = labelAt(mx, my);
+                GroundItem item = groundLabels.labelAt(mx, my);
                 pickingUp = item;
                 if (item != null) {
                     targetX = item.x();
@@ -2617,25 +2323,6 @@ public class ZoneScene extends Scene {
         }
     }
 
-    private GroundItem labelAt(int x, int y) {
-        for (int i = labels.size() - 1; i >= 0; i--) {
-            if (((Rectangle) labels.get(i)[1]).contains(x, y)) {
-                return (GroundItem) labels.get(i)[0];
-            }
-        }
-        return null;
-    }
-
-    // Test hook: the screen box of a ground item's label as last drawn, or null.
-    public Rectangle labelBoxOf(GroundItem item) {
-        for (Object[] label : labels) {
-            if (label[0] == item) {
-                return new Rectangle((Rectangle) label[1]);
-            }
-        }
-        return null;
-    }
-
     // Skill effects now in the zone (capture scenarios count them).
     public SkillEffects getEffects() {
         return effects;
@@ -2725,249 +2412,11 @@ public class ZoneScene extends Scene {
         return isNearScreen(actor.getFeetX(), actor.getFeetY());
     }
 
-    // The zone's light around the player (map setting lightPool), read on the first frame.
-    private double[] lightPool;
-    private boolean lightPoolRead;
-
-    // The world darkens away from the player, as the real game's night zones do: the light
-    // pool is centred on the middle of the player's body, after the world and before the HUD.
-    private void drawLightPool(Canvas canvas) {
-        if (!lightPoolRead) {
-            lightPool = instance.getMap().getLightPool();
-            lightPoolRead = true;
-        }
-        if (lightPool == null) {
-            return;
-        }
-        int centreX = camera.toScreenX(player.getFeetX());
-        int centreY = camera.toScreenY(player.getFeetY() - player.getHeadHeight() / 2.0);
-        canvas.darkenAround(centreX, centreY, (int) lightPool[0], (int) lightPool[1], lightPool[2]);
-    }
-
-    // Where a label given in world pixels lands on the screen: it hangs from its bottom middle
-    // (labelAnchor), at its own size, whatever the zoom.
-    private Rectangle labelOnScreen(Rectangle label) {
-        int middle = camera.toScreenX(label.x + label.width / 2.0);
-        int bottom = camera.toScreenY(label.y + label.height);
-        return new Rectangle(middle - label.width / 2, bottom - label.height, label.width, label.height);
-    }
-
-    // Draws a label (given in world pixels) at its own size, hung from its bottom middle.
-    private void drawPinned(Canvas canvas, Rectangle label, Runnable draw) {
-        camera.pinAt(canvas, label.x + label.width / 2.0, label.y + label.height);
-        draw.run();
-        camera.unpin(canvas);
-    }
-
     boolean isNearScreen(double worldX, double worldY) {
         int x = camera.toScreenX(worldX);
         int y = camera.toScreenY(worldY);
         return x > -DRAW_MARGIN && x < Config.GAME_WIDTH + DRAW_MARGIN
                 && y > -DRAW_MARGIN && y < Config.GAME_HEIGHT + DRAW_MARGIN;
-    }
-
-    private void drawHud(Canvas canvas) {
-        // The minimap first: the windows are drawn over it.
-        minimap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing());
-        // The overlay map next, under the HUD and every window, so they stay readable. It
-        // leaves the minimap's corner alone, so the minimap isn't dimmed.
-        overlayMap.draw(canvas, instance.getExplored(), player.getFeetX(), player.getFeetY(), player.getFacing(),
-                npcs, waypointX, waypointY, minimap.isVisible() ? Minimap.bounds() : null);
-        endStage(5);
-        // The gems' "+" entries sit at the right edge (left of the inventory while it is open).
-        hud.setGemEntryRight(inventoryPanel.isOpen() ? inventoryPanel.getLeft() : Config.GAME_WIDTH);
-        canvas.setFontSize(TEXT_SIZE);
-        if (!inventoryPanel.isOpen()) {
-            // The quest tracker right under the minimap, as in the game; it hides while the
-            // inventory covers the right of the screen. While gem entries show it moves left of
-            // their column, so every quest stays whole beside them.
-            Rectangle trackerBox = hud.drawQuestTracker(canvas, questTracker, QUEST_TRACKER_TOP,
-                    hud.trackerRight(player));
-            // The zone's name and monster line under it (and the FPS counter under those).
-            cornerLineY = (trackerBox == null ? Minimap.bottom() : trackerBox.y + trackerBox.height) + CORNER_UNDER;
-            int right = Math.min(Config.GAME_WIDTH - Minimap.MARGIN, hud.trackerRight(player));
-            cornerRight = Config.GAME_WIDTH - Minimap.MARGIN;
-            if (trackerBox != null && cornerLineY + 2 * LINE_GAP > hud.rightFrameBox().y - CORNER_CLEAR) {
-                cornerLineY = Minimap.bottom() + CORNER_UNDER;
-                right = trackerBox.x - CORNER_BESIDE;
-                cornerRight = right;
-            }
-            if (DevMode.isInfoShown()) {
-                canvas.setFontSize(TITLE_SIZE);
-                drawText(canvas, right - canvas.getTextWidth(area.getName()), cornerLineY, area.getName());
-                canvas.setFontSize(TEXT_SIZE);
-                String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
-                drawText(canvas, right - canvas.getTextWidth(info), cornerLineY + LINE_GAP, info);
-            }
-        }
-        // The entries after the tracker: opaque art over the HUD, as in the game.
-        hud.drawGemLevelUps(canvas, player, mouse.getX(), mouse.getY());
-        // The top left corner belongs to the buff icons, as in PoE.
-        hud.drawBuffs(canvas, player);
-        canvas.setFontSize(TEXT_SIZE);
-        // The key help sits at the bottom middle, between the HUD's two frames, so the top
-        // strip is free for the boss bar (at the top edge, as in the game) and the objective
-        // banner. Like the area name it hides while the inventory is open (it would run under
-        // it), and while the talk window is open. It also hides while the mouse is on a skill
-        // slot: a skill's tooltip (with its support lines) reaches down over it.
-        if (DevMode.isInfoShown() && !inventoryPanel.isOpen() && !talkPanel.isOpen()
-                && hud.skillSlotAt(mouse.getX(), mouse.getY()) < 0) {
-            drawHelp(canvas);
-        }
-        // The level-up lines go under the objective banner and the boss bar while they show.
-        Monster boss = bossWithBar();
-        boolean bannerShown = questTracker.getBanner() != null;
-        int levelUpBelow = bannerShown ? BANNER_TOP + hud.bannerHeight() : 0;
-        if (boss != null) {
-            levelUpBelow = Math.max(levelUpBelow, hud.bossBarBottom() + LEVEL_UP_UNDER_BOSS_BAR);
-        }
-        hud.setLevelUpBelow(levelUpBelow);
-        // The area's name after an arrival: over the world and the overlay map, under the HUD's
-        // frames and every window. It moves itself clear of the objective banner, never the
-        // other way round. Under the see-through talk window it is left out (as the NPCs' labels).
-        areaBanner.draw(canvas, bannerShown ? objectiveBannerBox() : null, talkPanel.bounds());
-        // The objective banner stays at one place, as in the game: over the world, under the
-        // HUD's frames and every window (the inventory too).
-        hud.drawQuestBanner(canvas, questTracker, BANNER_TOP);
-        // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
-        inventoryPanel.draw(canvas, mouse.getX(), mouse.getY());
-        // The mana number sits over the bag's last row while the inventory is open: left out then.
-        hud.setManaTextCovered(inventoryPanel.isOpen());
-        hud.draw(canvas, player, mouse.getX(), mouse.getY());
-        int plateTop = 0;
-        if (boss != null) {
-            // At the top edge, above the banner's place (Hud.BOSS_BAR_TOP).
-            plateTop = hud.drawBossBar(canvas, boss) + PLATE_UNDER_BOSS_BAR;
-        }
-        // The hovered monster's name plate goes under the boss bar, and under the banner while
-        // that shows: in the game the monster's bar never crosses the objective message.
-        if (bannerShown) {
-            plateTop = Math.max(plateTop, BANNER_TOP + hud.bannerHeight() + PLATE_UNDER_BANNER);
-        }
-        Monster target = monsterAt(mouse.getX(), mouse.getY());
-        Totem totemUnder = target == null ? totemAt(mouse.getX(), mouse.getY()) : null;
-        if (target != null) {
-            hud.drawNamePlate(canvas, target, plateTop);
-        } else if (totemUnder != null) {
-            // The player's totem: its plate as a normal monster's, "Totem" and its life.
-            hud.drawNamePlate(canvas, totemUnder, plateTop);
-        }
-        // The sell window over the HUD's top left corner (the buff icons), as the game's.
-        vendorPanel.draw(canvas, mouse.getX(), mouse.getY());
-        buyPanel.draw(canvas, mouse.getX(), mouse.getY());
-        stashPanel.draw(canvas, mouse.getX(), mouse.getY());
-        characterPanel.draw(canvas, mouse.getX(), mouse.getY());
-        keyBindingPanel.draw(canvas, mouse.getX(), mouse.getY());
-        worldPanel.draw(canvas, mouse.getX(), mouse.getY());
-        uiKitPanel.draw(canvas, mouse.getX(), mouse.getY());
-        // The talk window over the world, the HUD and the other windows.
-        talkPanel.draw(canvas, mouse.getX(), mouse.getY());
-        if (player.isDead()) {
-            deathPanel.draw(canvas, player.getName(), mouse.getX(), mouse.getY(), mouse.isLeftPressed());
-        }
-        drawExitLines(canvas);
-        drawExitLabel(canvas);
-        inventoryPanel.drawHeld(canvas, mouse.getX(), mouse.getY());
-        Item hovered = inventoryPanel.itemAt(mouse.getX(), mouse.getY());
-        if (hovered == null) {
-            hovered = vendorPanel.itemAt(mouse.getX(), mouse.getY());
-        }
-        // A stocked item of the purchase window: its tooltip ends with its price.
-        Item forSale = hovered == null ? buyPanel.itemAt(mouse.getX(), mouse.getY()) : null;
-        if (forSale != null) {
-            ItemTooltip.drawForSale(canvas, forSale, mouse.getX(), buyPanel.tooltipBottom(mouse.getX(), mouse.getY()),
-                    player, GoldPrices.priceOf(forSale));
-            return;
-        }
-        Item inStash = hovered == null ? stashPanel.itemAt(mouse.getX(), mouse.getY()) : null;
-        if (inStash != null) {
-            hovered = inStash;
-        }
-        // The tooltip's bottom goes just above this line (the mouse, or the flask arches).
-        int tooltipBottom = hovered == null ? mouse.getY() : inStash != null
-                ? stashPanel.tooltipBottom(mouse.getX(), mouse.getY())
-                : inventoryPanel.tooltipBottom(mouse.getX(), mouse.getY());
-        if (hovered == null && inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
-            GroundItem onGround = labelAt(mouse.getX(), mouse.getY());
-            hovered = onGround == null ? null : onGround.item();
-            // As in PoE, a flask in the HUD shows its tooltip above the flask slots.
-            EquipmentSlot flaskSlot = hovered == null ? hud.flaskSlotAt(mouse.getX(), mouse.getY()) : null;
-            if (flaskSlot != null) {
-                hovered = player.getEquipment().get(flaskSlot);
-                tooltipBottom = hud.flaskArchTop();
-            }
-        }
-        // A gem's "+" at the right edge: the gem's own tooltip, left of its entry, as in the game.
-        Rectangle gemEntry = hovered == null && inventoryPanel.getHeld() == null
-                ? hud.gemEntryUnderButton(player, mouse.getX(), mouse.getY()) : null;
-        if (gemEntry != null) {
-            Item gem = hud.gemButtonAt(player, mouse.getX(), mouse.getY());
-            ItemTooltip.draw(canvas, gem, gemEntry.x, gemEntry.y + gemEntry.height + 12, player, true);
-        } else if (hovered != null && inStash == null && inventoryPanel.itemAt(mouse.getX(), mouse.getY()) == hovered
-                && inventoryPanel.itemBoxAt(mouse.getX(), mouse.getY()) != null) {
-            // An item of the inventory (or a gem in one of its sockets): the tooltip centred above
-            // the item, as in the game.
-            ItemTooltip.drawOver(canvas, hovered, inventoryPanel.itemBoxAt(mouse.getX(), mouse.getY()), player);
-        } else if (hovered != null) {
-            ItemTooltip.draw(canvas, hovered, mouse.getX(), tooltipBottom, player);
-        } else if (inventoryPanel.getHeld() == null && !isOverWindow(mouse.getX(), mouse.getY())) {
-            // A skill of the skill bar: its tooltip with the cost a use takes now.
-            int slot = hud.skillSlotAt(mouse.getX(), mouse.getY());
-            Skill skill = slot < 0 ? null : player.getSkillBar().skillIn(slot, player.getSkills());
-            if (skill != null) {
-                ItemTooltip.drawSkill(canvas, skill, player, mouse.getX(), mouse.getY());
-            }
-            // A buff icon at the top left: its name and what it does.
-            Buff buff = skill == null ? hud.buffAt(player, mouse.getX(), mouse.getY()) : null;
-            if (buff != null) {
-                ItemTooltip.drawBuff(canvas, buff, mouse.getX(), mouse.getY());
-            }
-        }
-    }
-
-    // The key help lines, centred in the bottom middle (see HELP_WIDTH). Returns the first
-    // line's baseline.
-    private int drawHelp(Canvas canvas) {
-        List<String> lines = helpLines(canvas);
-        int first = HELP_LAST_BASELINE - (lines.size() - 1) * HELP_LINE;
-        int y = first;
-        for (String line : lines) {
-            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(line)) / 2, y, line);
-            y += HELP_LINE;
-        }
-        lastHelpLines = lines;
-        return first;
-    }
-
-    // The help entries put on lines, whole entries only, at the current font size: the main
-    // keys, or every key while F1 is held.
-    private List<String> helpLines(Canvas canvas) {
-        String[] entries = gamePad.isHelpPressed() ? new String[] {
-                "Left click (hold): move, or attack the monster clicked", "Shift: attack in place",
-                "Space: attack", "H: hurt (test)", skillKeyNames() + ": skills", "1-5: flasks", "C: character",
-                "I: inventory", "P: passive tree", "M: minimap", "Tab: overlay map", "T / J: test item / kit", "Ctrl+J: every gem (test)", "N: +1 level (test)",
-                "F: full screen", "G: debug boxes", "L: leave and come back", "O: key bindings", "Esc: close / menu",
-                "U: world panel", "V: quest tracker", "Y: UI test panel"}
-                : new String[] {"Click: move / attack", "Space: attack", skillKeyNames() + ": skills",
-                "1-5: flasks", "F1: all keys"};
-        List<String> lines = new java.util.ArrayList<>();
-        String line = "";
-        for (String entry : entries) {
-            String longer = line.isEmpty() ? entry : line + HELP_GAP + entry;
-            if (!line.isEmpty() && canvas.getTextWidth(longer) > HELP_WIDTH) {
-                lines.add(line);
-                line = entry;
-            } else {
-                line = longer;
-            }
-        }
-        lines.add(line);
-        return lines;
-    }
-
-    // True while a boss bar shows (drawn at the top edge, above the banner), for capture scenarios.
-    public boolean isBossBarShown() {
-        return bossWithBar() != null;
     }
 
     public QuestTracker getQuestTracker() {
@@ -2977,76 +2426,6 @@ public class ZoneScene extends Scene {
     // The area name banner (capture scenarios: its text, opacity, updates left, drawn box).
     public AreaBanner getAreaBanner() {
         return areaBanner;
-    }
-
-    // The objective banner's plate on the screen (it shows from BANNER_TOP, centred).
-    public Rectangle objectiveBannerBox() {
-        return new Rectangle((Config.GAME_WIDTH - hud.bannerWidth()) / 2, BANNER_TOP, hud.bannerWidth(),
-                hud.bannerHeight());
-    }
-
-    // The exit label's box as last drawn (null: the mouse is not on an exit), and the key help
-    // lines last drawn, for capture scenarios.
-    public Rectangle getLastExitPromptBox() {
-        return lastExitPromptBox;
-    }
-
-    public List<String> getLastHelpLines() {
-        return lastHelpLines;
-    }
-
-    // The boss whose life bar shows at the top of the screen (alive and close), or null.
-    private Monster bossWithBar() {
-        for (Monster monster : instance.getMonsters()) {
-            if (monster.isUnique() && !monster.isDead() && Math.hypot(monster.getFeetX() - player.getFeetX(),
-                    monster.getFeetY() - player.getFeetY()) < BOSS_BAR_RANGE) {
-                return monster;
-            }
-        }
-        return null;
-    }
-
-    // The small life bars over the monsters' heads, after every actor (so no monster covers
-    // another's bar) and before the HUD. Drawn with the camera on.
-    private void drawLifeBars(Canvas canvas) {
-        Monster hovered = monsterAt(mouse.getX(), mouse.getY());
-        Monster boss = bossWithBar();
-        // Bars and marks keep their own size under the zoom, hung from the top of the head.
-        for (Monster monster : instance.getMonsters()) {
-            if (!isNearScreen(monster)) {
-                continue;
-            }
-            boolean bar = showsLifeBar(monster, hovered, boss);
-            if (!bar && !monster.isBleeding() && !monster.isTauntedByWarcry() && !monster.hasHallowingFlame()) {
-                // Nothing to draw (and some test monsters have no standing picture to measure).
-                continue;
-            }
-            camera.pinAt(canvas, monster.getFeetX(), monster.getFeetY() - monster.getHeadHeight());
-            if (bar) {
-                hud.drawMiniLifeBar(canvas, monster);
-            }
-            if (monster.isBleeding()) {
-                hud.drawBleedMark(canvas, monster);
-            }
-            if (monster.isTauntedByWarcry()) {
-                hud.drawTauntMark(canvas, monster);
-            }
-            if (monster.hasHallowingFlame()) {
-                hud.drawHallowingFlameMark(canvas, monster);
-            }
-            camera.unpin(canvas);
-        }
-        // A totem's bar as a monster's: while it is hurt or under the mouse; not once it sinks (the
-        // bar would float over the sand where its head was).
-        Totem hoveredTotem = hovered == null ? totemAt(mouse.getX(), mouse.getY()) : null;
-        for (Totem totem : player.getTotems()) {
-            if (isNearScreen(totem.getFeetX(), totem.getFeetY()) && !totem.isSinking()
-                    && (totem == hoveredTotem || totem.getLife() < totem.getMaximumLife())) {
-                camera.pinAt(canvas, totem.getFeetX(), totem.getFeetY() - totem.getHeadHeight());
-                hud.drawMiniLifeBar(canvas, totem);
-                camera.unpin(canvas);
-            }
-        }
     }
 
     // The player's standing totem under the mouse (its picture's box), or null; none while the
@@ -3064,19 +2443,6 @@ public class ZoneScene extends Scene {
             }
         }
         return null;
-    }
-
-    // True if a monster shows its small life bar now: alive, and hurt or under the mouse;
-    // not a boss while its big bar shows at the top of the screen.
-    public boolean showsLifeBar(Monster monster) {
-        return showsLifeBar(monster, monsterAt(mouse.getX(), mouse.getY()), bossWithBar());
-    }
-
-    private boolean showsLifeBar(Monster monster, Monster hovered, Monster boss) {
-        if (monster.isDead() || monster == boss) {
-            return false;
-        }
-        return monster == hovered || monster.getLife() < monster.getMaximumLife();
     }
 
     public Hud getHud() {
@@ -3115,84 +2481,8 @@ public class ZoneScene extends Scene {
         return found;
     }
 
-    // The item's own picture lying on its spot, just below its name label (world pixels: the
-    // camera is applied). Only items near the screen.
-    private void drawGroundItemPictures(Canvas canvas) {
-        for (GroundItem item : instance.getGroundItems()) {
-            int sx = camera.toScreenX(item.x());
-            int sy = camera.toScreenY(item.y());
-            if (sx < -100 || sx > Config.GAME_WIDTH + 100 || sy < -100 || sy > Config.GAME_HEIGHT + 100) {
-                continue;
-            }
-            java.awt.image.BufferedImage picture = ItemArt.onGround(item.item().getBase());
-            canvas.drawImage(picture, (int) Math.round(item.x()) - picture.getWidth() / 2,
-                    (int) Math.round(item.y()) + GROUND_PICTURE_DROP - picture.getHeight() / 2);
-        }
-    }
-
-    // Item names on the ground, in the game's dark box and small capitals, coloured by kind
-    // (labelColour). The label under the mouse is highlighted.
-    private void drawGroundItems(Canvas canvas) {
-        labels.clear();
-        for (GroundItem item : instance.getGroundItems()) {
-            int sx = camera.toScreenX(item.x());
-            int sy = camera.toScreenY(item.y());
-            if (sx < -200 || sx > Config.GAME_WIDTH + 200 || sy < -50 || sy > Config.GAME_HEIGHT + 50) {
-                continue;
-            }
-            // An unidentified item shows its base name (in its rarity's colour).
-            String name = item.item().getShownName();
-            int width = GameFont.smallCapsWidth(canvas, name, ITEM_LABEL_SIZE) + 2 * ITEM_LABEL_PAD;
-            Rectangle box = new Rectangle(sx - width / 2, sy - ITEM_LABEL_ABOVE_SPOT - ITEM_LABEL_HEIGHT, width,
-                    ITEM_LABEL_HEIGHT);
-            // Labels don't cover each other: one that would lies just above the one in its way
-            // (as the game stacks the labels of a pile of loot).
-            moveAboveLabels(box);
-            Color colour = labelColour(item.item());
-            boolean hovered = box.contains(mouse.getX(), mouse.getY());
-            canvas.drawRectangle(box, hovered ? ITEM_LABEL_HOVER_BACK : ITEM_LABEL_BACK);
-            if (hovered) {
-                canvas.drawRectangleOutline(box.x, box.y, box.width - 1, box.height - 1, 1, colour);
-            }
-            GameFont.drawSmallCaps(canvas, box.x + ITEM_LABEL_PAD, box.y + ITEM_LABEL_BASELINE, name, ITEM_LABEL_SIZE,
-                    colour, LABEL_SHADOW);
-            labels.add(new Object[]{item, box});
-        }
-    }
-
-    // A ground label's text colour: currency, gems and quest items have their own (PoE's default
-    // filter colours), other items the colour of their rarity.
-    public static Color labelColour(Item item) {
-        ItemBase base = item.getBase();
-        if (base.isCurrency()) {
-            return CURRENCY_LABEL;
-        }
-        if (base.getGem() != null) {
-            return GEM_LABEL;
-        }
-        if (base.isQuestBook()) {
-            return QUEST_LABEL;
-        }
-        return item.getRarity().getColour();
-    }
-
-    // Moves a label up until it overlaps none of those already placed this frame.
-    private void moveAboveLabels(Rectangle box) {
-        boolean moved = true;
-        for (int tries = 0; moved && tries <= labels.size(); tries++) {
-            moved = false;
-            for (Object[] placed : labels) {
-                Rectangle other = (Rectangle) placed[1];
-                if (other.intersects(box)) {
-                    box.y = other.y - box.height - LABEL_GAP;
-                    moved = true;
-                }
-            }
-        }
-    }
-
     // The skill bar's keys for the help line ("Q W E R T" by default).
-    private String skillKeyNames() {
+    String skillKeyNames() {
         SkillBar bar = player.getSkillBar();
         StringBuilder names = new StringBuilder();
         for (int slot = 0; slot < SkillBar.SLOTS; slot++) {
@@ -3201,143 +2491,18 @@ public class ZoneScene extends Scene {
         return names.toString();
     }
 
-    // The name of the area behind the exit under the mouse, in a small dark box next to the
-    // cursor (like the ground items' labels), kept on the screen.
-    // A town portal under the mouse shows the same label: the area it leads to, with its owner's
-    // name under it in grey.
-    private void drawExitLabel(Canvas canvas) {
-        lastExitPromptBox = null;
-        lastExitLabel = null;
-        lastPortalLabel = null;
-        if (inventoryPanel.getHeld() != null) {
-            return;
-        }
-        TownPortal portal = hoveredPortal;
-        ZoneMap.Exit exit = portal == null ? exitAt(mouse.getX(), mouse.getY()) : null;
-        if (exit == null && portal == null) {
-            return;
-        }
-        String text = portal != null ? portalLabel(portal) : exitLabel(exit);
-        String owner = portal != null ? portal.getOwnerName() : null;
-        canvas.setFontSize(EXIT_LABEL_SIZE);
-        int lineHeight = canvas.getTextAscent() + canvas.getTextDescent();
-        int ownerSize = LABEL_SIZE;
-        int width = canvas.getTextWidth(text) + 20;
-        int height = lineHeight + 10;
-        if (owner != null) {
-            canvas.setFontSize(ownerSize);
-            width = Math.max(width, canvas.getTextWidth(owner) + 20);
-            height += canvas.getTextAscent() + canvas.getTextDescent();
-            canvas.setFontSize(EXIT_LABEL_SIZE);
-        }
-        // Above right of the cursor; else the first other corner clear of the lines at the top
-        // (the opened lock's line, the closed exit's line, the objective banner).
-        List<Rectangle> avoid = new java.util.ArrayList<>();
-        if (bossWithBar() != null) {
-            avoid.add(new Rectangle(0, 0, Config.GAME_WIDTH, hud.bossBarBottom()));
-        }
-        if (openLine != null) {
-            avoid.add(new Rectangle(0, OPEN_LINE_BASELINE - OPEN_LINE_SIZE, Config.GAME_WIDTH, OPEN_LINE_SIZE + 12));
-        }
-        if (closedLine != null || portalMessage != null) {
-            int lines = closedLine != null && portalMessage != null ? 2 : 1;
-            avoid.add(new Rectangle(0, CLOSED_LINE_BASELINE - TITLE_SIZE, Config.GAME_WIDTH, lines * (TITLE_SIZE + 8) + 4));
-        }
-        if (questTracker.getBanner() != null) {
-            avoid.add(objectiveBannerBox());
-        }
-        if (areaBanner.isVisible() && areaBanner.getLastBox() != null && !areaBanner.isLastHidden()) {
-            avoid.add(areaBanner.getLastBox());
-        }
-        int gap = EXIT_LABEL_FROM_CURSOR;
-        int[][] corners = {{gap, -gap - height}, {gap, gap}, {-gap - width, -gap - height}, {-gap - width, gap}};
-        Rectangle box = null;
-        for (int[] corner : corners) {
-            int x = Math.max(4, Math.min(Config.GAME_WIDTH - width - 4, mouse.getX() + corner[0]));
-            int y = Math.max(4, Math.min(Config.GAME_HEIGHT - height - 4, mouse.getY() + corner[1]));
-            Rectangle place = new Rectangle(x, y, width, height);
-            boolean clear = true;
-            for (Rectangle other : avoid) {
-                clear &= !other.intersects(place);
-            }
-            if (box == null || clear) {
-                box = place;
-            }
-            if (clear) {
-                break;
-            }
-        }
-        // No corner is clear (the cursor is among the top lines): just under them, at the cursor's side.
-        boolean moved = true;
-        while (moved) {
-            moved = false;
-            for (Rectangle other : avoid) {
-                if (other.intersects(box)) {
-                    box.y = other.y + other.height + 4;
-                    moved = true;
-                }
-            }
-        }
-        // Not over the open inventory: the label moves left of it.
-        if (inventoryPanel.isOpen() && box.x + box.width > inventoryPanel.getLeft() - 4) {
-            box.x = Math.max(4, Math.min(box.x, mouse.getX() - gap - width));
-            box.x = Math.min(box.x, inventoryPanel.getLeft() - 4 - width);
-        }
-        canvas.drawRectangle(box, LABEL_BACK);
-        canvas.drawRectangleOutline(box.x, box.y, box.width, box.height, 1, EXIT_LABEL_EDGE);
-        canvas.drawString(box.x + 10, box.y + 5 + canvas.getTextAscent(), text, Color.WHITE);
-        lastExitPromptBox = box;
-        if (owner != null) {
-            int ownerTop = box.y + 5 + lineHeight;
-            canvas.setFontSize(ownerSize);
-            canvas.drawString(box.x + 10, ownerTop + canvas.getTextAscent(), owner, EXIT_LABEL_EDGE);
-            lastPortalLabel = text;
-        } else {
-            lastExitLabel = text;
-        }
-    }
-
-    // A pulsing blue oval flat on the ground round the feet, a brighter slice of it filling as
-    // the cast goes on (world pixels: the camera is applied).
-    private void drawCastCircle(Canvas canvas) {
-        int x = (int) Math.round(player.getFeetX());
-        int y = (int) Math.round(player.getFeetY());
-        double pulse = 0.5 + 0.5 * Math.sin(portalCastLeft * Math.PI * 2 / 40);
-        int width = (int) Math.round(96 + 12 * pulse);
-        int height = width / 2;
-        canvas.drawArc(x - width / 2, y - height / 2, width, height, 0, 360, CAST_GLOW);
-        canvas.drawArc(x - width / 2, y - height / 2, width, height, 90,
-                (int) Math.round(-getPortalCastProgress() * 360), CAST_RING);
-    }
-
-    // The closed exit's line in the middle of the screen, the opened lock's line at the top middle,
-    // and a refused Portal Scroll's red line where the closed exit's goes.
-    private void drawExitLines(Canvas canvas) {
-        if (portalMessage != null) {
-            canvas.setFontSize(TITLE_SIZE);
-            int x = (Config.GAME_WIDTH - canvas.getTextWidth(portalMessage)) / 2;
-            int y = closedLine != null ? CLOSED_LINE_BASELINE + TITLE_SIZE + 8 : CLOSED_LINE_BASELINE;
-            canvas.drawString(x + 2, y + 2, portalMessage, SHADOW);
-            canvas.drawString(x, y, portalMessage, NO_PORTALS_COLOUR);
-        }
-        if (closedLine != null) {
-            canvas.setFontSize(TITLE_SIZE);
-            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(closedLine)) / 2, CLOSED_LINE_BASELINE, closedLine);
-        }
-        if (openLine != null) {
-            canvas.setFontSize(OPEN_LINE_SIZE);
-            drawText(canvas, (Config.GAME_WIDTH - canvas.getTextWidth(openLine)) / 2, OPEN_LINE_BASELINE, openLine);
-        }
-    }
-
-    // White text with a dark copy behind it, readable on any ground.
-    private void drawText(Canvas canvas, int x, int y, String text) {
-        canvas.drawString(x + 2, y + 2, text, SHADOW);
-        canvas.drawString(x, y, text, Color.WHITE);
-    }
-
     public PlayerCombat getCombat() {
         return combat;
     }
+
+    public GroundLabels getGroundLabels() {
+        return groundLabels;
+    }
+
+    public ZoneRenderer getRenderer() {
+        return renderer;
+    }
+
+
 
 }

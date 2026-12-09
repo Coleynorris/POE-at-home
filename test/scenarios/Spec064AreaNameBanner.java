@@ -262,7 +262,7 @@ public final class Spec064AreaNameBanner {
             });
             then(1, () -> {
                 FrameCapture.request("banner_with_objective");
-                java.awt.Rectangle objective = zone.objectiveBannerBox();
+                java.awt.Rectangle objective = zone.getRenderer().objectiveBannerBox();
                 java.awt.Rectangle area = banner().getLastBox();
                 note("AC7 banner_with_objective: objective banner \"" + zone.getQuestTracker().getBanner()
                         + "\" alpha " + zone.getQuestTracker().getBannerAlpha() + "; " + describe());

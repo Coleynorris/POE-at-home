@@ -833,7 +833,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
                 return;
             }
             if (run - lastTap >= 120) {
-                java.awt.Rectangle box = zone.labelBoxOf(club);
+                java.awt.Rectangle box = zone.getGroundLabels().labelBoxOf(club);
                 if (box != null) {
                     tap(box.x + box.width / 2, box.y + box.height / 2);
                 }
@@ -1261,7 +1261,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
             if (run - lastTap < 240) {
                 return;
             }
-            java.awt.Rectangle box = zone.labelBoxOf(pickTarget);
+            java.awt.Rectangle box = zone.getGroundLabels().labelBoxOf(pickTarget);
             if (box == null || !onSafeScreen(box.x + box.width / 2, box.y + box.height / 2)) {
                 walkToward(pickTarget.x(), pickTarget.y());
                 return;

@@ -603,7 +603,7 @@ public class ExileGame extends Game {
         // Right-aligned under the zone's name (the zone decides where, clear of the minimap
         // and the windows); in the top right corner on the loading screen.
         ZoneScene zone = getCurrentZone();
-        Point place = zone == null ? new Point(Config.GAME_WIDTH - Minimap.MARGIN, 40) : zone.fpsPlace();
+        Point place = zone == null ? new Point(Config.GAME_WIDTH - Minimap.MARGIN, 40) : zone.getRenderer().fpsPlace();
         // Not on the title and creation screens.
         if (place != null && getCurrentMenu() == null && DevMode.isInfoShown()) {
             String fps = "FPS " + getFps();

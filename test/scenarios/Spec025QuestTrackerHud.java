@@ -184,7 +184,7 @@ public final class Spec025QuestTrackerHud {
                     + (box == null ? "none (nothing drawn)" : "x " + box.x + "-" + (box.x + box.width - 1) + ", rows "
                     + box.y + "-" + (box.y + box.height - 1)) + "; banner plate " + zone.getHud().bannerWidth() + " x "
                     + zone.getHud().bannerHeight() + " centred at x 960, top y " + ZoneScene.BANNER_TOP
-                    + " (fixed), drawn on top of it: nothing; " + (zone.isBossBarShown()
+                    + " (fixed), drawn on top of it: nothing; " + (zone.getRenderer().isBossBarShown()
                     ? "the boss bar is in the top strip above the plate (frame from y " + zone.getHud().bossBarTop()
                     + " to " + zone.getHud().bossBarBottom() + "), no overlap" : "no boss bar")
                     + "; minimap visible = " + game.getMinimap().isVisible() + " (rows " + Minimap.TOP + "-"
@@ -318,7 +318,7 @@ public final class Spec025QuestTrackerHud {
                 FrameCapture.request("quest_tracker_9_exit");
             });
             then(1, () -> {
-                java.awt.Rectangle exit = zone.getLastExitPromptBox();
+                java.awt.Rectangle exit = zone.getRenderer().getLastExitPromptBox();
                 java.awt.Rectangle banner = new java.awt.Rectangle(960 - zone.getHud().bannerWidth() / 2,
                         ZoneScene.BANNER_TOP, zone.getHud().bannerWidth(), zone.getHud().bannerHeight());
                 note("exit check quest_tracker_9_exit: exit label \"" + zone.getLastExitLabel() + "\", box " + (exit == null ? "none"
@@ -326,7 +326,7 @@ public final class Spec025QuestTrackerHud {
                         + (exit.y + exit.height - 1)) + "; banner box x " + banner.x + "-"
                         + (banner.x + banner.width - 1) + ", rows " + banner.y + "-" + (banner.y + banner.height - 1)
                         + "; they intersect = " + (exit != null && exit.intersects(banner)));
-                note("key help lines drawn (" + zone.getLastHelpLines().size() + "): " + zone.getLastHelpLines());
+                note("key help lines drawn (" + zone.getRenderer().getLastHelpLines().size() + "): " + zone.getRenderer().getLastHelpLines());
             });
             then(1, () -> {
                 player.placeAt(exitFromX, exitFromY);

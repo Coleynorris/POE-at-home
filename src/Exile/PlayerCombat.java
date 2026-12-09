@@ -1,18 +1,13 @@
 package Exile;
 
-import Engine.Camera;
-import Engine.Canvas;
-import Engine.Config;
 import Engine.Cooldown;
-import Engine.DrawQueue;
 import Engine.Facing;
-import Engine.MouseController;
-import Engine.Scene;
 import java.awt.*;
 import java.util.List;
 import java.util.Set;
 
-// The player's fighting in a zone: using skills and attacks, what their hits do to the monsters, charges, leaps, totems and thrown weapons.
+// The player's fighting in a zone: using skills and attacks, what their hits do to the monsters,
+// charges, leaps, totems and thrown weapons.
 // It works on its zone's actors (the player, the monsters, the effects), which stay with the ZoneScene.
 public final class PlayerCombat {
     final ZoneScene zone;
@@ -339,7 +334,7 @@ public final class PlayerCombat {
     }
 
     public int getTotemsDrawn() {
-        return zone.totemsDrawn;
+        return zone.getRenderer().totemsDrawn;
     }
 
     // The live particles of every totem's ground effect (standing and sinking totems; a gone totem has none).

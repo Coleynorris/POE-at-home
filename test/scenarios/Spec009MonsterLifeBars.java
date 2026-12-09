@@ -127,7 +127,7 @@ public final class Spec009MonsterLifeBars {
 
         // Life, whether the bar shows, its fill width and where it sits on screen.
         private String describeBar(ZoneScene zone, Monster monster) {
-            boolean shown = zone.showsLifeBar(monster);
+            boolean shown = zone.getRenderer().showsLifeBar(monster);
             int fill = shown ? zone.getHud().miniLifeBarFill(monster) : 0;
             java.awt.Rectangle box = zone.getHud().miniLifeBarBox(monster);
             int left = zone.getCamera().toScreenX(box.x);
@@ -160,11 +160,11 @@ public final class Spec009MonsterLifeBars {
             hillock.placeAt(player.getFeetX() + HILLOCK_IN_RANGE, player.getFeetY());
             FrameCapture.note(String.format(java.util.Locale.ROOT, "hillock: life %.0f / %.0f, %.0f px from the player"
                             + " (boss bar range 1400): boss bar shows, hillock mini bar = %b",
-                    hillock.getLife(), hillock.getMaximumLife(), HILLOCK_IN_RANGE, zone.showsLifeBar(hillock)));
+                    hillock.getLife(), hillock.getMaximumLife(), HILLOCK_IN_RANGE, zone.getRenderer().showsLifeBar(hillock)));
             hillock.placeAt(player.getFeetX() + HILLOCK_OUT_OF_RANGE, player.getFeetY());
             FrameCapture.note(String.format(java.util.Locale.ROOT, "hillock: life %.0f / %.0f, %.0f px from the player:"
                             + " no boss bar, hillock mini bar = %b",
-                    hillock.getLife(), hillock.getMaximumLife(), HILLOCK_OUT_OF_RANGE, zone.showsLifeBar(hillock)));
+                    hillock.getLife(), hillock.getMaximumLife(), HILLOCK_OUT_OF_RANGE, zone.getRenderer().showsLifeBar(hillock)));
             hillock.placeAt(homeX, homeY);
         }
 

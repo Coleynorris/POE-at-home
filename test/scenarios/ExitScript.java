@@ -174,7 +174,7 @@ public abstract class ExitScript implements CaptureScenario {
     protected void noteLabel(String label) {
         String text = zone.getLastExitLabel();
         note(label + ": exit label = " + (text == null ? "(none)" : text) + ", label box "
-                + (zone.getLastExitPromptBox() == null ? "none" : zone.getLastExitPromptBox().toString()
+                + (zone.getRenderer().getLastExitPromptBox() == null ? "none" : zone.getRenderer().getLastExitPromptBox().toString()
                 .replace("java.awt.Rectangle", "")) + ", mouse " + game.getMouse().getX() + ","
                 + game.getMouse().getY());
     }

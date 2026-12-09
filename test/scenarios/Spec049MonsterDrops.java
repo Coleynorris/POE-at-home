@@ -406,7 +406,7 @@ public final class Spec049MonsterDrops {
                             + "," + zone.getCamera().toScreenY(monster.getFeetY()) + "), dead = " + monster.isDead()
                             + ", " + dropped.get(i).size() + " drops:");
                     for (Item item : dropped.get(i)) {
-                        note("AC8   " + describe(item) + ", label colour " + colour(ZoneScene.labelColour(item))
+                        note("AC8   " + describe(item) + ", label colour " + colour(GroundLabels.labelColour(item))
                                 + ", label " + labelOf(item));
                     }
                 }
@@ -423,13 +423,13 @@ public final class Spec049MonsterDrops {
         private String labelOf(Item item) {
             for (GroundItem ground : zone.getInstance().getGroundItems()) {
                 if (ground.item() == item) {
-                    java.awt.Rectangle box = zone.labelBoxOf(ground);
+                    java.awt.Rectangle box = zone.getGroundLabels().labelBoxOf(ground);
                     if (box == null) {
                         return "not drawn";
                     }
                     boolean overlaps = false;
                     for (GroundItem other : zone.getInstance().getGroundItems()) {
-                        java.awt.Rectangle otherBox = other == ground ? null : zone.labelBoxOf(other);
+                        java.awt.Rectangle otherBox = other == ground ? null : zone.getGroundLabels().labelBoxOf(other);
                         overlaps |= otherBox != null && otherBox.intersects(box);
                     }
                     return "box x " + box.x + "-" + (box.x + box.width) + ", y " + box.y + "-" + (box.y + box.height)

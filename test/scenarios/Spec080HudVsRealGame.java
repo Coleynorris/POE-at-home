@@ -680,7 +680,7 @@ public final class Spec080HudVsRealGame {
                 boolean overlap = false;
                 boxes.clear();
                 for (int i = 0; i < dropped.size(); i++) {
-                    Rectangle box = zone.labelBoxOf(dropped.get(i));
+                    Rectangle box = zone.getGroundLabels().labelBoxOf(dropped.get(i));
                     boxes.add(box);
                     for (int j = 0; j < i; j++) {
                         overlap |= box != null && boxes.get(j) != null && box.intersects(boxes.get(j));
@@ -689,7 +689,7 @@ public final class Spec080HudVsRealGame {
                 for (int i = 0; i < dropped.size(); i++) {
                     GroundItem ground = dropped.get(i);
                     Rectangle box = boxes.get(i);
-                    java.awt.Color colour = ZoneScene.labelColour(ground.item());
+                    java.awt.Color colour = GroundLabels.labelColour(ground.item());
                     java.awt.Color real = realColour(kinds.get(i), ground.item());
                     int[] drawn = box == null ? new int[3] : QaHud.brightest(shot, box);
                     int spotY = zone.getCamera().toScreenY(ground.y());
@@ -697,8 +697,8 @@ public final class Spec080HudVsRealGame {
                     // A label further up than its own place was pushed up by the overlap stacking:
                     // its own place overlaps a label already placed, so it goes 1 px above that one,
                     // as the game stacks a pile's labels.
-                    String why = above > ZoneScene.ITEM_LABEL_ABOVE_SPOT
-                            ? " (pushed up " + (above - ZoneScene.ITEM_LABEL_ABOVE_SPOT) + " px by the stacking: its own "
+                    String why = above > GroundLabels.ITEM_LABEL_ABOVE_SPOT
+                            ? " (pushed up " + (above - GroundLabels.ITEM_LABEL_ABOVE_SPOT) + " px by the stacking: its own "
                             + "place overlaps the labels of nearby items, so it sits 1 px above them)"
                             : " (its own place, nothing to stack over)";
                     note(String.format(java.util.Locale.ROOT, "AC6 %s '%s': text colour %s (brightest pixel drawn "
@@ -707,9 +707,9 @@ public final class Spec080HudVsRealGame {
                             ground.item().getShownName(), QaHud.rgb(colour), QaHud.rgb(drawn), QaHud.rgb(real),
                             QaHud.within(drawn, real, 25), box, above, why));
                 }
-                note("AC6 labels: " + ZoneScene.ITEM_LABEL_SIZE + " px small capitals (lower case at "
-                        + GameFont.SMALL_CAPS_SHARE + "), box " + ZoneScene.ITEM_LABEL_HEIGHT + " px high, back "
-                        + QaHud.rgb(ZoneScene.ITEM_LABEL_BACK) + " alpha " + ZoneScene.ITEM_LABEL_BACK.getAlpha()
+                note("AC6 labels: " + GroundLabels.ITEM_LABEL_SIZE + " px small capitals (lower case at "
+                        + GameFont.SMALL_CAPS_SHARE + "), box " + GroundLabels.ITEM_LABEL_HEIGHT + " px high, back "
+                        + QaHud.rgb(GroundLabels.ITEM_LABEL_BACK) + " alpha " + GroundLabels.ITEM_LABEL_BACK.getAlpha()
                         + ", no edge, stacked 1 px apart; real (" + QaHud.LABELS.caption() + "): capitals 12.5 px and "
                         + "small capitals 9.3 px high (Fontin SmallCaps), box 29 px high, about 86 % dark (alpha about "
                         + "220), no edge, stacked labels 0-1 px apart; labels overlap in the shot = " + overlap);
@@ -727,7 +727,7 @@ public final class Spec080HudVsRealGame {
             then(2, () -> FrameCapture.request("qa_hud_labels_hover"));
             then(2, () -> {
                 note("AC6 hovered label (mouse on the first): lighter opaque back "
-                        + QaHud.rgb(ZoneScene.ITEM_LABEL_HOVER_BACK) + " with a 1 px edge in its text colour, in "
+                        + QaHud.rgb(GroundLabels.ITEM_LABEL_HOVER_BACK) + " with a 1 px edge in its text colour, in "
                         + "qa_hud_labels_hover.png (the game's highlight: UNVERIFIED, no frame shows a hovered label)");
                 game.getMouse().placeAt(QaHud.MOUSE_AWAY.x, QaHud.MOUSE_AWAY.y);
                 // Timed from here: the steps before read the saved pictures from disk, not the game's work.

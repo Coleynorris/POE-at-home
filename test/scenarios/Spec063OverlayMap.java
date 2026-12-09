@@ -334,7 +334,7 @@ public final class Spec063OverlayMap {
                     + ", overlay visible = " + overlay().isVisible()));
             then(3, () -> pressKey(game, java.awt.event.KeyEvent.VK_F1, true));
             then(1, () -> {
-                note("AC6 key help with F1 held: " + zone.getLastHelpLines());
+                note("AC6 key help with F1 held: " + zone.getRenderer().getLastHelpLines());
                 FrameCapture.request("overlay_help");
             });
             then(2, () -> pressKey(game, java.awt.event.KeyEvent.VK_F1, false));

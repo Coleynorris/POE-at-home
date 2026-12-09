@@ -719,8 +719,8 @@ public final class Spec071SoundEffects {
                 lying = new GroundItem(item, player.getFeetX() + 70, player.getFeetY() + 20);
                 zone.getInstance().addGroundItemNow(lying);
             });
-            thenWhen(() -> zone.labelBoxOf(lying) != null, 1, () -> {
-                java.awt.Rectangle label = zone.labelBoxOf(lying);
+            thenWhen(() -> zone.getGroundLabels().labelBoxOf(lying) != null, 1, () -> {
+                java.awt.Rectangle label = zone.getGroundLabels().labelBoxOf(lying);
                 mark = sounds().getUpdates() + 1;
                 clickAt(game, new java.awt.Point((int) label.getCenterX(), (int) label.getCenterY()));
             });
