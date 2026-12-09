@@ -35,6 +35,7 @@ public class Item {
             }
             Item old = gem;
             gem = newGem;
+            gemChanges++;
             return old;
         }
     }
@@ -86,6 +87,13 @@ public class Item {
     private double charges;
     // Sockets in order (as laid out on the item) and whether each is linked to the next.
     private final List<Socket> sockets = new ArrayList<>();
+    // Counts every change to any item's sockets, the gems in them and those gems' levels: the
+    // player's skills are built again only when it has moved (Player.refreshSkillsIfChanged).
+    private static int gemChanges;
+
+    public static int getGemChanges() {
+        return gemChanges;
+    }
     private boolean[] linkedToNext = new boolean[0];
     // Gems only: the gem's level and its total experience (with parts of a point: a gem gets
     // a tenth of what the player earns).
@@ -407,6 +415,7 @@ public class Item {
     }
 
     public void setSockets(List<SocketColour> colours, boolean[] links) {
+        gemChanges++;
         sockets.clear();
         for (SocketColour colour : colours) {
             sockets.add(new Socket(colour));
@@ -509,6 +518,7 @@ public class Item {
     public void levelUpGem() {
         if (!isGemAtLastLevel()) {
             gemLevel++;
+            gemChanges++;
         }
     }
 
@@ -516,12 +526,14 @@ public class Item {
     public void setGemLevelAndExperience(int level, double experience) {
         gemLevel = level;
         gemExperience = experience;
+        gemChanges++;
     }
 
     // Testing only (the testing kit): a gem that works whatever its requirements, so the
     // kit's Added Fire Damage (player level 8) still supports at level 1. Never set in play.
     public void ignoreRequirements() {
         requirementsIgnored = true;
+        gemChanges++;
     }
 
     public boolean areRequirementsIgnored() {

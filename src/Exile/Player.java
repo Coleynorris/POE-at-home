@@ -63,12 +63,41 @@ public class Player extends Creature implements Damageable {
                 }
             }
         }
+        followSkills();
+        // After the auras: switching one on or off changes the stats.
+        builtEquipment = equipment.getVersion();
+        builtGems = Item.getGemChanges();
+        builtStats = stats.getVersion();
+        builtLevel = level;
+    }
+
+    // What follows the skills: the skill bar's slots, Ruthless's count and the auras.
+    private void followSkills() {
         skillBar.refresh(skills);
         if (ruthlessGem != null && !hasRuthlessLinked(ruthlessGem)) {
             resetRuthless("Ruthless Support unlinked");
         }
         checkAuras();
     }
+
+    // Called on every update: the skills are built again only if what they are built from has
+    // changed since the last time (worn items, sockets and gems, the stats and level that gem
+    // requirements are checked against). The skill bar, Ruthless and the auras are checked
+    // every time, as they also follow the skill bar.
+    public void refreshSkillsIfChanged() {
+        if (builtEquipment != equipment.getVersion() || builtGems != Item.getGemChanges()
+                || builtStats != stats.getVersion() || builtLevel != level) {
+            refreshSkills();
+        } else {
+            followSkills();
+        }
+    }
+
+    // The change counters refreshSkills last built the skills from.
+    private int builtEquipment = -1;
+    private int builtGems = -1;
+    private int builtStats = -1;
+    private int builtLevel = -1;
 
     // True if the gem works: always for a gem in the bag or on the ground; for a gem in a
     // socket of worn gear, when the character meets its level and attribute requirements.

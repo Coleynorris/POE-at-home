@@ -81,9 +81,17 @@ public class Equipment {
         return put(slot, item);
     }
 
+    // A number that changes whenever an item is put on or taken off (see Stats.getVersion).
+    public int getVersion() {
+        return version;
+    }
+
+    private int version;
+
     private Item put(EquipmentSlot slot, Item item) {
         Item old = unequip(slot);
         items.put(slot, item);
+        version++;
         stats.addAll(item.modifiersFrom(source(slot)));
         if (item.getArmour() > 0 || item.getEvasion() > 0 || item.getEnergyShield() > 0) {
             System.out.println("Equipment: " + item.getName() + " in " + slot + " gives its armour "
@@ -97,6 +105,7 @@ public class Equipment {
     public Item unequip(EquipmentSlot slot) {
         Item old = items.remove(slot);
         if (old != null) {
+            version++;
             stats.removeSource(source(slot));
         }
         return old;

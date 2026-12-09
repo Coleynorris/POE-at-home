@@ -815,7 +815,7 @@ public class ZoneScene extends Scene {
             updateKeys(wheel);
         }
         catchDeath();
-        player.refreshSkills();
+        player.refreshSkillsIfChanged();
         updateAttack();
         // The player's totems stand in the way of the monsters' shots.
         effects.setTotems(player.getTotems());

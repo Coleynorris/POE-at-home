@@ -15,10 +15,13 @@ import java.util.Map;
 public class Stats {
     private final EnumMap<Stat, List<Modifier>> modifiers = new EnumMap<>(Stat.class);
     private final EnumMap<Stat, Double> totals = new EnumMap<>(Stat.class);
+    // Counts the changes (see getVersion).
+    private int version;
 
     public void add(Modifier modifier) {
         modifiers.computeIfAbsent(modifier.stat(), stat -> new ArrayList<>()).add(modifier);
         totals.clear();
+        version++;
     }
 
     public void addAll(List<Modifier> list) {
@@ -33,6 +36,13 @@ public class Stats {
             list.removeIf(modifier -> modifier.source().equals(source));
         }
         totals.clear();
+        version++;
+    }
+
+    // A number that changes whenever a modifier is added or removed: what is built from the
+    // stats (the player's skills) is built again only when it has moved.
+    public int getVersion() {
+        return version;
     }
 
     public double get(Stat stat) {
