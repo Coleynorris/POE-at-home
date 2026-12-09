@@ -286,7 +286,7 @@ public final class Spec035LioneyesWatchMap {
             then(5, () -> pointAtExit(exit));
             then(1, () -> {
                 note("in " + game.getCurrentAreaId() + ", Hillock dead = " + hillock.isDead() + "; click on the gate ("
-                        + zone.exitLabel(exit) + ")");
+                        + zone.getExits().exitLabel(exit) + ")");
                 timingLoad = true;
                 game.getMouse().setLeftPressed(true);
             });
@@ -518,7 +518,7 @@ public final class Spec035LioneyesWatchMap {
             // click, and the click takes the player to the Strand.
             then(60, () -> pointAtExit(exit));
             then(1, () -> {
-                noteLabel("AC7 Strand exit hovered for the shot, open = " + zone.describeExitOpen(exit));
+                noteLabel("AC7 Strand exit hovered for the shot, open = " + zone.getExits().describeExitOpen(exit));
                 FrameCapture.request("town_rules_strand_exit");
             });
             then(1, () -> game.getMouse().setLeftPressed(true));

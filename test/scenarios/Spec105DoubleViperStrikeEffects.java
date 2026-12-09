@@ -152,7 +152,7 @@ public final class Spec105DoubleViperStrikeEffects {
                     zone().getClosedLine(), zone().getEffects().getDoublesStarted() - startedBefore,
                     zone().getEffects().getDoublesStarted() == startedBefore)));
             // The refusal's middle line gone before the pictures.
-            then(ZoneScene.CLOSED_LINE_UPDATES + 10, () -> {
+            then(ZoneExits.CLOSED_LINE_UPDATES + 10, () -> {
             });
         }
 
@@ -526,7 +526,7 @@ public final class Spec105DoubleViperStrikeEffects {
                     zone().getClosedLine(), zone().getEffects().getViperHitsStarted() - hitsBefore,
                     zone().getEffects().getViperHitsStarted() == hitsBefore, zone().getEffects().countViperOrbs())));
             // The refusal's middle line gone before the pictures.
-            then(ZoneScene.CLOSED_LINE_UPDATES + 10, () -> {
+            then(ZoneExits.CLOSED_LINE_UPDATES + 10, () -> {
             });
         }
 

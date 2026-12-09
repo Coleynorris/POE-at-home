@@ -448,7 +448,7 @@ public final class Spec033QuestRewardWindow {
                         + !cell.isAvailable() + ", tooltip \"" + cell.getName() + "\" / \"" + cell.getOffered().reason() + "\"");
             });
             // Escape closes it (the game's quit key goes to the windows first).
-            then(1, () -> FrameCapture.note(name() + ": Escape taken by the window = " + zone.takeEscape()
+            then(1, () -> FrameCapture.note(name() + ": Escape taken by the window = " + zone.getInput().takeEscape()
                     + ", reward window open after = " + (talk.getReward() != null)));
         }
     }

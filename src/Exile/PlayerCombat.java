@@ -42,7 +42,7 @@ public final class PlayerCombat {
     // (the distance the player keeps from monsters when walking: their bodies meet there). A monster
     // pushed aside moves at least CHARGE_PUSH_LEAST px (else it is not pushed: it stops the charge);
     // its way is checked every CHARGE_PUSH_CHECK px, so it never crosses rock.
-    static final double CHARGE_CONTACT = ZoneScene.MONSTER_SPACING;
+    static final double CHARGE_CONTACT = ZoneInput.MONSTER_SPACING;
     static final double CHARGE_PUSH_LEAST = 24;
     static final double CHARGE_PUSH_CHECK = 6;
     // A monster's feet need this much room from a wall (Monster's body radius).
@@ -149,7 +149,7 @@ public final class PlayerCombat {
         finishCast();
         boolean attackPressed = zone.gamePad.isAttackPressed();
         // Nothing else is used while Portal is cast (the cast goes on, spec 043).
-        boolean free = zone.player.canAct() && !zone.isCastingPortal();
+        boolean free = zone.player.canAct() && !zone.getZonePortals().isCastingPortal();
         if (attackPressed && !attackWasPressed && free) {
             if (zone.area.isTown()) {
                 log.refusedInTown++;
@@ -163,7 +163,7 @@ public final class PlayerCombat {
         if (free && zone.inventoryPanel.getHeld() == null && !zone.keyBindingPanel.isWaiting()) {
             useSkillFromBar();
         }
-        if (!zone.isCastingPortal()) {
+        if (!zone.getZonePortals().isCastingPortal()) {
             updateClickAttack();
         }
         // A bow shot's arrow leaves at its own moment (Player.BOW_RELEASE_SHARE, the game's contact stage).
@@ -379,7 +379,7 @@ public final class PlayerCombat {
             boolean gone = zone.attackTarget.isDead() || zone.player.isDead() || !zone.instance.getMonsters().contains(zone.attackTarget);
             // Released: the lock ends (the swing in progress finishes), unless a quick click
             // hasn't swung at it yet.
-            if (gone || (!held && zone.swungAtTarget)) {
+            if (gone || (!held && zone.getInput().swungAtTarget)) {
                 zone.attackTarget = null;
                 zone.hasTarget = false;
                 zone.route = null;
@@ -402,7 +402,7 @@ public final class PlayerCombat {
                     zone.aimY = dy;
                     zone.player.face(Facing.fromVector(dx, dy));
                     swing();
-                    zone.swungAtTarget = true;
+                    zone.getInput().swungAtTarget = true;
                 }
             } else {
                 // Out of reach: its feet are the walking point (updateMovement walks there).
@@ -473,7 +473,7 @@ public final class PlayerCombat {
                 log.lastUseNeededShield |= weaponLine.equals(GemType.REQUIRES_SHIELD);
                 log.lastUseRefusedWeapon |= !weaponLine.equals(GemType.REQUIRES_SHIELD);
                 zone.closedLine = weaponLine;
-                zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                 continue;
             }
             // A totem goes where the cursor is, at most the placement range away; on rock or
@@ -484,7 +484,7 @@ public final class PlayerCombat {
                 if (spot == null) {
                     log.lastTotemRefused = true;
                     zone.closedLine = NO_ROOM_FOR_TOTEM;
-                    zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                    zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                     continue;
                 }
             }
@@ -500,7 +500,7 @@ public final class PlayerCombat {
                 if (landing == null) {
                     log.leapsRefused++;
                     zone.closedLine = NO_LANDING;
-                    zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                    zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                     continue;
                 }
             } else if (skill.getType().isMovement()) {
@@ -508,7 +508,7 @@ public final class PlayerCombat {
                 if (chargeLength <= 0) {
                     log.chargesRefusedShort++;
                     zone.closedLine = CHARGE_TOO_SHORT;
-                    zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                    zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                     continue;
                 }
             }
@@ -525,7 +525,7 @@ public final class PlayerCombat {
                         + skill.getType().getManaReservation(skill.getGem().getGemLevel()) + ")");
                 log.auraRefusedNoMana++;
                 zone.closedLine = Player.NOT_ENOUGH_MANA;
-                zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                 continue;
             }
             if (use == Player.SkillUse.ON_COOLDOWN) {
@@ -538,7 +538,7 @@ public final class PlayerCombat {
                 lastUseOnCooldown = true;
                 log.refusedOnCooldown++;
                 zone.closedLine = Player.ON_COOLDOWN;
-                zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                 continue;
             }
             lastUseOnCooldown = false;
@@ -546,7 +546,7 @@ public final class PlayerCombat {
                 // Lifetap: the life is not above the cost; nothing is spent, no swing, the line says why.
                 log.refusedNoLife++;
                 zone.closedLine = NOT_ENOUGH_LIFE;
-                zone.closedLineLeft = ZoneScene.CLOSED_LINE_UPDATES;
+                zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                 continue;
             }
             if (use != Player.SkillUse.USED) {
@@ -771,7 +771,7 @@ public final class PlayerCombat {
     }
 
     public int getClicksDuringCharge() {
-        return zone.clicksDuringCharge;
+        return zone.getInput().clicksDuringCharge;
     }
 
     // One hit of a charge: the monster, how far the charge had gone, the damage multiplier and the

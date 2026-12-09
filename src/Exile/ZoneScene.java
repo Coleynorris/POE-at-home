@@ -3,8 +3,6 @@ package Exile;
 import Engine.Camera;
 import Engine.Canvas;
 import Engine.Config;
-import Engine.Cooldown;
-import Engine.DrawQueue;
 import Engine.Facing;
 import Engine.MouseController;
 import Engine.Scene;
@@ -17,24 +15,18 @@ import java.util.Set;
 // mouse (a left click sets where to go; holding the button keeps following the cursor; a
 // click on a monster walks into reach and attacks it; with Shift held a click attacks in place).
 public class ZoneScene extends Scene {
-    private static final double ARRIVAL_DISTANCE = 6;
     // The player's feet need this much room from a wall.
     static final double BODY_RADIUS = 12;
     // A click this close to a monster's feet also counts as a click on it (besides its body box).
     private static final double FEET_CLICK_RADIUS = 30;
     public static final int HIT_FRAME = 7;
-    // The player can't walk closer than this to a monster.
-    static final double MONSTER_SPACING = 40;
     // Largest search for the player's path (cells), and how often it is found again
     // while the target moves with the cursor.
-    private static final int PLAYER_SEARCH_CELLS = 6000;
-    private static final int REPATH_UPDATES = 10;
+    static final int PLAYER_SEARCH_CELLS = 6000;
     private static final int MONSTER_SEARCHES_PER_UPDATE = 2;
     static final double UPDATES_PER_SECOND = 60;
     // The player walks up next to a clicked item before picking it up.
     private static final double PICK_UP_REACH = 30;
-    // Updates without getting closer to a clicked point before the player gives up.
-    private static final int GIVE_UP_AFTER = 45;
     // Actors further than this outside the screen are not drawn.
     private static final int DRAW_MARGIN = 300;
     // The part of the screen over a monster that counts as pointing at it (world pixels
@@ -42,21 +34,6 @@ public class ZoneScene extends Scene {
     private static final double HOVER_HALF_WIDTH = 32;
     private static final double HOVER_HEIGHT = 120;
     private static final double HOVER_BELOW_FEET = 15;
-    // Zone exits (spec 026): the mouse on an exit's tiles, or this close to them, points at
-    // it and shows the area behind it in a label next to the cursor (ground label style).
-    public static final double EXIT_HOVER_REACH = 40;
-    // A click on a closed exit says why for 2 s in the middle of the screen (above the
-    // player's head); a lock opening shows its line at the top middle for 4 s, above the
-    // objective banner (BANNER_TOP).
-    public static final int CLOSED_LINE_UPDATES = 120;
-    public static final int OPEN_LINE_UPDATES = 240;
-    public static final String GATE_CLOSED = "The gate is closed";
-    public static final String NO_RETURN = "You cannot go back there";
-    public static final String NOT_BUILT = "(not built yet)";
-    // The objective banner's top, the same in every frame (spec 025: about 150; 170 keeps it
-    // under the boss bar at the top edge and under the FPS line drawn at y 160 beside an open
-    // inventory).
-    public static final int BANNER_TOP = 170;
     // A click on an NPC walks the player until its feet are this close, then opens the talk
     // window; walking further than CLOSE_DISTANCE away closes it (spec 021, both unverified:
     // they match how near and how far it feels in the game).
@@ -82,30 +59,12 @@ public class ZoneScene extends Scene {
     // the player's feet, and Hillock killed.
     public static final double SEEN_HILLOCK_RANGE = 1400;
     public static final String SEEN_HILLOCK = "a1q1-SeenHillock";
-    // Portal Scroll (spec 043): the portal opens this far from the player's feet, toward the
-    // cursor, on open ground with this much room; a click on it walks the player until his feet
-    // are this close, then he goes through. He arrives this far below the portal on the other side
-    // (reference F6: 80-120 px, unverified). The refusal's line (wording unverified) shows in red
-    // for 2 s where the closed exit's line goes.
-    public static final double PORTAL_DISTANCE = 60;
-    static final double PORTAL_ROOM = BODY_RADIUS * 2;
-    public static final double PORTAL_ENTER_REACH = 40;
-    public static final double PORTAL_ARRIVAL_DISTANCE = 100;
-    public static final String NO_PORTALS = "You cannot use portals here";
-    // In the town the twin stands this far from the waypoint (not in the game data: unverified).
-    private static final double TWIN_FROM_WAYPOINT_X = -220;
-    private static final double TWIN_FROM_WAYPOINT_Y = 80;
-    // How often the zone asks the cache to drop the instances that expired (updates).
-    private static final int EXPIRY_CHECK_UPDATES = 60;
-    String lastExitLabel;
-    // The exit a click is walking the player to (it travels on reaching one of its tiles), or null.
-    private ZoneMap.Exit exitTarget;
     // The area to travel to, asked by reaching an exit, for the game to take (takeTravelRequest).
-    private String travelRequest;
+    String travelRequest;
     // The area the player comes from through an exit (he arrives at its entrance), or null.
     private String arrivalFrom;
     // Whether each exit was open at the last update (to catch a lock opening).
-    private boolean[] exitWasOpen = new boolean[0];
+    boolean[] exitWasOpen = new boolean[0];
     // The objects drawn on the exits whose map names one (exitArt), sorted with the characters.
     List<ExitArt> exitArts = List.of();
     // Where a capture holds the camera (holdCameraOn), or null: on the player.
@@ -114,12 +73,10 @@ public class ZoneScene extends Scene {
     private long exitArtNanos;
     // The closed exit's line and the opened lock's line, with the updates they still show.
     String closedLine;
-    int closedLineLeft;
     String openLine;
-    private int openLineLeft;
-    private final AreaGraph graph;
+    final AreaGraph graph;
     final AreaDefinition area;
-    private final InstanceCache cache;
+    final InstanceCache cache;
     final ExileGamePad gamePad;
     final MouseController mouse;
     final Camera camera = new Camera();
@@ -148,26 +105,16 @@ public class ZoneScene extends Scene {
     // Clicks on the waypoint stone that reached it (useWaypoint), for the capture notes.
     private int waypointUses;
     private double lastWaypointUseDistance = Double.NaN;
-    private boolean menuWasPressed;
-    private boolean hurtWasPressed;
-    private boolean inventoryWasPressed;
-    private boolean testItemWasPressed;
-    private boolean testingKitWasPressed;
     private boolean placeStartingItems;
-    private final boolean[] flaskWasPressed = new boolean[5];
-    private static final EquipmentSlot[] FLASK_SLOTS = {EquipmentSlot.FLASK_1, EquipmentSlot.FLASK_2,
-            EquipmentSlot.FLASK_3, EquipmentSlot.FLASK_4, EquipmentSlot.FLASK_5};
-    private boolean leftWasPressed;
-    private boolean rightWasPressed;
+    boolean leftWasPressed;
+    boolean rightWasPressed;
     // True from a click the inventory used until the button is released: no walking.
     boolean clickTaken;
     InventoryPanel inventoryPanel;
     CharacterPanel characterPanel;
     KeyBindingPanel keyBindingPanel;
-    private boolean keyBindingWasPressed;
     // The UI kit's test panel (Y), drawn over the other windows.
     UiKitTestPanel uiKitPanel;
-    private boolean uiKitWasPressed;
     // The menu Escape opens when nothing else is open (Resume, Options, Exit...).
     EscapeMenu escapeMenu;
     // Updates of this zone so far (capture runs check the world keeps running under the menu).
@@ -182,11 +129,9 @@ public class ZoneScene extends Scene {
     final QuestFlags questFlags;
     WorldPanel worldPanel;
     // The waypoint a click on the world panel chose, for the game to take (takeWaypointRequest).
-    private String waypointRequest;
-    private boolean journalWasPressed;
+    String waypointRequest;
     // The quest tracker and objective banner (kept by the game session), and its switch (V).
     final QuestTracker questTracker;
-    private boolean questTrackerWasPressed;
     // The area's name shown large for a few seconds on every arrival (each arrival is a new
     // ZoneScene loaded): not again on a panel opening or a checkpoint resurrection.
     final AreaBanner areaBanner = new AreaBanner();
@@ -205,13 +150,13 @@ public class ZoneScene extends Scene {
     VendorBuyPanel buyPanel;
     // The game's stash, and its window (left), opened by a click on the town's stash chest with
     // the inventory on the right.
-    private final Stash stash;
+    final Stash stash;
     StashPanel stashPanel;
     // The NPC a click is walking the player to (its window opens on arrival), or null.
-    private Npc talkTarget;
+    Npc talkTarget;
     // The barrel or chest a click is walking the player to (a barrel is attacked once in
     // reach, a chest opened), or null.
-    private Container containerTarget;
+    Container containerTarget;
     // Barrels broken in this zone, for capture scenarios.
     private int barrelsBroken;
     private boolean levelUpWasPressed;
@@ -226,7 +171,6 @@ public class ZoneScene extends Scene {
     // target wherever the cursor goes (PoE's name lock); after a quick click it stays until
     // the first swing at it has started, so a click still walks up and hits once.
     Monster attackTarget;
-    boolean swungAtTarget;
     boolean hasTarget;
     double targetX;
     double targetY;
@@ -236,6 +180,10 @@ public class ZoneScene extends Scene {
     // The drawing of the zone, and the name labels of the items on the ground.
     final ZoneRenderer renderer = new ZoneRenderer(this);
     final GroundLabels groundLabels = new GroundLabels(this);
+    // The keys and the mouse, the town portals, and the exits of the zone.
+    final ZoneInput input = new ZoneInput(this);
+    final ZonePortals zonePortals = new ZonePortals(this);
+    final ZoneExits zoneExits = new ZoneExits(this);
 
     {
         // An arrow reaching a monster is an attack's hit (hitByArrow).
@@ -246,17 +194,14 @@ public class ZoneScene extends Scene {
             return true;
         });
     }
-    private PathFinder pathFinder;
+    PathFinder pathFinder;
     // The way to the target when it can't be walked to in a straight line, or null.
     Route route;
-    // Updates before a route that no longer fits may be searched again.
-    private final Cooldown repath = new Cooldown();
     final java.util.Random damageRandom = GameRandom.create("damage");
     double aimX;
     double aimY;
     // The player's walk frame at the last update (-1: not walking), for the footsteps.
     private int lastWalkFrame = -1;
-    int clicksDuringCharge;
     // Holy Strike's armaments (spec 103), oldest first: the standing ones and those still fading out. The monster
     // the player last hit with Holy Strike (their target) and where it stood then (a dead one's replacement is
     // looked for around it). Test hooks: the armaments made since the zone began, the most standing at once, their
@@ -267,31 +212,13 @@ public class ZoneScene extends Scene {
     // the most in the air at once, each roll a thrown weapon made on a monster (hit or miss), and each weapon that came
     // back (its id and its updates of flight).
     final java.util.List<SpectralThrow> thrownWeapons = new java.util.ArrayList<>();
-    private double bestDistance;
-    private int updatesWithoutProgress;
-    // The Portal cast: updates left (0: none running), its length, the stack right-clicked
-    // (one scroll is taken from it when the portal opens) and where the cursor was.
-    int portalCastLeft;
-    private int portalCastUpdates;
-    private Item castScroll;
-    private double castAimX;
-    private double castAimY;
-    // The refusal's red line and the updates it still shows, and why the last cast was refused.
-    String portalMessage;
-    private int portalMessageLeft;
-    private String lastPortalRefusal;
+    double bestDistance;
+    int updatesWithoutProgress;
     // The portal a click is walking the player to, and the one he reached (the game takes him
     // through it, takePortalRequest).
-    private TownPortal portalTarget;
-    private TownPortal portalRequest;
-    // The portal the player arrives beside (call before load), and whether the pair closes then
-    // (its owner came back through the town's twin).
-    private TownPortal arrivalPortal;
-    private boolean closeOnArrival;
+    TownPortal portalTarget;
     // The player's portals standing in this zone, found again each update.
     List<TownPortal> portals = List.of();
-    String lastPortalLabel;
-    private int expiryCheckIn = EXPIRY_CHECK_UPDATES;
     // The game's music (null: none), and the time load spent asking it for the area's track.
     private Music music;
     private long musicNanos;
@@ -378,7 +305,7 @@ public class ZoneScene extends Scene {
         long artStart = System.nanoTime();
         List<ExitArt> arts = new java.util.ArrayList<>();
         for (int i = 0; i < exits.size(); i++) {
-            exitWasOpen[i] = isLockOpen(exits.get(i));
+            exitWasOpen[i] = zoneExits.isLockOpen(exits.get(i));
             ExitArt art = ExitArt.forExit(exits.get(i), map.getAmbient(), torchLight);
             if (art != null) {
                 arts.add(art);
@@ -392,8 +319,8 @@ public class ZoneScene extends Scene {
         // The portals' pictures, drawn once (their height follows the player's), then the
         // player's portals that stand in this area, and the arrival beside one.
         TownPortal.prepare(player.getHeadHeight());
-        placePortals();
-        arriveAtPortal();
+        zonePortals.placePortals();
+        zonePortals.arriveAtPortal();
         if (area.isTown()) {
             // Every visit to a town refills life, mana and the flasks; a town never resets
             // (InstanceCache) and has no monsters (AreaInstance).
@@ -413,7 +340,7 @@ public class ZoneScene extends Scene {
                     + (named == null || named.isBlank() ? "" : " (map names " + named.trim() + ")"));
         }
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
-        inventoryPanel.setPortalUse(this::startPortalCast);
+        inventoryPanel.setPortalUse(zonePortals::startPortalCast);
         inventoryPanel.setPassives(player.getPassives());
         characterPanel = new CharacterPanel(player, area.getLevel());
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
@@ -534,7 +461,7 @@ public class ZoneScene extends Scene {
             hasTarget = false;
             attackTarget = null;
         } else {
-            updateKeys(wheel);
+            input.updateKeys(wheel);
         }
         catchDeath();
         player.refreshSkillsIfChanged();
@@ -569,16 +496,16 @@ public class ZoneScene extends Scene {
         // Their effect follows them, the impacts of this update's hits included (spec 112).
         effects.updateThrowPlays(thrownWeapons);
         effects.updateBurstPlays();
-        updatePortalCast();
+        zonePortals.updatePortalCast();
         endStage(0);
-        updateMovement();
+        input.updateMovement();
         endStage(1);
         updatePickUp();
         updateTalk();
         updateContainerTarget();
-        updateExitTarget();
-        updatePortalTarget();
-        updatePortals();
+        zoneExits.updateExitTarget();
+        zonePortals.updatePortalTarget();
+        zonePortals.updatePortals();
         // The Dying Exile's scene: the corpse rising after his weapon speech, his death, the gem.
         instance.getExileScene().update(exileNpc(), talkPanel, instance, ground, map.getAmbient(),
                 player.getCharacterClass());
@@ -631,7 +558,7 @@ public class ZoneScene extends Scene {
         // Again after the monsters' blows, so a boss heals before he thinks next.
         catchDeath();
         checkQuestSightings();
-        updateExitLocks();
+        zoneExits.updateExitLocks();
         // After every flag this update may have set: the tracker sees them this frame.
         questTracker.update(1 / UPDATES_PER_SECOND);
         areaBanner.update();
@@ -680,311 +607,6 @@ public class ZoneScene extends Scene {
         arrivalFrom = areaId;
     }
 
-    // The player comes through a portal: he arrives beside its twin, which stands in this area
-    // (call before load). Coming back through the town's twin closes both portals.
-    public void arriveThroughPortal(TownPortal used) {
-        arrivalPortal = used.getTwin();
-        closeOnArrival = used.isTownSide();
-    }
-
-    // The player's portals of this area: one standing in an instance built since it opened (a
-    // twin whose town wasn't entered yet, or a town built again) moves into this one, and one
-    // without a spot gets one (a twin: near the town's waypoint, or its spawn).
-    private void placePortals() {
-        TownPortal open = cache.getPlayerPortal();
-        if (open == null) {
-            return;
-        }
-        for (TownPortal portal : List.of(open, open.getTwin())) {
-            if (!portal.getAreaId().equals(area.getId())) {
-                continue;
-            }
-            if (portal.getHome() != instance) {
-                portal.moveInto(instance);
-            }
-            if (!portal.isPlaced()) {
-                String mark = map.getSettings().getProperty("waypoint");
-                double x = map.getSpawnX();
-                double y = map.getSpawnY();
-                if (mark != null && !mark.isBlank()) {
-                    String[] parts = mark.split(",");
-                    x = Double.parseDouble(parts[0].trim()) + TWIN_FROM_WAYPOINT_X;
-                    y = Double.parseDouble(parts[1].trim()) + TWIN_FROM_WAYPOINT_Y;
-                }
-                double[] spot = openGroundNear(x, y, PORTAL_ROOM);
-                portal.placeAt(spot[0], spot[1]);
-                System.out.printf(java.util.Locale.ROOT, "Portal to %s placed in %s at (%.0f, %.0f)%n",
-                        portal.getTargetAreaId(), area.getId(), spot[0], spot[1]);
-            }
-        }
-        portals = cache.portalsIn(instance);
-    }
-
-    // Through a portal: the player stands on open ground just below its twin. Its owner coming
-    // back from the town closes the pair (reference F5: a portal is a return trip, unverified).
-    private void arriveAtPortal() {
-        if (arrivalPortal == null) {
-            return;
-        }
-        if (!arrivalPortal.isIn(instance)) {
-            System.out.println("The portal to " + arrivalPortal.getTargetAreaId() + " closed meanwhile: the player"
-                    + " arrives where he left " + area.getId());
-            return;
-        }
-        double[] spot = openGroundNear(arrivalPortal.getFeetX(), arrivalPortal.getFeetY() + PORTAL_ARRIVAL_DISTANCE);
-        instance.rememberPlayer(spot[0], spot[1]);
-        player.placeAt(spot[0], spot[1]);
-        System.out.printf(java.util.Locale.ROOT, "Arrived in %s through a portal at (%.0f, %.0f), %.0f px from it%n",
-                area.getId(), spot[0], spot[1], Math.hypot(spot[0] - arrivalPortal.getFeetX(),
-                        spot[1] - arrivalPortal.getFeetY()));
-        if (closeOnArrival) {
-            cache.closePortal("its owner came back through it");
-            portals = cache.portalsIn(instance);
-        }
-    }
-
-    // The portal the player reached after clicking it, once (the game takes him through), or null.
-    public TownPortal takePortalRequest() {
-        TownPortal request = portalRequest;
-        portalRequest = null;
-        return request;
-    }
-
-    // A right click on a Portal Scroll (or a capture scenario): starts the Portal cast, or
-    // refuses it with the red line. True if the cast started.
-    public boolean startPortalCast() {
-        return startPortalCast(null);
-    }
-
-    private boolean startPortalCast(Item scroll) {
-        String refused = portalRefusal();
-        if (refused != null) {
-            lastPortalRefusal = refused;
-            portalMessage = NO_PORTALS;
-            portalMessageLeft = CLOSED_LINE_UPDATES;
-            System.out.println("Portal Scroll refused in " + area.getId() + " (" + refused + "): \"" + NO_PORTALS + "\"");
-            return false;
-        }
-        lastPortalRefusal = null;
-        castScroll = scroll;
-        portalCastUpdates = (int) Math.round(TownPortal.CAST_TIME_MILLIS * UPDATES_PER_SECOND / 1000);
-        portalCastLeft = portalCastUpdates;
-        castAimX = camera.toWorldX(mouse.getX()) - player.getFeetX();
-        castAimY = camera.toWorldY(mouse.getY()) - player.getFeetY();
-        // The player stops where he is; a move order given while casting waits for its end.
-        hasTarget = false;
-        route = null;
-        attackTarget = null;
-        pickingUp = null;
-        talkTarget = null;
-        containerTarget = null;
-        exitTarget = null;
-        portalTarget = null;
-        player.stop();
-        player.face(Facing.fromVector(castAimX, castAimY));
-        playCastAnimation();
-        System.out.println("Portal cast started in " + area.getId() + ": " + TownPortal.CAST_TIME_MILLIS + " ms ("
-                + portalCastUpdates + " updates, T:grantedeffects r773), " + countPortalScrolls() + " Portal Scrolls");
-        return true;
-    }
-
-    // Why a Portal cast can't start here now, or null.
-    private String portalRefusal() {
-        if (player.isDead()) {
-            return "dead";
-        }
-        if (portalCastLeft > 0) {
-            return "a cast is already running";
-        }
-        if (area.isTown()) {
-            return "a town";
-        }
-        if (area.hasNoPortals()) {
-            return "the area mod MapNoPortals";
-        }
-        if (graph.parentTownOf(area) == null) {
-            return "no town with a map";
-        }
-        if (countPortalScrolls() == 0) {
-            return "no Portal Scroll";
-        }
-        return null;
-    }
-
-    // The spell's animation (the one other spells play), stretched over the cast when it fits.
-    private void playCastAnimation() {
-        player.useBowShot(false);
-        int duration = player.getStateDuration(Creature.State.ATTACK);
-        player.playAttack((double) duration / Math.max(1, portalCastLeft));
-    }
-
-    // The cast runs on; it isn't broken by a hit or a click (unverified, spec 043). At its end
-    // the portal opens and one scroll is taken.
-    private void updatePortalCast() {
-        if (portalCastLeft <= 0) {
-            return;
-        }
-        if (player.isDead()) {
-            portalCastLeft = 0;
-            return;
-        }
-        if (player.canAct() && portalCastLeft > 1) {
-            playCastAnimation();
-        }
-        if (--portalCastLeft == 0) {
-            openPortal();
-        }
-    }
-
-    private void openPortal() {
-        Item scroll = castScroll != null && isInBag(castScroll) ? castScroll : findPortalScroll();
-        castScroll = null;
-        if (scroll == null) {
-            System.out.println("Portal cast ended with no Portal Scroll left in the bag: no portal");
-            return;
-        }
-        scroll.setStackSize(scroll.getStackSize() - 1);
-        if (scroll.getStackSize() == 0) {
-            player.getInventory().remove(scroll);
-        }
-        double angle = Math.atan2(castAimY, castAimX);
-        double[] spot = openGroundNear(player.getFeetX() + Math.cos(angle) * PORTAL_DISTANCE,
-                player.getFeetY() + Math.sin(angle) * PORTAL_DISTANCE, PORTAL_ROOM);
-        AreaDefinition town = graph.parentTownOf(area);
-        TownPortal portal = TownPortal.openPair(instance, spot[0], spot[1], town.getId(), player.getName());
-        cache.openPortal(portal);
-        portals = cache.portalsIn(instance);
-        System.out.printf(java.util.Locale.ROOT, "Portal opened in %s at (%.0f, %.0f), %.0f px from the player, to %s;"
-                        + " %d Portal Scrolls left%n", area.getId(), spot[0], spot[1],
-                Math.hypot(spot[0] - player.getFeetX(), spot[1] - player.getFeetY()), town.getId(), countPortalScrolls());
-    }
-
-    private boolean isInBag(Item item) {
-        for (Inventory.Placed placed : player.getInventory().getItems()) {
-            if (placed.item() == item) {
-                return item.getStackSize() > 0;
-            }
-        }
-        return false;
-    }
-
-    private Item findPortalScroll() {
-        for (Inventory.Placed placed : player.getInventory().getItems()) {
-            if (placed.item().getBase() == ItemBase.PORTAL_SCROLL && placed.item().getStackSize() > 0) {
-                return placed.item();
-            }
-        }
-        return null;
-    }
-
-    public int countPortalScrolls() {
-        return player.getInventory().count(ItemBase.PORTAL_SCROLL);
-    }
-
-    public boolean isCastingPortal() {
-        return portalCastLeft > 0;
-    }
-
-    // How far the Portal cast has gone (0 to 1), or 0 with none running.
-    public double getPortalCastProgress() {
-        return portalCastLeft <= 0 ? 0 : 1 - (double) portalCastLeft / portalCastUpdates;
-    }
-
-    public int getPortalCastUpdates() {
-        return portalCastUpdates;
-    }
-
-    // The refusal's line now shown (or null), and why the last cast was refused (null: it started).
-    public String getPortalMessage() {
-        return portalMessage;
-    }
-
-    public String getLastPortalRefusal() {
-        return lastPortalRefusal;
-    }
-
-    // The player's portals standing in this zone.
-    public List<TownPortal> getPortals() {
-        return portals;
-    }
-
-    // The portal under a screen point (the front one), or null; none over a window.
-    public TownPortal portalAt(int screenX, int screenY) {
-        if (portals.isEmpty() || isOverWindow(screenX, screenY)) {
-            return null;
-        }
-        double x = camera.toWorldX(screenX);
-        double y = camera.toWorldY(screenY);
-        TownPortal found = null;
-        for (TownPortal portal : portals) {
-            if (portal.isUnder(x, y) && (found == null || portal.getDepth() > found.getDepth())) {
-                found = portal;
-            }
-        }
-        return found;
-    }
-
-    public TownPortal getPortalTarget() {
-        return portalTarget;
-    }
-
-    // The label a portal shows on hover: the area it leads to.
-    public String portalLabel(TownPortal portal) {
-        return graph.contains(portal.getTargetAreaId()) ? graph.get(portal.getTargetAreaId()).getName()
-                : portal.getTargetAreaId();
-    }
-
-    // The portal label last drawn, or null (capture scenarios).
-    public String getLastPortalLabel() {
-        return lastPortalLabel;
-    }
-
-    // A click on a portal walks the player up to it, as a click on an exit does.
-    private void clickPortal(TownPortal portal) {
-        portalTarget = portal;
-        walkTo(portal.getFeetX(), portal.getFeetY());
-        route = null;
-    }
-
-    // Walking to a clicked portal: close enough, the game takes the player through. A walk that
-    // ended short, or a portal that closed meanwhile, forgets it.
-    private void updatePortalTarget() {
-        if (portalTarget == null) {
-            return;
-        }
-        if (player.isDead() || !portalTarget.isIn(instance)) {
-            portalTarget = null;
-            return;
-        }
-        if (Math.hypot(portalTarget.getFeetX() - player.getFeetX(), portalTarget.getFeetY() - player.getFeetY())
-                <= PORTAL_ENTER_REACH) {
-            portalRequest = portalTarget;
-            portalTarget = null;
-            hasTarget = false;
-            route = null;
-            player.stop();
-            System.out.println("Through the portal in " + area.getId() + " to " + portalRequest.getTargetAreaId());
-        } else if (!hasTarget && !isCastingPortal()) {
-            portalTarget = null;
-        }
-    }
-
-    // Once a second the cache drops what expired (a portal in a dropped area closes with its
-    // twin here), then the portals of this zone are found again; their pulse moves on.
-    private void updatePortals() {
-        if (--expiryCheckIn <= 0) {
-            expiryCheckIn = EXPIRY_CHECK_UPDATES;
-            cache.dropExpired();
-        }
-        portals = cache.portalsIn(instance);
-        for (TownPortal portal : portals) {
-            portal.update();
-        }
-        if (portalMessageLeft > 0 && --portalMessageLeft == 0) {
-            portalMessage = null;
-        }
-    }
-
     // The area an exit sent the player to, once (the game travels there), or null.
     public String takeTravelRequest() {
         String request = travelRequest;
@@ -994,130 +616,6 @@ public class ZoneScene extends Scene {
 
     public AreaDefinition getArea() {
         return area;
-    }
-
-    // The exit under a screen point (on its tiles or within EXIT_HOVER_REACH of them), or
-    // null; none over a window.
-    public ZoneMap.Exit exitAt(int screenX, int screenY) {
-        if (isOverWindow(screenX, screenY)) {
-            return null;
-        }
-        return map.exitNear(camera.toWorldX(screenX), camera.toWorldY(screenY), EXIT_HOVER_REACH);
-    }
-
-    // The exit's label: the name of the area behind it (from the area file), and "(not built
-    // yet)" when that area has no map.
-    public String exitLabel(ZoneMap.Exit exit) {
-        String target = exit.getTarget();
-        if (target == null || !graph.contains(target)) {
-            return NOT_BUILT;
-        }
-        AreaDefinition behind = graph.get(target);
-        return behind.hasMap() ? behind.getName() : behind.getName() + " " + NOT_BUILT;
-    }
-
-    // Why an exit can't be used now ("no map", "no return", "locked: <flag>"), or null when open.
-    public String exitClosedReason(ZoneMap.Exit exit) {
-        String target = exit.getTarget();
-        if (target == null || !graph.contains(target) || !graph.get(target).hasMap()) {
-            return "no map";
-        }
-        if (exit.isNoReturn()) {
-            return "no return";
-        }
-        if (!isLockOpen(exit)) {
-            return "locked: " + exit.getLock();
-        }
-        return null;
-    }
-
-    // "true", or "false (why)", for the notes.
-    public String describeExitOpen(ZoneMap.Exit exit) {
-        String closed = exitClosedReason(exit);
-        return closed == null ? "true" : "false (" + closed + ")";
-    }
-
-    private boolean isLockOpen(ZoneMap.Exit exit) {
-        return exit.getLock() == null || questFlags.has(exit.getLock());
-    }
-
-    // The line a click on a closed exit shows.
-    private static String closedLineFor(String reason) {
-        if (reason.startsWith("locked")) {
-            return GATE_CLOSED;
-        }
-        return reason.equals("no return") ? NO_RETURN : NOT_BUILT;
-    }
-
-    // A click on an exit: an open one walks the player to its tile nearest the click; a closed
-    // one leaves him where he is and says why.
-    private void clickExit(ZoneMap.Exit exit, int screenX, int screenY) {
-        String closed = exitClosedReason(exit);
-        if (closed != null) {
-            hasTarget = false;
-            route = null;
-            player.stop();
-            closedLine = closedLineFor(closed);
-            closedLineLeft = CLOSED_LINE_UPDATES;
-            System.out.println("Exit to " + exitLabel(exit) + " closed (" + closed + "): \"" + closedLine + "\"");
-            return;
-        }
-        exitTarget = exit;
-        double[] tile = map.nearestTileCentre(exit, camera.toWorldX(screenX), camera.toWorldY(screenY));
-        walkTo(tile[0], tile[1]);
-        route = null;
-    }
-
-    // Walking to a clicked exit: on one of its tiles, the game is asked to travel. Standing
-    // on an exit without having clicked it loads nothing. A walk that ended short forgets it.
-    private void updateExitTarget() {
-        if (exitTarget == null) {
-            return;
-        }
-        if (player.isDead() || exitClosedReason(exitTarget) != null) {
-            exitTarget = null;
-            return;
-        }
-        if (map.exitAtPoint(player.getFeetX(), player.getFeetY()) == exitTarget) {
-            travelRequest = exitTarget.getTarget();
-            exitTarget = null;
-            hasTarget = false;
-            route = null;
-            player.stop();
-        } else if (!hasTarget) {
-            exitTarget = null;
-        }
-    }
-
-    // A lock opening (Hillock's death opens the Strand's gate) shows its line, and the timers.
-    private void updateExitLocks() {
-        List<ZoneMap.Exit> exits = map.getExits();
-        for (int i = 0; i < exits.size(); i++) {
-            boolean open = isLockOpen(exits.get(i));
-            if (open && !exitWasOpen[i] && exits.get(i).getOpenLine() != null) {
-                openLine = exits.get(i).getOpenLine();
-                openLineLeft = OPEN_LINE_UPDATES;
-                System.out.println("Exit to " + exitLabel(exits.get(i)) + " opened: \"" + openLine
-                        + "\" (W:Hillock, unverified: not in T:npctextaudio)");
-            }
-            exitWasOpen[i] = open;
-        }
-        if (closedLineLeft > 0 && --closedLineLeft == 0) {
-            closedLine = null;
-        }
-        if (openLineLeft > 0 && --openLineLeft == 0) {
-            openLine = null;
-        }
-    }
-
-    // The exit a click is walking to, or null (capture scenarios).
-    public ZoneMap.Exit getExitTarget() {
-        return exitTarget;
-    }
-
-    // The exit label last drawn, or null (capture scenarios).
-    public String getLastExitLabel() {
-        return lastExitLabel;
     }
 
     // The closed-exit line and the opened lock's line now shown, or null.
@@ -1208,19 +706,6 @@ public class ZoneScene extends Scene {
 
     public DeathPanel getDeathPanel() {
         return deathPanel;
-    }
-
-    // While the player is dead a new left click goes to the death panel only: it never
-    // moves the player or attacks (the click is kept until the button is released).
-    private void clickWhileDead(int x, int y) {
-        clickTaken = true;
-        hasTarget = false;
-        attackTarget = null;
-        switch (deathPanel.buttonAt(x, y)) {
-            case TOWN -> deathPanel.ignoreTownClick();
-            case CHECKPOINT -> resurrectAtCheckpoint();
-            default -> { }
-        }
     }
 
     public AreaInstance getInstance() {
@@ -1410,12 +895,12 @@ public class ZoneScene extends Scene {
     }
 
     // The open ground nearest a point (rings of growing size), or the point itself.
-    private double[] openGroundNear(double x, double y) {
+    double[] openGroundNear(double x, double y) {
         return openGroundNear(x, y, BODY_RADIUS * 2);
     }
 
     // The same, with this much room all around.
-    private double[] openGroundNear(double x, double y, double room) {
+    double[] openGroundNear(double x, double y, double room) {
         for (int distance = 0; distance <= NPC_PLACE_SEARCH; distance += 16) {
             int steps = Math.max(1, distance / 8);
             for (int step = 0; step < steps; step++) {
@@ -1690,7 +1175,7 @@ public class ZoneScene extends Scene {
 
     // Opens an NPC's talk window, the player stopped where it stands. The Dying Exile has no
     // option list: his scene opens the speech for the player's hands at once.
-    private void startTalk(Npc npc) {
+    void startTalk(Npc npc) {
         talkTarget = null;
         hasTarget = false;
         route = null;
@@ -1793,70 +1278,6 @@ public class ZoneScene extends Scene {
         return treeScreen;
     }
 
-    // A new Escape press, as in PoE 1: it stops a currency orb in use, else closes one open
-    // panel (the topmost kind first, the inventory last), else opens the menu. It never quits
-    // the game. Returns true if it closed something, false if it opened the menu or did
-    // nothing (the player is dead: the death panel stays, alone).
-    public boolean takeEscape() {
-        if (player.isDead()) {
-            return false;
-        }
-        // Escape stops using a currency orb first (nothing is spent).
-        if (inventoryPanel.isUsing()) {
-            inventoryPanel.stopUsing();
-            return true;
-        }
-        if (escapeMenu.isOpen()) {
-            escapeMenu.close();
-            return true;
-        }
-        // The sell window and the inventory beside it close together.
-        if (vendorPanel.isOpen()) {
-            vendorPanel.close();
-            return true;
-        }
-        if (buyPanel.isOpen()) {
-            buyPanel.close();
-            return true;
-        }
-        // The stash window too, with the inventory.
-        if (stashPanel.isOpen()) {
-            stashPanel.close();
-            return true;
-        }
-        // The talk window closes whole: the speech and the list in one press.
-        if (talkPanel.isOpen()) {
-            talkPanel.close();
-            return true;
-        }
-        if (keyBindingPanel.isOpen()) {
-            keyBindingPanel.close();
-            return true;
-        }
-        if (worldPanel.isOpen()) {
-            worldPanel.close();
-            return true;
-        }
-        if (uiKitPanel.isOpen()) {
-            uiKitPanel.close();
-            return true;
-        }
-        if (treeScreen.isOpen()) {
-            treeScreen.toggle();
-            return true;
-        }
-        if (characterPanel.isOpen()) {
-            characterPanel.close();
-            return true;
-        }
-        if (inventoryPanel.isOpen()) {
-            inventoryPanel.toggle();
-            return true;
-        }
-        escapeMenu.open();
-        return false;
-    }
-
     public EscapeMenu getEscapeMenu() {
         return escapeMenu;
     }
@@ -1902,266 +1323,8 @@ public class ZoneScene extends Scene {
         monster.load(map.getAmbient());
     }
 
-    // C opens or closes the character screen, I the inventory; H hurts the player (to
-    // test the life globe); T adds a random item to the bag (to test the inventory);
-    // O opens or closes the key binding screen, U the world panel, Y the UI kit's test
-    // panel. wheel: notches
-    // turned since the last update.
-    private void updateKeys(int wheel) {
-        keyBindingPanel.update();
-        boolean keyBindingPressed = gamePad.isKeyBindingPressed();
-        if (keyBindingPressed && !keyBindingWasPressed) {
-            keyBindingPanel.toggle();
-        }
-        keyBindingWasPressed = keyBindingPressed;
-        boolean uiKitPressed = gamePad.isUiKitPressed();
-        if (uiKitPressed && !uiKitWasPressed) {
-            uiKitPanel.toggle();
-        }
-        uiKitWasPressed = uiKitPressed;
-        boolean journalPressed = gamePad.isJournalPressed();
-        if (journalPressed && !journalWasPressed) {
-            worldPanel.toggle();
-            if (worldPanel.isOpen()) {
-                closeBesideWorldPanel();
-            }
-        }
-        journalWasPressed = journalPressed;
-        boolean questTrackerPressed = gamePad.isQuestTrackerPressed();
-        if (questTrackerPressed && !questTrackerWasPressed) {
-            questTracker.toggle();
-        }
-        questTrackerWasPressed = questTrackerPressed;
-        boolean menuPressed = gamePad.isCharacterMenuPressed();
-        if (menuPressed && !menuWasPressed) {
-            characterPanel.toggle();
-            // As in the game, opening a panel closes the talk window; the world panel, docked
-            // to the same left edge, gives its place.
-            if (characterPanel.isOpen()) {
-                talkPanel.close();
-                worldPanel.close();
-                stashPanel.closeAlone();
-            }
-        }
-        menuWasPressed = menuPressed;
-        boolean hurtPressed = gamePad.isFlinchPressed();
-        if (hurtPressed && !hurtWasPressed) {
-            // Test key: a fifth of the life, and the flinch it showed before stun was
-            // rolled (a 20% hit can no longer stun by itself, see Defences.stunChance).
-            player.takeDamage(player.getMaximumLife() * 0.2);
-            if (!player.isDead()) {
-                player.flinch();
-            }
-        }
-        hurtWasPressed = hurtPressed;
-        boolean inventoryPressed = gamePad.isInventoryPressed();
-        if (inventoryPressed && !inventoryWasPressed) {
-            inventoryPanel.toggle();
-            if (inventoryPanel.isOpen()) {
-                talkPanel.close();
-            }
-        }
-        inventoryWasPressed = inventoryPressed;
-        boolean testItemPressed = gamePad.isTestItemPressed();
-        if (testItemPressed && !testItemWasPressed) {
-            player.getInventory().add(itemGenerator.random());
-        }
-        testItemWasPressed = testItemPressed;
-        boolean testingKitPressed = gamePad.isTestingKitPressed();
-        if (testingKitPressed && !testingKitWasPressed) {
-            // Shift + J (testing): the scenarios' sample items into the stash instead.
-            if (gamePad.isStandStillPressed()) {
-                StartingKit.fillStash(stash);
-            } else if (gamePad.isMoveItemPressed()) {
-                // Ctrl + J (testing): one of every skill and support gem; what doesn't fit the bag
-                // lands at the player's feet.
-                for (Item gem : StartingKit.allGems()) {
-                    if (!player.getInventory().add(gem)) {
-                        dropAtFeet(gem);
-                    }
-                }
-            } else {
-                StartingKit.giveTesting(player);
-            }
-        }
-        testingKitWasPressed = testingKitPressed;
-        for (int i = 0; i < FLASK_SLOTS.length; i++) {
-            boolean flaskPressed = gamePad.isFlaskPressed(i);
-            if (flaskPressed && !flaskWasPressed[i]) {
-                player.useFlask(FLASK_SLOTS[i]);
-            }
-            flaskWasPressed[i] = flaskPressed;
-        }
-
-        // A new left click goes to the open windows first (the inventory is drawn on top),
-        // then drops the item on the cursor, then picks up a ground item; if any of
-        // these uses it, the player doesn't walk until the button is released.
-        boolean left = mouse.isLeftPressed();
-        int mx = mouse.getX();
-        int my = mouse.getY();
-        // Shift + click on a stack in the bag takes one off it.
-        inventoryPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
-        // Ctrl + click moves an item between the bag and an open sell window.
-        vendorPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
-        // Ctrl + click buys straight into the bag from the purchase window.
-        buyPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
-        // ... and between the bag and the open stash; Shift takes one off a stack there too.
-        stashPanel.setMoveKeyHeld(gamePad.isMoveItemPressed());
-        stashPanel.setSplitKeyHeld(gamePad.isStandStillPressed());
-        if (left && !leftWasPressed && player.isDead()) {
-            clickWhileDead(mx, my);
-        } else if (left && !leftWasPressed) {
-            // Every new click ends the old attack target: a window, an item label or the
-            // ground takes it, or it picks a new monster below.
-            attackTarget = null;
-            // ... and the walk to an NPC (unless the click is on an NPC again, below), a barrel
-            // or a chest.
-            talkTarget = null;
-            containerTarget = null;
-            exitTarget = null;
-            portalTarget = null;
-            long now = System.currentTimeMillis();
-            // The windows are asked from the top one down (the NPC talk window, the UI kit's
-            // test panel, then the key binding screen); a click anywhere on an open window is
-            // used up by it, even on its empty stone, so it never walks the player.
-            // The sell window comes before the inventory: its Ctrl + click takes a bag item.
-            // The escape menu is drawn over everything, so it is asked first; a click beside it
-            // is a normal world click and leaves it open.
-            clickTaken = escapeMenu.press(mx, my, now) || talkPanel.press(mx, my, now) || worldPanel.press(mx, my, now) || uiKitPanel.press(mx, my, now)
-                    || keyBindingPanel.press(mx, my, now) || vendorPanel.press(mx, my, now) || buyPanel.press(mx, my, now)
-                    || stashPanel.press(mx, my, now) || inventoryPanel.press(mx, my, now) || characterPanel.press(mx, my, now)
-                    || isOverWindow(mx, my);
-            // A pin of the world panel opened for travel: the game goes there.
-            String waypoint = worldPanel.takeTravel();
-            if (waypoint != null) {
-                waypointRequest = waypoint;
-            }
-            if (!clickTaken && hud.isOverPointsButton(player, mx, my)) {
-                treeScreen.toggle();
-                clickTaken = true;
-            }
-            // A gem's "+" at the right edge: the gem levels up and the click never walks.
-            Item gemToLevel = clickTaken ? null : hud.gemButtonAt(player, mx, my);
-            if (gemToLevel != null) {
-                player.levelUpGem(gemToLevel);
-                clickTaken = true;
-            }
-            // A click on the world during a charge or a jump does nothing (it can't be steered or cut
-            // short); the press stays spent until the button is let go.
-            if (!clickTaken && player.isDashing()) {
-                clickTaken = true;
-                clicksDuringCharge++;
-            }
-            if (!clickTaken && inventoryPanel.getHeld() != null) {
-                dropHeldItem();
-                clickTaken = true;
-            }
-            // A click outside the windows while an orb is in use puts the orb away.
-            if (!clickTaken && inventoryPanel.isUsing()) {
-                inventoryPanel.stopUsing();
-                clickTaken = true;
-            }
-            if (!clickTaken) {
-                GroundItem item = groundLabels.labelAt(mx, my);
-                pickingUp = item;
-                if (item != null) {
-                    targetX = item.x();
-                    targetY = item.y();
-                    hasTarget = true;
-                    bestDistance = Double.MAX_VALUE;
-                    clickTaken = true;
-                }
-            }
-            // A click on an NPC walks up to it (or talks at once if it is near); the press is
-            // spent on it, so it never also attacks or walks past it.
-            Npc npc = clickTaken ? null : npcAt(mx, my);
-            if (npc != null) {
-                clickTaken = true;
-                if (distanceTo(npc) <= TALK_RANGE) {
-                    startTalk(npc);
-                } else {
-                    talkTarget = npc;
-                    walkTo(npc.getFeetX(), npc.getFeetY());
-                    route = null;
-                }
-            }
-            // A click on a monster attacks it (with Shift held the click swings in place
-            // instead, see updateClickAttack).
-            Monster clicked = clickTaken || gamePad.isStandStillPressed() ? null : monsterUnder(mx, my, true);
-            if (clicked != null) {
-                attackTarget = clicked;
-                swungAtTarget = false;
-                hasTarget = false;
-                route = null;
-                bestDistance = Double.MAX_VALUE;
-                updatesWithoutProgress = 0;
-            }
-            // A click on a standing barrel walks up to it and attacks it; on a closed chest,
-            // walks up to it and opens it; on the waypoint, walks to its ring's edge and opens the
-            // world panel (updateContainerTarget). The press is spent on it.
-            Container container = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null
-                    : containerAt(mx, my);
-            if (container != null) {
-                clickTaken = true;
-                containerTarget = container;
-                walkTo(container.getFootX(), container.getFootY());
-                route = null;
-            }
-            // A click on a town portal walks into it (updatePortalTarget); the press is spent on it.
-            TownPortal portal = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null : portalAt(mx, my);
-            if (portal != null) {
-                clickTaken = true;
-                clickPortal(portal);
-            }
-            // A click on a zone exit walks to it (open) or says why not (closed); the press is
-            // spent on it either way, so holding the button doesn't walk on.
-            ZoneMap.Exit exit = clickTaken || clicked != null || gamePad.isStandStillPressed() ? null : exitAt(mx, my);
-            if (exit != null) {
-                clickTaken = true;
-                clickExit(exit, mx, my);
-            }
-        } else if (!left) {
-            clickTaken = false;
-        }
-        leftWasPressed = left;
-        boolean right = mouse.isRightPressed();
-        if (right && !rightWasPressed) {
-            inventoryPanel.rightPress(mx, my);
-        }
-        rightWasPressed = right;
-        inventoryPanel.drag(mx, my, left);
-        // The "requirements not met" line's time.
-        inventoryPanel.update();
-        characterPanel.drag(mx, my, left);
-        keyBindingPanel.drag(mx, my, left);
-        // The menu's button looks and releases (Resume, Options and Exit Game act on release).
-        escapeMenu.update(mx, my, left);
-        // Its buttons' looks and releases, its list's thumb drag and wheel, its title bar drag.
-        uiKitPanel.update(mx, my, left, wheel);
-        // The world panel's quest list selection and refusal line; its content follows the flags.
-        worldPanel.update(mx, my, left, wheel);
-        // Its rows' and buttons' looks and releases, the speech's scrolling.
-        talkPanel.update(mx, my, left, wheel);
-        // The sell window's button and tab looks and releases. It goes with the inventory: the
-        // inventory closed (I, its X) closes it too, giving the offered items back.
-        vendorPanel.update(mx, my, left, wheel);
-        if (vendorPanel.isOpen() && !inventoryPanel.isOpen()) {
-            vendorPanel.close();
-        }
-        // The purchase window goes with the inventory the same way.
-        buyPanel.update(mx, my, left, wheel);
-        if (buyPanel.isOpen() && !inventoryPanel.isOpen()) {
-            buyPanel.close();
-        }
-        // The stash window goes with the inventory the same way.
-        stashPanel.update(mx, my, left, wheel);
-        if (stashPanel.isOpen() && !inventoryPanel.isOpen()) {
-            stashPanel.close();
-        }
-    }
-
     // The item on the cursor falls at the feet of the player.
-    private void dropHeldItem() {
+    void dropHeldItem() {
         dropAtFeet(inventoryPanel.takeHeld());
     }
 
@@ -2202,7 +1365,7 @@ public class ZoneScene extends Scene {
     // As in the game, opening the world panel closes the talk window; the character panel and
     // the sell window, docked to the same left edge, close too (the sell window gives its
     // offered items back to the bag).
-    private void closeBesideWorldPanel() {
+    void closeBesideWorldPanel() {
         talkPanel.close();
         vendorPanel.close();
         buyPanel.close();
@@ -2288,7 +1451,7 @@ public class ZoneScene extends Scene {
         return item.getShownName() + " on the cursor dropped at the player's feet (inventory full)";
     }
 
-    private void dropAtFeet(Item item) {
+    void dropAtFeet(Item item) {
         double angle = damageRandom.nextDouble() * Math.PI * 2;
         instance.addGroundItem(new GroundItem(item, player.getFeetX() + Math.cos(angle) * 30,
                 player.getFeetY() + Math.sin(angle) * 20));
@@ -2326,86 +1489,6 @@ public class ZoneScene extends Scene {
     // Skill effects now in the zone (capture scenarios count them).
     public SkillEffects getEffects() {
         return effects;
-    }
-
-    // A press sets where to go; holding the button keeps moving that point with the cursor.
-    // Not while it attacks a monster (the walking point is the monster) or Shift holds the
-    // player in place.
-    private void updateMovement() {
-        // A charge or a jump moves the player by itself; the mouse is read again once it is over.
-        if (player.isDashing()) {
-            if (player.getDash().isJump()) {
-                combat.updateLeap();
-            } else {
-                combat.updateCharge();
-            }
-            return;
-        }
-        boolean pressed = mouse.isLeftPressed() && !clickTaken;
-        boolean held = pressed && attackTarget == null && !gamePad.isStandStillPressed();
-        if (held) {
-            targetX = camera.toWorldX(mouse.getX());
-            targetY = camera.toWorldY(mouse.getY());
-            hasTarget = true;
-            bestDistance = Double.MAX_VALUE;
-        }
-        // While casting Portal the player stands still; a click's walk starts when it ends.
-        if (!hasTarget || !player.canAct() || isCastingPortal()) {
-            player.stop();
-            return;
-        }
-        double dx = targetX - player.getFeetX();
-        double dy = targetY - player.getFeetY();
-        double distance = Math.hypot(dx, dy);
-        if (distance <= ARRIVAL_DISTANCE) {
-            hasTarget = false;
-            player.stop();
-            return;
-        }
-        // Around walls: follow a route found by the path finder. While the button is held
-        // the target moves with the cursor, so the route is found again now and then.
-        double goalX = targetX;
-        double goalY = targetY;
-        double left = distance;
-        if (pathFinder.isClear(player.getFeetX(), player.getFeetY(), targetX, targetY)) {
-            route = null;
-        } else {
-            repath.tick();
-            boolean keep = route != null && (route.leadsTo(targetX, targetY, PathFinder.CELL * 2)
-                    || route.retarget(pathFinder, targetX, targetY, player.getFeetX(), player.getFeetY()));
-            if (route == null || (!keep && repath.isReady())) {
-                route = new Route(pathFinder.find(player.getFeetX(), player.getFeetY(), targetX, targetY,
-                        PLAYER_SEARCH_CELLS), targetX, targetY);
-                repath.start(REPATH_UPDATES);
-            }
-            double[] waypoint = route.next(player.getFeetX(), player.getFeetY());
-            if (waypoint != null) {
-                goalX = waypoint[0];
-                goalY = waypoint[1];
-                left = route.remaining(player.getFeetX(), player.getFeetY());
-            }
-        }
-        dx = goalX - player.getFeetX();
-        dy = goalY - player.getFeetY();
-        // After a click (button released), give up when nothing brings the player any
-        // closer (the target can't be reached), instead of rubbing against a wall forever.
-        if (left < bestDistance - 1) {
-            bestDistance = left;
-            updatesWithoutProgress = 0;
-        } else if (!pressed && ++updatesWithoutProgress > GIVE_UP_AFTER) {
-            hasTarget = false;
-            // A monster clicked once that can't be reached is let go too.
-            attackTarget = null;
-            player.stop();
-            return;
-        }
-        if (!ground.step(player, dx, dy, Math.min(player.getSpeed(), Math.hypot(dx, dy)), BODY_RADIUS,
-                instance.getMonsters(), MONSTER_SPACING)) {
-            player.stop();
-            if (!pressed) {
-                hasTarget = false;
-            }
-        }
     }
 
     boolean isNearScreen(Creature actor) {
@@ -2462,7 +1545,7 @@ public class ZoneScene extends Scene {
     // The living monster under a screen point (the front-most one): its body box. For a click
     // also a circle round its feet, and bosses too (a click attacks them, but their name
     // plate is the big bar).
-    private Monster monsterUnder(int screenX, int screenY, boolean forClick) {
+    Monster monsterUnder(int screenX, int screenY, boolean forClick) {
         if (isOverWindow(screenX, screenY)) {
             return null;
         }
@@ -2503,6 +1586,15 @@ public class ZoneScene extends Scene {
         return renderer;
     }
 
+    public ZoneInput getInput() {
+        return input;
+    }
 
+    public ZonePortals getZonePortals() {
+        return zonePortals;
+    }
 
+    public ZoneExits getExits() {
+        return zoneExits;
+    }
 }

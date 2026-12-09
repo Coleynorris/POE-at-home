@@ -395,7 +395,7 @@ public class ExileGame extends Game {
         MenuScreen menu = getCurrentMenu();
         if (quitPressed && !quitWasPressed) {
             if (getCurrentZone() != null) {
-                getCurrentZone().takeEscape();
+                getCurrentZone().getInput().takeEscape();
             } else if (menu != null) {
                 menu.takeEscape();
             }
@@ -455,7 +455,7 @@ public class ExileGame extends Game {
             enter(waypoint);
         }
         // A town portal the player walked into: to the area of its twin, beside it.
-        TownPortal portal = zone == null || travel != null || waypoint != null ? null : zone.takePortalRequest();
+        TownPortal portal = zone == null || travel != null || waypoint != null ? null : zone.getZonePortals().takePortalRequest();
         if (portal != null) {
             enter(portal.getTargetAreaId(), false, null, portal);
         }
@@ -672,7 +672,7 @@ public class ExileGame extends Game {
             System.out.println("Travelling from " + from + " to " + areaId + " (" + area.getName() + ")");
         }
         if (through != null) {
-            zone.arriveThroughPortal(through);
+            zone.getZonePortals().arriveThroughPortal(through);
             System.out.println("Travelling through a portal from " + through.getAreaId() + " to " + areaId + " ("
                     + area.getName() + ")");
         }

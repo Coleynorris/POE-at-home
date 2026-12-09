@@ -155,7 +155,7 @@ public final class Spec074WalkBackToTheStrand {
                 }
                 note("on the Strand before leaving: Hillock dead = " + hillock.isDead() + ", a1q1-KilledHillock = "
                         + game.getQuestFlags().has("a1q1-KilledHillock") + ", ground items " + groundBefore.size()
-                        + ", containers " + chestsBefore.size() + ", gate open = " + zone.describeExitOpen(exit));
+                        + ", containers " + chestsBefore.size() + ", gate open = " + zone.getExits().describeExitOpen(exit));
                 standFromExit(300);
             });
             clickExit(null, 1);
@@ -168,11 +168,11 @@ public final class Spec074WalkBackToTheStrand {
             then(5, () -> pointAtExit(exit));
             then(1, () -> {
                 noteLabel("AC1 town's beach exit hover");
-                String label = zone.getLastExitLabel();
-                note("AC1 label is \"The Twilight Strand\" without \"" + ZoneScene.NOT_BUILT + "\" or \""
-                        + ZoneScene.NO_RETURN + "\" = " + "The Twilight Strand".equals(label));
-                note("AC4 exit open (town -> Strand) = " + (zone.exitClosedReason(exit) == null)
-                        + ", exitClosedReason == null = " + (zone.exitClosedReason(exit) == null) + ", no return mark = "
+                String label = zone.getExits().getLastExitLabel();
+                note("AC1 label is \"The Twilight Strand\" without \"" + ZoneExits.NOT_BUILT + "\" or \""
+                        + ZoneExits.NO_RETURN + "\" = " + "The Twilight Strand".equals(label));
+                note("AC4 exit open (town -> Strand) = " + (zone.getExits().exitClosedReason(exit) == null)
+                        + ", exitClosedReason == null = " + (zone.getExits().exitClosedReason(exit) == null) + ", no return mark = "
                         + exit.isNoReturn());
                 FrameCapture.request("strand_to_town");
             });
@@ -201,8 +201,8 @@ public final class Spec074WalkBackToTheStrand {
                 chestsSame &= now.getContainers().size() == chestsBefore.size();
                 boolean flag = game.getQuestFlags().has("a1q1-KilledHillock");
                 note("AC5 same instance = " + (now == strand));
-                note("AC5 gate open on return = " + (zone.exitClosedReason(exit) == null && flag)
-                        + " (exitClosedReason = " + zone.exitClosedReason(exit) + ", a1q1-KilledHillock = " + flag + ")");
+                note("AC5 gate open on return = " + (zone.getExits().exitClosedReason(exit) == null && flag)
+                        + " (exitClosedReason = " + zone.getExits().exitClosedReason(exit) + ", a1q1-KilledHillock = " + flag + ")");
                 note("AC5 Hillock alive = " + hillockAlive + ", his body " + Math.round(hillockDistance) + " px away");
                 note("AC5 ground items as left = " + new java.util.HashSet<>(now.getGroundItems()).equals(groundBefore)
                         + " (" + now.getGroundItems().size() + "), chests as left = " + chestsSame);
@@ -239,9 +239,9 @@ public final class Spec074WalkBackToTheStrand {
             then(20, () -> {
             });
             then(1, () -> {
-                note("AC6 click on the Coast exit: line \"" + zone.getClosedLine() + "\" (the \"" + ZoneScene.NOT_BUILT
-                        + "\" refusal = " + ZoneScene.NOT_BUILT.equals(zone.getClosedLine()) + "), exitClosedReason = "
-                        + zone.exitClosedReason(exit) + ", area " + game.getCurrentAreaId() + " (stays 1_1_town = "
+                note("AC6 click on the Coast exit: line \"" + zone.getClosedLine() + "\" (the \"" + ZoneExits.NOT_BUILT
+                        + "\" refusal = " + ZoneExits.NOT_BUILT.equals(zone.getClosedLine()) + "), exitClosedReason = "
+                        + zone.getExits().exitClosedReason(exit) + ", area " + game.getCurrentAreaId() + " (stays 1_1_town = "
                         + TOWN.equals(game.getCurrentAreaId()) + ")");
                 for (int i = 0; i < arrivals.size(); i++) {
                     java.util.List<Double> sample = arrivals.get(i);

@@ -1413,7 +1413,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
             }
             int sx = zone.getCamera().toScreenX(exit.getCentreX());
             int sy = zone.getCamera().toScreenY(exit.getCentreY());
-            if (!onSafeScreen(sx, sy) || zone.exitAt(sx, sy) == null) {
+            if (!onSafeScreen(sx, sy) || zone.getExits().exitAt(sx, sy) == null) {
                 walkToward(exit.getCentreX(), exit.getCentreY());
                 return;
             }
@@ -1421,8 +1421,8 @@ public final class Spec113FirstRunStrandLegVsRealGame {
                 release();
                 return;
             }
-            FrameCapture.note(NAME + ": " + clock() + " clicking the gate (" + zone.exitLabel(exit) + ", open = "
-                    + zone.describeExitOpen(exit) + ")");
+            FrameCapture.note(NAME + ": " + clock() + " clicking the gate (" + zone.getExits().exitLabel(exit) + ", open = "
+                    + zone.getExits().describeExitOpen(exit) + ")");
             tap(sx, sy);
         }
 

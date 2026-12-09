@@ -51,23 +51,23 @@ public final class Spec043TownPortal {
             then(1, () -> {
                 castStartX = player.getFeetX();
                 castStartY = player.getFeetY();
-                note("AC1 right click on the Portal Scroll stack: cast started = " + zone.isCastingPortal()
-                        + ", refusal " + zone.getLastPortalRefusal());
+                note("AC1 right click on the Portal Scroll stack: cast started = " + zone.getZonePortals().isCastingPortal()
+                        + ", refusal " + zone.getZonePortals().getLastPortalRefusal());
             });
             then(29, () -> {
             });
             then(1, () -> {
-                castUpdates = zone.getPortalCastUpdates();
+                castUpdates = zone.getZonePortals().getPortalCastUpdates();
                 note(String.format(java.util.Locale.ROOT, "AC1 cast time = %d ms (TownPortal.CAST_TIME_MILLIS, "
                                 + "T:grantedeffects r773 Portal CastTime 2500) = %d updates at 60 per second; 30 updates in:"
                                 + " progress %.2f, casting = %b", TownPortal.CAST_TIME_MILLIS, castUpdates,
-                        zone.getPortalCastProgress(), zone.isCastingPortal()));
+                        zone.getZonePortals().getPortalCastProgress(), zone.getZonePortals().isCastingPortal()));
                 note("AC1 scroll count while casting = " + scrolls() + ", portal open = " + (portal() != null));
                 note(String.format(java.util.Locale.ROOT, "AC1 player still: moved %.1f px since the click, state %s",
                         Math.hypot(player.getFeetX() - castStartX, player.getFeetY() - castStartY), player.getState()));
                 FrameCapture.request("portal_cast");
             });
-            thenWhen(() -> !zone.isCastingPortal(), 2, () -> note("AC1 the cast ended; portal open = "
+            thenWhen(() -> !zone.getZonePortals().isCastingPortal(), 2, () -> note("AC1 the cast ended; portal open = "
                     + (portal() != null)));
             then(2, () -> pointAtPortal(portal()));
             then(1, () -> {
@@ -81,7 +81,7 @@ public final class Spec043TownPortal {
                                 open.getFeetY()), TownPortal.getOvalWidth(), TownPortal.getOvalHeight(),
                         player.getHeadHeight(), (double) TownPortal.getOvalHeight() / player.getHeadHeight()));
                 note("AC2 mouse on the portal at (" + game.getMouse().getX() + ", " + game.getMouse().getY()
-                        + "): label \"" + zone.getLastPortalLabel() + "\" (owner line \"" + open.getOwnerName()
+                        + "): label \"" + zone.getZonePortals().getLastPortalLabel() + "\" (owner line \"" + open.getOwnerName()
                         + "\"), box " + box(zone.getRenderer().getLastExitPromptBox()) + "; twin " + open.getTwin().describe()
                         + " (it gets its spot when the town is built)");
                 FrameCapture.request("portal_cast_done");
@@ -107,7 +107,7 @@ public final class Spec043TownPortal {
             then(1, () -> giveScrolls(SCROLLS));
             openInventory();
             rightClickScroll();
-            thenWhen(() -> portal() != null && !zone.isCastingPortal(), 2, () -> {
+            thenWhen(() -> portal() != null && !zone.getZonePortals().isCastingPortal(), 2, () -> {
                 first = portal();
                 standIn = zone.getInstance();
                 note("portal opened: " + describePortals() + "; scrolls " + scrolls());
@@ -124,7 +124,7 @@ public final class Spec043TownPortal {
             });
             thenWhen(() -> zone != null && TOWN.equals(game.getCurrentAreaId()), 30, () -> {
                 TownPortal twin = first.getTwin();
-                boolean inTown = zone.getPortals().contains(twin) && twin.isIn(zone.getInstance());
+                boolean inTown = zone.getZonePortals().getPortals().contains(twin) && twin.isIn(zone.getInstance());
                 note("AC3 area ids: before " + STAND_IN + ", after " + game.getCurrentAreaId() + " (" + zone.getArea().getName()
                         + "); loading picture noted = " + loadingNoted);
                 note(String.format(java.util.Locale.ROOT, "AC3 twin portal in town = %b (%s); twin's distance to the"
@@ -133,7 +133,7 @@ public final class Spec043TownPortal {
                 pointAtPortal(twin);
             });
             then(2, () -> {
-                note("AC3 mouse on the twin: label \"" + zone.getLastPortalLabel() + "\", box "
+                note("AC3 mouse on the twin: label \"" + zone.getZonePortals().getLastPortalLabel() + "\", box "
                         + box(zone.getRenderer().getLastExitPromptBox()));
                 FrameCapture.request("portal_travel");
             });
@@ -144,9 +144,9 @@ public final class Spec043TownPortal {
                                 + " feet %s", STAND_IN, zone.getInstance() == standIn, distanceTo(first),
                         distanceTo(first) <= 150, feet()));
                 note("AC4 portal gone after return = " + (!first.isOpen() && !first.getTwin().isOpen()
-                        && cache().countOpenPortals() == 0 && zone.getPortals().isEmpty()) + " (first open " + first.isOpen()
+                        && cache().countOpenPortals() == 0 && zone.getZonePortals().getPortals().isEmpty()) + " (first open " + first.isOpen()
                         + ", twin open " + first.getTwin().isOpen() + ", portals in the world " + cache().countOpenPortals()
-                        + ", in this zone " + zone.getPortals().size() + "); scrolls " + scrolls());
+                        + ", in this zone " + zone.getZonePortals().getPortals().size() + "); scrolls " + scrolls());
                 FrameCapture.request("portal_travel_back");
             });
         }
@@ -185,12 +185,12 @@ public final class Spec043TownPortal {
             openInventory();
             rightClickScroll();
             then(2, () -> {
-                boolean refused = !zone.isCastingPortal() && scrolls() == SCROLLS && portal() == null
-                        && ZoneScene.NO_PORTALS.equals(zone.getPortalMessage());
+                boolean refused = !zone.getZonePortals().isCastingPortal() && scrolls() == SCROLLS && portal() == null
+                        && ZonePortals.NO_PORTALS.equals(zone.getZonePortals().getPortalMessage());
                 note("AC5 in " + game.getCurrentAreaId() + " (no portals = " + zone.getArea().hasNoPortals()
-                        + ", T:worldareas r5 ModsKeys MapNoPortals): casting = " + zone.isCastingPortal() + ", scrolls "
-                        + scrolls() + ", " + describePortals() + ", reason \"" + zone.getLastPortalRefusal() + "\", line \""
-                        + zone.getPortalMessage() + "\"");
+                        + ", T:worldareas r5 ModsKeys MapNoPortals): casting = " + zone.getZonePortals().isCastingPortal() + ", scrolls "
+                        + scrolls() + ", " + describePortals() + ", reason \"" + zone.getZonePortals().getLastPortalRefusal() + "\", line \""
+                        + zone.getZonePortals().getPortalMessage() + "\"");
                 note("AC5 refused in 1_1_1 = " + refused);
                 FrameCapture.request("portal_refused");
             });
@@ -198,11 +198,11 @@ public final class Spec043TownPortal {
             openInventory();
             rightClickScroll();
             then(2, () -> {
-                boolean refused = !zone.isCastingPortal() && scrolls() == SCROLLS && portal() == null
-                        && ZoneScene.NO_PORTALS.equals(zone.getPortalMessage());
+                boolean refused = !zone.getZonePortals().isCastingPortal() && scrolls() == SCROLLS && portal() == null
+                        && ZonePortals.NO_PORTALS.equals(zone.getZonePortals().getPortalMessage());
                 note("AC5 in " + game.getCurrentAreaId() + " (town = " + zone.getArea().isTown() + "): casting = "
-                        + zone.isCastingPortal() + ", scrolls " + scrolls() + ", reason \"" + zone.getLastPortalRefusal()
-                        + "\", line \"" + zone.getPortalMessage() + "\"");
+                        + zone.getZonePortals().isCastingPortal() + ", scrolls " + scrolls() + ", reason \"" + zone.getZonePortals().getLastPortalRefusal()
+                        + "\", line \"" + zone.getZonePortals().getPortalMessage() + "\"");
                 note("AC5 refused in town = " + refused);
                 FrameCapture.request("portal_refused_town");
             });
@@ -210,15 +210,15 @@ public final class Spec043TownPortal {
             goTo(STAND_IN);
             openInventory();
             rightClickScroll();
-            then(20, () -> note("AC5 first cast started = " + zone.isCastingPortal() + ", scrolls " + scrolls()));
+            then(20, () -> note("AC5 first cast started = " + zone.getZonePortals().isCastingPortal() + ", scrolls " + scrolls()));
             rightClickScroll();
             then(1, () -> {
-                secondRefused = zone.isCastingPortal() && "a cast is already running".equals(zone.getLastPortalRefusal());
-                note("AC5 second right click during the cast: reason \"" + zone.getLastPortalRefusal() + "\", still"
-                        + " casting = " + zone.isCastingPortal() + ", progress " + String.format(java.util.Locale.ROOT,
-                        "%.2f", zone.getPortalCastProgress()));
+                secondRefused = zone.getZonePortals().isCastingPortal() && "a cast is already running".equals(zone.getZonePortals().getLastPortalRefusal());
+                note("AC5 second right click during the cast: reason \"" + zone.getZonePortals().getLastPortalRefusal() + "\", still"
+                        + " casting = " + zone.getZonePortals().isCastingPortal() + ", progress " + String.format(java.util.Locale.ROOT,
+                        "%.2f", zone.getZonePortals().getPortalCastProgress()));
             });
-            thenWhen(() -> !zone.isCastingPortal(), 2, () -> {
+            thenWhen(() -> !zone.getZonePortals().isCastingPortal(), 2, () -> {
                 note("AC5 second cast refused = " + secondRefused + "; count after both = " + scrolls() + " (6, not 5 = "
                         + (scrolls() == SCROLLS - 1) + ")");
                 firstOfTwo = portal();
@@ -226,12 +226,12 @@ public final class Spec043TownPortal {
             });
             // AC6: a second completed cast right after.
             rightClickScroll();
-            thenWhen(() -> !zone.isCastingPortal(), 2, () -> {
+            thenWhen(() -> !zone.getZonePortals().isCastingPortal(), 2, () -> {
                 TownPortal now = portal();
                 note("AC6 two completed casts in a row: first " + firstOfTwo.describe() + " (twin open "
                         + firstOfTwo.getTwin().isOpen() + "); now " + now.describe() + "; same portal = " + (now == firstOfTwo));
                 note("AC6 portals open = " + (cache().countOpenPortals() / 2) + " (a portal and its twin: "
-                        + cache().countOpenPortals() + "; in this zone " + zone.getPortals().size() + "), first closed with"
+                        + cache().countOpenPortals() + "; in this zone " + zone.getZonePortals().getPortals().size() + "), first closed with"
                         + " its twin = " + (!firstOfTwo.isOpen() && !firstOfTwo.getTwin().isOpen()) + "; scrolls "
                         + scrollsBeforeTwo + " -> " + scrolls() + " (down by 2 = " + (scrollsBeforeTwo - scrolls() == 2) + ")");
             });
@@ -240,7 +240,7 @@ public final class Spec043TownPortal {
             clickPortal(this::portal);
             thenWhen(() -> zone != null && TOWN.equals(game.getCurrentAreaId()), 30, () -> {
                 TownPortal twin = portal().getTwin();
-                note("AC7 in the town through the portal: twin in town = " + zone.getPortals().contains(twin) + " ("
+                note("AC7 in the town through the portal: twin in town = " + zone.getZonePortals().getPortals().contains(twin) + " ("
                         + twin.describe() + ")");
                 twinOnScreen = new java.awt.Point(zone.getCamera().toScreenX(twin.getFeetX()),
                         zone.getCamera().toScreenY(twin.getFeetY() - TownPortal.getOvalHeight() / 2.0));
@@ -252,16 +252,16 @@ public final class Spec043TownPortal {
             });
             then(1, () -> {
                 note("AC7 after the next expiry check: " + describePortals() + ", portals in the town zone "
-                        + zone.getPortals().size() + ", stand-in kept in the cache = "
+                        + zone.getZonePortals().getPortals().size() + ", stand-in kept in the cache = "
                         + cache().contains(game.getAct1().get(STAND_IN)));
-                note("AC7 twin gone after expiry = " + (portal() == null && zone.getPortals().isEmpty()));
+                note("AC7 twin gone after expiry = " + (portal() == null && zone.getZonePortals().getPortals().isEmpty()));
                 game.getMouse().placeAt(twinOnScreen.x, twinOnScreen.y);
             });
             then(1, () -> game.getMouse().setLeftPressed(true));
             then(90, () -> game.getMouse().setLeftPressed(false));
             then(1, () -> note("AC7 a click where the twin stood, 90 updates later: area still " + game.getCurrentAreaId()
                     + " (no travel = " + (zone != null && TOWN.equals(game.getCurrentAreaId())) + "), portal target "
-                    + zone.getPortalTarget()));
+                    + zone.getZonePortals().getPortalTarget()));
             // AC9: a portal opened again in the stand-in area (a new instance), then 300 updates with it in view.
             then(1, () -> {
                 loadFrames.clear();
@@ -278,7 +278,7 @@ public final class Spec043TownPortal {
             });
             openInventory();
             rightClickScroll();
-            thenWhen(() -> !zone.isCastingPortal() && portal() != null, 1, () -> {
+            thenWhen(() -> !zone.getZonePortals().isCastingPortal() && portal() != null, 1, () -> {
                 note("AC9 portal opened again: " + portal().describe() + ", scrolls " + scrolls());
             });
             closeInventory();

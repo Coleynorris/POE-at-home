@@ -118,9 +118,9 @@ public abstract class ExitScript implements CaptureScenario {
         for (ZoneMap.Exit each : map.getExits()) {
             text.append(text.length() == 0 ? "" : "; ").append(each.getTiles().size()).append(" tiles around (")
                     .append(Math.round(each.getCentreX())).append(", ").append(Math.round(each.getCentreY()))
-                    .append(") -> ").append(each.getTarget()).append(" \"").append(zone.exitLabel(each))
+                    .append(") -> ").append(each.getTarget()).append(" \"").append(zone.getExits().exitLabel(each))
                     .append("\", lock ").append(each.getLock()).append(", no return ").append(each.isNoReturn())
-                    .append(", open = ").append(zone.describeExitOpen(each));
+                    .append(", open = ").append(zone.getExits().describeExitOpen(each));
         }
         return text.toString();
     }
@@ -172,7 +172,7 @@ public abstract class ExitScript implements CaptureScenario {
     }
 
     protected void noteLabel(String label) {
-        String text = zone.getLastExitLabel();
+        String text = zone.getExits().getLastExitLabel();
         note(label + ": exit label = " + (text == null ? "(none)" : text) + ", label box "
                 + (zone.getRenderer().getLastExitPromptBox() == null ? "none" : zone.getRenderer().getLastExitPromptBox().toString()
                 .replace("java.awt.Rectangle", "")) + ", mouse " + game.getMouse().getX() + ","

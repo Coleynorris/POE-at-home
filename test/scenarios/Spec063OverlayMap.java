@@ -291,7 +291,7 @@ public final class Spec063OverlayMap {
             });
             then(5, () -> {
                 exit = exitTo(TOWN);
-                note("gate open after Hillock's death = " + zone.describeExitOpen(exit));
+                note("gate open after Hillock's death = " + zone.getExits().describeExitOpen(exit));
                 pointAtExit(exit);
             });
             then(1, () -> game.getMouse().setLeftPressed(true));

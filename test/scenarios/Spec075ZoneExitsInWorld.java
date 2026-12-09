@@ -133,8 +133,8 @@ public final class Spec075ZoneExitsInWorld {
                         + " %d E tiles", when, zone.getArea().getId(), each.getTarget(), each.getCentreX(), each.getCentreY(),
                         each.getTiles().size());
                 if (art == null) {
-                    note(head + ", no object drawn (no exitArt line), state " + (zone.exitClosedReason(each) == null
-                            ? "open" : "closed (" + zone.exitClosedReason(each) + ")"));
+                    note(head + ", no object drawn (no exitArt line), state " + (zone.getExits().exitClosedReason(each) == null
+                            ? "open" : "closed (" + zone.getExits().exitClosedReason(each) + ")"));
                     continue;
                 }
                 int[] box = drawnBox(art.getPicture());
@@ -149,7 +149,7 @@ public final class Spec075ZoneExitsInWorld {
                         Math.hypot(middleX - each.getCentreX(), middleY - each.getCentreY()),
                         Math.hypot(middleX - each.getCentreX(), middleY - each.getCentreY()) <= 200,
                         art.getPictureName().contains("town_exit") ? TOWN_GATE_FILES : GATE_FILES,
-                        art.isShowingOpen() ? "OPEN" : "CLOSED", zone.exitClosedReason(each),
+                        art.isShowingOpen() ? "OPEN" : "CLOSED", zone.getExits().exitClosedReason(each),
                         game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK)));
                 if (art.getGround() != null) {
                     int[] ground = drawnBox(art.getGround());
@@ -397,7 +397,7 @@ public final class Spec075ZoneExitsInWorld {
             });
             then(1, () -> {
                 note("AC7 click on the closed gate: line \"" + zone.getClosedLine() + "\" (the locked line = "
-                        + ZoneScene.GATE_CLOSED.equals(zone.getClosedLine()) + "), area " + game.getCurrentAreaId());
+                        + ZoneExits.GATE_CLOSED.equals(zone.getClosedLine()) + "), area " + game.getCurrentAreaId());
                 game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
                 // Depth: the player on the gate's E tiles behind the door (feet above its ground point).
                 // At the door's left side: the door and the left post hide all of him (exit_strand_front
@@ -588,7 +588,7 @@ public final class Spec075ZoneExitsInWorld {
                                 + " %d updates after it: %s (slowest %.2f ms, under 50 = %b)", arrivalNanos / 1e6,
                         arrivalFrames.size(), arrivalFrames, slowest, slowest < 50));
                 note("AC8 same instance = " + (zone.getInstance() == strand) + ", gate open on return = "
-                        + gate.isShowingOpen() + " (exitClosedReason = " + zone.exitClosedReason(exit)
+                        + gate.isShowingOpen() + " (exitClosedReason = " + zone.getExits().exitClosedReason(exit)
                         + ", a1q1-KilledHillock = " + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK) + ")");
                 noteExits("return");
                 FrameCapture.request("exit_strand_return");

@@ -47,8 +47,8 @@ public final class Spec026ZoneExits {
             });
             then(1, () -> {
                 noteLabel("AC2 hover");
-                note("AC2 exit open = " + zone.describeExitOpen(exit));
-                note("gate locked while Hillock alive = " + String.valueOf(zone.exitClosedReason(exit)).startsWith("locked"));
+                note("AC2 exit open = " + zone.getExits().describeExitOpen(exit));
+                note("gate locked while Hillock alive = " + String.valueOf(zone.getExits().exitClosedReason(exit)).startsWith("locked"));
                 FrameCapture.request("zone_exit_gate_label");
             });
             then(2, () -> {
@@ -65,7 +65,7 @@ public final class Spec026ZoneExits {
                 note(String.format(java.util.Locale.ROOT, "AC5 33 updates after the click: moved = %b (%.1f px), feet %s,"
                         + " area %s (unchanged = %b), walking = %b, line \"%s\" (shown %d updates = 2 s)", moved > 0.5,
                         moved, feet(), game.getCurrentAreaId(), "1_1_1".equals(game.getCurrentAreaId()),
-                        zone.getWalkTarget() != null, zone.getClosedLine(), ZoneScene.CLOSED_LINE_UPDATES));
+                        zone.getWalkTarget() != null, zone.getClosedLine(), ZoneExits.CLOSED_LINE_UPDATES));
                 FrameCapture.request("zone_exit_gate");
             });
             thenWhen(() -> zone.getClosedLine() == null, 1, () -> note("the closed-gate line is gone again"));
@@ -76,9 +76,9 @@ public final class Spec026ZoneExits {
             });
             then(40, () -> note("AC5 Hillock killed: dead = " + hillock.isDead() + ", flag "
                     + PlayerCombat.KILLED_HILLOCK + " = " + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK)
-                    + "; gate locked = " + String.valueOf(zone.exitClosedReason(exit)).startsWith("locked")
-                    + ", exit open = " + zone.describeExitOpen(exit) + ", gatekeeper's line \"" + zone.getOpenLine()
-                    + "\" (shown " + ZoneScene.OPEN_LINE_UPDATES + " updates = 4 s)"));
+                    + "; gate locked = " + String.valueOf(zone.getExits().exitClosedReason(exit)).startsWith("locked")
+                    + ", exit open = " + zone.getExits().describeExitOpen(exit) + ", gatekeeper's line \"" + zone.getOpenLine()
+                    + "\" (shown " + ZoneExits.OPEN_LINE_UPDATES + " updates = 4 s)"));
             then(2, () -> {
                 note("AC5 41 updates after the kill the line still shows: \"" + zone.getOpenLine() + "\"");
                 FrameCapture.request("zone_exit_gate_open");
@@ -103,7 +103,7 @@ public final class Spec026ZoneExits {
                     return;
                 }
                 note("AC5 28 updates after the click: distance to the exit after = " + exitDistance()
-                        + " px (before " + distanceBefore + "), walking to the exit = " + (zone.getExitTarget() == exit)
+                        + " px (before " + distanceBefore + "), walking to the exit = " + (zone.getExits().getExitTarget() == exit)
                         + ", line \"" + zone.getOpenLine() + "\" left");
                 noteHoverFrames();
             });
@@ -134,7 +134,7 @@ public final class Spec026ZoneExits {
             });
             then(1, () -> {
                 noteLabel("AC1 hover");
-                note("AC1 exit open = " + zone.describeExitOpen(exit));
+                note("AC1 exit open = " + zone.getExits().describeExitOpen(exit));
                 FrameCapture.request("zone_exit_hover");
             });
             then(2, () -> game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y));
@@ -199,7 +199,7 @@ public final class Spec026ZoneExits {
             });
             then(1, () -> {
                 noteLabel("hover before the click");
-                note("AC3 area before = " + game.getCurrentAreaId() + ", exit open = " + zone.describeExitOpen(exit)
+                note("AC3 area before = " + game.getCurrentAreaId() + ", exit open = " + zone.getExits().describeExitOpen(exit)
                         + ", distance to the exit " + exitDistance() + " px");
                 game.getMouse().setLeftPressed(true);
             });
@@ -263,8 +263,8 @@ public final class Spec026ZoneExits {
             });
             then(1, () -> {
                 note(String.format(java.util.Locale.ROOT, "AC6 left exit (to %s): open = %s, line \"%s\", walking to it ="
-                                + " %b (moved %.1f px), area %s", leftExit.getTarget(), zone.describeExitOpen(leftExit),
-                        zone.getClosedLine(), zone.getExitTarget() == leftExit,
+                                + " %b (moved %.1f px), area %s", leftExit.getTarget(), zone.getExits().describeExitOpen(leftExit),
+                        zone.getClosedLine(), zone.getExits().getExitTarget() == leftExit,
                         Math.hypot(player.getFeetX() - beforeX, player.getFeetY() - beforeY), game.getCurrentAreaId()));
                 zone.walkTo(player.getFeetX(), player.getFeetY());
                 FrameCapture.request("zone_exit_town_left");

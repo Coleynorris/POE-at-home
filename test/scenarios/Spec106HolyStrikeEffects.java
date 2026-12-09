@@ -143,7 +143,7 @@ public final class Spec106HolyStrikeEffects {
                         effects.getHolyHitMoments() == hitMomentsBefore && effects.getHolyStrikesStarted() == 0));
             });
             // The refusal's middle line gone before the pictures.
-            then(ZoneScene.CLOSED_LINE_UPDATES + 10, () -> {
+            then(ZoneExits.CLOSED_LINE_UPDATES + 10, () -> {
             });
         }
 

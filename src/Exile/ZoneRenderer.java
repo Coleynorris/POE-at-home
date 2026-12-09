@@ -124,7 +124,7 @@ public final class ZoneRenderer {
         // Hillock dies), open after; read from the quest flags, so a return visit or a kept
         // instance shows the right one.
         for (ExitArt art : zone.exitArts) {
-            art.show(zone.exitClosedReason(art.getExit()) == null);
+            art.show(zone.getExits().exitClosedReason(art.getExit()) == null);
             // The whole picture against the screen: it stands far above its ground point.
             if (art.getBounds().intersects(zone.camera.getX(), zone.camera.getY(), Config.GAME_WIDTH, Config.GAME_HEIGHT)) {
                 drawQueue.add(art);
@@ -177,11 +177,11 @@ public final class ZoneRenderer {
             }
         }
         // The Portal cast's blue circle at the player's feet, filling as the cast goes on.
-        if (zone.isCastingPortal()) {
+        if (zone.getZonePortals().isCastingPortal()) {
             drawCastCircle(canvas);
         }
         // The town portals, sorted with the characters; the one under the mouse brighter.
-        hoveredPortal = zone.inventoryPanel.getHeld() == null ? zone.portalAt(zone.mouse.getX(), zone.mouse.getY()) : null;
+        hoveredPortal = zone.inventoryPanel.getHeld() == null ? zone.getZonePortals().portalAt(zone.mouse.getX(), zone.mouse.getY()) : null;
         for (TownPortal portal : zone.portals) {
             if (zone.isNearScreen(portal.getFeetX(), portal.getFeetY())) {
                 portal.setHovered(portal == hoveredPortal);
@@ -376,7 +376,7 @@ public final class ZoneRenderer {
         // The level-up lines go under the objective banner and the boss bar while they show.
         Monster boss = bossWithBar();
         boolean bannerShown = zone.questTracker.getBanner() != null;
-        int levelUpBelow = bannerShown ? ZoneScene.BANNER_TOP + zone.hud.bannerHeight() : 0;
+        int levelUpBelow = bannerShown ? ZoneExits.BANNER_TOP + zone.hud.bannerHeight() : 0;
         if (boss != null) {
             levelUpBelow = Math.max(levelUpBelow, zone.hud.bossBarBottom() + LEVEL_UP_UNDER_BOSS_BAR);
         }
@@ -387,7 +387,7 @@ public final class ZoneRenderer {
         zone.areaBanner.draw(canvas, bannerShown ? objectiveBannerBox() : null, zone.talkPanel.bounds());
         // The objective banner stays at one place, as in the game: over the world, under the
         // HUD's frames and every window (the inventory too).
-        zone.hud.drawQuestBanner(canvas, zone.questTracker, ZoneScene.BANNER_TOP);
+        zone.hud.drawQuestBanner(canvas, zone.questTracker, ZoneExits.BANNER_TOP);
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         zone.inventoryPanel.draw(canvas, zone.mouse.getX(), zone.mouse.getY());
         // The mana number sits over the bag's last row while the inventory is open: left out then.
@@ -401,7 +401,7 @@ public final class ZoneRenderer {
         // The hovered monster's name plate goes under the boss bar, and under the banner while
         // that shows: in the game the monster's bar never crosses the objective message.
         if (bannerShown) {
-            plateTop = Math.max(plateTop, ZoneScene.BANNER_TOP + zone.hud.bannerHeight() + PLATE_UNDER_BANNER);
+            plateTop = Math.max(plateTop, ZoneExits.BANNER_TOP + zone.hud.bannerHeight() + PLATE_UNDER_BANNER);
         }
         Monster target = zone.monsterAt(zone.mouse.getX(), zone.mouse.getY());
         Totem totemUnder = target == null ? zone.totemAt(zone.mouse.getX(), zone.mouse.getY()) : null;
@@ -531,7 +531,7 @@ public final class ZoneRenderer {
 
     // The objective banner's plate on the screen (it shows from BANNER_TOP, centred).
     public Rectangle objectiveBannerBox() {
-        return new Rectangle((Config.GAME_WIDTH - zone.hud.bannerWidth()) / 2, ZoneScene.BANNER_TOP, zone.hud.bannerWidth(),
+        return new Rectangle((Config.GAME_WIDTH - zone.hud.bannerWidth()) / 2, ZoneExits.BANNER_TOP, zone.hud.bannerWidth(),
                 zone.hud.bannerHeight());
     }
 
@@ -618,17 +618,17 @@ public final class ZoneRenderer {
     // name under it in grey.
     void drawExitLabel(Canvas canvas) {
         lastExitPromptBox = null;
-        zone.lastExitLabel = null;
-        zone.lastPortalLabel = null;
+        zone.getExits().lastExitLabel = null;
+        zone.getZonePortals().lastPortalLabel = null;
         if (zone.inventoryPanel.getHeld() != null) {
             return;
         }
         TownPortal portal = hoveredPortal;
-        ZoneMap.Exit exit = portal == null ? zone.exitAt(zone.mouse.getX(), zone.mouse.getY()) : null;
+        ZoneMap.Exit exit = portal == null ? zone.getExits().exitAt(zone.mouse.getX(), zone.mouse.getY()) : null;
         if (exit == null && portal == null) {
             return;
         }
-        String text = portal != null ? zone.portalLabel(portal) : zone.exitLabel(exit);
+        String text = portal != null ? zone.getZonePortals().portalLabel(portal) : zone.getExits().exitLabel(exit);
         String owner = portal != null ? portal.getOwnerName() : null;
         canvas.setFontSize(EXIT_LABEL_SIZE);
         int lineHeight = canvas.getTextAscent() + canvas.getTextDescent();
@@ -650,8 +650,8 @@ public final class ZoneRenderer {
         if (zone.openLine != null) {
             avoid.add(new Rectangle(0, OPEN_LINE_BASELINE - OPEN_LINE_SIZE, Config.GAME_WIDTH, OPEN_LINE_SIZE + 12));
         }
-        if (zone.closedLine != null || zone.portalMessage != null) {
-            int lines = zone.closedLine != null && zone.portalMessage != null ? 2 : 1;
+        if (zone.closedLine != null || zone.getZonePortals().portalMessage != null) {
+            int lines = zone.closedLine != null && zone.getZonePortals().portalMessage != null ? 2 : 1;
             avoid.add(new Rectangle(0, CLOSED_LINE_BASELINE - TITLE_SIZE, Config.GAME_WIDTH, lines * (TITLE_SIZE + 8) + 4));
         }
         if (zone.questTracker.getBanner() != null) {
@@ -702,9 +702,9 @@ public final class ZoneRenderer {
             int ownerTop = box.y + 5 + lineHeight;
             canvas.setFontSize(ownerSize);
             canvas.drawString(box.x + 10, ownerTop + canvas.getTextAscent(), owner, EXIT_LABEL_EDGE);
-            zone.lastPortalLabel = text;
+            zone.getZonePortals().lastPortalLabel = text;
         } else {
-            zone.lastExitLabel = text;
+            zone.getExits().lastExitLabel = text;
         }
     }
 
@@ -713,23 +713,23 @@ public final class ZoneRenderer {
     void drawCastCircle(Canvas canvas) {
         int x = (int) Math.round(zone.player.getFeetX());
         int y = (int) Math.round(zone.player.getFeetY());
-        double pulse = 0.5 + 0.5 * Math.sin(zone.portalCastLeft * Math.PI * 2 / 40);
+        double pulse = 0.5 + 0.5 * Math.sin(zone.getZonePortals().portalCastLeft * Math.PI * 2 / 40);
         int width = (int) Math.round(96 + 12 * pulse);
         int height = width / 2;
         canvas.drawArc(x - width / 2, y - height / 2, width, height, 0, 360, CAST_GLOW);
         canvas.drawArc(x - width / 2, y - height / 2, width, height, 90,
-                (int) Math.round(-zone.getPortalCastProgress() * 360), CAST_RING);
+                (int) Math.round(-zone.getZonePortals().getPortalCastProgress() * 360), CAST_RING);
     }
 
     // The closed exit's line in the middle of the screen, the opened lock's line at the top middle,
     // and a refused Portal Scroll's red line where the closed exit's goes.
     void drawExitLines(Canvas canvas) {
-        if (zone.portalMessage != null) {
+        if (zone.getZonePortals().portalMessage != null) {
             canvas.setFontSize(TITLE_SIZE);
-            int x = (Config.GAME_WIDTH - canvas.getTextWidth(zone.portalMessage)) / 2;
+            int x = (Config.GAME_WIDTH - canvas.getTextWidth(zone.getZonePortals().portalMessage)) / 2;
             int y = zone.closedLine != null ? CLOSED_LINE_BASELINE + TITLE_SIZE + 8 : CLOSED_LINE_BASELINE;
-            canvas.drawString(x + 2, y + 2, zone.portalMessage, SHADOW);
-            canvas.drawString(x, y, zone.portalMessage, NO_PORTALS_COLOUR);
+            canvas.drawString(x + 2, y + 2, zone.getZonePortals().portalMessage, SHADOW);
+            canvas.drawString(x, y, zone.getZonePortals().portalMessage, NO_PORTALS_COLOUR);
         }
         if (zone.closedLine != null) {
             canvas.setFontSize(TITLE_SIZE);

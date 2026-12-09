@@ -183,7 +183,7 @@ public final class Spec025QuestTrackerHud {
             note(label + ": drawn quests = " + zone.getHud().getTrackerLinesDrawn() + ", tracker box "
                     + (box == null ? "none (nothing drawn)" : "x " + box.x + "-" + (box.x + box.width - 1) + ", rows "
                     + box.y + "-" + (box.y + box.height - 1)) + "; banner plate " + zone.getHud().bannerWidth() + " x "
-                    + zone.getHud().bannerHeight() + " centred at x 960, top y " + ZoneScene.BANNER_TOP
+                    + zone.getHud().bannerHeight() + " centred at x 960, top y " + ZoneExits.BANNER_TOP
                     + " (fixed), drawn on top of it: nothing; " + (zone.getRenderer().isBossBarShown()
                     ? "the boss bar is in the top strip above the plate (frame from y " + zone.getHud().bossBarTop()
                     + " to " + zone.getHud().bossBarBottom() + "), no overlap" : "no boss bar")
@@ -266,15 +266,15 @@ public final class Spec025QuestTrackerHud {
                 pointAt(game, zone, drowned);
                 note("plate check: mouse on the Drowned = " + (zone.monsterAt(game.getMouse().getX(),
                         game.getMouse().getY()) == drowned) + ", banner \"" + tracker.getBanner().name() + "\" / \""
-                        + tracker.getBanner().message() + "\" on rows " + ZoneScene.BANNER_TOP + "-"
-                        + (ZoneScene.BANNER_TOP + zone.getHud().bannerHeight() - 1) + ", boss bar frame from y "
+                        + tracker.getBanner().message() + "\" on rows " + ZoneExits.BANNER_TOP + "-"
+                        + (ZoneExits.BANNER_TOP + zone.getHud().bannerHeight() - 1) + ", boss bar frame from y "
                         + zone.getHud().bossBarTop() + " to " + (zone.getHud().bossBarBottom() - 1)
                         + " (top strip, under 130 = " + (zone.getHud().bossBarBottom() < 130) + ")");
                 FrameCapture.request("quest_tracker_7_plate");
             });
             then(1, () -> note("plate check quest_tracker_7_plate: name plate top y " + zone.getHud().getLastPlateTop()
-                    + " (>= " + (ZoneScene.BANNER_TOP + zone.getHud().bannerHeight() + 12) + ", under the banner = "
-                    + (zone.getHud().getLastPlateTop() >= ZoneScene.BANNER_TOP + zone.getHud().bannerHeight()) + ")"));
+                    + " (>= " + (ZoneExits.BANNER_TOP + zone.getHud().bannerHeight() + 12) + ", under the banner = "
+                    + (zone.getHud().getLastPlateTop() >= ZoneExits.BANNER_TOP + zone.getHud().bannerHeight()) + ")"));
             then(1, () -> {
                 game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
                 Monster placed = drowned;
@@ -320,8 +320,8 @@ public final class Spec025QuestTrackerHud {
             then(1, () -> {
                 java.awt.Rectangle exit = zone.getRenderer().getLastExitPromptBox();
                 java.awt.Rectangle banner = new java.awt.Rectangle(960 - zone.getHud().bannerWidth() / 2,
-                        ZoneScene.BANNER_TOP, zone.getHud().bannerWidth(), zone.getHud().bannerHeight());
-                note("exit check quest_tracker_9_exit: exit label \"" + zone.getLastExitLabel() + "\", box " + (exit == null ? "none"
+                        ZoneExits.BANNER_TOP, zone.getHud().bannerWidth(), zone.getHud().bannerHeight());
+                note("exit check quest_tracker_9_exit: exit label \"" + zone.getExits().getLastExitLabel() + "\", box " + (exit == null ? "none"
                         : "x " + exit.x + "-" + (exit.x + exit.width - 1) + ", rows " + exit.y + "-"
                         + (exit.y + exit.height - 1)) + "; banner box x " + banner.x + "-"
                         + (banner.x + banner.width - 1) + ", rows " + banner.y + "-" + (banner.y + banner.height - 1)
@@ -339,8 +339,8 @@ public final class Spec025QuestTrackerHud {
             then(3, () -> pressKey(game, KeyEvent.VK_I, false));
             then(1, () -> {
                 note("window check quest_tracker_8_inventory: inventory open = " + zone.isInventoryOpen()
-                        + ", banner shown = " + (tracker.getBanner() != null) + " on rows " + ZoneScene.BANNER_TOP + "-"
-                        + (ZoneScene.BANNER_TOP + zone.getHud().bannerHeight() - 1) + " x "
+                        + ", banner shown = " + (tracker.getBanner() != null) + " on rows " + ZoneExits.BANNER_TOP + "-"
+                        + (ZoneExits.BANNER_TOP + zone.getHud().bannerHeight() - 1) + " x "
                         + (960 - zone.getHud().bannerWidth() / 2) + "-" + (960 + zone.getHud().bannerWidth() / 2 - 1)
                         + "; draw order: banner, then the inventory panel, then the HUD frames, the boss bar, the name"
                         + " plate, the other windows and the death screen (the inventory is drawn after the banner)");
