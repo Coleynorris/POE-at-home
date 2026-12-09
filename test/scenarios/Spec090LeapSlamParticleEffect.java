@@ -1,5 +1,6 @@
 package scenarios;
 
+import Exile.combat.MovementSkills;
 import Exile.combat.GemType;
 import Exile.effects.LeapSlamArt;
 import Exile.effects.MoltenStrikeArt;
@@ -199,7 +200,7 @@ public final class Spec090LeapSlamParticleEffect {
         protected void everyUpdate() {
             super.everyUpdate();
             tick++;
-            PlayerCombat.Leap now = zone.getCombat().getLeap();
+            PlayerCombat.Leap now = zone.getCombat().getMovement().getLeap();
             if (now != null && now != seen) {
                 seen = now;
                 watched = now;
@@ -223,7 +224,7 @@ public final class Spec090LeapSlamParticleEffect {
                 if (tick == startedAt + 9) {
                     effectShot("leap_takeoff_b", "+150 ms after the jump starts", LeapSlamArt.TAKEOFF);
                 }
-                if (!watched.isFinished() && watched.getDash().getUpdates() == PlayerCombat.LEAP_UPDATES / 2) {
+                if (!watched.isFinished() && watched.getDash().getUpdates() == MovementSkills.LEAP_UPDATES / 2) {
                     effectShot("leap_flight", "half way (the player highest)", LeapSlamArt.FLIGHT);
                 }
                 if (watched.isFinished() && landedAt < 0) {
@@ -253,7 +254,7 @@ public final class Spec090LeapSlamParticleEffect {
                     FrameCapture.request("leap_no_effect");
                     note(f("AC5 leap_no_effect: the effect off, +0 ms after the slam lands (as leap_land_a): the old "
                                     + "flash (an arc of the slam's radius %.0f px fading over 14 updates) drawn %d; Leap Slam "
-                                    + "plays %d, particles %d", PlayerCombat.leapRadius(skillOf(GemType.LEAP_SLAM)
+                                    + "plays %d, particles %d", MovementSkills.leapRadius(skillOf(GemType.LEAP_SLAM)
                                     .computeStats(player)), effects.countFlashes(), effects.countLeapPlays(),
                             effects.countLeapParticles()));
                 }
@@ -273,7 +274,7 @@ public final class Spec090LeapSlamParticleEffect {
             StringBuilder text = new StringBuilder(f("AC5 %s: %s; the player's old feet (the takeoff) at (%.0f, %.0f), "
                             + "the player now at (%.0f, %.0f), lifted %.1f px (%d of %d jump updates); the file's %s part "
                             + "plays %d emitters", shot, when, standX, standY, player.getFeetX(), player.getFeetY(),
-                    player.getLift(), watched.getDash().getUpdates(), PlayerCombat.LEAP_UPDATES, part,
+                    player.getLift(), watched.getDash().getUpdates(), MovementSkills.LEAP_UPDATES, part,
                     art.getPhase(part).getSources().size()));
             if (part.equals(LeapSlamArt.FLIGHT)) {
                 text.append(" (nothing in the file rides on the caster: the flight shows the takeoff's effect going on)");
@@ -317,7 +318,7 @@ public final class Spec090LeapSlamParticleEffect {
             return f("landing point (%.3f, %.3f), %.2f px jumped in %d updates (ZoneScene.LEAP_UPDATES %d); monsters "
                             + "pushed out %d; in the slam %d: %s; the Drowned after: at (%.2f, %.2f), life %.4f of %.0f",
                     done.getEndX(), done.getEndY(), done.getDash().getTravelled(), done.getDash().getUpdates(),
-                    PlayerCombat.LEAP_UPDATES, done.getPushedOut().size(), done.getHits().size(), hits,
+                    MovementSkills.LEAP_UPDATES, done.getPushedOut().size(), done.getHits().size(), hits,
                     drowned.getFeetX(), drowned.getFeetY(), drowned.getLife(), drowned.getMaximumLife());
         }
 
@@ -469,7 +470,7 @@ public final class Spec090LeapSlamParticleEffect {
                     + "slam lands, in place of the old placeholder flash (unverified as well: no table row says when the "
                     + "skill plays the file). The takeoff's play ends when the slam lands, so its dust is not left at "
                     + "the old feet (the takeoff part lasts the jump's %d updates in play; its full length, headless, "
-                    + "is in AC3)", art.isSeparated(), PlayerCombat.LEAP_UPDATES));
+                    + "is in AC3)", art.isSeparated(), MovementSkills.LEAP_UPDATES));
             for (String part : PARTS) {
                 if (sharedWith(art, part) == null) {
                     emitterNumbers(art, part);
@@ -579,8 +580,8 @@ public final class Spec090LeapSlamParticleEffect {
                             + "at 0); the project's jump stays %d updates (%.0f ms, spec 058; the tables' cast time %d ms "
                             + "is not used by the jump: %d ms more); the effect plays from the jump's first update on, at "
                             + "the takeoff point, and outlasts the jump",
-                    PlayerCombat.LEAP_UPDATES, PlayerCombat.LEAP_UPDATES * DT * 1000, GemType.LEAP_CAST_TIME_MILLIS,
-                    GemType.LEAP_CAST_TIME_MILLIS - Math.round(PlayerCombat.LEAP_UPDATES * DT * 1000)));
+                    MovementSkills.LEAP_UPDATES, MovementSkills.LEAP_UPDATES * DT * 1000, GemType.LEAP_CAST_TIME_MILLIS,
+                    GemType.LEAP_CAST_TIME_MILLIS - Math.round(MovementSkills.LEAP_UPDATES * DT * 1000)));
         }
 
         // AC4 and scope 6: the constants, the landing's size against the slam's radius.
@@ -606,7 +607,7 @@ public final class Spec090LeapSlamParticleEffect {
                     }
                 }
             }
-            double radius = PlayerCombat.leapRadius(skillOf(GemType.LEAP_SLAM).computeStats(player));
+            double radius = MovementSkills.leapRadius(skillOf(GemType.LEAP_SLAM).computeStats(player));
             if (biggest == null) {
                 note("AC4 scope 6: no flat emitter played  <-- WRONG");
                 return;
@@ -646,7 +647,7 @@ public final class Spec090LeapSlamParticleEffect {
                             + "same point, %d updates of the jump, addLeapSlam at the landing point), 150 ms (9 updates) "
                             + "after the landing: live particles %d and %d; %d of %d "
                             + "sampled values equal (x and y of the first %d particles): all equal %b; a third with seed "
-                            + "4243 differs: %b", PlayerCombat.LEAP_UPDATES, one.size(), two.size(), equal, sampled, sampled / 2,
+                            + "4243 differs: %b", MovementSkills.LEAP_UPDATES, one.size(), two.size(), equal, sampled, sampled / 2,
                     equal == sampled && sampled == 32, differs));
         }
 
@@ -654,8 +655,8 @@ public final class Spec090LeapSlamParticleEffect {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
             ParticlePlayer.Play takeoffPlay = effects.addLeapTakeoff(standX, standY, 0);
-            for (int i = 0; i < PlayerCombat.LEAP_UPDATES + 9; i++) {
-                if (i == PlayerCombat.LEAP_UPDATES) {
+            for (int i = 0; i < MovementSkills.LEAP_UPDATES + 9; i++) {
+                if (i == MovementSkills.LEAP_UPDATES) {
                     effects.addLeapSlam(standX + JUMP, standY, GemType.LEAP_RADIUS, 0, takeoffPlay);
                 }
                 effects.update(java.util.List.of(), player, zone.getInstance().getMap(), (monster, hit) -> { },
@@ -704,7 +705,7 @@ public final class Spec090LeapSlamParticleEffect {
                                 + "(SkillEffects.addLeapTakeoff) %s px from the player (along, aside), and %d updates later "
                                 + "their three landings %.0f px further (addLeapSlam, each ending its takeoff); pictures "
                                 + "made by the particle player before %d (prepared at loading: %d)", cycle(),
-                        PlayerCombat.LEAP_UPDATES, java.util.Arrays.deepToString(LAYOUT), PlayerCombat.LEAP_UPDATES, JUMP_PX,
+                        MovementSkills.LEAP_UPDATES, java.util.Arrays.deepToString(LAYOUT), MovementSkills.LEAP_UPDATES, JUMP_PX,
                         lastMade, zone.getEffects().getLeapArt().countPictures()));
                 costs();
                 lastMade = ParticlePlayer.getImagesMade();
@@ -756,7 +757,7 @@ public final class Spec090LeapSlamParticleEffect {
         // start + emitter_duration + lifetime).
         private int cycle() {
             ParticlePlayer.Phase landing = zone.getEffects().getLeapArt().getPhase(LeapSlamArt.LANDING);
-            return PlayerCombat.LEAP_UPDATES + (int) Math.ceil(landing.longestLife() / ParticlePlayer.SECONDS_PER_UPDATE
+            return MovementSkills.LEAP_UPDATES + (int) Math.ceil(landing.longestLife() / ParticlePlayer.SECONDS_PER_UPDATE
                     - 1e-9);
         }
 
@@ -800,7 +801,7 @@ public final class Spec090LeapSlamParticleEffect {
                         + "three takeoffs: Leap Slam plays %d, live particles %d", effects.countLeapPlays(),
                         effects.countLeapParticles()));
             }
-            if (!takeoffs.isEmpty() && counted - jumpStartedAt == PlayerCombat.LEAP_UPDATES) {
+            if (!takeoffs.isEmpty() && counted - jumpStartedAt == MovementSkills.LEAP_UPDATES) {
                 landTheJumps();
             }
             if (counted - jumpStartedAt == cycle() && counted < SAMPLE) {

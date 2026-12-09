@@ -1,5 +1,6 @@
 package scenarios;
 
+import Exile.combat.MovementSkills;
 import Exile.combat.GemType;
 import Exile.effects.MoltenStrikeArt;
 import Exile.actors.Monster;
@@ -72,8 +73,8 @@ public final class Spec091ShieldChargeParticleEffect {
         private int startedAt = -1;
         private int endedAt = -1;
         private boolean midShot;
-        private PlayerCombat.Charge seen;
-        private PlayerCombat.Charge watched;
+        private MovementSkills.Charge seen;
+        private MovementSkills.Charge watched;
         private ParticlePlayer.Play dashBefore;
         private ParticlePlayer.Play dash;
         private ParticlePlayer.Play endBefore;
@@ -212,7 +213,7 @@ public final class Spec091ShieldChargeParticleEffect {
         protected void everyUpdate() {
             super.everyUpdate();
             tick++;
-            PlayerCombat.Charge now = zone.getCombat().getCharge();
+            MovementSkills.Charge now = zone.getCombat().getMovement().getCharge();
             if (now != null && now != seen) {
                 seen = now;
                 watched = now;
@@ -319,16 +320,16 @@ public final class Spec091ShieldChargeParticleEffect {
 
         // AC6: what the charge did, the same text for both runs when the gameplay is the same.
         private String runReport(int thisRun) {
-            PlayerCombat.Charge done = watched;
+            MovementSkills.Charge done = watched;
             if (done == null || !done.isFinished()) {
                 return "run " + thisRun + ": no finished charge  <-- WRONG";
             }
             StringBuilder hits = new StringBuilder();
-            for (PlayerCombat.ChargeHit hit : done.getHits()) {
+            for (MovementSkills.ChargeHit hit : done.getHits()) {
                 hits.append(hitText(hit));
             }
             StringBuilder slamHits = new StringBuilder();
-            for (PlayerCombat.ChargeHit hit : done.getSlamHits()) {
+            for (MovementSkills.ChargeHit hit : done.getSlamHits()) {
                 slamHits.append(hitText(hit));
             }
             return f("end point (%.3f, %.3f), %.2f px run in %d updates, ended by %s; pushed and hit %d: %s; hit by the "
@@ -338,7 +339,7 @@ public final class Spec091ShieldChargeParticleEffect {
                     drowned.getFeetX(), drowned.getFeetY(), drowned.getLife(), drowned.getMaximumLife());
         }
 
-        private String hitText(PlayerCombat.ChargeHit hit) {
+        private String hitText(MovementSkills.ChargeHit hit) {
             return f("[%s after %.2f px, x%.3f, damage %s, pushed from (%.2f, %.2f) to (%.2f, %.2f)]",
                     hit.monster() == drowned ? "the Drowned" : "a monster", hit.travelled(), hit.multiplier(),
                     hit.hit() == null ? "missed" : f("%.4f", hit.hit().total()), hit.fromX(), hit.fromY(), hit.toX(),

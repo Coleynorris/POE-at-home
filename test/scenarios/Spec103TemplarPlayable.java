@@ -800,7 +800,7 @@ public final class Spec103TemplarPlayable {
                 seenAttacks = zone.getCombat().getLog().getArmamentAttacks();
                 seenExtra = zone.getCombat().getLog().getLastHallowExtraFire();
                 seenHit = zone.getCombat().getLog().getLastArmamentHit();
-                seenTarget = zone.getCombat().getArmamentTarget();
+                seenTarget = zone.getCombat().getHolyArmaments().getArmamentTarget();
                 seenFlame = seenTarget != null && seenTarget.hasHallowingFlame();
             }
             if (followed != null && followed.getAttacks() != followedAttacks) {
@@ -847,7 +847,7 @@ public final class Spec103TemplarPlayable {
                         player.getSprite(Creature.State.ATTACK).getCurrentFrame(),
                         player.getSprite(Creature.State.ATTACK).getFrameCount(), distance(target, player),
                         PlayerCombat.ATTACK_REACH, Math.abs(distance(target, player) - (PlayerCombat.ATTACK_REACH - 40)) < 1,
-                        target.getLife(), target.getMaximumLife(), zone.getCombat().countArmaments(), zone.getCombat().countDamageNumbers()));
+                        target.getLife(), target.getMaximumLife(), zone.getCombat().getHolyArmaments().countArmaments(), zone.getCombat().countDamageNumbers()));
                 picture = false;
             }
         }
@@ -949,7 +949,7 @@ public final class Spec103TemplarPlayable {
                         distance(target, player), line, GemType.REQUIRES_HOLY_STRIKE_WEAPON,
                         GemType.REQUIRES_HOLY_STRIKE_WEAPON.equals(line), mana[0], player.getMana(),
                         mana[0] == player.getMana(), zone.getCombat().getLog().getStrikeRolls() - rollsBefore, lifeBefore, target.getLife(),
-                        target.getLife() == lifeBefore, zone.getCombat().countArmaments(), player.getState() == Creature.State.ATTACK));
+                        target.getLife() == lifeBefore, zone.getCombat().getHolyArmaments().countArmaments(), player.getState() == Creature.State.ATTACK));
                 if (shot) {
                     note("AC7 the rule for the other skills unchanged: Viper Strike unarmed -> "
                             + GemType.VIPER_STRIKE.unmetWeaponLine(player) + ", Double Strike -> "
@@ -1006,7 +1006,7 @@ public final class Spec103TemplarPlayable {
                                 + "the use %d (exactly one = %b); armaments standing now %d, the Drowned's flame %b",
                         label, zone().getCombat().getLog().getLastUseStrikeUpdates(), firstStrikeTick - attackStart,
                         zone().getCombat().getLog().getStrikeRolls() - rollsBefore, zone().getCombat().getLog().getStrikeRolls() - rollsBefore == 1,
-                        zone().getCombat().countArmaments(), target.hasHallowingFlame()));
+                        zone().getCombat().getHolyArmaments().countArmaments(), target.hasHallowingFlame()));
             });
         }
 
@@ -1108,7 +1108,7 @@ public final class Spec103TemplarPlayable {
         private void armaments() {
             // (A step runs, then its wait passes before the next.)
             then(HolyArmament.FADE_OUT_UPDATES + 2, () -> {
-                zone().getCombat().removeArmaments();
+                zone().getCombat().getHolyArmaments().removeArmaments();
                 zone().getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
             });
@@ -1124,17 +1124,17 @@ public final class Spec103TemplarPlayable {
                 java.util.List<PlayerCombat.StrikeHit> missed = zone.getCombat().strikeUseOnce(armTarget, stats, HOLY_TAGS);
                 note(f("AC9 the armaments cleared (standing %d, still drawn %d); a Holy Strike hit roll forced to miss: hit "
                                 + "= %s; armaments made by it %d, standing %d (a miss summons none = %b)",
-                        zone.getCombat().countArmaments(), zone.getCombat().getArmaments().size(), missed.get(0).rolled(),
-                        zone.getCombat().getLog().getArmamentsMade() - before, zone.getCombat().countArmaments(), zone.getCombat().getLog().getArmamentsMade() == before));
+                        zone.getCombat().getHolyArmaments().countArmaments(), zone.getCombat().getHolyArmaments().getArmaments().size(), missed.get(0).rolled(),
+                        zone.getCombat().getLog().getArmamentsMade() - before, zone.getCombat().getHolyArmaments().countArmaments(), zone.getCombat().getLog().getArmamentsMade() == before));
                 zone.getCombat().forceAttackRolls(true);
                 zone.getCombat().strikeUseOnce(armTarget, stats, HOLY_TAGS);
                 zone.getCombat().forceAttackRolls(null);
-                HolyArmament first = zone.getCombat().getArmaments().get(zone.getCombat().getArmaments().size() - 1);
+                HolyArmament first = zone.getCombat().getHolyArmaments().getArmaments().get(zone.getCombat().getHolyArmaments().getArmaments().size() - 1);
                 note(f("AC9 the first hit (forced to land): armaments standing %d (1 = %b), id %d, %.0f px from the "
                                 + "Drowned (next to it), reach %.0f px, attack time %.1f ms, %.2f s of time; its numbers "
                                 + "%.4f-%.4f before conversion = 40%% of the player's %.4f-%.4f (active_skill_minion_damage_"
                                 + "+%%_final -60): %b; flame inflicted by its numbers %d ms (none = %b), summons none = %b",
-                        zone.getCombat().countArmaments(), zone.getCombat().countArmaments() == 1, first.getId(),
+                        zone.getCombat().getHolyArmaments().countArmaments(), zone.getCombat().getHolyArmaments().countArmaments() == 1, first.getId(),
                         Math.hypot(first.getFeetX() - armTarget.getFeetX(), first.getFeetY() - armTarget.getFeetY()),
                         first.getReach(), first.getAttackMillis(), first.getSecondsLeft(), first.getStats().minPhysical,
                         first.getStats().maxPhysical, stats.minPhysical, stats.maxPhysical,
@@ -1163,7 +1163,7 @@ public final class Spec103TemplarPlayable {
                                 + "with the weapon's own item picture (poe/items/%s.png, the Driftwood Sceptre's 2D art: "
                                 + "ItemArt) %d px tall, standing on its handle, with the pale blue-white glow around it "
                                 + "(HolyArmament.pictureOf) and its soft light on the ground; its attacks so far %d",
-                        zone().getCombat().countArmaments(), first.getId(), first.getFeetX(), first.getFeetY(),
+                        zone().getCombat().getHolyArmaments().countArmaments(), first.getId(), first.getFeetX(), first.getFeetY(),
                         Math.hypot(first.getFeetX() - armTarget.getFeetX(), first.getFeetY() - armTarget.getFeetY()),
                         first.getReach(), first.reaches(armTarget), first.opacity(), first.getWeapon().getPicture(),
                         HolyArmament.PICTURE_HEIGHT, first.getAttacks()));
@@ -1173,20 +1173,20 @@ public final class Spec103TemplarPlayable {
                 SkillStats stats = plainHoly(true);
                 zone.getCombat().forceAttackRolls(true);
                 zone.getCombat().strikeUseOnce(armTarget, stats, HOLY_TAGS);
-                int afterSecond = zone.getCombat().countArmaments();
-                java.util.List<HolyArmament> two = zone.getCombat().getArmaments();
+                int afterSecond = zone.getCombat().getHolyArmaments().countArmaments();
+                java.util.List<HolyArmament> two = zone.getCombat().getHolyArmaments().getArmaments();
                 zone.getCombat().strikeUseOnce(armTarget, stats, HOLY_TAGS);
                 zone.getCombat().forceAttackRolls(null);
                 java.util.List<String> ids = new java.util.ArrayList<>();
-                for (HolyArmament each : zone.getCombat().getArmaments()) {
+                for (HolyArmament each : zone.getCombat().getHolyArmaments().getArmaments()) {
                     ids.add(each.getId() + (each.isActive() ? " standing" : " fading"));
                 }
                 HolyArmament oldest = two.get(0);
-                HolyArmament newest = zone.getCombat().getArmaments().get(zone.getCombat().getArmaments().size() - 1);
+                HolyArmament newest = zone.getCombat().getHolyArmaments().getArmaments().get(zone.getCombat().getHolyArmaments().getArmaments().size() - 1);
                 note(f("AC9 the second hit: armaments standing %d (2 = %b), ids %s; the third hit: standing %d (2 = %b), "
                                 + "ids %s (the oldest, %d, taken away = %b; base_holy_strike_maximum_number_of_animated_"
                                 + "weapons 2, T:grantedeffectstatsetsperlevel r76322)", afterSecond, afterSecond == 2,
-                        idsOf(two), zone.getCombat().countArmaments(), zone.getCombat().countArmaments() == 2, ids, oldest.getId(),
+                        idsOf(two), zone.getCombat().getHolyArmaments().countArmaments(), zone.getCombat().getHolyArmaments().countArmaments() == 2, ids, oldest.getId(),
                         !oldest.isActive()));
                 // The newest is followed from its summon to its end.
                 followed = newest;
@@ -1252,7 +1252,7 @@ public final class Spec103TemplarPlayable {
         // kill's experience and flask charges are the player's, given once.
         private void killedByArmament() {
             then(HolyArmament.FADE_OUT_UPDATES + 2, () -> {
-                zone().getCombat().removeArmaments();
+                zone().getCombat().getHolyArmaments().removeArmaments();
                 zone().getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
             });
             then(1, () -> {
@@ -1277,7 +1277,7 @@ public final class Spec103TemplarPlayable {
                 note(f("AC9 a level 1 Drowned (life set to 40) hit once by the player's Holy Strike (forced to land): life "
                                 + "%.2f -> %.2f, alive = %b, armaments standing %d; from now on only the armament hits it "
                                 + "(its hit rolls forced to land); experience %d, flask charges %.2f", before,
-                        victim.getLife(), !victim.isDead(), zone.getCombat().countArmaments(), experienceBefore, chargesBefore));
+                        victim.getLife(), !victim.isDead(), zone.getCombat().getHolyArmaments().countArmaments(), experienceBefore, chargesBefore));
             });
             // Checked a second after the death, so a second reward would show.
             thenWhen(() -> victim.isDead(), SECOND, () -> {
@@ -1297,14 +1297,14 @@ public final class Spec103TemplarPlayable {
                                 && zone.getCombat().getLog().getStrikeRolls() == playerRollsBefore, gained, expected, gained == expected,
                         charges, FlaskCharges.forKill(victim), flaskCount(), FlaskCharges.forKill(victim) * flaskCount(),
                         Math.abs(charges - FlaskCharges.forKill(victim) * flaskCount()) < 1e-6,
-                        zone.getCombat().getArmamentTarget() == null || zone.getCombat().getArmamentTarget().isDead() ? "none living" : "a monster"));
+                        zone.getCombat().getHolyArmaments().getArmamentTarget() == null || zone.getCombat().getHolyArmaments().getArmamentTarget().isDead() ? "none living" : "a monster"));
             });
         }
 
         // AC10: Hallowing Flame played on level 1 Drowned.
         private void flame() {
             then(HolyArmament.FADE_OUT_UPDATES + 2, () -> {
-                zone().getCombat().removeArmaments();
+                zone().getCombat().getHolyArmaments().removeArmaments();
                 zone().getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
             });
@@ -1327,7 +1327,7 @@ public final class Spec103TemplarPlayable {
                         hit.rolled().physical(), hit.rolled().lightning(), hit.rolled().fire(), zone.getCombat().getLog().getLastHallowExtraFire(),
                         zone.getCombat().getLog().getLastHallowExtraFire() == 0 && hit.rolled().fire() == 0, flamed.hasHallowingFlame(),
                         flamed.getHallowingFlameSecondsLeft(), Math.abs(flamed.getHallowingFlameSecondsLeft() - 6) <= 0.2,
-                        zone.getCombat().countArmaments()));
+                        zone.getCombat().getHolyArmaments().countArmaments()));
             });
             then(1, () -> {
                 FrameCapture.request("g12_hallowing_flame");
@@ -1356,7 +1356,7 @@ public final class Spec103TemplarPlayable {
             // Run 2: the player inflicts it, then her own next hit (Holy Strike without the support) uses it up.
             then(SECOND / 2, () -> {
                 ZoneScene zone = zone();
-                zone.getCombat().removeArmaments();
+                zone.getCombat().getHolyArmaments().removeArmaments();
                 Monster second = standing(PlayerCombat.ATTACK_REACH - 40, 3303, 1, 90);
                 second.setMaximumLife(100000);
                 second.refillLife();
@@ -1404,15 +1404,15 @@ public final class Spec103TemplarPlayable {
                 clean.refillLife();
                 zone.getCombat().forceAttackRolls(true);
                 zone.getCombat().strikeUseOnce(fourth, hallowedHoly(true), HOLY_TAGS);
-                HolyArmament armament = zone.getCombat().getArmaments().get(zone.getCombat().getArmaments().size() - 1);
-                Damage hit = zone.getCombat().armamentHitOnce(armament, clean);
+                HolyArmament armament = zone.getCombat().getHolyArmaments().getArmaments().get(zone.getCombat().getHolyArmaments().getArmaments().size() - 1);
+                Damage hit = zone.getCombat().getHolyArmaments().armamentHitOnce(armament, clean);
                 zone.getCombat().forceAttackRolls(null);
                 note(f("AC10 an armament summoned by a Hallow-supported Holy Strike (its numbers' flame %d ms) hits a "
                                 + "Drowned only it has hit: hit %s, that Drowned's flame = %b (an armament's hit does not "
                                 + "inflict it: the support \"does not modify skills used by minions\", T:grantedeffects "
                                 + "r13080)", armament.getStats().hallowingFlameMillis, hit == null ? "missed" : f("%.3f",
                                 hit.physical() + hit.lightning()), clean.hasHallowingFlame()));
-                zone.getCombat().removeArmaments();
+                zone.getCombat().getHolyArmaments().removeArmaments();
             });
             // Its end by itself: inflicted, then checked at 5.8 s and 6.3 s.
             then(348, () -> {
@@ -1443,15 +1443,15 @@ public final class Spec103TemplarPlayable {
             });
             then(2, () -> {
                 oldZone = zone();
-                note("AC9 before the zone change: armaments standing " + oldZone.getCombat().countArmaments() + " in "
+                note("AC9 before the zone change: armaments standing " + oldZone.getCombat().getHolyArmaments().countArmaments() + " in "
                         + oldZone.getInstance().getArea().getName());
                 game.travelTo("1_1_town");
             });
             thenWhen(() -> game.getCurrentZone() != null && game.getCurrentZone() != oldZone
                     && "1_1_town".equals(game.getCurrentAreaId()), 2, () -> note(f("AC9 after the zone change to %s: the "
                             + "Strand's armaments standing %d, still drawn %d (count 0 = %b); the new zone's %d",
-                    zone().getInstance().getArea().getName(), oldZone.getCombat().countArmaments(), oldZone.getCombat().getArmaments().size(),
-                    oldZone.getCombat().countArmaments() == 0 && oldZone.getCombat().getArmaments().isEmpty(), zone().getCombat().countArmaments())));
+                    zone().getInstance().getArea().getName(), oldZone.getCombat().getHolyArmaments().countArmaments(), oldZone.getCombat().getHolyArmaments().getArmaments().size(),
+                    oldZone.getCombat().getHolyArmaments().countArmaments() == 0 && oldZone.getCombat().getHolyArmaments().getArmaments().isEmpty(), zone().getCombat().getHolyArmaments().countArmaments())));
         }
 
         private double flaskCharges() {
@@ -1527,8 +1527,8 @@ public final class Spec103TemplarPlayable {
                 }
                 note("AC15 setup: the Driftwood Sceptre with Holy Strike and Hallow Support (\""
                         + skillOf(GemType.HOLY_STRIKE).describeSupports() + "\"), five standing Drowned (life 100 000) at "
-                        + distances + " px; armaments standing " + zone.getCombat().countArmaments() + " (two = "
-                        + (zone.getCombat().countArmaments() == 2) + "); the key held, the aim on the next Drowned every " + EVERY
+                        + distances + " px; armaments standing " + zone.getCombat().getHolyArmaments().countArmaments() + " (two = "
+                        + (zone.getCombat().getHolyArmaments().countArmaments() == 2) + "); the key held, the aim on the next Drowned every " + EVERY
                         + " updates, mana filled each time. Sheets in memory before = " + sheetsBefore
                         + ", the Templar's five loaded = " + templarSheetsBefore);
             });

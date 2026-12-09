@@ -383,9 +383,9 @@ public final class ZoneInput {
         // A charge or a jump moves the player by itself; the mouse is read again once it is over.
         if (zone.player.isDashing()) {
             if (zone.player.getDash().isJump()) {
-                zone.combat.updateLeap();
+                zone.combat.getMovement().updateLeap();
             } else {
-                zone.combat.updateCharge();
+                zone.combat.getMovement().updateCharge();
             }
             return;
         }

@@ -1,5 +1,6 @@
 package scenarios;
 
+import Exile.combat.MovementSkills;
 import Exile.actors.CharacterClass;
 import Exile.actors.Creature;
 import Exile.combat.Dash;
@@ -141,7 +142,7 @@ public final class Spec058LeapSlam {
                     GemType.LEAP_EXTRA_ATTACK_TIME_MILLIS, GemType.LEAP_RADIUS_UNITS,
                     GemType.LEAP_RADIUS_UNITS * Player.PIXELS_PER_UNIT, Player.PIXELS_PER_UNIT, GemType.LEAP_RADIUS,
                     GemType.LEAP_SHORTEST, GemType.LEAP_LONGEST, GemType.LEAP_LONGEST_UNITS, GemType.LEAP_MILLIS,
-                    PlayerCombat.LEAP_UPDATES, GemType.LEAP_ARC, GemType.LEAP_KNOCKBACK_PAST, GemType.LEAP_PUSH_OUT,
+                    MovementSkills.LEAP_UPDATES, GemType.LEAP_ARC, GemType.LEAP_KNOCKBACK_PAST, GemType.LEAP_PUSH_OUT,
                     GemType.LEAP_LANDING_BACK));
             note("AC1 the spec reads BaseMultiplier 3640 as 364% (x3.64); the code reads every attack's value as Ground "
                     + "Slam's (100% + 3640 / 100 = 136.4%), which is what poedb.tw/us/Leap_Slam shows for level 1 "
@@ -226,7 +227,7 @@ public final class Spec058LeapSlam {
             }
             double lostStanding = before - who.getLife();
             who.respawn(0, 0);
-            who.startDash(Dash.jump(0, 0, 400, 0, 400, PlayerCombat.LEAP_UPDATES, GemType.LEAP_ARC));
+            who.startDash(Dash.jump(0, 0, 400, 0, 400, MovementSkills.LEAP_UPDATES, GemType.LEAP_ARC));
             before = who.getLife();
             for (int i = 0; i < 10; i++) {
                 drowned.landBlow(who, -30, 0, 30);
@@ -278,7 +279,7 @@ public final class Spec058LeapSlam {
                     !poor.isDashing() && poor.getFeetX() == 0 && poor.getFeetY() == 0));
             Item airGem = ItemGenerator.gem(GemType.LEAP_SLAM);
             Player flying = leapPlayer(airGem, new Item(ItemBase.DRIFTWOOD_CLUB), null, 10);
-            flying.startDash(Dash.jump(0, 0, 400, 0, 400, PlayerCombat.LEAP_UPDATES, GemType.LEAP_ARC));
+            flying.startDash(Dash.jump(0, 0, 400, 0, 400, MovementSkills.LEAP_UPDATES, GemType.LEAP_ARC));
             mana = flying.getMana();
             Player.SkillUse again = use(flying, airGem);
             note(String.format(java.util.Locale.ROOT, "AC5 a use while already in the air (in the air = %b, can act = "
@@ -584,7 +585,7 @@ public final class Spec058LeapSlam {
                 game.getMouse().setLeftPressed(false);
                 clickReleaseAt = -1;
             }
-            PlayerCombat.Leap now = zone.getCombat().getLeap();
+            PlayerCombat.Leap now = zone.getCombat().getMovement().getLeap();
             boolean started = now != null && now != seen;
             if (started) {
                 seen = now;
@@ -633,13 +634,13 @@ public final class Spec058LeapSlam {
                 // Off the monsters, so no name plate covers the shots (the jump's way is set).
                 placeMouse(MOUSE_AWAY);
             }
-            if (watched != null && !airShot && !watched.isFinished() && watched.getDash().getUpdates() == PlayerCombat.LEAP_UPDATES / 2) {
+            if (watched != null && !airShot && !watched.isFinished() && watched.getDash().getUpdates() == MovementSkills.LEAP_UPDATES / 2) {
                 airShot = true;
                 FrameCapture.request("leap_slam_use_air");
                 note(String.format(java.util.Locale.ROOT, "AC7 leap_slam_use_air: %.1f px of %.1f (%d of %d updates), feet "
                                 + "at (%.1f, %.1f), picture lifted %.1f px (state %s, drawn over the ground: depth %d vs "
                                 + "feet %.0f), the Drowned below unhurt: %s", watched.getDash().getTravelled(),
-                        watched.getDash().getLength(), watched.getDash().getUpdates(), PlayerCombat.LEAP_UPDATES,
+                        watched.getDash().getLength(), watched.getDash().getUpdates(), MovementSkills.LEAP_UPDATES,
                         player.getFeetX(), player.getFeetY(), player.getLift(), player.getState(), player.getDepth(),
                         player.getFeetY(), lineLives()));
             }
@@ -797,7 +798,7 @@ public final class Spec058LeapSlam {
             int updates = watched.getDash().getUpdates();
             if (!watched.isFinished() && updates == 8 && clickReleaseAt < 0) {
                 // A click on the ground 200 px to the side: it would walk the player there.
-                clicksBefore = zone.getCombat().getClicksDuringCharge();
+                clicksBefore = zone.getCombat().getMovement().getClicksDuringCharge();
                 double x = player.getFeetX() - Math.sin(turn) * 200;
                 double y = player.getFeetY() + Math.cos(turn) * 200;
                 placeMouse(new java.awt.Point(zone.getCamera().toScreenX(x), zone.getCamera().toScreenY(y)));
@@ -810,10 +811,10 @@ public final class Spec058LeapSlam {
                 manaBeforeKey = player.getMana();
                 press(heavyKey);
             }
-            if (!watched.isFinished() && updates == PlayerCombat.LEAP_UPDATES / 2) {
+            if (!watched.isFinished() && updates == MovementSkills.LEAP_UPDATES / 2) {
                 middleState = player.getState();
             }
-            if (!watched.isFinished() && updates > 11 && updates < PlayerCombat.LEAP_UPDATES) {
+            if (!watched.isFinished() && updates > 11 && updates < MovementSkills.LEAP_UPDATES) {
                 keyDuringJump |= player.getState() == Creature.State.ATTACK || player.getMana() < manaBeforeKey - 1;
             }
             if (endedAt >= 0 && tick == endedAt + 20) {
@@ -836,10 +837,10 @@ public final class Spec058LeapSlam {
                                 + "(update 8 of it): clicks taken by the jump %d, the player 20 updates after the end %.2f px "
                                 + "from the end point, walking = %b; Heavy Strike's key pressed at update 11: swing or mana "
                                 + "spent during the jump = %b (attacking before %d): input ignored = %b",
-                        zone.getCombat().getClicksDuringCharge() - clicksBefore,
+                        zone.getCombat().getMovement().getClicksDuringCharge() - clicksBefore,
                         Math.hypot(player.getFeetX() - watched.getEndX(), player.getFeetY() - watched.getEndY()),
                         player.getState() == Creature.State.WALK, keyDuringJump, swingsBefore,
-                        zone.getCombat().getClicksDuringCharge() > clicksBefore && stayed && !keyDuringJump));
+                        zone.getCombat().getMovement().getClicksDuringCharge() > clicksBefore && stayed && !keyDuringJump));
                 nextPhase(3);
             }
         }

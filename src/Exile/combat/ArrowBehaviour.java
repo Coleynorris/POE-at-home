@@ -11,7 +11,7 @@ final class ArrowBehaviour implements SkillBehaviour {
     @Override
     public void release(PlayerCombat combat, Skill skill, SkillStats stats, double angle) {
         ZoneScene zone = combat.zone;
-        double spread = Math.toRadians(PlayerCombat.PROJECTILE_SPREAD_DEGREES);
+        double spread = Math.toRadians(ProjectileBehaviour.PROJECTILE_SPREAD_DEGREES);
         double lift = zone.player.getBowReleaseLift();
         zone.effects.addMuzzleFlash(zone.player.getFeetX() + Math.cos(angle) * Player.bowReleaseForward(),
                 zone.player.getFeetY() + Math.sin(angle) * Player.bowReleaseForward(), lift, angle);

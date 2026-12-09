@@ -217,14 +217,14 @@ public final class Spec107PrismaticBurstEffects {
 
         // AC5, AC7: one throw at the Drowned with the burst forced to `element`; its shots and lit pixels (watch).
         private void elementRun(PrismaticBurst.Element element) {
-            thenWhen(() -> zone().getCombat().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
+            thenWhen(() -> zone().getCombat().getThrown().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
                     && zone().getEffects().getBurstPlays().isEmpty(), 3, () -> aimAlong(angle, 600));
             then(1, () -> {
                 ZoneScene zone = zone();
                 PrismaticBurstArt.setShown(true);
-                zone.getCombat().forceBurstElement(element);
+                zone.getCombat().getThrown().forceBurstElement(element);
                 zone.getCombat().forceAttackRolls(true);
-                zone.getCombat().readyPrismaticBurst();
+                zone.getCombat().getThrown().readyPrismaticBurst();
                 zone.getCombat().seedSkillEffects(SEED);
                 zone.getCombat().seedDamageRandom(SEED);
                 target.refillLife();
@@ -240,12 +240,12 @@ public final class Spec107PrismaticBurstEffects {
                 pressKey(game, throwKey(), true);
             });
             then(6, () -> pressKey(game, throwKey(), false));
-            thenWhen(() -> hitTick >= 0 && ticks - hitTick > limit && zone().getCombat().getThrownWeapons().isEmpty(), 1, () -> {
+            thenWhen(() -> hitTick >= 0 && ticks - hitTick > limit && zone().getCombat().getThrown().getThrownWeapons().isEmpty(), 1, () -> {
                 note(f("run %s: bursts triggered by the throw %d (its way back came inside the cooldown: held back)",
                         running.getWord(), zone().getCombat().getLog().getBurstsTriggered() - burstsSeen));
                 running = null;
                 zone().getCombat().forceAttackRolls(null);
-                zone().getCombat().forceBurstElement(null);
+                zone().getCombat().getThrown().forceBurstElement(null);
             });
         }
 
@@ -309,7 +309,7 @@ public final class Spec107PrismaticBurstEffects {
             StringBuilder text = new StringBuilder();
             double[] first = new double[1];
             int[] mark = new int[2];
-            thenWhen(() -> zone().getCombat().getThrownWeapons().isEmpty() && zone().getEffects().getBurstPlays().isEmpty(), 1, () -> {
+            thenWhen(() -> zone().getCombat().getThrown().getThrownWeapons().isEmpty() && zone().getEffects().getBurstPlays().isEmpty(), 1, () -> {
                 ZoneScene zone = zone();
                 PrismaticBurstArt.setShown(on);
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
@@ -319,7 +319,7 @@ public final class Spec107PrismaticBurstEffects {
                 zone.getCombat().seedSkillEffects(SEED);
                 zone.getCombat().seedDamageRandom(SEED);
                 zone.getCombat().forceAttackRolls(true);
-                zone.getCombat().readyPrismaticBurst();
+                zone.getCombat().getThrown().readyPrismaticBurst();
                 player().setManaForTesting(player().getMaximumMana() / 2);
                 note(f("run effect %s: two standing Drowned 200 px away (seeds 4701, 4702; %.0f px apart), the element "
                                 + "chosen by her attributes, seeds %d, attack rolls forced to hit; hits through the thrown "
@@ -332,10 +332,10 @@ public final class Spec107PrismaticBurstEffects {
                 mark[0] = effects.getBurstPlaysStarted();
                 mark[1] = zone.getCombat().getLog().getBurstsTriggered();
                 double before = player().getMana();
-                zone.getCombat().throwHitOnce(pair[0], socketedThrow());
+                zone.getCombat().getThrown().throwHitOnce(pair[0], socketedThrow());
                 double after = player().getMana();
                 PlayerCombat.Burst burst = zone.getCombat().getLog().getLastBurst();
-                first[0] = zone.getCombat().getLastBurstMillis();
+                first[0] = zone.getCombat().getThrown().getLastBurstMillis();
                 text.append(f("first hit: bursts %d, element %s, rolled %s, life lost %s, monsters hit %d; mana %.3f -> "
                                 + "%.3f (no cost = %b)", zone.getCombat().getLog().getBurstsTriggered() - mark[1], burst.element().getWord(),
                         burst.rolled(), burst.lifeLost(), burst.hit().size(), before, after, before == after));
@@ -358,7 +358,7 @@ public final class Spec107PrismaticBurstEffects {
                 ZoneScene zone = zone();
                 int before = zone.getCombat().getLog().getBurstsTriggered();
                 double millis = zone.getCombat().getZoneMillis() - first[0];
-                zone.getCombat().throwHitOnce(pair[0], socketedThrow());
+                zone.getCombat().getThrown().throwHitOnce(pair[0], socketedThrow());
                 text.append(f("; a hit %.0f ms after the burst: bursts %d (none = %b)", millis,
                         zone.getCombat().getLog().getBurstsTriggered() - before, zone.getCombat().getLog().getBurstsTriggered() == before));
             });
@@ -368,7 +368,7 @@ public final class Spec107PrismaticBurstEffects {
                 int before = zone.getCombat().getLog().getBurstsTriggered();
                 int plays = effects.getBurstPlaysStarted();
                 double millis = zone.getCombat().getZoneMillis() - first[0];
-                zone.getCombat().throwHitOnce(pair[1], socketedThrow());
+                zone.getCombat().getThrown().throwHitOnce(pair[1], socketedThrow());
                 PlayerCombat.Burst burst = zone.getCombat().getLog().getLastBurst();
                 text.append(f("; a hit on the second Drowned %.0f ms after the first burst: bursts %d (one = %b), element "
                                 + "%s, rolled %s", millis, zone.getCombat().getLog().getBurstsTriggered() - before,
@@ -391,10 +391,10 @@ public final class Spec107PrismaticBurstEffects {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
                 zone.getCombat().forceAttackRolls(false);
-                zone.getCombat().readyPrismaticBurst();
+                zone.getCombat().getThrown().readyPrismaticBurst();
                 int before = zone.getCombat().getLog().getBurstsTriggered();
                 int plays = effects.getBurstPlaysStarted();
-                Damage missed = zone.getCombat().throwHitOnce(pair[0], socketedThrow());
+                Damage missed = zone.getCombat().getThrown().throwHitOnce(pair[0], socketedThrow());
                 zone.getCombat().forceAttackRolls(null);
                 text.append(f("; a missed hit (rolls forced to miss): hit %s, bursts %d", missed,
                         zone.getCombat().getLog().getBurstsTriggered() - before));
@@ -678,7 +678,7 @@ public final class Spec107PrismaticBurstEffects {
                     drowned.refillLife();
                     pack.add(drowned);
                 }
-                zone.getCombat().resetThrowAndBurstLogs();
+                zone.getCombat().getThrown().resetThrowAndBurstLogs();
                 burstsBefore = zone.getCombat().getLog().getBurstsTriggered();
                 playsBefore = zone.getEffects().getBurstPlaysStarted();
                 bound = particleBound();

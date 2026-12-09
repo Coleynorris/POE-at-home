@@ -1,7 +1,6 @@
 package Exile.combat;
 
 import Exile.actors.Creature;
-import Exile.items.EquipmentSlot;
 import Exile.actors.Experience;
 import Exile.GameRandom;
 import Exile.items.GroundItem;
@@ -9,14 +8,11 @@ import Exile.actors.Hillock;
 import Exile.items.Item;
 import Exile.actors.Monster;
 import Exile.items.MonsterDrops;
-import Exile.effects.ParticlePlayer;
 import Exile.actors.Player;
 import Exile.effects.SkillEffects;
 import Exile.audio.SoundEffects;
 import Exile.world.ZoneExits;
-import Exile.world.ZoneInput;
 import Exile.world.ZoneScene;
-import Engine.Cooldown;
 import Engine.Facing;
 import java.awt.*;
 import java.util.List;
@@ -29,6 +25,10 @@ public final class PlayerCombat {
     final ZoneScene zone;
     // What happened in the fights (counters, last results): written here, read by the scenarios.
     final CombatLog log = new CombatLog();
+    // The skills that move the player (charge, leap), Holy Strike's armaments, and the thrown weapons.
+    final MovementSkills movement = new MovementSkills(this);
+    final HolyArmaments armamentsOf = new HolyArmaments(this);
+    final ThrownWeapons thrown = new ThrownWeapons(this);
 
     public PlayerCombat(ZoneScene zone) {
         this.zone = zone;
@@ -48,26 +48,11 @@ public final class PlayerCombat {
     public static final double HIT_MOMENT = 0.5;
     // Fraction of a spell's animation at which it is released.
     static final double CAST_MOMENT = 0.55;
-    public static final double PROJECTILE_SPREAD_DEGREES = 12;
     // Ground Slam: a wedge in front of the player, this long at gem level 1 (the project's
     // value: the game's base radius is not in its tables); each level's extra radius
     // (active_skill_base_radius_+) adds Player.PIXELS_PER_UNIT per unit.
     public static final double SLAM_RADIUS = 230;
     public static final double SLAM_HALF_ANGLE_DEGREES = 40;
-    // Shield Charge: a monster whose feet are this close to the player's is touched by the charge
-    // (the distance the player keeps from monsters when walking: their bodies meet there). A monster
-    // pushed aside moves at least CHARGE_PUSH_LEAST px (else it is not pushed: it stops the charge);
-    // its way is checked every CHARGE_PUSH_CHECK px, so it never crosses rock.
-    static final double CHARGE_CONTACT = ZoneInput.MONSTER_SPACING;
-    static final double CHARGE_PUSH_LEAST = 24;
-    static final double CHARGE_PUSH_CHECK = 6;
-    // A monster's feet need this much room from a wall (Monster's body radius).
-    static final double MONSTER_RADIUS = 12;
-    // The way a charge would take is checked for rock every this many px.
-    static final double CHARGE_WAY_CHECK = 4;
-    // Leap Slam's jump in updates (GemType.LEAP_MILLIS at 60 updates a second), and the shadow left
-    // on the ground under the player meanwhile.
-    public static final int LEAP_UPDATES = (int) Math.round(GemType.LEAP_MILLIS * 60 / 1000.0);
     // Drops spread this far around a monster's feet when it drops more than one item.
     static final double DROP_SPREAD = 50;
     // A guarded hit's two numbers over the player (the project's colours): the absorbed part
@@ -121,33 +106,17 @@ public final class PlayerCombat {
     // a test hook), the uses refused for a way too short (with this line), and the clicks on the
     // world made during a charge (they do nothing).
     public static final String CHARGE_TOO_SHORT = "Too close to charge";
-    Skill chargeSkill;
-    SkillStats chargeStats;
-    // A side to push a monster standing right on the charge's line to (it changes each time).
-    int pushSide = 1;
     // Leap Slam: the skill and numbers of the jump going on, its report (also the last one's, a test
     // hook), and the uses refused for want of open ground to land on (with this line).
     public static final String NO_LANDING = "No room to land there";
-    Skill leapSkill;
-    SkillStats leapStats;
     Leap leap;
-    Charge charge;
-    // The jump's takeoff effect, ended by its landing (SkillEffects.addLeapSlam); the look only.
-    ParticlePlayer.Play leapTakeoff;
-    // The charge's dash effect, moved with the feet and stopped when the charge ends; the look only.
-    ParticlePlayer.Play chargeDashPlay;
+    MovementSkills.Charge charge;
     // Test hooks (see forceBleedRolls, getLastStruck, hitOnce).
     Boolean forcedBleedRoll;
     Boolean forcedPoisonRoll;
     // The same for the ignite roll (forceIgniteRolls); whether the last hit's roll ignited, and whether that
     // ignite took (a weaker one than the burning ignite is ignored).
     Boolean forcedIgniteRoll;
-    // Prismatic Burst Support (spec 104): when its spell was last triggered (zone time, ms; it waits out its cooldown
-    // after that; its look is the game's effect, SkillEffects.addPrismaticBurst), and test hooks: the bursts triggered
-    // and those its cooldown held back, the most burst plays at once, the last burst, and a forced element (null:
-    // chosen at random by the attributes).
-    double lastBurstMillis = Double.NEGATIVE_INFINITY;
-    PrismaticBurst.Element forcedBurstElement;
     public static final String NOT_ENOUGH_LIFE = "Not enough life";
     // An aura (Vitality): the skill bar slot whose key switched it and is still held (-1: none): a
     // held key does not switch it again (T:activeskills r241 InstantNoRepeatWhenHeld); the switches
@@ -512,7 +481,7 @@ public final class PlayerCombat {
             // no open ground to land on (on the line, toward the start) is refused the same way.
             double[] landing = null;
             if (skill.getType().isJump()) {
-                landing = leapLanding();
+                landing = movement.leapLanding();
                 if (landing == null) {
                     log.leapsRefused++;
                     zone.closedLine = NO_LANDING;
@@ -520,7 +489,7 @@ public final class PlayerCombat {
                     continue;
                 }
             } else if (skill.getType().isMovement()) {
-                chargeLength = chargeLength();
+                chargeLength = movement.chargeLength();
                 if (chargeLength <= 0) {
                     log.chargesRefusedShort++;
                     zone.closedLine = CHARGE_TOO_SHORT;
@@ -580,12 +549,12 @@ public final class PlayerCombat {
             aim();
             if (stats.leap) {
                 // No wind-up either: the jump starts in this update (updateMovement).
-                startLeap(skill, stats, landing);
+                movement.startLeap(skill, stats, landing);
                 return;
             }
             if (stats.charge) {
                 // No wind-up: the run starts in this update (updateMovement) and plays the run pose.
-                startCharge(skill, stats, chargeLength);
+                movement.startCharge(skill, stats, chargeLength);
                 return;
             }
             if (spot != null) {
@@ -620,448 +589,6 @@ public final class PlayerCombat {
         SkillBehaviours.of(skill, stats).release(this, skill, stats, Math.atan2(zone.aimY, zone.aimX));
     }
 
-    // How long a charge used now would be: the cursor's distance, at most the maximum distance; 0 when
-    // its open way (before rock, deep water or a standing object) is shorter than CHARGE_SHORTEST.
-    double chargeLength() {
-        double toX = zone.camera.toWorldX(zone.mouse.getX());
-        double toY = zone.camera.toWorldY(zone.mouse.getY());
-        double length = Math.min(Math.hypot(toX - zone.player.getFeetX(), toY - zone.player.getFeetY()),
-                GemType.CHARGE_MAXIMUM_DISTANCE);
-        double open = Dash.openLength(zone.ground, zone.player.getFeetX(), zone.player.getFeetY(), toX, toY, length, ZoneScene.BODY_RADIUS,
-                CHARGE_WAY_CHECK);
-        return length < GemType.CHARGE_SHORTEST || open < GemType.CHARGE_SHORTEST ? 0 : length;
-    }
-
-    // Shield Charge: the player runs toward the cursor at the movement speed raised by the gem's
-    // bonus (90% at level 1). Mana was spent by the use; no cooldown.
-    void startCharge(Skill skill, SkillStats stats, double length) {
-        double toX = zone.camera.toWorldX(zone.mouse.getX());
-        double toY = zone.camera.toWorldY(zone.mouse.getY());
-        double speed = zone.player.getSpeed() * (1 + stats.chargeSpeedBonus / 100);
-        Dash dash = new Dash(zone.player.getFeetX(), zone.player.getFeetY(), toX, toY, length, speed);
-        // The game's charge effect (shield_charge_003) at the player's feet as the run starts (spec 091); the look
-        // only.
-        chargeDashPlay = zone.effects.addChargeDash(zone.player.getFeetX(), zone.player.getFeetY(), Math.atan2(dash.getDirectionY(),
-                dash.getDirectionX()));
-        zone.player.startDash(dash);
-        chargeSkill = skill;
-        chargeStats = stats;
-        charge = new Charge(dash, toX, toY);
-        zone.hasTarget = false;
-        zone.route = null;
-        zone.attackTarget = null;
-        zone.pickingUp = null;
-        // The table's attack time is not used by the charge (spec 056): only written down.
-        System.out.println(String.format(java.util.Locale.ROOT, "Skill: %s charge of %.0f px at %.2f px per update "
-                        + "(attack time %d ms in the table, not used)", skill.getType().getDisplayName(), length, speed,
-                GemType.CHARGE_ATTACK_TIME_MILLIS));
-    }
-
-    // One update of the charge going on: each living monster the body would touch at the next point
-    // is pushed aside and takes the charge's hit (once per monster per charge); a unique monster,
-    // or one with no room to be pushed to, stops the charge there. A stun (or death) ends it with
-    // nothing more. Clicks and skill keys do nothing meanwhile (Player.canAct, updateKeys).
-    public void updateCharge() {
-        Dash dash = zone.player.getDash();
-        zone.hasTarget = false;
-        zone.route = null;
-        zone.attackTarget = null;
-        zone.pickingUp = null;
-        Creature.State state = zone.player.getState();
-        if (state != Creature.State.WALK && state != Creature.State.IDLE) {
-            dash.stop(Dash.End.INTERRUPTED);
-            finishCharge(false);
-            return;
-        }
-        Dash.Step step = dash.next(zone.player, zone.ground, ZoneScene.BODY_RADIUS);
-        double travelledThere = dash.getTravelled() + Math.hypot(step.x() - zone.player.getFeetX(), step.y() - zone.player.getFeetY());
-        for (Monster monster : zone.instance.getMonsters()) {
-            if (monster.isDead() || charge.wasHit(monster)
-                    || Math.hypot(monster.getFeetX() - step.x(), monster.getFeetY() - step.y()) >= CHARGE_CONTACT) {
-                continue;
-            }
-            double[] from = {monster.getFeetX(), monster.getFeetY()};
-            if (monster.isUnique() || !pushAside(monster, dash, step)) {
-                charge.blockedBy = monster;
-                dash.stop(Dash.End.BLOCKED);
-                break;
-            }
-            chargeHit(monster, travelledThere, from, false);
-        }
-        if (!dash.isOver()) {
-            dash.take(zone.player, step);
-            charge.runUpdates += zone.player.getState() == Creature.State.WALK ? 1 : 0;
-            // The dash part's emitters follow the feet.
-            if (chargeDashPlay != null) {
-                chargeDashPlay.moveTo(zone.player.getFeetX(), zone.player.getFeetY());
-            }
-        }
-        if (dash.isOver()) {
-            finishCharge(true);
-        }
-    }
-
-    // Moves a monster off the charge's line, to the side it stands on (a monster right on the line:
-    // each side in turn): CHARGE_PUSH px, or less down to CHARGE_PUSH_LEAST where rock is closer, the
-    // other side when that side has no room. False when neither side has room.
-    boolean pushAside(Monster monster, Dash dash, Dash.Step step) {
-        double sideX = -dash.getDirectionY();
-        double sideY = dash.getDirectionX();
-        double offset = (monster.getFeetX() - step.x()) * sideX + (monster.getFeetY() - step.y()) * sideY;
-        int first = offset > 1e-6 ? 1 : offset < -1e-6 ? -1 : (pushSide = -pushSide);
-        for (int side : new int[]{first, -first}) {
-            for (double amount = GemType.CHARGE_PUSH; amount >= CHARGE_PUSH_LEAST - 1e-9; amount -= CHARGE_PUSH_CHECK) {
-                if (isClearWay(monster.getFeetX(), monster.getFeetY(), sideX * side, sideY * side, amount)) {
-                    monster.placeAt(monster.getFeetX() + sideX * side * amount, monster.getFeetY() + sideY * side * amount);
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    // True if a monster can stand at every point of the way from (x, y), `length` px along (dx, dy).
-    boolean isClearWay(double x, double y, double dx, double dy, double length) {
-        for (double along = CHARGE_PUSH_CHECK; along < length + CHARGE_PUSH_CHECK; along += CHARGE_PUSH_CHECK) {
-            double at = Math.min(along, length);
-            if (!zone.ground.canStandAt(x + dx * at, y + dy * at, MONSTER_RADIUS)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // One hit of the charge on a monster: the shield's damage times the distance bonus, and the
-    // monster's stun threshold lowered by the distance share (GemType.chargeDamageMultiplier,
-    // chargeStunReduction), through the usual hit path (the attack roll, the stun roll, bleeding).
-    void chargeHit(Monster monster, double travelled, double[] from, boolean slam) {
-        SkillStats hitStats = chargeStats.withDamageTimes(GemType.chargeDamageMultiplier(travelled));
-        hitStats.stunThresholdReduction = GemType.chargeStunReduction(travelled);
-        Damage hit = null;
-        if (hits(monster, chargeSkill.getTags())) {
-            hit = hitStats.rollHit(zone.damageRandom);
-            hitMonster(monster, hit, hitStats);
-        }
-        ChargeHit record = new ChargeHit(monster, travelled, GemType.chargeDamageMultiplier(travelled),
-                hitStats.stunThresholdReduction, hit, from[0], from[1], monster.getFeetX(), monster.getFeetY(), slam);
-        (slam ? charge.slamHits : charge.hits).add(record);
-    }
-
-    // The charge is over: at its end (its length run, rock reached, or a monster too big to push) a
-    // slam hits every living monster within CHARGE_SLAM_RADIUS of the player once, with the whole
-    // distance's bonus; a stun ends it with no slam. The player stands in place, facing the same way.
-    void finishCharge(boolean slam) {
-        Dash dash = zone.player.getDash();
-        zone.player.endDash();
-        charge.endX = zone.player.getFeetX();
-        charge.endY = zone.player.getFeetY();
-        double radius = GemType.CHARGE_SLAM_RADIUS * Math.sqrt(chargeStats.areaMultiplier);
-        // The dash part stops emitting; with the slam, the file's end part plays here (or the old flash when the
-        // effect is off).
-        zone.effects.addChargeEnd(zone.player.getFeetX(), zone.player.getFeetY(), radius, Math.atan2(dash.getDirectionY(),
-                dash.getDirectionX()), slam, chargeDashPlay);
-        chargeDashPlay = null;
-        if (slam) {
-            for (Monster monster : zone.instance.getMonsters()) {
-                if (!monster.isDead() && Math.hypot(monster.getFeetX() - zone.player.getFeetX(),
-                        monster.getFeetY() - zone.player.getFeetY()) <= radius) {
-                    chargeHit(monster, dash.getTravelled(), new double[]{monster.getFeetX(), monster.getFeetY()}, true);
-                }
-            }
-        }
-        if (zone.player.getState() == Creature.State.WALK) {
-            zone.player.stop();
-        }
-        charge.finished = true;
-        chargeSkill = null;
-        chargeStats = null;
-        System.out.println(String.format(java.util.Locale.ROOT, "Skill: charge over (%s) after %.1f px in %d updates; "
-                + "%d pushed and hit, %d hit by the slam", dash.getEnd(), dash.getTravelled(), dash.getUpdates(),
-                charge.hits.size(), charge.slamHits.size()));
-    }
-
-    // Test hooks: the charge going on or the last one, the uses refused for a way too short, and
-    // the clicks on the world made during a charge.
-    public Charge getCharge() {
-        return charge;
-    }
-
-    public int getClicksDuringCharge() {
-        return zone.getInput().clicksDuringCharge;
-    }
-
-    // One hit of a charge: the monster, how far the charge had gone, the damage multiplier and the
-    // stun threshold reduction (%) of that distance, the hit (null: the attack missed), where the
-    // monster stood before and after its push (the same for the slam's hits).
-    public record ChargeHit(Monster monster, double travelled, double multiplier, double stunReduction, Damage hit,
-                            double fromX, double fromY, double toX, double toY, boolean slam) {
-    }
-
-    // What one charge did: its run (Dash), the cursor point it went for, the monsters pushed and hit
-    // on the way, the ones hit by the end slam, the monster that stopped it (or null), the updates
-    // in the run pose, and where it ended.
-    public static final class Charge {
-        private final Dash dash;
-        private final double targetX;
-        private final double targetY;
-        private final List<ChargeHit> hits = new java.util.ArrayList<>();
-        private final List<ChargeHit> slamHits = new java.util.ArrayList<>();
-        private Monster blockedBy;
-        private int runUpdates;
-        private double endX;
-        private double endY;
-        private boolean finished;
-
-        Charge(Dash dash, double targetX, double targetY) {
-            this.dash = dash;
-            this.targetX = targetX;
-            this.targetY = targetY;
-        }
-
-        boolean wasHit(Monster monster) {
-            for (ChargeHit hit : hits) {
-                if (hit.monster() == monster) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        public Dash getDash() {
-            return dash;
-        }
-
-        public double getTargetX() {
-            return targetX;
-        }
-
-        public double getTargetY() {
-            return targetY;
-        }
-
-        public List<ChargeHit> getHits() {
-            return java.util.Collections.unmodifiableList(hits);
-        }
-
-        public List<ChargeHit> getSlamHits() {
-            return java.util.Collections.unmodifiableList(slamHits);
-        }
-
-        public Monster getBlockedBy() {
-            return blockedBy;
-        }
-
-        public int getRunUpdates() {
-            return runUpdates;
-        }
-
-        public double getEndX() {
-            return endX;
-        }
-
-        public double getEndY() {
-            return endY;
-        }
-
-        public boolean isFinished() {
-            return finished;
-        }
-    }
-
-    // Where a jump used now would land: {cursor x, cursor y, wanted length, landing length}. The
-    // wanted length is the cursor's distance kept between GemType.LEAP_SHORTEST and LEAP_LONGEST; the
-    // landing length is that, or (no open ground there) the farthest open point at least
-    // LEAP_LANDING_BACK px nearer. Null when no point of the line is open ground.
-    double[] leapLanding() {
-        double toX = zone.camera.toWorldX(zone.mouse.getX());
-        double toY = zone.camera.toWorldY(zone.mouse.getY());
-        if (Math.hypot(toX - zone.player.getFeetX(), toY - zone.player.getFeetY()) < 1) {
-            // The cursor on the player's feet: the jump goes the way the player faces.
-            double angle = Math.toRadians(zone.player.getFacing().degrees());
-            toX = zone.player.getFeetX() + Math.cos(angle);
-            toY = zone.player.getFeetY() + Math.sin(angle);
-        }
-        double wanted = Math.max(GemType.LEAP_SHORTEST, Math.min(GemType.LEAP_LONGEST,
-                Math.hypot(toX - zone.player.getFeetX(), toY - zone.player.getFeetY())));
-        double landed = Dash.landingLength(zone.ground, zone.player.getFeetX(), zone.player.getFeetY(), toX, toY, wanted, ZoneScene.BODY_RADIUS,
-                GemType.LEAP_LANDING_BACK, CHARGE_WAY_CHECK);
-        return landed <= 0 ? null : new double[]{toX, toY, wanted, landed};
-    }
-
-    // Leap Slam: the player jumps toward the cursor, over monsters, totems, rock and water, to the
-    // landing point, in LEAP_UPDATES whatever the length. Mana was spent by the use; no cooldown.
-    void startLeap(Skill skill, SkillStats stats, double[] landing) {
-        Dash dash = Dash.jump(zone.player.getFeetX(), zone.player.getFeetY(), landing[0], landing[1], landing[3], LEAP_UPDATES,
-                GemType.LEAP_ARC);
-        // The game's leap effect (leapslam rig.ao) at the player's feet as the jump starts (spec 090).
-        leapTakeoff = zone.effects.addLeapTakeoff(zone.player.getFeetX(), zone.player.getFeetY(), Math.atan2(dash.getDirectionY(),
-                dash.getDirectionX()));
-        zone.player.startDash(dash);
-        leapSkill = skill;
-        leapStats = stats;
-        leap = new Leap(dash, landing[0], landing[1], landing[2], landing[3] < landing[2] - 1e-9);
-        zone.hasTarget = false;
-        zone.route = null;
-        zone.attackTarget = null;
-        zone.pickingUp = null;
-        // The table's cast time and extra weapon time are not used by the jump (spec 058): only written down.
-        System.out.println(String.format(java.util.Locale.ROOT, "Skill: %s jump of %.0f px (wanted %.0f) in %d updates "
-                        + "(cast time %d ms and +%d ms weapon attack time in the tables, not used)",
-                skill.getType().getDisplayName(), landing[3], landing[2], LEAP_UPDATES, GemType.LEAP_CAST_TIME_MILLIS,
-                GemType.LEAP_EXTRA_ATTACK_TIME_MILLIS));
-    }
-
-    // One update of the jump going on: the player moves along its line, over everything; nothing on
-    // the way stops it (only death does). Clicks and skill keys do nothing meanwhile.
-    public void updateLeap() {
-        Dash dash = zone.player.getDash();
-        zone.hasTarget = false;
-        zone.route = null;
-        zone.attackTarget = null;
-        zone.pickingUp = null;
-        if (zone.player.isDead()) {
-            dash.stop(Dash.End.INTERRUPTED);
-            zone.player.endDash();
-            leap.finished = true;
-            leapSkill = null;
-            leapStats = null;
-            return;
-        }
-        dash.take(zone.player, dash.next(zone.player, zone.ground, ZoneScene.BODY_RADIUS));
-        leap.runUpdates += zone.player.getState() == Creature.State.WALK ? 1 : 0;
-        leap.highestLift = Math.max(leap.highestLift, zone.player.getLift());
-        if (dash.getUpdates() == LEAP_UPDATES / 2) {
-            leap.middleLift = zone.player.getLift();
-        }
-        if (dash.isOver()) {
-            landLeap();
-        }
-    }
-
-    // The landing: a monster the player would land on is pushed out to GemType.LEAP_PUSH_OUT px, then
-    // every living monster within the slam's radius takes one hit of the skill's numbers through the
-    // usual hit path (the attack roll, armour, the stun roll, bleeding). One on full life before the
-    // hit is always stunned by a damaging hit, for (1 + the level's bonus / 100) times the usual stun;
-    // every one in the radius but a unique is knocked back away from the landing point to
-    // LEAP_KNOCKBACK_PAST px past the radius. Barrels in the radius break.
-    void landLeap() {
-        Dash dash = zone.player.getDash();
-        zone.player.endDash();
-        double x = zone.player.getFeetX();
-        double y = zone.player.getFeetY();
-        leap.endX = x;
-        leap.endY = y;
-        double radius = leapRadius(leapStats);
-        // The file's landing part at the landing point (rig.ao: its whole effect again), the takeoff's ended; or the
-        // old flash when the effect is off.
-        zone.effects.addLeapSlam(x, y, radius, Math.atan2(dash.getDirectionY(), dash.getDirectionX()), leapTakeoff);
-        leapTakeoff = null;
-        for (Monster monster : zone.instance.getMonsters()) {
-            if (!monster.isDead() && Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) < GemType.LEAP_PUSH_OUT) {
-                double[] from = {monster.getFeetX(), monster.getFeetY()};
-                pushOut(monster, dash, x, y);
-                leap.pushedOut.add(new LeapPush(monster, from[0], from[1], monster.getFeetX(), monster.getFeetY()));
-            }
-        }
-        double stunTimes = 1 + leapStats.fullLifeStunBonus / 100;
-        for (Monster monster : zone.instance.getMonsters()) {
-            double distance = Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y);
-            if (monster.isDead() || distance > radius) {
-                continue;
-            }
-            double fromX = monster.getFeetX();
-            double fromY = monster.getFeetY();
-            boolean full = monster.isOnFullLife();
-            Damage hit = null;
-            boolean stunned = false;
-            if (hits(monster, leapSkill.getTags())) {
-                double lifeBefore = monster.getLife();
-                hit = leapStats.rollHit(zone.damageRandom);
-                hitMonster(monster, hit, leapStats);
-                if (full && monster.getLife() < lifeBefore && !monster.isDead()) {
-                    stunned = monster.stunFor(stunTimes);
-                }
-            }
-            if (!monster.isDead() && !monster.isUnique()) {
-                knockBack(monster, x, y, radius + GemType.LEAP_KNOCKBACK_PAST);
-            }
-            leap.hits.add(new LeapHit(monster, distance, full, hit, stunned, fromX, fromY, monster.getFeetX(),
-                    monster.getFeetY()));
-        }
-        zone.hitBarrelsInFront(radius, 0, 0, leapStats.rollHit(zone.damageRandom), false);
-        if (zone.player.getState() == Creature.State.WALK) {
-            zone.player.stop();
-        }
-        leap.finished = true;
-        leapSkill = null;
-        leapStats = null;
-        System.out.println(String.format(java.util.Locale.ROOT, "Skill: leap over after %.1f px in %d updates; %d pushed "
-                + "out, %d in the slam's %.0f px", dash.getTravelled(), dash.getUpdates(), leap.pushedOut.size(),
-                leap.hits.size(), radius));
-    }
-
-    // Leap Slam's slam radius for a use's numbers: 15 units, grown by the area multiplier's square
-    // root (Increased Area of Effect).
-    public static double leapRadius(SkillStats stats) {
-        return GemType.LEAP_RADIUS * Math.sqrt(stats.areaMultiplier);
-    }
-
-    // Moves a monster the player lands on out to GemType.LEAP_PUSH_OUT px from the landing point:
-    // straight away from it, or (one right on the point) off the jump's line to a side; the other way
-    // when that place is not open ground (it stays where it is when neither is).
-    void pushOut(Monster monster, Dash dash, double x, double y) {
-        double dx = monster.getFeetX() - x;
-        double dy = monster.getFeetY() - y;
-        double distance = Math.hypot(dx, dy);
-        double awayX;
-        double awayY;
-        if (distance < 1) {
-            int side = pushSide = -pushSide;
-            awayX = -dash.getDirectionY() * side;
-            awayY = dash.getDirectionX() * side;
-        } else {
-            awayX = dx / distance;
-            awayY = dy / distance;
-        }
-        for (int way : new int[]{1, -1}) {
-            double toX = x + awayX * way * GemType.LEAP_PUSH_OUT;
-            double toY = y + awayY * way * GemType.LEAP_PUSH_OUT;
-            if (zone.ground.canStandAt(toX, toY, MONSTER_RADIUS)) {
-                monster.placeAt(toX, toY);
-                return;
-            }
-        }
-    }
-
-    // Moves a monster straight away from (x, y) until it is `to` px from it, at most GemType.LEAP_RADIUS
-    // px in all, stopping at the last open point before rock or deep water (checked every
-    // CHARGE_PUSH_CHECK px).
-    void knockBack(Monster monster, double x, double y, double to) {
-        double dx = monster.getFeetX() - x;
-        double dy = monster.getFeetY() - y;
-        double distance = Math.hypot(dx, dy);
-        if (distance >= to) {
-            return;
-        }
-        double awayX = distance < 1e-6 ? 1 : dx / distance;
-        double awayY = distance < 1e-6 ? 0 : dy / distance;
-        double move = Math.min(to - distance, GemType.LEAP_RADIUS);
-        double open = 0;
-        for (double along = CHARGE_PUSH_CHECK; along < move + CHARGE_PUSH_CHECK; along += CHARGE_PUSH_CHECK) {
-            double at = Math.min(along, move);
-            if (!zone.ground.canStandAt(monster.getFeetX() + awayX * at, monster.getFeetY() + awayY * at, MONSTER_RADIUS)) {
-                break;
-            }
-            open = at;
-        }
-        monster.placeAt(monster.getFeetX() + awayX * open, monster.getFeetY() + awayY * open);
-    }
-
-    // Test hooks: the jump going on or the last one, and the uses refused for want of open ground to land on.
-    public Leap getLeap() {
-        return leap;
-    }
-
     // One monster in a leap's slam: how far from the landing point it stood when the slam came, whether
     // it was on full life, the hit (null: the attack missed), whether the full-life rule stunned it,
     // and where it stood before and after the knock back.
@@ -1082,14 +609,14 @@ public final class PlayerCombat {
         private final double targetY;
         private final double wanted;
         private final boolean landingMoved;
-        private final List<LeapHit> hits = new java.util.ArrayList<>();
-        private final List<LeapPush> pushedOut = new java.util.ArrayList<>();
-        private int runUpdates;
-        private double middleLift;
-        private double highestLift;
-        private double endX;
-        private double endY;
-        private boolean finished;
+        public final List<LeapHit> hits = new java.util.ArrayList<>();
+        public final List<LeapPush> pushedOut = new java.util.ArrayList<>();
+        public int runUpdates;
+        public double middleLift;
+        public double highestLift;
+        public double endX;
+        public double endY;
+        public boolean finished;
 
         Leap(Dash dash, double targetX, double targetY, double wanted, boolean landingMoved) {
             this.dash = dash;
@@ -1272,7 +799,7 @@ public final class PlayerCombat {
         // Prismatic Burst Support: every hit of the supported attack triggers its spell at the monster hit (its cooldown
         // allowing); the spell's own hits go through damage, not here, so a burst never triggers another.
         if (stats.prismaticBurstLevel > 0) {
-            triggerPrismaticBurst(monster, stats.prismaticBurstLevel);
+            thrown.triggerPrismaticBurst(monster, stats.prismaticBurstLevel);
         }
         log.lastHitPoisoned = false;
         // Chance to Poison (Viper Strike's 60 %, the support's 40 %): rolled on every hit with physical or chaos
@@ -1365,13 +892,6 @@ public final class PlayerCombat {
         log.peakFlamed = Math.max(log.peakFlamed, flamed);
     }
 
-    // How far beside the monster an armament appears (px, toward the player, the second one on the other side),
-    // and how close it stays to the player while it has no target. The look only.
-    static final double ARMAMENT_GAP = 55;
-    static final double ARMAMENT_WAIT_GAP = 70;
-    // A dead target's replacement: the nearest living monster within this distance of it (px, spec 103).
-    static final double ARMAMENT_RETARGET_RADIUS = 400;
-
     // After a strike's hit lands on its target (release, strikeUseOnce): Hallow Support's flame on the monster (the
     // hit that inflicts it has already been dealt, so it does not use it up), and Holy Strike's armament.
     void afterStrikeHit(Monster target, SkillStats stats) {
@@ -1383,153 +903,13 @@ public final class PlayerCombat {
         }
         if (stats.armamentLimit > 0) {
             zone.holyStrikeTarget = target;
-            summonArmament(target, stats);
+            armamentsOf.summonArmament(target, stats);
         }
-    }
-
-    // Holy Strike's hit summons a copy of the main-hand weapon next to the monster: past the limit the oldest standing
-    // one is taken away first. Its numbers are made now, once: the strike's with the minion damage change
-    // (active_skill_minion_damage_+%_final), no flame and no summon of its own. No weapon of the allowed classes: none.
-    void summonArmament(Monster target, SkillStats stats) {
-        Item weapon = zone.player.getEquipment().get(EquipmentSlot.MAIN_HAND);
-        if (weapon == null || weapon.getBase().getAttackTimeMillis() <= 0
-                || !GemType.HOLY_STRIKE.allowsWeaponClass(zone.player.getWeaponClass())) {
-            return;
-        }
-        int standing = countArmaments();
-        for (int i = 0; i < zone.armaments.size() && standing >= stats.armamentLimit; i++) {
-            if (zone.armaments.get(i).isActive()) {
-                zone.armaments.get(i).remove();
-                standing--;
-            }
-        }
-        SkillStats armamentStats = stats.withDamageTimes(1 + stats.armamentDamagePercent / 100);
-        armamentStats.hallowingFlameMillis = 0;
-        armamentStats.armamentLimit = 0;
-        armamentStats.prismaticBurstLevel = 0;
-        double reach = (zone.player.getReachUnits() + stats.armamentReachUnits) * Player.PIXELS_PER_UNIT;
-        // Beside the monster on the player's side, turned a little left or right so two don't stand on each other.
-        double dx = zone.player.getFeetX() - target.getFeetX();
-        double dy = zone.player.getFeetY() - target.getFeetY();
-        double length = Math.hypot(dx, dy);
-        double towardX = length > 0 ? dx / length : 0;
-        double towardY = length > 0 ? dy / length : 1;
-        double side = log.armamentsMade % 2 == 0 ? 1 : -1;
-        double angle = Math.atan2(towardY, towardX) + side * Math.toRadians(60);
-        log.armamentsMade++;
-        HolyArmament armament = new HolyArmament(log.armamentsMade, weapon.getBase(), armamentStats, reach,
-                1000 / stats.usesPerSecond, GemType.HOLY_STRIKE_DURATION_MILLIS,
-                target.getFeetX() + Math.cos(angle) * ARMAMENT_GAP, target.getFeetY() + Math.sin(angle) * ARMAMENT_GAP);
-        zone.armaments.add(armament);
-        // The game's summon and standing effects on it (HolyStrikeArt, spec 106).
-        zone.effects.addArmamentSummon(armament);
-        log.peakArmaments = Math.max(log.peakArmaments, countArmaments());
-    }
-
-    // Every armament: its time runs down; a standing one walks to the target (or stays by the player without one)
-    // and attacks it when its timer is ready. Those whose fade is over are let go.
-    public void updateArmaments() {
-        if (zone.armaments.isEmpty()) {
-            return;
-        }
-        Monster target = armamentTarget();
-        double speed = zone.player.getSpeed();
-        for (int i = 0; i < zone.armaments.size(); i++) {
-            HolyArmament armament = zone.armaments.get(i);
-            armament.update();
-            if (!armament.isActive()) {
-                continue;
-            }
-            if (target == null) {
-                armament.walkToward(zone.player.getFeetX(), zone.player.getFeetY(), speed, ARMAMENT_WAIT_GAP);
-            } else if (!armament.reaches(target)) {
-                armament.walkToward(target.getFeetX(), target.getFeetY(), speed, ARMAMENT_GAP);
-            } else if (armament.isReady()) {
-                armament.swingAt(target);
-                armamentAttack(armament, target);
-            }
-        }
-        for (int i = zone.armaments.size() - 1; i >= 0; i--) {
-            if (zone.armaments.get(i).isGone()) {
-                zone.armaments.remove(i);
-            }
-        }
-    }
-
-    // The armaments' target: the monster the player last hit with Holy Strike; if it is dead, the nearest living
-    // monster within ARMAMENT_RETARGET_RADIUS of it (it becomes the target), else none.
-    Monster armamentTarget() {
-        if (zone.holyStrikeTarget == null || !zone.holyStrikeTarget.isDead()) {
-            return zone.holyStrikeTarget;
-        }
-        Monster best = null;
-        double bestDistance = ARMAMENT_RETARGET_RADIUS;
-        for (Monster monster : zone.instance.getMonsters()) {
-            double distance = Math.hypot(monster.getFeetX() - zone.holyStrikeTarget.getFeetX(),
-                    monster.getFeetY() - zone.holyStrikeTarget.getFeetY());
-            if (!monster.isDead() && distance <= bestDistance) {
-                bestDistance = distance;
-                best = monster;
-            }
-        }
-        if (best != null) {
-            zone.holyStrikeTarget = best;
-        }
-        return best;
-    }
-
-    // One armament attack: an attack hit, rolled with the player's accuracy against the monster's evasion, then the
-    // armament's numbers through hitMonster (a kill is the player's: rewardKill).
-    void armamentAttack(HolyArmament armament, Monster target) {
-        log.armamentAttacks++;
-        if (!hits(target, ATTACK_TAGS)) {
-            log.armamentMisses++;
-            return;
-        }
-        log.lastArmamentHit = armament.getStats().rollHit(zone.damageRandom);
-        hitMonster(target, log.lastArmamentHit, armament.getStats());
-    }
-
-    // The player's death: every standing armament stops and fades (also a test hook: the capture scenarios start a
-    // test over with none).
-    public void removeArmaments() {
-        for (int i = 0; i < zone.armaments.size(); i++) {
-            zone.armaments.get(i).remove();
-        }
-    }
-
-    // Test hooks for Holy Strike's armaments: those standing now, every one still drawn (oldest first), the most
-    // standing at once since the zone began (and starting that count over), the armaments made, their attacks and
-    // misses, the last hit one rolled, and their target.
-    public int countArmaments() {
-        int standing = 0;
-        for (int i = 0; i < zone.armaments.size(); i++) {
-            if (zone.armaments.get(i).isActive()) {
-                standing++;
-            }
-        }
-        return standing;
-    }
-
-    public List<HolyArmament> getArmaments() {
-        return List.copyOf(zone.armaments);
     }
 
     public void resetPeaks() {
-        log.peakArmaments = countArmaments();
+        log.peakArmaments = armamentsOf.countArmaments();
         log.peakFlamed = 0;
-    }
-
-    public Monster getArmamentTarget() {
-        return zone.holyStrikeTarget;
-    }
-
-    // Test hook: one armament's hit on a monster through its own path (hit roll with the player's accuracy, then
-    // hitMonster); the hit rolled, or null on a miss.
-    public Damage armamentHitOnce(HolyArmament armament, Monster monster) {
-        int misses = log.armamentMisses;
-        armamentAttack(armament, monster);
-        return log.armamentMisses > misses ? null : log.lastArmamentHit;
     }
 
     // One roll a thrown weapon made on a monster: the weapon's id, the zone update and the weapon's age it happened
@@ -1548,163 +928,8 @@ public final class PlayerCombat {
         return zone.updateCount * 1000.0 / ZoneScene.UPDATES_PER_SECOND;
     }
 
-    // Spectral Throw's use: one spectral copy of the main-hand weapon per projectile (one without Multiple
-    // Projectiles, fanned as the Fireball's otherwise) leaves the player's hand toward the aim, out to the cursor or
-    // SpectralThrow.RANGE, whichever is nearer. The use was refused before (unmetWeaponLine) without a weapon of the
-    // gem's classes.
-    void throwWeapons(double angle, SkillStats stats) {
-        Item weapon = zone.player.getEquipment().get(EquipmentSlot.MAIN_HAND);
-        if (weapon == null) {
-            return;
-        }
-        double distance = Math.max(SpectralThrow.SPEED, Math.min(SpectralThrow.RANGE, Math.hypot(zone.aimX, zone.aimY)));
-        double spread = Math.toRadians(PROJECTILE_SPREAD_DEGREES);
-        for (int i = 0; i < stats.projectiles; i++) {
-            double offset = (i - (stats.projectiles - 1) / 2.0) * spread;
-            log.throwsMade++;
-            SpectralThrow thrown = new SpectralThrow(log.throwsMade, weapon.getBase(), stats, zone.player.getFeetX(),
-                    zone.player.getFeetY(), angle + offset, distance, zone.player.getThrowReleaseLift());
-            zone.thrownWeapons.add(thrown);
-            // Its effect (spec 112): the look only, riding on it until it vanishes (no actor, no collision).
-            zone.effects.addThrowFlight(thrown);
-        }
-        log.peakThrown = Math.max(log.peakThrown, zone.thrownWeapons.size());
-    }
-
-    // Every thrown weapon flies one update; each living monster it touches that it may hit now (not rolled against in
-    // the last 225 ms) takes an attack roll; one back at the player is gone.
-    public void updateThrownWeapons() {
-        for (int i = zone.thrownWeapons.size() - 1; i >= 0; i--) {
-            SpectralThrow thrown = zone.thrownWeapons.get(i);
-            thrown.update(zone.map, zone.player.getFeetX(), zone.player.getFeetY());
-            if (thrown.isOver()) {
-                keepLast(log.throwsReturned, new int[]{thrown.getId(), thrown.getAge(), thrown.getTurnAge()});
-                zone.thrownWeapons.remove(i);
-                continue;
-            }
-            for (Monster monster : zone.instance.getMonsters()) {
-                if (!monster.isDead() && thrown.touches(monster) && thrown.canHit(monster)) {
-                    thrown.remember(monster);
-                    throwHit(thrown, monster);
-                }
-            }
-        }
-    }
-
-    // A thrown weapon reaching a monster: an attack, so it rolls against the monster's evasion; a miss deals nothing and
-    // shows no number (the weapon flies on). A hit is the skill's hit (hitMonster: armour, then Prismatic Burst).
-    void throwHit(SpectralThrow thrown, Monster monster) {
-        Damage hit = null;
-        if (hits(monster, ATTACK_TAGS)) {
-            hit = thrown.getStats().rollHit(zone.damageRandom);
-            hitMonster(monster, hit, thrown.getStats());
-            // The impact's effect at its feet (spec 112), only for a hit that lands.
-            zone.effects.addThrowImpact(monster.getFeetX(), monster.getFeetY(), thrown.getHeading());
-        }
-        keepLast(log.throwHits, new ThrowHit(thrown.getId(), monster, zone.updateCount, thrown.getAge(), thrown.isReturning(), hit));
-    }
-
-    // The test logs keep only their last THROW_LOG_LIMIT entries, so a long game does not fill them up.
-    static final int THROW_LOG_LIMIT = 2000;
-
-    static <T> void keepLast(List<T> log, T entry) {
-        if (log.size() >= THROW_LOG_LIMIT) {
-            log.remove(0);
-        }
-        log.add(entry);
-    }
-
-    // Prismatic Burst at the monster a supported attack hit: refused while its cooldown runs (one stored use, the
-    // level's Cooldown since the last burst); else it chooses its element by the player's attributes and hits every
-    // living monster in its radius once with that element's damage. A spell: it never misses, armour does not touch
-    // it (Monster.takeHit lowers only physical damage with armour), each monster's resistance to the element does; it
-    // costs no mana, and its kills are the player's (damage, rewardKill).
-    void triggerPrismaticBurst(Monster target, int level) {
-        GemLevels.BurstRow row = GemLevels.burst(GemType.PRISMATIC_BURST, level);
-        if (row == null) {
-            return;
-        }
-        double now = zoneMillis();
-        if (now - lastBurstMillis < row.cooldownMillis()) {
-            log.burstsOnCooldown++;
-            return;
-        }
-        lastBurstMillis = now;
-        log.burstsTriggered++;
-        Stats stats = zone.player.getStats();
-        PrismaticBurst.Element element = forcedBurstElement != null ? forcedBurstElement
-                : PrismaticBurst.chooseElement(zone.damageRandom, stats.get(Stat.STRENGTH), stats.get(Stat.DEXTERITY),
-                stats.get(Stat.INTELLIGENCE));
-        Stat elementDamage = element == PrismaticBurst.Element.FIRE ? Stat.FIRE_DAMAGE
-                : element == PrismaticBurst.Element.COLD ? Stat.COLD_DAMAGE : Stat.LIGHTNING_DAMAGE;
-        double multiplier = stats.multiplier(Stat.SPELL_DAMAGE, elementDamage, Stat.ELEMENTAL_DAMAGE, Stat.AREA_DAMAGE);
-        double radius = PrismaticBurst.radius(row);
-        double x = target.getFeetX();
-        double y = target.getFeetY();
-        List<Monster> hit = new java.util.ArrayList<>();
-        List<Damage> rolled = new java.util.ArrayList<>();
-        List<Double> lost = new java.util.ArrayList<>();
-        for (Monster monster : zone.instance.getMonsters()) {
-            if (monster.isDead() || Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) > radius) {
-                continue;
-            }
-            Damage damage = PrismaticBurst.roll(row, element, zone.damageRandom, multiplier);
-            double before = monster.getLife();
-            damage(monster, damage);
-            hit.add(monster);
-            rolled.add(damage);
-            lost.add(before - monster.getLife());
-        }
-        log.lastBurst = new Burst(target, element, radius, now, hit, rolled, lost);
-        // The chosen element's effect at the hit monster's feet (the look only: no actor, no collision).
-        zone.effects.addPrismaticBurst(element, x, y);
-        log.peakBurstPlays = Math.max(log.peakBurstPlays, zone.effects.getBurstPlays().size());
-    }
-
-    // Test hooks for Spectral Throw: the weapons in flight (oldest first), the throws made, the most in the air at once
-    // (and starting that count over), each roll on a monster, and each weapon that came back ({id, updates of flight,
-    // update it turned}).
-    public List<SpectralThrow> getThrownWeapons() {
-        return List.copyOf(zone.thrownWeapons);
-    }
-
-    // Starts the peaks and the logs of the thrown weapons and bursts over (a capture scenario's next test).
-    public void resetThrowAndBurstLogs() {
-        log.peakThrown = zone.thrownWeapons.size();
-        log.peakBurstPlays = zone.effects.getBurstPlays().size();
-        log.throwHits.clear();
-        log.throwsReturned.clear();
-    }
-
-    public int countBurstPlays() {
-        return zone.effects.getBurstPlays().size();
-    }
-
-    public double getLastBurstMillis() {
-        return lastBurstMillis;
-    }
-
     public double getZoneMillis() {
         return zoneMillis();
-    }
-
-    public void readyPrismaticBurst() {
-        lastBurstMillis = Double.NEGATIVE_INFINITY;
-    }
-
-    public void forceBurstElement(PrismaticBurst.Element element) {
-        forcedBurstElement = element;
-    }
-
-    // Test hook: one supported attack hit on a monster through the thrown weapon's own path (the attack roll, then
-    // hitMonster, which triggers the burst); the hit rolled, or null on a miss.
-    public Damage throwHitOnce(Monster monster, SkillStats stats) {
-        if (!hits(monster, ATTACK_TAGS)) {
-            return null;
-        }
-        Damage hit = stats.rollHit(zone.damageRandom);
-        hitMonster(monster, hit, stats);
-        return hit;
     }
 
     // Test hooks: every poison roll of the player's hits succeeds (true), fails (false), or is rolled (null); and
@@ -1959,5 +1184,20 @@ public final class PlayerCombat {
     public CombatLog getLog() {
         return log;
     }
+
+    public MovementSkills getMovement() {
+        return movement;
+    }
+
+    public HolyArmaments getHolyArmaments() {
+        return armamentsOf;
+    }
+
+    public ThrownWeapons getThrown() {
+        return thrown;
+    }
+
+
+
 
 }

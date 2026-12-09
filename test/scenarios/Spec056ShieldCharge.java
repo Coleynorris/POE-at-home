@@ -1,5 +1,6 @@
 package scenarios;
 
+import Exile.combat.MovementSkills;
 import Exile.combat.ActiveSkill;
 import Exile.actors.CharacterClass;
 import Exile.actors.Creature;
@@ -360,8 +361,8 @@ public final class Spec056ShieldCharge {
         private double manaBefore;
         private double manaAtStart;
         private int startedAt;
-        private PlayerCombat.Charge seen;
-        private PlayerCombat.Charge watched;
+        private MovementSkills.Charge seen;
+        private MovementSkills.Charge watched;
         private int pressedAt = -1;
         private int endedAt = -1;
         private int phaseAt;
@@ -539,7 +540,7 @@ public final class Spec056ShieldCharge {
                 game.getMouse().setLeftPressed(false);
                 clickReleaseAt = -1;
             }
-            PlayerCombat.Charge now = zone.getCombat().getCharge();
+            MovementSkills.Charge now = zone.getCombat().getMovement().getCharge();
             boolean started = now != null && now != seen;
             if (started) {
                 seen = now;
@@ -623,7 +624,7 @@ public final class Spec056ShieldCharge {
         }
 
         private void reportMain() {
-            PlayerCombat.Charge done = watched;
+            MovementSkills.Charge done = watched;
             note(String.format(java.util.Locale.ROOT, "AC4 the charge ended by %s after %.1f px in %d updates; blocked by %s; "
                             + "%d pushed hits, %d slam hits", done.getDash().getEnd(), done.getDash().getTravelled(),
                     done.getDash().getUpdates(), done.getBlockedBy() == null ? "nothing" : done.getBlockedBy().getTypeName(),
@@ -649,7 +650,7 @@ public final class Spec056ShieldCharge {
             note(String.format(java.util.Locale.ROOT, "AC4 the Drowned %.1f px from the end point: hits %d (not hit by the "
                             + "slam = %b)", Math.hypot(fromEnd.getFeetX() - done.getEndX(), fromEnd.getFeetY() - done.getEndY()),
                     fromEndHits, fromEndHits == 0));
-            for (PlayerCombat.ChargeHit hit : done.getSlamHits()) {
+            for (MovementSkills.ChargeHit hit : done.getSlamHits()) {
                 note(String.format(java.util.Locale.ROOT, "AC4 slam hit: %s after %.1f px, multiplier %.3f, stun threshold "
                                 + "reduction %.1f%%, damage %s", nameOf(hit.monster()), hit.travelled(), hit.multiplier(),
                         hit.stunReduction(), hit.hit() == null ? "missed" : f2(hit.hit().total())));
@@ -657,9 +658,9 @@ public final class Spec056ShieldCharge {
         }
 
         // One monster's pushed hits in the charge: how many, how far it went, rock at its place.
-        private int reportPushed(String name, Monster monster, PlayerCombat.Charge done) {
+        private int reportPushed(String name, Monster monster, MovementSkills.Charge done) {
             int hits = count(done.getHits(), monster);
-            for (PlayerCombat.ChargeHit hit : done.getHits()) {
+            for (MovementSkills.ChargeHit hit : done.getHits()) {
                 if (hit.monster() == monster) {
                     double moved = Math.hypot(hit.toX() - hit.fromX(), hit.toY() - hit.fromY());
                     note(String.format(java.util.Locale.ROOT, "AC4 Drowned %s: pushed at %.1f px of the charge, from (%.1f, "
@@ -675,9 +676,9 @@ public final class Spec056ShieldCharge {
             return hits;
         }
 
-        private static int count(java.util.List<PlayerCombat.ChargeHit> hits, Monster monster) {
+        private static int count(java.util.List<MovementSkills.ChargeHit> hits, Monster monster) {
             int count = 0;
-            for (PlayerCombat.ChargeHit hit : hits) {
+            for (MovementSkills.ChargeHit hit : hits) {
                 count += hit.monster() == monster ? 1 : 0;
             }
             return count;
@@ -719,7 +720,7 @@ public final class Spec056ShieldCharge {
             }
             if (watched != null && !watched.isFinished() && watched.getDash().getUpdates() == 10 && clickReleaseAt < 0) {
                 // A click 200 px to the side of the run: it would walk the player there.
-                clicksBefore = zone.getCombat().getClicksDuringCharge();
+                clicksBefore = zone.getCombat().getMovement().getClicksDuringCharge();
                 double x = player.getFeetX() - Math.sin(turn) * 200;
                 double y = player.getFeetY() + Math.cos(turn) * 200;
                 placeMouse(new java.awt.Point(zone.getCamera().toScreenX(x), zone.getCamera().toScreenY(y)));
@@ -744,10 +745,10 @@ public final class Spec056ShieldCharge {
                 note(String.format(java.util.Locale.ROOT, "AC3 a left click on the ground 200 px to the side during the run "
                                 + "(update 10 of it): clicks taken by the charge %d, the player 20 updates after the end at "
                                 + "(%.1f, %.1f), %.2f px from the end point, walking = %b: input ignored = %b",
-                        zone.getCombat().getClicksDuringCharge() - clicksBefore, player.getFeetX(), player.getFeetY(),
+                        zone.getCombat().getMovement().getClicksDuringCharge() - clicksBefore, player.getFeetX(), player.getFeetY(),
                         Math.hypot(player.getFeetX() - watched.getEndX(), player.getFeetY() - watched.getEndY()),
                         player.getState() == Creature.State.WALK,
-                        zone.getCombat().getClicksDuringCharge() > clicksBefore && stayed));
+                        zone.getCombat().getMovement().getClicksDuringCharge() > clicksBefore && stayed));
                 player.respawn(standX, standY);
                 paintGroundAround(zone, player);
                 phase = 3;

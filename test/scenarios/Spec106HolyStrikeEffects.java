@@ -166,7 +166,7 @@ public final class Spec106HolyStrikeEffects {
 
         // One run: the seeds reset, the key pressed (twice in run 3), then the run's report once its armament is gone.
         private void strike(int thisRun) {
-            thenWhen(() -> player().getState() != Creature.State.ATTACK && zone().getCombat().getArmaments().isEmpty(), 30, () -> {
+            thenWhen(() -> player().getState() != Creature.State.ATTACK && zone().getCombat().getHolyArmaments().getArmaments().isEmpty(), 30, () -> {
                 run = 0;
                 ZoneScene zone = zone();
                 HolyStrikeArt.setShown(thisRun != 2);
@@ -179,7 +179,7 @@ public final class Spec106HolyStrikeEffects {
                     // (spec 103, ZoneScene.summonArmament): one summon taken away at once before run 2, so its armament
                     // is an odd one as run 1's and stands on the same side.
                     zone.getCombat().strikeUseOnce(target, plainHoly(true), HOLY_TAGS);
-                    zone.getCombat().removeArmaments();
+                    zone.getCombat().getHolyArmaments().removeArmaments();
                     note(f("run 2 set-up: one summon through strikeUseOnce taken away at once (armaments made %d: run "
                             + "2's is number %d, odd as run 1's number 1)", zone.getCombat().getLog().getArmamentsMade(),
                             zone.getCombat().getLog().getArmamentsMade() + 1));
@@ -329,7 +329,7 @@ public final class Spec106HolyStrikeEffects {
             }
             if (zone.getCombat().getLog().getArmamentsMade() > madeSeen) {
                 madeSeen = zone.getCombat().getLog().getArmamentsMade();
-                java.util.List<HolyArmament> all = zone.getCombat().getArmaments();
+                java.util.List<HolyArmament> all = zone.getCombat().getHolyArmaments().getArmaments();
                 armament = all.get(all.size() - 1);
                 summonTick = ticks;
                 goneTick = -1;
@@ -354,7 +354,7 @@ public final class Spec106HolyStrikeEffects {
                                         && Math.hypot(standing.getX() - armament.getFeetX(),
                                         standing.getY() - armament.getFeetY()) <= 2)));
             }
-            if (armament != null && goneTick < 0 && !zone.getCombat().getArmaments().contains(armament)) {
+            if (armament != null && goneTick < 0 && !zone.getCombat().getHolyArmaments().getArmaments().contains(armament)) {
                 goneTick = ticks;
             }
             if (run == 3 && armament != null && summonTick >= 0 && goneTick < 0 && ticks > summonTick
@@ -472,7 +472,7 @@ public final class Spec106HolyStrikeEffects {
                 int[] lit = litAround(armamentSide(effects), armament.getFeetX(), armament.getFeetY());
                 atArmament = f("%d (farthest %d px) at (%.1f, %.1f), armament %s, opacity %.2f", lit[0], lit[1],
                         armament.getFeetX(), armament.getFeetY(), armament.isActive() ? "standing"
-                                : zone().getCombat().getArmaments().contains(armament) ? "fading" : "gone", armament.opacity());
+                                : zone().getCombat().getHolyArmaments().getArmaments().contains(armament) ? "fading" : "gone", armament.opacity());
             }
             note(f("AC5 %s: run %d, %d updates (%d ms) after the hit; strike and summon plays %d, armament plays %d, "
                             + "live particles %d; lit pixels of the strike's trails drawn alone round the Drowned %d "
@@ -480,7 +480,7 @@ public final class Spec106HolyStrikeEffects {
                             + "%s; armaments standing %d; the Drowned's life %.1f", SHOTS[s], run,
                     ticks - hitTick, (ticks - hitTick) * 1000 / 60, effects.getHolyPlays().size(),
                     effects.getArmamentPlays().size(), effects.countHolyParticles(), atMonster[0], atMonster[1],
-                    atArmament, zone().getCombat().countArmaments(), target.getLife()));
+                    atArmament, zone().getCombat().getHolyArmaments().countArmaments(), target.getLife()));
         }
 
         // AC1, AC2: the files, what each part plays and what not, and why.
@@ -799,7 +799,7 @@ public final class Spec106HolyStrikeEffects {
                 bound = summonsAtOnce * (strike + summon + 2 * burst);
                 note(f("AC9 setup: the Driftwood Sceptre with Holy Strike and Hallow Support, five standing Drowned (life "
                                 + "%.0f), armaments standing %d; the key held, the aim on the next Drowned every %d updates",
-                        LIFE, zone.getCombat().countArmaments(), EVERY));
+                        LIFE, zone.getCombat().getHolyArmaments().countArmaments(), EVERY));
                 note(f("AC9 bound from the files: per play (sum over its played emitters of rate x min(emitter_duration, "
                                 + "lifetime + variance)) strike %.0f (trails: points, no particles), holy_mace.ao burst "
                                 + "%.0f, refresh burst %.0f; the plays alive at once: the hits within the armament parts' "
@@ -856,11 +856,11 @@ public final class Spec106HolyStrikeEffects {
                     pressKey(game, holyKey(), true);
                 }
             }
-            if (update >= 150 && !shotTaken && zone().getCombat().countArmaments() >= 2) {
+            if (update >= 150 && !shotTaken && zone().getCombat().getHolyArmaments().countArmaments() >= 2) {
                 shotTaken = true;
                 FrameCapture.request("holy_strike_effect_frame_time");
                 note(f("AC9 shot holy_strike_effect_frame_time: update %d, armaments standing %d, strike plays %d, "
-                                + "armament plays %d, live particles %d", update, zone().getCombat().countArmaments(),
+                                + "armament plays %d, live particles %d", update, zone().getCombat().getHolyArmaments().countArmaments(),
                         effects.getHolyPlays().size(), effects.getArmamentPlays().size(), effects.countHolyParticles()));
             }
         }

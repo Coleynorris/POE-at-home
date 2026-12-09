@@ -535,7 +535,7 @@ public class ZoneScene extends Scene {
         effects.updateFlames(instance.getMonsters(), combat::damage);
         // Spectral Throw's weapons fly out and back, hitting what they touch; then Prismatic Burst's effects take their
         // update, those its bursts placed on this update included (spec 107).
-        combat.updateThrownWeapons();
+        combat.getThrown().updateThrownWeapons();
         // Their effect follows them, the impacts of this update's hits included (spec 112).
         effects.updateThrowPlays(thrownWeapons);
         effects.updateBurstPlays();
@@ -577,7 +577,7 @@ public class ZoneScene extends Scene {
             }
         }
         // Holy Strike's armaments walk to their target and attack it (after the monsters have moved).
-        combat.updateArmaments();
+        combat.getHolyArmaments().updateArmaments();
         // Their effect follows them, and stops once one has faded (spec 106).
         effects.updateArmamentPlays();
         // After the monsters have moved: a bleeding one that moved this update bleeds more.
@@ -713,7 +713,7 @@ public class ZoneScene extends Scene {
         route = null;
         // The player's totems fall with the player, and her Holy Armaments fade away; thrown weapons in flight vanish.
         player.removeTotems();
-        combat.removeArmaments();
+        combat.getHolyArmaments().removeArmaments();
         thrownWeapons.clear();
         // Their effect stops with them (spec 112); what it spawned fades out.
         effects.endThrowFlights();

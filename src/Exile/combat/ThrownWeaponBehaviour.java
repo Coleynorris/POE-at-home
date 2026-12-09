@@ -6,6 +6,6 @@ final class ThrownWeaponBehaviour implements SkillBehaviour {
 
     @Override
     public void release(PlayerCombat combat, Skill skill, SkillStats stats, double angle) {
-        combat.throwWeapons(angle, stats);
+        combat.getThrown().throwWeapons(angle, stats);
     }
 }
