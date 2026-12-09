@@ -1097,7 +1097,13 @@ public class Terrain {
             double light = blendBytes(topLight, ia, ib, ic, id, tx, ty) / LIGHT_UNIT * 255.0;
             // The wall's texture is stretched upward, so it reads as a vertical face with
             // streaks running down it.
-            int face = rockFace[((worldY / WALL_STRETCH) & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + (worldX & (TEXTURE_SIZE - 1))];
+            // Between two rows of the texture the colour is blended: repeating each row WALL_STRETCH
+            // times gave blocks of noisy pixels along the cliffs instead of streaks.
+            int faceColumn = worldX & (TEXTURE_SIZE - 1);
+            int faceRow = Math.floorDiv(worldY, WALL_STRETCH);
+            int face = mix(rockFace[(faceRow & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + faceColumn],
+                    rockFace[((faceRow + 1) & (TEXTURE_SIZE - 1)) * TEXTURE_SIZE + faceColumn],
+                    Math.floorMod(worldY, WALL_STRETCH) / (double) WALL_STRETCH);
             int plain = rockTop[texel];
             int ground = sand[sandTexel];
             // Cliff: dark side wall where it faces the viewer, lit top elsewhere.
