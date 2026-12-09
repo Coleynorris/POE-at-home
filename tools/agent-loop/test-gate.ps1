@@ -39,6 +39,10 @@ $lintSpec = @{ id = '900-test'; todo_item = 'QA06 Every panel'; completes_item =
 Check 'lint: a known scenario and a described new one are fine' (@(Get-SpecLint $lintSpec @('zone_start')).Count -eq 0)
 $lintSpec.scenarioList = @('zone_start', 'never_described')
 Check 'lint: an unknown, undescribed scenario is a problem' (@(Get-SpecLint $lintSpec @('zone_start')).Count -eq 1)
+$lintSpec.text = $body -replace '# Capture scenarios', '# Capture scenarios (new, in `test/scenarios/X.java`)'
+$lintSpec.scenarioList = @('zone_start', 'brand_new_shot')
+Check 'lint: a Capture scenarios heading with more text after it is found' (@(Get-SpecLint $lintSpec @('zone_start')).Count -eq 0)
+$lintSpec.text = $body
 $lintSpec.scenarioList = @('zone_start'); $lintSpec.completes_item = ''
 Check 'lint: a missing completes_item is a problem' (@(Get-SpecLint $lintSpec @('zone_start')).Count -eq 1)
 

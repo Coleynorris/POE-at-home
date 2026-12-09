@@ -146,7 +146,7 @@ function Get-SpecLint($spec, $knownScenarios) {
         $problems += "front matter has no 'completes_item: yes | no' (does this spec finish its TODO item, or is it one slice?)"
     }
     $section = ''
-    if ($spec.text -match '(?s)\n#+\s*Capture scenarios\s*\r?\n(.*?)(\n#+\s|\z)') { $section = $Matches[1] }
+    if ($spec.text -match '(?s)\n#+\s*Capture scenarios[^\n]*\n(.*?)(\n#+\s|\z)') { $section = $Matches[1] }
     foreach ($name in $spec.scenarioList) {
         if ($name -notin $knownScenarios -and $section -notmatch [regex]::Escape($name)) {
             $problems += "scenario '$name' is neither in the game nor described under 'Capture scenarios'"
