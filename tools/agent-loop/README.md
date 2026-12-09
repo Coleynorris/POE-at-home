@@ -1,81 +1,72 @@
 # Agent loop
 
-Builds the game one feature at a time, with no human in the loop until a feature is
-blocked:
+Builds the game one feature at a time, with no human in the loop until a feature is blocked:
 
 ```
-specs/NNN-*.md  ──►  Claude (opus) implements it
-                       │
-                       ▼
-              build.ps1 + capture.ps1  (the game takes its own screenshots)
-                       │
-       ┌───────────────┼────────────────┐
-       ▼               ▼                ▼
-  claude-code      claude-data      claude-look      (three separate Claude sessions,
-  engineer: bugs,  PoE 1 expert:    art/UI director:  -ReviewerModel, read-only)
-  scope, perf,     content + every  screenshots vs
-  capture tests    number vs tables real pictures
-       └───────────────┼────────────────┘
-      all three pass?  │ no → every review goes back to the implementer (up to 3 attempts)
-                       ▼
-   commit on main  +  tick TODO.md  +  push (with -Push; run-forever.ps1 always pushes)
+specs/NNN-*.md ─► spec lint (script) ─► Claude (opus) implements it
+                                          │
+                                          ▼
+                 build.ps1 ─► smoke.ps1 (old scenarios; any crash fails the attempt, no tokens)
+                           ─► capture.ps1 (the spec's own scenarios: screenshots + notes)
+                                          │
+              ┌───────────────────────────┼───────────────────────────┐
+              ▼                           ▼                           ▼
+         claude-code                 claude-data                 claude-look
+         engineer: bugs,             PoE 1 expert: content       art/UI director: screenshots
+         structure, performance      and numbers vs the tables   vs real pictures
+              └───────────────────────────┼───────────────────────────┘
+        the script checks each verdict itself (loop-gate.ps1): verdict pass, no bugs,
+        every criterion met (or waived with a reason), fidelity >= 7
+                     all three pass?  no ─► the failed points go back to the implementer (up to 3 attempts)
+                                          ▼ yes
+   commit on main + tick TODO.md + state.json + BACKLOG.md / spec-issues.md (+ push with -Push)
 ```
 
-Saving tokens: each reviewer reuses its own verdict on the last attempt (only the changes since, screenshots that didn't change are listed so it skips them, its research stays valid); on its first review of a feature it starts from the research another reviewer already did; the web goes through the shared cache.
-
-The older reviewers are still there: `-Panel antigravity,claude,copilot,deepseek` (any mix).
-
-When the specs run out, Claude writes the next one from `TODO.md` (`prompts/planner.md`).
+When the specs run out, a script check looks for the next open items of TODO.md's priority list. If there
+is one, Claude writes the next spec from them (`prompts/planner.md`); if none, the loop stops without
+starting a planner session.
 
 ## Files
 | File | What it is |
 |------|------------|
 | `run-loop.ps1` | the loop |
-| `build.ps1` | compiles `src/` into `out/agent` |
-| `capture.ps1` | runs one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
-| `antigravity-wait.ps1` | only for `-AntigravityMode session`: waits for a review request |
-| `ANTIGRAVITY.md` | only for `-AntigravityMode session`: the prompt to paste in an Antigravity session |
-| `web-cache.py` | the Claude reviewers' web access (search, page, image, zoom) through `runs/.web-cache`, the on-disk cache DeepSeek also uses: nothing is fetched twice |
-| `deepseek-review.py` | the DeepSeek reviewer: calls its API with the screenshots and read-only tools (web search, web pages and pictures, zoom into a screenshot, read a repo file) |
-| `prompts/` | implementer, planner, one reviewer prompt each (`reviewer-antigravity`: spec + look, `reviewer-copilot`: code + game data, `reviewer-deepseek`: look vs real gameplay) and the rules they share (`reviewer-charter`) |
-| `specs/` | one feature each, with acceptance criteria (`001-…` is the example) |
-| `references/` | how PoE 1 does it, with sources, one per spec |
-| `state.json` | done / blocked per spec (ignored by git) |
+| `loop-gate.ps1` | the rules: when a review passes, the spec lint, what the planner is given |
+| `test-gate.ps1` | checks those rules without running the loop (run it after changing them) |
+| `build.ps1` | compiles the game (`src/`, and the capture scenarios) into `out/agent` |
+| `capture.ps1` | plays one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
+| `smoke.ps1`, `smoke-scenarios.txt`, `smoke-ignore.txt` | the regression gate: builds, runs the unit tests, plays about 20 old scenarios (38 with `-Full`); `-Baseline <folder>` also compares each scenario's notes with an earlier run (for refactors) |
+| `prompts/` | implementer, planner, the three reviewers, and the rules they share (`reviewer-charter.md`) |
+| `specs/`, `references/` | one feature each, with acceptance criteria; how PoE 1 does it, with sources |
+| `state.json` | done / blocked per spec (tracked: a fresh clone knows what is done) |
+| `BACKLOG.md` | what reviewers found on accepted features that did not fail them (tracked; the planner reads it) |
+| `spec-issues.md` | waived criteria and problems in specs (tracked; for you: only a human fixes a spec) |
 | `runs/` | every attempt: prompts, logs, screenshots, diff, verdicts (ignored by git) |
+| `web-cache.py`, `deepseek-review.py`, `video-frames.py` | the reviewers' cached web and video-frame access (`deepseek-review.py` is only used for its fetch functions) |
+| `run-forever.ps1`, `launch.ps1`, `pause-loop.ps1`, `status.ps1` | run it unattended, pause it, see where it is |
+| `GAME_DATA.md` | where the game files, the extracted tables and the scripts are on this PC |
 
-The game side is `src/Engine/FrameCapture.java` (off unless `-Dcapture.dir` is set) and
-`src/Exile/CaptureScenarios.java` (one scripted run per feature).
+The game side is `src/Engine/FrameCapture.java` (off unless `-Dcapture.dir` is set) and the capture
+scenarios (see `docs/ARCHITECTURE.md` for where they live).
 
 ## Run it
-0. On the PC with the game: fill in `GAME_DATA.md` (install folder, extracted files, our
-   extraction scripts, the PoE data tool and an example query). Every agent reads it, and
-   numbers must come from the game data.
-1. Switch to the `test` branch (the loop refuses master/main, and a dirty tree).
-2. Log in once to the Claude, Copilot and Antigravity (`agy`) CLIs. The loop starts all
-   three by itself; the Antigravity reviewer runs headless with Gemini 3.8 Flash (High).
-   For DeepSeek, set the `DEEPSEEK_API_KEY` environment variable (see HOW-TO-RUN.md).
-   Without it the loop runs with the two other reviewers, and both must pass.
-3. From the repo root:
-   ```
-   powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1 -MaxFeatures 1
-   ```
-   Do one feature first and look at `runs/` before letting it run with no limit.
-
-Options: `-MaxAttempts 3`, `-AntigravityModel <id>` (see `agy models`),
-`-AntigravityMode session` (hand reviews to an open Antigravity app session instead, with
-`ANTIGRAVITY.md`), `-AntigravityMode gemini-cli`, `-CopilotModel <name>`, `-DeepSeekModel <id>`,
-`-NoDeepSeek`, `-NoPlanner`, `-PlannerModel opus` (specs are written with Sonnet by
-default), `-FreshAttempts` (a new Claude session per attempt; by default attempts 2 and 3
-continue the last attempt's session), `-Push`, `-Unattended`
-(Claude skips permission prompts. Use it only if the allowlist keeps blocking it).
+See `HOW-TO-RUN.md`. In short, on `main` with a clean tree:
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps1 -MaxFeatures 1
+```
+Options: `-MaxAttempts 3`, `-NoPlanner`, `-PlannerModel opus`, `-ReviewerModel sonnet`, `-FreshAttempts`,
+`-Retry <spec id,...>`, `-Push`, `-NoSmoke` (debugging the loop only), `-Unattended`.
 
 ## Rules the loop enforces
-- The implementer never commits; the script does, with the spec's title as the message
-  and a check that the message names no AI tool.
+- The implementer never commits; the script does, with the spec's title as the message and a check that
+  the message names no AI tool.
 - Reviewers are read-only: if the repo changes during a review, that review fails.
-- The script builds and captures by itself; the implementer's own claims don't count.
-- A rejected feature is kept as a WIP commit on `agent/<id>` and marked blocked, and the
-  loop moves on to the next spec. Look at blocked ones yourself.
-- Nothing goes to master: accepted features land on `test`, and the loop keeps its own
-  tracked `TODO.md` copy there (started from the `todo` branch). Moving good work to
-  master is your call, by hand.
+- The script builds, plays the smoke set and captures by itself; the implementer's own claims don't count.
+- The script, not the reviewer, decides a pass: one criterion `not_met` fails the feature, a `waived` one
+  needs its reason (which lands in `spec-issues.md`), and the fidelity bar is 7 for every spec.
+- A retry of a blocked feature is judged by all three reviewers; one that passed before sees only the
+  changes since.
+- A spec with a problem the script can see (no `completes_item`, a scenario that neither exists nor is
+  described) is blocked before any agent reads it.
+- A rejected feature is kept as a WIP commit on `agent/<id>` and marked blocked, and the loop moves on.
+- Every tenth feature is a refactor spec (TODO.md, "RF" items): its acceptance is the smoke set giving the
+  same notes as before (`smoke.ps1 -Baseline`) with less code.
