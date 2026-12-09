@@ -5176,11 +5176,13 @@ public class ZoneScene extends Scene {
                 right = trackerBox.x - CORNER_BESIDE;
                 cornerRight = right;
             }
-            canvas.setFontSize(TITLE_SIZE);
-            drawText(canvas, right - canvas.getTextWidth(area.getName()), cornerLineY, area.getName());
-            canvas.setFontSize(TEXT_SIZE);
-            String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
-            drawText(canvas, right - canvas.getTextWidth(info), cornerLineY + LINE_GAP, info);
+            if (DevMode.isInfoShown()) {
+                canvas.setFontSize(TITLE_SIZE);
+                drawText(canvas, right - canvas.getTextWidth(area.getName()), cornerLineY, area.getName());
+                canvas.setFontSize(TEXT_SIZE);
+                String info = "Monster level: " + area.getLevel() + "    Monsters left: " + instance.countLivingMonsters();
+                drawText(canvas, right - canvas.getTextWidth(info), cornerLineY + LINE_GAP, info);
+            }
         }
         // The entries after the tracker: opaque art over the HUD, as in the game.
         hud.drawGemLevelUps(canvas, player, mouse.getX(), mouse.getY());
@@ -5192,7 +5194,8 @@ public class ZoneScene extends Scene {
         // banner. Like the area name it hides while the inventory is open (it would run under
         // it), and while the talk window is open. It also hides while the mouse is on a skill
         // slot: a skill's tooltip (with its support lines) reaches down over it.
-        if (!inventoryPanel.isOpen() && !talkPanel.isOpen() && hud.skillSlotAt(mouse.getX(), mouse.getY()) < 0) {
+        if (DevMode.isInfoShown() && !inventoryPanel.isOpen() && !talkPanel.isOpen()
+                && hud.skillSlotAt(mouse.getX(), mouse.getY()) < 0) {
             drawHelp(canvas);
         }
         // The level-up lines go under the objective banner and the boss bar while they show.

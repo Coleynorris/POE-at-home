@@ -39,6 +39,8 @@ public class ExileGamePad extends GamePad {
     private final int questTrackerKey = KeyEvent.VK_V;
     // Held: the whole key list shows (only the main keys show otherwise).
     private final int helpKey = KeyEvent.VK_F1;
+    // Shows or hides the HUD's information text (DevMode): area and monster lines, FPS, key help.
+    private final int infoKey = KeyEvent.VK_F3;
     // Held: a left click attacks toward the cursor without walking ("Stand Still" in PoE).
     private final int standStillKey = KeyEvent.VK_SHIFT;
     // Held: a click on an item moves it straight between the bag and an open vendor window.
@@ -76,6 +78,7 @@ public class ExileGamePad extends GamePad {
         bindKey(uiKitKey);
         bindKey(questTrackerKey);
         bindKey(helpKey);
+        bindKey(infoKey);
         bindKey(standStillKey);
         bindKey(moveItemKey);
         for (int key : flaskKeys) {
@@ -126,6 +129,7 @@ public class ExileGamePad extends GamePad {
             case KeyEvent.VK_Y -> "UI kit panel (test)";
             case KeyEvent.VK_V -> "Quest Tracker";
             case KeyEvent.VK_F1 -> "Key help";
+            case KeyEvent.VK_F3 -> "Information text";
             case KeyEvent.VK_SPACE -> "Attack";
             case KeyEvent.VK_SHIFT -> "Stand still";
             case KeyEvent.VK_CONTROL -> "Move item (Ctrl + click)";
@@ -216,12 +220,17 @@ public class ExileGamePad extends GamePad {
         return isKeyPressed(moveItemKey);
     }
 
+    public boolean isInfoPressed() {
+        return isKeyPressed(infoKey);
+    }
+
+    // The test keys below answer only in dev mode (DevMode).
     public boolean isFlinchPressed() {
-        return isKeyPressed(flinchKey);
+        return DevMode.isOn() && isKeyPressed(flinchKey);
     }
 
     public boolean isDiePressed() {
-        return isKeyPressed(dieKey);
+        return DevMode.isOn() && isKeyPressed(dieKey);
     }
 
     public boolean isRevivePressed() {
@@ -233,7 +242,7 @@ public class ExileGamePad extends GamePad {
     }
 
     public boolean isDebugPressed() {
-        return isKeyPressed(debugKey);
+        return DevMode.isOn() && isKeyPressed(debugKey);
     }
 
     public boolean isCharacterMenuPressed() {
@@ -250,7 +259,7 @@ public class ExileGamePad extends GamePad {
 
     // Testing: gain one level.
     public boolean isLevelUpPressed() {
-        return isKeyPressed(levelUpKey);
+        return DevMode.isOn() && isKeyPressed(levelUpKey);
     }
 
     public boolean isPassiveTreePressed() {
@@ -258,11 +267,11 @@ public class ExileGamePad extends GamePad {
     }
 
     public boolean isTestItemPressed() {
-        return isKeyPressed(testItemKey);
+        return DevMode.isOn() && isKeyPressed(testItemKey);
     }
 
     public boolean isTestingKitPressed() {
-        return isKeyPressed(testingKitKey);
+        return DevMode.isOn() && isKeyPressed(testingKitKey);
     }
 
     public boolean isJournalPressed() {
@@ -270,7 +279,7 @@ public class ExileGamePad extends GamePad {
     }
 
     public boolean isUiKitPressed() {
-        return isKeyPressed(uiKitKey);
+        return DevMode.isOn() && isKeyPressed(uiKitKey);
     }
 
     public boolean isQuestTrackerPressed() {
@@ -300,6 +309,6 @@ public class ExileGamePad extends GamePad {
     }
 
     public boolean isReloadPressed() {
-        return isKeyPressed(reloadKey);
+        return DevMode.isOn() && isKeyPressed(reloadKey);
     }
 }

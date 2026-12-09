@@ -55,6 +55,7 @@ public class ExileGame extends Game {
     private MouseController mouse;
     private boolean fullScreenWasPressed;
     private boolean debugWasPressed;
+    private boolean infoWasPressed;
     private boolean reloadWasPressed;
     private boolean minimapWasPressed;
     // One minimap for the whole game, so hiding it lasts from zone to zone.
@@ -594,7 +595,7 @@ public class ExileGame extends Game {
         ZoneScene zone = getCurrentZone();
         Point place = zone == null ? new Point(Config.GAME_WIDTH - Minimap.MARGIN, 40) : zone.fpsPlace();
         // Not on the title and creation screens.
-        if (place != null && getCurrentMenu() == null) {
+        if (place != null && getCurrentMenu() == null && DevMode.isInfoShown()) {
             String fps = "FPS " + getFps();
             canvas.drawString(place.x - canvas.getTextWidth(fps), place.y, fps, Color.WHITE);
         }
@@ -706,6 +707,7 @@ public class ExileGame extends Game {
         if (!act) {
             fullScreenWasPressed = fullScreenPressed;
             debugWasPressed = gamePad.isDebugPressed();
+            infoWasPressed = gamePad.isInfoPressed();
             reloadWasPressed = gamePad.isReloadPressed();
             minimapWasPressed = gamePad.isMinimapPressed();
             overlayWasPressed = gamePad.isOverlayMapPressed();
@@ -725,6 +727,12 @@ public class ExileGame extends Game {
             Config.DEBUG = !Config.DEBUG;
         }
         debugWasPressed = debugPressed;
+
+        boolean infoPressed = gamePad.isInfoPressed();
+        if (infoPressed && !infoWasPressed) {
+            DevMode.toggleInfo();
+        }
+        infoWasPressed = infoPressed;
 
         boolean reloadPressed = gamePad.isReloadPressed();
         if (reloadPressed && !reloadWasPressed && !scenes.isLoading()) {
