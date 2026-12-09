@@ -3,15 +3,21 @@ package Engine;
 import java.util.concurrent.TimeUnit;
 
 public class GameTime {
-    private final int FPS_TARGET = 60;
-    private long syncTime;
+    private static final int FPS_TARGET = 60;
+    private static final long FRAME_NANOS = 1_000_000_000L / FPS_TARGET;
+    // Updates played without drawing, at most, after a slow frame (see takeLateUpdates).
+    private static final int MAX_CATCH_UP = 2;
+    private static final long MINIMUM_SLEEP_NANOS = 1_000_000;
+    private static final long CAPTURE_MINIMUM_SLEEP_NANOS = 4_000_000;
+    // When the next frame is due (System.nanoTime).
+    private long nextFrameNanos;
     private final long gameStartTime;
     private int currentFps;
     private int fpsCount;
     private long lastSecond;
 
     public GameTime() {
-        syncTime = getCurrentTime();
+        nextFrameNanos = System.nanoTime();
         gameStartTime = getCurrentTime();
     }
 
@@ -33,36 +39,49 @@ public class GameTime {
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
 
+    // Waits until the next frame is due. The frames are due every 1/60 s on a fixed
+    // schedule (nextFrameNanos), so a slow frame is followed by shorter waits instead of a
+    // full one: the game keeps 60 updates per second while a frame fits in its time.
     private void sleep() {
+        nextFrameNanos += FRAME_NANOS;
+        // Always a short sleep, even when late: the background threads (zone loading, ground
+        // painting) get their turn at what the frame loop shares with them. Scripted runs keep
+        // the 4 ms they always had, so several can play at once without starving their loaders.
+        long minimum = FrameCapture.isEnabled() ? CAPTURE_MINIMUM_SLEEP_NANOS : MINIMUM_SLEEP_NANOS;
+        long wait = Math.max(nextFrameNanos - System.nanoTime(), minimum);
         try {
-            Thread.sleep(getSleepTime());
+            Thread.sleep(wait / 1_000_000, (int) (wait % 1_000_000));
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private long getSleepTime() {
-        long targetTime = 1000 / FPS_TARGET;
-        long sleepTime = targetTime - (getCurrentTime() - syncTime);
-        return Math.max(sleepTime, 4);
-    }
-
     public void synchronize() {
         update();
         sleep();
-        synchronizeTime();
     }
 
     // Counts the frame for the FPS without waiting for the next one.
     public void countFrame() {
         update();
-        synchronizeTime();
+        nextFrameNanos = System.nanoTime();
     }
 
-    private void synchronizeTime() {
-        syncTime = getCurrentTime();
+    // How many more updates the game must play now to stay at 60 per second, when drawing
+    // made it late: 0 when on time, at most MAX_CATCH_UP. Time lost beyond that is given up
+    // (the game slows down for a moment rather than racing to catch up after a long stall).
+    public int takeLateUpdates() {
+        long late = System.nanoTime() - nextFrameNanos;
+        if (late < FRAME_NANOS) {
+            return 0;
+        }
+        int updates = (int) Math.min(late / FRAME_NANOS, MAX_CATCH_UP);
+        nextFrameNanos += updates * FRAME_NANOS;
+        if (System.nanoTime() - nextFrameNanos > FRAME_NANOS) {
+            nextFrameNanos = System.nanoTime() - FRAME_NANOS;
+        }
+        return updates;
     }
-
 
     private void update() {
         fpsCount++;

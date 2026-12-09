@@ -34,6 +34,15 @@ public abstract class Game {
             if (FrameCapture.isEnabled()) {
                 FrameCapture.setLastUpdateNanos(System.nanoTime() - updateStart);
             }
+            // A frame that took too long is made up for by updating again without drawing,
+            // so the game keeps its speed and drops pictures instead (GameTime.takeLateUpdates).
+            // Not in scripted runs: they count one update per frame.
+            int lateUpdates = gameTime.takeLateUpdates();
+            if (!FrameCapture.isEnabled()) {
+                for (int late = lateUpdates; late > 0 && playing; late--) {
+                    update();
+                }
+            }
             if (!FrameCapture.isEnabled() || FrameCapture.drawsFrame()) {
                 drawOnBuffer(engine.buildCanvas());
                 if (FrameCapture.isEnabled()) {
