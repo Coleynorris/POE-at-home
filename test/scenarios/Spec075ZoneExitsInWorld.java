@@ -150,7 +150,7 @@ public final class Spec075ZoneExitsInWorld {
                         Math.hypot(middleX - each.getCentreX(), middleY - each.getCentreY()) <= 200,
                         art.getPictureName().contains("town_exit") ? TOWN_GATE_FILES : GATE_FILES,
                         art.isShowingOpen() ? "OPEN" : "CLOSED", zone.exitClosedReason(each),
-                        game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK)));
+                        game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK)));
                 if (art.getGround() != null) {
                     int[] ground = drawnBox(art.getGround());
                     note(String.format(java.util.Locale.ROOT, "AC5 %s: ramp %s lying on the ground (drawn before the"
@@ -589,7 +589,7 @@ public final class Spec075ZoneExitsInWorld {
                         arrivalFrames.size(), arrivalFrames, slowest, slowest < 50));
                 note("AC8 same instance = " + (zone.getInstance() == strand) + ", gate open on return = "
                         + gate.isShowingOpen() + " (exitClosedReason = " + zone.exitClosedReason(exit)
-                        + ", a1q1-KilledHillock = " + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK) + ")");
+                        + ", a1q1-KilledHillock = " + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK) + ")");
                 noteExits("return");
                 FrameCapture.request("exit_strand_return");
             });

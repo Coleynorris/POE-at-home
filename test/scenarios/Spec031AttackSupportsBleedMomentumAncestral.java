@@ -248,7 +248,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             if (sinceBleed < 0) {
                 if (walker.isBleeding()) {
                     sinceBleed = 0;
-                    ZoneScene.Struck struck = zone.getLastStruck().isEmpty() ? null : zone.getLastStruck().get(0);
+                    PlayerCombat.Struck struck = zone.getCombat().getLastStruck().isEmpty() ? null : zone.getCombat().getLastStruck().get(0);
                     physical = struck == null || struck.hit() == null ? 0 : struck.hit().physical();
                     perSecond = walker.getBleedBasePerSecond();
                     secondsLeft = walker.getBleedSecondsLeft();
@@ -258,7 +258,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                                     + "done): life %.2f / %.0f, bleeding = %b, bleed per second %.3f, seconds left %.3f, "
                                     + "moving = %b, bleed mark drawn over the life bar, blood drops falling %d",
                             lifeA, walker.getMaximumLife(), walker.isBleeding(), walker.getBleedDamagePerSecond(),
-                            secondsLeft, walker.isMovingNow(), zone.countBloodDrips()));
+                            secondsLeft, walker.isMovingNow(), zone.getCombat().countBloodDrips()));
                 }
                 return;
             }
@@ -275,7 +275,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 note(String.format(java.util.Locale.ROOT, "bleed_b: 1 s later, standing still: life %.2f, moving = %b, "
                                 + "bleed per second now %.3f, seconds left %.3f, damage numbers shown %d",
                         lifeB, walker.isMovingNow(), walker.getBleedDamagePerSecond(), walker.getBleedSecondsLeft(),
-                        zone.countDamageNumbers()));
+                        zone.getCombat().countDamageNumbers()));
                 walker.walking = true;
             } else if (sinceBleed == 120) {
                 double lifeC = walker.getLife();
@@ -311,8 +311,8 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
         protected void script() {
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
-                zone.forceBleedRolls(true);
+                zone.getCombat().forceAttackRolls(true);
+                zone.getCombat().forceBleedRolls(true);
                 linkHeavy(bleedGem);
                 moveAwayFromSpawn();
                 layout = new double[][]{{90, 0}, {90, 70}, {90, -70}, {-120, 0}, {-120, 70}, {-120, -70}};
@@ -379,9 +379,9 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 double[] hitLost = new double[2];
                 Monster[] two = {plain, armoured};
                 for (int i = 0; i < 2; i++) {
-                    zone.seedDamageRandom(77);
+                    zone.getCombat().seedDamageRandom(77);
                     double life = two[i].getLife();
-                    zone.hitOnce(two[i], stats);
+                    zone.getCombat().hitOnce(two[i], stats);
                     hitLost[i] = life - two[i].getLife();
                     before[i] = two[i].getLife();
                 }
@@ -409,14 +409,14 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
         // AC3: 400 hits with the natural 25% chance (fixed seed), then 400 with the gem unlinked.
         private void chanceOverManyHits() {
             then(1, () -> {
-                zone.forceBleedRolls(null);
+                zone.getCombat().forceBleedRolls(null);
                 plain.setMaximumLife(1000000);
                 plain.refillLife();
-                zone.seedDamageRandom(31);
+                zone.getCombat().seedDamageRandom(31);
                 SkillStats stats = skillOf(GemType.HEAVY_STRIKE).computeStats(player);
                 int bled = 0;
                 for (int i = 0; i < 400; i++) {
-                    bled += zone.hitOnce(plain, stats) ? 1 : 0;
+                    bled += zone.getCombat().hitOnce(plain, stats) ? 1 : 0;
                 }
                 double share = bled / 400.0;
                 note(String.format(java.util.Locale.ROOT, "AC3 400 hits (every hit forced to land: hitOnce, the bleed "
@@ -427,7 +427,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 SkillStats unlinked = skillOf(GemType.HEAVY_STRIKE).computeStats(player);
                 int none = 0;
                 for (int i = 0; i < 400; i++) {
-                    none += zone.hitOnce(plain, unlinked) ? 1 : 0;
+                    none += zone.getCombat().hitOnce(plain, unlinked) ? 1 : 0;
                 }
                 note("AC3 the gem unlinked (club sockets " + gemsOf(club) + ", bleed chance " + unlinked.bleedChance
                         + "%): 400 hits caused bleeding " + none + " times (0 = " + (none == 0) + ")");
@@ -438,15 +438,15 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
         // AC3: a stronger bleed replaces the running one, a weaker one doesn't.
         private void replaceTest() {
             then(1, () -> {
-                zone.forceBleedRolls(true);
+                zone.getCombat().forceBleedRolls(true);
                 double[] at = turned(layout[1], turn);
                 Monster fresh = addDrowned(at[0], at[1], 44, 100000);
                 SkillStats stats = skillOf(GemType.HEAVY_STRIKE).computeStats(player);
-                zone.hitOnce(fresh, stats.withDamageTimes(0.5));
+                zone.getCombat().hitOnce(fresh, stats.withDamageTimes(0.5));
                 double first = fresh.getBleedBasePerSecond();
-                zone.hitOnce(fresh, stats.withDamageTimes(2));
+                zone.getCombat().hitOnce(fresh, stats.withDamageTimes(2));
                 double second = fresh.getBleedBasePerSecond();
-                zone.hitOnce(fresh, stats.withDamageTimes(0.5));
+                zone.getCombat().hitOnce(fresh, stats.withDamageTimes(0.5));
                 double third = fresh.getBleedBasePerSecond();
                 note(String.format(java.util.Locale.ROOT, "AC3 replace: a weak hit (x0.5) bleeds %.3f per second; a "
                                 + "stronger hit (x2) then gives %.3f per second: the running bleed is now %.3f (the larger "
@@ -461,7 +461,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             double[] before = new double[3];
             Monster[] victim = new Monster[1];
             then(60, () -> {
-                zone.forceBleedRolls(null);
+                zone.getCombat().forceBleedRolls(null);
                 double[] at = turned(layout[2], turn);
                 victim[0] = addDrowned(at[0], at[1], 45, 3);
                 Item flask = player.getEquipment().get(EquipmentSlot.FLASK_1);
@@ -493,8 +493,8 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             then(1, () -> note("AC4 1 s later the experience is still " + player.getExperience() + " (counted once = "
                     + (player.getExperience() == (long) before[2]) + ")"));
             then(1, () -> {
-                zone.forceAttackRolls(null);
-                zone.forceBleedRolls(null);
+                zone.getCombat().forceAttackRolls(null);
+                zone.getCombat().forceBleedRolls(null);
             });
         }
     }
@@ -597,7 +597,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
         protected void script() {
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 linkHeavy(momentumGem);
                 // Fireball on another button: in the body armour's blue socket, not linked to Momentum.
                 vest.getSockets().get(2).setGem(ItemGenerator.gem(GemType.FIREBALL));
@@ -681,7 +681,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                                 + "%.1f ms, the same as before this item (weapon %d ms with Heavy Strike's 15%% less attack "
                                 + "speed; momentum stacks %d)", gemsOf(club), stats.usesPerSecond, 1000 / stats.usesPerSecond,
                         player.getAttackTimeMillis(), player.getMomentumStacks()));
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
             });
         }
     }
@@ -715,11 +715,11 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             if (attacking) {
                 attackUpdates++;
             }
-            if (sinceSwing < 0 && zone.countSpiritMarks() > 0) {
+            if (sinceSwing < 0 && zone.getCombat().countSpiritMarks() > 0) {
                 sinceSwing = 0;
                 FrameCapture.request("ancestral_call_b");
-                note("ancestral_call_b: the swing frame: strike marks drawn " + zone.countStrikeMarks() + " (spirit "
-                        + zone.countSpiritMarks() + "); life " + lives());
+                note("ancestral_call_b: the swing frame: strike marks drawn " + zone.getCombat().countStrikeMarks() + " (spirit "
+                        + zone.getCombat().countSpiritMarks() + "); life " + lives());
             } else if (sinceSwing >= 0 && ++sinceSwing == 50) {
                 FrameCapture.request("ancestral_call_c");
                 note("ancestral_call_c: 50 updates after the swing: life " + lives());
@@ -744,7 +744,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
         protected void script() {
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 linkHeavy(ancestralGem);
                 moveAwayFromSpawn();
                 standX = player.getFeetX();
@@ -805,11 +805,11 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 watching = false;
                 SkillStats stats = skillOf(GemType.HEAVY_STRIKE).computeStats(player);
                 SkillStats plain = new ActiveSkill(heavyStrike).computeStats(player);
-                java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
                 StringBuilder list = new StringBuilder();
                 boolean inRange = true;
                 int extras = 0;
-                for (ZoneScene.Struck one : struck) {
+                for (PlayerCombat.Struck one : struck) {
                     double hit = one.hit() == null ? 0 : one.hit().total();
                     boolean inside = one.hit() != null && hit >= stats.minPhysical - 1e-9 && hit <= stats.maxPhysical + 1e-9;
                     inRange &= inside;
@@ -821,7 +821,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 }
                 boolean nearStruck = false;
                 boolean farStruck = false;
-                for (ZoneScene.Struck one : struck) {
+                for (PlayerCombat.Struck one : struck) {
                     nearStruck |= one.monster() == five.get(3);
                     farStruck |= one.monster() == five.get(4);
                 }
@@ -856,7 +856,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
             });
             useOnce(false);
             then(1, () -> {
-                java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
                 note("AC7 a single monster in range: struck " + struck.size() + " (" + (struck.isEmpty() ? "none"
                         : nameOf(struck.get(0).monster())) + "), only it = " + (struck.size() == 1
                         && struck.get(0).monster() == five.get(0)) + "; no exception (the scenario went on)");
@@ -886,7 +886,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                     five.set(i, addDrowned(old.getFeetX(), old.getFeetY(), 71 + i, LIFE));
                 }
                 five.get(0).refillLife();
-                zone.seedSkillEffects(28);
+                zone.getCombat().seedSkillEffects(28);
                 Skill molten = skillOf(GemType.MOLTEN_STRIKE);
                 note("AC8 Molten Strike linked to Ancestral Call: supports \"" + molten.describeSupports()
                         + "\", spirit strikes " + molten.computeStats(player).spiritStrikes + ", balls "
@@ -902,14 +902,14 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 placeMouse(MOUSE_AWAY);
             });
             then(1, () -> {
-                java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
                 StringBuilder names = new StringBuilder();
                 int extras = 0;
-                for (ZoneScene.Struck one : struck) {
+                for (PlayerCombat.Struck one : struck) {
                     names.append(names.length() == 0 ? "" : ", ").append(nameOf(one.monster()));
                     extras += one.spirit() ? 1 : 0;
                 }
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getLastMagmaBalls();
+                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLastMagmaBalls();
                 Monster main = five.get(0);
                 boolean fromMain = true;
                 for (SkillEffects.MagmaBall ball : balls) {
@@ -920,7 +920,7 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 note("AC8 Molten Strike with Ancestral Call: struck " + names + " (" + extras + " extra strikes); balls "
                         + "thrown " + balls.size() + " (four = " + (balls.size() == GemType.MOLTEN_STRIKE_BALLS)
                         + "), every ball landed 43.5 to 174 px from the main target (thrown from it only) = " + fromMain);
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
             });
         }
     }
@@ -1015,8 +1015,8 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
         protected void script() {
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
-                zone.forceBleedRolls(true);
+                zone.getCombat().forceAttackRolls(true);
+                zone.getCombat().forceBleedRolls(true);
                 linkAllThree();
                 moveAwayFromSpawn();
                 double[][] layout = new double[10][];
@@ -1050,8 +1050,8 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                 note(frameLimits("AC10", frames));
                 note("AC10 uses while measured " + uses + "; most Drowned bleeding at once " + mostBleeding
                         + "; momentum stacks at the end " + player.getMomentumStacks());
-                zone.forceAttackRolls(null);
-                zone.forceBleedRolls(null);
+                zone.getCombat().forceAttackRolls(null);
+                zone.getCombat().forceBleedRolls(null);
             });
         }
     }

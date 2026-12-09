@@ -415,9 +415,9 @@ public final class Spec061FlamewoodSupport {
                         Math.abs(manaBefore - player.getMana() + regen - stats.shownManaCost()) < 0.01));
             }
             wasOnCooldown = onCooldown;
-            if (zone.getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getTotemsPlaced();
-                totem = zone.getLastTotem();
+            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getTotemsPlaced();
+                totem = zone.getCombat().getLastTotem();
                 sincePlaced = 0;
                 hitsSeen = 0;
                 hitTicks.clear();
@@ -490,7 +490,7 @@ public final class Spec061FlamewoodSupport {
                 diedAt = sincePlaced;
                 boltsAtDeath = totem.getBoltsLaunched();
             }
-            java.util.List<SkillEffects.AvengingFlame> all = zone.getAvengingFlames();
+            java.util.List<SkillEffects.AvengingFlame> all = zone.getCombat().getAvengingFlames();
             while (flamesSeen < all.size()) {
                 SkillEffects.AvengingFlame flame = all.get(flamesSeen++);
                 phaseFlames.add(flame);
@@ -607,11 +607,11 @@ public final class Spec061FlamewoodSupport {
             if (sincePlaced == NEAR_DELAY + 3) {
                 FrameCapture.request("flamewood_a");
                 note("AC2 flamewood_a: the totem standing, the Drowned approaching; bolts launched "
-                        + totem.getBoltsLaunched() + ", in the air " + zone.countFlamesInFlight());
+                        + totem.getBoltsLaunched() + ", in the air " + zone.getCombat().countFlamesInFlight());
             }
             if (shotBAt >= 0 && tick == shotBAt) {
                 FrameCapture.request("flamewood_b");
-                note("AC2 flamewood_b: bolt 1 in the air (" + zone.countFlamesInFlight() + " in flight), its landing ring "
+                note("AC2 flamewood_b: bolt 1 in the air (" + zone.getCombat().countFlamesInFlight() + " in flight), its landing ring "
                         + "drawn at its radius");
             }
             if (shotCAt >= 0 && tick == shotCAt) {
@@ -623,7 +623,7 @@ public final class Spec061FlamewoodSupport {
                 }
                 note("AC2 flamewood_c: after bolt 1: " + lives);
             }
-            if (totem != null && totem.isDead() && zone.countFlamesInFlight() == 0 && !playerMoved) {
+            if (totem != null && totem.isDead() && zone.getCombat().countFlamesInFlight() == 0 && !playerMoved) {
                 summary();
                 // Phase 2: the same cast without Flamewood.
                 wearVigilant(player, decoy, null, null);
@@ -661,14 +661,14 @@ public final class Spec061FlamewoodSupport {
                 return;
             }
             if (sincePlaced == 0) {
-                phaseFlamesStart = zone.getAvengingFlames().size();
+                phaseFlamesStart = zone.getCombat().getAvengingFlames().size();
             }
             if (sincePlaced == NO_GEM_UPDATES || (totem.isDead() && sincePlaced > 0)) {
                 note(String.format(java.util.Locale.ROOT, "AC3 phase 2 (Decoy Totem without Flamewood): %d updates, Drowned "
                                 + "hits on the totem %d, Flamewood level %d, bolts launched by it %d, Avenging Flames in the "
                                 + "zone %d -> %d (zero bolts = %b); totem life %.1f of %.0f", sincePlaced,
                         totem.getBlowsLanded(), totem.getFlamewoodLevel(), totem.getBoltsLaunched(), phaseFlamesStart,
-                        zone.getAvengingFlames().size(), zone.getAvengingFlames().size() == phaseFlamesStart
+                        zone.getCombat().getAvengingFlames().size(), zone.getCombat().getAvengingFlames().size() == phaseFlamesStart
                                 && totem.getBoltsLaunched() == 0, totem.getLife(), totem.getMaximumLife()));
                 // Phase 3: a level 4 Flamewood.
                 flamewood.setGemLevelAndExperience(4, GemLevels.experienceFor(GemType.FLAMEWOOD, 4));
@@ -772,9 +772,9 @@ public final class Spec061FlamewoodSupport {
         @Override
         protected void everyUpdate() {
             super.everyUpdate();
-            if (zone.getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getTotemsPlaced();
-                totem = zone.getLastTotem();
+            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getTotemsPlaced();
+                totem = zone.getCombat().getLastTotem();
                 // Ten Drowned (test only: 100 000 life) in two rings around the totem; taunted, they hit it.
                 for (int i = 0; i < 10; i++) {
                     double angle = Math.PI * 2 * i / 10;

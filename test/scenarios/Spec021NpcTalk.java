@@ -39,7 +39,7 @@ public final class Spec021NpcTalk {
             then(1, () -> standAt(tarkleigh, 300, new double[]{270, 255, 285, 240, 300, 180, 0}));
             then(4, () -> {
                 before = playerPlace();
-                swingsBefore = zone.getSwingCount();
+                swingsBefore = zone.getCombat().getSwingCount();
                 FrameCapture.note("npc_menu: player at " + before + ", " + distance(tarkleigh) + " px from Tarkleigh");
             });
             click(() -> onNpc(tarkleigh));
@@ -53,7 +53,7 @@ public final class Spec021NpcTalk {
                 FrameCapture.note("npc_menu: after the walk: player " + before + " -> " + playerPlace() + ", distance "
                         + distance(tarkleigh) + " px (<= 150 = " + (zone.distanceTo(tarkleigh) <= 150)
                         + "), talk window open = " + talk.isOpen() + ", list of " + (list == null ? "none" : list.getName())
-                        + ", attacks started = " + (zone.getSwingCount() - swingsBefore));
+                        + ", attacks started = " + (zone.getCombat().getSwingCount() - swingsBefore));
                 placeMouse(centre(list.row("Introduction").bounds()));
             });
             then(4, () -> {
@@ -264,7 +264,7 @@ public final class Spec021NpcTalk {
 
         @Override
         protected void script() {
-            then(1, () -> swingsAtStart = zone.getSwingCount());
+            then(1, () -> swingsAtStart = zone.getCombat().getSwingCount());
 
             // (1) From 600 px: closed right after the click, open once within 150 px.
             then(1, () -> standAt(tarkleigh, 600));
@@ -282,7 +282,7 @@ public final class Spec021NpcTalk {
                 watchOpening = false;
                 FrameCapture.note("npc_walk_talk: case 1: talk window open = " + talk.isOpen() + " at update " + openedAt
                         + ": " + atOpening + "; player " + before + " -> " + playerPlace() + ", attacks started = "
-                        + (zone.getSwingCount() - swingsBefore));
+                        + (zone.getCombat().getSwingCount() - swingsBefore));
             });
 
             // (3) A click inside the open window (the name band, no row): consumed, no walk.
@@ -331,7 +331,7 @@ public final class Spec021NpcTalk {
             then(1, () -> FrameCapture.note("npc_walk_talk: case 2: click on Tarkleigh from " + before + " ("
                     + distance(tarkleigh) + " px): talk window open = " + talk.isOpen() + " after " + (updates - pressAt)
                     + " update (the one that read the press); player " + before + " -> " + playerPlace()
-                    + ", attacks started = " + (zone.getSwingCount() - swingsBefore)));
+                    + ", attacks started = " + (zone.getCombat().getSwingCount() - swingsBefore)));
             then(2, () -> game.getMouse().setLeftPressed(false));
 
             // (7) "Goodbye" closes it.
@@ -395,7 +395,7 @@ public final class Spec021NpcTalk {
                         + talk.isOpen() + ", option list shown = " + (talk.getList() != null) + ", speech text equals "
                         + "T:npctextaudio r154 WoundedExileBeachWeapon = " + (speech != null
                         && speech.getText().equals(NpcTalk.get().text("WoundedExileBeachWeapon")))
-                        + ", attacks started = " + (zone.getSwingCount() - swingsBefore));
+                        + ", attacks started = " + (zone.getCombat().getSwingCount() - swingsBefore));
             });
 
             // AC7: the inventory opened while the window is open closes it (with Tarkleigh:
@@ -403,7 +403,7 @@ public final class Spec021NpcTalk {
             then(1, () -> {
                 talk.close();
                 FrameCapture.note("npc_walk_talk: AC7 attacks started over every NPC click = "
-                        + (zone.getSwingCount() - swingsAtStart));
+                        + (zone.getCombat().getSwingCount() - swingsAtStart));
             });
             then(1, () -> standAt(tarkleigh, 80));
             then(4, this::remember);
@@ -423,7 +423,7 @@ public final class Spec021NpcTalk {
 
         private void remember() {
             before = playerPlace();
-            swingsBefore = zone.getSwingCount();
+            swingsBefore = zone.getCombat().getSwingCount();
         }
 
         // A point on open ground that far from the NPC, on the player's side (straight on

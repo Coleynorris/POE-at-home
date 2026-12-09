@@ -175,9 +175,9 @@ public final class Spec084DecoyTotemGameModel {
                 pressKey(game, key, false);
                 releaseAt = -1;
             }
-            boolean placed = zone.getTotemsPlaced() > placedSeen;
-            placedSeen = zone.getTotemsPlaced();
-            onUpdate(placed ? zone.getLastTotem() : null);
+            boolean placed = zone.getCombat().getTotemsPlaced() > placedSeen;
+            placedSeen = zone.getCombat().getTotemsPlaced();
+            onUpdate(placed ? zone.getCombat().getLastTotem() : null);
         }
 
         // Every update, with the totem put down on it (or null).
@@ -363,7 +363,7 @@ public final class Spec084DecoyTotemGameModel {
             if (after == Totem.SINK_UPDATES + 2) {
                 note("AC5 run 2: " + after + " updates after it died the sink is over = " + killed.isSinkOver()
                         + "; still in the sinking list = " + player.getSinkingTotems().contains(killed)
-                        + "; totems drawn = " + zone.getTotemsDrawn());
+                        + "; totems drawn = " + zone.getCombat().getTotemsDrawn());
                 removeMonsters();
                 phase = 3;
                 pressed = false;
@@ -406,7 +406,7 @@ public final class Spec084DecoyTotemGameModel {
                 note("AC6 shot f18_totem_two: first " + drawState(old) + "; second " + drawState(fresh));
             }
             if (twoShotAt >= 0 && tick == twoShotAt + 1) {
-                note("AC6 totems drawn = " + zone.getTotemsDrawn() + " (standing " + player.getTotems().size()
+                note("AC6 totems drawn = " + zone.getCombat().getTotemsDrawn() + " (standing " + player.getTotems().size()
                         + ", sinking " + player.getSinkingTotems().size() + ")");
                 finish();
             }
@@ -660,7 +660,7 @@ public final class Spec084DecoyTotemGameModel {
             }
             if (phase == 2) {
                 frames.add(game.getLastFrameMillis());
-                updatesTwoDrawn += zone.getTotemsDrawn() >= 2 ? 1 : 0;
+                updatesTwoDrawn += zone.getCombat().getTotemsDrawn() >= 2 ? 1 : 0;
                 updatesSinkingDrawn += player.getSinkingTotems().isEmpty() ? 0 : 1;
                 // Test set-up: a sink lasts half a second, so a new totem is put down (Player.placeTotem,
                 // replacing the standing one, which sinks) whenever none is sinking or none stands: one
@@ -670,11 +670,11 @@ public final class Spec084DecoyTotemGameModel {
                     player.placeTotem(decoy, at[0], at[1]);
                     placedByHand++;
                 }
-                if (!shot && frames.size() >= SAMPLE / 2 && zone.getTotemsDrawn() >= 2) {
+                if (!shot && frames.size() >= SAMPLE / 2 && zone.getCombat().getTotemsDrawn() >= 2) {
                     shot = true;
                     FrameCapture.request("f18_totem_frame_time");
                     note("AC7 shot f18_totem_frame_time at measured update " + frames.size() + ": totems drawn "
-                            + zone.getTotemsDrawn() + ", standing " + player.getTotems().size() + ", sinking "
+                            + zone.getCombat().getTotemsDrawn() + ", standing " + player.getTotems().size() + ", sinking "
                             + player.getSinkingTotems().size() + ", Drowned " + monsters.size());
                 }
                 if (frames.size() >= SAMPLE) {

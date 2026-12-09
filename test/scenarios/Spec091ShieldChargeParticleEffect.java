@@ -63,8 +63,8 @@ public final class Spec091ShieldChargeParticleEffect {
         private int startedAt = -1;
         private int endedAt = -1;
         private boolean midShot;
-        private ZoneScene.Charge seen;
-        private ZoneScene.Charge watched;
+        private PlayerCombat.Charge seen;
+        private PlayerCombat.Charge watched;
         private ParticlePlayer.Play dashBefore;
         private ParticlePlayer.Play dash;
         private ParticlePlayer.Play endBefore;
@@ -86,7 +86,7 @@ public final class Spec091ShieldChargeParticleEffect {
             then(1, () -> {
                 FrameCapture.allowFrames(6000);
                 player.setLevel(4);
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearVigilant(player, charge, null, null);
                 wearShield(true);
                 key = keyOf(GemType.SHIELD_CHARGE);
@@ -123,8 +123,8 @@ public final class Spec091ShieldChargeParticleEffect {
                 });
                 then(20, this::aimAt);
                 then(2, () -> {
-                    zone.seedSkillEffects(SEED);
-                    zone.seedDamageRandom(SEED);
+                    zone.getCombat().seedSkillEffects(SEED);
+                    zone.getCombat().seedDamageRandom(SEED);
                     dashBefore = zone.getEffects().getLastChargeDash();
                     dash = null;
                     endBefore = zone.getEffects().getLastChargeEnd();
@@ -203,7 +203,7 @@ public final class Spec091ShieldChargeParticleEffect {
         protected void everyUpdate() {
             super.everyUpdate();
             tick++;
-            ZoneScene.Charge now = zone.getCharge();
+            PlayerCombat.Charge now = zone.getCombat().getCharge();
             if (now != null && now != seen) {
                 seen = now;
                 watched = now;
@@ -310,16 +310,16 @@ public final class Spec091ShieldChargeParticleEffect {
 
         // AC6: what the charge did, the same text for both runs when the gameplay is the same.
         private String runReport(int thisRun) {
-            ZoneScene.Charge done = watched;
+            PlayerCombat.Charge done = watched;
             if (done == null || !done.isFinished()) {
                 return "run " + thisRun + ": no finished charge  <-- WRONG";
             }
             StringBuilder hits = new StringBuilder();
-            for (ZoneScene.ChargeHit hit : done.getHits()) {
+            for (PlayerCombat.ChargeHit hit : done.getHits()) {
                 hits.append(hitText(hit));
             }
             StringBuilder slamHits = new StringBuilder();
-            for (ZoneScene.ChargeHit hit : done.getSlamHits()) {
+            for (PlayerCombat.ChargeHit hit : done.getSlamHits()) {
                 slamHits.append(hitText(hit));
             }
             return f("end point (%.3f, %.3f), %.2f px run in %d updates, ended by %s; pushed and hit %d: %s; hit by the "
@@ -329,7 +329,7 @@ public final class Spec091ShieldChargeParticleEffect {
                     drowned.getFeetX(), drowned.getFeetY(), drowned.getLife(), drowned.getMaximumLife());
         }
 
-        private String hitText(ZoneScene.ChargeHit hit) {
+        private String hitText(PlayerCombat.ChargeHit hit) {
             return f("[%s after %.2f px, x%.3f, damage %s, pushed from (%.2f, %.2f) to (%.2f, %.2f)]",
                     hit.monster() == drowned ? "the Drowned" : "a monster", hit.travelled(), hit.multiplier(),
                     hit.hit() == null ? "missed" : f("%.4f", hit.hit().total()), hit.fromX(), hit.fromY(), hit.toX(),
@@ -757,7 +757,7 @@ public final class Spec091ShieldChargeParticleEffect {
                 wearShield(true);
                 moveAwayFromSpawn();
                 paintGroundAround(zone, player);
-                zone.seedSkillEffects(91);
+                zone.getCombat().seedSkillEffects(91);
             });
             then(5, () -> {
                 baseX = player.getFeetX() - CHARGE_PX / 2 - LAYOUT[0][0];

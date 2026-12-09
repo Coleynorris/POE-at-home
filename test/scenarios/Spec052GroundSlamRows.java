@@ -98,15 +98,15 @@ public final class Spec052GroundSlamRows {
             for (int level : new int[]{1, 3, 6}) {
                 setSlamLevel(level);
                 SkillStats stats = slamStats();
-                double radius = ZoneScene.slamRadius(stats);
+                double radius = PlayerCombat.slamRadius(stats);
                 note(String.format(java.util.Locale.ROOT, "AC2 level %d: wedge radius %.0f px (%.2f = %.0f + %d units x "
-                                + "%.1f px)", level, radius, radius, ZoneScene.SLAM_RADIUS, stats.extraRadiusUnits,
+                                + "%.1f px)", level, radius, radius, PlayerCombat.SLAM_RADIUS, stats.extraRadiusUnits,
                         Player.PIXELS_PER_UNIT));
             }
             setSlamLevel(1);
             Item area = ItemGenerator.gem(GemType.INCREASED_AREA_OF_EFFECT);
             SkillStats bigger = SupportedSkill.wrap(new ActiveSkill(slam), area).computeStats(player);
-            double radius = ZoneScene.slamRadius(bigger);
+            double radius = PlayerCombat.slamRadius(bigger);
             note(String.format(java.util.Locale.ROOT, "AC2 level 1 with Increased Area of Effect linked (area x%.2f): "
                             + "wedge radius %.0f px (%.2f = 230 x sqrt(%.2f))", bigger.areaMultiplier, radius, radius,
                     bigger.areaMultiplier));
@@ -114,7 +114,7 @@ public final class Spec052GroundSlamRows {
 
         private void closeTargets() {
             SkillStats stats = slamStats();
-            double radius = ZoneScene.slamRadius(stats);
+            double radius = PlayerCombat.slamRadius(stats);
             Damage rolled = Damage.physical(10);
             double[] after = new double[3];
             int i = 0;
@@ -162,7 +162,7 @@ public final class Spec052GroundSlamRows {
                 wield(weapon);
                 wearSlamVest();
                 player.respawn(player.getFeetX(), player.getFeetY());
-                zone.clearUseNeededShield();
+                zone.getCombat().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
                 placeMouse(MOUSE_AWAY);
@@ -174,7 +174,7 @@ public final class Spec052GroundSlamRows {
                 pressKey(game, keyOf(GemType.GROUND_SLAM), false);
             });
             then(60, () -> {
-                boolean refused = zone.didUseRefuseWeapon();
+                boolean refused = zone.getCombat().didUseRefuseWeapon();
                 note(String.format(java.util.Locale.ROOT, "AC5 %s: weapon class \"%s\", allowed = %b; key pressed -> "
                                 + "%s; mana before %.3f, one update later %.3f (spent %.3f, the cost is %d)%s; attacking = %b%s",
                         label, player.getWeaponClass(), GemType.GROUND_SLAM.allowsWeaponClass(player.getWeaponClass()),
@@ -205,7 +205,7 @@ public final class Spec052GroundSlamRows {
         private double standX;
         private double standY;
         private boolean watching;
-        private java.util.List<ZoneScene.Slammed> seen;
+        private java.util.List<PlayerCombat.Slammed> seen;
         private java.util.List<Double> frames;
         private boolean counting;
         private boolean wasAttacking;
@@ -221,9 +221,9 @@ public final class Spec052GroundSlamRows {
         @Override
         protected void everyUpdate() {
             super.everyUpdate();
-            if (watching && zone.getLastSlammed() != seen) {
+            if (watching && zone.getCombat().getLastSlammed() != seen) {
                 watching = false;
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 FrameCapture.request("ground_slam_use");
                 for (Monster monster : line) {
                     if (monster.getState() == Creature.State.FLINCH) {
@@ -240,8 +240,8 @@ public final class Spec052GroundSlamRows {
                     uses++;
                 }
                 wasAttacking = attacking;
-                if (zone.getLastSlammed() != seen) {
-                    seen = zone.getLastSlammed();
+                if (zone.getCombat().getLastSlammed() != seen) {
+                    seen = zone.getCombat().getLastSlammed();
                     slamsSeen++;
                 }
             }
@@ -252,7 +252,7 @@ public final class Spec052GroundSlamRows {
             double[] before = new double[4];
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearSlamVest();
                 moveAwayFromSpawn();
                 if (zone.isOpenGround(player.getFeetX() + 250, player.getFeetY() + 250)) {
@@ -267,7 +267,7 @@ public final class Spec052GroundSlamRows {
                     double[] at = turned(layout[i], turn);
                     line.add(addDrowned(at[0], at[1], 120 + i, drownedLife()));
                 }
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 note(String.format(java.util.Locale.ROOT, "setup: %s in the main hand (class %s), a Plate Vest holding %s "
                                 + "(skill slot %d, key %s: the bar has no mouse button binding); player at (%.0f, %.0f); "
                                 + "standing Drowned (their own life %.0f, they never attack) at %.1f, %.1f, %.1f px in front and "
@@ -275,13 +275,13 @@ public final class Spec052GroundSlamRows {
                         club.getName(), player.getWeaponClass(), gem(slam), slotOf(GemType.GROUND_SLAM),
                         player.getSkillBar().getKeyName(slotOf(GemType.GROUND_SLAM)), standX, standY, drownedLife(),
                         distance(line.get(0)), distance(line.get(1)), distance(line.get(2)), distance(line.get(3)),
-                        ZoneScene.slamRadius(slamStats())));
+                        PlayerCombat.slamRadius(slamStats())));
             });
             then(1, () -> {
                 for (int i = 0; i < 4; i++) {
                     before[i] = line.get(i).getLife();
                 }
-                zone.seedDamageRandom(52);
+                zone.getCombat().seedDamageRandom(52);
                 pointAtMonster(line.get(1));
                 watching = true;
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
@@ -295,18 +295,18 @@ public final class Spec052GroundSlamRows {
             then(1, () -> report(before));
             tenUses();
             withSword();
-            then(1, () -> zone.forceAttackRolls(null));
+            then(1, () -> zone.getCombat().forceAttackRolls(null));
         }
 
         private void report(double[] before) {
             String[] names = {"60 px in front", "140 px in front", "210 px in front", "140 px behind"};
             SkillStats stats = slamStats();
-            double radius = ZoneScene.slamRadius(stats);
+            double radius = PlayerCombat.slamRadius(stats);
             double[] taken = new double[4];
             for (int i = 0; i < 4; i++) {
                 Monster monster = line.get(i);
-                ZoneScene.Slammed entry = null;
-                for (ZoneScene.Slammed slammed : seen) {
+                PlayerCombat.Slammed entry = null;
+                for (PlayerCombat.Slammed slammed : seen) {
                     if (slammed.monster() == monster) {
                         entry = slammed;
                     }
@@ -353,7 +353,7 @@ public final class Spec052GroundSlamRows {
                 uses = 0;
                 slamsSeen = 0;
                 wasAttacking = false;
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 counting = true;
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
             });
@@ -387,10 +387,10 @@ public final class Spec052GroundSlamRows {
                 wield(sword);
             });
             then(1, () -> {
-                zone.clearUseNeededShield();
+                zone.getCombat().clearUseNeededShield();
                 player.spendMana(10);
                 mana[0] = player.getMana();
-                swings[0] = zone.getSwingCount();
+                swings[0] = zone.getCombat().getSwingCount();
                 pointAtMonster(target[0]);
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
             });
@@ -405,8 +405,8 @@ public final class Spec052GroundSlamRows {
                                 + "px away (reach %.0f px), mouse on it; key pressed: refused = %b, attacking now = %b, plain swings %d; "
                                 + "mana before %.3f, one update later %.3f: mana before = mana after = %b; line \"%s\"",
                         sword.getName(), player.getWeaponClass(), distance(line.get(0)), player.getReach(),
-                        zone.didUseRefuseWeapon(), player.getState() == Creature.State.ATTACK,
-                        zone.getSwingCount() - swings[0], mana[0], mana[1], Math.abs(mana[0] - mana[1]) < 0.05,
+                        zone.getCombat().didUseRefuseWeapon(), player.getState() == Creature.State.ATTACK,
+                        zone.getCombat().getSwingCount() - swings[0], mana[0], mana[1], Math.abs(mana[0] - mana[1]) < 0.05,
                         zone.getClosedLine()));
             });
         }

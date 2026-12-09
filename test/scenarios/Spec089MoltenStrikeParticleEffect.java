@@ -104,8 +104,8 @@ public final class Spec089MoltenStrikeParticleEffect {
                 then(1, () -> {
                     run = thisRun;
                     MoltenStrikeArt.setShown(thisRun == 1);
-                    zone.seedSkillEffects(SEED);
-                    zone.seedDamageRandom(SEED);
+                    zone.getCombat().seedSkillEffects(SEED);
+                    zone.getCombat().seedDamageRandom(SEED);
                     drowned.refillLife();
                     note(f("run %d: the effect %s (MoltenStrikeArt.setShown(%b)); seeds reset to %d; Drowned life %.2f",
                             thisRun, thisRun == 1 ? "on" : "off: the old drawing", thisRun == 1, SEED, drowned.getLife()));
@@ -140,7 +140,7 @@ public final class Spec089MoltenStrikeParticleEffect {
             then(1, () -> {
                 watching = false;
                 SkillEffects effects = zone.getEffects();
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getLastMagmaBalls();
+                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLastMagmaBalls();
                 StringBuilder points = new StringBuilder();
                 double ballDamage = 0;
                 for (SkillEffects.MagmaBall ball : balls) {
@@ -155,7 +155,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                 note(f("AC6 run %d use %d: strike hit %b, balls %d, landing points%s; ball hits rolled %.3f (before "
                                 + "defences); the Drowned lost %.4f life, now %.4f; after the last effect ended: live "
                                 + "Molten Strike particles %d, trail points %d, plays %d: 0 = %b", run, use,
-                        zone.didLastStrikeLand(), balls.size(), points, ballDamage, lost, drowned.getLife(),
+                        zone.getCombat().didLastStrikeLand(), balls.size(), points, ballDamage, lost, drowned.getLife(),
                         effects.countMoltenParticles(), effects.countMoltenTrailPoints(), effects.countMoltenPlays(),
                         effects.countMoltenParticles() == 0 && effects.countMoltenTrailPoints() == 0));
             });
@@ -168,8 +168,8 @@ public final class Spec089MoltenStrikeParticleEffect {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            if (watched == null && zone.countMagmaBallsInFlight() > 0) {
-                watched = zone.getLastMagmaBalls();
+            if (watched == null && zone.getCombat().countMagmaBallsInFlight() > 0) {
+                watched = zone.getCombat().getLastMagmaBalls();
             }
             if (run == 2) {
                 if (watched != null && !watched.isEmpty() && watched.get(0).progress() >= 0.5
@@ -182,7 +182,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                     note(f("AC5 molten_old_drawing: the effect off; balls half way (%.0f %% of the flight), %d of %d "
                                     + "drawn the old way (circle, rim, glow, three-step trail); old fire bursts on the "
                                     + "ground %d (the strike's, fading); Molten Strike particles %d", 100 * watched.get(0)
-                                    .progress(), old, watched.size(), zone.countFireBursts(),
+                                    .progress(), old, watched.size(), zone.getCombat().countFireBursts(),
                             effects.countMoltenParticles()));
                 }
                 return;
@@ -762,7 +762,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                 hitsAndMana();
                 socketMolten(null);
                 moveAwayFromSpawn();
-                zone.seedSkillEffects(89);
+                zone.getCombat().seedSkillEffects(89);
                 double[][] layout = {{120, -70}, {120, 0}, {120, 70}};
                 double turn = openTurn(layout);
                 for (int i = 0; i < 3; i++) {
@@ -820,7 +820,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                 FrameCapture.request("molten_strike_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC8 shot molten_strike_effect_frame_time at +300 ms after the "
                                 + "first three strikes: balls in the air %d, Molten Strike plays %d, live particles %d, "
-                                + "trail points %d", zone.countMagmaBallsInFlight(), effects.countMoltenPlays(),
+                                + "trail points %d", zone.getCombat().countMagmaBallsInFlight(), effects.countMoltenPlays(),
                         effects.countMoltenParticles(), effects.countMoltenTrailPoints()));
             }
             if (counted % TRIPLE_EVERY == 0 && counted < SAMPLE) {

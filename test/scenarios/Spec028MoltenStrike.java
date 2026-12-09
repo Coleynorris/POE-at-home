@@ -213,28 +213,28 @@ public final class Spec028MoltenStrike {
             if (player.getState() == Creature.State.ATTACK) {
                 attackUpdates++;
             }
-            if (sinceStrike < 0 && zone.countMagmaBallsInFlight() > 0) {
+            if (sinceStrike < 0 && zone.getCombat().countMagmaBallsInFlight() > 0) {
                 sinceStrike = 0;
                 lifeAtStrike = struck.getLife();
                 FrameCapture.request("molten_strike_a");
-                note("molten_strike_a: the strike frame (balls just thrown: " + zone.countMagmaBallsInFlight()
-                        + "; fire splash on the struck one: fire bursts drawn = " + zone.countFireBursts()
+                note("molten_strike_a: the strike frame (balls just thrown: " + zone.getCombat().countMagmaBallsInFlight()
+                        + "; fire splash on the struck one: fire bursts drawn = " + zone.getCombat().countFireBursts()
                         + "; struck life " + f2(struck.getLife()) + " / " + f2(struck.getMaximumLife()) + ")");
             } else if (sinceStrike >= 0) {
                 sinceStrike++;
                 if (sinceStrike == IN_FLIGHT) {
                     FrameCapture.request("molten_strike_b");
                     note("molten_strike_b: " + IN_FLIGHT + " updates (0.2 s) after the strike, balls in the air = "
-                            + zone.countMagmaBallsInFlight());
+                            + zone.getCombat().countMagmaBallsInFlight());
                 } else if (sinceStrike == LANDED) {
                     FrameCapture.request("molten_strike_landing");
                     note("molten_strike_landing: " + LANDED + " updates after the strike (0.1 s after the balls landed), "
-                            + "balls in the air = " + zone.countMagmaBallsInFlight() + ", fire bursts on the ground = "
-                            + zone.countFireBursts() + "; life " + lives());
+                            + "balls in the air = " + zone.getCombat().countMagmaBallsInFlight() + ", fire bursts on the ground = "
+                            + zone.getCombat().countFireBursts() + "; life " + lives());
                 } else if (sinceStrike == AFTER) {
                     FrameCapture.request("molten_strike_c");
                     note("molten_strike_c: " + AFTER + " updates (0.8 s) after the strike, balls in the air = "
-                            + zone.countMagmaBallsInFlight() + "; life " + lives() + "; struck one " + f2(lifeAtStrike)
+                            + zone.getCombat().countMagmaBallsInFlight() + "; life " + lives() + "; struck one " + f2(lifeAtStrike)
                             + " right after the strike, lower now = " + (struck.getLife() < lifeAtStrike));
                 }
             }
@@ -246,7 +246,7 @@ public final class Spec028MoltenStrike {
                 hitsAndMana();
                 socketMolten(null);
                 moveAwayFromSpawn();
-                zone.seedSkillEffects(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
                 standX = player.getFeetX();
                 standY = player.getFeetY();
                 double[][] layout = {{100, 0}, {170, -50}, {170, 50}};
@@ -301,7 +301,7 @@ public final class Spec028MoltenStrike {
             });
             then(1, () -> {
                 watching = false;
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getLastMagmaBalls();
+                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLastMagmaBalls();
                 boolean othersHurt = false;
                 boolean struckHurt = false;
                 StringBuilder each = new StringBuilder();
@@ -330,7 +330,7 @@ public final class Spec028MoltenStrike {
                 }
                 boolean hurt = player.getLife() < livesBefore[0];
                 playerHurt |= hurt;
-                note("use " + number + ": strike hit = " + zone.didLastStrikeLand() + ", ball count = " + balls.size()
+                note("use " + number + ": strike hit = " + zone.getCombat().didLastStrikeLand() + ", ball count = " + balls.size()
                         + ";" + each + "; struck one hurt by its own ball = " + struckHurt + "; another Drowned hurt by a "
                         + "ball = " + othersHurt + "; player hurt = " + hurt + "; life now " + lives());
                 if (number == 1) {
@@ -373,7 +373,7 @@ public final class Spec028MoltenStrike {
             then(1, () -> {
                 player.respawn(standX, standY);
                 pointAtMonster(struck);
-                zone.forceAttackRolls(false);
+                zone.getCombat().forceAttackRolls(false);
                 pressKey(game, keyOf(GemType.MOLTEN_STRIKE), true);
             });
             then(2, () -> pressKey(game, keyOf(GemType.MOLTEN_STRIKE), false));
@@ -381,9 +381,9 @@ public final class Spec028MoltenStrike {
             });
             then(1, () -> {
                 note("AC4 a use that misses (ZoneScene.forceAttackRolls(false): every attack roll of the player "
-                        + "misses): strike hit = " + zone.didLastStrikeLand() + ", balls = " + zone.getLastMagmaBalls().size()
-                        + ", balls in the air = " + zone.countMagmaBallsInFlight() + "; life " + lives());
-                zone.forceAttackRolls(null);
+                        + "misses): strike hit = " + zone.getCombat().didLastStrikeLand() + ", balls = " + zone.getCombat().getLastMagmaBalls().size()
+                        + ", balls in the air = " + zone.getCombat().countMagmaBallsInFlight() + "; life " + lives());
+                zone.getCombat().forceAttackRolls(null);
             });
         }
 
@@ -414,7 +414,7 @@ public final class Spec028MoltenStrike {
                     pressKey(game, keyOf(type), true);
                 });
                 then(2, () -> pressKey(game, keyOf(type), false));
-                thenEachUpdate(70, () -> projectiles[0] = Math.max(projectiles[0], zone.countProjectilesInFlight()));
+                thenEachUpdate(70, () -> projectiles[0] = Math.max(projectiles[0], zone.getCombat().countProjectilesInFlight()));
                 then(1, () -> {
                     java.util.List<Monster> three = java.util.List.of(struck, left, right);
                     int hurt = 0;
@@ -429,7 +429,7 @@ public final class Spec028MoltenStrike {
                                     + "left and right Drowned %s -> %d monster(s) hurt; most projectiles in the air %d; balls "
                                     + "thrown %d, balls in the air %d",
                             type.getDisplayName(), stats.minPhysical + stats.minFire, stats.maxPhysical + stats.maxFire, lost,
-                            hurt, projectiles[0], zone.getLastMagmaBalls().size(), zone.countMagmaBallsInFlight()));
+                            hurt, projectiles[0], zone.getCombat().getLastMagmaBalls().size(), zone.getCombat().countMagmaBallsInFlight()));
                 });
             }
         }
@@ -522,8 +522,8 @@ public final class Spec028MoltenStrike {
                 uses++;
             }
             wasAttacking = attacking;
-            if (zone.getLastMagmaBalls() != lastSeen) {
-                lastSeen = zone.getLastMagmaBalls();
+            if (zone.getCombat().getLastMagmaBalls() != lastSeen) {
+                lastSeen = zone.getCombat().getLastMagmaBalls();
                 ballsThrown += lastSeen.size();
             }
         }

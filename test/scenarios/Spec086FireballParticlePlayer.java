@@ -55,7 +55,7 @@ public final class Spec086FireballParticlePlayer {
                 }
             }
             paintGroundAround(zone, player);
-            zone.seedSkillEffects(SEED);
+            zone.getCombat().seedSkillEffects(SEED);
             fireball = skillOf(GemType.FIREBALL).computeStats(player);
             note(String.format(java.util.Locale.ROOT, "setup: level %d Fireball alone in a body armour, slot %d (key %s), "
                             + "fire %.2f-%.2f; player at %.0f,%.0f with the line to the right open for %.0f px; "

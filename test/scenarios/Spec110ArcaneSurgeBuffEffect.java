@@ -198,12 +198,12 @@ public final class Spec110ArcaneSurgeBuffEffect {
             drowned.setMaximumLife(100000);
             drowned.refillLife();
             pack.set(0, drowned);
-            zone().seedSkillEffects(SEED);
-            zone().seedDamageRandom(SEED);
+            zone().getCombat().seedSkillEffects(SEED);
+            zone().getCombat().seedDamageRandom(SEED);
             tick = 0;
             phase = run == 2 ? DEATH_CAST : CASTING;
             phaseAt = 0;
-            lastStats = zone().getLastUseStats();
+            lastStats = zone().getCombat().getLastUseStats();
             castAt.clear();
             castCosts.clear();
             castLines.clear();
@@ -236,7 +236,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             }
             tick++;
             Player player = player();
-            SkillStats stats = zone().getLastUseStats();
+            SkillStats stats = zone().getCombat().getLastUseStats();
             if (stats != lastStats) {
                 lastStats = stats;
                 castAt.add(tick);
@@ -886,7 +886,7 @@ public final class Spec110ArcaneSurgeBuffEffect {
             setUp(5, 250, 100);
             then(1, () -> {
                 BuffArt.setShown(true);
-                zone().seedSkillEffects(110);
+                zone().getCombat().seedSkillEffects(110);
                 player().setManaForTesting(player().getMaximumMana());
                 aimAt(pack.get(0));
                 pressKey(game, fireballKey(), true);

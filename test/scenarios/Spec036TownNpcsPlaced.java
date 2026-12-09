@@ -200,15 +200,15 @@ public final class Spec036TownNpcsPlaced {
             then(30, () -> {
                 pointAtNpc(npc(TARKLEIGH));
                 manaBefore = player.getMana();
-                refusedBefore = zone.getRefusedInTown();
-                swingsBefore = zone.getSwingCount();
+                refusedBefore = zone.getCombat().getRefusedInTown();
+                swingsBefore = zone.getCombat().getSwingCount();
                 note("AC5 skill on Q: " + describeQ() + "; mouse on " + hovered() + ", mana " + Math.round(manaBefore));
                 pressKey(game, java.awt.event.KeyEvent.VK_Q, true);
             });
             then(2, () -> pressKey(game, java.awt.event.KeyEvent.VK_Q, false));
             then(1, () -> {
-                int refused = zone.getRefusedInTown() - refusedBefore;
-                boolean used = player.getMana() < manaBefore || zone.getSwingCount() > swingsBefore;
+                int refused = zone.getCombat().getRefusedInTown() - refusedBefore;
+                boolean used = player.getMana() < manaBefore || zone.getCombat().getSwingCount() > swingsBefore;
                 note(String.format(java.util.Locale.ROOT, "AC5 Q held 30 updates over Tarkleigh: skill use in town = %s"
                                 + " (refused updates %d), mana %.1f -> %.1f (unchanged = %b), talk panel open = %b",
                         used ? "allowed" : refused > 0 ? "refused" : "nothing happened", refused, manaBefore,
@@ -218,12 +218,12 @@ public final class Spec036TownNpcsPlaced {
             });
             click();
             thenWhen(() -> zone.getTalkPanel().getList() != null || updates - clickedAt > OPEN_LIMIT, 1, () -> {
-                int refused = zone.getRefusedInTown() - refusedBefore;
-                boolean used = player.getMana() < manaBefore || zone.getSwingCount() > swingsBefore;
+                int refused = zone.getCombat().getRefusedInTown() - refusedBefore;
+                boolean used = player.getMana() < manaBefore || zone.getCombat().getSwingCount() > swingsBefore;
                 note(String.format(java.util.Locale.ROOT, "AC5 left click on Tarkleigh: skill use in town = %s, mana %.1f ->"
                                 + " %.1f (unchanged = %b), plain swings %d; talk panel open = %b, npc = %s, after %d"
                                 + " updates, distance %.1f px", used ? "allowed" : "refused", manaBefore, player.getMana(),
-                        player.getMana() == manaBefore, zone.getSwingCount() - swingsBefore, zone.getTalkPanel().isOpen(),
+                        player.getMana() == manaBefore, zone.getCombat().getSwingCount() - swingsBefore, zone.getTalkPanel().isOpen(),
                         zone.getTalkPanel().getNpc() == null ? "none" : zone.getTalkPanel().getNpc().getName(),
                         updates - clickedAt, zone.distanceTo(npc(TARKLEIGH))));
                 game.getGamePad().press(KeyEvent.VK_ESCAPE);
@@ -291,7 +291,7 @@ public final class Spec036TownNpcsPlaced {
                 if (TARKLEIGH.equals(id)) {
                     note("AC3 Tarkleigh's list: \"Introduction\" shown = " + options().contains("Introduction")
                             + ", \"Hillock Reward\" shown = " + options().contains("Hillock Reward") + " (Hillock alive: "
-                            + ZoneScene.KILLED_HILLOCK + " = " + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK) + ")");
+                            + PlayerCombat.KILLED_HILLOCK + " = " + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK) + ")");
                 }
                 game.getMouse().placeAt(MOUSE_AWAY.x, MOUSE_AWAY.y);
             });
@@ -327,8 +327,8 @@ public final class Spec036TownNpcsPlaced {
 
         private String flags() {
             QuestFlags flags = game.getQuestFlags();
-            return ZoneScene.SEEN_HILLOCK + " " + flags.has(ZoneScene.SEEN_HILLOCK) + ", " + ZoneScene.KILLED_HILLOCK + " "
-                    + flags.has(ZoneScene.KILLED_HILLOCK) + ", " + QuestFlags.visitedFlag(TOWN) + " "
+            return ZoneScene.SEEN_HILLOCK + " " + flags.has(ZoneScene.SEEN_HILLOCK) + ", " + PlayerCombat.KILLED_HILLOCK + " "
+                    + flags.has(PlayerCombat.KILLED_HILLOCK) + ", " + QuestFlags.visitedFlag(TOWN) + " "
                     + flags.has(QuestFlags.visitedFlag(TOWN)) + ", a1q1-QuestRewardTaken "
                     + flags.has("a1q1-QuestRewardTaken");
         }

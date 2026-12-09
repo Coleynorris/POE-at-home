@@ -62,7 +62,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 strikeGem = ItemGenerator.gem(GemType.DOUBLE_STRIKE);
                 bleedGem = ItemGenerator.gem(GemType.CHANCE_TO_BLEED);
                 gemInGloves(strikeGem);
-                target = standing(ZoneScene.ATTACK_REACH - 40, 2001, 1);
+                target = standing(PlayerCombat.ATTACK_REACH - 40, 2001, 1);
                 target.setMaximumLife(LIFE);
                 target.refillLife();
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
@@ -70,8 +70,8 @@ public final class Spec105DoubleViperStrikeEffects {
                                 + "green socket of gloves he wears and no weapon (AC8's check); a standing Drowned (life "
                                 + "%.0f) %.0f px away, the strike's reach %.0f px (40 inside = %b); the seeds of the "
                                 + "skill effects and the damage rolls set to %d at the start of each run", sword.getName(),
-                        sword.getBase(), strikeGem.getGemLevel(), LIFE, distance(target, player), ZoneScene.ATTACK_REACH,
-                        Math.abs(distance(target, player) - (ZoneScene.ATTACK_REACH - 40)) < 1, SEED));
+                        sword.getBase(), strikeGem.getGemLevel(), LIFE, distance(target, player), PlayerCombat.ATTACK_REACH,
+                        Math.abs(distance(target, player) - (PlayerCombat.ATTACK_REACH - 40)) < 1, SEED));
             });
             noWeapon();
             then(1, () -> {
@@ -162,24 +162,24 @@ public final class Spec105DoubleViperStrikeEffects {
                 run = 0;
                 ZoneScene zone = zone();
                 DoubleStrikeArt.setShown(thisRun != 2);
-                zone.forceAttackRolls(thisRun != 4);
+                zone.getCombat().forceAttackRolls(thisRun != 4);
                 // The strike's own bleed roll forced to fail: runs 1 and 2 play the plain files on both strikes.
-                zone.forceBleedRolls(false);
+                zone.getCombat().forceBleedRolls(false);
                 target.refillLife();
                 if (thisRun == 3) {
-                    zone.forceBleedRolls(true);
-                    zone.hitOnce(target, skillOf(GemType.DOUBLE_STRIKE).computeStats(player()));
-                    zone.forceBleedRolls(false);
+                    zone.getCombat().forceBleedRolls(true);
+                    zone.getCombat().hitOnce(target, skillOf(GemType.DOUBLE_STRIKE).computeStats(player()));
+                    zone.getCombat().forceBleedRolls(false);
                 }
                 aimAt(target);
             });
             then(1, () -> {
                 ZoneScene zone = zone();
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 player().setManaForTesting(player().getMaximumMana());
                 manaBefore = player().getMana();
-                java.util.List<Integer> strikes = zone.getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
                 mark = strikes.isEmpty() ? -1 : strikes.get(0);
                 seen = 0;
                 strikeTicks.clear();
@@ -209,8 +209,8 @@ public final class Spec105DoubleViperStrikeEffects {
 
         private String runReport() {
             StringBuilder text = new StringBuilder(f("mana %.4f before the press, use's cost %.1f (spec 101's log: 7 "
-                            + "without the support = %b)", manaBefore, zone().getLastUseStats().manaCost,
-                    zone().getLastUseStats().manaCost == 7));
+                            + "without the support = %b)", manaBefore, zone().getCombat().getLastUseStats().manaCost,
+                    zone().getCombat().getLastUseStats().manaCost == 7));
             text.append("; strikes at updates after the press ");
             for (int i = 0; i < strikeTicks.size(); i++) {
                 text.append(i == 0 ? "" : ", ").append("+").append(strikeTicks.get(i) - pressTick).append(" (")
@@ -229,11 +229,11 @@ public final class Spec105DoubleViperStrikeEffects {
             }
             ZoneScene zone = zone();
             SkillEffects effects = zone.getEffects();
-            java.util.List<Integer> strikes = zone.getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
             if (!strikes.isEmpty() && strikes.get(0) != mark && strikes.size() > seen) {
                 seen++;
                 strikeTicks.add(ticks);
-                java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
                 hitTexts.add(struck.isEmpty() || struck.get(0).hit() == null ? "missed"
                         : f("hit %.4f physical", struck.get(0).hit().total()));
                 if (seen == 1) {
@@ -432,7 +432,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 viperGem = ItemGenerator.gem(GemType.VIPER_STRIKE);
                 poisonGem = ItemGenerator.gem(GemType.CHANCE_TO_POISON);
                 gemInGloves(viperGem);
-                target = standing(ZoneScene.ATTACK_REACH - 40, 2001, 1);
+                target = standing(PlayerCombat.ATTACK_REACH - 40, 2001, 1);
                 target.setMaximumLife(LIFE);
                 target.refillLife();
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
@@ -440,7 +440,7 @@ public final class Spec105DoubleViperStrikeEffects {
                                 + "socket of gloves he wears and no weapon (AC8's check); a standing Drowned (life %.0f) "
                                 + "%.0f px away, the strike's reach %.0f px; seeds %d at the start of each run",
                         dagger.getName(), dagger.getBase(), viperGem.getGemLevel(), LIFE, distance(target, player),
-                        ZoneScene.ATTACK_REACH, SEED));
+                        PlayerCombat.ATTACK_REACH, SEED));
             });
             noWeapon();
             then(1, () -> {
@@ -502,7 +502,7 @@ public final class Spec105DoubleViperStrikeEffects {
             }
             then(1, () -> {
                 ViperStrikeArt.setShown(true);
-                zone().forcePoisonRolls(null);
+                zone().getCombat().forcePoisonRolls(null);
                 note("AC7 effect on:  " + report[1]);
                 note("AC7 effect off: " + report[2]);
                 note("AC7 gameplay equal with the effect on and off (hit update after the press, damage, poison, "
@@ -535,19 +535,19 @@ public final class Spec105DoubleViperStrikeEffects {
                 run = 0;
                 ZoneScene zone = zone();
                 ViperStrikeArt.setShown(thisRun != 2);
-                zone.forceAttackRolls(thisRun != 3);
+                zone.getCombat().forceAttackRolls(thisRun != 3);
                 // The 60 % poison roll forced to land in runs 1 and 2, so the orb plays (logged).
-                zone.forcePoisonRolls(true);
+                zone.getCombat().forcePoisonRolls(true);
                 target.refillLife();
                 aimAt(target);
             });
             then(1, () -> {
                 ZoneScene zone = zone();
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 player().setManaForTesting(player().getMaximumMana());
                 manaBefore = player().getMana();
-                java.util.List<Integer> strikes = zone.getLastUseStrikeUpdates();
+                java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
                 mark = strikes.isEmpty() ? -1 : strikes.get(0);
                 hitTick = -1;
                 poisonEndTick = -1;
@@ -570,8 +570,8 @@ public final class Spec105DoubleViperStrikeEffects {
             then(1, () -> {
                 report[thisRun] = f("mana %.4f before the press, use's cost %.1f (spec 102's log: 6 without the support "
                                 + "= %b); hit on update +%d after the press (%s); poisoned %b; life 1 s after the hit "
-                                + "%.4f, now %.4f; poisoned now %b", manaBefore, zone().getLastUseStats().manaCost,
-                        zone().getLastUseStats().manaCost == 6, hitTick < 0 ? -1 : hitTick - pressTick, hitText, poisoned,
+                                + "%.4f, now %.4f; poisoned now %b", manaBefore, zone().getCombat().getLastUseStats().manaCost,
+                        zone().getCombat().getLastUseStats().manaCost == 6, hitTick < 0 ? -1 : hitTick - pressTick, hitText, poisoned,
                         lifeAt60, target.getLife(), target.isPoisoned());
                 if (thisRun == 3) {
                     note(f("AC7 run 3: every attack roll forced to miss: %s; hit plays started %d, orbs %d (0 = %b)",
@@ -591,13 +591,13 @@ public final class Spec105DoubleViperStrikeEffects {
             }
             ZoneScene zone = zone();
             SkillEffects effects = zone.getEffects();
-            java.util.List<Integer> strikes = zone.getLastUseStrikeUpdates();
+            java.util.List<Integer> strikes = zone.getCombat().getLastUseStrikeUpdates();
             if (hitTick < 0 && !strikes.isEmpty() && strikes.get(0) != mark) {
                 hitTick = ticks;
-                java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
+                java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
                 hitText = struck.isEmpty() || struck.get(0).hit() == null ? "missed"
                         : f("hit %.4f physical + %.4f chaos", struck.get(0).hit().physical(), struck.get(0).hit().chaos());
-                poisoned = !struck.isEmpty() && zone.didLastHitPoison();
+                poisoned = !struck.isEmpty() && zone.getCombat().didLastHitPoison();
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
                 if (run != 3) {
                     ParticlePlayer.Play play = effects.getLastViperHit();
@@ -848,7 +848,7 @@ public final class Spec105DoubleViperStrikeEffects {
                 over = 0;
                 aimed = 0;
                 lastMade = ParticlePlayer.getImagesMade();
-                rollsBefore = zone().getStrikeRolls();
+                rollsBefore = zone().getCombat().getStrikeRolls();
             });
             for (int update = 0; update < RUN; update++) {
                 int at = update;
@@ -861,7 +861,7 @@ public final class Spec105DoubleViperStrikeEffects {
                     madeAfterFirst += made.get(i);
                 }
                 SkillEffects effects = zone().getEffects();
-                note(frameTimeSummary("AC10 " + label + " on ten Drowned (" + (zone().getStrikeRolls() - rollsBefore)
+                note(frameTimeSummary("AC10 " + label + " on ten Drowned (" + (zone().getCombat().getStrikeRolls() - rollsBefore)
                         + " strike hit rolls, " + (duelist ? effects.getDoublesStarted() + " Double Strike plays"
                         : effects.getViperHitsStarted() + " Viper Strike hits, " + effects.getViperOrbsStarted()
                         + " orbs, " + effects.getViperOrbEndsStarted() + " orb ends") + " since the zone began)", measured));

@@ -163,7 +163,7 @@ public final class Spec062FireballEffectArt {
                 drowned = addDrowned(player.getFeetX() + Math.cos(angle) * DISTANCE,
                         player.getFeetY() + Math.sin(angle) * DISTANCE, 501, 1000);
                 paintGroundAround(zone, player);
-                zone.seedSkillEffects(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
                 pointAtMonster(drowned);
                 fireball = skillOf(GemType.FIREBALL).computeStats(player);
                 lifeBefore = drowned.getLife();

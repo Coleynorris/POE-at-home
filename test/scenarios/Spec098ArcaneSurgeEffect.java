@@ -271,7 +271,7 @@ public final class Spec098ArcaneSurgeEffect {
         // AC2: one cast of the supported Fireball at the Drowned; its count and buff after it.
         private void cast(int number) {
             then(1, () -> {
-                lastStats = zone().getLastUseStats();
+                lastStats = zone().getCombat().getLastUseStats();
                 was[0] = player().getMana();
                 was[1] = player().getArcaneSurgeSpent();
                 if (number == 3) {
@@ -280,10 +280,10 @@ public final class Spec098ArcaneSurgeEffect {
                 aimAt(pack.get(0));
                 pressKey(game, fireballKey(), true);
             });
-            thenWhen(() -> zone().getLastUseStats() != lastStats, 1, () -> {
+            thenWhen(() -> zone().getCombat().getLastUseStats() != lastStats, 1, () -> {
                 pressKey(game, fireballKey(), false);
                 Player player = player();
-                SkillStats stats = zone().getLastUseStats();
+                SkillStats stats = zone().getCombat().getLastUseStats();
                 note(String.format(java.util.Locale.ROOT, "AC2 after cast %d: mana %.2f -> %.2f (paid the shown cost %d), "
                                 + "count %.2f -> %s; hit range of this cast %s", number, was[0], player.getMana(),
                         stats.shownManaCost(), was[1], state(), range(stats)));
@@ -325,15 +325,15 @@ public final class Spec098ArcaneSurgeEffect {
                 // Arcane Surge taken out of the wand: the same Fireball, no support.
                 wand.getSockets().get(1).setGem(null);
                 player().refreshSkills();
-                lastStats = zone().getLastUseStats();
+                lastStats = zone().getCombat().getLastUseStats();
                 was[1] = player().getArcaneSurgeSpent();
                 aimAt(pack.get(0));
                 pressKey(game, fireballKey(), true);
             });
-            thenWhen(() -> zone().getLastUseStats() != lastStats, SECOND, () -> {
+            thenWhen(() -> zone().getCombat().getLastUseStats() != lastStats, SECOND, () -> {
                 pressKey(game, fireballKey(), false);
                 Player player = player();
-                SkillStats stats = zone().getLastUseStats();
+                SkillStats stats = zone().getCombat().getLastUseStats();
                 note(String.format(java.util.Locale.ROOT, "AC3 Fireball with no Arcane Surge linked (supports \"%s\"), cast "
                                 + "while the buff is on (%b): range %s (the plain range %s: equal = %b), cast time %.4f s "
                                 + "(0.625 +-0.005 = %b: the faster casting is the player's), count %.2f -> %.2f (no count = %b)",
@@ -395,13 +395,13 @@ public final class Spec098ArcaneSurgeEffect {
                 int[] left = new int[1];
                 then(1, () -> {
                     player().setManaForTesting(player().getMaximumMana());
-                    lastStats = zone().getLastUseStats();
+                    lastStats = zone().getCombat().getLastUseStats();
                     was[1] = player().getArcaneSurgeSpent();
                     left[0] = player().getArcaneSurgeUpdatesLeft();
                     aimAt(pack.get(0));
                     pressKey(game, fireballKey(), true);
                 });
-                thenWhen(() -> zone().getLastUseStats() != lastStats, 1, () -> {
+                thenWhen(() -> zone().getCombat().getLastUseStats() != lastStats, 1, () -> {
                     pressKey(game, fireballKey(), false);
                     note(String.format(java.util.Locale.ROOT, "%s: count %.2f -> %.2f; updates left before %d (%d ms), "
                                     + "after %d (%d ms); buffs with Arcane Surge = %d", label, was[1],
@@ -485,11 +485,11 @@ public final class Spec098ArcaneSurgeEffect {
                 int number = cast;
                 // Each cast once the last Fireball is gone: the first shot shows the third cast's.
                 thenWhen(() -> effects.countProjectiles() == 0, 1, () -> {
-                    lastStats = zone().getLastUseStats();
+                    lastStats = zone().getCombat().getLastUseStats();
                     aimAt(pack.get(number - 1));
                     pressKey(game, fireballKey(), true);
                 });
-                thenWhen(() -> zone().getLastUseStats() != lastStats, 1, () -> {
+                thenWhen(() -> zone().getCombat().getLastUseStats() != lastStats, 1, () -> {
                     pressKey(game, fireballKey(), false);
                     note("AC6 cast " + number + " at Drowned " + number + ": " + state());
                 });
@@ -539,7 +539,7 @@ public final class Spec098ArcaneSurgeEffect {
         @Override
         protected void script() {
             setUp(5, 250, 100);
-            then(10, () -> lastStats = zone().getLastUseStats());
+            then(10, () -> lastStats = zone().getCombat().getLastUseStats());
             for (int update = 0; update < RUN; update++) {
                 int at = update;
                 then(1, () -> step(at));
@@ -559,8 +559,8 @@ public final class Spec098ArcaneSurgeEffect {
                 frames.add(game.getLastFrameMillis());
             }
             Player player = player();
-            if (zone().getLastUseStats() != lastStats) {
-                lastStats = zone().getLastUseStats();
+            if (zone().getCombat().getLastUseStats() != lastStats) {
+                lastStats = zone().getCombat().getLastUseStats();
                 casts++;
             }
             buffedUpdates += player.hasArcaneSurge() ? 1 : 0;

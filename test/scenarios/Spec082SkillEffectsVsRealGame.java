@@ -132,7 +132,7 @@ public final class Spec082SkillEffectsVsRealGame {
         private double hitProgress;
         private int swingUpdates = -1;
         private boolean windUpShot;
-        private java.util.List<ZoneScene.Struck> seen;
+        private java.util.List<PlayerCombat.Struck> seen;
         private Damage hit;
         private double lifeBefore;
         private boolean flinched;
@@ -165,8 +165,8 @@ public final class Spec082SkillEffectsVsRealGame {
                         SHOT, updates - swingStart, player.getStateProgress(), player.getCurrentFrame(),
                         player.getSprite(Creature.State.ATTACK).getFrameCount()));
             }
-            if (zone.getLastStruck() != seen && hitUpdate < 0) {
-                seen = zone.getLastStruck();
+            if (zone.getCombat().getLastStruck() != seen && hitUpdate < 0) {
+                seen = zone.getCombat().getLastStruck();
                 hitUpdate = updates - swingStart;
                 hitFrame = player.getCurrentFrame();
                 hitProgress = player.getStateProgress();
@@ -195,7 +195,7 @@ public final class Spec082SkillEffectsVsRealGame {
             });
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 moveAwayFromSpawn();
                 double[][] layout = {{80, 0}};
                 double[] at = turned(layout[0], openTurn(layout));
@@ -210,9 +210,9 @@ public final class Spec082SkillEffectsVsRealGame {
             });
             then(5, () -> {
                 lifeBefore = target.getLife();
-                zone.seedDamageRandom(52);
+                zone.getCombat().seedDamageRandom(52);
                 pointAtMonster(target);
-                seen = zone.getLastStruck();
+                seen = zone.getCombat().getLastStruck();
                 watching = true;
                 pressKey(game, keyOf(GemType.HEAVY_STRIKE), true);
             });
@@ -228,7 +228,7 @@ public final class Spec082SkillEffectsVsRealGame {
                             new int[]{640, 260, 520, 340}),
                     "the video's target is Hillock at night, ours a Drowned in daylight; the hit is compared by its "
                             + "glow, flash and spray, not the target"));
-            then(1, () -> zone.forceAttackRolls(null));
+            then(1, () -> zone.getCombat().forceAttackRolls(null));
         }
 
         // AC2: the gem's numbers next to their table rows (unchanged by this spec).
@@ -310,7 +310,7 @@ public final class Spec082SkillEffectsVsRealGame {
         private double standX;
         private double standY;
         private boolean watching;
-        private java.util.List<ZoneScene.Slammed> seen;
+        private java.util.List<PlayerCombat.Slammed> seen;
         private int slamAt = -1;
         private int updates;
         private GroundSlamArt.Slam effect;
@@ -327,9 +327,9 @@ public final class Spec082SkillEffectsVsRealGame {
         protected void everyUpdate() {
             super.everyUpdate();
             updates++;
-            if (watching && zone.getLastSlammed() != seen) {
+            if (watching && zone.getCombat().getLastSlammed() != seen) {
                 watching = false;
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 slamAt = updates;
                 effect = zone.getEffects().getLastSlam();
                 for (Monster monster : line) {
@@ -375,7 +375,7 @@ public final class Spec082SkillEffectsVsRealGame {
             });
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearSlamVest();
                 moveAwayFromSpawn();
                 if (zone.isOpenGround(player.getFeetX() + 250, player.getFeetY() + 250)) {
@@ -390,12 +390,12 @@ public final class Spec082SkillEffectsVsRealGame {
                     double[] at = turned(layout[i], turn);
                     line.add(addDrowned(at[0], at[1], 120 + i, drownedLife()));
                 }
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 note(String.format(java.util.Locale.ROOT, "setup (as ground_slam_use): %s in the main hand, a Plate Vest "
                                 + "holding %s; standing Drowned (%.0f life) at %.1f, %.1f, %.1f px in front and %.1f px behind; "
                                 + "attack rolls forced to hit; wedge radius %.0f px",
                         club.getName(), gem(slam), drownedLife(), distance(line.get(0)), distance(line.get(1)),
-                        distance(line.get(2)), distance(line.get(3)), ZoneScene.slamRadius(slamStats())));
+                        distance(line.get(2)), distance(line.get(3)), PlayerCombat.slamRadius(slamStats())));
             });
             // The same view without the effect, for measuring what the slam changes on screen (AC4).
             then(1, () -> {
@@ -407,7 +407,7 @@ public final class Spec082SkillEffectsVsRealGame {
                 for (int i = 0; i < 4; i++) {
                     before[i] = line.get(i).getLife();
                 }
-                zone.seedDamageRandom(52);
+                zone.getCombat().seedDamageRandom(52);
                 pointAtMonster(line.get(1));
                 watching = true;
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
@@ -431,7 +431,7 @@ public final class Spec082SkillEffectsVsRealGame {
                             "at 3:43.3 (Ground Slam, +100 ms after it lands)", new int[]{360, 120, 1000, 700}),
                     "the video's gem level is unknown (the gem is ready to level up) and its targets are Rhoa; the "
                             + "video's cone was measured by eye on the still"));
-            then(1, () -> zone.forceAttackRolls(null));
+            then(1, () -> zone.getCombat().forceAttackRolls(null));
         }
 
         // AC4: the effect's lit length, width and angle against the video's.

@@ -37,8 +37,8 @@ public final class Spec026ZoneExits {
         @Override
         protected void script() {
             then(1, () -> {
-                note("Hillock alive = " + !hillock.isDead() + ", flag " + ZoneScene.KILLED_HILLOCK + " = "
-                        + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK));
+                note("Hillock alive = " + !hillock.isDead() + ", flag " + PlayerCombat.KILLED_HILLOCK + " = "
+                        + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK));
                 standFromExit(300);
             });
             then(5, () -> {
@@ -75,7 +75,7 @@ public final class Spec026ZoneExits {
                 killHillock();
             });
             then(40, () -> note("AC5 Hillock killed: dead = " + hillock.isDead() + ", flag "
-                    + ZoneScene.KILLED_HILLOCK + " = " + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK)
+                    + PlayerCombat.KILLED_HILLOCK + " = " + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK)
                     + "; gate locked = " + String.valueOf(zone.exitClosedReason(exit)).startsWith("locked")
                     + ", exit open = " + zone.describeExitOpen(exit) + ", gatekeeper's line \"" + zone.getOpenLine()
                     + "\" (shown " + ZoneScene.OPEN_LINE_UPDATES + " updates = 4 s)"));
@@ -123,8 +123,8 @@ public final class Spec026ZoneExits {
             // After the gatekeeper's line and the quest banner are over (zone_exit_gate shows them).
             thenWhen(() -> zone.getOpenLine() == null && zone.getQuestTracker().getBanner() == null
                     && zone.getQuestTracker().getQueued() == 0, 1, () -> {
-                note("Hillock dead = " + hillock.isDead() + ", flag " + ZoneScene.KILLED_HILLOCK + " = "
-                        + game.getQuestFlags().has(ZoneScene.KILLED_HILLOCK) + "; the gatekeeper's line and the quest"
+                note("Hillock dead = " + hillock.isDead() + ", flag " + PlayerCombat.KILLED_HILLOCK + " = "
+                        + game.getQuestFlags().has(PlayerCombat.KILLED_HILLOCK) + "; the gatekeeper's line and the quest"
                         + " banner are over");
                 standFromExit(300);
             });

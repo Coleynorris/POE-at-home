@@ -305,7 +305,7 @@ public final class Spec053SteelskinCooldownSkills {
                         + player.cooldownShare(steel) + " (no sweep), buff icons " + player.getBuffs().size());
             });
             then(1, () -> {
-                lastInstant = zone.getUsedInstant();
+                lastInstant = zone.getCombat().getUsedInstant();
                 manaBefore = player.getMana();
                 phase = 1;
                 press();
@@ -345,8 +345,8 @@ public final class Spec053SteelskinCooldownSkills {
                 pressKey(game, key, false);
                 releaseAt = -1;
             }
-            boolean used = zone.getUsedInstant() != lastInstant;
-            lastInstant = zone.getUsedInstant();
+            boolean used = zone.getCombat().getUsedInstant() != lastInstant;
+            lastInstant = zone.getCombat().getUsedInstant();
             if (removeDrownedAt >= 0 && tick >= removeDrownedAt) {
                 endHitTest();
                 removeDrownedAt = -1;
@@ -401,14 +401,14 @@ public final class Spec053SteelskinCooldownSkills {
                         slot, zone.getHud().sweepDrawnOn(slot)));
             } else if (sinceUse == 125) {
                 manaAtRefusal = player.getMana();
-                refusedBefore = zone.getRefusedOnCooldown();
-                usesAtRefusal = zone.getUsedInstant();
+                refusedBefore = zone.getCombat().getRefusedOnCooldown();
+                usesAtRefusal = zone.getCombat().getUsedInstant();
                 press();
             } else if (sinceUse == 128) {
                 FrameCapture.request("steelskin_use_refused");
                 note(String.format(java.util.Locale.ROOT, "in-game refusal: key pressed 125 updates after the use -> "
                                 + "refused %d time(s), used again = %b, mana %.2f -> %.2f (regeneration only), line \"%s\"",
-                        zone.getRefusedOnCooldown() - refusedBefore, usesAtRefusal != zone.getUsedInstant(),
+                        zone.getCombat().getRefusedOnCooldown() - refusedBefore, usesAtRefusal != zone.getCombat().getUsedInstant(),
                         manaAtRefusal, player.getMana(), zone.getClosedLine()));
             } else if (sinceUse > 128 && !player.isOnCooldown(steel)) {
                 note("ready again " + sinceUse + " updates after the use (expected about 270); the slot flashes for "
@@ -457,7 +457,7 @@ public final class Spec053SteelskinCooldownSkills {
                                 + "%.1f (red number), guard left %.1f, guard up %b; floating numbers now %d; the Drowned "
                                 + "at (%.0f, %.0f), %.0f px from the player, state %s, in the zone = %b",
                         sinceUse, absorbed + lost, absorbed, absorbed / (absorbed + lost) * 100, lost,
-                        player.getGuardLeft(), player.isGuarded(), zone.countDamageNumbers(), drowned.getFeetX(),
+                        player.getGuardLeft(), player.isGuarded(), zone.getCombat().countDamageNumbers(), drowned.getFeetX(),
                         drowned.getFeetY(), Math.hypot(drowned.getFeetX() - player.getFeetX(),
                                 drowned.getFeetY() - player.getFeetY()), drowned.getState(),
                         zone.getInstance().getMonsters().contains(drowned)));

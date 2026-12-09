@@ -300,7 +300,7 @@ public final class Spec024QuestStatesJournal {
             then(5, this::killHillock);
             then(1, () -> {
                 note("AC3 Hillock hit through ZoneScene.strike: dead = " + hillock.isDead() + "; flag KilledHillock = "
-                        + flags.has(ZoneScene.KILLED_HILLOCK) + "; " + state("a1q1"));
+                        + flags.has(PlayerCombat.KILLED_HILLOCK) + "; " + state("a1q1"));
                 QuestLog.State tutorial = log.quest("a1q1").getStates().get(2);
                 note("AC3 r2 (Order 2, " + flagsOf(tutorial) + ") fits = " + tutorial.fits(flags)
                         + ": CompletedPassivePointTutorial and CompletedAllTutorials are treated as set");

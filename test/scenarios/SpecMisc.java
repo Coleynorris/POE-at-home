@@ -108,7 +108,7 @@ public final class SpecMisc {
                 placeMouse(MOUSE_AWAY);
             });
             then(5, () -> {
-                double radius = ZoneScene.slamRadius(slamStats());
+                double radius = PlayerCombat.slamRadius(slamStats());
                 double x = player.getFeetX();
                 double y = player.getFeetY();
                 frames = new java.util.ArrayList<>();

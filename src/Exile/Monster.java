@@ -756,7 +756,7 @@ public class Monster extends Creature implements Damageable {
     private static final double POISON_HAZE_WIDTH = 0.6;
     private static final int POISON_HAZE_BELOW_FEET = 8;
     // Poison's green (the project's colour, ZoneScene.POISON_TEXT), strongest in the middle of the oval.
-    private static final java.awt.Color POISON_GREEN = ZoneScene.POISON_TEXT;
+    private static final java.awt.Color POISON_GREEN = PlayerCombat.POISON_TEXT;
     private static final int POISON_HAZE_ALPHA = 120;
     private static java.awt.image.BufferedImage poisonHazeImage;
 

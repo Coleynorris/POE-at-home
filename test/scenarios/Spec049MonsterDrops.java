@@ -131,7 +131,7 @@ public final class Spec049MonsterDrops {
             SkillStats stats = new SkillStats();
             stats.minPhysical = KILL_DAMAGE;
             stats.maxPhysical = KILL_DAMAGE;
-            zone.hitOnce(monster, stats);
+            zone.getCombat().hitOnce(monster, stats);
         }
 
         protected void clearGround() {
@@ -177,22 +177,22 @@ public final class Spec049MonsterDrops {
                 clearGround();
                 groundBefore = zone.getInstance().getGroundItems().size();
                 first = place(player.getFeetX() + 150, player.getFeetY(), Rarity.NORMAL, 4901);
-                zone.forceDropRoll(1.0);
+                zone.getCombat().forceDropRoll(1.0);
                 kill(first);
                 note("AC7 kill 1: Drowned killed by a hit with the drop roll forced to 1.0 (needs < 0.16): dead = "
-                        + first.isDead() + ", drops rolled " + zone.getLastDrops().size());
+                        + first.isDead() + ", drops rolled " + zone.getCombat().getLastDrops().size());
             });
             then(2, () -> {
                 afterFailed = zone.getInstance().getGroundItems().size() - groundBefore;
                 second = place(player.getFeetX() - 150, player.getFeetY(), Rarity.NORMAL, 4902);
-                zone.forceDropRoll(0.0);
+                zone.getCombat().forceDropRoll(0.0);
                 kill(second);
                 note("AC7 kill 2: Drowned killed by a hit with the drop roll forced to 0.0: dead = " + second.isDead()
-                        + ", drops rolled " + zone.getLastDrops().size());
+                        + ", drops rolled " + zone.getCombat().getLastDrops().size());
             });
             then(2, () -> {
                 int afterSucceeded = zone.getInstance().getGroundItems().size() - groundBefore - afterFailed;
-                zone.forceDropRoll(null);
+                zone.getCombat().forceDropRoll(null);
                 note("AC7 ground items after: " + afterFailed + " then " + afterSucceeded + " (expected 0 then 1, equal = "
                         + (afterFailed == 0 && afterSucceeded == 1) + ")"
                         + (zone.getInstance().getGroundItems().isEmpty() ? ""
@@ -381,8 +381,8 @@ public final class Spec049MonsterDrops {
             then(1, () -> {
                 clearGround();
                 long seed = pictureSeed();
-                zone.seedDrops(seed);
-                zone.forceDropRoll(0.0);
+                zone.getCombat().seedDrops(seed);
+                zone.getCombat().forceDropRoll(0.0);
                 note("AC8 drop seed " + seed + " (the first whose rare monster drops a normal, a magic and a rare "
                         + "item and whose drops hold currency)");
             });
@@ -393,10 +393,10 @@ public final class Spec049MonsterDrops {
                             rarities[index], 4910 + index);
                     kill(monster);
                     killed.add(monster);
-                    dropped.add(zone.getLastDrops());
+                    dropped.add(zone.getCombat().getLastDrops());
                 });
             }
-            then(10, () -> zone.forceDropRoll(null));
+            then(10, () -> zone.getCombat().forceDropRoll(null));
             then(1, () -> {
                 FrameCapture.request("monster_drops_pictures");
                 for (int i = 0; i < killed.size(); i++) {
@@ -504,7 +504,7 @@ public final class Spec049MonsterDrops {
                     placed.add(place(player.getFeetX() + Math.cos(angle) * radius * 1.6,
                             player.getFeetY() + Math.sin(angle) * radius * 0.8, rarity, 4950 + i));
                 }
-                rollsBefore = zone.getDropRollMillis();
+                rollsBefore = zone.getCombat().getDropRollMillis();
                 note("AC9 setup: 40 Drowned placed around the player (16 normal, 16 magic, 8 rare)");
             });
             for (int step = 0; step < 10; step++) {
@@ -520,7 +520,7 @@ public final class Spec049MonsterDrops {
                 for (Monster monster : placed) {
                     dead += monster.isDead() ? 1 : 0;
                 }
-                double millis = zone.getDropRollMillis() - rollsBefore;
+                double millis = zone.getCombat().getDropRollMillis() - rollsBefore;
                 note(String.format(java.util.Locale.ROOT, "AC9 %d of 40 killed inside 10 updates, drop rolls took %.2f ms "
                                 + "in all (under 100 = %b), %d ground items", dead, millis, millis < 100,
                         zone.getInstance().getGroundItems().size()));

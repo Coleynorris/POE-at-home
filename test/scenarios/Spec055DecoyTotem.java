@@ -452,10 +452,10 @@ public final class Spec055DecoyTotem {
             } else if (sinceUse >= 0) {
                 sinceUse++;
             }
-            boolean placed = zone.getTotemsPlaced() > placedSeen;
-            placedSeen = zone.getTotemsPlaced();
+            boolean placed = zone.getCombat().getTotemsPlaced() > placedSeen;
+            placedSeen = zone.getCombat().getTotemsPlaced();
             if (placed) {
-                totem = zone.getLastTotem();
+                totem = zone.getCombat().getLastTotem();
                 totemLifeLast = totem.getLife();
                 sincePlaced = 0;
                 goneAt = -1;
@@ -684,7 +684,7 @@ public final class Spec055DecoyTotem {
                 cursorY = rock[1];
                 placeMouse(new java.awt.Point(zone.getCamera().toScreenX(cursorX), zone.getCamera().toScreenY(cursorY)));
                 manaBefore = player.getMana();
-                placedSeen = zone.getTotemsPlaced();
+                placedSeen = zone.getCombat().getTotemsPlaced();
                 rockAt = tick;
                 press();
                 return;
@@ -695,9 +695,9 @@ public final class Spec055DecoyTotem {
                                 + "= %b), on cooldown %b, playing a cast %b, totems placed in all %d, standing %d: the game "
                                 + "here refuses (it does not move the totem to the nearest floor)",
                         Math.hypot(cursorX - player.getFeetX(), cursorY - player.getFeetY()), zone.isOpenGround(cursorX, cursorY),
-                        zone.wasLastTotemRefused(), zone.getClosedLine(), manaBefore, player.getMana(),
+                        zone.getCombat().wasLastTotemRefused(), zone.getClosedLine(), manaBefore, player.getMana(),
                         player.getMana() >= manaBefore - 1e-9, player.isOnCooldown(decoy),
-                        player.getState() == Creature.State.ATTACK, zone.getTotemsPlaced(), player.getTotems().size()));
+                        player.getState() == Creature.State.ATTACK, zone.getCombat().getTotemsPlaced(), player.getTotems().size()));
                 sinceUse = -1;
                 phase = 4;
             }

@@ -368,8 +368,8 @@ public final class Spec113FirstRunStrandLegVsRealGame {
             if (player.isDead()) {
                 died = true;
                 FrameCapture.note(NAME + ": " + clock() + " the player died at " + place() + ", level " + player.getLevel()
-                        + "; swings " + zone.getSwingCount() + ", hits landed " + zone.getHitsLanded() + ", missed "
-                        + zone.getAttacksMissed() + ", fighting " + (target == null ? "nothing" : target.getName() + " (life "
+                        + "; swings " + zone.getCombat().getSwingCount() + ", hits landed " + zone.getCombat().getHitsLanded() + ", missed "
+                        + zone.getCombat().getAttacksMissed() + ", fighting " + (target == null ? "nothing" : target.getName() + " (life "
                         + Math.round(target.getLife()) + "/" + Math.round(target.getMaximumLife()) + ")"));
                 finish();
                 return;
@@ -422,7 +422,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
             scene = zone.getExileScene();
             exile = zone.exileNpc();
             characterClass = player.getCharacterClass();
-            zone.seedRandoms(SEED);
+            zone.getCombat().seedRandoms(SEED);
             AreaInstance instance = zone.getInstance();
             for (Monster monster : instance.getMonsters()) {
                 if (monster instanceof Hillock boss) {
@@ -550,7 +550,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
                     noteMark(5);
                 }
             }
-            if (firstHitAt < 0 && zone.getHitsLanded() > 0) {
+            if (firstHitAt < 0 && zone.getCombat().getHitsLanded() > 0) {
                 firstHitAt = run;
                 FrameCapture.note(NAME + ": " + clock() + " the player's first hit landed");
             }
@@ -610,7 +610,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
             String source;
             String check = "";
             boolean fromMonster = false;
-            for (Item dropped : zone.getLastDrops()) {
+            for (Item dropped : zone.getCombat().getLastDrops()) {
                 fromMonster |= dropped == item;
             }
             if (item.getBase().getGem() == DyingExileScene.startGem(characterClass) && marks[1] < 0) {
@@ -1023,7 +1023,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
                 }
                 return;
             }
-            Monster locked = zone.getAttackTarget();
+            Monster locked = zone.getCombat().getAttackTarget();
             if (locked != null && locked != target && !locked.isDead()) {
                 // The click took the monster in front of it (they stand close): fight that one.
                 target = locked;
@@ -1650,7 +1650,7 @@ public final class Spec113FirstRunStrandLegVsRealGame {
             FrameCapture.note(String.format(java.util.Locale.ROOT, "%s: the scripted player's fighting: %d steps out of a "
                             + "blow's reach, %d sidesteps off a spit's line, %d Heavy Strikes from the bar (key pressed on the target), %d plain swings "
                             + "(left clicks, B04), %d life flask drinks (flask keys); its own swing %d updates; level %d at the end, life %.0f/%d",
-                    NAME, dodges, sidesteps, heavyStrikesUsed, zone.getSwingCount(), drinks, ourSwing, player.getLevel(), player.getLife(),
+                    NAME, dodges, sidesteps, heavyStrikesUsed, zone.getCombat().getSwingCount(), drinks, ourSwing, player.getLevel(), player.getLife(),
                     player.getMaximumLife()));
             FrameCapture.note(NAME + ": AC5 the video's pick-ups (kinds): " + VIDEO_PICKUPS);
             // AC6: cues.

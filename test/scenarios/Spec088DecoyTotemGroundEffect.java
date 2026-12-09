@@ -441,9 +441,9 @@ public final class Spec088DecoyTotemGroundEffect {
                                     + "0 = %b; its effect was over since update %d; totems drawn %d",
                             first.getAge(), first.getAge() / 60.0, first.hasDied(), first.hasExpired(),
                             first.getSinkStart(), first.isSinkOver(), first.countEffectParticles(),
-                            zone.countTotemEffectParticles(), zone.countTotemEffectParticles() == 0
+                            zone.getCombat().countTotemEffectParticles(), zone.getCombat().countTotemEffectParticles() == 0
                                     && first.countEffectParticles() == 0, first.getGroundEffect().getLife(),
-                            zone.getTotemsDrawn()));
+                            zone.getCombat().getTotemsDrawn()));
                     note(f("AC6 after it is gone: Totem.TAUNT_RADIUS %.0f px, time limit %d updates, its maximum life %.0f "
                                     + "(the same as at the placing; spec 084: 261 px, 480 updates = 8.0 s, 43)",
                             Totem.TAUNT_RADIUS, first.getDurationUpdates(), first.getMaximumLife()));
@@ -531,14 +531,14 @@ public final class Spec088DecoyTotemGroundEffect {
             int made = ParticlePlayer.getImagesMade();
             madePerFrame.add(made - lastMade);
             lastMade = made;
-            peak = Math.max(peak, zone.countTotemEffectParticles());
+            peak = Math.max(peak, zone.getCombat().countTotemEffectParticles());
             counted++;
             if (counted == 18) {
                 FrameCapture.request("decoy_totem_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC8 shot decoy_totem_effect_frame_time at +300 ms after the "
                                 + "first pair: totems standing %d, sinking %d, live effect particles %d, totems drawn %d",
-                        player.getTotems().size(), player.getSinkingTotems().size(), zone.countTotemEffectParticles(),
-                        zone.getTotemsDrawn()));
+                        player.getTotems().size(), player.getSinkingTotems().size(), zone.getCombat().countTotemEffectParticles(),
+                        zone.getCombat().getTotemsDrawn()));
             }
             if (counted % PAIR_EVERY == 0 && counted < SAMPLE_UPDATES) {
                 placePair();

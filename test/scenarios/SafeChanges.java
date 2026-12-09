@@ -206,7 +206,7 @@ public class SafeChanges implements CaptureScenario {
     // The zone as it was before the test: test monsters and items out, the zone's own
     // monsters back with their notice range, the player where it stood.
     private void putBack(AreaInstance instance, Player player) {
-        zoneOfTest.forceDropRoll(null);
+        zoneOfTest.getCombat().forceDropRoll(null);
         instance.removeMonsterNow(script);
         for (Monster monster : ring) {
             instance.removeMonsterNow(monster);
@@ -293,7 +293,7 @@ public class SafeChanges implements CaptureScenario {
         inner = new Monster(innerSpot[0], innerSpot[1], 99);
         inner.setNoticeRange(0);
         // Every test monster (normal) drops exactly one item: the drop roll forced to succeed.
-        zone.forceDropRoll(0.0);
+        zone.getCombat().forceDropRoll(0.0);
         zone.prepare(inner);
         instance.addMonsterNow(inner);
         for (double[] cell : cells()) {

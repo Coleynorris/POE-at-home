@@ -437,7 +437,7 @@ public class Player extends Creature implements Damageable {
     public Player(CharacterClass characterClass, double feetX, double feetY) {
         super(feetX, feetY, characterClass.getSheets());
         this.characterClass = characterClass;
-        setAttackContact(ZoneScene.HIT_FRAME, ZoneScene.HIT_MOMENT);
+        setAttackContact(ZoneScene.HIT_FRAME, PlayerCombat.HIT_MOMENT);
         stats.addAll(List.of(
                 Modifier.flat(Stat.STRENGTH, characterClass.getStrength(), "class"),
                 Modifier.flat(Stat.DEXTERITY, characterClass.getDexterity(), "class"),
@@ -787,7 +787,7 @@ public class Player extends Creature implements Damageable {
         } else if (throwShot) {
             setAttackContact(THROW_RELEASE_FRAME, THROW_RELEASE_SHARE);
         } else {
-            setAttackContact(ZoneScene.HIT_FRAME, ZoneScene.HIT_MOMENT);
+            setAttackContact(ZoneScene.HIT_FRAME, PlayerCombat.HIT_MOMENT);
         }
     }
 
@@ -809,7 +809,7 @@ public class Player extends Creature implements Damageable {
 
     // The share of the attack's time at which its blow lands (or its arrow leaves the bow, or its weapon the hand).
     public double getAttackMoment() {
-        return bowShot ? BOW_RELEASE_SHARE : throwShot ? THROW_RELEASE_SHARE : ZoneScene.HIT_MOMENT;
+        return bowShot ? BOW_RELEASE_SHARE : throwShot ? THROW_RELEASE_SHARE : PlayerCombat.HIT_MOMENT;
     }
 
     // How far above the feet the thrown weapon leaves the hand, world px (the contact's height as a share of the model's

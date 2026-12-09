@@ -335,8 +335,8 @@ public final class Spec056ShieldCharge {
         private double manaBefore;
         private double manaAtStart;
         private int startedAt;
-        private ZoneScene.Charge seen;
-        private ZoneScene.Charge watched;
+        private PlayerCombat.Charge seen;
+        private PlayerCombat.Charge watched;
         private int pressedAt = -1;
         private int endedAt = -1;
         private int phaseAt;
@@ -364,7 +364,7 @@ public final class Spec056ShieldCharge {
         protected void script() {
             then(1, () -> {
                 player.setLevel(4);
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearVigilant(player, charge, null, null);
                 wearShield(true);
                 placeForTheRun();
@@ -514,7 +514,7 @@ public final class Spec056ShieldCharge {
                 game.getMouse().setLeftPressed(false);
                 clickReleaseAt = -1;
             }
-            ZoneScene.Charge now = zone.getCharge();
+            PlayerCombat.Charge now = zone.getCombat().getCharge();
             boolean started = now != null && now != seen;
             if (started) {
                 seen = now;
@@ -598,7 +598,7 @@ public final class Spec056ShieldCharge {
         }
 
         private void reportMain() {
-            ZoneScene.Charge done = watched;
+            PlayerCombat.Charge done = watched;
             note(String.format(java.util.Locale.ROOT, "AC4 the charge ended by %s after %.1f px in %d updates; blocked by %s; "
                             + "%d pushed hits, %d slam hits", done.getDash().getEnd(), done.getDash().getTravelled(),
                     done.getDash().getUpdates(), done.getBlockedBy() == null ? "nothing" : done.getBlockedBy().getTypeName(),
@@ -624,7 +624,7 @@ public final class Spec056ShieldCharge {
             note(String.format(java.util.Locale.ROOT, "AC4 the Drowned %.1f px from the end point: hits %d (not hit by the "
                             + "slam = %b)", Math.hypot(fromEnd.getFeetX() - done.getEndX(), fromEnd.getFeetY() - done.getEndY()),
                     fromEndHits, fromEndHits == 0));
-            for (ZoneScene.ChargeHit hit : done.getSlamHits()) {
+            for (PlayerCombat.ChargeHit hit : done.getSlamHits()) {
                 note(String.format(java.util.Locale.ROOT, "AC4 slam hit: %s after %.1f px, multiplier %.3f, stun threshold "
                                 + "reduction %.1f%%, damage %s", nameOf(hit.monster()), hit.travelled(), hit.multiplier(),
                         hit.stunReduction(), hit.hit() == null ? "missed" : f2(hit.hit().total())));
@@ -632,9 +632,9 @@ public final class Spec056ShieldCharge {
         }
 
         // One monster's pushed hits in the charge: how many, how far it went, rock at its place.
-        private int reportPushed(String name, Monster monster, ZoneScene.Charge done) {
+        private int reportPushed(String name, Monster monster, PlayerCombat.Charge done) {
             int hits = count(done.getHits(), monster);
-            for (ZoneScene.ChargeHit hit : done.getHits()) {
+            for (PlayerCombat.ChargeHit hit : done.getHits()) {
                 if (hit.monster() == monster) {
                     double moved = Math.hypot(hit.toX() - hit.fromX(), hit.toY() - hit.fromY());
                     note(String.format(java.util.Locale.ROOT, "AC4 Drowned %s: pushed at %.1f px of the charge, from (%.1f, "
@@ -650,9 +650,9 @@ public final class Spec056ShieldCharge {
             return hits;
         }
 
-        private static int count(java.util.List<ZoneScene.ChargeHit> hits, Monster monster) {
+        private static int count(java.util.List<PlayerCombat.ChargeHit> hits, Monster monster) {
             int count = 0;
-            for (ZoneScene.ChargeHit hit : hits) {
+            for (PlayerCombat.ChargeHit hit : hits) {
                 count += hit.monster() == monster ? 1 : 0;
             }
             return count;
@@ -694,7 +694,7 @@ public final class Spec056ShieldCharge {
             }
             if (watched != null && !watched.isFinished() && watched.getDash().getUpdates() == 10 && clickReleaseAt < 0) {
                 // A click 200 px to the side of the run: it would walk the player there.
-                clicksBefore = zone.getClicksDuringCharge();
+                clicksBefore = zone.getCombat().getClicksDuringCharge();
                 double x = player.getFeetX() - Math.sin(turn) * 200;
                 double y = player.getFeetY() + Math.cos(turn) * 200;
                 placeMouse(new java.awt.Point(zone.getCamera().toScreenX(x), zone.getCamera().toScreenY(y)));
@@ -719,10 +719,10 @@ public final class Spec056ShieldCharge {
                 note(String.format(java.util.Locale.ROOT, "AC3 a left click on the ground 200 px to the side during the run "
                                 + "(update 10 of it): clicks taken by the charge %d, the player 20 updates after the end at "
                                 + "(%.1f, %.1f), %.2f px from the end point, walking = %b: input ignored = %b",
-                        zone.getClicksDuringCharge() - clicksBefore, player.getFeetX(), player.getFeetY(),
+                        zone.getCombat().getClicksDuringCharge() - clicksBefore, player.getFeetX(), player.getFeetY(),
                         Math.hypot(player.getFeetX() - watched.getEndX(), player.getFeetY() - watched.getEndY()),
                         player.getState() == Creature.State.WALK,
-                        zone.getClicksDuringCharge() > clicksBefore && stayed));
+                        zone.getCombat().getClicksDuringCharge() > clicksBefore && stayed));
                 player.respawn(standX, standY);
                 paintGroundAround(zone, player);
                 phase = 3;
@@ -755,7 +755,7 @@ public final class Spec056ShieldCharge {
         // AC3: the cursor 20 px away: refused, nothing spent.
         private void shortRun() {
             if (tick == phaseAt + 4) {
-                refusedBefore = zone.getChargesRefusedShort();
+                refusedBefore = zone.getCombat().getChargesRefusedShort();
                 chargeAt(20, turn);
                 return;
             }
@@ -763,8 +763,8 @@ public final class Spec056ShieldCharge {
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 note(String.format(java.util.Locale.ROOT, "AC3 cursor 20 px away: refused = %b (refused uses %d), line \"%s\", "
                                 + "charge started = %b, mana %.3f -> %.3f (unchanged but for %d updates of regeneration "
-                                + "%.3f: %b), moved %.2f px", zone.getChargesRefusedShort() > refusedBefore,
-                        zone.getChargesRefusedShort() - refusedBefore, zone.getClosedLine(), watched != null, manaBefore,
+                                + "%.3f: %b), moved %.2f px", zone.getCombat().getChargesRefusedShort() > refusedBefore,
+                        zone.getCombat().getChargesRefusedShort() - refusedBefore, zone.getClosedLine(), watched != null, manaBefore,
                         player.getMana(), tick - pressedAt, regen, player.getMana() >= manaBefore - 1e-9,
                         Math.hypot(player.getFeetX() - fromX, player.getFeetY() - fromY)));
                 rock = findRock();
@@ -858,14 +858,14 @@ public final class Spec056ShieldCharge {
         private void noShieldRun() {
             if (tick == phaseAt + 4) {
                 wearShield(false);
-                zone.clearUseNeededShield();
+                zone.getCombat().clearUseNeededShield();
                 chargeAt(300, turn);
                 return;
             }
             if (tick == pressedAt + 5 && pressedAt > phaseAt) {
                 note(String.format(java.util.Locale.ROOT, "AC5 the key pressed with no shield worn: refused for want of a "
                                 + "shield = %b, line \"%s\" (needs a shield), charge started = %b, mana %.3f -> %.3f "
-                                + "(unchanged = %b), moved %.2f px", zone.didUseNeedShield(), zone.getClosedLine(),
+                                + "(unchanged = %b), moved %.2f px", zone.getCombat().didUseNeedShield(), zone.getClosedLine(),
                         watched != null, manaBefore, player.getMana(), player.getMana() >= manaBefore - 1e-9,
                         Math.hypot(player.getFeetX() - fromX, player.getFeetY() - fromY)));
                 wearShield(true);
@@ -912,7 +912,7 @@ public final class Spec056ShieldCharge {
                     hurt += monster.getLife() < monster.getMaximumLife() ? 1 : 0;
                 }
                 note("AC9 Drowned hurt by the charges: " + hurt + " of " + pack.size() + "; slowest frame " + slowest);
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 phase = 8;
                 game.stop();
             }

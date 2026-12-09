@@ -140,7 +140,7 @@ public final class Spec016AttackByClicking {
                 case 2, 6 -> {
                     pointAt(game, zone, drowned);
                     game.getMouse().setLeftPressed(true);
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     pressedAt = updatesInZone;
                     FrameCapture.note(String.format(java.util.Locale.ROOT,
                             "%s: %s: Drowned placed %s px away (feet to feet), mouse pressed on its body at %d,%d",
@@ -155,10 +155,10 @@ public final class Spec016AttackByClicking {
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s%s: one update after the click: target = %s, player state %s, %s px from the Drowned, "
                                         + "swings %d", step == 3 ? "attack_click_start" : NAME, step == 3 ? "" : " (club)",
-                                zone.getAttackTarget() == drowned ? "the Drowned" : "none", player.getState(),
-                                f1(feetDistance(player, drowned)), zone.getSwingCount() - swingsBefore));
+                                zone.getCombat().getAttackTarget() == drowned ? "the Drowned" : "none", player.getState(),
+                                f1(feetDistance(player, drowned)), zone.getCombat().getSwingCount() - swingsBefore));
                     }
-                    if (zone.getSwingCount() > swingsBefore) {
+                    if (zone.getCombat().getSwingCount() > swingsBefore) {
                         double distance = feetDistance(player, drowned);
                         if (step == 3) {
                             FrameCapture.request("attack_click_swing");
@@ -180,7 +180,7 @@ public final class Spec016AttackByClicking {
                 }
                 case 4, 8 -> {
                     FrameCapture.note(NAME + ": " + weapon + ": button released, target after release = "
-                            + (zone.getAttackTarget() == null ? "none" : "the Drowned"));
+                            + (zone.getCombat().getAttackTarget() == null ? "none" : "the Drowned"));
                     zone.strike(drowned, Damage.physical(drowned.getMaximumLife() * 10));
                     if (step == 4) {
                         player.getEquipment().equip(EquipmentSlot.MAIN_HAND, club);
@@ -194,7 +194,7 @@ public final class Spec016AttackByClicking {
                     groundY = lineY + Math.sin(angle) * 300;
                     pointAtWorld(game, zone, groundX, groundY);
                     game.getMouse().setLeftPressed(true);
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     next(updatesInZone, 1);
                 }
                 case 10 -> {
@@ -206,7 +206,7 @@ public final class Spec016AttackByClicking {
                     FrameCapture.note(String.format(java.util.Locale.ROOT,
                             "%s: click on empty ground 300 px away (Driftwood Club): player arrived %s px from it "
                                     + "(within 6 = %b), swings = %d, target = %s", NAME, f1(left), left <= 6,
-                            zone.getSwingCount() - swingsBefore, zone.getAttackTarget() == null ? "none" : "a monster"));
+                            zone.getCombat().getSwingCount() - swingsBefore, zone.getCombat().getAttackTarget() == null ? "none" : "a monster"));
                     game.getGamePad().press(KeyEvent.VK_I);
                     next(updatesInZone, 1);
                 }
@@ -223,7 +223,7 @@ public final class Spec016AttackByClicking {
                     zone.getInstance().addMonsterNow(drowned);
                     startX = player.getFeetX();
                     startY = player.getFeetY();
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     game.getMouse().placeAt(sx, sy);
                     game.getMouse().setLeftPressed(true);
                     FrameCapture.note(NAME + ": inventory open = " + zone.isInventoryOpen() + "; pressed at " + sx + ","
@@ -235,7 +235,7 @@ public final class Spec016AttackByClicking {
                     FrameCapture.note(String.format(java.util.Locale.ROOT,
                             "%s: click taken by the open inventory, held 30 updates: moved %s px (walked = %b), "
                                     + "target = %s, swings = %d", NAME, f1(moved), moved >= 2,
-                            zone.getAttackTarget() == null ? "none" : "a monster", zone.getSwingCount() - swingsBefore));
+                            zone.getCombat().getAttackTarget() == null ? "none" : "a monster", zone.getCombat().getSwingCount() - swingsBefore));
                     game.getMouse().setLeftPressed(false);
                     game.getMouse().release();
                     zone.getInstance().removeMonsterNow(drowned);
@@ -367,13 +367,13 @@ public final class Spec016AttackByClicking {
                     pointAt(game, zone, drowned);
                     game.getMouse().setLeftPressed(true);
                     pressedAt = updatesInZone;
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     next(updatesInZone, 1);
                 }
                 case 2 -> {
-                    if (zone.getSwingCount() > swingsBefore) {
+                    if (zone.getCombat().getSwingCount() > swingsBefore) {
                         firstSwingAt = updatesInZone;
-                        swingsAtFirst = zone.getSwingCount() - 1;
+                        swingsAtFirst = zone.getCombat().getSwingCount() - 1;
                         swingX = player.getFeetX();
                         swingY = player.getFeetY();
                         keptEveryUpdate = true;
@@ -387,9 +387,9 @@ public final class Spec016AttackByClicking {
                     }
                 }
                 case 3 -> {
-                    keptEveryUpdate &= zone.getAttackTarget() == drowned;
+                    keptEveryUpdate &= zone.getCombat().getAttackTarget() == drowned;
                     farthest = Math.max(farthest, Math.hypot(player.getFeetX() - swingX, player.getFeetY() - swingY));
-                    if (secondSwingAt == 0 && zone.getSwingCount() - swingsAtFirst == 2) {
+                    if (secondSwingAt == 0 && zone.getCombat().getSwingCount() - swingsAtFirst == 2) {
                         secondSwingAt = updatesInZone;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: second swing %d updates after the first = %.0f ms (the club's attack time %d ms, "
@@ -402,7 +402,7 @@ public final class Spec016AttackByClicking {
                         double cursorY = drowned.getFeetY() - Math.sin(angle) * 300;
                         pointAtWorld(game, zone, cursorX, cursorY);
                         cursorLeftAt = updatesInZone;
-                        swingsAtLeave = zone.getSwingCount();
+                        swingsAtLeave = zone.getCombat().getSwingCount();
                         swingUnderWayAtLeave = player.getState() == Creature.State.ATTACK;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: %d updates into the first swing (still swinging = %b) the cursor moved to %d,%d: "
@@ -417,13 +417,13 @@ public final class Spec016AttackByClicking {
                         FrameCapture.request("attack_hold");
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "attack_hold.png: 30 updates after the cursor left the Drowned: target kept = %b, player "
-                                        + "state %s, cursor at %d,%d", zone.getAttackTarget() == drowned,
+                                        + "state %s, cursor at %d,%d", zone.getCombat().getAttackTarget() == drowned,
                                 player.getState(), game.getMouse().getX(), game.getMouse().getY()));
                     }
                     if (cursorLeftAt > 0 && updatesInZone == cursorLeftAt + SPEC_WINDOW - 1) {
                         // The 60 updates with the cursor off (0 to 59 after it left): the swing that was
                         // under way when it left, plus the ones started inside, at the club's own pace.
-                        int started = zone.getSwingCount() - swingsAtLeave;
+                        int started = zone.getCombat().getSwingCount() - swingsAtLeave;
                         int swings = started + (swingUnderWayAtLeave ? 1 : 0);
                         double perAttack = player.getAttackTimeMillis() * UPDATES_PER_MILLI;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
@@ -437,14 +437,14 @@ public final class Spec016AttackByClicking {
                                 drowned.getLife(), drowned.getMaximumLife()));
                     }
                     if (cursorLeftAt > 0 && updatesInZone >= cursorLeftAt + HOLD_WINDOW) {
-                        int started = zone.getSwingCount() - swingsAtLeave;
+                        int started = zone.getCombat().getSwingCount() - swingsAtLeave;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: still held after %d updates with the cursor off: %d more swings started, target "
                                         + "kept = %b, player walked toward cursor = %b",
                                 NAME, HOLD_WINDOW, started, keptEveryUpdate, farthest >= 20));
                         zone.strike(drowned, Damage.physical(drowned.getMaximumLife() * 10));
                         killedAt = updatesInZone;
-                        swingsAtKill = zone.getSwingCount();
+                        swingsAtKill = zone.getCombat().getSwingCount();
                         swingX = player.getFeetX();
                         swingY = player.getFeetY();
                         next(updatesInZone, 1);
@@ -454,15 +454,15 @@ public final class Spec016AttackByClicking {
                     if (updatesInZone == killedAt + 1) {
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: Drowned killed with a strike (dead = %b), one update later: target cleared = %b",
-                                NAME, drowned.isDead(), zone.getAttackTarget() == null));
+                                NAME, drowned.isDead(), zone.getCombat().getAttackTarget() == null));
                     }
                     if (updatesInZone >= killedAt + 30) {
                         double moved = Math.hypot(player.getFeetX() - swingX, player.getFeetY() - swingY);
-                        int swings = zone.getSwingCount() - swingsAtKill;
+                        int swings = zone.getCombat().getSwingCount() - swingsAtKill;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: button still held 30 updates after the kill: target = %s, swings started = %d "
                                         + "(stopped swinging = %b), player moved %s px, player state %s",
-                                NAME, zone.getAttackTarget() == null ? "none" : "a monster", swings, swings == 0,
+                                NAME, zone.getCombat().getAttackTarget() == null ? "none" : "a monster", swings, swings == 0,
                                 f1(moved), player.getState()));
                         game.getMouse().setLeftPressed(false);
                         next(updatesInZone, 2);
@@ -479,15 +479,15 @@ public final class Spec016AttackByClicking {
                     pointAt(game, zone, drowned);
                     game.getMouse().setLeftPressed(true);
                     pressedAt = updatesInZone;
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     next(updatesInZone, 1);
                 }
                 case 7 -> {
                     // Two swings, then let go 10 updates into the second.
-                    if (zone.getSwingCount() >= swingsBefore + 2 && player.getState() == Creature.State.ATTACK
+                    if (zone.getCombat().getSwingCount() >= swingsBefore + 2 && player.getState() == Creature.State.ATTACK
                             && player.getStateUpdates() >= 10) {
                         game.getMouse().setLeftPressed(false);
-                        swingsAtKill = zone.getSwingCount();
+                        swingsAtKill = zone.getCombat().getSwingCount();
                         killedAt = updatesInZone;
                         finishedSwing = false;
                         next(updatesInZone, 1);
@@ -501,12 +501,12 @@ public final class Spec016AttackByClicking {
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: second Drowned (alive, %.0f life): button released 10 updates into a swing: target "
                                         + "after release = %s, swing in progress still playing = %b",
-                                NAME, drowned.getLife(), zone.getAttackTarget() == null ? "none" : "the Drowned",
+                                NAME, drowned.getLife(), zone.getCombat().getAttackTarget() == null ? "none" : "the Drowned",
                                 player.getState() == Creature.State.ATTACK));
                     }
                     finishedSwing |= player.getState() != Creature.State.ATTACK;
                     if (updatesInZone >= killedAt + 90) {
-                        int swings = zone.getSwingCount() - swingsAtKill;
+                        int swings = zone.getCombat().getSwingCount() - swingsAtKill;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: 90 updates after the release: the swing in progress ended = %b, new swings = %d "
                                         + "(no new swing = %b), Drowned alive = %b",
@@ -524,7 +524,7 @@ public final class Spec016AttackByClicking {
                 case 10 -> {
                     pointAt(game, zone, drowned);
                     game.getMouse().setLeftPressed(true);
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     pressedAt = updatesInZone;
                     next(updatesInZone, 1);
                 }
@@ -533,12 +533,12 @@ public final class Spec016AttackByClicking {
                     next(updatesInZone, 200);
                 }
                 case 12 -> {
-                    int swings = zone.getSwingCount() - swingsBefore;
+                    int swings = zone.getCombat().getSwingCount() - swingsBefore;
                     FrameCapture.note(String.format(java.util.Locale.ROOT,
                             "%s: quick click (button down 1 update) on a Drowned 200 px away: 200 updates later the "
                                     + "player is %s px from it, swings = %d (one = %b), target = %s",
                             NAME, f1(feetDistance(player, drowned)), swings, swings == 1,
-                            zone.getAttackTarget() == null ? "none" : "the Drowned"));
+                            zone.getCombat().getAttackTarget() == null ? "none" : "the Drowned"));
                     zone.getInstance().removeMonsterNow(drowned);
                     game.getMouse().release();
                     next(updatesInZone, 2);
@@ -644,7 +644,7 @@ public final class Spec016AttackByClicking {
                     startX = player.getFeetX();
                     startY = player.getFeetY();
                     pressedAt = updatesInZone;
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     FrameCapture.note(String.format(java.util.Locale.ROOT,
                             "%s: Shift held, button pressed on empty ground at %d,%d: %s px from the player (open ground "
                                     + "= %b, monster under it = %s); a Drowned stands %s px away to the side (reach %s px)",
@@ -657,13 +657,13 @@ public final class Spec016AttackByClicking {
                 case 2 -> {
                     farthest = Math.max(farthest, Math.hypot(player.getFeetX() - startX, player.getFeetY() - startY));
                     if (updatesInZone >= pressedAt + 60) {
-                        int swings = zone.getSwingCount() - swingsBefore;
+                        int swings = zone.getCombat().getSwingCount() - swingsBefore;
                         FrameCapture.note(String.format(java.util.Locale.ROOT,
                                 "%s: 60 updates with Shift and the button held: player moved at most %s px -> moved = %b; "
                                         + "swings = %d (at least 2 = %b); target = %s; Drowned out of reach %.1f / %.0f "
                                         + "(full life = %b)",
                                 NAME, f1(farthest), farthest >= 2, swings, swings >= 2,
-                                zone.getAttackTarget() == null ? "none" : "a monster", far.getLife(), far.getMaximumLife(),
+                                zone.getCombat().getAttackTarget() == null ? "none" : "a monster", far.getLife(), far.getMaximumLife(),
                                 far.getLife() == far.getMaximumLife()));
                         next(updatesInZone, 0);
                     }
@@ -692,7 +692,7 @@ public final class Spec016AttackByClicking {
                     near.setMaximumLife(1000);
                     near.refillLife();
                     nearLife = near.getLife();
-                    swingsBefore = zone.getSwingCount();
+                    swingsBefore = zone.getCombat().getSwingCount();
                     next(updatesInZone, 60);
                 }
                 case 5 -> {
@@ -700,10 +700,10 @@ public final class Spec016AttackByClicking {
                             "%s: a Drowned placed %s px away toward the cursor (in reach and in the cone), 60 more updates "
                                     + "with Shift held: swings %d, its life %.1f -> %.1f (dropped = %b); player moved at "
                                     + "most %s px in all; target = %s",
-                            NAME, f1(feetDistance(player, near)), zone.getSwingCount() - swingsBefore, nearLife,
+                            NAME, f1(feetDistance(player, near)), zone.getCombat().getSwingCount() - swingsBefore, nearLife,
                             near.getLife(), near.getLife() < nearLife,
                             f1(Math.max(farthest, Math.hypot(player.getFeetX() - startX, player.getFeetY() - startY))),
-                            zone.getAttackTarget() == null ? "none" : "a monster"));
+                            zone.getCombat().getAttackTarget() == null ? "none" : "a monster"));
                     game.getMouse().setLeftPressed(false);
                     game.getGamePad().release(KeyEvent.VK_SHIFT);
                     game.getMouse().release();

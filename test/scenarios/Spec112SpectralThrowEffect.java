@@ -222,20 +222,20 @@ public final class Spec112SpectralThrowEffect {
             ParticlePlayer.Play[] play = new ParticlePlayer.Play[1];
             SpectralThrow[] weapon = new SpectralThrow[1];
             int[] born = new int[1];
-            thenWhen(() -> zone().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
+            thenWhen(() -> zone().getCombat().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
                     && zone().getEffects().countThrowParticles() == 0, 3, () -> aimAlong(angle, 600));
             then(1, () -> {
                 SpectralThrowArt.setShown(true);
-                zone().seedSkillEffects(SEED);
+                zone().getCombat().seedSkillEffects(SEED);
                 player().setManaForTesting(player().getMaximumMana());
-                throwsBefore = zone().getThrowsMade();
+                throwsBefore = zone().getCombat().getThrowsMade();
                 aimAlong(angle, 600);
                 pressKey(game, throwKey(), true);
             });
             then(6, () -> pressKey(game, throwKey(), false));
-            thenWhen(() -> zone().getThrowsMade() > throwsBefore && !zone().getThrownWeapons().isEmpty()
-                    && zone().getThrownWeapons().get(0).getAge() >= 20, 1, () -> {
-                weapon[0] = zone().getThrownWeapons().get(0);
+            thenWhen(() -> zone().getCombat().getThrowsMade() > throwsBefore && !zone().getCombat().getThrownWeapons().isEmpty()
+                    && zone().getCombat().getThrownWeapons().get(0).getAge() >= 20, 1, () -> {
+                weapon[0] = zone().getCombat().getThrownWeapons().get(0);
                 play[0] = zone().getEffects().getLastThrowFlight();
                 Player player = player();
                 player.takeHit(new Damage(1000000, 0, 0, 0), new java.util.Random(1));
@@ -254,7 +254,7 @@ public final class Spec112SpectralThrowEffect {
                 born[0] = play[0].measured(glow).born;
                 note(f("death test, the update after the death: weapons in the air %d; the flight play stopped = %b, "
                                 + "moved to the fading plays = %b, flights still following a weapon %d (0 = %b); "
-                                + "particles born so far %d, live %d", zone().getThrownWeapons().size(),
+                                + "particles born so far %d, live %d", zone().getCombat().getThrownWeapons().size(),
                         play[0].isStopped(), effects.getThrowFading().contains(play[0]),
                         effects.getThrowFlights().size(), effects.getThrowFlights().isEmpty(), born[0],
                         play[0].countParticles()));
@@ -274,19 +274,19 @@ public final class Spec112SpectralThrowEffect {
 
         // One throw at the Drowned, the effect on or off; watch() follows it.
         private void run(boolean effectOn) {
-            thenWhen(() -> zone().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
+            thenWhen(() -> zone().getCombat().getThrownWeapons().isEmpty() && player().getState() != Creature.State.ATTACK
                     && zone().getEffects().countThrowParticles() == 0, 3, () -> aimAlong(angle, 600));
             then(1, () -> {
                 ZoneScene zone = zone();
                 SpectralThrowArt.setShown(effectOn);
                 on = effectOn;
-                zone.forceAttackRolls(true);
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
-                zone.resetThrowAndBurstLogs();
+                zone.getCombat().forceAttackRolls(true);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
+                zone.getCombat().resetThrowAndBurstLogs();
                 target.refillLife();
                 player().setManaForTesting(player().getMaximumMana());
-                throwsBefore = zone.getThrowsMade();
+                throwsBefore = zone.getCombat().getThrowsMade();
                 impactsBefore = zone.getEffects().getThrowImpactsStarted();
                 followed = null;
                 flight = null;
@@ -309,22 +309,22 @@ public final class Spec112SpectralThrowEffect {
                 running = false;
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 int hits = 0;
                 int misses = 0;
                 java.util.List<Integer> hitAges = new java.util.ArrayList<>();
-                for (ZoneScene.ThrowHit hit : zone.getThrowHits()) {
+                for (PlayerCombat.ThrowHit hit : zone.getCombat().getThrowHits()) {
                     hits += hit.hit() != null ? 1 : 0;
                     misses += hit.hit() == null ? 1 : 0;
                     if (hit.monster() == target) {
                         hitAges.add(hit.age());
                     }
                 }
-                int[] back = zone.getThrowsReturned().get(zone.getThrowsReturned().size() - 1);
+                int[] back = zone.getCombat().getThrowsReturned().get(zone.getCombat().getThrowsReturned().size() - 1);
                 report[on ? 0 : 1] = f("throws %d, rolls %d (hits %d, misses %d), the Drowned rolled at flight updates "
                                 + "%s, its life after the return %.4f, mana at the vanish %.4f, flight %d updates (turned at "
-                                + "%d), turning point (%.1f, %.1f), %.1f px out", zone.getThrowsMade() - throwsBefore,
-                        zone.getThrowHits().size(), hits, misses, hitAges, target.getLife(), manaAtVanish, back[1],
+                                + "%d), turning point (%.1f, %.1f), %.1f px out", zone.getCombat().getThrowsMade() - throwsBefore,
+                        zone.getCombat().getThrowHits().size(), hits, misses, hitAges, target.getLife(), manaAtVanish, back[1],
                         back[2], followed.getTurnX(), followed.getTurnY(), followed.getOutDistance());
                 int impacts = effects.getThrowImpactsStarted() - impactsBefore;
                 note(f("AC6 effect %s: impact plays started %d for %d hits on the one Drowned (one per hit that lands; at "
@@ -359,8 +359,8 @@ public final class Spec112SpectralThrowEffect {
             ZoneScene zone = zone();
             SkillEffects effects = zone.getEffects();
             Player player = player();
-            if (followed == null && zone.getThrowsMade() > throwsBefore) {
-                java.util.List<SpectralThrow> flying = zone.getThrownWeapons();
+            if (followed == null && zone.getCombat().getThrowsMade() > throwsBefore) {
+                java.util.List<SpectralThrow> flying = zone.getCombat().getThrownWeapons();
                 followed = flying.get(flying.size() - 1);
                 throwTick = ticks;
                 game.getMouse().placeAt(AWAY.x, AWAY.y);
@@ -400,7 +400,7 @@ public final class Spec112SpectralThrowEffect {
                 }
             }
             if (firstHitTick < 0) {
-                for (ZoneScene.ThrowHit hit : zone.getThrowHits()) {
+                for (PlayerCombat.ThrowHit hit : zone.getCombat().getThrowHits()) {
                     if (hit.monster() == target && hit.hit() != null) {
                         firstHitTick = ticks;
                         if (on) {
@@ -781,24 +781,24 @@ public final class Spec112SpectralThrowEffect {
             });
             thenWhen(() -> !zone().getAreaBanner().isVisible(), 1, () -> {
                 ZoneScene zone = zone();
-                double spread = Math.toRadians(ZoneScene.PROJECTILE_SPREAD_DEGREES);
+                double spread = Math.toRadians(PlayerCombat.PROJECTILE_SPREAD_DEGREES);
                 int seed = 4900;
                 for (int line = -1; line <= 1; line++) {
                     for (double reach : new double[]{200, 380}) {
                         target = drownedAt(angle + line * spread, reach, seed++);
                     }
                 }
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
-                zone.resetThrowAndBurstLogs();
-                throwsBefore = zone.getThrowsMade();
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
+                zone.getCombat().resetThrowAndBurstLogs();
+                throwsBefore = zone.getCombat().getThrowsMade();
                 flightsBefore = zone.getEffects().getThrowFlightsStarted();
                 impactsBefore = zone.getEffects().getThrowImpactsStarted();
                 note(f("AC9 setup: the Rusted Sword with Spectral Throw and Multiple Projectiles Support linked (\"%s\": "
                                 + "%d weapons a throw, fanned %.0f degrees apart), six standing Drowned (life %.0f), two on "
                                 + "each weapon's line at 200 and 380 px; the key held for %d updates toward %.0f degrees, "
                                 + "mana filled each update", skillOf(GemType.SPECTRAL_THROW).describeSupports(),
-                        socketedThrow().projectiles, ZoneScene.PROJECTILE_SPREAD_DEGREES, LIFE, RUN,
+                        socketedThrow().projectiles, PlayerCombat.PROJECTILE_SPREAD_DEGREES, LIFE, RUN,
                         Math.toDegrees(angle)));
                 aimAlong(angle, 600);
             });
@@ -815,8 +815,8 @@ public final class Spec112SpectralThrowEffect {
                 for (int i = 1; i < made.size(); i++) {
                     madeAfterFirst += made.get(i);
                 }
-                note(frameTimeSummary("AC9 " + RUN + " updates, the Scion using Spectral Throw (" + (zone.getThrowsMade()
-                        - throwsBefore) + " weapons thrown, " + zone.getThrowHits().size() + " hit rolls, "
+                note(frameTimeSummary("AC9 " + RUN + " updates, the Scion using Spectral Throw (" + (zone.getCombat().getThrowsMade()
+                        - throwsBefore) + " weapons thrown, " + zone.getCombat().getThrowHits().size() + " hit rolls, "
                         + (effects.getThrowFlightsStarted() - flightsBefore) + " flight plays and "
                         + (effects.getThrowImpactsStarted() - impactsBefore) + " impact plays started)", measured));
                 note(frameLimits("AC9", measured));
@@ -851,15 +851,15 @@ public final class Spec112SpectralThrowEffect {
                 lastMade = now;
             } else {
                 lastMade = ParticlePlayer.getImagesMade();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 pressKey(game, throwKey(), true);
             }
             player().setManaForTesting(player().getMaximumMana());
             peak = Math.max(peak, effects.countThrowParticles());
             peakFlights = Math.max(peakFlights, effects.getThrowFlights().size() + effects.getThrowFading().size());
             peakImpacts = Math.max(peakImpacts, effects.getThrowImpacts().size());
-            int flying = zone.getThrownWeapons().size();
-            if (!shotTaken && flying >= 3 && zone.getThrownWeapons().get(flying - 1).getAge() == 10) {
+            int flying = zone.getCombat().getThrownWeapons().size();
+            if (!shotTaken && flying >= 3 && zone.getCombat().getThrownWeapons().get(flying - 1).getAge() == 10) {
                 shotTaken = true;
                 FrameCapture.request("spectral_throw_effect_frame_time");
                 note(f("AC9 shot spectral_throw_effect_frame_time: update %d, weapons in the air %d, flight plays %d, "
@@ -868,7 +868,7 @@ public final class Spec112SpectralThrowEffect {
                         effects.countThrowParticles()));
             }
             if (update == RUN - 1) {
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
             }
         }
     }

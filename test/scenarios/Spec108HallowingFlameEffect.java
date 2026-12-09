@@ -31,10 +31,10 @@ public final class Spec108HallowingFlameEffect {
         // numbers (an armament's hit would use the flame up). A step runs after the zone's update of its tick, whose
         // updateHallowingFlames has already run: the play is given that update here, as a hit landing inside
         // ZoneScene.update gets it (release and strikeUseOnce both come before updateHallowingFlames).
-        protected java.util.List<ZoneScene.StrikeHit> flameHit(Monster monster, SkillStats stats) {
+        protected java.util.List<PlayerCombat.StrikeHit> flameHit(Monster monster, SkillStats stats) {
             ZoneScene zone = zone();
             int startedBefore = zone.getEffects().getHallowPlaysStarted();
-            java.util.List<ZoneScene.StrikeHit> hits = zone.strikeUseOnce(monster, stats, HOLY_TAGS);
+            java.util.List<PlayerCombat.StrikeHit> hits = zone.getCombat().strikeUseOnce(monster, stats, HOLY_TAGS);
             if (zone.getEffects().getHallowPlaysStarted() > startedBefore) {
                 zone.getEffects().getLastHallowPlay().update();
             }
@@ -110,7 +110,7 @@ public final class Spec108HallowingFlameEffect {
             thenWhen(() -> inArea(STRAND, 60), 10, () -> {
                 FrameCapture.allowFrames(9000);
                 setUpTemplar();
-                target = standing(ZoneScene.ATTACK_REACH - 40, 3301, 1, 0);
+                target = standing(PlayerCombat.ATTACK_REACH - 40, 3301, 1, 0);
                 target.setMaximumLife(LIFE);
                 target.refillLife();
                 Player player = player();
@@ -121,7 +121,7 @@ public final class Spec108HallowingFlameEffect {
                                 + "start of each run", sceptre.getName(), player.getWeaponClass(), holyGem.getGemLevel(),
                         hallowGem.getGemLevel(), player.getSkillBar().getKeyName(slotOf(GemType.HOLY_STRIKE)),
                         skillOf(GemType.HOLY_STRIKE).describeSupports(), LIFE, distance(target, player),
-                        ZoneScene.ATTACK_REACH, SEED));
+                        PlayerCombat.ATTACK_REACH, SEED));
                 hallowFileNotes();
                 hallowConstantNotes();
                 hallowSizeNotes();
@@ -153,8 +153,8 @@ public final class Spec108HallowingFlameEffect {
             then(SECOND, () -> {
                 ZoneScene zone = zone();
                 HallowingFlameArt.setShown(thisRun == 1);
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 target.refillLife();
                 player().setManaForTesting(player().getMaximumMana());
                 consumeTick = -1;
@@ -162,10 +162,10 @@ public final class Spec108HallowingFlameEffect {
                 SkillEffects effects = zone.getEffects();
                 int startedBefore = effects.getHallowPlaysStarted();
                 int momentsBefore = effects.getHallowMoments();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 SkillStats stats = hallowedHoly(false);
-                ZoneScene.StrikeHit hit = flameHit(target, stats).get(0);
-                zone.forceAttackRolls(null);
+                PlayerCombat.StrikeHit hit = flameHit(target, stats).get(0);
+                zone.getCombat().forceAttackRolls(null);
                 inflictTick = ticks;
                 run = thisRun;
                 double left = target.getHallowingFlameSecondsLeft();
@@ -193,10 +193,10 @@ public final class Spec108HallowingFlameEffect {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
                 ParticlePlayer.Play play = effects.getLastHallowPlay();
-                zone.forceAttackRolls(true);
-                ZoneScene.StrikeHit next = zone.strikeUseOnce(target, plainHoly(false), HOLY_TAGS).get(0);
-                double extra = zone.getLastHallowExtraFire();
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(true);
+                PlayerCombat.StrikeHit next = zone.getCombat().strikeUseOnce(target, plainHoly(false), HOLY_TAGS).get(0);
+                double extra = zone.getCombat().getLastHallowExtraFire();
+                zone.getCombat().forceAttackRolls(null);
                 double expected = GemType.HALLOWING_FLAME_FIRE_PERCENT / 100.0 * target.physicalAfterDefences(next.rolled());
                 // The zone's updateHallowingFlames of this tick has run: the stop it gives on the hit's update.
                 effects.updateHallowingFlames(zone.getInstance().getMonsters());
@@ -479,21 +479,21 @@ public final class Spec108HallowingFlameEffect {
             then(SECOND, () -> {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
-                Monster fresh = standing(ZoneScene.ATTACK_REACH - 40, 3311, 1, 90);
+                Monster fresh = standing(PlayerCombat.ATTACK_REACH - 40, 3311, 1, 90);
                 fresh.setMaximumLife(LIFE);
                 fresh.refillLife();
                 int started = effects.getHallowPlaysStarted();
-                zone.forceAttackRolls(false);
-                ZoneScene.StrikeHit missed = flameHit(fresh, hallowedHoly(false)).get(0);
+                zone.getCombat().forceAttackRolls(false);
+                PlayerCombat.StrikeHit missed = flameHit(fresh, hallowedHoly(false)).get(0);
                 note(f("AC6 a missed hit (attack roll forced to miss): hit %s; flame on the Drowned %b; plays started %d (0 "
                                 + "= %b)", missed.rolled() == null ? "missed" : "landed", fresh.hasHallowingFlame(),
                         effects.getHallowPlaysStarted() - started, effects.getHallowPlaysStarted() == started));
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 int renewals = effects.getHallowRenewals();
                 for (int i = 0; i < 3; i++) {
                     flameHit(fresh, hallowedHoly(false));
                 }
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 note(f("AC6 a flame inflicted then renewed twice (three Hallow-supported hits forced to land on another "
                                 + "Drowned, the same update; each uses the flame up and inflicts it again): plays started %d "
                                 + "(1 = %b), renewals logged %d, flame %.2f s left", effects.getHallowPlaysStarted() - started,
@@ -530,9 +530,9 @@ public final class Spec108HallowingFlameEffect {
             });
             then(20, () -> {
                 ZoneScene zone = zone();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 flameHit(walker, hallowedHoly(false));
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 walkerPlay = zone.getEffects().getLastHallowPlay();
                 walkerTick = ticks;
                 samples.clear();
@@ -592,19 +592,19 @@ public final class Spec108HallowingFlameEffect {
                 walker = null;
                 walkerTick = -1;
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
-                Monster doomed = standing(ZoneScene.ATTACK_REACH - 40, 3315, 1, 180);
+                Monster doomed = standing(PlayerCombat.ATTACK_REACH - 40, 3315, 1, 180);
                 doomed.setMaximumLife(LIFE);
                 doomed.refillLife();
                 target = doomed;
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 flameHit(doomed, hallowedHoly(false));
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 ParticlePlayer.Play play = zone.getEffects().getLastHallowPlay();
                 // Its life down to 1 (test set-up), so the next hit kills it.
                 doomed.setMaximumLife(1);
                 doomed.refillLife();
                 SkillStats fireball = new ActiveSkill(ItemGenerator.gem(GemType.FIREBALL)).computeStats(player());
-                zone.hitOnce(doomed, fireball);
+                zone.getCombat().hitOnce(doomed, fireball);
                 // The zone's updateHallowingFlames of this tick has run: the stop it gives on the death's update.
                 zone.getEffects().updateHallowingFlames(zone.getInstance().getMonsters());
                 note(f("AC7 ends on death: a flamed Drowned (flame %b before) killed by a Fireball hit (a spell: it does "
@@ -651,11 +651,11 @@ public final class Spec108HallowingFlameEffect {
                     pack.add(drowned);
                 }
                 target = pack.get(0);
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 for (Monster drowned : pack) {
                     flameHit(drowned, hallowedHoly(false));
                 }
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 double perPlay = playBound(zone.getEffects().getHallowArt().getPart());
                 bound = perPlay * pack.size();
                 StringBuilder terms = new StringBuilder();

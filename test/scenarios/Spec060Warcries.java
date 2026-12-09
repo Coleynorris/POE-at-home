@@ -621,7 +621,7 @@ public final class Spec060Warcries {
             then(120, () -> pressKey(game, keyOf(GemType.INTIMIDATING_CRY), false));
             then(1, () -> {
                 // The empower check: Heavy Strike three times at a Drowned in reach.
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 pointAtMonster(nearest());
                 note("AC5 in play, before the strikes: empowered attacks " + player.getEmpoweredAttacks()
                         + ", Heavy Strike's damage now " + range(skillOf(GemType.HEAVY_STRIKE)));
@@ -636,8 +636,8 @@ public final class Spec060Warcries {
                 });
                 then(80, () -> pressKey(game, heavyKey, false));
                 then(1, () -> {
-                    java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
-                    ZoneScene.Struck first = struck == null || struck.isEmpty() ? null : struck.get(0);
+                    java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+                    PlayerCombat.Struck first = struck == null || struck.isEmpty() ? null : struck.get(0);
                     note(String.format(java.util.Locale.ROOT, "AC5 in play, Heavy Strike %d: hit %s; empowered attacks left "
                                     + "%d; plain range %s (an empowered hit is in twice that range)", strike,
                             first == null || first.hit() == null ? "none" : f2(first.hit().physical()),
@@ -646,7 +646,7 @@ public final class Spec060Warcries {
             }
             // AC10: both gems on the bar, six more Drowned (12), each warcry cast, then 300 updates measured.
             then(2, () -> {
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 player.getEquipment().get(EquipmentSlot.BODY_ARMOUR).getSockets().get(2).setGem(enduring);
                 player.refreshSkills();
                 for (int i = 0; i < SIX_MORE.length; i++) {
@@ -691,7 +691,7 @@ public final class Spec060Warcries {
             then(2, () -> {
                 placePackAgain();
                 phase = "death";
-                castsSeen = zone.getWarcriesCast();
+                castsSeen = zone.getCombat().getWarcriesCast();
                 note("AC6 before the cut cast: Enduring Cry on cooldown = " + player.isOnCooldown(enduring) + ", warcries "
                         + "ended " + castsSeen + ", taunted " + countTaunted() + ", " + cryState(player));
                 pressKey(game, keyOf(GemType.ENDURING_CRY), true);
@@ -702,8 +702,8 @@ public final class Spec060Warcries {
                         + " done, mana " + f2(player.getMana()) + "): the player dies");
                 player.takeDamage(1e9);
             });
-            then(1, () -> note("AC6 1.5 s later: dead = " + player.isDead() + ", warcries ended " + zone.getWarcriesCast()
-                    + " (none more = " + (zone.getWarcriesCast() == castsSeen) + "), taunted " + countTaunted()
+            then(1, () -> note("AC6 1.5 s later: dead = " + player.isDead() + ", warcries ended " + zone.getCombat().getWarcriesCast()
+                    + " (none more = " + (zone.getCombat().getWarcriesCast() == castsSeen) + "), taunted " + countTaunted()
                     + " (0 = " + (countTaunted() == 0) + "), buffs " + player.getBuffs().size() + "; " + cryState(player)));
             then(1, () -> game.stop());
         }
@@ -718,9 +718,9 @@ public final class Spec060Warcries {
             if (zone == null) {
                 return;
             }
-            if (zone.getWarcriesCast() > castsSeen) {
-                castsSeen = zone.getWarcriesCast();
-                Player.WarcryUse use = zone.getLastWarcry();
+            if (zone.getCombat().getWarcriesCast() > castsSeen) {
+                castsSeen = zone.getCombat().getWarcriesCast();
+                Player.WarcryUse use = zone.getCombat().getLastWarcry();
                 String what = use.type() == GemType.INTIMIDATING_CRY ? "intimidating_" : "";
                 if (phase.equals("enduring") || phase.equals("intimidating")) {
                     FrameCapture.request("warcry_use_" + what + "ring");

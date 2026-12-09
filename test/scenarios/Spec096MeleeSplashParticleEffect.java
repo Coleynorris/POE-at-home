@@ -87,7 +87,7 @@ public final class Spec096MeleeSplashParticleEffect {
             then(1, () -> {
                 FrameCapture.allowFrames(6000);
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 splashGem.setGemLevelAndExperience(1, 0);
                 linkHeavy(splashGem);
                 moveToOpenSand(new double[][]{LAYOUT[0], LAYOUT[1], LAYOUT[2], BEHIND[0], BEHIND[1], {-51, -141},
@@ -178,8 +178,8 @@ public final class Spec096MeleeSplashParticleEffect {
         private void strike(int thisRun) {
             then(20, () -> pointAtMonster(three[0]));
             then(2, () -> {
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 strikeTick = -1;
                 playTick = -1;
                 lastGoneTick = -1;
@@ -298,11 +298,11 @@ public final class Spec096MeleeSplashParticleEffect {
             SkillEffects effects = zone.getEffects();
             java.util.List<ParticlePlayer.Play> plays = effects.getSplashPlays();
             int started = effects.getSplashesStarted() - startedBefore;
-            java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
+            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
             StringBuilder text = new StringBuilder();
             int own = 0;
             int hitCount = 0;
-            for (ZoneScene.Struck one : struck) {
+            for (PlayerCombat.Struck one : struck) {
                 if (one.hit() != null) {
                     hitCount++;
                 }
@@ -310,7 +310,7 @@ public final class Spec096MeleeSplashParticleEffect {
             for (int p = Math.max(0, plays.size() - started); p < plays.size(); p++) {
                 ParticlePlayer.Play play = plays.get(p);
                 Monster at = null;
-                for (ZoneScene.Struck one : struck) {
+                for (PlayerCombat.Struck one : struck) {
                     if (one.monster().getFeetX() == play.getX() && one.monster().getFeetY() == play.getY()) {
                         at = one.monster();
                     }
@@ -322,12 +322,12 @@ public final class Spec096MeleeSplashParticleEffect {
                         Math.hypot(play.getX() - player.getFeetX(), play.getY() - player.getFeetY()), play.getAge()));
             }
             StringBuilder splashed = new StringBuilder();
-            for (ZoneScene.Splashed one : zone.getLastSplashed()) {
+            for (PlayerCombat.Splashed one : zone.getCombat().getLastSplashed()) {
                 splashed.append(splashed.length() == 0 ? "" : ", ").append(nameOf(one.monster())).append(" around ")
                         .append(nameOf(one.around()));
             }
             StringBuilder struckNames = new StringBuilder();
-            for (ZoneScene.Struck one : struck) {
+            for (PlayerCombat.Struck one : struck) {
                 struckNames.append(struckNames.length() == 0 ? "" : ", ").append(nameOf(one.monster()))
                         .append(one.spirit() ? " (spirit strike)" : "");
             }
@@ -345,12 +345,12 @@ public final class Spec096MeleeSplashParticleEffect {
             }
             StringBuilder text = new StringBuilder(f("mana %.4f before the press, %.4f on the strike's update; strike "
                     + "on update +%d of the press", manaBefore, manaAtStrike, strikeTick - pressTick));
-            java.util.List<ZoneScene.Struck> struck = zone.getLastStruck();
-            for (ZoneScene.Struck one : struck) {
+            java.util.List<PlayerCombat.Struck> struck = zone.getCombat().getLastStruck();
+            for (PlayerCombat.Struck one : struck) {
                 text.append(f("; struck %s: %s", nameOf(one.monster()),
                         one.hit() == null ? "missed" : f("%.4f physical", one.hit().total())));
             }
-            for (ZoneScene.Splashed one : zone.getLastSplashed()) {
+            for (PlayerCombat.Splashed one : zone.getCombat().getLastSplashed()) {
                 text.append(f("; splashed %s around %s (%.1f px): %s", nameOf(one.monster()), nameOf(one.around()),
                         one.distance(), one.hit() == null ? "missed" : f("%.4f physical (x%.4f of the strike's)",
                                 one.hit().total(), struck.isEmpty() || struck.get(0).hit() == null ? 0
@@ -755,7 +755,7 @@ public final class Spec096MeleeSplashParticleEffect {
                         centres.add(monster);
                     }
                 }
-                zone.seedSkillEffects(96);
+                zone.getCombat().seedSkillEffects(96);
             });
             then(5, () -> {
                 lastMade = ParticlePlayer.getImagesMade();

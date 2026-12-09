@@ -283,7 +283,7 @@ public final class Spec025QuestTrackerHud {
             then(1, () -> zone.strike(hillock, Damage.physical(1e7)));
             then(1, () -> {
                 note("AC3 Hillock hit through ZoneScene.strike: dead = " + hillock.isDead() + ", flag KilledHillock = "
-                        + flags.has(ZoneScene.KILLED_HILLOCK));
+                        + flags.has(PlayerCombat.KILLED_HILLOCK));
                 note("AC5 a banner asked for while another shows waits: banners shown = " + tracker.getBannersShown()
                         + ", queued = " + tracker.getQueued() + " " + tracker.getQueuedBanners() + ", shown now \""
                         + tracker.getBanner().message() + "\"");
@@ -501,7 +501,7 @@ public final class Spec025QuestTrackerHud {
             QuestFlags loaded = new QuestFlags();
             loaded.visited("1_1_1");
             loaded.set(ZoneScene.SEEN_HILLOCK);
-            loaded.set(ZoneScene.KILLED_HILLOCK);
+            loaded.set(PlayerCombat.KILLED_HILLOCK);
             QuestTracker fresh = new QuestTracker(loaded);
             for (int i = 0; i < 60; i++) {
                 fresh.update(1 / 60.0);

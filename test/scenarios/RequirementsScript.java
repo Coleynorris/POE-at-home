@@ -106,13 +106,13 @@ public abstract class RequirementsScript extends GemScript {
             player.respawn(player.getFeetX(), player.getFeetY());
             placeMouse(MOUSE_AWAY);
             result[0] = player.getMana();
-            result[1] = zone.getRefusedDisabled();
+            result[1] = zone.getCombat().getRefusedDisabled();
             int slot = slotOf(gem.get());
             pressKey(game, player.getSkillBar().getKey(Math.max(0, slot)), true);
         });
         then(2, () -> {
             result[0] -= player.getMana();
-            result[1] = zone.getRefusedDisabled() - result[1];
+            result[1] = zone.getCombat().getRefusedDisabled() - result[1];
             pressKey(game, player.getSkillBar().getKey(Math.max(0, slotOf(gem.get()))), false);
         });
         // The swing plays out before the next press.

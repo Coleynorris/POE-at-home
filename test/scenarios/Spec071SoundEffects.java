@@ -387,8 +387,8 @@ public final class Spec071SoundEffects {
         // The update's landed hits and misses (the player's on the monsters, theirs on the player),
         // under the sound update that started what they asked for.
         private void countDamage() {
-            int playerLanded = zone.getHitsLanded();
-            int playerMissed = zone.getAttacksMissed();
+            int playerLanded = zone.getCombat().getHitsLanded();
+            int playerMissed = zone.getCombat().getAttacksMissed();
             int landed = monsterLanded();
             int missed = monsterMissed();
             int newLanded = playerLanded - lastPlayerLanded + landed - lastMonsterLanded;
@@ -485,8 +485,8 @@ public final class Spec071SoundEffects {
                 FrameCapture.allowFrames(12000);
                 clearForCombat(zone);
                 setStat(player, Stat.LIFE_REGENERATION, 400);
-                zone.forceDropRoll(0.0);
-                zone.seedDrops(71);
+                zone.getCombat().forceDropRoll(0.0);
+                zone.getCombat().seedDrops(71);
                 startX = player.getFeetX();
                 startY = player.getFeetY();
                 for (int i = 0; i < MONSTERS; i++) {
@@ -503,8 +503,8 @@ public final class Spec071SoundEffects {
                 sounds().clearLog();
                 sounds().recordRequests(true);
                 fightStart = sounds().getUpdates();
-                lastPlayerLanded = zone.getHitsLanded();
-                lastPlayerMissed = zone.getAttacksMissed();
+                lastPlayerLanded = zone.getCombat().getHitsLanded();
+                lastPlayerMissed = zone.getCombat().getAttacksMissed();
                 lastMonsterLanded = monsterLanded();
                 lastMonsterMissed = monsterMissed();
                 fighting = true;
@@ -542,9 +542,9 @@ public final class Spec071SoundEffects {
             // AC6: a forced critical strike, then a normal hit.
             then(1, () -> {
                 mark = sounds().getUpdates() + 1;
-                zone.forceCriticalStrikes(true);
+                zone.getCombat().forceCriticalStrikes(true);
                 zone.strike(target, Damage.physical(0.01));
-                zone.forceCriticalStrikes(false);
+                zone.getCombat().forceCriticalStrikes(false);
             });
             then(1, () -> {
                 note("AC6 forced critical strike: " + lines(events(mark, mark, null)));

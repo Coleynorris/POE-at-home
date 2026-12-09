@@ -57,11 +57,11 @@ public final class Spec109BleedPoisonAilmentEffects {
         // run: the look starts here on the hit's update, as for a hit landing inside ZoneScene.update.
         protected void ailingHit(Monster monster, SkillStats stats, boolean bleed) {
             ZoneScene zone = zone();
-            zone.forceBleedRolls(bleed);
-            zone.forcePoisonRolls(!bleed);
-            zone.hitOnce(monster, stats);
-            zone.forceBleedRolls(null);
-            zone.forcePoisonRolls(null);
+            zone.getCombat().forceBleedRolls(bleed);
+            zone.getCombat().forcePoisonRolls(!bleed);
+            zone.getCombat().hitOnce(monster, stats);
+            zone.getCombat().forceBleedRolls(null);
+            zone.getCombat().forcePoisonRolls(null);
             zone.getEffects().startAilments(monster);
         }
 
@@ -153,7 +153,7 @@ public final class Spec109BleedPoisonAilmentEffects {
             thenWhen(() -> inArea(STRAND, 60), 10, () -> {
                 FrameCapture.allowFrames(9000);
                 setUpMarauder();
-                target = standing(ZoneScene.ATTACK_REACH - 40, 3501, 1, LEFT);
+                target = standing(PlayerCombat.ATTACK_REACH - 40, 3501, 1, LEFT);
                 Player player = player();
                 SkillStats heavy = heavy();
                 SkillStats viper = viper();
@@ -166,7 +166,7 @@ public final class Spec109BleedPoisonAilmentEffects {
                                 + "the damage rolls set to %d at the start of each run", sockets(club),
                         player.getWeaponClass(), player.getSkillBar().getKeyName(slotOf(GemType.HEAVY_STRIKE)),
                         skillOf(GemType.HEAVY_STRIKE).describeSupports(), heavy.bleedChance, heavy.bleedMultiplier,
-                        viper.poisonChance, viper.poisonSeconds, LIFE, distance(target, player), ZoneScene.ATTACK_REACH,
+                        viper.poisonChance, viper.poisonSeconds, LIFE, distance(target, player), PlayerCombat.ATTACK_REACH,
                         SEED));
                 ailmentFileNotes();
                 ailmentConstantNotes();
@@ -196,10 +196,10 @@ public final class Spec109BleedPoisonAilmentEffects {
                 Player player = player();
                 AilmentArt.setShown(thisRun == 1);
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 player.setManaForTesting(player.getMaximumMana());
-                double[] spot = openSpot(player.getFeetX() - (ZoneScene.ATTACK_REACH - 40), player.getFeetY());
+                double[] spot = openSpot(player.getFeetX() - (PlayerCombat.ATTACK_REACH - 40), player.getFeetY());
                 walker = new PacingDrowned(spot[0], spot[1], 3502);
                 walker.placeAt(spot[0], spot[1]);
                 zone.prepare(walker);
@@ -236,7 +236,7 @@ public final class Spec109BleedPoisonAilmentEffects {
             then(SECOND, () -> {
                 ZoneScene zone = zone();
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
-                target = standing(ZoneScene.ATTACK_REACH - 40, 3503, 1, LEFT);
+                target = standing(PlayerCombat.ATTACK_REACH - 40, 3503, 1, LEFT);
                 target.setMaximumLife(LIFE);
                 target.refillLife();
             });
@@ -661,7 +661,7 @@ public final class Spec109BleedPoisonAilmentEffects {
             then(SECOND, () -> {
                 ZoneScene zone = zone();
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
-                Monster doomed = standing(ZoneScene.ATTACK_REACH - 40, 3505, 1, LEFT);
+                Monster doomed = standing(PlayerCombat.ATTACK_REACH - 40, 3505, 1, LEFT);
                 doomed.setMaximumLife(LIFE);
                 doomed.refillLife();
                 target = doomed;
@@ -675,9 +675,9 @@ public final class Spec109BleedPoisonAilmentEffects {
                 // Its life down to 1 (test set-up), so the next hit kills it.
                 doomed.setMaximumLife(1);
                 doomed.refillLife();
-                zone.forceBleedRolls(false);
-                zone.hitOnce(doomed, heavy());
-                zone.forceBleedRolls(null);
+                zone.getCombat().forceBleedRolls(false);
+                zone.getCombat().hitOnce(doomed, heavy());
+                zone.getCombat().forceBleedRolls(null);
                 // The zone's updateAilments of this tick has run: the stop it gives on the death's update.
                 effects.updateAilments(zone.getInstance().getMonsters());
                 note(f("AC7 ends on death: a bleeding and poisoned Drowned (looks started: bleed %b, poison %b) killed by "

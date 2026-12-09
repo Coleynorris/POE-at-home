@@ -116,7 +116,7 @@ public final class Spec058LeapSlam {
                     GemType.LEAP_EXTRA_ATTACK_TIME_MILLIS, GemType.LEAP_RADIUS_UNITS,
                     GemType.LEAP_RADIUS_UNITS * Player.PIXELS_PER_UNIT, Player.PIXELS_PER_UNIT, GemType.LEAP_RADIUS,
                     GemType.LEAP_SHORTEST, GemType.LEAP_LONGEST, GemType.LEAP_LONGEST_UNITS, GemType.LEAP_MILLIS,
-                    ZoneScene.LEAP_UPDATES, GemType.LEAP_ARC, GemType.LEAP_KNOCKBACK_PAST, GemType.LEAP_PUSH_OUT,
+                    PlayerCombat.LEAP_UPDATES, GemType.LEAP_ARC, GemType.LEAP_KNOCKBACK_PAST, GemType.LEAP_PUSH_OUT,
                     GemType.LEAP_LANDING_BACK));
             note("AC1 the spec reads BaseMultiplier 3640 as 364% (x3.64); the code reads every attack's value as Ground "
                     + "Slam's (100% + 3640 / 100 = 136.4%), which is what poedb.tw/us/Leap_Slam shows for level 1 "
@@ -163,7 +163,7 @@ public final class Spec058LeapSlam {
                 double high = 0;
                 for (int i = 0; i < 200; i++) {
                     double before = target.getLife();
-                    zone.hitOnce(target, stats);
+                    zone.getCombat().hitOnce(target, stats);
                     double lost = before - target.getLife();
                     low = Math.min(low, lost);
                     high = Math.max(high, lost);
@@ -201,7 +201,7 @@ public final class Spec058LeapSlam {
             }
             double lostStanding = before - who.getLife();
             who.respawn(0, 0);
-            who.startDash(Dash.jump(0, 0, 400, 0, 400, ZoneScene.LEAP_UPDATES, GemType.LEAP_ARC));
+            who.startDash(Dash.jump(0, 0, 400, 0, 400, PlayerCombat.LEAP_UPDATES, GemType.LEAP_ARC));
             before = who.getLife();
             for (int i = 0; i < 10; i++) {
                 drowned.landBlow(who, -30, 0, 30);
@@ -253,7 +253,7 @@ public final class Spec058LeapSlam {
                     !poor.isDashing() && poor.getFeetX() == 0 && poor.getFeetY() == 0));
             Item airGem = ItemGenerator.gem(GemType.LEAP_SLAM);
             Player flying = leapPlayer(airGem, new Item(ItemBase.DRIFTWOOD_CLUB), null, 10);
-            flying.startDash(Dash.jump(0, 0, 400, 0, 400, ZoneScene.LEAP_UPDATES, GemType.LEAP_ARC));
+            flying.startDash(Dash.jump(0, 0, 400, 0, 400, PlayerCombat.LEAP_UPDATES, GemType.LEAP_ARC));
             mana = flying.getMana();
             Player.SkillUse again = use(flying, airGem);
             note(String.format(java.util.Locale.ROOT, "AC5 a use while already in the air (in the air = %b, can act = "
@@ -361,8 +361,8 @@ public final class Spec058LeapSlam {
         private int pressedAt = -1;
         private int endedAt = -1;
         private int phaseAt;
-        private ZoneScene.Leap seen;
-        private ZoneScene.Leap watched;
+        private PlayerCombat.Leap seen;
+        private PlayerCombat.Leap watched;
         private boolean airShot;
         private int clicksBefore;
         private int clickReleaseAt = -1;
@@ -393,7 +393,7 @@ public final class Spec058LeapSlam {
         protected void script() {
             then(1, () -> {
                 player.setLevel(10);
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearVigilant(player, leapGem, null, null);
                 placeForTheRun();
                 buildMonsters();
@@ -559,7 +559,7 @@ public final class Spec058LeapSlam {
                 game.getMouse().setLeftPressed(false);
                 clickReleaseAt = -1;
             }
-            ZoneScene.Leap now = zone.getLeap();
+            PlayerCombat.Leap now = zone.getCombat().getLeap();
             boolean started = now != null && now != seen;
             if (started) {
                 seen = now;
@@ -608,13 +608,13 @@ public final class Spec058LeapSlam {
                 // Off the monsters, so no name plate covers the shots (the jump's way is set).
                 placeMouse(MOUSE_AWAY);
             }
-            if (watched != null && !airShot && !watched.isFinished() && watched.getDash().getUpdates() == ZoneScene.LEAP_UPDATES / 2) {
+            if (watched != null && !airShot && !watched.isFinished() && watched.getDash().getUpdates() == PlayerCombat.LEAP_UPDATES / 2) {
                 airShot = true;
                 FrameCapture.request("leap_slam_use_air");
                 note(String.format(java.util.Locale.ROOT, "AC7 leap_slam_use_air: %.1f px of %.1f (%d of %d updates), feet "
                                 + "at (%.1f, %.1f), picture lifted %.1f px (state %s, drawn over the ground: depth %d vs "
                                 + "feet %.0f), the Drowned below unhurt: %s", watched.getDash().getTravelled(),
-                        watched.getDash().getLength(), watched.getDash().getUpdates(), ZoneScene.LEAP_UPDATES,
+                        watched.getDash().getLength(), watched.getDash().getUpdates(), PlayerCombat.LEAP_UPDATES,
                         player.getFeetX(), player.getFeetY(), player.getLift(), player.getState(), player.getDepth(),
                         player.getFeetY(), lineLives()));
             }
@@ -653,7 +653,7 @@ public final class Spec058LeapSlam {
         }
 
         private void reportMain() {
-            ZoneScene.Leap done = watched;
+            PlayerCombat.Leap done = watched;
             Dash dash = done.getDash();
             note(String.format(java.util.Locale.ROOT, "AC3 the jump over the line: ended by %s after %.1f px of %.1f in %d "
                             + "updates; monsters on the way blocked the jump = %b; landed %.2f px from the cursor (at the "
@@ -665,7 +665,7 @@ public final class Spec058LeapSlam {
             boolean noneHit = true;
             for (int i = 0; i < line.size(); i++) {
                 Monster monster = line.get(i);
-                ZoneScene.LeapHit hit = hitOf(done, monster);
+                PlayerCombat.LeapHit hit = hitOf(done, monster);
                 noneHit &= hit == null && monster.getLife() == monster.getMaximumLife();
                 note(String.format(java.util.Locale.ROOT, "AC3 line %d (%.0f px from the landing point, further than %.0f): "
                                 + "in the slam = %b, life %.1f of %.0f", i + 1, Math.hypot(monster.getFeetX() - done.getEndX(),
@@ -673,7 +673,7 @@ public final class Spec058LeapSlam {
                         monster.getMaximumLife()));
             }
             note("AC3 none of the three on the way hit = " + noneHit);
-            ZoneScene.LeapHit nearHit = hitOf(done, near);
+            PlayerCombat.LeapHit nearHit = hitOf(done, near);
             if (nearHit != null) {
                 double after = Math.hypot(near.getFeetX() - done.getEndX(), near.getFeetY() - done.getEndY());
                 int usual = near.getStateDuration(Creature.State.FLINCH);
@@ -689,16 +689,16 @@ public final class Spec058LeapSlam {
             } else {
                 note("AC4 the Drowned near the landing point was not in the slam  <-- WRONG");
             }
-            ZoneScene.LeapHit farHit = hitOf(done, far);
+            PlayerCombat.LeapHit farHit = hitOf(done, far);
             note(String.format(java.util.Locale.ROOT, "AC4 the Drowned %.1f px from the landing point: in the slam = %b "
                             + "(not hit = %b), life %.1f of %.0f", Math.hypot(far.getFeetX() - done.getEndX(),
                     far.getFeetY() - done.getEndY()), farHit != null, farHit == null && far.getLife() == far.getMaximumLife(),
                     far.getLife(), far.getMaximumLife()));
-            ZoneScene.LeapPush push = null;
-            for (ZoneScene.LeapPush each : done.getPushedOut()) {
+            PlayerCombat.LeapPush push = null;
+            for (PlayerCombat.LeapPush each : done.getPushedOut()) {
                 push = each.monster() == under ? each : push;
             }
-            ZoneScene.LeapHit underHit = hitOf(done, under);
+            PlayerCombat.LeapHit underHit = hitOf(done, under);
             if (push != null) {
                 double before = Math.hypot(push.fromX() - done.getEndX(), push.fromY() - done.getEndY());
                 double outTo = Math.hypot(push.toX() - done.getEndX(), push.toY() - done.getEndY());
@@ -733,8 +733,8 @@ public final class Spec058LeapSlam {
             return false;
         }
 
-        private static ZoneScene.LeapHit hitOf(ZoneScene.Leap leap, Monster monster) {
-            for (ZoneScene.LeapHit hit : leap.getHits()) {
+        private static PlayerCombat.LeapHit hitOf(PlayerCombat.Leap leap, Monster monster) {
+            for (PlayerCombat.LeapHit hit : leap.getHits()) {
                 if (hit.monster() == monster) {
                     return hit;
                 }
@@ -772,7 +772,7 @@ public final class Spec058LeapSlam {
             int updates = watched.getDash().getUpdates();
             if (!watched.isFinished() && updates == 8 && clickReleaseAt < 0) {
                 // A click on the ground 200 px to the side: it would walk the player there.
-                clicksBefore = zone.getClicksDuringCharge();
+                clicksBefore = zone.getCombat().getClicksDuringCharge();
                 double x = player.getFeetX() - Math.sin(turn) * 200;
                 double y = player.getFeetY() + Math.cos(turn) * 200;
                 placeMouse(new java.awt.Point(zone.getCamera().toScreenX(x), zone.getCamera().toScreenY(y)));
@@ -785,10 +785,10 @@ public final class Spec058LeapSlam {
                 manaBeforeKey = player.getMana();
                 press(heavyKey);
             }
-            if (!watched.isFinished() && updates == ZoneScene.LEAP_UPDATES / 2) {
+            if (!watched.isFinished() && updates == PlayerCombat.LEAP_UPDATES / 2) {
                 middleState = player.getState();
             }
-            if (!watched.isFinished() && updates > 11 && updates < ZoneScene.LEAP_UPDATES) {
+            if (!watched.isFinished() && updates > 11 && updates < PlayerCombat.LEAP_UPDATES) {
                 keyDuringJump |= player.getState() == Creature.State.ATTACK || player.getMana() < manaBeforeKey - 1;
             }
             if (endedAt >= 0 && tick == endedAt + 20) {
@@ -811,10 +811,10 @@ public final class Spec058LeapSlam {
                                 + "(update 8 of it): clicks taken by the jump %d, the player 20 updates after the end %.2f px "
                                 + "from the end point, walking = %b; Heavy Strike's key pressed at update 11: swing or mana "
                                 + "spent during the jump = %b (attacking before %d): input ignored = %b",
-                        zone.getClicksDuringCharge() - clicksBefore,
+                        zone.getCombat().getClicksDuringCharge() - clicksBefore,
                         Math.hypot(player.getFeetX() - watched.getEndX(), player.getFeetY() - watched.getEndY()),
                         player.getState() == Creature.State.WALK, keyDuringJump, swingsBefore,
-                        zone.getClicksDuringCharge() > clicksBefore && stayed && !keyDuringJump));
+                        zone.getCombat().getClicksDuringCharge() > clicksBefore && stayed && !keyDuringJump));
                 nextPhase(3);
             }
         }
@@ -990,7 +990,7 @@ public final class Spec058LeapSlam {
                 return;
             }
             if (tick == phaseAt + 4) {
-                refusedBefore = zone.getLeapsRefused();
+                refusedBefore = zone.getCombat().getLeapsRefused();
                 jumpAt(rock[3], rock[2]);
                 return;
             }
@@ -1004,7 +1004,7 @@ public final class Spec058LeapSlam {
                         zone.getInstance().getMap().tileAt(cursorX, cursorY), zone.isOpenGround(cursorX, cursorY),
                         watched.isLandingMoved(), dash.getTravelled(), short_, short_ >= 40 - 1e-6, player.getFeetX(),
                         player.getFeetY(), zone.isOpenGround(player.getFeetX(), player.getFeetY()),
-                        zone.getLeapsRefused() - refusedBefore));
+                        zone.getCombat().getLeapsRefused() - refusedBefore));
                 startSpeedRun();
             }
         }
@@ -1049,7 +1049,7 @@ public final class Spec058LeapSlam {
                     hurt += monster.getLife() < monster.getMaximumLife() ? 1 : 0;
                 }
                 note("AC9 Drowned hurt by the slams: " + hurt + " of " + pack.size() + "; slowest frame " + slowest);
-                zone.forceAttackRolls(null);
+                zone.getCombat().forceAttackRolls(null);
                 phase = 8;
                 game.stop();
             }

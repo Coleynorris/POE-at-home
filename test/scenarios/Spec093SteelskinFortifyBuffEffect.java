@@ -169,8 +169,8 @@ public final class Spec093SteelskinFortifyBuffEffect {
             // The mouse off the Drowned (its name and life bar would cover the top of the shots), on it only for
             // Vigilant Strike.
             placeMouse(MOUSE_AWAY);
-            zone.seedSkillEffects(SEED);
-            zone.seedDamageRandom(SEED);
+            zone.getCombat().seedSkillEffects(SEED);
+            zone.getCombat().seedDamageRandom(SEED);
             tick = 0;
             step = 0;
             guards = 0;
@@ -1026,7 +1026,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                 wearVigilant(player, vigil, null, steel);
                 moveAwayFromSpawn();
                 paintGroundAround(zone, player);
-                zone.seedSkillEffects(93);
+                zone.getCombat().seedSkillEffects(93);
             });
             then(5, () -> {
                 lastMade = ParticlePlayer.getImagesMade();

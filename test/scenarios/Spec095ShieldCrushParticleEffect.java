@@ -81,7 +81,7 @@ public final class Spec095ShieldCrushParticleEffect {
             then(1, () -> {
                 FrameCapture.allowFrames(6000);
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearShield(true);
                 socketCrush(null);
                 placeForTheUse();
@@ -119,9 +119,9 @@ public final class Spec095ShieldCrushParticleEffect {
                 });
                 then(20, this::aimRight);
                 then(2, () -> {
-                    zone.seedSkillEffects(SEED);
-                    zone.seedDamageRandom(SEED);
-                    seenWaves = zone.getLastWaves();
+                    zone.getCombat().seedSkillEffects(SEED);
+                    zone.getCombat().seedDamageRandom(SEED);
+                    seenWaves = zone.getCombat().getLastWaves();
                     watched = null;
                     useTick = -1;
                     lastGoneTick = -1;
@@ -194,8 +194,8 @@ public final class Spec095ShieldCrushParticleEffect {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            if (watched == null && zone.getLastWaves() != seenWaves) {
-                watched = zone.getLastWaves();
+            if (watched == null && zone.getCombat().getLastWaves() != seenWaves) {
+                watched = zone.getCombat().getLastWaves();
                 useTick = tick;
                 manaAfter = player.getMana();
                 // Off the Drowned, so no name plate covers the shots (the use is aimed already).
@@ -248,7 +248,7 @@ public final class Spec095ShieldCrushParticleEffect {
                     note(f("AC6 after the last effect ended: live Shield Crush particles %d, plays %d, lit pixels %d: "
                                     + "0 = %b; waves still listed %d", effects.countCrushParticles(),
                             effects.countCrushPlays(), lit[0], effects.countCrushParticles() == 0 && lit[0] == 0,
-                            zone.countWaves()));
+                            zone.getCombat().countWaves()));
                 }
                 if (since == 60 + (int) Math.ceil(effects.getCrushArt().getPhase(ShieldCrushArt.WAVE).longestLife()
                         / DT)) {
@@ -907,7 +907,7 @@ public final class Spec095ShieldCrushParticleEffect {
                 socketCrush(null);
                 moveAwayFromSpawn();
                 paintGroundAround(zone, player);
-                zone.seedSkillEffects(95);
+                zone.getCombat().seedSkillEffects(95);
             });
             then(5, () -> {
                 lastMade = ParticlePlayer.getImagesMade();

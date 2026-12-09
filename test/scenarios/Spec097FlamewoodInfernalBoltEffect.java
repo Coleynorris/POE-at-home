@@ -129,7 +129,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
             bolts = 0;
             manaSpent = -1;
             flightSamples.clear();
-            flamesSeen = zone.getAvengingFlames().size();
+            flamesSeen = zone.getCombat().getAvengingFlames().size();
             SkillEffects effects = zone.getEffects();
             startedBefore = new int[]{effects.countFlameSurgesStarted(), effects.countFlameFlightsStarted(),
                     effects.countFlameImpactsStarted(), effects.countFlameAurasStarted()};
@@ -160,8 +160,8 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 pressWhenReady = false;
                 player.placeAt(standX, standY);
                 aimAt(300);
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 manaBefore = player.getMana();
                 pressKey(game, keyOf(GemType.DECOY_TOTEM), true);
                 releaseAt = tick + 1;
@@ -170,9 +170,9 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 manaSpent = manaBefore - player.getMana() + regen;
             }
-            if (zone.getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getTotemsPlaced();
-                totem = zone.getLastTotem();
+            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getTotemsPlaced();
+                totem = zone.getCombat().getLastTotem();
                 placedTick = tick;
                 double[] far = turned(new double[]{399.3, 12}, turn);
                 attackers.add(addWalkingDrowned(far[0], far[1], 9721, DROWNED_LIFE));
@@ -185,7 +185,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            java.util.List<SkillEffects.AvengingFlame> all = zone.getAvengingFlames();
+            java.util.List<SkillEffects.AvengingFlame> all = zone.getCombat().getAvengingFlames();
             while (flamesSeen < all.size()) {
                 SkillEffects.AvengingFlame flame = all.get(flamesSeen++);
                 bolts++;
@@ -370,7 +370,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                             + "(its surge) %d; along the bolt (its flight, centred on its head (%.0f, %.0f)) %d, its fire "
                             + "head %s; around the landing point (its impact and aura ring) %d (the impact's sparks alone "
                             + "%d); trails drawn now: %s; the totem at (%.0f, %.0f), the landing point (%.0f, %.0f); "
-                            + "lives %s", name, when, bolts, zone.countFlamesInFlight(), effects.flamePlays().size(),
+                            + "lives %s", name, when, bolts, zone.getCombat().countFlamesInFlight(), effects.flamePlays().size(),
                     effects.getFlameAuras().size(), effects.countFlameParticles(), atTotem[0],
                     flight == null ? 0 : flight.getX(), flight == null ? 0 : flight.getY(), alongBolt[0],
                     inAir ? head + " lit px" : "not drawn (landed before this update)", atLanding[0], sparks[0],
@@ -967,9 +967,9 @@ public final class Spec097FlamewoodInfernalBoltEffect {
         @Override
         protected void everyUpdate() {
             super.everyUpdate();
-            if (zone.getTotemsPlaced() > placedSeen) {
-                placedSeen = zone.getTotemsPlaced();
-                totem = zone.getLastTotem();
+            if (zone.getCombat().getTotemsPlaced() > placedSeen) {
+                placedSeen = zone.getCombat().getTotemsPlaced();
+                totem = zone.getCombat().getLastTotem();
                 // Ten Drowned (test only: 100 000 life) in two rings around the totem; taunted, they hit it.
                 for (int i = 0; i < 10; i++) {
                     double angle = Math.PI * 2 * i / 10;
@@ -989,12 +989,12 @@ public final class Spec097FlamewoodInfernalBoltEffect {
             peak = Math.max(peak, effects.countFlameParticles());
             counted++;
             // The shot on the first update after 100 with a bolt in the air (or at 250 if none).
-            if (!shotTaken && counted >= 100 && (zone.countFlamesInFlight() > 0 || counted == 250)) {
+            if (!shotTaken && counted >= 100 && (zone.getCombat().countFlamesInFlight() > 0 || counted == 250)) {
                 shotTaken = true;
                 FrameCapture.request("flamewood_effect_frame_time");
                 note(f("AC9 shot flamewood_effect_frame_time at update " + counted + " of the measure: bolts in the air %d, "
                                 + "Flamewood plays %d (aura rounds %d), live particles and trail points %d",
-                        zone.countFlamesInFlight(), effects.flamePlays().size(), effects.getFlameAuras().size(),
+                        zone.getCombat().countFlamesInFlight(), effects.flamePlays().size(), effects.getFlameAuras().size(),
                         effects.countFlameParticles()));
             }
         }

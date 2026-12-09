@@ -142,8 +142,8 @@ public final class Spec094VitalityAuraEffect {
             first = addDrowned(aroundX + FIRST_AT[0], aroundY + FIRST_AT[1], 9401, DROWNED_LIFE);
             second = addDrowned(aroundX + SECOND_AT[0], aroundY + SECOND_AT[1], 9402, DROWNED_LIFE);
             placeMouse(MOUSE_AWAY);
-            zone.seedSkillEffects(AURA_SEED);
-            zone.seedDamageRandom(AURA_SEED);
+            zone.getCombat().seedSkillEffects(AURA_SEED);
+            zone.getCombat().seedDamageRandom(AURA_SEED);
             auraTick = 0;
             auraStep = 0;
             switchesOn = 0;
@@ -213,7 +213,7 @@ public final class Spec094VitalityAuraEffect {
             }
             auraTrace.append(fmt("%d %.4f %.4f %d %d %.4f %b %s %d;", auraTick, player.getLife(), player.getMana(),
                     player.getReservedMana(), player.getUnreservedMaximumMana(),
-                    player.getStats().get(Stat.LIFE_REGENERATION), on, auraCooldown(), zone.getAuraRefusedNoMana()));
+                    player.getStats().get(Stat.LIFE_REGENERATION), on, auraCooldown(), zone.getCombat().getAuraRefusedNoMana()));
             if (offAt >= 0 && goneAt < 0 && effects.countAuraParticles() == 0) {
                 goneAt = auraTick;
             }
@@ -225,7 +225,7 @@ public final class Spec094VitalityAuraEffect {
             auraEvents.append(fmt("%s at update %d (life %.4f, mana %.4f, reserved %d, life regeneration %.4f per "
                             + "second, cooldown %s, refusals %d); ", what, auraTick, player.getLife(), player.getMana(),
                     player.getReservedMana(), player.getStats().get(Stat.LIFE_REGENERATION), auraCooldown(),
-                    zone.getAuraRefusedNoMana()));
+                    zone.getCombat().getAuraRefusedNoMana()));
         }
 
         private void auraSteps(SkillEffects effects) {
@@ -737,8 +737,8 @@ public final class Spec094VitalityAuraEffect {
                 moveAwayFromSpawn();
                 paintGroundAround(zone, player);
                 placeMouse(MOUSE_AWAY);
-                zone.seedSkillEffects(94);
-                slamRadius = ZoneScene.slamRadius(new ActiveSkill(ItemGenerator.gem(GemType.GROUND_SLAM))
+                zone.getCombat().seedSkillEffects(94);
+                slamRadius = PlayerCombat.slamRadius(new ActiveSkill(ItemGenerator.gem(GemType.GROUND_SLAM))
                         .computeStats(player));
             });
             then(5, () -> {
@@ -769,7 +769,7 @@ public final class Spec094VitalityAuraEffect {
 
         private void slam() {
             zone.getEffects().addSlam(player.getFeetX() + 60, player.getFeetY(), slamRadius, 0,
-                    Math.toRadians(ZoneScene.SLAM_HALF_ANGLE_DEGREES));
+                    Math.toRadians(PlayerCombat.SLAM_HALF_ANGLE_DEGREES));
             slams++;
         }
 

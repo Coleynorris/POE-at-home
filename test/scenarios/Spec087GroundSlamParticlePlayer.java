@@ -35,7 +35,7 @@ public final class Spec087GroundSlamParticlePlayer {
         private double standX;
         private double standY;
         private boolean watching;
-        private java.util.List<ZoneScene.Slammed> seen;
+        private java.util.List<PlayerCombat.Slammed> seen;
         private int updates;
         private int slamAt = -1;
         private GroundSlamArt.Slam effect;
@@ -56,9 +56,9 @@ public final class Spec087GroundSlamParticlePlayer {
         protected void everyUpdate() {
             super.everyUpdate();
             updates++;
-            if (watching && zone.getLastSlammed() != seen) {
+            if (watching && zone.getCombat().getLastSlammed() != seen) {
                 watching = false;
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 slamAt = updates;
                 effect = zone.getEffects().getLastSlam();
                 flinched = drowned.getState() == Creature.State.FLINCH;
@@ -108,7 +108,7 @@ public final class Spec087GroundSlamParticlePlayer {
             });
             then(1, () -> {
                 hitsAndMana();
-                zone.forceAttackRolls(true);
+                zone.getCombat().forceAttackRolls(true);
                 wearSlamVest();
                 moveAwayFromSpawn();
                 if (zone.isOpenGround(player.getFeetX() + 250, player.getFeetY() + 250)) {
@@ -120,16 +120,16 @@ public final class Spec087GroundSlamParticlePlayer {
                 double turn = openTurn(layout);
                 double[] at = turned(layout[0], turn);
                 drowned = addDrowned(at[0], at[1], 120, drownedLife());
-                seen = zone.getLastSlammed();
+                seen = zone.getCombat().getLastSlammed();
                 note(f("setup (as ground_slam_use): %s in the main hand, a Plate Vest holding %s; one standing Drowned "
                                 + "(%.0f life) %.1f px in front; attack rolls forced to hit; damage seed 52; wedge radius "
                                 + "%.0f px", club.getName(), gem(slam), drownedLife(),
                         Math.hypot(drowned.getFeetX() - standX, drowned.getFeetY() - standY),
-                        ZoneScene.slamRadius(slamStats())));
+                        PlayerCombat.slamRadius(slamStats())));
             });
             then(1, () -> {
                 lifeBefore[0] = drowned.getLife();
-                zone.seedDamageRandom(52);
+                zone.getCombat().seedDamageRandom(52);
                 pointAtMonster(drowned);
                 watching = true;
                 pressKey(game, keyOf(GemType.GROUND_SLAM), true);
@@ -149,7 +149,7 @@ public final class Spec087GroundSlamParticlePlayer {
             then(3, this::startAlone);
             then(20, () -> {
             });
-            then(1, () -> zone.forceAttackRolls(null));
+            then(1, () -> zone.getCombat().forceAttackRolls(null));
         }
 
         // AC1: what the reader found, what is played, what is not and why, the lines it did not use.
@@ -469,16 +469,16 @@ public final class Spec087GroundSlamParticlePlayer {
 
         // AC7: the damage path is the one of spec 082.
         private void damage(double lifeBefore) {
-            ZoneScene.Slammed entry = null;
+            PlayerCombat.Slammed entry = null;
             if (seen != null) {
-                for (ZoneScene.Slammed slammed : seen) {
+                for (PlayerCombat.Slammed slammed : seen) {
                     if (slammed.monster() == drowned) {
                         entry = slammed;
                     }
                 }
             }
             SkillStats stats = slamStats();
-            double radius = ZoneScene.slamRadius(stats);
+            double radius = PlayerCombat.slamRadius(stats);
             note(f("AC7 wedge radius %.0f px (spec 082: 230 px), half angle 40 degrees; Drowned %.1f px in front: hit = "
                             + "%b%s, damage taken %.2f (life %.2f -> %.2f), stunned (flinching) at the slam = %b",
                     radius, entry == null ? 0 : entry.distance(), entry != null && entry.hit() != null,
@@ -505,7 +505,7 @@ public final class Spec087GroundSlamParticlePlayer {
                     break;
                 }
             }
-            double radius = ZoneScene.slamRadius(slamStats());
+            double radius = PlayerCombat.slamRadius(slamStats());
             zone.getEffects().addSlam(standX + chosen[0], standY + chosen[1], radius, chosen[2], Math.toRadians(40));
             alone = zone.getEffects().getLastSlam();
             aloneAt = updates;

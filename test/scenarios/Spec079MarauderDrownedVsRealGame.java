@@ -353,7 +353,7 @@ public final class Spec079MarauderDrownedVsRealGame {
                             String.format(java.util.Locale.ROOT, "%.0f ms (%s)", player.getExactAttackTimeMillis(),
                                     phase == 1 ? "T:characters r0 WeaponSpeed 833" : "T:weapontypes r173 Speed 690"),
                             player.getStateDuration(Creature.State.ATTACK), "played over the attack time",
-                            ZoneScene.HIT_MOMENT);
+                            PlayerCombat.HIT_MOMENT);
                     game.getMouse().setLeftPressed(false);
                     phaseAt = updatesInZone + 60;
                     phase += 10;
@@ -416,8 +416,8 @@ public final class Spec079MarauderDrownedVsRealGame {
             swings.clear();
             current = null;
             shot = false;
-            lastSwings = zone.getSwingCount();
-            lastBlows = zone.getPlainBlowCount();
+            lastSwings = zone.getCombat().getSwingCount();
+            lastBlows = zone.getCombat().getPlainBlowCount();
             pointAt(game, zone, target);
             game.getMouse().setLeftPressed(true);
         }
@@ -425,16 +425,16 @@ public final class Spec079MarauderDrownedVsRealGame {
         // A swing starts when the zone counts one; its blow when the zone counts a blow; it ends
         // when the player is no longer attacking, or when the next swing starts.
         private void trackPlayer(ZoneScene zone, Player player, int updatesInZone) {
-            if (zone.getSwingCount() > lastSwings) {
-                lastSwings = zone.getSwingCount();
+            if (zone.getCombat().getSwingCount() > lastSwings) {
+                lastSwings = zone.getCombat().getSwingCount();
                 if (current != null && current[2] < 0) {
                     current[2] = updatesInZone;
                 }
                 current = new int[]{updatesInZone, -1, -1};
                 swings.add(current);
             }
-            if (zone.getPlainBlowCount() > lastBlows) {
-                lastBlows = zone.getPlainBlowCount();
+            if (zone.getCombat().getPlainBlowCount() > lastBlows) {
+                lastBlows = zone.getCombat().getPlainBlowCount();
                 if (current != null && current[1] < 0) {
                     current[1] = updatesInZone;
                 }

@@ -128,8 +128,8 @@ public final class Spec092WarcryParticleEffect {
                     placeMouse(MOUSE_AWAY);
                 });
                 then(2, () -> {
-                    zone.seedSkillEffects(SEED);
-                    zone.seedDamageRandom(SEED);
+                    zone.getCombat().seedSkillEffects(SEED);
+                    zone.getCombat().seedDamageRandom(SEED);
                     castBefore = zone.getEffects().getLastWarcryCast();
                     cast = null;
                     endedAt = -1;
@@ -228,8 +228,8 @@ public final class Spec092WarcryParticleEffect {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            if (zone.getWarcriesCast() > castsSeen) {
-                castsSeen = zone.getWarcriesCast();
+            if (zone.getCombat().getWarcriesCast() > castsSeen) {
+                castsSeen = zone.getCombat().getWarcriesCast();
                 endedAt = tick;
                 if (effects.getLastWarcryCast() != castBefore) {
                     cast = effects.getLastWarcryCast();
@@ -300,7 +300,7 @@ public final class Spec092WarcryParticleEffect {
 
         // AC6: what the cast did, the same text with the effect on and off when the gameplay is the same.
         private String runReport(int thisRun) {
-            Player.WarcryUse use = zone.getLastWarcry();
+            Player.WarcryUse use = zone.getCombat().getLastWarcry();
             if (use == null || use.type() != RUN_TYPES[thisRun]) {
                 return "run " + (thisRun + 1) + ": no " + RUN_TYPES[thisRun].getDisplayName() + " cast ended  <-- WRONG";
             }
@@ -729,7 +729,7 @@ public final class Spec092WarcryParticleEffect {
                 wearVigilant(player, enduring, null, null);
                 moveAwayFromSpawn();
                 paintGroundAround(zone, player);
-                zone.seedSkillEffects(92);
+                zone.getCombat().seedSkillEffects(92);
             });
             then(5, () -> {
                 lastMade = ParticlePlayer.getImagesMade();

@@ -50,11 +50,11 @@ public final class Spec111IgnitedAilmentEffect {
         // update of its tick, so the look starts here on the hit's update, as for an arrow landing inside the update.
         protected Damage ignitingHit(Monster monster, SkillStats stats) {
             ZoneScene zone = zone();
-            zone.forceAttackRolls(true);
-            zone.forceIgniteRolls(true);
-            Damage hit = zone.arrowHitOnce(monster, stats);
-            zone.forceAttackRolls(null);
-            zone.forceIgniteRolls(null);
+            zone.getCombat().forceAttackRolls(true);
+            zone.getCombat().forceIgniteRolls(true);
+            Damage hit = zone.getCombat().arrowHitOnce(monster, stats);
+            zone.getCombat().forceAttackRolls(null);
+            zone.getCombat().forceIgniteRolls(null);
             zone.getEffects().startAilments(monster);
             return hit;
         }
@@ -186,8 +186,8 @@ public final class Spec111IgnitedAilmentEffect {
                 Player player = player();
                 AilmentArt.setShown(thisRun == 1);
                 zone.getInstance().removeMonstersNowIf(monster -> !monster.isUnique());
-                zone.seedSkillEffects(SEED);
-                zone.seedDamageRandom(SEED);
+                zone.getCombat().seedSkillEffects(SEED);
+                zone.getCombat().seedDamageRandom(SEED);
                 player.setManaForTesting(player.getMaximumMana());
                 double[] spot = openSpot(player.getFeetX() - REACH, player.getFeetY());
                 walker = new PacingDrowned(spot[0], spot[1], 3702);
@@ -369,7 +369,7 @@ public final class Spec111IgnitedAilmentEffect {
                             + "its live particles %d (art shown %b); the floating numbers stay (on screen %d)", name, run,
                     since, since * 1000 / 60, walker.isIgnited(), walker.getIgniteSecondsLeft(), moving,
                     ignitePlays(effects).size(), effects.countIgniteParticles(), lit[0], lit[1], effects.countBurns(),
-                    effects.countBurnParticles(), BurningArrowArt.isShown(), zone().countDamageNumbers()));
+                    effects.countBurnParticles(), BurningArrowArt.isShown(), zone().getCombat().countDamageNumbers()));
         }
 
         // AC1, AC2, AC3: the file, what is played and what not, and why; each played emitter; its timing headless.
@@ -584,7 +584,7 @@ public final class Spec111IgnitedAilmentEffect {
                 ZoneScene zone = zone();
                 SkillEffects effects = zone.getEffects();
                 ignitingHit(replaced, arrow());
-                boolean took = zone.didLastIgniteTake();
+                boolean took = zone.getCombat().didLastIgniteTake();
                 note(f("AC6 a stronger ignite replacing one: Burning Arrow's hit x 0.3 ignited a Drowned (%.4f/s), 500 ms "
                                 + "later a full hit: took = %b, now %.4f/s (stronger = %b), %.2f s left (renewed to 4 = %b)",
                         weakPerSecond, took, replaced.getIgniteBasePerSecond(),
@@ -619,11 +619,11 @@ public final class Spec111IgnitedAilmentEffect {
                 // Its life down to 1 (test set-up), so the next hit kills it.
                 doomed.setMaximumLife(1);
                 doomed.refillLife();
-                zone.forceAttackRolls(true);
-                zone.forceIgniteRolls(false);
-                zone.arrowHitOnce(doomed, arrow());
-                zone.forceAttackRolls(null);
-                zone.forceIgniteRolls(null);
+                zone.getCombat().forceAttackRolls(true);
+                zone.getCombat().forceIgniteRolls(false);
+                zone.getCombat().arrowHitOnce(doomed, arrow());
+                zone.getCombat().forceAttackRolls(null);
+                zone.getCombat().forceIgniteRolls(null);
                 // The zone's updateAilments of this tick has run: the stop it gives on the death's update.
                 effects.updateAilments(zone.getInstance().getMonsters());
                 note(f("AC7 ends on death: an ignited Drowned (look started %b) killed by a hit: dead = %b, ignited %b; its "
@@ -670,8 +670,8 @@ public final class Spec111IgnitedAilmentEffect {
             thenWhen(() -> inArea(STRAND, 60), 10, () -> {
                 FrameCapture.allowFrames(9000);
                 setUpRanger();
-                zone().seedSkillEffects(SEED);
-                zone().seedDamageRandom(SEED);
+                zone().getCombat().seedSkillEffects(SEED);
+                zone().getCombat().seedDamageRandom(SEED);
             });
             then(1, () -> {
                 for (int i = 0; i < 10; i++) {
