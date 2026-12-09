@@ -89,15 +89,10 @@ public class Monster extends Creature implements Damageable {
     public static final double BLEED_SHARE_PER_SECOND = 0.70;
     public static final double BLEED_SECONDS = 5;
     public static final double BLEED_MOVING_MULTIPLIER = 3;
-    // The floating number of the bleed's damage: summed, shown at most once a second.
-    private static final int BLEED_NUMBER_UPDATES = 60;
-    private double bleedPerSecond;
-    private int bleedUpdatesLeft;
+    private final Bleed bleedAilment = new Bleed();
     private boolean movingNow;
     private double lastX;
     private double lastY;
-    private double bleedToShow;
-    private int bleedShowIn;
     // Ignite (Burning Arrow's chance to ignite), the second damage over time. Not in the tables (T:buffdefinitions
     // r0 `ignited` holds only its text; gameconstants nothing): PoE 1's base from the wiki
     // (https://www.poewiki.net/wiki/Ignite, 3.19), unverified: per second 90% of the igniting hit's fire damage,
@@ -105,10 +100,7 @@ public class Monster extends Creature implements Damageable {
     // ignite burns: a weaker one is ignored, a stronger one replaces it (its time starts again).
     public static final double IGNITE_SHARE_PER_SECOND = 0.90;
     public static final double IGNITE_SECONDS = 4;
-    private double ignitePerSecond;
-    private int igniteUpdatesLeft;
-    private double igniteToShow;
-    private int igniteShowIn;
+    private final Ignite igniteAilment = new Ignite();
     // Poison (Viper Strike, Chance to Poison Support), the third damage over time and the first that stacks.
     // Not in the tables (reference F5: the stats only name the chance and the duration): poewiki's base
     // (https://www.poewiki.net/wiki/Poison), unverified: per second 20% of the poisoning hit's physical and chaos
@@ -116,13 +108,7 @@ public class Monster extends Creature implements Damageable {
     // (no limit on their number). A skill with no duration of its own poisons for POISON_BASE_SECONDS.
     public static final double POISON_SHARE_PER_SECOND = 0.20;
     public static final double POISON_BASE_SECONDS = 2;
-    // The stacks: their damage per second and updates left, the first poisonStacks of the arrays in use. The
-    // arrays grow (doubled) when a hit adds a stack past their size, never on an update.
-    private double[] poisonPerSecond = new double[8];
-    private int[] poisonUpdatesLeft = new int[8];
-    private int poisonStacks;
-    private double poisonToShow;
-    private int poisonShowIn;
+    private final Poison poisonAilment = new Poison();
     // Chaos resistance (percent): the Drowned's type has none (T:monstertypes r91 Zombie -> T:monsterresistances r2
     // Cold1, ChaosNormal 0); a rare's modifiers may add some (base_chaos_damage_resistance_%).
     private double chaosResistance;
@@ -482,28 +468,23 @@ public class Monster extends Creature implements Damageable {
     // Starts bleeding at this much damage per second (standing still) for BLEED_SECONDS, unless a
     // bleed at least as strong is running (no stacking: the strongest stays). True if it took.
     public boolean bleed(double perSecond) {
-        if (isDead() || perSecond <= 0 || (isBleeding() && perSecond <= bleedPerSecond)) {
+        if (isDead() || !bleedAilment.inflict(perSecond, (int) Math.round(BLEED_SECONDS * UPDATES_PER_SECOND))) {
             return false;
         }
-        bleedPerSecond = perSecond;
-        bleedUpdatesLeft = (int) Math.round(BLEED_SECONDS * UPDATES_PER_SECOND);
         lastX = getFeetX();
         lastY = getFeetY();
-        bleedsTaken++;
         return true;
     }
 
     // The bleeds that took and the poison stacks added so far: the bleeding and poisoned looks (SkillEffects.
     // updateAilments) see a bleed replaced and a stack added by them. The look only.
-    private int bleedsTaken;
-    private int poisonStacksAdded;
 
     public int getBleedsTaken() {
-        return bleedsTaken;
+        return bleedAilment.getTaken();
     }
 
     public int getPoisonStacksAdded() {
-        return poisonStacksAdded;
+        return poisonAilment.getTaken();
     }
 
     // One update of bleeding, after the monster has moved: it moved if its feet changed place
@@ -511,18 +492,24 @@ public class Monster extends Creature implements Damageable {
     // shield goes first, as for a hit. Returns the life (and shield) lost.
     public double updateBleed() {
         if (!isBleeding()) {
-            bleedUpdatesLeft = 0;
+            bleedAilment.end();
             return 0;
         }
-        fillLife();
         movingNow = getFeetX() != lastX || getFeetY() != lastY;
         lastX = getFeetX();
         lastY = getFeetY();
-        double amount = getBleedDamagePerSecond() / UPDATES_PER_SECOND;
-        bleedToShow += amount;
-        bleedUpdatesLeft--;
+        return sufferFrom(bleedAilment);
+    }
+
+    // One update of a running ailment: its damage on this monster now is lost as damage over time
+    // (loseOverTime), gathered for its floating number, and its time runs down; a monster it kills
+    // carries it no more. Returns the life (and shield) lost.
+    private double sufferFrom(Ailment ailment) {
+        fillLife();
+        double amount = ailment.damagePerSecondOn(this) / UPDATES_PER_SECOND;
+        ailment.tick(amount);
         if (loseOverTime(amount)) {
-            bleedUpdatesLeft = 0;
+            ailment.end();
         }
         return amount;
     }
@@ -545,84 +532,42 @@ public class Monster extends Creature implements Damageable {
     // The bleed damage gathered for the floating number, once a second (or when the bleed
     // ends); 0 while it is still gathering.
     public double takeBleedNumber() {
-        if (bleedToShow <= 0) {
-            return 0;
-        }
-        if (++bleedShowIn < BLEED_NUMBER_UPDATES && isBleeding()) {
-            return 0;
-        }
-        double shown = bleedToShow;
-        bleedToShow = 0;
-        bleedShowIn = 0;
-        return shown;
+        return bleedAilment.takeNumber(isBleeding());
     }
 
     // Starts burning at this much fire damage per second (before its fire resistance) for IGNITE_SECONDS, unless an
     // ignite at least as strong is burning (no stacking: the strongest stays). True if it took.
     public boolean ignite(double perSecond) {
-        if (isDead() || perSecond <= 0 || (isIgnited() && perSecond <= ignitePerSecond)) {
-            return false;
-        }
-        ignitePerSecond = perSecond;
-        igniteUpdatesLeft = (int) Math.round(IGNITE_SECONDS * UPDATES_PER_SECOND);
-        ignitesTaken++;
-        return true;
+        return !isDead() && igniteAilment.inflict(perSecond, (int) Math.round(IGNITE_SECONDS * UPDATES_PER_SECOND));
     }
 
     // The ignites that took so far: the ignited look (SkillEffects.updateAilments) sees a stronger one replacing the
     // burning one by it. The look only.
-    private int ignitesTaken;
 
     public int getIgnitesTaken() {
-        return ignitesTaken;
+        return igniteAilment.getTaken();
     }
 
     // One update of the ignite: its fire damage after the monster's fire resistance. Returns the life (and
     // shield) lost.
     public double updateIgnite() {
         if (!isIgnited()) {
-            igniteUpdatesLeft = 0;
+            igniteAilment.end();
             return 0;
         }
-        fillLife();
-        double amount = getIgniteDamagePerSecond() / UPDATES_PER_SECOND;
-        igniteToShow += amount;
-        igniteUpdatesLeft--;
-        if (loseOverTime(amount)) {
-            igniteUpdatesLeft = 0;
-        }
-        return amount;
+        return sufferFrom(igniteAilment);
     }
 
     // The ignite's damage gathered for the floating number, once a second (or when it ends), as the bleed's.
     public double takeIgniteNumber() {
-        if (igniteToShow <= 0) {
-            return 0;
-        }
-        if (++igniteShowIn < BLEED_NUMBER_UPDATES && isIgnited()) {
-            return 0;
-        }
-        double shown = igniteToShow;
-        igniteToShow = 0;
-        igniteShowIn = 0;
-        return shown;
+        return igniteAilment.takeNumber(isIgnited());
     }
 
     // Adds one poison stack of this much chaos damage per second for this many seconds; the stacks already
     // running go on unchanged (they add up). False on a dead monster or nothing to add.
     public boolean poison(double perSecond, double seconds) {
-        if (isDead() || perSecond <= 0 || seconds <= 0) {
-            return false;
-        }
-        if (poisonStacks == poisonPerSecond.length) {
-            poisonPerSecond = java.util.Arrays.copyOf(poisonPerSecond, poisonStacks * 2);
-            poisonUpdatesLeft = java.util.Arrays.copyOf(poisonUpdatesLeft, poisonStacks * 2);
-        }
-        poisonPerSecond[poisonStacks] = perSecond;
-        poisonUpdatesLeft[poisonStacks] = (int) Math.round(seconds * UPDATES_PER_SECOND);
-        poisonStacks++;
-        poisonStacksAdded++;
-        return true;
+        return !isDead() && seconds > 0
+                && poisonAilment.inflict(perSecond, (int) Math.round(seconds * UPDATES_PER_SECOND));
     }
 
     // One update of poison: the sum of the running stacks' damage (a stack's share was taken from the hit as
@@ -630,40 +575,16 @@ public class Monster extends Creature implements Damageable {
     // runs down and the ended ones are dropped. Returns the life (and shield) lost.
     public double updatePoison() {
         if (!isPoisoned()) {
-            poisonStacks = 0;
+            poisonAilment.end();
             return 0;
         }
-        fillLife();
-        double amount = getPoisonDamagePerSecond() / UPDATES_PER_SECOND;
-        poisonToShow += amount;
-        int kept = 0;
-        for (int i = 0; i < poisonStacks; i++) {
-            if (--poisonUpdatesLeft[i] > 0) {
-                poisonPerSecond[kept] = poisonPerSecond[i];
-                poisonUpdatesLeft[kept] = poisonUpdatesLeft[i];
-                kept++;
-            }
-        }
-        poisonStacks = kept;
-        if (loseOverTime(amount)) {
-            poisonStacks = 0;
-        }
-        return amount;
+        return sufferFrom(poisonAilment);
     }
 
     // The poison damage gathered for the floating number, once a second (or when the last stack ends), as the
     // bleed's.
     public double takePoisonNumber() {
-        if (poisonToShow <= 0) {
-            return 0;
-        }
-        if (++poisonShowIn < BLEED_NUMBER_UPDATES && isPoisoned()) {
-            return 0;
-        }
-        double shown = poisonToShow;
-        poisonToShow = 0;
-        poisonShowIn = 0;
-        return shown;
+        return poisonAilment.takeNumber(isPoisoned());
     }
 
     // A poisoned monster is drawn with a green haze over its body (the game tints the body green and puts a
@@ -769,69 +690,66 @@ public class Monster extends Creature implements Damageable {
 
     // A dead monster is no longer poisoned.
     public boolean isPoisoned() {
-        return poisonStacks > 0 && !isDead();
+        return poisonAilment.isRunning() && !isDead();
     }
 
     // Test hooks: the running stacks, their summed damage per second, one stack's damage per second and seconds
     // left (in the order they were added, the oldest first).
     public int getPoisonStacks() {
-        return isPoisoned() ? poisonStacks : 0;
+        return isPoisoned() ? poisonAilment.getStacks() : 0;
     }
 
     public double getPoisonDamagePerSecond() {
-        if (!isPoisoned()) {
-            return 0;
-        }
-        double sum = 0;
-        for (int i = 0; i < poisonStacks; i++) {
-            sum += poisonPerSecond[i];
-        }
-        return sum;
+        return isPoisoned() ? poisonAilment.damagePerSecondOn(this) : 0;
     }
 
     public double getPoisonStackPerSecond(int stack) {
-        return stack < getPoisonStacks() ? poisonPerSecond[stack] : 0;
+        return stack < getPoisonStacks() ? poisonAilment.getStackPerSecond(stack) : 0;
     }
 
     public double getPoisonStackSecondsLeft(int stack) {
-        return stack < getPoisonStacks() ? poisonUpdatesLeft[stack] / UPDATES_PER_SECOND : 0;
+        return stack < getPoisonStacks() ? poisonAilment.getStackUpdatesLeft(stack) / UPDATES_PER_SECOND : 0;
     }
 
     // A dead monster no longer burns.
     public boolean isIgnited() {
-        return igniteUpdatesLeft > 0 && !isDead();
+        return igniteAilment.isRunning() && !isDead();
     }
 
     // Test hooks: the ignite's damage per second after fire resistance, before it, and the seconds left.
     public double getIgniteDamagePerSecond() {
-        return isIgnited() ? ignitePerSecond * (1 - fireResistance / 100) : 0;
+        return isIgnited() ? igniteAilment.damagePerSecondOn(this) : 0;
+    }
+
+    public double getFireResistance() {
+        return fireResistance;
     }
 
     public double getIgniteBasePerSecond() {
-        return isIgnited() ? ignitePerSecond : 0;
+        return isIgnited() ? igniteAilment.perSecond() : 0;
     }
 
     public double getIgniteSecondsLeft() {
-        return isIgnited() ? igniteUpdatesLeft / UPDATES_PER_SECOND : 0;
+        return isIgnited() ? igniteAilment.getUpdatesLeft() / UPDATES_PER_SECOND : 0;
     }
 
     // A dead monster no longer bleeds.
     public boolean isBleeding() {
-        return bleedUpdatesLeft > 0 && !isDead();
+        return bleedAilment.isRunning() && !isDead();
     }
 
     // Test hooks: the bleed's damage per second now (x3 while moving), standing still, the
     // seconds left, and whether the monster moved in the last update.
     public double getBleedDamagePerSecond() {
-        return isBleeding() ? bleedPerSecond * (movingNow ? BLEED_MOVING_MULTIPLIER : 1) : 0;
+        return isBleeding() ? bleedAilment.damagePerSecondOn(this) : 0;
     }
 
     public double getBleedBasePerSecond() {
-        return isBleeding() ? bleedPerSecond : 0;
+        return isBleeding() ? bleedAilment.perSecond() : 0;
     }
 
     public double getBleedSecondsLeft() {
-        return isBleeding() ? bleedUpdatesLeft / UPDATES_PER_SECOND : 0;
+        return isBleeding() ? bleedAilment.getUpdatesLeft() / UPDATES_PER_SECOND : 0;
     }
 
     public boolean isMovingNow() {
