@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.world.Container;
+import Exile.items.GroundItem;
+import Exile.actors.Hillock;
+import Exile.actors.Monster;
+import Exile.world.ZoneExits;
+import Exile.world.ZoneMap;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

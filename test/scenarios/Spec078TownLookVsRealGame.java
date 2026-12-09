@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.world.Container;
+import Exile.world.Decoration;
+import Exile.actors.Npc;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneObjects;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,17 @@
 package scenarios;
 
+import Exile.combat.Buff;
+import Exile.combat.Damageable;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.items.ItemGenerator;
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.actors.Player;
+import Exile.items.Rarity;
+import Exile.combat.Stat;
+import Exile.combat.Totem;
+import Exile.combat.Warcry;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

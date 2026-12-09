@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.ui.ItemTooltip;
+import Exile.world.QuestFlags;
+import Exile.world.QuestLog;
+import Exile.ui.QuestRewardWindow;
+import Exile.items.QuestRewards;
+import Exile.ui.QuestTracker;
+import Exile.ui.UiText;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

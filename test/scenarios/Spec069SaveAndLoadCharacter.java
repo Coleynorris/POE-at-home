@@ -1,5 +1,21 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.actors.CharacterClass;
+import Exile.items.EquipmentSlot;
+import Exile.actors.Experience;
+import Exile.world.InstanceCache;
+import Exile.items.Item;
+import Exile.actors.PassiveAllocation;
+import Exile.actors.PassiveTree;
+import Exile.ui.PassiveTreeScreen;
+import Exile.actors.Player;
+import Exile.ui.QuestTracker;
+import Exile.items.StartingKit;
+import Exile.items.Stash;
+import Exile.ui.TitleScreen;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

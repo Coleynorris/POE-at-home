@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.actors.Npc;
+import Exile.actors.NpcSprite;
+import Exile.ui.NpcTalkPanel;
+import Exile.combat.PlayerCombat;
+import Exile.world.QuestFlags;
+import Exile.world.QuestLog;
+import Exile.ui.QuestRewardWindow;
+import Exile.combat.Skill;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

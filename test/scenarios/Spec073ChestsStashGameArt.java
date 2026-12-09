@@ -1,5 +1,9 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.world.Container;
+import Exile.combat.GemType;
+import Exile.items.GroundItem;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

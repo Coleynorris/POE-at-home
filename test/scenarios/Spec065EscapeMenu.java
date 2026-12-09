@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.actors.Creature;
+import Exile.ui.EscapeMenu;
+import Exile.actors.Monster;
+import Exile.combat.SkillBar;
+import Exile.ui.UiButton;
+import Exile.ui.UiText;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

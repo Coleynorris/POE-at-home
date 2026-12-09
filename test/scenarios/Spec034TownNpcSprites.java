@@ -1,5 +1,8 @@
 package scenarios;
 
+import Exile.actors.ActorSprite;
+import Exile.actors.Npc;
+import Exile.actors.NpcSprite;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

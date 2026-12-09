@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.effects.DecoyTotemArt;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.combat.Totem;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

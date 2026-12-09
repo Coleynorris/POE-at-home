@@ -1,5 +1,9 @@
 package scenarios;
 
+import Exile.actors.PassiveTree;
+import Exile.ui.PassiveTreeScreen;
+import Exile.combat.Stat;
+import Exile.combat.Stats;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,14 @@
 package scenarios;
 
+import Exile.actors.Creature;
+import Exile.items.EquipmentSlot;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.items.SocketColour;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

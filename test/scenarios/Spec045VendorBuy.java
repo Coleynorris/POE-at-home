@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.items.BaseData;
+import Exile.items.GoldPrices;
+import Exile.items.Inventory;
+import Exile.ui.InventoryPanel;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.ui.ItemTooltip;
+import Exile.ui.NpcTalkPanel;
+import Exile.items.Rarity;
+import Exile.ui.VendorBuyPanel;
+import Exile.items.VendorStock;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

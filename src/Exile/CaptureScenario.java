@@ -1,5 +1,8 @@
 package Exile;
 
+import Exile.world.InstanceCache;
+import Exile.audio.MusicTable;
+
 // A scripted run of the game used by the agent loop (tools/agent-loop) to take
 // screenshots of one feature: it sets the game up (place the player, spawn a monster,
 // open a panel...), asks Engine.FrameCapture for screenshots, then stops the game.

@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.world.AreaDefinition;
+import Exile.world.AreaInstance;
+import Exile.world.QuestFlags;
+import Exile.combat.Skill;
+import Exile.effects.SkillEffects;
+import Exile.world.Terrain;
+import Exile.world.ZoneMap;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

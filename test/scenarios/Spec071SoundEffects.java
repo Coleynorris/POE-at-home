@@ -1,5 +1,20 @@
 package scenarios;
 
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.combat.Damageable;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.GroundItem;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.actors.Monster;
+import Exile.actors.SandSpitter;
+import Exile.tools.SfxExtractor;
+import Exile.audio.SfxTable;
+import Exile.audio.SoundEffects;
+import Exile.combat.Stat;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

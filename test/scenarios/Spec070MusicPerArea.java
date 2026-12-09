@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.audio.AudioPlayer;
+import Exile.tools.FmodBank;
+import Exile.audio.Music;
+import Exile.tools.MusicExtractor;
+import Exile.audio.MusicTable;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

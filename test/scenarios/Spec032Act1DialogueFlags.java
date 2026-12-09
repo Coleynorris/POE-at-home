@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.world.DyingExileScene;
+import Exile.items.EquipmentSlot;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.actors.NpcTalk;
+import Exile.ui.NpcTalkPanel;
+import Exile.actors.Player;
+import Exile.world.QuestFlags;
+import Exile.ui.QuestTracker;
+import Exile.ui.UiText;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

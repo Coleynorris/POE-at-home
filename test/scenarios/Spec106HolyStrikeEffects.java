@@ -1,5 +1,22 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.actors.Creature;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.combat.HolyArmament;
+import Exile.effects.HolyStrikeArt;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.effects.SkillEffects;
+import Exile.items.SocketColour;
+import Exile.world.ZoneExits;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

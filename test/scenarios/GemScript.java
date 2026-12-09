@@ -1,5 +1,8 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.items.Item;
+import Exile.ui.Minimap;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

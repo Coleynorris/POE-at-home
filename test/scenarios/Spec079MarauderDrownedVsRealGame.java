@@ -1,5 +1,14 @@
 package scenarios;
 
+import Exile.actors.ActorSprite;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.items.EquipmentSlot;
+import Exile.items.Item;
+import Exile.actors.Monster;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

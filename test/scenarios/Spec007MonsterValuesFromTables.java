@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.actors.MonsterStats;
+import Exile.actors.Player;
+import Exile.items.Rarity;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

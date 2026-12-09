@@ -1,22 +1,22 @@
 package unit;
 
-import Exile.CharacterClass;
+import Exile.actors.CharacterClass;
 import Exile.CharacterSave;
-import Exile.Damage;
-import Exile.Item;
-import Exile.ItemBase;
-import Exile.ItemGenerator;
-import Exile.Modifier;
-import Exile.PathFinder;
-import Exile.Player;
-import Exile.QuestFlags;
-import Exile.Rarity;
-import Exile.Requirements;
-import Exile.SkillStats;
-import Exile.Stash;
-import Exile.Stat;
-import Exile.Stats;
-import Exile.WaypointState;
+import Exile.combat.Damage;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.combat.Modifier;
+import Exile.world.PathFinder;
+import Exile.actors.Player;
+import Exile.world.QuestFlags;
+import Exile.items.Rarity;
+import Exile.combat.Requirements;
+import Exile.combat.SkillStats;
+import Exile.items.Stash;
+import Exile.combat.Stat;
+import Exile.combat.Stats;
+import Exile.world.WaypointState;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -152,13 +152,13 @@ public final class UnitTests {
         check("one intelligence short", !needs.isMetBy(10, 20, 0, 4));
         check("nothing asked is always met", new Requirements(0, 0, 0, 0).isMetBy(1, 0, 0, 0));
 
-        Requirements low = Requirements.ofGem(Exile.GemType.GROUND_SLAM, 1);
-        Requirements high = Requirements.ofGem(Exile.GemType.GROUND_SLAM, 5);
+        Requirements low = Requirements.ofGem(Exile.combat.GemType.GROUND_SLAM, 1);
+        Requirements high = Requirements.ofGem(Exile.combat.GemType.GROUND_SLAM, 5);
         equal("a gem's level 1 needs character level 1", 1, low.level());
         check("a gem's level 5 asks for a higher level than its level 1", high.level() > low.level());
         check("a gem's level 5 asks for more strength than its level 1", high.str() > low.str());
         check("a strength gem asks for no dexterity or intelligence", high.dex() == 0 && high.intelligence() == 0);
-        Requirements spell = Requirements.ofGem(Exile.GemType.FIREBALL, 5);
+        Requirements spell = Requirements.ofGem(Exile.combat.GemType.FIREBALL, 5);
         check("an intelligence gem asks for intelligence only", spell.intelligence() > 0 && spell.str() == 0);
     }
 

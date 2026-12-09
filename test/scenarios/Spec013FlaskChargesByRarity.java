@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.combat.Damage;
+import Exile.items.EquipmentSlot;
+import Exile.combat.FlaskCharges;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.actors.Player;
+import Exile.items.Rarity;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

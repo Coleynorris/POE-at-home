@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.items.Item;
+import Exile.ui.KeyBindingPanel;
+import Exile.actors.Player;
+import Exile.combat.Skill;
+import Exile.combat.SkillBar;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

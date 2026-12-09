@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.effects.GroundSlamArt;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.world.StrandLookPlacer;
+import Exile.tools.TableAudit;
+import Exile.tools.TableSnapshotExport;
+import Exile.world.Terrain;
+import Exile.world.TownLookPlacer;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

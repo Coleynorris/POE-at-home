@@ -1,5 +1,18 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.actors.Experience;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.combat.Modifier;
+import Exile.actors.Monster;
+import Exile.actors.Player;
+import Exile.effects.SkillEffects;
+import Exile.combat.Stat;
+import Exile.combat.Stats;
+import Exile.world.Terrain;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,8 @@
 package scenarios;
 
+import Exile.items.Item;
+import Exile.combat.Modifier;
+import Exile.combat.Stat;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

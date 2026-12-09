@@ -1,5 +1,19 @@
 package scenarios;
 
+import Exile.ui.CharacterPanel;
+import Exile.actors.CharacterSheet;
+import Exile.combat.Defences;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.actors.MonsterStats;
+import Exile.items.Rarity;
+import Exile.combat.Skill;
+import Exile.combat.SkillStats;
+import Exile.combat.Stat;
+import Exile.combat.Stats;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,22 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemLevels;
+import Exile.combat.GemType;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemGenerator;
+import Exile.ui.ItemTooltip;
+import Exile.combat.Modifier;
+import Exile.ui.NpcTalkPanel;
+import Exile.actors.Player;
+import Exile.world.QuestFlags;
+import Exile.ui.QuestRewardWindow;
+import Exile.combat.Requirements;
+import Exile.combat.Skill;
+import Exile.combat.SkillBar;
+import Exile.combat.Stat;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,9 @@
 package scenarios;
 
+import Exile.world.Ground;
+import Exile.actors.Monster;
+import Exile.world.PathFinder;
+import Exile.actors.Player;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

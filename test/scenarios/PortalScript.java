@@ -1,5 +1,10 @@
 package scenarios;
 
+import Exile.world.InstanceCache;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.world.TownPortal;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

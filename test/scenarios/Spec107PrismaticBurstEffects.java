@@ -1,5 +1,26 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.world.CollisionRules;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemLevels;
+import Exile.combat.GemType;
+import Exile.items.GroundItem;
+import Exile.items.Item;
+import Exile.items.ItemGenerator;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.combat.PrismaticBurst;
+import Exile.effects.PrismaticBurstArt;
+import Exile.effects.SkillEffects;
+import Exile.combat.SkillStats;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

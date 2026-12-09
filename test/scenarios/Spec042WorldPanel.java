@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.world.AreaDefinition;
+import Exile.ui.QuestJournalPanel;
+import Exile.world.QuestLog;
+import Exile.ui.UiPanel;
+import Exile.ui.UiText;
+import Exile.world.WaypointState;
+import Exile.ui.WorldPanel;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

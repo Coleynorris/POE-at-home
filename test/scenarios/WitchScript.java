@@ -1,5 +1,13 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.ui.CharacterCreationScreen;
+import Exile.combat.GemType;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.combat.Skill;
+import Exile.combat.SkillBar;
+import Exile.ui.UiButton;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

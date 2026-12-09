@@ -1,5 +1,15 @@
 package scenarios;
 
+import Exile.world.AreaGraph;
+import Exile.items.BaseData;
+import Exile.items.ItemMod;
+import Exile.actors.NpcTalk;
+import Exile.actors.PassiveTree;
+import Exile.actors.Player;
+import Exile.world.QuestLog;
+import Exile.items.QuestRewards;
+import Exile.tools.TableAudit;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

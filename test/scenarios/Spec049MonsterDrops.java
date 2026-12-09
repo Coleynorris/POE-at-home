@@ -1,5 +1,17 @@
 package scenarios;
 
+import Exile.items.GroundItem;
+import Exile.world.GroundLabels;
+import Exile.actors.Hillock;
+import Exile.actors.HungryCorpse;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.actors.Monster;
+import Exile.items.MonsterDrops;
+import Exile.actors.MonsterModifiers;
+import Exile.items.Rarity;
+import Exile.combat.SkillStats;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

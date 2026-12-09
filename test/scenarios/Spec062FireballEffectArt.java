@@ -1,5 +1,19 @@
 package scenarios;
 
+import Exile.world.CollisionRules;
+import Exile.items.EquipmentSlot;
+import Exile.effects.FireballArt;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.actors.Monster;
+import Exile.actors.Player;
+import Exile.effects.SkillEffects;
+import Exile.combat.SkillStats;
+import Exile.items.SocketColour;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

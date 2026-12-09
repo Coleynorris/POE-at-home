@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.ui.AreaBanner;
+import Exile.world.AreaInstance;
+import Exile.ui.InventoryPanel;
+import Exile.actors.Npc;
+import Exile.ui.OverlayMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

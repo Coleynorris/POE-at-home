@@ -1,5 +1,14 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.ui.ItemTooltip;
+import Exile.combat.Skill;
+import Exile.combat.SkillStats;
+import Exile.items.SocketColour;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

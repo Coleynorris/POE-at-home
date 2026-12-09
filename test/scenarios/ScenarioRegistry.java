@@ -1,8 +1,8 @@
 package scenarios;
 
 import Exile.CaptureScenario;
-import Exile.MeleeSplashArt;
-import Exile.ShieldCrushArt;
+import Exile.effects.MeleeSplashArt;
+import Exile.effects.ShieldCrushArt;
 
 import java.util.Map;
 import java.util.TreeMap;

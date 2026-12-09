@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.ui.AreaBanner;
+import Exile.world.Container;
+import Exile.world.Decoration;
+import Exile.world.Ground;
+import Exile.actors.Npc;
+import Exile.world.PathFinder;
+import Exile.world.Terrain;
+import Exile.world.WalkAudit;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneObjects;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

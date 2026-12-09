@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.combat.ActiveSkill;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.combat.GemType;
+import Exile.effects.GroundSlamArt;
+import Exile.effects.HeavyStrikeArt;
+import Exile.actors.Monster;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.combat.SkillStats;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

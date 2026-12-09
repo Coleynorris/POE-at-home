@@ -5,4 +5,5 @@
 [+-]?\d+(\.\d+)? ?ms\b
 FPS( shown)? \d+
 exile-characters-\w+
+Exile(\.\w+)+@[0-9a-f]+
 line:average <t>|slowest|frames over|loading frames|game-thread frames|drawn colour of|brightness place / sand|frame time|within <t>

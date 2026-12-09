@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.actors.Player;
+import Exile.items.Rarity;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

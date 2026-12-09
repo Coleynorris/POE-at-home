@@ -1,5 +1,12 @@
 package scenarios;
 
+import Exile.world.ExploredArea;
+import Exile.actors.Monster;
+import Exile.actors.Npc;
+import Exile.ui.OverlayMap;
+import Exile.actors.Player;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

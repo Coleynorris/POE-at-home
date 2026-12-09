@@ -1,5 +1,17 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.world.Container;
+import Exile.combat.Damage;
+import Exile.world.DyingExileScene;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.actors.Player;
+import Exile.combat.SkillStats;
+import Exile.items.StartingKit;
+import Exile.combat.Stat;
+import Exile.combat.Stats;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

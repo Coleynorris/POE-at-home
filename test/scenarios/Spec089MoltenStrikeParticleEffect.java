@@ -1,5 +1,14 @@
 package scenarios;
 
+import Exile.combat.Damage;
+import Exile.combat.GemType;
+import Exile.effects.MoltenStrikeArt;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.effects.SkillEffects;
+import Exile.combat.SkillStats;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

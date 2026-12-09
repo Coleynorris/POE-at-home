@@ -1,5 +1,16 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.world.ExploredArea;
+import Exile.items.GroundItem;
+import Exile.items.ItemGenerator;
+import Exile.ui.Minimap;
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.actors.Player;
+import Exile.items.Rarity;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

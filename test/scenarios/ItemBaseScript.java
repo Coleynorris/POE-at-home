@@ -1,5 +1,8 @@
 package scenarios;
 
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.ui.ItemTooltip;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

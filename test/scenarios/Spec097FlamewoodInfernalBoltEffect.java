@@ -1,5 +1,18 @@
 package scenarios;
 
+import Exile.actors.Creature;
+import Exile.effects.FlamewoodArt;
+import Exile.combat.GemType;
+import Exile.effects.MeshPicture;
+import Exile.effects.MoltenStrikeArt;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.effects.SkillEffects;
+import Exile.combat.SkillStats;
+import Exile.combat.Stat;
+import Exile.combat.Totem;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

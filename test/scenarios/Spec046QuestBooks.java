@@ -1,5 +1,14 @@
 package scenarios;
 
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.ui.ItemTooltip;
+import Exile.actors.PassiveAllocation;
+import Exile.actors.PassiveTree;
+import Exile.ui.PassiveTreeScreen;
+import Exile.ui.QuestRewardWindow;
+import Exile.items.QuestRewards;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

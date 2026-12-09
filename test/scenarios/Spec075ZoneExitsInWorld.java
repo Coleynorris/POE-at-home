@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.world.ExitArt;
+import Exile.combat.PlayerCombat;
+import Exile.world.TorchLight;
+import Exile.world.ZoneExits;
+import Exile.world.ZoneMap;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

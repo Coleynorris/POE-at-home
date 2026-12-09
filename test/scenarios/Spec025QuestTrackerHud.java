@@ -1,5 +1,19 @@
 package scenarios;
 
+import Exile.combat.Damage;
+import Exile.actors.Hillock;
+import Exile.ui.Hud;
+import Exile.ui.Minimap;
+import Exile.actors.Monster;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.world.QuestFlags;
+import Exile.world.QuestLog;
+import Exile.ui.QuestTracker;
+import Exile.ui.UiText;
+import Exile.world.ZoneExits;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,23 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.world.CollisionRules;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.effects.GameMaterial;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.items.ItemGenerator;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.combat.PlayerCombat;
+import Exile.effects.SkillEffects;
+import Exile.items.SocketColour;
+import Exile.combat.SpectralThrow;
+import Exile.effects.SpectralThrowArt;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

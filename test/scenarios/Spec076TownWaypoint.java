@@ -1,5 +1,9 @@
 package scenarios;
 
+import Exile.world.Container;
+import Exile.actors.Creature;
+import Exile.world.WaypointObject;
+import Exile.ui.WorldPanel;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,24 @@
 package Exile;
 
+import Exile.actors.CharacterClass;
+import Exile.actors.ClassTexts;
+import Exile.items.EquipmentSlot;
+import Exile.actors.Experience;
+import Exile.world.InstanceCache;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemMod;
+import Exile.actors.PassiveAllocation;
+import Exile.actors.PassiveTree;
+import Exile.actors.Player;
+import Exile.world.QuestFlags;
+import Exile.items.Rarity;
+import Exile.combat.Skill;
+import Exile.combat.SkillBar;
+import Exile.items.SocketColour;
+import Exile.items.Stash;
+import Exile.world.WaypointState;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;

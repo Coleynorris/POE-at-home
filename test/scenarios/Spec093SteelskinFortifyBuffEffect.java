@@ -1,5 +1,21 @@
 package scenarios;
 
+import Exile.actors.ActorSprite;
+import Exile.combat.Buff;
+import Exile.effects.BuffArt;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.Item;
+import Exile.items.ItemGenerator;
+import Exile.combat.Modifier;
+import Exile.actors.Monster;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.effects.SkillEffects;
+import Exile.combat.Stat;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

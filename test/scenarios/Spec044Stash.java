@@ -1,5 +1,17 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.world.Container;
+import Exile.items.EquipmentSlot;
+import Exile.world.InstanceCache;
+import Exile.items.Inventory;
+import Exile.ui.InventoryPanel;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.StartingKit;
+import Exile.items.Stash;
+import Exile.ui.StashPanel;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

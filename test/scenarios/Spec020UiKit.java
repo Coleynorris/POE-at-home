@@ -1,5 +1,11 @@
 package scenarios;
 
+import Exile.ui.UiButton;
+import Exile.ui.UiElement;
+import Exile.ui.UiKitTestPanel;
+import Exile.ui.UiList;
+import Exile.ui.UiPanel;
+import Exile.ui.UiText;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

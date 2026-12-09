@@ -1,5 +1,25 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.world.DyingExileScene;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.GroundItem;
+import Exile.actors.HungryCorpse;
+import Exile.world.InstanceCache;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.actors.Monster;
+import Exile.actors.MonsterStats;
+import Exile.actors.Npc;
+import Exile.actors.NpcTalk;
+import Exile.ui.NpcTalkPanel;
+import Exile.items.Rarity;
+import Exile.ui.UiList;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

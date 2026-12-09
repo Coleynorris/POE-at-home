@@ -1,5 +1,18 @@
 package scenarios;
 
+import Exile.items.BaseData;
+import Exile.items.Equipment;
+import Exile.items.EquipmentSlot;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.items.ItemMod;
+import Exile.items.ItemStats;
+import Exile.ui.ItemTooltip;
+import Exile.items.ItemWord;
+import Exile.items.Rarity;
+import Exile.combat.Stat;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

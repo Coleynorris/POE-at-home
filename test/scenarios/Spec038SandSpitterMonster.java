@@ -1,5 +1,23 @@
 package scenarios;
 
+import Exile.world.AreaDefinition;
+import Exile.world.AreaInstance;
+import Exile.world.CollisionRules;
+import Exile.actors.Creature;
+import Exile.combat.Damage;
+import Exile.combat.Defences;
+import Exile.world.InstanceCache;
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.actors.MonsterPack;
+import Exile.actors.MonsterStats;
+import Exile.actors.Npc;
+import Exile.actors.Player;
+import Exile.items.Rarity;
+import Exile.actors.SandSpitter;
+import Exile.effects.SkillEffects;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

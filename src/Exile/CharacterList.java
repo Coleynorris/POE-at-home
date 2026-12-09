@@ -1,5 +1,7 @@
 package Exile;
 
+import Exile.actors.CharacterClass;
+import Exile.actors.ClassTexts;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;

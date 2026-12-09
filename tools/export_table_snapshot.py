@@ -1,4 +1,4 @@
-"""Writes resources/test/table_snapshot.txt: the PoE 1 table values the table audit (src/Exile/TableAudit.java,
+"""Writes resources/test/table_snapshot.txt: the PoE 1 table values the table audit (src/Exile/tools/TableAudit.java,
 capture scenario table_audit) compares with the numbers the running game holds.
 
     python -X utf8 tools/export_table_snapshot.py <tables dir> [<out file>]

@@ -1,5 +1,25 @@
 package scenarios;
 
+import Exile.world.AreaInstance;
+import Exile.world.Container;
+import Exile.combat.Damage;
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.items.GroundItem;
+import Exile.world.InstanceCache;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.items.ItemBase;
+import Exile.items.ItemGenerator;
+import Exile.actors.Monster;
+import Exile.combat.Skill;
+import Exile.combat.SkillBar;
+import Exile.combat.SkillStats;
+import Exile.items.SocketColour;
+import Exile.combat.Stat;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneObjects;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

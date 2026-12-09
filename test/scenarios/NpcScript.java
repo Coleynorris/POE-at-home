@@ -1,5 +1,9 @@
 package scenarios;
 
+import Exile.actors.Npc;
+import Exile.ui.NpcTalkPanel;
+import Exile.ui.UiPanel;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

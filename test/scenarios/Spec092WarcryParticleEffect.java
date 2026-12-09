@@ -1,5 +1,17 @@
 package scenarios;
 
+import Exile.items.EquipmentSlot;
+import Exile.combat.GemType;
+import Exile.effects.MoltenStrikeArt;
+import Exile.actors.Monster;
+import Exile.actors.MonsterModifiers;
+import Exile.effects.ParticleFile;
+import Exile.effects.ParticlePlayer;
+import Exile.actors.Player;
+import Exile.items.Rarity;
+import Exile.effects.SkillEffects;
+import Exile.combat.Warcry;
+import Exile.effects.WarcryArt;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

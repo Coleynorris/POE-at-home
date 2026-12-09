@@ -1,5 +1,20 @@
 package scenarios;
 
+import Exile.ui.AreaBanner;
+import Exile.world.Container;
+import Exile.combat.Damage;
+import Exile.world.Decoration;
+import Exile.actors.Hillock;
+import Exile.actors.Monster;
+import Exile.actors.Npc;
+import Exile.actors.Player;
+import Exile.world.StrandLookPlacer;
+import Exile.world.Terrain;
+import Exile.world.TorchLight;
+import Exile.world.WaypointObject;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneObjects;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

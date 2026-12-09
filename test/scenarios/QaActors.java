@@ -1,5 +1,9 @@
 package scenarios;
 
+import Exile.actors.ActorSprite;
+import Exile.ui.AreaBanner;
+import Exile.actors.Creature;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

@@ -1,5 +1,20 @@
 package scenarios;
 
+import Exile.actors.CharacterClass;
+import Exile.ui.CharacterCreationScreen;
+import Exile.actors.ClassTexts;
+import Exile.items.EquipmentSlot;
+import Exile.ui.EscapeMenu;
+import Exile.items.Inventory;
+import Exile.items.Item;
+import Exile.actors.Player;
+import Exile.items.StartingKit;
+import Exile.ui.TitleScreen;
+import Exile.ui.UiButton;
+import Exile.ui.UiList;
+import Exile.ui.UiPanel;
+import Exile.ui.UiText;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

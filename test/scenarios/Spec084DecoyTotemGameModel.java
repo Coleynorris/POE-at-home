@@ -1,5 +1,13 @@
 package scenarios;
 
+import Exile.actors.ActorSprite;
+import Exile.ui.AreaBanner;
+import Exile.combat.GemType;
+import Exile.combat.Modifier;
+import Exile.actors.Monster;
+import Exile.actors.SandSpitter;
+import Exile.combat.Stat;
+import Exile.combat.Totem;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;

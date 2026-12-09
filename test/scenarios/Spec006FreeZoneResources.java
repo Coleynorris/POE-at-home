@@ -1,5 +1,19 @@
 package scenarios;
 
+import Exile.actors.ActorSprite;
+import Exile.world.AreaDefinition;
+import Exile.world.AreaInstance;
+import Exile.world.Ground;
+import Exile.actors.Hillock;
+import Exile.world.InstanceCache;
+import Exile.actors.Monster;
+import Exile.world.PathFinder;
+import Exile.actors.Player;
+import Exile.world.Terrain;
+import Exile.world.ZoneMap;
+import Exile.world.ZoneObjects;
+import Exile.world.ZoneResources;
+import Exile.world.ZoneScene;
 import Engine.FrameCapture;
 import Exile.*;
 import java.awt.Rectangle;
