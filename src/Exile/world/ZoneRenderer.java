@@ -342,7 +342,8 @@ public final class ZoneRenderer {
 
     void drawHud(Canvas canvas) {
         // The minimap first: the windows are drawn over it.
-        zone.minimap.draw(canvas, zone.instance.getExplored(), zone.player.getFeetX(), zone.player.getFeetY(), zone.player.getFacing());
+        zone.minimap.draw(canvas, zone.instance.getExplored(), zone.player.getFeetX(), zone.player.getFeetY(), zone.player.getFacing(),
+                zone.waypointX, zone.waypointY);
         // The overlay map next, under the HUD and every window, so they stay readable. It
         // leaves the minimap's corner alone, so the minimap isn't dimmed.
         zone.overlayMap.draw(canvas, zone.instance.getExplored(), zone.player.getFeetX(), zone.player.getFeetY(), zone.player.getFacing(),

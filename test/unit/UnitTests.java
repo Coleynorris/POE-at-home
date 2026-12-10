@@ -49,6 +49,7 @@ public final class UnitTests {
         run("WorldPanelLabel", UnitTests::worldPanelLabel);
         run("NpcTalkRows", UnitTests::npcTalkRows);
         run("PassiveTreeScreen", UnitTests::passiveTreeScreen);
+        run("ExploredExits", UnitTests::exploredExits);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -389,6 +390,32 @@ public final class UnitTests {
         } catch (CharacterSave.BadFile e) {
             check("the save reads back (" + e.getMessage() + ")", false);
         }
+    }
+
+    // ---- ExploredExits: each exit of a zone is known on its own (spec 125) ----
+    // Lioneye's Watch has two exits (maps/lioneyes_watch.properties exits=1_1_1,1_1_2, as T:worldareas r4
+    // 1_1_town's connections); an exit counts as explored once any one of its tiles is.
+    private static void exploredExits() {
+        Exile.world.ZoneMap map = Exile.world.ZoneMap.load("lioneyes_watch");
+        List<Exile.world.ZoneMap.Exit> exits = map.getExits();
+        equal("the town's exits", 2, exits.size());
+        equal("the left exit's target", "1_1_1", exits.get(0).getTarget());
+        equal("the right exit's target", "1_1_2", exits.get(1).getTarget());
+        Exile.world.ZoneMap.Exit first = exits.get(0);
+        Exile.world.ZoneMap.Exit second = exits.get(1);
+        Exile.world.ExploredArea explored = new Exile.world.ExploredArea(map);
+        equal("no exit explored at first", 0, explored.getExploredExits().size());
+        // One tile of the second exit, at the very edge of the reveal circle (REVEAL_RADIUS tiles to its left).
+        java.awt.Point tile = second.getTiles().get(0);
+        int tileSize = map.getTileSize();
+        int radius = Exile.world.ExploredArea.REVEAL_RADIUS;
+        explored.revealAround((tile.x - radius + 0.5) * tileSize, (tile.y + 0.5) * tileSize);
+        check("one explored tile makes the exit explored", explored.getExploredTiles(second) >= 1
+                && explored.getExploredExits().equals(List.of(second)));
+        check("the far exit stays unexplored", explored.getExploredTiles(first) == 0);
+        explored.revealAround(first.getCentreX(), first.getCentreY());
+        check("both exits, in the map's order", explored.getExploredExits().equals(List.of(first, second)));
+        check("the exit walked to has its tiles explored", explored.getExploredTiles(first) == first.getTiles().size());
     }
 
     // ---- the small harness ----

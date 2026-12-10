@@ -369,6 +369,15 @@ public final class ScenarioSupport {
         return box == null ? "none" : "(" + box.x + ", " + box.y + ") " + box.width + " x " + box.height;
     }
 
+    // The door and waypoint marks a map drew: "[n] mark; mark".
+    static String describeMarks(java.util.List<Exile.ui.MapMarks.Mark> marks) {
+        StringBuilder text = new StringBuilder("[" + marks.size() + "]");
+        for (int i = 0; i < marks.size(); i++) {
+            text.append(i == 0 ? " " : "; ").append(marks.get(i).describe());
+        }
+        return text.toString();
+    }
+
     // A WAV of the resources: size, length, rate and channels read back from its header.
     static String describeWav(String resourcePath) {
         return describeWav(resourcePath, true);

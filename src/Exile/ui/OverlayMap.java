@@ -6,7 +6,6 @@ import Exile.world.ZoneMap;
 import Engine.Canvas;
 import Engine.Config;
 import Engine.Facing;
-import Engine.ImageLoader;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -15,7 +14,7 @@ import java.util.List;
 
 // The overlay map (Tab), as in PoE: the explored part of the zone drawn large and
 // see-through over the whole screen, the player at the middle and the map gliding under
-// him, with small marks for the zone exit, the town's waypoint and the NPCs. It takes no
+// him, with marks for the zone's exits, the town's waypoint and the NPCs. It takes no
 // clicks and pauses nothing. The game keeps one for every zone, so the choice stays.
 public class OverlayMap {
     // Screen pixels per tile (32 world px): the explored picture's 4 scaled by 1.5, so a
@@ -24,14 +23,11 @@ public class OverlayMap {
     // The explored picture keeps this share of its own alpha (TODO G01, unverified): the
     // ground and the monsters under it stay visible.
     public static final float OPACITY = 0.4f;
-    // Half the exit diamond's width (a 12 px diamond, a little bigger than the minimap's 8).
-    private static final int EXIT_HALF = 6;
     // The NPC dot: about 8 px, light blue-white (unverified), with a dark outline.
     private static final int NPC_DOT = 8;
     private static final Color NPC_MARK = new Color(0xDC, 0xEE, 0xFF);
     private static final Color EDGE = new Color(0, 0, 0, 200);
 
-    private final BufferedImage waypointIcon = ImageLoader.load("poe/ui/hud/WorldPanelWaypointIcon.png");
     private boolean visible;
     // The zone's explored picture at this scale, already faded to OPACITY: drawing it is a
     // single copy a frame. Only the tiles explored since the last frame are scaled into it
@@ -51,9 +47,8 @@ public class OverlayMap {
     // The longest a frame spent bringing the picture up to date (test hook).
     private long slowestUpdateNanos;
 
-    // What the last frame drew, for capture scenarios.
-    private Point lastExit;
-    private Point lastWaypoint;
+    // The door and waypoint icons the last frame drew, and its NPC dots (for capture scenarios).
+    private final MapMarks marks = new MapMarks();
     private final List<String> lastNpcDots = new ArrayList<>();
 
     public void toggle() {
@@ -71,12 +66,11 @@ public class OverlayMap {
     }
 
     // Draws the explored picture over the screen (leaving out keepClear, the corner minimap,
-    // when given), then the exit, the waypoint (waypointX/Y in world px, or NaN for none),
-    // the NPCs on explored tiles and the player at the middle.
+    // when given), then a door on each explored exit, the waypoint (waypointX/Y in world px,
+    // or NaN for none), the NPCs on explored tiles and the player at the middle.
     public void draw(Canvas canvas, ExploredArea explored, double playerX, double playerY, Facing facing,
                      List<Npc> npcs, double waypointX, double waypointY, Rectangle keepClear) {
-        lastExit = null;
-        lastWaypoint = null;
+        marks.clear();
         lastNpcDots.clear();
         long start = System.nanoTime();
         bringUpToDate(explored);
@@ -101,24 +95,24 @@ public class OverlayMap {
                     Config.GAME_HEIGHT - bottom), left, top);
         }
 
-        if (explored.hasExploredExit()) {
-            int x = left + (int) Math.round(explored.getExitColumn() * PIXELS_PER_TILE);
-            int y = top + (int) Math.round(explored.getExitRow() * PIXELS_PER_TILE);
+        int tileSize = explored.getMap().getTileSize();
+        for (ZoneMap.Exit exit : explored.getExploredExits()) {
+            int x = left + toPixels(explored, exit.getCentreX());
+            int y = top + toPixels(explored, exit.getCentreY());
             if (isShown(x, y, keepClear)) {
-                canvas.drawPolygon(xs(x, EXIT_HALF + 1), ys(y, EXIT_HALF + 1), Minimap.EXIT_EDGE);
-                canvas.drawPolygon(xs(x, EXIT_HALF), ys(y, EXIT_HALF), Minimap.EXIT_MARK);
-                lastExit = new Point(x, y);
+                marks.draw(canvas, MapMarks.DOOR, MapMarks.DOOR_ICON, x, y, x, y,
+                        (int) Math.floor(exit.getCentreX() / tileSize), (int) Math.floor(exit.getCentreY() / tileSize),
+                        exit.getTarget());
             }
         }
-        int tileSize = explored.getMap().getTileSize();
         if (!Double.isNaN(waypointX) && explored.isExplored((int) Math.floor(waypointX / tileSize),
                 (int) Math.floor(waypointY / tileSize))) {
             int x = left + toPixels(explored, waypointX);
             int y = top + toPixels(explored, waypointY);
             if (isShown(x, y, keepClear)) {
                 // The icon has its own dark rim, so no outline is added.
-                canvas.drawImage(waypointIcon, x - waypointIcon.getWidth() / 2, y - waypointIcon.getHeight() / 2);
-                lastWaypoint = new Point(x, y);
+                marks.draw(canvas, MapMarks.WAYPOINT, MapMarks.WAYPOINT_ICON, x, y, x, y,
+                        (int) Math.floor(waypointX / tileSize), (int) Math.floor(waypointY / tileSize), null);
             }
         }
         for (Npc npc : npcs) {
@@ -150,14 +144,6 @@ public class OverlayMap {
     private static boolean isShown(int x, int y, Rectangle keepClear) {
         return x >= 0 && y >= 0 && x < Config.GAME_WIDTH && y < Config.GAME_HEIGHT
                 && (keepClear == null || !keepClear.contains(x, y));
-    }
-
-    private static int[] xs(int x, int half) {
-        return new int[]{x, x + half, x, x - half};
-    }
-
-    private static int[] ys(int y, int half) {
-        return new int[]{y - half, y, y + half, y};
     }
 
     // A world position in the overlay picture's pixels.
@@ -292,13 +278,14 @@ public class OverlayMap {
         return (picture.getRGB(x, y) >>> 24) / 255.0;
     }
 
-    // Where the last frame drew the exit diamond and the waypoint icon (null: not drawn).
-    public Point getLastExit() {
-        return lastExit;
+    // The door and waypoint icons the last frame drew (none while hidden).
+    public List<MapMarks.Mark> getMarks() {
+        return marks.list();
     }
 
-    public Point getLastWaypoint() {
-        return lastWaypoint;
+    // Mark entries made so far: they are reused, so this stays put once the marks are drawn.
+    public int getMarkEntriesMade() {
+        return marks.entriesMade();
     }
 
     // "Name at (x, y)" for each NPC dot the last frame drew.

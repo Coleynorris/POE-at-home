@@ -338,7 +338,7 @@ public final class Spec075ZoneExitsInWorld {
             g.drawImage(picture, left, 0, left + width, height, box[0], box[1], box[0] + box[2], box[1] + box[3], null);
         }
 
-        // AC7: the overlay map's exit diamond with the map on, for one frame.
+        // AC7: the overlay map's exit door with the map on, for one frame.
         protected void overlayOn() {
             if (!game.getOverlayMap().isVisible()) {
                 game.getOverlayMap().toggle();
@@ -346,9 +346,14 @@ public final class Spec075ZoneExitsInWorld {
         }
 
         protected void overlayOffAndNote() {
-            java.awt.Point diamond = game.getOverlayMap().getLastExit();
-            note("AC7 overlay map exit diamond = " + (diamond == null ? "none" : "drawn at (" + diamond.x + ", "
-                    + diamond.y + ")"));
+            Exile.ui.MapMarks.Mark door = null;
+            for (Exile.ui.MapMarks.Mark mark : game.getOverlayMap().getMarks()) {
+                if (door == null && mark.kind().equals(Exile.ui.MapMarks.DOOR)) {
+                    door = mark;
+                }
+            }
+            note("AC7 overlay map exit door = " + (door == null ? "none" : "drawn at (" + door.x() + ", "
+                    + door.y() + ")"));
             if (game.getOverlayMap().isVisible()) {
                 game.getOverlayMap().toggle();
             }

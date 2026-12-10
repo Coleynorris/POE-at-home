@@ -2,6 +2,9 @@ package Exile.world;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 // The part of a zone the player has seen (fog of war), for the minimap. Kept by the zone's
 // AreaInstance, so leaving and coming back finds it as it was.
@@ -23,7 +26,6 @@ public class ExploredArea {
     private static final Color SHORE = new Color(252, 248, 236, 255);
     private static final Color ROCK = new Color(0x0E, 0x10, 0x12, 235);
     private static final Color WATER = new Color(0x24, 0x39, 0x5F, 220);
-    private static final Color EXIT = new Color(255, 205, 60, 255);
 
     private final ZoneMap map;
     private final int columns;
@@ -34,10 +36,12 @@ public class ExploredArea {
     // The tile the player was last revealed from: nothing new to reveal while it is the same.
     private int lastColumn = -1;
     private int lastRow = -1;
-    // Sum and number of the explored exit tiles, for the exit marker (their middle).
-    private long exitColumns;
-    private long exitRows;
-    private int exitCount;
+    // The zone's exits (left to right, as the map gives them), how many tiles of each are
+    // explored, and the ones with at least one (the maps draw a door for each of those).
+    private final List<ZoneMap.Exit> exits;
+    private final int[] exitTilesExplored;
+    private final List<ZoneMap.Exit> exploredExits = new ArrayList<>();
+    private final List<ZoneMap.Exit> exploredExitsView = Collections.unmodifiableList(exploredExits);
     // The block of tiles revealed since the last takeRevealed (end excluded; empty when
     // fromColumn > toColumn), so the overlay map scales only that part again.
     private int revealedFromColumn = Integer.MAX_VALUE;
@@ -55,6 +59,8 @@ public class ExploredArea {
         columns = map.getColumns();
         rows = map.getRows();
         explored = new boolean[columns * rows];
+        exits = map.getExits();
+        exitTilesExplored = new int[exits.size()];
         picture = new BufferedImage(columns * PIXELS_PER_TILE, rows * PIXELS_PER_TILE, BufferedImage.TYPE_INT_ARGB);
     }
 
@@ -100,11 +106,31 @@ public class ExploredArea {
         exploredToColumn = Math.max(exploredToColumn, column + 1);
         exploredToRow = Math.max(exploredToRow, row + 1);
         if (map.tileAtCell(column, row) == ZoneMap.EXIT) {
-            exitColumns += column;
-            exitRows += row;
-            exitCount++;
+            revealExitTile(column, row);
         }
         paint(column, row);
+    }
+
+    // Counts an explored tile of its exit; the first one makes the exit explored. Rare (a
+    // tile is revealed once), so the exits' few tiles are simply searched.
+    private void revealExitTile(int column, int row) {
+        for (int i = 0; i < exits.size(); i++) {
+            for (Point tile : exits.get(i).getTiles()) {
+                if (tile.x == column && tile.y == row) {
+                    exitTilesExplored[i]++;
+                    if (exitTilesExplored[i] == 1) {
+                        // Kept in the map's order, whatever order they are found in.
+                        exploredExits.clear();
+                        for (int j = 0; j < exits.size(); j++) {
+                            if (exitTilesExplored[j] > 0) {
+                                exploredExits.add(exits.get(j));
+                            }
+                        }
+                    }
+                    return;
+                }
+            }
+        }
     }
 
     // Paints one newly explored tile. Walkable ground gets the light line on each side that
@@ -113,8 +139,9 @@ public class ExploredArea {
         char tile = map.tileAtCell(column, row);
         int px = column * PIXELS_PER_TILE;
         int py = row * PIXELS_PER_TILE;
-        if (!isWalkable(tile) || tile == ZoneMap.EXIT) {
-            int colour = (tile == ZoneMap.ROCK ? ROCK : tile == ZoneMap.WATER ? WATER : EXIT).getRGB();
+        // Exit tiles are ground like the rest: the maps mark each exit with its door icon.
+        if (!isWalkable(tile)) {
+            int colour = (tile == ZoneMap.WATER ? WATER : ROCK).getRGB();
             for (int sy = 0; sy < PIXELS_PER_TILE; sy++) {
                 for (int sx = 0; sx < PIXELS_PER_TILE; sx++) {
                     picture.setRGB(px + sx, py + sy, colour);
@@ -182,17 +209,16 @@ public class ExploredArea {
                 exploredToRow - exploredFromRow);
     }
 
-    public boolean hasExploredExit() {
-        return exitCount > 0;
+    // The exits with at least one explored tile, in the map's order (left to right). The same
+    // list every call, read-only.
+    public List<ZoneMap.Exit> getExploredExits() {
+        return exploredExitsView;
     }
 
-    // The middle of the explored exit tiles (in tiles, from the map's top-left corner).
-    public double getExitColumn() {
-        return exitCount == 0 ? 0 : (double) exitColumns / exitCount + 0.5;
-    }
-
-    public double getExitRow() {
-        return exitCount == 0 ? 0 : (double) exitRows / exitCount + 0.5;
+    // How many tiles of an exit of this zone are explored (0 for an exit of another map).
+    public int getExploredTiles(ZoneMap.Exit exit) {
+        int index = exits.indexOf(exit);
+        return index < 0 ? 0 : exitTilesExplored[index];
     }
 
     public ZoneMap getMap() {

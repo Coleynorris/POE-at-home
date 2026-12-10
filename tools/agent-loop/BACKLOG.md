@@ -228,3 +228,20 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The footer for an allocated node reads 'Right click to unallocate' because the project refunds with the right click; the real game says 'Click to unallocate' and uses a left click.
 - [ ] differs from the game (claude-look): Dialog font instead of Fontin, and the stat lines are a little smaller than the real ones.
 - [ ] differs from the game (claude-look): The real tree is shown at a higher zoom than our start zoom.
+
+## 125-map-exit-and-waypoint-icons (2026-12-10)
+- [ ] fix (claude-code): MapMarks.entriesMade() and OverlayMap.getMarkEntriesMade() exist only for the AC7 scenario; the scenario could count objects another way, or the hook could stay documented as a test hook, to keep game classes free of scenario counters.
+- [ ] fix (claude-code): The AC7 'icon images loaded or scaled = 0' note compares image identity before and after. It would still say true if the icons were reloaded and cached. A stronger check is a load counter in MapMarks, or noting that the images are static final.
+- [ ] fix (claude-code): The minimap waypoint and the two town doors are never in one minimap frame (the doors are 104 tiles apart, the panel shows 67). No minimap shot shows the waypoint with a door; _before shows only the waypoint. Consider a shot of the waypoint with the nearer door if one fits.
+- [ ] differs from the game (claude-code): Every exit uses the arch icon, and the waypoint uses WorldPanelWaypointIcon rather than the blue ring with a figure (listed under Allowed differences).
+- [ ] differs from the game (claude-code): The door arch is a 15 x 22 crop of a 2560 x 1440 frame, so it is slightly blurry, with a traced outline for transparency (allowed).
+- [ ] differs from the game (claude-code): The minimap soft edge fades only the part of an icon near the edge. Icons are kept if their centre is inside the limit, as the old diamond was.
+- [ ] differs from the game (claude-data): The real game draws the beach-end town exit as a small orange X and the waypoint as a blue ring with a figure; this build draws the arch for every exit and the atlas WorldPanelWaypointIcon (allowed by the spec).
+- [ ] differs from the game (claude-data): Exit tiles are now painted as ground instead of gold on the explored map (not asked by the spec, but consistent with no gold mark remaining).
+- [ ] fix (claude-look): Draw the door arch from the sharper source, or mildly smooth its edge, so it looks less blocky in the zoom.
+- [ ] fix (claude-look): The minimap waypoint icon is covered by the player's white dot and the yellow marker when the player stands beside it (qa_map_icons_town_before.png, about 1778,134). Consider drawing the waypoint under the player marker or offsetting it.
+- [ ] differs from the game (claude-look): The real map draws the beach exit with a small orange X; this build draws the arch for all exits (allowed).
+- [ ] differs from the game (claude-look): The waypoint is the world-panel blue icon, not the real map's small ring with a figure (allowed).
+- [ ] differs from the game (claude-look): The door arch is slightly blurry because it was cropped from a 2560x1440 frame (allowed).
+- [ ] differs from the game (claude-look): The player's white dot sits on top of the waypoint icon on the minimap when the player is next to it.
+- [ ] differs from the game (claude-look): The real minimap shows NPC names and the project does not (allowed).

@@ -3,6 +3,7 @@ package scenarios;
 import Exile.world.ExploredArea;
 import Exile.actors.Monster;
 import Exile.actors.Npc;
+import Exile.ui.MapMarks;
 import Exile.ui.OverlayMap;
 import Exile.actors.Player;
 import Exile.world.ZoneMap;
@@ -140,6 +141,16 @@ public final class Spec063OverlayMap {
             return game.getOverlayMap();
         }
 
+        // The overlay's first mark of a kind in the last frame, or null.
+        protected MapMarks.Mark firstMark(String kind) {
+            for (MapMarks.Mark mark : overlay().getMarks()) {
+                if (mark.kind().equals(kind)) {
+                    return mark;
+                }
+            }
+            return null;
+        }
+
         protected String playerTile() {
             int tileSize = zone.getInstance().getMap().getTileSize();
             return (int) Math.floor(player.getFeetX() / tileSize) + "," + (int) Math.floor(player.getFeetY() / tileSize);
@@ -235,22 +246,25 @@ public final class Spec063OverlayMap {
             then(1, () -> {
                 ExploredArea explored = zone.getInstance().getExplored();
                 int tileSize = explored.getMap().getTileSize();
-                int expectedX = Engine.Config.GAME_WIDTH / 2 + (int) Math.round(explored.getExitColumn()
+                boolean seen = !explored.getExploredExits().isEmpty();
+                double column = seen ? explored.getExploredExits().get(0).getCentreX() / tileSize : 0;
+                double row = seen ? explored.getExploredExits().get(0).getCentreY() / tileSize : 0;
+                int expectedX = Engine.Config.GAME_WIDTH / 2 + (int) Math.round(column
                         * OverlayMap.PIXELS_PER_TILE - player.getFeetX() * OverlayMap.PIXELS_PER_TILE / tileSize);
-                int expectedY = Engine.Config.GAME_HEIGHT / 2 + (int) Math.round(explored.getExitRow()
+                int expectedY = Engine.Config.GAME_HEIGHT / 2 + (int) Math.round(row
                         * OverlayMap.PIXELS_PER_TILE - player.getFeetY() * OverlayMap.PIXELS_PER_TILE / tileSize);
-                java.awt.Point drawn = overlay().getLastExit();
+                MapMarks.Mark drawn = firstMark(MapMarks.DOOR);
                 FrameCapture.request("overlay_exit");
                 noteOverlay("AC3 overlay_exit");
                 note(String.format(java.util.Locale.ROOT, "AC3 player %s px from the exit's nearest tile; explored exit"
-                                + " tiles = %b, their middle (tiles) %.2f, %.2f; converted at 6 px per tile to the screen:"
-                                + " (%d, %d); exit diamond drawn at %s; off by %s px (within 6 = %s)", exitDistance(),
-                        explored.hasExploredExit(), explored.getExitColumn(), explored.getExitRow(), expectedX, expectedY,
-                        drawn == null ? "none" : "(" + drawn.x + ", " + drawn.y + ")",
+                                + " tiles = %b, the exit's middle (tiles) %.2f, %.2f; converted at 6 px per tile to the screen:"
+                                + " (%d, %d); exit door drawn at %s; off by %s px (within 6 = %s)", exitDistance(),
+                        seen, column, row, expectedX, expectedY,
+                        drawn == null ? "none" : "(" + drawn.x() + ", " + drawn.y() + ")",
                         drawn == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f",
-                                Math.hypot(drawn.x - expectedX, drawn.y - expectedY)),
-                        drawn == null ? "false" : String.valueOf(Math.hypot(drawn.x - expectedX, drawn.y - expectedY) <= 6)));
-                note("AC3 waypoint icon on the Strand = " + (overlay().getLastWaypoint() == null ? "none" : "drawn")
+                                Math.hypot(drawn.x() - expectedX, drawn.y() - expectedY)),
+                        drawn == null ? "false" : String.valueOf(Math.hypot(drawn.x() - expectedX, drawn.y() - expectedY) <= 6)));
+                note("AC3 waypoint icon on the Strand = " + (firstMark(MapMarks.WAYPOINT) == null ? "none" : "drawn")
                         + ", NPC dots = " + overlay().getLastNpcDots());
             });
             // AC5: the toggle, from off.
@@ -415,7 +429,8 @@ public final class Spec063OverlayMap {
                 ExploredArea explored = zone.getInstance().getExplored();
                 int tileSize = explored.getMap().getTileSize();
                 double[] waypoint = zone.getWaypointSpot();
-                java.awt.Point drawn = overlay().getLastWaypoint();
+                MapMarks.Mark mark = firstMark(MapMarks.WAYPOINT);
+                java.awt.Point drawn = mark == null ? null : new java.awt.Point(mark.x(), mark.y());
                 int expectedX = Engine.Config.GAME_WIDTH / 2 + (int) Math.round((waypoint[0] - player.getFeetX())
                         * OverlayMap.PIXELS_PER_TILE / tileSize);
                 int expectedY = Engine.Config.GAME_HEIGHT / 2 + (int) Math.round((waypoint[1] - player.getFeetY())
@@ -441,8 +456,8 @@ public final class Spec063OverlayMap {
                 note("AC4 NPCs: " + all);
                 note("AC4 NPC dots drawn: " + dots.size() + " " + dots + "; NPCs on explored tiles " + onExplored
                         + " (equal = " + (dots.size() == onExplored) + ")");
-                note("AC4 exit diamond = " + (overlay().getLastExit() == null ? "none" : "at (" + overlay().getLastExit().x
-                        + ", " + overlay().getLastExit().y + ")"));
+                MapMarks.Mark door = firstMark(MapMarks.DOOR);
+                note("AC4 exit door = " + (door == null ? "none" : "at (" + door.x() + ", " + door.y() + ")"));
             });
         }
     }

@@ -18,6 +18,7 @@ import java.awt.event.KeyEvent;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Supplier;
+import static scenarios.ScenarioSupport.describeMarks;
 import static scenarios.ScenarioSupport.isWalkable;
 import static scenarios.ScenarioSupport.paintGroundAround;
 import static scenarios.ScenarioSupport.pointAt;
@@ -322,13 +323,15 @@ public final class Spec002Minimap {
                 int tileSize = explored.getMap().getTileSize();
                 FrameCapture.request("minimap_exit");
                 noteExplored(game, zone, "minimap_exit");
+                boolean seen = !explored.getExploredExits().isEmpty();
+                ZoneMap.Exit exit = seen ? explored.getExploredExits().get(0) : null;
+                double column = seen ? exit.getCentreX() / tileSize : 0;
+                double row = seen ? exit.getCentreY() / tileSize : 0;
                 FrameCapture.note(String.format(java.util.Locale.ROOT,
                         "minimap_exit: explored exit tiles = %b, their middle %.1f,%.1f is %.1f,%.1f tiles from the player "
-                                + "(the panel shows about %d tiles each way, so the gold exit diamond is inside it)",
-                        explored.hasExploredExit(), explored.getExitColumn(), explored.getExitRow(),
-                        explored.getExitColumn() - player.getFeetX() / tileSize,
-                        explored.getExitRow() - player.getFeetY() / tileSize,
-                        Minimap.SIZE / 2 / ExploredArea.PIXELS_PER_TILE));
+                                + "(the panel shows about %d tiles each way, so the exit's door icon is inside it); marks %s",
+                        seen, column, row, column - player.getFeetX() / tileSize, row - player.getFeetY() / tileSize,
+                        Minimap.SIZE / 2 / ExploredArea.PIXELS_PER_TILE, describeMarks(game.getMinimap().getMarks())));
             } else if (updatesInZone == exitShotAt + 2) {
                 game.stop();
             }
@@ -450,12 +453,12 @@ public final class Spec002Minimap {
         int draws = 300;
         for (int i = 0; i < 30; i++) {
             game.getMinimap().draw(canvas, explored, player.getFeetX() + walkOffset(i, player), player.getFeetY(),
-                    player.getFacing());
+                    player.getFacing(), Double.NaN, Double.NaN);
         }
         long start = System.nanoTime();
         for (int i = 0; i < draws; i++) {
             game.getMinimap().draw(canvas, explored, player.getFeetX() + walkOffset(i, player), player.getFeetY(),
-                    player.getFacing());
+                    player.getFacing(), Double.NaN, Double.NaN);
         }
         double drawMillis = (System.nanoTime() - start) / 1e6 / draws;
         if (!visible) {

@@ -65,3 +65,12 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: AC7 is titled 'behaviour unchanged', but the game's footer wording ('Click to unallocate') implies a left click refund. The spec does not say which wins. The implementer kept the project's right click refund.
 - claude-look: AC1 asks for centres and sizes for the popup, but its width depends on the text; the spec already allows judging it by the title line and the line pitch.
 - claude-look: The spec requires Thick Skin and Resolute Technique to be hovered, but neither is near the Marauder's start, so the capture re-centres the view; the two popups are therefore not shown at the start position.
+
+## 125-map-exit-and-waypoint-icons (2026-12-10)
+- claude-code: AC1 asks for one minimap shot with both doors and the waypoint (qa_map_icons_town_minimap.png). The town's two exits are 104 tiles apart and the minimap shows 67 tiles across, so that is impossible. The Capture scenarios section already allows _a/_b shots; the AC1 text should say so.
+- claude-code: The Strand scenario says 'travel to The Twilight Strand', but scenarios start there.
+- claude-code: The spec's reference line points to a reference file, but the Reference section says '(no reference file)'.
+- claude-data: AC1 names one qa_map_icons_town_minimap.png with both doors, but the two town exits are 104 tiles apart and the minimap shows only 67 tiles across, so both can never fit; the scope text's _minimap_a/_minimap_b fallback is needed.
+- claude-data: The spec says the reference is 'no reference file' while the front matter points to references/125-map-exit-and-waypoint-icons.md.
+- claude-look: AC1 asks for one minimap shot, but the two town doors are 104 tiles apart and the panel shows 67 tiles, so one shot per door is the only possibility. The spec could say so.
+- claude-look: The Capture scenarios section says to travel to The Twilight Strand, but every scenario already starts there.
