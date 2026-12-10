@@ -46,6 +46,7 @@ public final class UnitTests {
         run("BossKill", UnitTests::bossKill);
         run("VendorStock", UnitTests::vendorStock);
         run("VendorSell", UnitTests::vendorSell);
+        run("WorldPanelLabel", UnitTests::worldPanelLabel);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -55,6 +56,20 @@ public final class UnitTests {
         }
         System.out.println("UNIT TESTS OK (" + checks + " checks)");
         System.exit(0);
+    }
+
+    // ---- WorldPanelLabel: a pin's hover label (spec 121) ----
+    // clientstrings r742 WorldPanelPinPopupMonsterLevel "Monster level: {0}" with the area's level
+    // (T:worldareas AreaLevel: the Coast 2, the Mud Flats 4); r743 WorldPanelPinPopupTown "Town"
+    // for the town, whose table level 13 is not shown.
+    private static void worldPanelLabel() {
+        Exile.world.AreaGraph act1 = Exile.world.AreaGraph.load("areas/act1.areas");
+        check("the Coast's label", Exile.ui.WorldPanel.labelOf(act1.get("1_1_2"))
+                .equals(List.of("The Coast", "Monster level: 2")));
+        check("the Mud Flats' label", Exile.ui.WorldPanel.labelOf(act1.get("1_1_3"))
+                .equals(List.of("The Mud Flats", "Monster level: 4")));
+        check("the town's label", Exile.ui.WorldPanel.labelOf(act1.get("1_1_town"))
+                .equals(List.of("Lioneye's Watch", "Town")));
     }
 
     // ---- Stats: flat adds, increased sums, more multiplies; attributes feed other stats ----

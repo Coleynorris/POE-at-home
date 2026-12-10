@@ -21,23 +21,41 @@ import java.util.Map;
 
 // The world panel (U, TODO D08): the game's Act 1 map picture (WorldPanelMapAct1) with a pin
 // per area, dashed lines between connected areas and the player's figure over the area he is
-// in; under the map the quest list on the game's strip (WorldPanelQuestListBackground) and the
-// selected quest's text beside its quest frame. It is the quest journal's panel with the map
-// on top: the list follows the journal's rules (QuestJournalPanel).
+// in; under the map the quest strip (QuestStrip: a quest frame with its icon per quest) and,
+// in a box under it, the selected quest's name and text. It is the quest journal's panel with
+// the map on top: the quests follow the journal's rules (QuestJournalPanel).
 // A pin's icon says what the character knows of the area: the town, an activated waypoint, a
 // waypoint entered but not activated, an entered area, or one never entered. The mouse on a
 // pin draws its highlighted icon, the links touching it in their highlighted dashes, and a
-// label with the area's name and level.
+// label with the area's name and its monster level ("Town" for the town).
 // Opened by U it only shows (as in the game, a click on a pin does nothing); opened for travel
 // (openForTravel, the waypoint stone in the next slice) a click on an activated waypoint's pin
 // travels there through the loading screen.
-// Docked to the left edge; the game's pieces are drawn at 68 % of their atlas size, as the
-// other side panels. The map and the pins are read and scaled once per game (prepare), never
-// on later opens or frames.
+// Laid out as the real panel at 1080p (spec 121: YouTube LkXlaR_YS_M at 1:15, the Act 1 map
+// open at the Coast's waypoint): docked at the top left as the stash, the title bar with the
+// world medallion (IconWorldPanel) and "World" in small capitals, the "Part 1" and "Act 1"
+// tabs over the map (the only ones: the other acts and parts are left out), the map at 68 % of
+// its atlas size, the pins at half theirs. The map, the pins and the tabs are read and scaled
+// once per game (prepare), never on later opens or frames.
 public class WorldPanel extends QuestJournalPanel {
+    // clientstrings r191 WorldPanelTitle, r193 WorldPanelPart "Part {0}", r192 WorldPanelAct "Act {0}".
     public static final String TITLE = "World";
+    public static final String PART = "Part 1";
+    public static final String ACT = "Act 1";
+    // The hover label's second line: clientstrings r742 WorldPanelPinPopupMonsterLevel (the
+    // frame's "Monster level: 5" on The Submerged Passage) and r743 WorldPanelPinPopupTown.
+    public static final String MONSTER_LEVEL = "Monster level: {0}";
+    public static final String TOWN = "Town";
     public static final String NOT_BUILT = "(not built yet)";
+    // The map at 68 % of its atlas size: 614 x 388 (the frame's map 606 x 387).
     public static final double PICTURE_SCALE = 0.68;
+    // The pins at half their atlas size: the frame's rings are 24 px (48 in the atlas); the
+    // links' dashes and the label's waypoint icon go with them.
+    public static final double PIN_SCALE = 0.5;
+    // The player's figure: 12 x 19 px on the frame (WorldPanelPlayerIcon 26 x 45).
+    public static final double FIGURE_SCALE = 0.45;
+    // Its feet 3 px above the centre of the pin it stands on, as on the frame.
+    private static final int FIGURE_ABOVE = 3;
     private static final String ART = "poe/ui/world/WorldPanel";
     private static final String PINS = "areas/act1_pins.txt";
     // The map picture's atlas size (WorldPanelMapAct1).
@@ -45,57 +63,76 @@ public class WorldPanel extends QuestJournalPanel {
     private static final int MAP_PICTURE_HEIGHT = 571;
     private static final int MAP_WIDTH = scaled(MAP_PICTURE_WIDTH);
     private static final int MAP_HEIGHT = scaled(MAP_PICTURE_HEIGHT);
-    // The strip under the map (WorldPanelQuestListBackground, 946 x 131).
-    private static final int STRIP_WIDTH = scaled(946);
-    private static final int STRIP_HEIGHT = scaled(131);
-    // The strip's carved ends: the names start after the left one and stop before the right one.
-    private static final int STRIP_END = scaled(60);
-    // The quest frames (WorldPanelQuestFrame, WorldPanelOptionalQuestFrame, 104 x 107).
-    private static final int FRAME_WIDTH = scaled(104);
-    private static final int FRAME_HEIGHT = scaled(107);
-    private static final int WIDTH = 680;
-    private static final int GAP = 10;
-    private static final int MAP_X = (WIDTH - MAP_WIDTH) / 2;
-    private static final int MAP_Y = titleBarHeight(WIDTH) + GAP;
-    private static final int STRIP_X = (WIDTH - STRIP_WIDTH) / 2;
-    private static final int STRIP_Y = MAP_Y + MAP_HEIGHT + GAP;
-    // Two names show on the strip's dark field; more scroll.
-    private static final int LIST_LINES = 2;
-    private static final int LIST_Y = STRIP_Y + (STRIP_HEIGHT - UiList.heightFor(LIST_LINES)) / 2;
-    private static final int FRAME_Y = STRIP_Y + STRIP_HEIGHT + GAP;
-    private static final int TEXT_X = MAP_X + FRAME_WIDTH + GAP;
-    private static final int TEXT_LINES = 4;
-    private static final int HEIGHT = FRAME_Y + UiList.heightFor(TEXT_LINES) + 2 * GAP;
-    // Docked to the left edge; the bottom (825) stays above the life globe and its numbers.
+    // The frame's boxes: the window 662 px wide from the top left (as the stash window), the
+    // map's corner at (31, 168), the quest strip's at (37, 558), the text box at (30, 676) 610
+    // px wide (three lines of the kit's 28 px text; the frame's box is 147 px high).
+    public static final int WIDTH = 662;
     private static final int LEFT = 0;
-    private static final int TOP = 40;
-    private static final Layout LAYOUT = new Layout(STRIP_X + STRIP_END, LIST_Y, STRIP_WIDTH - 2 * STRIP_END,
-            LIST_LINES, false, TEXT_X, FRAME_Y, WIDTH - MAP_X - TEXT_X, TEXT_LINES);
+    private static final int TOP = 0;
+    private static final int MAP_X = 31;
+    private static final int MAP_Y = 168;
+    private static final int STRIP_X = 37;
+    private static final int STRIP_Y = 558;
+    private static final int TEXT_X = 30;
+    private static final int TEXT_Y = 676;
+    private static final int TEXT_WIDTH = 610;
+    // Three lines of the kit's text: 136 px against the frame's 147; a longer text scrolls.
+    private static final int TEXT_LINES = 3;
+    // Under the box the window goes on to the frame's bottom (856 px, its ornament ends near 848).
+    private static final int BOTTOM_GAP = 44;
+    private static final int HEIGHT = TEXT_Y + UiList.heightFor(TEXT_LINES) + BOTTOM_GAP;
+    // The list part of the layout is the strip's place (makeList puts the strip there).
+    private static final Layout LAYOUT = new Layout(STRIP_X, STRIP_Y, QuestStrip.WIDTH, 2, false, TEXT_X, TEXT_Y,
+            TEXT_WIDTH, TEXT_LINES);
+    // The text box: the quest's name, then its text, in the frame's colours.
+    public static final Color TEXT_NAME = new Color(222, 196, 154);
+    public static final Color TEXT_BODY = new Color(130, 99, 72);
+    // The title, as the stash's: the medallion over the bar's middle (piece column 432 on the
+    // bar), "World" in dark small capitals, its baseline on the bar's row 111.
+    private static final String MEDALLION = "poe/ui/world/IconWorldPanel";
+    private static final int MEDALLION_X = 432;
+    private static final int TITLE_BASELINE = 111;
+    // 24 px: the frame's 'WORLD' is 77 px wide (22 px, the stash's size, gave 68).
+    public static final int TITLE_SIZE = 24;
+    public static final Color TITLE_TEXT = new Color(20, 12, 6);
+    // The close button: 27 px, its corner 19 px from the window's right edge and 55 from its top.
+    private static final int CLOSE_SIZE = 27;
+    private static final int CLOSE_RIGHT = 19;
+    private static final int CLOSE_TOP = 55;
+    // CLOSE_SIZE over the button picture's width, read on first use (0: not yet).
+    private static double closeScale;
+    // The tabs: "Part 1" on the game's WorldPanelDifficultyTabLabel (166 x 41) at 111 x 26 from
+    // (165, 105), "Act 1" on the tab pieces (TabLabelLeft / Middle / Right) at 61 x 27 from
+    // (152, 139), both in the frame's brown, their names 12.5 px capitals (17 px Dialog).
+    public static final Rectangle PART_TAB = new Rectangle(165, 105, 111, 26);
+    public static final Rectangle ACT_TAB = new Rectangle(152, 139, 61, 27);
+    public static final Color TAB_TINT = new Color(150, 100, 60);
+    public static final Color TAB_TEXT = new Color(240, 210, 150);
+    private static final int TAB_TEXT_SIZE = 17;
     // The pins (48 x 48 in the atlas) and the player's figure (26 x 45).
-    private static final int PIN_SIZE = scaled(48);
+    private static final int PIN_SIZE = pinScaled(48);
     // A link starts and ends this share of a pin's size from the pins' centres: on the ring's
     // rim (the icons' outer pixels are see-through).
     private static final double LINK_GAP = 0.42;
     // A never-entered area's pin is drawn darker, as the game's unreached pins read as dark discs.
     private static final float REVEALED_DIM = 0.7f;
-    // The quest emblem inside the selected quest's frame (the world panel's quest marker,
-    // WorldPanelVisitedQuestLocationIcon 60 x 61), at the panel's 68 %.
-    private static final String QUEST_EMBLEM = "VisitedQuestLocationIcon";
-    // The figure stands on the top of the pin, overlapping it a little.
-    private static final int FIGURE_OVERLAP = 6;
     // A pin twin the atlas lacks is the normal icon 20 % brighter (the spec's rule).
     private static final float BRIGHTER = 1.2f;
     // The refusal line shows 2 s (120 updates at 60 per second).
     private static final int MESSAGE_UPDATES = 120;
     private static final int MESSAGE_GAP = 16;
-    // The hover label: like the item tooltips, a near-black box with a bronze rim.
+    // The hover label: like the item tooltips, a near-black box with a bronze rim; the area's
+    // name in the frame's light gold with the waypoint icon after it for a waypoint area
+    // (WorldPanelWaypointIcon 32 x 37, as the frame's popup), its second line in the frame's white.
     private static final int LABEL_PAD = 10;
+    private static final int ICON_GAP = 6;
     // Room between the mouse and the label: about a pin, so the label clears the hovered pin's
     // nearest neighbours.
     private static final int LABEL_FROM_MOUSE = 32;
     private static final Color LABEL_FILL = new Color(0, 0, 0, 225);
     private static final Color LABEL_RIM = new Color(132, 98, 52);
-    private static final Color LABEL_NAME = new Color(240, 226, 196);
+    public static final Color LABEL_NAME = new Color(240, 214, 160);
+    public static final Color LABEL_LINE = new Color(235, 235, 235);
 
     // What a pin shows, with the atlas pictures of its normal and highlighted icon (null:
     // the atlas has no highlighted twin, the normal one is brightened).
@@ -148,10 +185,9 @@ public class WorldPanel extends QuestJournalPanel {
     private static final Map<PinState, BufferedImage> pinIcons = new HashMap<>();
     private static final Map<PinState, BufferedImage> highlightedIcons = new HashMap<>();
     private static BufferedImage figure;
-    private static BufferedImage mainFrame;
-    private static BufferedImage optionalFrame;
-    private static BufferedImage emblem;
-    private static BufferedImage strip;
+    private static BufferedImage waypointIcon;
+    // The "Part 1" and "Act 1" tabs, drawn into one picture the size of the panel's tab rows.
+    private static BufferedImage tabs;
     // Per area id: the highlighted dashes of the links touching its pin.
     private static final Map<String, List<Overlay>> highlightedLinks = new HashMap<>();
     private static List<Pin> pins;
@@ -177,6 +213,10 @@ public class WorldPanel extends QuestJournalPanel {
 
     private static int scaled(int pictureSize) {
         return (int) Math.round(pictureSize * PICTURE_SCALE);
+    }
+
+    private static int pinScaled(int pictureSize) {
+        return (int) Math.round(pictureSize * PIN_SCALE);
     }
 
     @Override
@@ -317,10 +357,11 @@ public class WorldPanel extends QuestJournalPanel {
         return null;
     }
 
-    // The hover label's lines for a pin: its name and its level; a town's shows no level
-    // (its table row's level 13 is not shown in the game).
+    // The hover label's lines for a pin: its name, then "Monster level: N" (the area's level,
+    // T:worldareas AreaLevel) or, for the town, "Town" (its table level 13 is not shown).
     public static List<String> labelOf(AreaDefinition area) {
-        return area.isTown() ? List.of(area.getName()) : List.of(area.getName(), "Area level " + area.getLevel());
+        return List.of(area.getName(), area.isTown() ? TOWN
+                : MONSTER_LEVEL.replace("{0}", String.valueOf(area.getLevel())));
     }
 
     // The map picture's place on the screen.
@@ -328,21 +369,68 @@ public class WorldPanel extends QuestJournalPanel {
         return new Rectangle(left + MAP_X, top + MAP_Y, MAP_WIDTH, MAP_HEIGHT);
     }
 
+    // The window on the screen.
+    public Rectangle bounds() {
+        return new Rectangle(left, top, getWidth(), getHeight());
+    }
+
+    // The quest strip and the text box on the screen.
+    public QuestStrip getStrip() {
+        return getListControl() instanceof QuestStrip strip ? strip : null;
+    }
+
+    public Rectangle stripBounds() {
+        return new Rectangle(left + STRIP_X, top + STRIP_Y, QuestStrip.WIDTH, QuestStrip.HEIGHT);
+    }
+
+    public Rectangle textBounds() {
+        return new Rectangle(left + TEXT_X, top + TEXT_Y, TEXT_WIDTH, UiList.heightFor(TEXT_LINES));
+    }
+
+    // The player's figure on the screen now (null: the area has no pin).
+    public Rectangle figureBounds() {
+        for (PinView pin : getPins()) {
+            if (pin.areaId().equals(currentAreaId)) {
+                return new Rectangle(pin.x() - figure.getWidth() / 2, pin.y() - FIGURE_ABOVE - figure.getHeight(),
+                        figure.getWidth(), figure.getHeight());
+            }
+        }
+        return null;
+    }
+
+    // The quests as a strip of frames, a click on one choosing it.
+    @Override
+    protected UiControl makeList(List<QuestLog.Quest> quests, List<String> shownNames, int selected) {
+        List<Boolean> complete = new ArrayList<>();
+        for (QuestLog.Quest quest : quests) {
+            complete.add(quest.isComplete(getFlags()));
+        }
+        return new QuestStrip(this, STRIP_X, STRIP_Y, quests, complete, selected, this::choose);
+    }
+
+    // The box under the strip: the quest's name over its text, as the frame's.
+    @Override
+    protected List<String> textEntries(QuestLog.Quest quest, QuestLog.State state) {
+        List<String> entries = new ArrayList<>();
+        entries.add(quest.getName());
+        entries.addAll(super.textEntries(quest, state));
+        return entries;
+    }
+
+    @Override
+    protected void styleText(UiList shown) {
+        shown.setLineLook(0, TEXT_NAME, null, null);
+        for (int i = 1; i < shown.getLineCount(); i++) {
+            shown.setLineLook(i, TEXT_BODY, null, null);
+        }
+    }
+
     @Override
     protected void drawUnderControls(Canvas canvas, int mouseX, int mouseY) {
         int mapX = left + MAP_X;
         int mapY = top + MAP_Y;
+        canvas.drawImage(tabs, left, top);
         canvas.drawImage(map, mapX, mapY);
-        canvas.drawImage(strip, left + STRIP_X, top + STRIP_Y);
-        QuestLog.Quest selected = getSelected();
-        if (selected != null) {
-            // The quest marker inside the frame: the game puts the quest's own icon there,
-            // which is not in the UI atlas.
-            BufferedImage frame = selected.isOptional() ? optionalFrame : mainFrame;
-            canvas.drawImage(emblem, left + MAP_X + (frame.getWidth() - emblem.getWidth()) / 2,
-                    top + FRAME_Y + (frame.getHeight() - emblem.getHeight()) / 2);
-            canvas.drawImage(frame, left + MAP_X, top + FRAME_Y);
-        }
         Pin hovered = pinAt(mouseX, mouseY);
         if (hovered != null) {
             for (Overlay link : highlightedLinks.getOrDefault(hovered.area().getId(), List.of())) {
@@ -360,8 +448,40 @@ public class WorldPanel extends QuestJournalPanel {
         }
         if (current != null) {
             canvas.drawImage(figure, mapX + current.x() - figure.getWidth() / 2,
-                    mapY + current.y() - PIN_SIZE / 2 - figure.getHeight() + FIGURE_OVERLAP);
+                    mapY + current.y() - FIGURE_ABOVE - figure.getHeight());
         }
+    }
+
+    // The world medallion and "World" in dark small capitals on the bar's plate (into the
+    // window's picture, made once; constants only, as it runs while the panel is built).
+    @Override
+    protected void drawTitle(Canvas canvas, Graphics2D graphics, String title, double barScale) {
+        BufferedImage medallion = ImageLoader.load(MEDALLION + ".png");
+        UiPanel.countPicture();
+        canvas.drawImage(medallion, (int) Math.round(MEDALLION_X * barScale), 0,
+                (int) Math.round(medallion.getWidth() * barScale), (int) Math.round(medallion.getHeight() * barScale));
+        int width = GameFont.smallCapsWidth(canvas, title, TITLE_SIZE, true);
+        GameFont.drawSmallCaps(canvas, (int) Math.round(PLATE_MIDDLE_X * barScale) - width / 2,
+                (int) Math.round(TITLE_BASELINE * barScale), title, TITLE_SIZE, true, TITLE_TEXT, null);
+    }
+
+    // The close button where the frame has it (Window multiplies the offsets by the kit's scale).
+    @Override
+    protected int closeOffsetX() {
+        return (int) Math.round(CLOSE_RIGHT / KIT_SCALE);
+    }
+
+    @Override
+    protected int closeOffsetY() {
+        return (int) Math.round(CLOSE_TOP / KIT_SCALE);
+    }
+
+    @Override
+    protected double closeScale() {
+        if (closeScale == 0) {
+            closeScale = CLOSE_SIZE / (double) ImageLoader.load("poe/ui/common/ButtonCloseNormal.png").getWidth();
+        }
+        return closeScale;
     }
 
     @Override
@@ -381,12 +501,15 @@ public class WorldPanel extends QuestJournalPanel {
         }
     }
 
-    // The area's name and level in a tooltip box next to the mouse: above and to the right
-    // first, else the first other place round the mouse that hides no other pin.
+    // The area's name (with the waypoint icon after it for a waypoint area) and its monster
+    // level in a tooltip box next to the mouse: above and to the right first, else the first
+    // other place round the mouse that hides no other pin.
     private void drawLabel(Canvas canvas, List<String> lines, Pin hovered, int mouseX, int mouseY) {
+        boolean waypoint = hovered.area().hasWaypoint();
         int width = 0;
-        for (String line : lines) {
-            width = Math.max(width, canvas.getTextWidth(line));
+        for (int i = 0; i < lines.size(); i++) {
+            int icon = i == 0 && waypoint ? ICON_GAP + waypointIcon.getWidth() : 0;
+            width = Math.max(width, canvas.getTextWidth(lines.get(i)) + icon);
         }
         width += 2 * LABEL_PAD;
         int height = lines.size() * UiText.LINE_HEIGHT + 2 * LABEL_PAD;
@@ -398,7 +521,11 @@ public class WorldPanel extends QuestJournalPanel {
         canvas.drawRectangleOutline(x, y, width, height, 2, LABEL_RIM);
         for (int i = 0; i < lines.size(); i++) {
             UiText.drawShadowed(canvas, lines.get(i), x + LABEL_PAD, y + LABEL_PAD + UiText.baseline(i),
-                    i == 0 ? LABEL_NAME : UiText.TEXT);
+                    i == 0 ? LABEL_NAME : LABEL_LINE);
+        }
+        if (waypoint) {
+            canvas.drawImage(waypointIcon, x + LABEL_PAD + canvas.getTextWidth(lines.get(0)) + ICON_GAP,
+                    y + LABEL_PAD + (UiText.LINE_HEIGHT - waypointIcon.getHeight()) / 2);
         }
     }
 
@@ -436,7 +563,7 @@ public class WorldPanel extends QuestJournalPanel {
     // sums as drawDashes).
     public List<String> describeLinks() {
         List<String> links = new ArrayList<>();
-        int dashWidth = scaled(24);
+        int dashWidth = pinScaled(24);
         for (Pin pin : pins(graph)) {
             for (Pin to : pins(graph)) {
                 if (pin.area().getId().compareTo(to.area().getId()) >= 0
@@ -502,8 +629,8 @@ public class WorldPanel extends QuestJournalPanel {
         BufferedImage picture = ImageLoader.createCompatibleImage(MAP_WIDTH, MAP_HEIGHT, Transparency.TRANSLUCENT);
         Graphics2D graphics = UiPanel.prepare(picture);
         graphics.drawImage(load("MapAct1", MAP_WIDTH, MAP_HEIGHT), 0, 0, null);
-        BufferedImage dash = loadScaled("Connection");
-        BufferedImage brightDash = loadScaled("ConnectionHighlighted");
+        BufferedImage dash = loadScaled("Connection", PIN_SCALE);
+        BufferedImage brightDash = loadScaled("ConnectionHighlighted", PIN_SCALE);
         Map<String, Pin> byId = new HashMap<>();
         for (Pin pin : all) {
             byId.put(pin.area().getId(), pin);
@@ -523,17 +650,41 @@ public class WorldPanel extends QuestJournalPanel {
         }
         graphics.dispose();
         for (PinState state : PinState.values()) {
-            BufferedImage icon = loadScaled(state.picture);
+            BufferedImage icon = loadScaled(state.picture, PIN_SCALE);
             pinIcons.put(state, state == PinState.REVEALED ? lit(icon, REVEALED_DIM) : icon);
-            highlightedIcons.put(state, state.hasHighlightedTwin() ? loadScaled(state.highlighted) : lit(icon, BRIGHTER));
+            highlightedIcons.put(state, state.hasHighlightedTwin() ? loadScaled(state.highlighted, PIN_SCALE)
+                    : lit(icon, BRIGHTER));
         }
-        figure = loadScaled("PlayerIcon");
-        mainFrame = loadScaled("QuestFrame");
-        optionalFrame = loadScaled("OptionalQuestFrame");
-        emblem = loadScaled(QUEST_EMBLEM);
-        strip = load("QuestListBackground", STRIP_WIDTH, STRIP_HEIGHT);
+        figure = loadScaled("PlayerIcon", FIGURE_SCALE);
+        waypointIcon = loadScaled("WaypointIcon", PIN_SCALE);
+        tabs = drawTabs();
         map = picture;
         UiPanel.countPicture();
+    }
+
+    // "Part 1" on its tab piece and "Act 1" on the tab pieces, in a picture as wide as the
+    // panel and as tall as the tab rows' bottom, made once.
+    private static BufferedImage drawTabs() {
+        BufferedImage picture = ImageLoader.createCompatibleImage(WIDTH, ACT_TAB.y + ACT_TAB.height,
+                Transparency.TRANSLUCENT);
+        Graphics2D graphics = UiPanel.prepare(picture);
+        Canvas canvas = new Canvas(graphics);
+        BufferedImage part = VendorBuyPanel.tinted(ImageLoader.scaled(ImageLoader.load(ART + "DifficultyTabLabel.png"),
+                PART_TAB.width, PART_TAB.height), TAB_TINT);
+        canvas.drawImage(part, PART_TAB.x, PART_TAB.y);
+        UiPanel.drawRow(canvas, UiPanel.tabLabelPieces(ACT_TAB.height, TAB_TINT), ACT_TAB.x, ACT_TAB.y, ACT_TAB.width);
+        tabName(canvas, PART, PART_TAB);
+        tabName(canvas, ACT, ACT_TAB);
+        graphics.dispose();
+        UiPanel.countPicture();
+        return picture;
+    }
+
+    // A tab's name centred on it (Dialog's capitals are 0.72 of its size high).
+    private static void tabName(Canvas canvas, String name, Rectangle tab) {
+        int baseline = tab.y + (tab.height + (int) Math.round(TAB_TEXT_SIZE * 0.72)) / 2;
+        GameFont.draw(canvas, tab.x + (tab.width - GameFont.width(canvas, name, TAB_TEXT_SIZE, false)) / 2, baseline,
+                name, TAB_TEXT_SIZE, false, TAB_TEXT, UiText.SHADOW);
     }
 
     // The link's highlighted dashes in a picture just big enough for them.
@@ -581,11 +732,12 @@ public class WorldPanel extends QuestJournalPanel {
         return ImageLoader.scaled(ImageLoader.load(ART + piece + ".png"), width, height);
     }
 
-    // A piece at the panel's 68 %.
-    private static BufferedImage loadScaled(String piece) {
+    // A piece at a share of its atlas size.
+    private static BufferedImage loadScaled(String piece, double scale) {
         BufferedImage image = ImageLoader.load(ART + piece + ".png");
         UiPanel.countPicture();
-        return ImageLoader.scaled(image, scaled(image.getWidth()), scaled(image.getHeight()));
+        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * scale),
+                (int) Math.round(image.getHeight() * scale));
     }
 
     // The icon with its colours times a factor: 1.2 for a pin whose highlighted twin the atlas

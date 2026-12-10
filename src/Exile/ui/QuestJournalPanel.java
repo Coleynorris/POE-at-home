@@ -38,9 +38,11 @@ public class QuestJournalPanel extends UiPanel {
 
     private final QuestFlags flags;
     private final QuestLog log = QuestLog.get();
-    // The quests listed, line by line (the list's lines are these names, never wrapped).
+    // The quests listed, and their names as listed ("(Optional)" after an optional one's).
     private final List<QuestLog.Quest> listed = new ArrayList<>();
-    private UiList list;
+    private final List<String> names = new ArrayList<>();
+    // The list of names (the world panel: its strip of quest frames).
+    private UiControl list;
     private UiList text;
     // The flags' change count the content was made for (-1: never made).
     private int madeFor = -1;
@@ -91,32 +93,9 @@ public class QuestJournalPanel extends UiPanel {
         madeFor = flags.getChanges();
         listed.clear();
         listed.addAll(log.active(flags));
-        if (list != null) {
-            remove(list);
-        }
-        List<String> names = new ArrayList<>();
+        names.clear();
         for (QuestLog.Quest quest : listed) {
             names.add(quest.getName() + (quest.isOptional() ? " (Optional)" : ""));
-        }
-        if (names.isEmpty()) {
-            names.add(NO_QUESTS);
-        }
-        // The scrollbar only once more quests are listed than lines show.
-        list = add(new UiList(this, layout.listX(), layout.listY(), layout.listWidth(), layout.listLines(), names,
-                layout.listInset(), true));
-        if (listed.isEmpty()) {
-            list.setLineLook(0, EMPTY, null, null);
-        } else {
-            for (int i = 0; i < listed.size(); i++) {
-                QuestLog.Quest quest = listed.get(i);
-                list.setLineLook(i, Color.WHITE, quest.isComplete(flags) ? COMPLETE : null, UiText.GOLD);
-            }
-            list.onSelect(line -> {
-                if (line < listed.size()) {
-                    selectedId = listed.get(line).getId();
-                    showText();
-                }
-            });
         }
         // The quest selected before stays selected while it is listed; else the first one.
         int keep = 0;
@@ -126,8 +105,42 @@ public class QuestJournalPanel extends UiPanel {
             }
         }
         selectedId = listed.isEmpty() ? null : listed.get(keep).getId();
-        list.select(listed.isEmpty() ? -1 : keep);
+        if (list != null) {
+            remove(list);
+        }
+        list = add(makeList(List.copyOf(listed), List.copyOf(names), listed.isEmpty() ? -1 : keep));
         showText();
+    }
+
+    // The control listing the quests, the selected one marked, a click choosing one (choose):
+    // here a list of the names in white, a gold "Quest Complete" after a completed quest's, or
+    // "No active quests". The world panel shows its strip of quest frames instead.
+    protected UiControl makeList(List<QuestLog.Quest> quests, List<String> shownNames, int selected) {
+        // The scrollbar only once more quests are listed than lines show.
+        UiList made = new UiList(this, layout.listX(), layout.listY(), layout.listWidth(), layout.listLines(),
+                quests.isEmpty() ? List.of(NO_QUESTS) : shownNames, layout.listInset(), true);
+        if (quests.isEmpty()) {
+            made.setLineLook(0, EMPTY, null, null);
+        } else {
+            for (int i = 0; i < quests.size(); i++) {
+                made.setLineLook(i, Color.WHITE, quests.get(i).isComplete(flags) ? COMPLETE : null, UiText.GOLD);
+            }
+            made.onSelect(this::choose);
+        }
+        made.select(selected);
+        return made;
+    }
+
+    // The quest at that place of the list chosen: its text shows under the list.
+    protected void choose(int index) {
+        if (index >= 0 && index < listed.size()) {
+            selectedId = listed.get(index).getId();
+            showText();
+        }
+    }
+
+    protected QuestFlags getFlags() {
+        return flags;
     }
 
     // The selected quest's current state text in the inset under the list. With no quest
@@ -137,13 +150,23 @@ public class QuestJournalPanel extends UiPanel {
             remove(text);
             text = null;
         }
+        QuestLog.Quest quest = getSelected();
         QuestLog.State state = selectedState();
         if (state == null) {
             return;
         }
-        List<String> paragraphs = new ArrayList<>(List.of(state.text().split("\n")));
         text = add(new UiList(this, layout.textX(), layout.textY(), layout.textWidth(), layout.textLines(),
-                paragraphs, true, true));
+                textEntries(quest, state), true, true));
+        styleText(text);
+    }
+
+    // What the text inset shows: the state's text, paragraph by paragraph.
+    protected List<String> textEntries(QuestLog.Quest quest, QuestLog.State state) {
+        return new ArrayList<>(List.of(state.text().split("\n")));
+    }
+
+    // The text's colours (the kit's text colour here).
+    protected void styleText(UiList shown) {
     }
 
     // The selected quest, or null.
@@ -162,9 +185,12 @@ public class QuestJournalPanel extends UiPanel {
         return quest == null ? null : quest.currentState(flags);
     }
 
-    // The lines listed now (names, or "No active quests"), for the notes.
+    // The quests listed now (names, or "No active quests"), for the notes.
     public List<String> getListLines() {
-        return list == null ? List.of() : list.getLines();
+        if (list == null) {
+            return List.of();
+        }
+        return names.isEmpty() ? List.of(NO_QUESTS) : List.copyOf(names);
     }
 
     // The text lines shown under the list, as wrapped.
@@ -172,7 +198,13 @@ public class QuestJournalPanel extends UiPanel {
         return text == null ? List.of() : text.getLines();
     }
 
+    // The list of names (null on the world panel, whose quests are a strip of frames).
     public UiList getList() {
+        return list instanceof UiList shown ? shown : null;
+    }
+
+    // The control listing the quests now.
+    protected UiControl getListControl() {
         return list;
     }
 

@@ -1,38 +1,28 @@
 # Where each Act 1 area's pin sits on the world panel's map (WorldPanelMapAct1, 903 x 571 pixels).
 # id;x;y   (the pin's centre, in pixels of that picture)
-# The game's own pin positions are not in the dumped tables: these are placed by eye on the
-# picture (unverified), each on the place or region that carries its area's name. Two connected
-# pins are at least 85 pixels apart, so every link has room for its dashes.
-# The beach south-west of the lighthouse.
-1_1_1;232;520
-# The lighthouse tower above "Lioneye's Watch".
-1_1_town;272;400
-# The shore north of the tower, by the river mouths.
-1_1_2;305;290
-# The round island marked "Tidal Is.".
-1_1_2a;322;378
-# The flats where the rivers meet the bay.
-1_1_3;395;245
-# The dark lake inland.
-1_1_3a;257;237
-# Up the river valley from the flats.
-1_1_4_1;400;150
-# The point of land over the bay, east of the passage.
+# The game's own pin positions are not in the dumped tables. Spec 121 read them on the real
+# panel at 1080p (YouTube LkXlaR_YS_M at 1:15, still 0-300-15/f006: the map's corner at (31, 168),
+# drawn at 0.68): each ring's centre on a 4x crop, +-1 px, then (x - 31) / 0.68, (y - 168) / 0.68.
+# Which ring is which area follows the links and the waypoint glow (a dark ring has no waypoint).
+# Read on the frame:
+1_1_1;242;483
+1_1_town;261;404
+1_1_2;283;346
+1_1_2a;322;374
+1_1_3;311;301
+1_1_3a;281;231
+1_1_4_1;368;245
+1_1_5;412;209
+1_1_6;322;161
+1_1_7_1;302;69
+1_1_8;382;69
+1_1_9;476;159
+1_1_9a;467;109
+1_1_11_1;621;118
+# Not on the frame (unverified, placed by eye): the Upper Prison has no ring of its own there
+# (the frame's link goes straight from the Lower Prison to Prisoner's Gate), so it sits half way
+# between them; the Flooded Depths and the Cavern of Anger are hidden under the frame's popup or
+# not reached, and keep their places from spec 042, off the bay and in Siren Song Cove.
+1_1_7_2;342;69
 1_1_4_0;470;215
-# The ridges between the valley and Silenus Bluffs.
-1_1_5;300;140
-# Silenus Bluffs, west side, climbing to the prison.
-1_1_6;205;105
-# Under Axiom Prison, on its west side.
-1_1_7_1;250;30
-# Axiom Prison.
-1_1_7_2;345;40
-# East of the prison, towards the forest of Act 2.
-1_1_8;440;55
-# The Coves.
-1_1_9;540;130
-# The islands of The Coves.
-1_1_9a;560;225
-# Siren Song Cove.
-1_1_11_1;640;140
 1_1_11_2;720;195

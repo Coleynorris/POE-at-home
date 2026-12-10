@@ -140,3 +140,31 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The menu frame uses the LoadingScreenBorder pieces as the closest look; the real piece is unknown.
 - [ ] differs from the game (claude-look): The stash backing's gold inset rim is visible around the tab row.
 - [ ] differs from the game (claude-look): The font is Dialog instead of Fontin.
+
+## 121-world-panel-vs-real-game (2026-12-10)
+- [ ] fix (claude-code): The quest text still uses the kit's 28 px size on 3 lines (the frame has 24 / 19 px); a second text size in UiList would remove the scrollbar for 3-line quest texts.
+- [ ] fix (claude-code): The Upper Prison, Flooded Depths and Cavern of Anger pins still sit at by-eye places (UNVERIFIED); re-read them when a frame shows them.
+- [ ] differs from the game (claude-code): Only the Part 1 and Act 1 tabs are drawn; the other parts and acts, the map's legend and filter buttons and the red bar under the strip are left out.
+- [ ] differs from the game (claude-code): The hover popup has no area picture, flavour line or pointer; its box stays the project's tooltip box.
+- [ ] differs from the game (claude-code): The Upper Prison pin has no ring on the real frame; ours keeps one at a by-eye place.
+- [ ] differs from the game (claude-code): The quest strip order is the journal's order, not the frame's scrolled order.
+- [ ] differs from the game (claude-code): Quest text is 28 px Dialog on 3 lines with a scrollbar, not the frame's 24 / 19 px Fontin.
+- [ ] fix (claude-data): Check the Upper Prison, Flooded Depths and Cavern of Anger pin positions on a frame that shows them (still marked UNVERIFIED in act1_pins.txt).
+- [ ] fix (claude-data): Show the real popup's picture and flavour line when a popup frame can be measured.
+- [ ] differs from the game (claude-data): The text box's quest text is 28 px, not the game's 19-24 px. The box is now 136 px against the game's 147 (-7.5 %), with a scrollbar for a longer text.
+- [ ] differs from the game (claude-data): The hover label has no area picture, flavour line or pointer.
+- [ ] differs from the game (claude-data): The Part 2, Epilogue and Act 2-5 tabs, the map legend and filter buttons, and the red bar under the strip are left out.
+- [ ] differs from the game (claude-data): The Upper Prison, Flooded Depths and Cavern of Anger pins are placed by eye.
+- [ ] differs from the game (claude-data): The strip lists quests in the journal's order, while the frame's strip is scrolled to a later position.
+- [ ] differs from the game (claude-data): The tab rows sit on the stash's backing instead of the game's teal band.
+- [ ] fix (claude-look): Add a second, smaller text size to UiList (about 24 px name and 19 px body) so the quest text shows two whole lines in the box like the real panel. Ours now shows three lines of 28 px and the body is cut mid-sentence ('Talk to Tarkleigh for a') behind a scrollbar.
+- [ ] fix (claude-look): Draw the dark teal band behind the Part/Act tab rows if a piece for it can be found. Ours shows plain black behind the two tabs.
+- [ ] fix (claude-look): Show the other tabs (Part 2, Epilogue, Act 2-5), at least greyed out, so the tab row looks like the real panel.
+- [ ] fix (claude-look): Check whether revealed but unvisited pins use the '?' icon or the plain dark ring in the real game. The real frame shows plain rings where ours shows '?'.
+- [ ] differs from the game (claude-look): Text is 28 px, so the quest text box shows three lines with a scrollbar and the body is cut, where the real box shows a name and two full lines at 19 px.
+- [ ] differs from the game (claude-look): Only the Part 1 and Act 1 tabs exist, and they sit on black instead of the teal band.
+- [ ] differs from the game (claude-look): The hover popup has no area picture, no flavour line and no pointer.
+- [ ] differs from the game (claude-look): The real map's info and filter buttons are missing, and so is the red bar under the strip.
+- [ ] differs from the game (claude-look): The strip shows only the quest frames that exist, and the real one shows seven.
+- [ ] differs from the game (claude-look): Revealed pins show a '?' icon where the real frame shows plain dark rings (not confirmed for unvisited areas).
+- [ ] differs from the game (claude-look): The Upper Prison, Flooded Depths and Cavern of Anger pins are placed by eye (UNVERIFIED).

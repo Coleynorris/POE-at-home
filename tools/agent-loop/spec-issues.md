@@ -46,3 +46,10 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC1/AC2 'measured +-3 px by eye' with hard-coded real boxes in the scenario cannot be re-checked automatically; the spec could ask for the crops to be kept next to the notes.
 - claude-data: AC2 asks for the menu height within 8 % of the frame's and the buttons' places by label. This cannot be met while the project has no shop and no log-in screen. The spec should say to compare buttons by place only, or to expect the 4-button menu.
 - claude-look: AC2's height and position limits cannot hold when the project has fewer buttons than the real menu; the spec should say that the height is judged per button, or list it under Allowed differences.
+
+## 121-world-panel-vs-real-game (2026-12-10)
+- claude-code: AC1 asks every element within 10 px / 8 % while Allowed differences accept Dialog text widths; the text box and title letters are text-dependent and the spec does not say how to measure them.
+- claude-data: AC1's 'first quest line' does not apply to the real strip, which shows quest frames and no names. The implementer compared the text box's heading instead.
+- claude-data: AC3 asks for a 'Quest Complete' suffix, but the real strip shows none.
+- claude-look: AC1 lets a gap stay when it is listed 'not fixable', so a text-size gap can pass although it was a choice (the kit's 28 px text). The spec should say whether the project's text-size rule beats the real game's size.
+- claude-look: The title letters' box depends on a darkness threshold that picks up the plate's grain; the spec should say how to measure it. The new first-unbroken-run measure works but is the implementer's choice.
