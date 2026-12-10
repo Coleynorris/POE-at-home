@@ -341,9 +341,10 @@ public final class Spec117VendorSellWindowLook {
             Rectangle grid = vendor.gridBounds();
             int fieldLeft = vendor.getLeft() + scaled(constant("FIELD_LEFT"));
             int fieldRight = vendor.getLeft() + scaled(constant("FIELD_RIGHT"));
-            int fieldTop = vendor.getTop() + scaled(constant("UPPER_TOP"));
-            int fieldBottom = vendor.getTop() + scaled(constant("UPPER_BOTTOM"));
-            int plaqueBottom = vendor.getTop() + scaled(constant("UPPER_PLAQUE_BOTTOM"));
+            // The player's grid lies in the lower field since spec 118.
+            int fieldTop = vendor.getTop() + scaled(constant("LOWER_TOP"));
+            int fieldBottom = vendor.getTop() + scaled(constant("LOWER_BOTTOM"));
+            int plaqueBottom = vendor.getTop() + scaled(constant("LOWER_PLAQUE_BOTTOM"));
             Rectangle top = new Rectangle(grid.x, grid.y - (int) Math.round(14 * s), (int) Math.round(936 * s),
                     (int) Math.round(15 * s));
             Rectangle left = new Rectangle(grid.x - (int) Math.round(16 * s), top.y, (int) Math.round(17 * s),
@@ -354,7 +355,7 @@ public final class Spec117VendorSellWindowLook {
                     + String.format(Locale.ROOT, "%.4f", s) + ", the cells are the bag's) and placed as InventoryPanel "
                     + "places them, flush with the cells, they would take: top " + box(top) + ", bottom " + box(bottom)
                     + ", left " + box(left) + ", right " + box(right));
-            note("AC4 why not: the grid fills the upper field (field x " + fieldLeft + "-" + fieldRight + ", y " + fieldTop
+            note("AC4 why not: the grid fills the lower field (field x " + fieldLeft + "-" + fieldRight + ", y " + fieldTop
                     + "-" + fieldBottom + "; grid " + box(grid) + "): the top piece would reach " + (fieldTop - top.y)
                     + " px above the field, over the plaque strip (its slot ends at y " + plaqueBottom + "), the bottom one "
                     + (bottom.y + bottom.height - fieldBottom) + " px below it, the sides " + (fieldLeft - left.x) + " and "
@@ -370,14 +371,14 @@ public final class Spec117VendorSellWindowLook {
 
         private Rectangle cell(int column, int row) {
             java.awt.Point centre = vendor.cellCentre(column, row);
-            int size = (int) Math.round(InventoryPanel.cellSize());
+            int size = (int) Math.round(VendorSellPanel.cellSize());
             return new Rectangle(centre.x - size / 2, centre.y - size / 2, size, size);
         }
 
         // AC5: the Sell grid's cell against the real vendor's.
         private void writeCell() {
             Rectangle grid = vendor.gridBounds();
-            double cell = InventoryPanel.cellSize();
+            double cell = VendorSellPanel.cellSize();
             note(String.format(Locale.ROOT, "AC5 Sell grid cell: ours %.2f px (grid %d x %d px for %d x %d cells), real "
                             + "vendor %.1f px (spec 116 reference F4) -> %+.2f px (within 1 = %b)", cell, grid.width,
                     grid.height, VendorSellPanel.COLUMNS, VendorSellPanel.ROWS, QaVendor.CELL, cell - QaVendor.CELL,

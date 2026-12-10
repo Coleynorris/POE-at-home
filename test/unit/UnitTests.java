@@ -45,6 +45,7 @@ public final class UnitTests {
         run("CharacterSave", UnitTests::characterSave);
         run("BossKill", UnitTests::bossKill);
         run("VendorStock", UnitTests::vendorStock);
+        run("VendorSell", UnitTests::vendorSell);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -116,6 +117,18 @@ public final class UnitTests {
             }
         }
         check("24 items fit in 12 x 11 for levels 1-12, 20 seeds each" + missing, allFit);
+    }
+
+    // ---- VendorSell: the plaques' words (spec 118) and the barter rule (spec 041) ----
+    private static void vendorSell() {
+        equal("the upper plaque names the vendor", "Nessa's Offer", Exile.ui.VendorSellPanel.plaqueFor("Nessa"));
+        equal("a vendor with no name gives Vendor's Offer", "Vendor's Offer", Exile.ui.VendorSellPanel.plaqueFor(""));
+        equal("the lower plaque is the player's", "Your Offer", Exile.ui.VendorSellPanel.YOUR_OFFER);
+        java.util.Map<ItemBase, Integer> two = Exile.ui.VendorSellPanel.offerFor(
+                List.of(new Item(ItemBase.RUSTED_SWORD), new Item(ItemBase.IRON_HAT)));
+        equal("two normal items give 2 Scroll Fragments",
+                "{Scroll Fragment: 2, Transmutation Shard: 0, Alteration Shard: 0}", Exile.ui.VendorSellPanel.describe(two));
+        check("nothing offered gives an empty offer", Exile.ui.VendorSellPanel.offerFor(List.of()).isEmpty());
     }
 
     // ---- Damage ----
@@ -341,6 +354,10 @@ public final class UnitTests {
 
     private static void equal(String what, long expected, long actual) {
         check(what + " (expected " + expected + ", got " + actual + ")", expected == actual);
+    }
+
+    private static void equal(String what, String expected, String actual) {
+        check(what + " (expected " + expected + ", got " + actual + ")", expected.equals(actual));
     }
 
     private static void near(String what, double expected, double actual) {

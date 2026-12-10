@@ -20,9 +20,11 @@ import java.util.function.Consumer;
 // A vendor's sell window (TODO D07), opened by the "Sell Items" row of Nessa's, Tarkleigh's or
 // Bestel's list: the game's VendorSell picture docked to the left edge, the inventory open on
 // the right. "Sell" on the VendorHeaderGeneric plaque sits over its top bar, as in the real
-// window (YouTube CmH2xLSFf9w at 0:30, spec 117: no tabs, no vendor's name); the upper part is a
-// 12 x 5 grid of bag-sized cells where the player puts the items to sell; the lower part shows
-// what the vendor gives for them, recomputed on every change; "Accept" makes the trade.
+// window (YouTube CmH2xLSFf9w at 0:30, spec 117: no tabs, no vendor's name). As in the real
+// window (same video at 1:10, spec 118) both fields are 12 x 5 grids of bag-sized cells: the
+// upper one, "<Vendor>'s Offer", shows what the vendor gives, one stack per cell, recomputed on
+// every change; the lower one, "Your Offer", is where the player puts the items to sell (a hint
+// says so while it is empty). "Accept" makes the trade, "Cancel" gives the items back.
 // Items move as in the bag: a click puts the item on the cursor down on the grid (it keeps its
 // size; one item in the way is swapped onto the cursor), a click on an offered item picks it up,
 // Ctrl + click sends an item from the bag to the grid or back. Only weapons, armour and
@@ -67,6 +69,10 @@ public class VendorSellPanel extends UiPanel {
     // centred on them.
     private static final int FRAME_LEFT = 12;
     private static final int FRAME_RIGHT = 1034;
+    // The right plate (Cancel's) is the left one's mirror across the frame (a scan of
+    // VendorSell.png finds it within 2 atlas px, spec 118 AC6).
+    private static final int RIGHT_PLATE_LEFT = FRAME_LEFT + FRAME_RIGHT - PLATE_RIGHT;
+    private static final int RIGHT_PLATE_RIGHT = FRAME_LEFT + FRAME_RIGHT - PLATE_LEFT;
     // The close button's middle on the bar's right ornament (column 1008, row 44), where the
     // real Purchase window, whose bar is the same, has it (tarkleigh_shop.png, spec 116).
     private static final int CLOSE_X = 1008;
@@ -74,17 +80,32 @@ public class VendorSellPanel extends UiPanel {
     public static final int COLUMNS = Inventory.COLUMNS;
     public static final int ROWS = Inventory.ROWS;
     private static final int OFFER_PAD = 12;
-    private static final int PLAQUE_TEXT_SIZE = 22;
+    // Text sizes in bold Dialog (Fontin's stand-in) whose capitals are about as high as the real
+    // window's (YouTube CmH2xLSFf9w at 1:10, still f008.png, spec 118: plaque and button
+    // capitals 10 to 11 px, the hint's 13 px; qa_vendor_sell_offers logs the heights and widths).
+    private static final int PLAQUE_TEXT_SIZE = 15;
+    private static final int BUTTON_TEXT_SIZE = 15;
+    private static final int HINT_SIZE = 18;
     private static final int COUNT_SIZE = 22;
     // The header's word on the real window (YouTube CmH2xLSFf9w at 0:30, and tlYXcrKsvSQ at 0:28).
     public static final String TITLE = "Sell";
+    // The empty lower grid's line on the real window (same video at 1:10).
+    public static final String HINT = "Place your items here to offer them to the vendor";
+    public static final String YOUR_OFFER = "Your Offer";
 
-    private static final Color PLAQUE_TEXT = new Color(176, 150, 104);
+    // Letter colours read on the real window (still f008.png, the mean of the brightest 5 % of
+    // each word's letter pixels, logged by qa_vendor_sell_offers): "Nessa's Offer", "Your Offer"
+    // (a dim gold, nearly equal), the hint, "ACCEPT" while it can't be used, "CANCEL" (used for
+    // Accept too when it can be used: no real frame shows an enabled Accept).
+    private static final Color VENDOR_PLAQUE_TEXT = new Color(115, 90, 59);
+    private static final Color PLAYER_PLAQUE_TEXT = new Color(119, 90, 57);
+    private static final Color HINT_TEXT = new Color(255, 255, 255);
+    private static final Color BUTTON_DISABLED_TEXT = new Color(217, 209, 207);
+    private static final Color BUTTON_TEXT = new Color(242, 195, 159);
     private static final Color NO_ROOM = new Color(230, 60, 50);
     private static final Color CAN_PLACE = new Color(60, 200, 80, 70);
     private static final Color CANNOT_PLACE = new Color(220, 50, 40, 80);
     private static final Color HOVER = new Color(255, 255, 255, 30);
-    private static final Color CELL_LINE = new Color(40, 36, 30);
     // The bag's backing of a normal item (InventoryPanel NORMAL_BACK).
     private static final Color OFFER_BACK = new Color(26, 26, 32);
     private static final Color COUNT_SHADOW = new Color(0, 0, 0, 220);
@@ -103,11 +124,18 @@ public class VendorSellPanel extends UiPanel {
     // The items put up for sale (a grid of the bag's size and rules).
     private final Inventory offered = new Inventory();
     private final UiButton acceptButton;
+    private final UiButton cancelButton;
     private final CloseCross closeCross;
     private Npc vendor;
     private String vendorName = "";
-    // The offer for the items on the grid now (only the payments above 0), kept up to date.
+    // The upper plaque's words ("Nessa's Offer"), set when the window opens.
+    private String vendorPlaque = "";
+    // The offer for the items on the grid now (only the payments above 0), kept up to date,
+    // and the same as the stacks the upper grid shows, one per cell.
     private Map<ItemBase, Integer> offer = new LinkedHashMap<>();
+    private List<Item> offerStacks = new ArrayList<>();
+    // The hint's width, measured once.
+    private int hintWidth = -1;
     // The last Accept was refused for want of room: the red line shows until the grid changes.
     private boolean noRoom;
     // Ctrl held: a click moves an item straight between the bag and the grid.
@@ -123,8 +151,13 @@ public class VendorSellPanel extends UiPanel {
         this.overflow = overflow;
         int plateWidth = scaled(PLATE_RIGHT) - scaled(PLATE_LEFT);
         int buttonTop = (scaled(PLATE_TOP) + scaled(PLATE_BOTTOM) - UiButton.buttonHeight()) / 2;
-        acceptButton = add(new UiButton(this, scaled(PLATE_LEFT), buttonTop, plateWidth, "Accept", this::accept));
+        UiButton.Letters letters = new UiButton.Letters(BUTTON_TEXT_SIZE, BUTTON_TEXT, BUTTON_DISABLED_TEXT);
+        acceptButton = add(new UiButton(this, scaled(PLATE_LEFT), buttonTop, plateWidth, "Accept", this::accept,
+                letters));
         acceptButton.setEnabled(false);
+        cancelButton = add(new UiButton(this, scaled(RIGHT_PLATE_LEFT), buttonTop,
+                scaled(RIGHT_PLATE_RIGHT) - scaled(RIGHT_PLATE_LEFT), "Cancel", this::cancel, letters));
+        cancelButton.setEnabled(false);
         BufferedImage[] cross = closeCrossLooks();
         int crossSize = scaled(cross[0].getWidth());
         closeCross = add(new CloseCross(this, scaled(CLOSE_X) - crossSize / 2, scaled(CLOSE_Y) - crossSize / 2,
@@ -140,6 +173,7 @@ public class VendorSellPanel extends UiPanel {
     public void open(Npc talker) {
         vendor = talker;
         vendorName = talker == null ? "" : talker.getName();
+        vendorPlaque = plaqueFor(vendorName);
         noRoom = false;
         refreshOffer();
         if (!isOpen()) {
@@ -154,6 +188,17 @@ public class VendorSellPanel extends UiPanel {
         if (!isOpen()) {
             return;
         }
+        int returned = giveBack();
+        refreshOffer();
+        noRoom = false;
+        super.close();
+        inventoryPanel.close();
+        System.out.println("Vendor " + vendorName + ": sell window closed, " + returned + " offered items back in the bag");
+        vendor = null;
+    }
+
+    // Every offered item back to the bag (or to overflow when the bag is full); how many.
+    private int giveBack() {
         int returned = 0;
         for (Inventory.Placed placed : new ArrayList<>(offered.getItems())) {
             offered.remove(placed.item());
@@ -162,12 +207,36 @@ public class VendorSellPanel extends UiPanel {
             }
             returned++;
         }
-        refreshOffer();
-        noRoom = false;
-        super.close();
-        inventoryPanel.close();
-        System.out.println("Vendor " + vendorName + ": sell window closed, " + returned + " offered items back in the bag");
-        vendor = null;
+        return returned;
+    }
+
+    // "Cancel": the offered items go back to the bag, the window stays open (whether the real
+    // one also closes is unverified, spec 118). True if there was anything to give back.
+    public boolean cancel() {
+        if (offered.getItems().isEmpty()) {
+            return false;
+        }
+        int returned = giveBack();
+        changed("cancelled, " + returned + " offered items back in the bag");
+        return true;
+    }
+
+    // The upper plaque's words for a vendor: "Nessa's Offer" ("Vendor's Offer" without a name).
+    public static String plaqueFor(String name) {
+        return (name == null || name.isEmpty() ? "Vendor" : name) + "'s Offer";
+    }
+
+    public String getVendorPlaque() {
+        return vendorPlaque;
+    }
+
+    public UiButton getCancelButton() {
+        return cancelButton;
+    }
+
+    // The hint shows while the window is open and nothing is offered.
+    public boolean isHintShown() {
+        return isOpen() && offered.getItems().isEmpty();
     }
 
     public Npc getVendor() {
@@ -258,7 +327,14 @@ public class VendorSellPanel extends UiPanel {
             items.add(placed.item());
         }
         offer = offerFor(items);
+        offerStacks = payments(offer);
         acceptButton.setEnabled(!offer.isEmpty());
+        cancelButton.setEnabled(!offered.getItems().isEmpty());
+    }
+
+    // The stacks the upper grid shows, in order from its cell (0,0) (one per cell).
+    public List<Item> getOfferStacks() {
+        return offerStacks;
     }
 
     // A new left press. Ctrl + click on a bag item (the inventory beside) sends it to the grid;
@@ -455,15 +531,36 @@ public class VendorSellPanel extends UiPanel {
         return new Point((cellX(column) + cellX(column + 1)) / 2, (cellY(row) + cellY(row + 1)) / 2);
     }
 
-    // The grid on the screen.
+    // The player's grid on the screen (in the lower field).
     public Rectangle gridBounds() {
         return new Rectangle(cellX(0), cellY(0), cellX(COLUMNS) - cellX(0), cellY(ROWS) - cellY(0));
     }
 
-    // The offer's area on the screen (the lower field).
+    // The vendor's grid on the screen (in the upper field).
+    public Rectangle vendorGridBounds() {
+        return new Rectangle(cellX(0), vendorCellY(0), cellX(COLUMNS) - cellX(0), vendorCellY(ROWS) - vendorCellY(0));
+    }
+
+    // One cell of the vendor's grid on the screen, counted from (0,0) along the rows: where the
+    // offer's stack of that index lies.
+    public Rectangle offerCellBounds(int index) {
+        int column = index % COLUMNS;
+        int row = index / COLUMNS;
+        return new Rectangle(cellX(column), vendorCellY(row), cellX(column + 1) - cellX(column),
+                vendorCellY(row + 1) - vendorCellY(row));
+    }
+
+    // The offer's area on the screen (the upper field).
     public Rectangle offerBounds() {
-        return new Rectangle(left + scaled(FIELD_LEFT), top + scaled(LOWER_TOP), scaled(FIELD_RIGHT) - scaled(FIELD_LEFT),
-                scaled(LOWER_BOTTOM) - scaled(LOWER_TOP));
+        return fieldBounds(true);
+    }
+
+    // The upper or the lower near-black field on the screen.
+    public Rectangle fieldBounds(boolean upper) {
+        int fieldTop = upper ? UPPER_TOP : LOWER_TOP;
+        int fieldBottom = upper ? UPPER_BOTTOM : LOWER_BOTTOM;
+        return new Rectangle(left + scaled(FIELD_LEFT), top + scaled(fieldTop), scaled(FIELD_RIGHT) - scaled(FIELD_LEFT),
+                scaled(fieldBottom) - scaled(fieldTop));
     }
 
     public Point closeCrossCentre() {
@@ -497,7 +594,7 @@ public class VendorSellPanel extends UiPanel {
         return (scaled(FRAME_LEFT) + scaled(FRAME_RIGHT)) / 2;
     }
 
-    // The plaque over the upper ("Items to Sell") or the lower ("Vendor's Offer") field.
+    // The plaque slot over the upper ("<Vendor>'s Offer") or the lower ("Your Offer") field.
     public Rectangle plaqueBounds(boolean upper) {
         int plaqueTop = upper ? UPPER_PLAQUE_TOP : LOWER_PLAQUE_TOP;
         int plaqueBottom = upper ? UPPER_PLAQUE_BOTTOM : LOWER_PLAQUE_BOTTOM;
@@ -523,11 +620,14 @@ public class VendorSellPanel extends UiPanel {
         drawOffer(canvas);
     }
 
-    // The plaques' words and the red line of a refused trade (the header is in the picture).
+    // The plaques' words, the hint on an empty grid and the red line of a refused trade (the
+    // header is in the picture).
     private void drawTexts(Canvas canvas) {
-        canvas.setFontSize(PLAQUE_TEXT_SIZE);
-        drawOnPlaque(canvas, "Items to Sell", UPPER_PLAQUE_TOP, UPPER_PLAQUE_BOTTOM);
-        drawOnPlaque(canvas, "Vendor's Offer", LOWER_PLAQUE_TOP, LOWER_PLAQUE_BOTTOM);
+        drawOnPlaque(canvas, vendorPlaque, UPPER_PLAQUE_TOP, UPPER_PLAQUE_BOTTOM, VENDOR_PLAQUE_TEXT);
+        drawOnPlaque(canvas, YOUR_OFFER, LOWER_PLAQUE_TOP, LOWER_PLAQUE_BOTTOM, PLAYER_PLAQUE_TEXT);
+        if (offered.getItems().isEmpty()) {
+            drawHint(canvas);
+        }
         if (noRoom) {
             canvas.setFontSize(UiText.TEXT_SIZE);
             Rectangle area = offerBounds();
@@ -537,27 +637,56 @@ public class VendorSellPanel extends UiPanel {
         }
     }
 
-    private void drawOnPlaque(Canvas canvas, String text, int plaqueTop, int plaqueBottom) {
-        int width = canvas.getTextWidth(text);
+    // A plaque's words in small capitals, centred on its slot: the capitals' middle on the
+    // slot's middle.
+    private void drawOnPlaque(Canvas canvas, String text, int plaqueTop, int plaqueBottom, Color colour) {
+        int width = GameFont.smallCapsWidth(canvas, text, PLAQUE_TEXT_SIZE, true);
         int middle = left + (scaled(PLAQUE_LEFT) + scaled(PLAQUE_RIGHT)) / 2;
-        int baseline = top + (scaled(plaqueTop) + scaled(plaqueBottom)) / 2 + PLAQUE_TEXT_SIZE / 2 - 3;
-        UiText.drawShadowed(canvas, text, middle - width / 2, baseline, PLAQUE_TEXT);
+        int baseline = top + (scaled(plaqueTop) + scaled(plaqueBottom)) / 2 + capitalHeight(PLAQUE_TEXT_SIZE) / 2;
+        GameFont.drawSmallCaps(canvas, middle - width / 2, baseline, text, PLAQUE_TEXT_SIZE, true, colour,
+                UiText.SHADOW);
     }
 
-    // The offer: one bag-sized cell per payment, in a row at the top left of the lower field,
-    // its icon and its count at the cell's top left (as a stack in the bag).
+    // "Place your items here to offer them to the vendor" in small capitals, centred on the
+    // lower field (the real one: centre x 627, y 704 for a window centred on x 626 and a lower
+    // field from y 572 to 838, spec 118).
+    private void drawHint(Canvas canvas) {
+        if (hintWidth < 0) {
+            hintWidth = GameFont.smallCapsWidth(canvas, HINT, HINT_SIZE, true);
+        }
+        int middleX = (cellX(0) + cellX(COLUMNS)) / 2;
+        int baseline = (cellY(0) + cellY(ROWS)) / 2 + capitalHeight(HINT_SIZE) / 2;
+        GameFont.drawSmallCaps(canvas, middleX - hintWidth / 2, baseline, HINT, HINT_SIZE, true, HINT_TEXT,
+                UiText.SHADOW);
+    }
+
+    // A cell of both grids: the near-black field's width over 12 columns (637 px / 12 = 53.08,
+    // the real window's pitch on f008.png, spec 118), so the 12 cells fill the field as in the
+    // real window (the bag's 53.29 px cell made the grid 3 px wider than the field).
+    public static double cellSize() {
+        return (scaled(FIELD_RIGHT) - scaled(FIELD_LEFT)) / (double) COLUMNS;
+    }
+
+    // A capital's height in the stand-in font: Dialog's capitals are 0.72 of its size.
+    private static int capitalHeight(int size) {
+        return (int) Math.round(size * 0.72);
+    }
+
+    // The offer in the upper grid: one stack per cell from (0,0) along the rows, its icon and
+    // its count at the cell's top left (as a stack in the bag).
     private void drawOffer(Canvas canvas) {
-        Rectangle area = offerBounds();
-        int size = (int) Math.round(InventoryPanel.cellSize());
-        int x = area.x + OFFER_PAD;
-        int y = area.y + OFFER_PAD;
-        for (Map.Entry<ItemBase, Integer> entry : offer.entrySet()) {
-            canvas.drawRectangle(x, y, size, size, OFFER_BACK);
-            canvas.drawRectangleOutline(x, y, size, size, 1, CELL_LINE);
-            BufferedImage picture = ItemArt.of(entry.getKey());
-            canvas.drawImage(picture, x + (size - picture.getWidth()) / 2, y + (size - picture.getHeight()) / 2);
-            drawCount(canvas, String.valueOf(entry.getValue()), x + 4, y + COUNT_SIZE - 1);
-            x += size + OFFER_PAD;
+        for (int i = 0; i < offerStacks.size() && i < COLUMNS * ROWS; i++) {
+            Item stack = offerStacks.get(i);
+            int column = i % COLUMNS;
+            int row = i / COLUMNS;
+            int x = cellX(column);
+            int y = vendorCellY(row);
+            int width = cellX(column + 1) - x;
+            int height = vendorCellY(row + 1) - y;
+            canvas.drawRectangle(x + 1, y + 1, width - 2, height - 2, OFFER_BACK);
+            BufferedImage picture = ItemArt.of(stack.getBase());
+            canvas.drawImage(picture, x + (width - picture.getWidth()) / 2, y + (height - picture.getHeight()) / 2);
+            drawCount(canvas, String.valueOf(stack.getStackSize()), x + 4, y + COUNT_SIZE - 1);
         }
     }
 
@@ -592,15 +721,17 @@ public class VendorSellPanel extends UiPanel {
         }
     }
 
-    // The grid's place: centred in the upper field (from the window's corner).
+    // The grids' place (from the window's corner): each centred in its field, the player's in
+    // the lower one, the vendor's in the upper one.
     private static int gridOffsetX() {
         int field = scaled(FIELD_RIGHT) - scaled(FIELD_LEFT);
-        return scaled(FIELD_LEFT) + (int) Math.round((field - COLUMNS * InventoryPanel.cellSize()) / 2);
+        return scaled(FIELD_LEFT) + (int) Math.round((field - COLUMNS * cellSize()) / 2);
     }
 
-    private static int gridOffsetY() {
-        int field = scaled(UPPER_BOTTOM) - scaled(UPPER_TOP);
-        return scaled(UPPER_TOP) + (int) Math.round((field - ROWS * InventoryPanel.cellSize()) / 2);
+    private static int gridOffsetY(boolean upper) {
+        int fieldTop = upper ? UPPER_TOP : LOWER_TOP;
+        int field = scaled(upper ? UPPER_BOTTOM : LOWER_BOTTOM) - scaled(fieldTop);
+        return scaled(fieldTop) + (int) Math.round((field - ROWS * cellSize()) / 2);
     }
 
     private int gridLeft() {
@@ -608,15 +739,19 @@ public class VendorSellPanel extends UiPanel {
     }
 
     private int gridTop() {
-        return top + gridOffsetY();
+        return top + gridOffsetY(false);
+    }
+
+    private int vendorCellY(int row) {
+        return top + gridOffsetY(true) + (int) Math.round(row * cellSize());
     }
 
     private int cellX(int column) {
-        return gridLeft() + (int) Math.round(column * InventoryPanel.cellSize());
+        return gridLeft() + (int) Math.round(column * cellSize());
     }
 
     private int cellY(int row) {
-        return gridTop() + (int) Math.round(row * InventoryPanel.cellSize());
+        return gridTop() + (int) Math.round(row * cellSize());
     }
 
     private boolean isOverGrid(int x, int y) {
@@ -624,17 +759,17 @@ public class VendorSellPanel extends UiPanel {
     }
 
     private int columnAt(int x) {
-        return Math.max(0, Math.min(COLUMNS - 1, (int) ((x - gridLeft()) / InventoryPanel.cellSize())));
+        return Math.max(0, Math.min(COLUMNS - 1, (int) ((x - gridLeft()) / cellSize())));
     }
 
     private int rowAt(int y) {
-        return Math.max(0, Math.min(ROWS - 1, (int) ((y - gridTop()) / InventoryPanel.cellSize())));
+        return Math.max(0, Math.min(ROWS - 1, (int) ((y - gridTop()) / cellSize())));
     }
 
     // Top-left cell for an item held centred on the cursor, kept inside the grid (as the bag).
     private Point targetCell(Item item, int mouseX, int mouseY) {
-        double column = (mouseX - gridLeft()) / InventoryPanel.cellSize() - item.getWidth() / 2.0;
-        double row = (mouseY - gridTop()) / InventoryPanel.cellSize() - item.getHeight() / 2.0;
+        double column = (mouseX - gridLeft()) / cellSize() - item.getWidth() / 2.0;
+        double row = (mouseY - gridTop()) / cellSize() - item.getHeight() / 2.0;
         int c = (int) Math.round(column);
         int r = (int) Math.round(row);
         return new Point(Math.max(0, Math.min(COLUMNS - item.getWidth(), c)), Math.max(0, Math.min(ROWS - item.getHeight(), r)));
@@ -744,7 +879,7 @@ public class VendorSellPanel extends UiPanel {
     }
 
     // The window's picture at PICTURE_SCALE with the header plaque and its word, and the grid's
-    // cells (the bag's InventorySquare) laid in its upper field, made once for every vendor.
+    // cells (the bag's InventorySquare) laid in both fields, made once for every vendor.
     private static synchronized BufferedImage picture() {
         if (frame == null) {
             BufferedImage art = ImageLoader.load(ART + "VendorSell.png");
@@ -755,14 +890,17 @@ public class VendorSellPanel extends UiPanel {
             graphics.drawImage(ImageLoader.scaled(art, picture.getWidth(), picture.getHeight()), 0, 0, null);
             VendorHeader.draw(graphics, new Canvas(graphics), frameMiddle(), TITLE);
             BufferedImage square = InventoryPanel.load("InventorySquare");
-            double cell = InventoryPanel.cellSize();
-            for (int row = 0; row < ROWS; row++) {
-                for (int column = 0; column < COLUMNS; column++) {
-                    int x = gridOffsetX() + (int) Math.round(column * cell);
-                    int y = gridOffsetY() + (int) Math.round(row * cell);
-                    int nextX = gridOffsetX() + (int) Math.round((column + 1) * cell);
-                    int nextY = gridOffsetY() + (int) Math.round((row + 1) * cell);
-                    graphics.drawImage(square, x, y, nextX - x, nextY - y, null);
+            double cell = cellSize();
+            for (boolean upper : new boolean[]{true, false}) {
+                int gridY = gridOffsetY(upper);
+                for (int row = 0; row < ROWS; row++) {
+                    for (int column = 0; column < COLUMNS; column++) {
+                        int x = gridOffsetX() + (int) Math.round(column * cell);
+                        int y = gridY + (int) Math.round(row * cell);
+                        int nextX = gridOffsetX() + (int) Math.round((column + 1) * cell);
+                        int nextY = gridY + (int) Math.round((row + 1) * cell);
+                        graphics.drawImage(square, x, y, nextX - x, nextY - y, null);
+                    }
                 }
             }
             graphics.dispose();

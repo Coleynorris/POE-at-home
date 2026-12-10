@@ -26,3 +26,12 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: AC7 asks for 'the number of times the backing image was rebuilt'. The implementer used the existing UiPanel.getPicturesMade counter, which also counts other kit pictures. This works here, but the criterion could say so.
 - claude-look: AC8 can only be checked by grepping the scenario source, and a read-only reviewer cannot always run that.
 - claude-look: The spec gave no criterion for the lower field's grid or for the labels, although they are the most visible remaining differences from the real window.
+
+## 118-vendor-sell-window-offers (2026-12-09)
+- claude-code: AC2 says distances to the field are 0 to 6 px, but the bag's 53.29 px cell makes 12 cells 640 px, wider than the 637 px field. The implementer worked around it with a Sell-window cell of 53.08 px, which F2 of the reference supports.
+- claude-code: AC3 asks the cell centre to be within 25 of near-black and the edge to differ by at least 6; the edge differs by exactly 25 here, so the test is weak at telling cell art from plain field.
+- claude-data: AC3's 'at least 6' cell-line test and 'at most 25' centre test are loose: the logged line contrast is exactly 25, so the real window's stronger brown-gold lines are not enforced.
+- claude-data: The spec's Cancel-enabled-only-with-items rule contradicts the real frame (F4 shows an orange CANCEL on an empty window).
+- claude-data: The 53.1 px cell size cannot be reached with the bag's 53.29 px cell; the implementer used a Sell-window-specific cell of 53.08 px, which fits the spec's own number.
+- claude-look: The spec makes Cancel enabled only with items, but the real frame shows it orange with nothing offered. The spec and the frame disagree (F4).
+- claude-look: The enabled Accept colour and what the real Cancel does are still UNVERIFIED.

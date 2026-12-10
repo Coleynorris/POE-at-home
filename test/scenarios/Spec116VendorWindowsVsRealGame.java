@@ -527,14 +527,14 @@ public final class Spec116VendorWindowsVsRealGame {
                 Rectangle whole = QaVendor.relative(frame, frame);
                 note(QaVendor.compare("AC8", "window (visible frame: VendorSell's columns 12-1034, rows 12-1070) "
                         + "against the Purchase window's size (AC2)", whole, QaVendor.WINDOW));
-                logged("plaque 'Items to Sell'", vendor.plaqueBounds(true), frame);
-                logged("plaque 'Vendor's Offer'", vendor.plaqueBounds(false), frame);
-                logged("grid (12 x 5)", vendor.gridBounds(), frame);
+                logged("upper plaque '" + vendor.getVendorPlaque() + "'", vendor.plaqueBounds(true), frame);
+                logged("lower plaque '" + VendorSellPanel.YOUR_OFFER + "'", vendor.plaqueBounds(false), frame);
+                logged("player's grid (12 x 5, lower field)", vendor.gridBounds(), frame);
                 logged("Accept button", vendor.getAcceptButton().bounds(), frame);
                 logged("close button", vendor.closeBounds(), frame);
                 note(QaVendor.compare("AC8", "close button against the Purchase window's", QaVendor.relative(
                         vendor.closeBounds(), frame), QaVendor.CLOSE));
-                double cell = InventoryPanel.cellSize();
+                double cell = VendorSellPanel.cellSize();
                 note(String.format(java.util.Locale.ROOT, "AC8 cell (shared with the Purchase window, AC3): ours %.2f px, "
                         + "real %.1f px -> within 1 = %b; picture scale %.3f as the Purchase window", cell, QaVendor.CELL,
                         Math.abs(cell - QaVendor.CELL) <= 1, VendorSellPanel.PICTURE_SCALE));

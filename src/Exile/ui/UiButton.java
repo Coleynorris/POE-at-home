@@ -16,6 +16,12 @@ import java.awt.image.BufferedImage;
 public class UiButton extends UiControl {
     public enum Look { NORMAL, HOVER, PRESSED, DISABLED }
 
+    // A label in the game's small capitals (bold Dialog for Fontin's heavier strokes) at its own
+    // size and colours (enabled; disabled), for the buttons whose real look was measured (the
+    // vendor Sell window's Accept and Cancel, spec 118). Without it, the kit's gold label.
+    public record Letters(int size, Color enabled, Color disabled) {
+    }
+
     private static final String ART = "poe/ui/hud/ButtonGeneric";
     private static final Color HOVER_TEXT = new Color(255, 222, 170);
     private static final Color PRESSED_TEXT = new Color(205, 165, 110);
@@ -30,6 +36,7 @@ public class UiButton extends UiControl {
 
     private final String label;
     private final Runnable onClick;
+    private final Letters letters;
     private String shownLabel;
     // One picture per look, drawn when the button is made (no scaling or text while playing).
     private final BufferedImage[] looks = new BufferedImage[Look.values().length];
@@ -43,9 +50,15 @@ public class UiButton extends UiControl {
 
     // width: at least the two ends; the height is the pieces' height.
     public UiButton(UiPanel panel, int x, int y, int width, String label, Runnable onClick) {
+        this(panel, x, y, width, label, onClick, null);
+    }
+
+    // letters: the label's small capitals and colours, or null for the kit's gold label.
+    public UiButton(UiPanel panel, int x, int y, int width, String label, Runnable onClick, Letters letters) {
         super(panel, x, y, Math.max(width, minimumWidth()), pieces()[0][0].getHeight());
         this.label = label;
         this.onClick = onClick;
+        this.letters = letters;
         for (Look look : Look.values()) {
             looks[look.ordinal()] = drawLook(look);
         }
@@ -157,6 +170,12 @@ public class UiButton extends UiControl {
             // inside the rim makes the push easier to see.
             canvas.drawRectangle(4, 4, width - 8, height - 8, PRESSED_SHADE);
         }
+        if (letters != null) {
+            drawLetters(canvas, look);
+            graphics.dispose();
+            UiPanel.countPicture();
+            return picture;
+        }
         canvas.setFontSize(UiText.TEXT_SIZE);
         Color colour = switch (look) {
             case NORMAL -> UiText.GOLD;
@@ -179,6 +198,27 @@ public class UiButton extends UiControl {
         graphics.dispose();
         UiPanel.countPicture();
         return picture;
+    }
+
+    // The label in small capitals (shown as capitals), the capitals centred on the plate.
+    private void drawLetters(Canvas canvas, Look look) {
+        Color colour = switch (look) {
+            case NORMAL -> letters.enabled();
+            case HOVER -> HOVER_TEXT;
+            case PRESSED -> PRESSED_TEXT;
+            case DISABLED -> letters.disabled();
+        };
+        String text = label;
+        while (text.length() > 1 && GameFont.smallCapsWidth(canvas, text, letters.size(), true) > width - 2 * LABEL_MARGIN) {
+            text = text.substring(0, text.length() - 1);
+        }
+        shownLabel = text.toUpperCase(java.util.Locale.ROOT);
+        int textX = (width - GameFont.smallCapsWidth(canvas, text, letters.size(), true)) / 2;
+        // Dialog's capitals are 0.72 of its size high.
+        int baseline = (height + (int) Math.round(letters.size() * 0.72)) / 2;
+        int shift = look == Look.PRESSED ? 1 : 0;
+        GameFont.drawSmallCaps(canvas, textX + shift, baseline + shift, text, letters.size(), true, colour,
+                UiText.SHADOW);
     }
 
     // Normal, hover and pressed sets of left, middle and right pieces.

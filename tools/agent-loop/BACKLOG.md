@@ -61,3 +61,31 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The empty-offer hint 'Place your items here to offer them to the vendor' is missing.
 - [ ] differs from the game (claude-look): The header text uses the dialog font and a slightly warmer colour: rgb(240,227,175) against the frame's rgb(218,217,200).
 - [ ] differs from the game (claude-look): The price line has no coin picture and is unverified against a real frame.
+
+## 118-vendor-sell-window-offers (2026-12-09)
+- [ ] fix (claude-code): Enabled Accept shares Cancel's orange; confirm against a real frame with an offer when one is found.
+- [ ] fix (claude-code): The sell cell (53.08) differs from the bag cell (53.29) by 0.2 px, so an item dragged between bag and grid changes size very slightly; harmless, but both could share one cell size if the Purchase window is later made to match.
+- [ ] differs from the game (claude-code): On the real empty window CANCEL is orange (enabled); ours is grey until an item is offered, as the spec asks.
+- [ ] differs from the game (claude-code): Letters are bold Dialog, not Fontin, and narrower (ACCEPT 44 px against 57, hint 426 against 456).
+- [ ] differs from the game (claude-code): The cell lines of InventorySquare are fainter than the real window's.
+- [ ] differs from the game (claude-code): The vendor's grid shows the project's fragments and shards, not gold.
+- [ ] differs from the game (claude-code): What the real Cancel does (also close the window) is unverified; ours keeps the window open.
+- [ ] fix (claude-data): Cancel is greyed with an empty grid by spec, but the real frame shows CANCEL orange (enabled) with nothing offered; consider following the real game in a later spec.
+- [ ] fix (claude-data): The enabled ACCEPT colour reuses Cancel's orange; it is UNVERIFIED and should be checked when a real frame with an offer is found.
+- [ ] fix (claude-data): The InventorySquare cell lines are fainter than the real window's brown-gold lines.
+- [ ] differs from the game (claude-data): Cancel is disabled while the grid is empty; in the real frame it is orange and enabled with nothing offered (set by the spec).
+- [ ] differs from the game (claude-data): What the real Cancel does (also closes the window or not) is UNVERIFIED; ours keeps the window open.
+- [ ] differs from the game (claude-data): The enabled Accept colour is UNVERIFIED (Cancel's orange is used).
+- [ ] differs from the game (claude-data): The header 'SELL' colour rgb(240,227,175) differs from the real rgb(221,217,186) by up to 19 per channel; it is shared with the Purchase window.
+- [ ] differs from the game (claude-data): Letters are bold Dialog, narrower than Fontin (ACCEPT 44 against 57 px, hint 426 against 456 px); letter height 11/13 against the real 10/13.
+- [ ] differs from the game (claude-data): The vendor's offer shows the project's fragments and shards instead of gold.
+- [ ] differs from the game (claude-data): The scenario talks to Tarkleigh, so the plaque reads 'Tarkleigh's Offer' instead of 'Nessa's Offer'.
+- [ ] differs from the game (claude-data): The cell lines are fainter than the real window's.
+- [ ] fix (claude-look): Make the plaque and button text larger and slightly warmer (the real plaque letters read bigger and more orange-gold than ours).
+- [ ] fix (claude-look): Make the InventorySquare cell lines in the Sell window a little stronger, to match the real brown-gold grid lines.
+- [ ] fix (claude-look): Re-check the Cancel and Accept enabled looks if a real frame with an offer is found.
+- [ ] differs from the game (claude-look): Plaque and button letters are smaller and a bit dimmer than the real ones (Dialog font, allowed).
+- [ ] differs from the game (claude-look): The cell lines of the bag's InventorySquare art are fainter than the real grid's.
+- [ ] differs from the game (claude-look): The real Cancel is orange (enabled) even with an empty offer, while ours is grey until an item is offered (as the spec asks).
+- [ ] differs from the game (claude-look): The hint is bold white, a little narrower than the real one (426 against 456 px).
+- [ ] differs from the game (claude-look): No mouse cursor in the real frame is expected in ours.

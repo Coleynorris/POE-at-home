@@ -48,6 +48,13 @@ public final class GameFont {
     // Text in small capitals: the capitals at size, the rest at SMALL_CAPS_SHARE of it.
     public static void drawSmallCaps(Canvas canvas, int x, int baseline, String text, int size, Color colour,
                                      Color shadow) {
+        drawSmallCaps(canvas, x, baseline, text, size, false, colour, shadow);
+    }
+
+    // The same in the bold stand-in (Fontin's strokes on the vendor Sell window's plaques, buttons
+    // and hint are heavier than Dialog's plain ones, spec 118).
+    public static void drawSmallCaps(Canvas canvas, int x, int baseline, String text, int size, boolean bold,
+                                     Color colour, Color shadow) {
         Font old = canvas.getFont();
         int smallSize = smallSize(size);
         int start = 0;
@@ -58,7 +65,7 @@ public final class GameFont {
                 end++;
             }
             String run = text.substring(start, end).toUpperCase(java.util.Locale.ROOT);
-            canvas.setFont(serif(big ? size : smallSize, false));
+            canvas.setFont(serif(big ? size : smallSize, bold));
             if (shadow != null) {
                 canvas.drawString(x + 1, baseline + 1, run, shadow);
             }
@@ -70,6 +77,10 @@ public final class GameFont {
     }
 
     public static int smallCapsWidth(Canvas canvas, String text, int size) {
+        return smallCapsWidth(canvas, text, size, false);
+    }
+
+    public static int smallCapsWidth(Canvas canvas, String text, int size, boolean bold) {
         Font old = canvas.getFont();
         int smallSize = smallSize(size);
         int width = 0;
@@ -81,7 +92,7 @@ public final class GameFont {
             while (end < text.length() && isBig(text.charAt(end)) == big) {
                 end++;
             }
-            canvas.setFont(serif(big ? size : smallSize, false));
+            canvas.setFont(serif(big ? size : smallSize, bold));
             width += canvas.getTextWidth(text.substring(start, end).toUpperCase(java.util.Locale.ROOT));
             start = end;
         }

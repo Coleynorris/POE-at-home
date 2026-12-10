@@ -97,7 +97,7 @@ public final class Spec041VendorSell {
                         zone.getTalkPanel().getList() == null && !zone.getTalkPanel().isOpen()));
                 note("AC1 grid on the screen " + vendor.gridBounds() + " (" + VendorSellPanel.COLUMNS + " x "
                         + VendorSellPanel.ROWS + " cells of " + String.format(java.util.Locale.ROOT, "%.2f",
-                        InventoryPanel.cellSize()) + " px, the bag's), offer area " + vendor.offerBounds()
+                        VendorSellPanel.cellSize()) + " px), offer area " + vendor.offerBounds()
                         + ", Accept button " + vendor.getAcceptButton().bounds());
                 note("AC3 empty grid: offer = " + vendor.describeOffer() + ", accept enabled = "
                         + vendor.getAcceptButton().isEnabled() + " (expected {} and false: "
