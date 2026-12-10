@@ -106,6 +106,18 @@ function Invoke-Native($exe, $cliArgs, $logFile, [switch]$Append) {
 # That isn't a failed attempt, so the loop stops instead of burning attempts on it.
 $quotaPatterns = @("hit your .*limit", 'usage limit', 'rate limit', 'quota', 'out of credits',
     'insufficient (credits|balance)', 'exceeded your', 'resource.?exhausted')
+# The lines that differ between two texts, as - and + lines (no context).
+function Get-TextDiff($old, $new) {
+    $a = @($old -split "`r?`n"); $b = @($new -split "`r?`n")
+    $lines = @(Compare-Object $a $b -SyncWindow 1000 -CaseSensitive | ForEach-Object {
+        $(if ($_.SideIndicator -eq '<=') { '- ' } else { '+ ' }) + $_.InputObject })
+    return ($lines -join "`n")
+}
+function Test-NetworkError($logFile) {
+    if (-not (Test-Path $logFile)) { return $false }
+    return [bool](Select-String -Path $logFile -Quiet -Pattern @('ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN',
+        'socket hang up', 'Connection (dropped|error|reset)', 'API Error: (5\d\d|Overloaded)', 'overloaded_error', 'Request timed out'))
+}
 function Test-OutOfQuota($logFile) {
     if (-not (Test-Path $logFile)) { return $false }
     return [bool](Select-String -Path $logFile -Quiet -Pattern $quotaPatterns)
@@ -747,6 +759,9 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $feedback += Get-Feedback $oldReviews $spec ([int]($lastDir.Name -replace '\D', '')) (Join-Path $lastDir.FullName 'screenshots')
     }
     $accepted = $false
+    # The spec as the implementer's session last read it: an edit made during the feature is
+    # handed to the next attempt (a continued session never reads the spec again by itself).
+    $specSeen = Read-TextOr $spec.path ''
     # The Claude session of the last attempt, which the next attempt continues.
     $sessionId = $(if ($resume -and $resume.sessionId) { $resume.sessionId } else { '' })
     for ($attempt = $firstAttempt; $attempt -le $MaxAttempts; $attempt++) {
@@ -778,6 +793,15 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 Remove-Item $resumePath -ErrorAction SilentlyContinue
                 $resume = $null
             } else {
+                $specNow = Read-TextOr $spec.path ''
+                if ($specNow -and $specNow -ne $specSeen) {
+                    $specDiff = Get-TextDiff $specSeen $specNow
+                    $feedback = "## The spec changed`nThe spec $($spec.path) was edited since you read it. The new text overrides what you remember: " +
+                        "read it again in full before anything else, and do what it now allows or asks even where an earlier version ruled it out. " +
+                        "The changed lines:`n``````diff`n$specDiff`n```````n`n" + $feedback
+                    Write-Host 'The spec changed during this feature: the change goes into the feedback' -ForegroundColor Yellow
+                    $specSeen = $specNow
+                }
                 Write-Text $feedbackFile $feedback
                 New-Prompt 'implementer.md' @{
                     SPEC = $spec.path; REFERENCE = (Join-Path $refsDir $spec.reference); FEEDBACK = $feedbackFile
@@ -921,9 +945,21 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             # No verdict is never a judgement of the code: the tool ran out of usage or broke.
             # Either way the loop stops (Claude's next attempt couldn't pass a vote with a
             # missing reviewer) and the next run carries on with the missing reviews.
-            if (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and -not (Test-OutOfQuota $reviewLog)) {
-                Write-Host "$reviewer wrote no verdict (an error): it runs once more" -ForegroundColor Yellow
-                Copy-Item $reviewLog "$reviewLog.first-try" -ErrorAction SilentlyContinue
+            # A dropped connection (ECONNRESET, timeouts, 5xx) passes: it gets up to 4 more runs, a few
+            # minutes apart, before the loop stops. Any other error gets one more run.
+            $networkWaits = @(60, 180, 300, 600)
+            $try = 0
+            while (-not (Test-Path $verdictPath) -and $SkipBrokenReviewers -and -not (Test-OutOfQuota $reviewLog)) {
+                $network = Test-NetworkError $reviewLog
+                if ($try -ge $(if ($network) { $networkWaits.Count } else { 1 })) { break }
+                Copy-Item $reviewLog "$reviewLog.try-$($try + 1)" -ErrorAction SilentlyContinue
+                if ($network) {
+                    Write-Host "$reviewer lost its connection: it runs again in $($networkWaits[$try]) s" -ForegroundColor Yellow
+                    Start-Sleep -Seconds $networkWaits[$try]
+                } else {
+                    Write-Host "$reviewer wrote no verdict (an error): it runs once more" -ForegroundColor Yellow
+                }
+                $try++
                 Invoke-ClaudeReview $request
             }
             # Every reviewer must pass, so none is ever left out: without a verdict (out of usage, or an error
