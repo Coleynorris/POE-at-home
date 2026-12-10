@@ -1,0 +1,38 @@
+# Watches the Exile agent loop without using any Claude tokens. Every 5 minutes it checks that
+# run-forever.ps1 is still running and that the loop has written something recently. It exits (which
+# wakes the Claude session that started it) only when the loop has stopped or looks stuck.
+param([int]$EveryMinutes = 5, [int]$StallMinutes = 150)
+$repo = 'C:\Projects\projet-final-coleynorris'
+$runs = Join-Path $repo 'tools\agent-loop\runs'
+
+function Get-Loop {
+    @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
+        Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' })
+}
+function Get-LastWrite {
+    # Newest file anywhere under runs/ (logs, screenshots, verdicts): the loop's heartbeat.
+    (Get-ChildItem $runs -Recurse -File -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+}
+
+$started = Get-Date
+"watch started $(Get-Date -Format 'yyyy-MM-dd HH:mm'), loop processes: $((Get-Loop).Count)"
+while ($true) {
+    Start-Sleep -Seconds ($EveryMinutes * 60)
+    if ((Get-Loop).Count -eq 0) { $why = 'STOPPED: run-forever is no longer running'; break }
+    $last = Get-LastWrite
+    # Out of usage: run-forever wrote STOPPED.txt and waits for the reset on purpose (up to hours).
+    $stopFile = Get-Item (Join-Path $runs 'STOPPED.txt') -ErrorAction SilentlyContinue
+    $waitingForReset = $stopFile -and $last -and $stopFile.LastWriteTime -ge $last.AddMinutes(-2) -and
+        ((Get-Date) - $stopFile.LastWriteTime).TotalHours -lt 8
+    if (-not $waitingForReset -and $last -and ((Get-Date) - $last).TotalMinutes -gt $StallMinutes) {
+        $why = "STALLED: nothing written under runs/ since $($last.ToString('HH:mm'))"; break
+    }
+}
+"$why (checked at $(Get-Date -Format 'yyyy-MM-dd HH:mm'), watching since $($started.ToString('HH:mm')))"
+foreach ($f in 'FOREVER-STOPPED.txt', 'STOPPED.txt', 'PAUSE') {
+    $p = Join-Path $runs $f
+    if (Test-Path $p) { "--- $f ($((Get-Item $p).LastWriteTime.ToString('HH:mm')))"; Get-Content $p -Tail 8 }
+}
+$log = Get-ChildItem $runs -Filter 'forever-*.log' | Sort-Object LastWriteTime | Select-Object -Last 1
+if ($log) { "--- tail of $($log.Name)"; Get-Content $log.FullName -Tail 25 }

@@ -256,7 +256,7 @@ QA items otherwise wait for 1–9.
 9. Saving, sound and checks: S01 (a basic JSON file, OD8), S02, S03, S04.
 10. QA against the real game, only once 1–9 are all done (user, 2026-11-27): QA01, QA02, QA03, QA04,
     QA05, QA06, QA07, QA08.
-11. The rest of Act 1 (user, 2026-12-09), zone by zone in play order: T01, then
+11. The rest of Act 1 (user, 2026-12-09), zone by zone in play order: T01, G14 (doors and waypoint on both maps), then
     The Coast: Z02-CAP, Z02-MAP, M02, M03, M04, M05, M06, B10;
     The Tidal Island: Z03-CAP, Z03-MAP, M07, M08, B11;
     The Mud Flats: Z04-CAP, Z04-MAP, M09, M10, B12, Q01;
@@ -1068,6 +1068,23 @@ cost, damage of one use against a fixed target, with and without the support).
     that flies out and back) and support **Prismatic Burst Support** (r735, new). The Scion is unlocked from
     the start in this game (no Act 3 rescue).
   - Needs: G07 (spec 083).
+- [ ] G14 Every exit and the waypoint on the minimap and the Tab map, as in the base game (user, 2026-12-09)
+  - Game: the minimap and the Tab overlay map show each area transition of the zone with the game's
+    orange door icon, and the waypoint with its waypoint icon, once the player has explored that spot;
+    both maps show all of them at once (The Coast has three doors, the Mud Flats three, the Submerged
+    Passage three). Today `ExploredArea` and `Minimap`/`OverlayMap` know one exit only and draw it as a
+    gold diamond, and the minimap has no waypoint icon (W:Minimap).
+  - Values: the door and waypoint icons from the game's UI art (look for the minimap icon sheet, e.g.
+    `MinimapIcons`, area transition and waypoint entries); if they are not found, cut the door icon from
+    the user's captures (orange arch, about 16x22 px at 2560x1440, e.g.
+    `C:\Projects\poe-extract\captures\1_1_2\overlay_1.png` at 629,727; the doors of every capture are
+    listed in its `doors.txt`) and say so. The icon keeps the same size on screen whatever the map's
+    zoom. **UNVERIFIED** icon sizes beyond what the captures show.
+  - Matches when: in Lioneye's Watch (two exits and a waypoint) screenshots of the minimap and of the Tab
+    map show both doors and the waypoint with the game's icons, next to the matching part of
+    `captures\1_1_town\overlay_1.png`; `notes.txt` logs each drawn icon (kind, tile, target area) and
+    that an unexplored exit is not drawn; the Strand still shows its one exit.
+  - Needs: nothing.
 
 ### Phase Z — The zones of Act 1, in play order
 
@@ -1086,7 +1103,10 @@ Rules for every item of this phase:
   listed in the summary. **Matches when**: an overview screenshot and three play screenshots; `notes.txt`
   logs area id, name and level equal to T:worldareas, each exit's target and arrival point, the waypoint
   state, and over 5 new instances: pack ids used ⊆ rule R4's list, pack sizes inside min–max, one sample
-  monster's life equal to rule R1; frame time as R3.
+  monster's life equal to rule R1; frame time as R3. Every
+  door of the zone's `doors.txt` (the ones not marked `-`) is an exit in the map, and the minimap and
+  the Tab map show each one, and the waypoint where there is one, with the game's icons (G14);
+  `notes.txt` lists them.
 - `Mxx [ART]`: sprite sheets (idle, walk, attack, cast if it has a spell, flinch, death) for one model
   family, as C01 (same "Matches when"). The model is the `AOFiles` path of the T:monstervarieties row
   given. Needs nothing unless it says so.
@@ -1119,7 +1139,7 @@ Rules for every item of this phase:
 **The Coast and The Tidal Island**
 - [x] Z02-CAP [USER] Capture The Coast (`1_1_2`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_2\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z02-MAP Build The Coast (level 2, waypoint, exits to town, Mud Flats, Tidal Island)
-  - Needs: Z02-CAP, Z01-MAP.
+  - Needs: Z02-CAP, Z01-MAP, G14.
 - [ ] M02 [ART] Crabs: Savage Crab (three sizes) and the four small crabs
   - Values: T:monstervarieties r4607, r4614, r4621 (`CrabParasite…`), r6586–6589 (Kelp, Shore, Coconut,
     Spider Crab).
