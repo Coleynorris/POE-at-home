@@ -87,12 +87,12 @@ public final class Spec041VendorSell {
                         vendor.getHeight());
                 int inventoryLeft = zone.getInventoryLeft();
                 note(String.format(java.util.Locale.ROOT, "AC1 sell window at (%d, %d) %d x %d (docked left = %b, top = %b),"
-                                + " art VendorSell 1048 x 1084 at %.2f; title \"%s\"; tabs: %s (presses %d), %s; inventory"
+                                + " art VendorSell 1048 x 1084 at %.2f; vendor \"%s\"; header \"%s\" (spec 117: no Buy /"
+                                + " Sell tabs); inventory"
                                 + " open = %b, its left edge x = %d; the window's right edge x = %d: overlap = %b; talk"
                                 + " list gone = %b", panel.x, panel.y, panel.width, panel.height, panel.x == 0,
-                        panel.y == 0, VendorSellPanel.PICTURE_SCALE, vendor.getVendorName(),
-                        vendor.getSellTab().getLabel() + " active", vendor.getSellTab().getPresses(),
-                        vendor.getBuyTab().getLabel() + " inactive", zone.isInventoryOpen(), inventoryLeft,
+                        panel.y == 0, VendorSellPanel.PICTURE_SCALE, vendor.getVendorName(), VendorSellPanel.TITLE,
+                        zone.isInventoryOpen(), inventoryLeft,
                         panel.x + panel.width, panel.x + panel.width > inventoryLeft,
                         zone.getTalkPanel().getList() == null && !zone.getTalkPanel().isOpen()));
                 note("AC1 grid on the screen " + vendor.gridBounds() + " (" + VendorSellPanel.COLUMNS + " x "
@@ -105,15 +105,16 @@ public final class Spec041VendorSell {
             });
             // AC8: five clicks on the window and the inventory beside it; none walks the player.
             noWalk("an empty grid cell", () -> vendor.cellCentre(6, 2));
-            noWalk("the Buy tab", () -> centre(vendor.getBuyTab().bounds()));
-            noWalk("the Sell tab", () -> centre(vendor.getSellTab().bounds()));
+            // The Buy and Sell tabs are gone (spec 117): the header plaque and the bar stand in.
+            noWalk("the header plaque", () -> centre(vendor.headerBounds()));
+            noWalk("the top bar's left end", () -> new java.awt.Point(vendor.barBounds().x + 80,
+                    vendor.barBounds().y + vendor.barBounds().height / 2));
             noWalk("the Accept button (greyed, empty offer)", () -> centre(vendor.getAcceptButton().bounds()));
             noWalk("an empty cell of the inventory", () -> bagPanel.cellCentre(11, 4));
-            then(1, () -> note(String.format(java.util.Locale.ROOT, "AC8 buy tab inert = %b (Buy pressed %d times; the sell"
-                            + " window still open = %b, still on Sell, nothing bought: bag %d items, grid %d items)",
-                    vendor.getBuyTab().getPresses() > 0 && vendor.isOpen() && bag.getItems().size() == 10
-                            && vendor.getOffered().getItems().isEmpty(), vendor.getBuyTab().getPresses(), vendor.isOpen(),
-                    bag.getItems().size(), vendor.getOffered().getItems().size())));
+            then(1, () -> note(String.format(java.util.Locale.ROOT, "AC8 header and bar inert = %b (the sell window still"
+                            + " open = %b, nothing bought: bag %d items, grid %d items)",
+                    vendor.isOpen() && bag.getItems().size() == 10 && vendor.getOffered().getItems().isEmpty(),
+                    vendor.isOpen(), bag.getItems().size(), vendor.getOffered().getItems().size())));
             // AC4: currency, a flask, a gem, then the worn helmet dropped on the grid.
             refusedDrop("Scroll of Wisdom", () -> scroll);
             refusedDrop("Small Life Flask", () -> flask);

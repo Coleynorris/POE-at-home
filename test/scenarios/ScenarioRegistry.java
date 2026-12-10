@@ -129,6 +129,7 @@ public final class ScenarioRegistry {
         Spec113FirstRunStrandLegVsRealGame.register(this);
         Spec115InvisibleWalls.register(this);
         Spec116VendorWindowsVsRealGame.register(this);
+        Spec117VendorSellWindowLook.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

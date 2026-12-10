@@ -19,7 +19,8 @@ import java.util.function.Consumer;
 
 // A vendor's sell window (TODO D07), opened by the "Sell Items" row of Nessa's, Tarkleigh's or
 // Bestel's list: the game's VendorSell picture docked to the left edge, the inventory open on
-// the right. The vendor's name and the Buy / Sell tabs sit on its top bar; the upper part is a
+// the right. "Sell" on the VendorHeaderGeneric plaque sits over its top bar, as in the real
+// window (YouTube CmH2xLSFf9w at 0:30, spec 117: no tabs, no vendor's name); the upper part is a
 // 12 x 5 grid of bag-sized cells where the player puts the items to sell; the lower part shows
 // what the vendor gives for them, recomputed on every change; "Accept" makes the trade.
 // Items move as in the bag: a click puts the item on the cursor down on the grid (it keeps its
@@ -38,13 +39,14 @@ public class VendorSellPanel extends UiPanel {
     // atlas pixels wide, 922 px wide at 2560 x 1440: 0.896 at 1440p = 0.672 at 1080p.
     public static final double PICTURE_SCALE = 0.672;
     private static final String ART = "poe/ui/npc/";
-    // Places on the picture (atlas pixels, measured on 4x crops of VendorSell): the dark upper
-    // field runs from column 45 to 1001 and row 139 to 535, the lower one from row 594 to 991;
-    // the top bar from row 12 to 75; the plaque over each field from column 355 to 690 (rows 83
-    // to 133 and 540 to 590); the left plate under the frame from column 75 to 310, row 1000 to
-    // 1062.
-    private static final int FIELD_LEFT = 45;
-    private static final int FIELD_RIGHT = 1001;
+    // Places on the picture (atlas pixels, read on 4x crops of VendorSell and checked by a scan
+    // of it, spec 117): the near-black upper field runs from column 50 to 998 and row 139 to
+    // 535, the lower one from row 594 to 991 (a thin grey line rings each, 2 to 3 columns out);
+    // the top bar from row 12 to 75; the plaque slot over each field, out to its gold rim, from
+    // column 355 to 692 (rows 83 to 133 and 540 to 590); the near-black left plate under the
+    // frame from column 81 to 310, row 1003 to 1058.
+    private static final int FIELD_LEFT = 50;
+    private static final int FIELD_RIGHT = 998;
     private static final int UPPER_TOP = 139;
     private static final int UPPER_BOTTOM = 535;
     private static final int LOWER_TOP = 594;
@@ -52,30 +54,31 @@ public class VendorSellPanel extends UiPanel {
     private static final int BAR_TOP = 12;
     private static final int BAR_BOTTOM = 75;
     private static final int PLAQUE_LEFT = 355;
-    private static final int PLAQUE_RIGHT = 690;
+    private static final int PLAQUE_RIGHT = 692;
     private static final int UPPER_PLAQUE_TOP = 83;
     private static final int UPPER_PLAQUE_BOTTOM = 133;
     private static final int LOWER_PLAQUE_TOP = 540;
     private static final int LOWER_PLAQUE_BOTTOM = 590;
-    private static final int PLATE_LEFT = 75;
+    private static final int PLATE_LEFT = 81;
     private static final int PLATE_RIGHT = 310;
-    private static final int PLATE_TOP = 1000;
-    private static final int PLATE_BOTTOM = 1062;
-    // The tabs start right of the bar's left ornament (atlas column 100); the close button's
-    // middle on the bar's right ornament (column 1008, row 44), where the real Purchase window,
-    // whose bar is the same, has it (tarkleigh_shop.png, spec 116).
-    private static final int TABS_LEFT = 100;
+    private static final int PLATE_TOP = 1003;
+    private static final int PLATE_BOTTOM = 1058;
+    // The visible frame's columns (the rest is the picture's soft shadow): the header is
+    // centred on them.
+    private static final int FRAME_LEFT = 12;
+    private static final int FRAME_RIGHT = 1034;
+    // The close button's middle on the bar's right ornament (column 1008, row 44), where the
+    // real Purchase window, whose bar is the same, has it (tarkleigh_shop.png, spec 116).
     private static final int CLOSE_X = 1008;
     private static final int CLOSE_Y = 44;
     public static final int COLUMNS = Inventory.COLUMNS;
     public static final int ROWS = Inventory.ROWS;
     private static final int OFFER_PAD = 12;
-    private static final int TAB_TEXT_SIZE = 24;
     private static final int PLAQUE_TEXT_SIZE = 22;
     private static final int COUNT_SIZE = 22;
+    // The header's word on the real window (YouTube CmH2xLSFf9w at 0:30, and tlYXcrKsvSQ at 0:28).
+    public static final String TITLE = "Sell";
 
-    private static final Color TAB_ACTIVE_TEXT = new Color(240, 226, 196);
-    private static final Color TAB_INACTIVE_TEXT = new Color(118, 120, 116);
     private static final Color PLAQUE_TEXT = new Color(176, 150, 104);
     private static final Color NO_ROOM = new Color(230, 60, 50);
     private static final Color CAN_PLACE = new Color(60, 200, 80, 70);
@@ -100,8 +103,6 @@ public class VendorSellPanel extends UiPanel {
     // The items put up for sale (a grid of the bag's size and rules).
     private final Inventory offered = new Inventory();
     private final UiButton acceptButton;
-    private final Tab sellTab;
-    private final Tab buyTab;
     private final CloseCross closeCross;
     private Npc vendor;
     private String vendorName = "";
@@ -124,15 +125,6 @@ public class VendorSellPanel extends UiPanel {
         int buttonTop = (scaled(PLATE_TOP) + scaled(PLATE_BOTTOM) - UiButton.buttonHeight()) / 2;
         acceptButton = add(new UiButton(this, scaled(PLATE_LEFT), buttonTop, plateWidth, "Accept", this::accept));
         acceptButton.setEnabled(false);
-        BufferedImage[] active = {tabPiece("BuySellTabActiveLeft"), tabPiece("BuySellTabActiveMiddle"),
-                tabPiece("BuySellTabActiveRight")};
-        BufferedImage[] inactive = {tabPiece("BuySellTabInactiveLeft"), tabPiece("BuySellTabInactiveMiddle"),
-                tabPiece("BuySellTabInactiveRight")};
-        int tabWidth = active[0].getWidth() + active[2].getWidth();
-        int tabTop = scaled(BAR_BOTTOM) - active[0].getHeight();
-        // Buy (inert until D11) then Sell, the open one.
-        buyTab = add(new Tab(this, scaled(TABS_LEFT), tabTop, tabWidth, "Buy", inactive, TAB_INACTIVE_TEXT));
-        sellTab = add(new Tab(this, scaled(TABS_LEFT) + tabWidth, tabTop, tabWidth, "Sell", active, TAB_ACTIVE_TEXT));
         BufferedImage[] cross = closeCrossLooks();
         int crossSize = scaled(cross[0].getWidth());
         closeCross = add(new CloseCross(this, scaled(CLOSE_X) - crossSize / 2, scaled(CLOSE_Y) - crossSize / 2,
@@ -196,14 +188,6 @@ public class VendorSellPanel extends UiPanel {
 
     public UiButton getAcceptButton() {
         return acceptButton;
-    }
-
-    public Tab getBuyTab() {
-        return buyTab;
-    }
-
-    public Tab getSellTab() {
-        return sellTab;
     }
 
     public boolean isNoRoomShown() {
@@ -494,7 +478,23 @@ public class VendorSellPanel extends UiPanel {
     // The visible frame on the screen (VendorSell's columns 12 to 1034, rows 12 to 1070 with the
     // plate under it; the rest is its soft shadow).
     public Rectangle frameBounds() {
-        return new Rectangle(left + scaled(12), top + scaled(12), scaled(1034) - scaled(12), scaled(1070) - scaled(12));
+        return new Rectangle(left + scaled(FRAME_LEFT), top + scaled(12), scaled(FRAME_RIGHT) - scaled(FRAME_LEFT),
+                scaled(1070) - scaled(12));
+    }
+
+    // The header's plaque ("Sell") on the screen, its laurels left out.
+    public Rectangle headerBounds() {
+        return VendorHeader.plaque(frameMiddle(), left, top);
+    }
+
+    // The top bar on the screen (VendorSell's rows 12 to 75, the frame's width).
+    public Rectangle barBounds() {
+        return new Rectangle(left + scaled(FRAME_LEFT), top + scaled(BAR_TOP), scaled(FRAME_RIGHT) - scaled(FRAME_LEFT),
+                scaled(BAR_BOTTOM) - scaled(BAR_TOP));
+    }
+
+    private static int frameMiddle() {
+        return (scaled(FRAME_LEFT) + scaled(FRAME_RIGHT)) / 2;
     }
 
     // The plaque over the upper ("Items to Sell") or the lower ("Vendor's Offer") field.
@@ -523,15 +523,8 @@ public class VendorSellPanel extends UiPanel {
         drawOffer(canvas);
     }
 
-    // The vendor's name on the top bar, the plaques' words, and the red line of a refused trade.
+    // The plaques' words and the red line of a refused trade (the header is in the picture).
     private void drawTexts(Canvas canvas) {
-        canvas.setFontSize(UiText.TEXT_SIZE);
-        int barTop = top + scaled(BAR_TOP);
-        int barHeight = scaled(BAR_BOTTOM) - scaled(BAR_TOP);
-        int nameWidth = canvas.getTextWidth(vendorName);
-        int tabsRight = sellTab.bounds().x + sellTab.bounds().width;
-        int nameX = Math.max(left + getWidth() / 2 - nameWidth / 2, tabsRight + 16);
-        UiText.drawShadowed(canvas, vendorName, nameX, barTop + barHeight / 2 + UiText.TEXT_SIZE / 2 - 4, UiText.GOLD);
         canvas.setFontSize(PLAQUE_TEXT_SIZE);
         drawOnPlaque(canvas, "Items to Sell", UPPER_PLAQUE_TOP, UPPER_PLAQUE_BOTTOM);
         drawOnPlaque(canvas, "Vendor's Offer", LOWER_PLAQUE_TOP, LOWER_PLAQUE_BOTTOM);
@@ -647,18 +640,13 @@ public class VendorSellPanel extends UiPanel {
         return new Point(Math.max(0, Math.min(COLUMNS - item.getWidth(), c)), Math.max(0, Math.min(ROWS - item.getHeight(), r)));
     }
 
-    // A tab of the top bar: the game's tab pieces (left end, middle, right end) with its word.
-    // Buy is inert until buying exists (D11): a click on it is the window's and does nothing.
+    // A tab of the buy window ("-1-", "-2-", "-3-"): the game's tab pieces (left end, middle,
+    // right end) with its word. A click on it is the window's and does nothing.
     public static class Tab extends UiControl {
         private final String label;
         private final BufferedImage look;
         private int presses;
 
-        private Tab(UiPanel panel, int x, int y, int width, String label, BufferedImage[] pieces, Color colour) {
-            this(panel, x, y, width, label, pieces, colour, TAB_TEXT_SIZE);
-        }
-
-        // Also the buy window's "-1-" tab (smaller pieces, smaller word).
         Tab(UiPanel panel, int x, int y, int width, String label, BufferedImage[] pieces, Color colour, int textSize) {
             super(panel, x, y, width, pieces[0].getHeight());
             this.label = label;
@@ -745,27 +733,6 @@ public class VendorSellPanel extends UiPanel {
         }
     }
 
-    private static BufferedImage tabPiece(String name) {
-        BufferedImage image = ImageLoader.load(ART + name + ".png");
-        UiPanel.countPicture();
-        return ImageLoader.scaled(image, scaled(image.getWidth()), scaled(image.getHeight()));
-    }
-
-    // The tab pieces (left end, middle, right end; active or not) scaled to a height, keeping
-    // their shape (the buy window's smaller tab).
-    static BufferedImage[] tabPieces(boolean active, int height) {
-        String look = active ? "BuySellTabActive" : "BuySellTabInactive";
-        BufferedImage[] pieces = new BufferedImage[3];
-        String[] ends = {"Left", "Middle", "Right"};
-        for (int i = 0; i < 3; i++) {
-            BufferedImage image = ImageLoader.load(ART + look + ends[i] + ".png");
-            UiPanel.countPicture();
-            int width = (int) Math.round(image.getWidth() * (double) height / image.getHeight());
-            pieces[i] = ImageLoader.scaled(image, width, height);
-        }
-        return pieces;
-    }
-
     // The close cross's pictures (normal, under the mouse).
     static BufferedImage[] closeCrossLooks() {
         return new BufferedImage[]{ImageLoader.load("poe/ui/common/ButtonCloseNormal.png"),
@@ -776,8 +743,8 @@ public class VendorSellPanel extends UiPanel {
         return (int) Math.round(pictureLength * PICTURE_SCALE);
     }
 
-    // The window's picture at PICTURE_SCALE with the grid's cells (the bag's InventorySquare)
-    // laid in its upper field, made once for every vendor.
+    // The window's picture at PICTURE_SCALE with the header plaque and its word, and the grid's
+    // cells (the bag's InventorySquare) laid in its upper field, made once for every vendor.
     private static synchronized BufferedImage picture() {
         if (frame == null) {
             BufferedImage art = ImageLoader.load(ART + "VendorSell.png");
@@ -786,6 +753,7 @@ public class VendorSellPanel extends UiPanel {
                     Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(picture);
             graphics.drawImage(ImageLoader.scaled(art, picture.getWidth(), picture.getHeight()), 0, 0, null);
+            VendorHeader.draw(graphics, new Canvas(graphics), frameMiddle(), TITLE);
             BufferedImage square = InventoryPanel.load("InventorySquare");
             double cell = InventoryPanel.cellSize();
             for (int row = 0; row < ROWS; row++) {

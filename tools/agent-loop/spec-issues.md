@@ -18,3 +18,11 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: AC1's 'one 2x3 item' is compared as if our item sat at the real one's cell, because the stock differs. The spec could say so.
 - claude-data: The real boxes are measured by the scenario on the same picture the implementer read the constants from, so AC1 checks consistency more than independent accuracy.
 - claude-look: AC7 and AC8 allow UNVERIFIED with no frame, so the Sell window's look and the tooltip price line are not checked against the real game. A reference frame of each should be added to poe-extract.
+
+## 117-vendor-sell-window-look (2026-12-09)
+- claude-code: AC4 'keep them only if they sit flush with the cells' is always true for pieces placed as InventoryPanel places them; the real criterion is whether they fit the field.
+- claude-code: AC6 asks for 'whether a coin piece is drawn and its name' but there is no way to measure it when the tooltip code has none.
+- claude-data: The spec's AC3 does not say whether a field means the near-black inside or the thin grey line around it. The implementer chose the near-black inside and logged the line 'for the record', so this is ambiguous.
+- claude-data: AC7 asks for 'the number of times the backing image was rebuilt'. The implementer used the existing UiPanel.getPicturesMade counter, which also counts other kit pictures. This works here, but the criterion could say so.
+- claude-look: AC8 can only be checked by grepping the scenario source, and a read-only reviewer cannot always run that.
+- claude-look: The spec gave no criterion for the lower field's grid or for the labels, although they are the most visible remaining differences from the real window.

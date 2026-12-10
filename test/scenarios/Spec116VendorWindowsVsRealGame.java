@@ -412,8 +412,9 @@ public final class Spec116VendorWindowsVsRealGame {
             "Grid's border: the game rings the grid with a thin rounded gold line. Not fixable: no atlas piece found "
                     + "for it (12x5_InventoryBorder*, 12x6_InventoryBorder*, SelectionBorder* tried, each a different "
                     + "look); a drawn line would stand in for a game piece.",
-            "Price discs: the real picture shows two gold discs joined by a diamond over every item; they are the "
-                    + "items' sockets (ours shows each item's sockets the same way). Left as is.",
+            "Price discs: the real picture shows two gold discs joined by a diamond over every item; they are probably "
+                    + "the items' sockets (not checked on a frame; ours shows each item's sockets the same way). Left as "
+                    + "is.",
             "Inventory / Cosmetics tabs, the party list and the Shop button of the real picture: left out (the "
                     + "project has none; spec 116 allowed differences).",
             "Font: the game's Fontin is not in the project. Not fixable: Java's Dialog stands in at the sizes that "

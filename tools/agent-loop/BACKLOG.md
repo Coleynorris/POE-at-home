@@ -35,3 +35,29 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The real Purchase window has Inventory/Cosmetics tabs, a party list and a Shop button, which this project does not have (allowed).
 - [ ] differs from the game (claude-look): Tooltip price line is plain white text with no coin picture; the real one is unverified.
 - [ ] differs from the game (claude-look): The Sell window keeps the old teal Buy/Sell tab header; its real look is unverified.
+
+## 117-vendor-sell-window-look (2026-12-09)
+- [ ] fix (claude-code): qa_vendor_price_line: 'coin piece drawn = false' is a hard-coded string (Spec117VendorSellWindowLook.writePriceLine), not measured; if a coin piece is ever added the note will still say false. Derive it from the tooltip code or the shot.
+- [ ] fix (claude-code): AC4's 'why not' reasoning is about overlap with the field and frame, not the spec's 'flush with the cells' test (they are flush by construction); the decision is sound, but log the measured gap if the spec is kept.
+- [ ] differs from the game (claude-code): The real Sell window labels the upper field "<Vendor>'s Offer" and the lower one "Your Offer" (ours: "Items to Sell" / "Vendor's Offer", other way round), shows the vendor's offer as a 12x5 grid (ours: plain black field), has a Cancel button on the right plate, and shows 'Place your items here to offer them to the vendor' when the grid is empty.
+- [ ] differs from the game (claude-code): Grid ring: the real window shows a 1 px grey line; ours relies on VendorSell's own line, with the 12x5_InventoryBorder pieces not used.
+- [ ] differs from the game (claude-code): Vendor price line unverified (no frame found): 'Cost: N Gold', text only, white.
+- [ ] differs from the game (claude-code): Title colour on our plaque rgb(240,227,175) vs real rgb(218,217,200).
+- [ ] fix (claude-data): Backlog: the real Sell window labels the upper field "<Vendor>'s Offer" (the log read "Nessa's Offer") and the lower field "Your Offer". Ours reads "Items to Sell" on top and "Vendor's Offer" below.
+- [ ] fix (claude-data): Backlog: the real vendor's offer is a 12x5 grid, there is a Cancel button on the right plate, and an empty offer grid shows "Place your items here to offer them to the vendor".
+- [ ] fix (claude-data): Find a real frame of the vendor item tooltip's price line (wording, colour, coin) to settle F7.
+- [ ] differs from the game (claude-data): The upper and lower field labels are 'Items to Sell' and 'Vendor's Offer'. The real game has "<Vendor>'s Offer" on top and 'Your Offer' below, and the order is the other way round.
+- [ ] differs from the game (claude-data): The vendor's offer is not a 12x5 grid. There is no Cancel button and no 'Place your items here...' hint.
+- [ ] differs from the game (claude-data): The header text colour rgb(240,227,175) differs from the real frame's rgb(218,217,200). Both come from the shared Purchase plaque style, so this is a look matter.
+- [ ] differs from the game (claude-data): The grid has no 12x5_InventoryBorder pieces. The real window has a thin 1 px grey line, which is already in VendorSell's art.
+- [ ] differs from the game (claude-data): The price line is 'Cost: 38 Gold' in plain text with no coin piece. The real line is unverified (no frame found).
+- [ ] differs from the game (claude-data): The price counts only the base's DropLevel (GoldPrices.java comment), without the modifiers' gold value.
+- [ ] fix (claude-look): Show a 12x5 cell grid in the lower 'Vendor's Offer' field. It is plain black in qa_vendor_sell_look.png, while the real window shows a grid in both fields.
+- [ ] fix (claude-look): Swap the labels to match the real game: the upper plaque is '<Vendor>'s Offer' and the lower is 'Your Offer'. Ours reads 'Items to Sell' over the upper field and 'Vendor's Offer' over the lower.
+- [ ] fix (claude-look): Draw the Accept and Cancel buttons in the orange small-capitals style of the real game. Ours is a grey 'Accept' and an empty black plate where Cancel should be.
+- [ ] differs from the game (claude-look): The lower 'Vendor's Offer' field has no cell grid; the real game draws a 12x5 grid in both fields.
+- [ ] differs from the game (claude-look): Field labels are swapped or worded differently from the real game ('Items to Sell' / 'Vendor's Offer' against '<Vendor>'s Offer' / 'Your Offer').
+- [ ] differs from the game (claude-look): Accept is grey and Cancel is missing; the real buttons are orange, with both visible.
+- [ ] differs from the game (claude-look): The empty-offer hint 'Place your items here to offer them to the vendor' is missing.
+- [ ] differs from the game (claude-look): The header text uses the dialog font and a slightly warmer colour: rgb(240,227,175) against the frame's rgb(218,217,200).
+- [ ] differs from the game (claude-look): The price line has no coin picture and is unverified against a real frame.

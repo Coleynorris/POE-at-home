@@ -26,7 +26,8 @@ import java.awt.image.BufferedImage;
 // ("Cost: 36 Gold", GoldPrices).
 // Buying: a click on an item with enough gold takes the price and puts the item on the cursor
 // (the player places it, as an item picked from the bag); Ctrl + click buys it straight into
-// the bag's first free place. Short of gold, or (Ctrl) short of room, nothing changes and a red
+// the bag's first free place. The items' blue and red cells are one picture, made again only
+// when the stock or the character's level changes. Short of gold, or (Ctrl) short of room, nothing changes and a red
 // line says why for two seconds. The stock never runs out (VendorStock.restock).
 // Closing (Escape, the X, walking away, closing the inventory) closes the inventory with it.
 // A frameless panel of the UI kit: a click anywhere on it is its own (it never walks the player).
@@ -47,13 +48,8 @@ public class VendorBuyPanel extends UiPanel {
     private static final int GRID_LEFT = 53;
     private static final int GRID_RIGHT = 1001;
     private static final int GRID_TOP = 134;
-    // The header piece (VendorHeaderGeneric, 602 x 124) at the window's scale, centred: its
-    // plaque's top edge (its row 27) 10.6 rows above the frame's top (y 227.5 at 2560), so the
-    // piece's own top is at row -26; the title's baseline on its row 76 (y 271.5 at 2560).
-    private static final int HEADER_WIDTH = 602;
-    private static final int HEADER_HEIGHT = 124;
-    private static final int HEADER_TOP = -26;
-    private static final int HEADER_BASELINE = 76;
+    // The header piece: VendorHeader (its plaque's top edge at y 227.5 at 2560, the title's
+    // baseline at y 271.5).
     // The close button's middle (x 1268, y 266 at 2560), its ring 27 px across at 1080p.
     private static final int CLOSE_X = 1008;
     private static final int CLOSE_Y = 44;
@@ -116,7 +112,6 @@ public class VendorBuyPanel extends UiPanel {
     private static final Color HOVER = new Color(255, 255, 255, 30);
     public static final Color SEARCH_FILL = new Color(6, 6, 6);
     public static final Color SEARCH_RIM = new Color(120, 98, 62);
-    private static final Color SHADOW = new Color(0, 0, 0, 200);
     private static final Color REFUSED = new Color(230, 60, 50);
     private static final Color MESSAGE_BACK = new Color(0, 0, 0, 200);
     public static final String TITLE = "Purchase";
@@ -146,6 +141,10 @@ public class VendorBuyPanel extends UiPanel {
     private Npc vendor;
     private String vendorName = "";
     private VendorStock stock;
+    // The stock's cell backings (buildBackings), null when the stock changed, and the
+    // character's level they were drawn for.
+    private BufferedImage backings;
+    private int backingsLevel;
     // Ctrl held: a click buys straight into the bag.
     private boolean moveKeyHeld;
     // The red line of the last refused purchase and until when it shows (milliseconds).
@@ -214,6 +213,7 @@ public class VendorBuyPanel extends UiPanel {
         vendor = talker;
         vendorName = talker == null ? "" : talker.getName();
         stock = items;
+        backings = null;
         message = "";
         if (!isOpen()) {
             toggle();
@@ -318,6 +318,7 @@ public class VendorBuyPanel extends UiPanel {
             inventoryPanel.hold(item);
         }
         stock.restock(placed);
+        backings = null;
         lastRefused = false;
         lastRefusal = "";
         lastBought = item;
@@ -383,6 +384,10 @@ public class VendorBuyPanel extends UiPanel {
         }
         canvas.drawImage(frame, left, top);
         super.draw(canvas, mouseX, mouseY);
+        if (backings == null || backingsLevel != player.getLevel()) {
+            buildBackings();
+        }
+        canvas.drawImage(backings, cellX(0), cellY(0));
         Inventory.Placed hovered = placedAt(mouseX, mouseY);
         for (Inventory.Placed placed : stock.getItems()) {
             Item item = placed.item();
@@ -390,20 +395,35 @@ public class VendorBuyPanel extends UiPanel {
             int y = cellY(placed.row());
             int width = cellX(placed.column() + item.getWidth()) - x;
             int height = cellY(placed.row() + item.getHeight()) - y;
-            // Cell by cell, so the grid's lines cross the item as in the game.
-            Color back = isRed(item) ? CANNOT_USE : CAN_USE;
-            for (int column = placed.column(); column < placed.column() + item.getWidth(); column++) {
-                for (int row = placed.row(); row < placed.row() + item.getHeight(); row++) {
-                    canvas.drawRectangle(cellX(column) + 1, cellY(row) + 1, cellX(column + 1) - cellX(column) - 1,
-                            cellY(row + 1) - cellY(row) - 1, back);
-                }
-            }
             inventoryPanel.drawItem(canvas, item, x, y, width, height, null);
             if (placed == hovered) {
                 canvas.drawRectangle(x, y, width, height, HOVER);
             }
         }
         drawMessage(canvas);
+    }
+
+    // The stocked items' cell backings (blue: the character's level meets the item's, red: not),
+    // drawn once into a picture of the grid's size and again only when the stock or the level
+    // changes. Cell by cell, so the grid's lines cross the item as in the game.
+    private void buildBackings() {
+        Rectangle grid = gridBounds();
+        BufferedImage picture = ImageLoader.createCompatibleImage(grid.width, grid.height, Transparency.TRANSLUCENT);
+        Graphics2D graphics = picture.createGraphics();
+        for (Inventory.Placed placed : stock.getItems()) {
+            Item item = placed.item();
+            graphics.setColor(isRed(item) ? CANNOT_USE : CAN_USE);
+            for (int column = placed.column(); column < placed.column() + item.getWidth(); column++) {
+                for (int row = placed.row(); row < placed.row() + item.getHeight(); row++) {
+                    graphics.fillRect(cellX(column) - grid.x + 1, cellY(row) - grid.y + 1,
+                            cellX(column + 1) - cellX(column) - 1, cellY(row + 1) - cellY(row) - 1);
+                }
+            }
+        }
+        graphics.dispose();
+        UiPanel.countPicture();
+        backings = picture;
+        backingsLevel = player.getLevel();
     }
 
     // The red line of a refused purchase: across the grid's bottom, on a dark strip.
@@ -469,7 +489,7 @@ public class VendorBuyPanel extends UiPanel {
         Graphics2D graphics = UiPanel.prepare(picture);
         graphics.drawImage(art, 0, 0, width, picture.getHeight(), null);
         Canvas canvas = new Canvas(graphics);
-        drawHeader(graphics, canvas);
+        VendorHeader.draw(graphics, canvas, frameMiddle(), TITLE);
         drawCells(graphics);
         canvas.setFontSize(LINE_SIZE);
         UiText.drawShadowed(canvas, SELECT_TEXT, scaled(GRID_LEFT), scaled(LINE_BASELINE), LINE_TEXT);
@@ -479,24 +499,9 @@ public class VendorBuyPanel extends UiPanel {
         return frame;
     }
 
-    // VendorHeaderGeneric at the window's scale, centred on the frame, "Purchase" on its plaque in
-    // small capitals.
-    private static void drawHeader(Graphics2D graphics, Canvas canvas) {
-        BufferedImage header = ImageLoader.load(ART + "VendorHeaderGeneric.png");
-        UiPanel.countPicture();
-        Rectangle box = headerBox();
-        graphics.drawImage(header, box.x, box.y, box.width, box.height, null);
-        int titleWidth = GameFont.smallCapsWidth(canvas, TITLE, TITLE_SIZE);
-        int middle = (scaled(FRAME_LEFT) + scaled(FRAME_RIGHT)) / 2;
-        GameFont.drawSmallCaps(canvas, middle - titleWidth / 2, box.y + scaled(HEADER_BASELINE), TITLE, TITLE_SIZE,
-                TITLE_TEXT, SHADOW);
-    }
-
-    // Where the header piece (HEADER_WIDTH x HEADER_HEIGHT) goes in the window.
-    private static Rectangle headerBox() {
-        int width = scaled(HEADER_WIDTH);
-        int middle = (scaled(FRAME_LEFT) + scaled(FRAME_RIGHT)) / 2;
-        return new Rectangle(middle - width / 2, scaled(HEADER_TOP), width, scaled(HEADER_HEIGHT));
+    // The frame's middle column in the window (the header is centred on it).
+    private static int frameMiddle() {
+        return (scaled(FRAME_LEFT) + scaled(FRAME_RIGHT)) / 2;
     }
 
     // The grid's cells (the bag's InventorySquare) 1 px apart on the lines' colour, as the bag.
@@ -560,9 +565,7 @@ public class VendorBuyPanel extends UiPanel {
 
     // The header's plaque: the piece's columns 117 to 483 and rows 27 to 97 (its laurels left out).
     public Rectangle plaqueBounds() {
-        Rectangle header = headerBox();
-        return new Rectangle(left + header.x + scaled(117), top + header.y + scaled(27), scaled(483) - scaled(117),
-                scaled(97) - scaled(27));
+        return VendorHeader.plaque(frameMiddle(), left, top);
     }
 
     public Rectangle bottomPlateBounds() {
