@@ -1522,6 +1522,7 @@ list as allowed.
   - Done so far (agent loop, 2026-12-09): spec 117-vendor-sell-window-look, Give the vendor sell window the header and grid border of the real game.
   - Done so far (agent loop, 2026-12-09): spec 118-vendor-sell-window-offers, Lay out the vendor sell window like the real one: vendor's offer on top, your offer below, Cancel button.
   - Done so far (agent loop, 2026-12-09): spec 119-character-panel-vs-real-game, Match the character panel to the real game: sheet header, attribute orbs, tabs and stat lines.
+  - Done so far (agent loop, 2026-12-10): spec 120-stash-and-escape-menu-vs-real-game, Match the stash window and the Escape menu to the real game: plates, tab, grid frame, button names.
 - [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
   - Matches when: each skill's frames next to frames of the same skill in a video.
   - Done so far (agent loop, 2026-11-29): spec 082, Heavy Strike and Ground Slam.

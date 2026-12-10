@@ -593,5 +593,10 @@
                                              "status":  "done",
                                              "note":  "accepted on attempt 1",
                                              "date":  "2026-12-09T23:42:41"
-                                         }
+                                         },
+    "120-stash-and-escape-menu-vs-real-game":  {
+                                                   "status":  "done",
+                                                   "note":  "accepted on attempt 1",
+                                                   "date":  "2026-12-10T00:42:16"
+                                               }
 }
