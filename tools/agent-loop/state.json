@@ -578,5 +578,10 @@
                                             "status":  "done",
                                             "note":  "accepted on attempt 1",
                                             "date":  "2026-12-09T18:44:38"
-                                        }
+                                        },
+    "117-vendor-sell-window-look":  {
+                                        "status":  "done",
+                                        "note":  "accepted on attempt 1",
+                                        "date":  "2026-12-09T21:59:34"
+                                    }
 }
