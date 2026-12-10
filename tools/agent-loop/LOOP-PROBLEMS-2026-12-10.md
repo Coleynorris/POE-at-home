@@ -1,7 +1,8 @@
 # Agent loop: bugs and problems since the 2026-12-08 rework
 
-Written 2026-12-10 for a fresh reviewer of the loop in `tools/agent-loop/`. It covers 2026-12-08 19:07 to
-2026-12-10 ~15:30, specs 115 to 125. Every claim points to a commit, a log or a run folder under
+Written 2026-12-10 for a fresh reviewer of the loop in `tools/agent-loop/`. Sections 1 to 3 cover
+2026-12-08 19:07 to 2026-12-10 ~15:30, specs 115 to 125. Section 3b adds what came up in earlier
+conversations, from 2026-11-16 through the rework. Every claim points to a commit, a log or a run folder under
 `tools/agent-loop/runs/`, so you can check it. Where a fix was made, review the fix too: none of them was
 reviewed by anyone but the author.
 
@@ -169,13 +170,85 @@ reachable given Scope and Out of scope) before the implementer starts would have
   item was paused or needed the user (`forever-20261208-154458.log`). Correct behaviour, but the loop
   needs the TODO to keep work it can do.
 
+## 3b. Problems from earlier conversations (2026-11-16 to 2026-12-09)
+
+From the user's earlier Claude Code sessions about the loop and the rework. The first Fable review is
+`C:\Projects\fable-review\REVIEW.md`, its fix run's report `C:\Projects\fable-review\FIX-REPORT.md`
+(both outside the repo). Read them for the "before" picture.
+
+### E1. The first Fable review crashed on a big screenshot (12-08), the same cause as P6/P7
+The review run (Agent SDK) opened `first_run_strand_overview.png` from spec 113's run, 7.7 MB. The reply
+was over the SDK's 1 MB message limit and the run died with no report (about $2 lost). The fix then was
+only to raise the limit in `C:\Projects\fable-review\run_review.py`. Big pictures were already a known
+problem on 12-08; nothing in the loop changed for them until `82bc18a` on 12-10.
+
+### E2. The first review's loop findings, which the rework was meant to fix (check they stay fixed)
+- No regression check: only the new feature's scenarios ran; `town_npc_talk` was crashing when spec 114
+  was pushed. Fixed by the smoke gate (`5c2c2ab`).
+- Reviewers passed unmet criteria: the script trusted "pass" and fidelity, never each criterion; on 114 all
+  three marked AC3 met while writing it was missed. Fixed by the script's own pass rule, **but** the
+  rework added a `waived` state, and P10 shows reviewers using it freely.
+- Ticks overstated progress: the planner set its own pass bar (fidelity 6 on most specs), and one slice
+  ticked a whole TODO item (QA06 "every panel", QA07 "every gem"). Fixed: fidelity fixed at 7, QA06/QA07
+  unticked (`b634c34`), a slice no longer ticks the item.
+- Findings lost: bugs reviewers mentioned without failing stayed in `runs/`, which isn't committed. Fixed
+  with `BACKLOG.md` and `spec-issues.md`.
+- Token waste: a full planner session just to say "nothing left"; the "compare a whole run with a YouTube
+  video" specs (113, 114); the implementer re-running old scenarios by hand. The planner was told not to
+  write the video-run kind of spec. The rest should be checked.
+- The loop forbade refactoring, so code grew by copy-paste (`CaptureScenarios.java` 74k lines, `ZoneScene`
+  5,700 lines). Fixed by the refactor, structure rules and RF01 every 10 features. RF01 is due soon
+  (`state.json`: 8 of 10).
+
+### E3. Bugs found in Fable's loop rewrite before it ran (12-09, fixed in `c764114`)
+- The implementer could edit `tools/agent-loop` (gate, prompts) unseen: the prompt forbade it, nothing
+  enforced it, and those files were left out of the reviewers' diff. The loop now puts them back after
+  every attempt (`Restore-LoopFiles`); smoke scenario lists are shown to the code reviewer instead.
+- Retry feedback was built before the "every reviewer must pass" rule was set, so that line was empty.
+- The Blender path in the implementer prompt had a hidden control character instead of a backslash.
+
+### E4. Open design decision: claude-look's fidelity cap
+Without a real picture claude-look may give at most fidelity 6, but passing needs 7, so such a feature
+can never pass. The user kept the rule on 12-09 (a missing picture should be supplied, not guessed). Watch
+for features that block on it; QA07's remaining gems need video frames for this reason.
+
+### E5. The rewritten loop was never test-run before running unattended
+On 12-09 the advice was to run one feature (`-MaxFeatures 1`) first. Its first real runs hit P1 (spec
+lint) and P3 (false usage stop). Problems in a rewritten loop only show up on real runs, so the loop
+needs a dry-run mode or tests that drive `run-loop.ps1` end to end, not only the gate (`test-gate.ps1`).
+
+### E6. The loop sat idle for days
+- 12-08 17:37: the planner found nothing to do because the TODO scope was still "Strand and Lioneye's
+  Watch only" (set 11-20); all later zones were paused. Fixed 12-09 by opening all of Act 1 (step 11).
+- Nov 21–26, Nov 30, Dec 5–7: idle because of usage limits or nobody restarting it. About 115 features in
+  11 running days over 3 calendar weeks.
+- Zone maps waited on user screenshots (Z02–Z16-CAP); all were supplied 12-09.
+
+### E7. Game bugs the loop's checks never caught; the user found them by playing (12-09)
+- Hillock (a boss) came back after a reload or after 10 minutes away: rebuilding the Strand ignored the
+  saved "Hillock killed" flag. Fixed `e67342f`.
+- No level-up sound. Fixed `929a197`.
+- Debug boxes showed in normal play (`Config.DEBUG = true` in the engine) and test keys worked in
+  normal play. Fixed `edf6292`, `66f5542` (`DevMode.DEV` switch).
+- A wall on the right at the start of the game drawn see-through (only its shadow showed); a TODO item
+  the user added.
+- The loop's scenarios check each feature on its own and never play a session as a player would:
+  reload a save, leave and come back, die, level up. A few "play like a user" smoke scenarios would catch
+  this kind of bug.
+
+### E8. Refactor and loop can't run at the same time
+Both work in `C:\Projects\projet-final-coleynorris` (one checkout, branch switching), so the refactor had
+to wait for the loop to stop, and the loop for the refactor. The refactor branch was local only, which
+confused the user. RF01 rounds inside the loop avoid this; a git worktree for side work would too.
+
 ## 4. Suggested order of work
 1. P6: detect a failed implementer run and retry or resume it without spending an attempt.
 2. P7 for the implementer: smaller captures, or review copies for it too.
 3. P9: check each spec against itself before implementing.
 4. A timeout on every `claude` call (P8 review point).
-5. P10: write down the rule for waivers.
-6. Review the fixes listed above: `ae7920d`, `d45e52e`, `15e46b2`, `cf204d8`, `82bc18a`, `5824cd4`.
+5. P10 and E2: write down the rule for waivers.
+6. E5 and E7: an end-to-end dry run of the loop, and a few "play like a user" smoke scenarios.
+7. Review the fixes listed above: `ae7920d`, `d45e52e`, `15e46b2`, `cf204d8`, `82bc18a`, `5824cd4`.
 
 ## 5. Where to look
 - Loop: `tools/agent-loop/run-loop.ps1`, `run-forever.ps1`, `loop-gate.ps1`, `watch-loop.ps1`,
