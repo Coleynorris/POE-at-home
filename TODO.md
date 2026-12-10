@@ -1068,7 +1068,7 @@ cost, damage of one use against a fixed target, with and without the support).
     that flies out and back) and support **Prismatic Burst Support** (r735, new). The Scion is unlocked from
     the start in this game (no Act 3 rescue).
   - Needs: G07 (spec 083).
-- [ ] G14 Every exit and the waypoint on the minimap and the Tab map, as in the base game (user, 2026-12-09)
+- [x] G14 Every exit and the waypoint on the minimap and the Tab map, as in the base game (user, 2026-12-09) (agent loop, 2026-12-10)
   - Game: the minimap and the Tab overlay map show each area transition of the zone with the game's
     orange door icon, and the waypoint with its waypoint icon, once the player has explored that spot;
     both maps show all of them at once (The Coast has three doors, the Mud Flats three, the Submerged
