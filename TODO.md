@@ -1544,6 +1544,7 @@ list as allowed.
   - Done so far (agent loop, 2026-12-09): spec 119-character-panel-vs-real-game, Match the character panel to the real game: sheet header, attribute orbs, tabs and stat lines.
   - Done so far (agent loop, 2026-12-10): spec 120-stash-and-escape-menu-vs-real-game, Match the stash window and the Escape menu to the real game: plates, tab, grid frame, button names.
   - Done so far (agent loop, 2026-12-10): spec 121-world-panel-vs-real-game, Match the world panel to the real game: title, pin hover label, map, quest strip and frames.
+  - Done so far (agent loop, 2026-12-10): spec 122-npc-talk-window-vs-real-game, Match the NPC talk window to the real game: option bars, speech window, dividers and text.
 - [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
   - Matches when: each skill's frames next to frames of the same skill in a video.
   - Done so far (agent loop, 2026-11-29): spec 082, Heavy Strike and Ground Slam.

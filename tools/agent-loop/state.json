@@ -603,5 +603,10 @@
                                          "status":  "done",
                                          "note":  "accepted on attempt 2",
                                          "date":  "2026-12-10T01:42:37"
-                                     }
+                                     },
+    "122-npc-talk-window-vs-real-game":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 2",
+                                             "date":  "2026-12-10T02:28:23"
+                                         }
 }
