@@ -106,6 +106,33 @@ function Invoke-Native($exe, $cliArgs, $logFile, [switch]$Append) {
 # That isn't a failed attempt, so the loop stops instead of burning attempts on it.
 $quotaPatterns = @("hit your .*limit", 'usage limit', 'rate limit', 'quota', 'out of credits',
     'insufficient (credits|balance)', 'exceeded your', 'resource.?exhausted')
+# A picture over 1 MB or 1600 px wide is copied to $outDir as a JPEG at most 1600 px wide; the
+# copy's path is returned (the path itself for anything else, or when the copy fails).
+function Get-ReviewCopy($path, $outDir) {
+    if ($path -notmatch '\.(png|bmp)$') { return $path }
+    try {
+        Add-Type -AssemblyName System.Drawing
+        $file = Get-Item $path
+        $image = [System.Drawing.Image]::FromFile($path)
+        try {
+            if ($file.Length -le 1MB -and $image.Width -le 1600) { return $path }
+            $scale = [Math]::Min(1.0, 1600.0 / $image.Width)
+            $w = [int]($image.Width * $scale); $h = [int]($image.Height * $scale)
+            $bitmap = New-Object System.Drawing.Bitmap $w, $h
+            $g = [System.Drawing.Graphics]::FromImage($bitmap)
+            $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $g.DrawImage($image, 0, 0, $w, $h); $g.Dispose()
+            New-Item -ItemType Directory -Force $outDir | Out-Null
+            $out = Join-Path $outDir ($file.Directory.Name + '_' + [IO.Path]::GetFileNameWithoutExtension($path) + '.jpg')
+            $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+            $params = New-Object System.Drawing.Imaging.EncoderParameters 1
+            $params.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 88L
+            $bitmap.Save($out, $codec, $params); $bitmap.Dispose()
+            return $out
+        } finally { $image.Dispose() }
+    } catch { return $path }
+}
+
 # The lines that differ between two texts, as - and + lines (no context).
 function Get-TextDiff($old, $new) {
     $a = @($old -split "`r?`n"); $b = @($new -split "`r?`n")
@@ -880,7 +907,14 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         $fence = '```'
         $scratchFiles = @(Get-ChildItem (Join-Path $attemptDir 'scratch') -Recurse -File -ErrorAction SilentlyContinue |
             Select-Object -First 80 | ForEach-Object { $_.FullName })
+        # Reviewers get small JPEG copies of big pictures: a few multi-MB PNGs in one request stall
+        # the connection for ~20 minutes and then drop it (ECONNRESET).
+        $copiesDir = Join-Path $attemptDir 'review-copies'
+        $reviewShots = @($shots | ForEach-Object { Get-ReviewCopy $_ $copiesDir })
+        $scratchFiles = @($scratchFiles | ForEach-Object { Get-ReviewCopy $_ $copiesDir })
         $scratchList = $(if ($scratchFiles.Count) { $scratchFiles -join "`n- " } else { '(none)' })
+        $shotList = ($reviewShots -join "`n- ") + $(if (@($reviewShots | Where-Object { $_ -like "$copiesDir*" }).Count) {
+            "`n(Big pictures are listed as smaller JPEG copies in $copiesDir. Open those, never the full-size PNGs in $shotsDir.)" } else { '' })
         foreach ($reviewer in $reviewers) {
         # The code reviewer (claude-code) gets the diff in its prompt (no read rounds for it).
         # After an earlier review of this feature it gets that verdict and only the changes since.
@@ -921,7 +955,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 CHARTER = $charter; VOTE = $voteRule
                 SCREENSHOT_NAMES = (($shots | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')
                 REVIEWER = $reviewer; SPEC = $request.spec; REFERENCE = $request.reference; DIFF = $diffPath
-                SUMMARY = $request.summary; SCREENSHOTS = ($shots -join "`n- "); NOTES = $request.notes
+                SUMMARY = $request.summary; SCREENSHOTS = $shotList; NOTES = $request.notes
                 VERDICT = $verdictPath; MIN_FIDELITY = $spec.min_fidelity
                 SPEC_TEXT = (Read-TextOr $request.spec '(missing)'); REFERENCE_TEXT = (Read-TextOr $request.reference '(no reference file)')
                 SUMMARY_TEXT = (Read-TextOr $request.summary '(the implementer wrote no summary)')
