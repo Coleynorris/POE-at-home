@@ -1075,6 +1075,11 @@ Rules for every item of this phase:
 - `Zxx-CAP [USER]`: the user plays to the zone in the real game, opens the full map overlay with the zone
   fully explored and saves one screenshot per screen-full to `C:\Projects\poe-extract\captures\<area id>\`.
   Then mark exits, waypoint, quest objects and boss room on a copy. Done when the files exist.
+- **Captures (2026-12-09):** every Act 1 zone is captured. `C:\Projects\poe-extract\captures\ACT1_ZONES.md`
+  lists each zone's folder, its doors (screenshot pixel and target), the links between zones, which
+  zones are sections of one area (Upper Prison: Quarters and Chambers; Cavern of Anger: Merveil's Lair)
+  and what is out of scope (league mechanics, lore, Labyrinth, Act 2). Use `overlay_N*.png` as the map
+  input, never the `_marked` copies.
 - `Zxx-MAP`: run `overlay_to_map.py` (T-item `T01` first if the zone needs several screenshots), write the
   `.map`, `.properties` and `.objects`, set `map=` in `resources/areas/act1.areas`, wire the exits (C08),
   the waypoint (D08) and the packs of rule R4. Monsters whose sprites do not exist yet are left out and
@@ -1112,7 +1117,7 @@ Rules for every item of this phase:
   - Needs: Z01-MAP, M01, D03, D04.
 
 **The Coast and The Tidal Island**
-- [ ] Z02-CAP [USER] Capture The Coast (`1_1_2`)
+- [x] Z02-CAP [USER] Capture The Coast (`1_1_2`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_2\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z02-MAP Build The Coast (level 2, waypoint, exits to town, Mud Flats, Tidal Island)
   - Needs: Z02-CAP, Z01-MAP.
 - [ ] M02 [ART] Crabs: Savage Crab (three sizes) and the four small crabs
@@ -1143,7 +1148,7 @@ Rules for every item of this phase:
     `FemaleCannibalBossFlameDash`; comes with pack [638] (6–8 cannibals). Level 2: life 26 × 1.8 × 7.98 =
     373.
   - Needs: M06.
-- [ ] Z03-CAP [USER] Capture The Tidal Island (`1_1_2a`)
+- [x] Z03-CAP [USER] Capture The Tidal Island (`1_1_2a`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_2a\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z03-MAP Build The Tidal Island (level 3, no waypoint, exit to The Coast)
   - Needs: Z03-CAP, Z02-MAP.
 - [ ] M07 [ART] Water elementals
@@ -1166,7 +1171,7 @@ Rules for every item of this phase:
   - Needs: Z03-MAP, M06, Z01-NPC, B08.
 
 **The Mud Flats, The Fetid Pool**
-- [ ] Z04-CAP [USER] Capture The Mud Flats (`1_1_3`)
+- [x] Z04-CAP [USER] Capture The Mud Flats (`1_1_3`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_3\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z04-MAP Build The Mud Flats (level 4, no waypoint, exits to Coast, Fetid Pool, Submerged Passage)
   - Needs: Z04-CAP, Z02-MAP.
 - [ ] M09 [ART] Rhoas
@@ -1189,7 +1194,7 @@ Rules for every item of this phase:
   - Matches when: screenshots of a nest, the wall with 0 and 3 glyphs, the open passage; `notes.txt` logs
     the flags (`a1q4-HaveGlyph1..3`, `a1q4-PlacedGlyphs`) and that the exit is locked before.
   - Needs: Z04-MAP, C05, Z01-NPC.
-- [ ] Z05-CAP [USER] Capture The Fetid Pool (`1_1_3a`)
+- [x] Z05-CAP [USER] Capture The Fetid Pool (`1_1_3a`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_3a\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z05-MAP Build The Fetid Pool (level 5, no waypoint, exit to The Mud Flats)
   - Needs: Z05-CAP, Z04-MAP.
 - [ ] M11 [ART] Skeletons (melee, archer, caster) and the Bone Rhoa
@@ -1212,7 +1217,7 @@ Rules for every item of this phase:
   - Needs: Z05-MAP, M12, M13, D12, Z01-NPC.
 
 **The Submerged Passage, The Flooded Depths**
-- [ ] Z06-CAP [USER] Capture The Submerged Passage (`1_1_4_1`)
+- [x] Z06-CAP [USER] Capture The Submerged Passage (`1_1_4_1`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_4_1\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z06-MAP Build The Submerged Passage (level 5, waypoint, exits to Mud Flats, Flooded Depths, Ledge)
   - Game: a cave: dark, with a light around the player (**UNVERIFIED** radius; use the ambient tint).
   - Needs: Z06-CAP, Q01.
@@ -1225,7 +1230,7 @@ Rules for every item of this phase:
     speed 20, armour 25 (T:monstertypes r390). Cavern Strider r1161: 165 / 95 / 150, speed 26 (the water
     elemental's skills). Brood Princess r544 (unique): 208 / 96 / 160; summons sirens and exploding spawn.
   - Needs: M14, M08.
-- [ ] Z07-CAP [USER] Capture The Flooded Depths (`1_1_4_0`)
+- [x] Z07-CAP [USER] Capture The Flooded Depths (`1_1_4_0`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_4_0\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z07-MAP Build The Flooded Depths (level 6, no waypoint, exit to The Submerged Passage)
   - Values: Siren's Spawn r973 (as Cursed Spawn), Deep Crustacean r558 (cold melee), Drifting Eye r3327:
     life 100, damage 150, experience 100, speed 36, a blinding gaze (`GSBlindingGaze`).
@@ -1241,7 +1246,7 @@ Rules for every item of this phase:
   - Needs: Z07-MAP, D12, Z01-NPC.
 
 **The Ledge, The Climb**
-- [ ] Z08-CAP [USER] Capture The Ledge (`1_1_5`)
+- [x] Z08-CAP [USER] Capture The Ledge (`1_1_5`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_5\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z08-MAP Build The Ledge (level 6, waypoint, exits to Submerged Passage and Climb)
   - Game: a long path along a cliff; three stones by the waypoint point to the exit (W:Instance).
   - Needs: Z08-CAP, Z06-MAP.
@@ -1260,7 +1265,7 @@ Rules for every item of this phase:
     `KudukuSparkExtraProj`; stands near the end of The Ledge (W:Kuduku,_the_False_God). The Faun (r281) is
     league content and left out (base game only).
   - Needs: M17.
-- [ ] Z09-CAP [USER] Capture The Climb (`1_1_6`)
+- [x] Z09-CAP [USER] Capture The Climb (`1_1_6`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_6\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z09-MAP Build The Climb (level 7, waypoint, exits to Ledge and Lower Prison)
   - Needs: Z09-CAP, Z08-MAP.
 - [ ] M18 [ART] Dreadwheel
@@ -1274,7 +1279,7 @@ Rules for every item of this phase:
   - Needs: M18, M17.
 
 **The Prison**
-- [ ] Z10-CAP [USER] Capture The Lower Prison (`1_1_7_1`)
+- [x] Z10-CAP [USER] Capture The Lower Prison (`1_1_7_1`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_7_1\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z10-MAP Build The Lower Prison (level 8, waypoint, exits to Climb and Upper Prison)
   - Game: indoors, corridors and cells. Entering it starts "The Caged Brute" (`Visited-1_7`); Nessa then
     offers the `a1q2b` supports (T:npctalk r10, r11).
@@ -1289,7 +1294,7 @@ Rules for every item of this phase:
     skeletons and casts Enfeeble. Unique Chatters r577: 200 / 200 / 100, 1605 ms, `ChattersIceCrash`,
     throws his shield, blocks 40 % of attacks, cold damage aura; pack [647].
   - Needs: M20, M12, M13.
-- [ ] Z11-CAP [USER] Capture The Upper Prison with the Warden's Quarters and Chambers (`1_1_7_2`)
+- [x] Z11-CAP [USER] Capture The Upper Prison with the Warden's Quarters and Chambers (`1_1_7_2`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_7_2\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z11-MAP Build The Upper Prison (level 9, no waypoint, exits to Lower Prison and Prisoner's Gate)
   - Game: holds the Warden's Quarters (Piety speaks and vanishes: set `SeenPietyPrison`) and, after a trail
     of blood, the Warden's Chambers (Brutus). The door to Prisoner's Gate opens when Brutus dies; after
@@ -1318,7 +1323,7 @@ Rules for every item of this phase:
   - Needs: Z11-MAP, M22, B06, Z01-NPC.
 
 **Prisoner's Gate, The Ship Graveyard and its cave**
-- [ ] Z12-CAP [USER] Capture Prisoner's Gate (`1_1_8`)
+- [x] Z12-CAP [USER] Capture Prisoner's Gate (`1_1_8`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_8\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z12-MAP Build Prisoner's Gate (level 10, waypoint, exits to Upper Prison and Ship Graveyard)
   - Game: the road inland is closed by Piety's barrier (`a1q9-SeenBlockage`, journal T:queststates r69–72;
     Tarkleigh T:npctalk r49–51); it stays closed in Act 1 (OD12). The waypoint is switched on when Brutus
@@ -1333,7 +1338,7 @@ Rules for every item of this phase:
     fireball totems, Molten Shell, pack [650]. The Burning Menace r376: 320 / 200 / 200, speed 52, leaves
     burning ground, pack [651].
   - Needs: M23, M17.
-- [ ] Z13-CAP [USER] Capture The Ship Graveyard (`1_1_9`)
+- [x] Z13-CAP [USER] Capture The Ship Graveyard (`1_1_9`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_9\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z13-MAP Build The Ship Graveyard (level 11, waypoint, exits to Prisoner's Gate, the cave, Cavern of Wrath)
   - Game: entering it lets Nessa give "The Siren's Cadence" (`Visited-1_9`, T:npctalk r15).
   - Needs: Z13-CAP, Z12-MAP.
@@ -1345,7 +1350,7 @@ Rules for every item of this phase:
     Spectral Throw, blocks 20 %. Seething Brine r1135: water elemental with `MonsterColdSnap`. Slimy
     Bloodsucker r990: spawn that rises from the ground, packs of 5–12.
   - Needs: M25, M10, M15.
-- [ ] Z14-CAP [USER] Capture The Ship Graveyard Cave (`1_1_9a`)
+- [x] Z14-CAP [USER] Capture The Ship Graveyard Cave (`1_1_9a`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_9a\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z14-MAP Build The Ship Graveyard Cave (level 12, no waypoint, exit to The Ship Graveyard)
   - Values: Cursed Mariner r188: life 100, damage 165, 1500 ms, speed 42, Flicker Strike (teleports to the
     player). Spectral Bowman r195: 96 / 120 / 120, reach 40 units, Puncture and Lightning Arrow. Seething
@@ -1368,7 +1373,7 @@ Rules for every item of this phase:
   - Needs: Z14-MAP, D12, Z01-NPC.
 
 **Merveil's Caverns**
-- [ ] Z15-CAP [USER] Capture The Cavern of Wrath (`1_1_11_1`)
+- [x] Z15-CAP [USER] Capture The Cavern of Wrath (`1_1_11_1`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_11_1\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z15-MAP Build The Cavern of Wrath (level 12, waypoint, exits to Ship Graveyard and Cavern of Anger)
   - Game: entering it lets Nessa give the `a1q3` reward (`Visited-1_11`, T:npctalk r16, r17). Music
     `Act1_CaveVocal` (T:music r18).
@@ -1384,7 +1389,7 @@ Rules for every item of this phase:
     spitter). Brine Vassal r5219: 115 / 130 / 100, 1755 ms, leaves tar. Uniques Amarissa r538 (lightning)
     and Ambrosia r536 (fire, inside a treasure chest: W:The_Cavern_of_Anger): 208 / 96 / 160.
   - Needs: M27, M26.
-- [ ] Z16-CAP [USER] Capture The Cavern of Anger with Merveil's Lair (`1_1_11_2`)
+- [x] Z16-CAP [USER] Capture The Cavern of Anger with Merveil's Lair (`1_1_11_2`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_11_2\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
 - [ ] Z16-MAP Build The Cavern of Anger (level 13, no waypoint, exits to Cavern of Wrath and the act's end)
   - Game: a maze; piles of gold show the way to Merveil's Lair in the upper right (W:The_Cavern_of_Anger).
   - Needs: Z16-CAP, Z15-MAP, M28.
@@ -1414,7 +1419,7 @@ Rules for every item of this phase:
 
 ### Phase T — Tools
 
-- [ ] T01 Join several overlay screenshots of one zone into one picture
+- [x] T01 Join several overlay screenshots of one zone into one picture (not needed, 2026-12-09: every Act 1 zone fits in one overlay screenshot)
   - Game: zones larger than one screen (The Coast, The Ledge, the prisons) need several screenshots.
   - Values: a script next to `overlay_to_map.py` that lines up overlapping screenshots (the overlay is
     drawn at a fixed scale) and writes one PNG; no un-rotation (D16).
