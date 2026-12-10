@@ -173,19 +173,12 @@ public class VendorBuyPanel extends UiPanel {
                 scaled(CLOSE_Y) - crossSize / 2, crossSize, cross, this::close));
     }
 
-    // The game's tab pieces (TabLabelLeft, Middle, Right: grey, tinted by the game) tinted and
-    // scaled to the tab's height, made once per window.
+    // The game's tab pieces tinted and scaled to the tab's height, made once per window.
     private static BufferedImage[] tabPieces(Color tint) {
-        String[] ends = {"Left", "Middle", "Right"};
-        BufferedImage[] pieces = new BufferedImage[3];
-        int height = scaled(TAB_HEIGHT);
         for (int i = 0; i < 3; i++) {
-            BufferedImage image = ImageLoader.load(ART + "TabLabel" + ends[i] + ".png");
             UiPanel.countPicture();
-            int width = (int) Math.round(image.getWidth() * (double) height / image.getHeight());
-            pieces[i] = tinted(ImageLoader.scaled(image, width, height), tint);
         }
-        return pieces;
+        return UiPanel.tabLabelPieces(scaled(TAB_HEIGHT), tint);
     }
 
     // A copy of a picture with each colour multiplied by a tint (its see-through kept); the

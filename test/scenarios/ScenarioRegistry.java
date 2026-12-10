@@ -132,6 +132,7 @@ public final class ScenarioRegistry {
         Spec117VendorSellWindowLook.register(this);
         Spec118VendorSellWindowOffers.register(this);
         Spec119CharacterPanelVsRealGame.register(this);
+        Spec120StashAndMenuVsRealGame.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

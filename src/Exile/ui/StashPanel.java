@@ -12,12 +12,15 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 // The stash window (TODO D10), opened by a click on the stash chest in town: a window of the UI
-// kit with the stash's plain backing (StashTabBackingPieceTop / Middle / Bottom), "Stash" on its
-// title plate and the close button, docked to the left edge from the top, the inventory open on
-// the right. One tab (its tab "1" under the title) holding a 12 x 12 grid of the bag's cells
-// (InventoryPanel.cellSize, the bag's InventorySquare look), framed by a thin bronze line. The
-// window is only as tall as its title, tab and grid, so the life globe and the flasks under it
-// stay in view (as beside the vendor window).
+// kit with the stash's plain backing (StashTabBackingPieceTop / Middle / Bottom), the stash's
+// medallion and "Stash" on its title plate and the close button, docked to the left edge from
+// the top, the inventory open on the right; laid out as the real one at 1080p (spec 120). One
+// tab ("1", the game's tab pieces in an uncoloured tab's brown) holding a 12 x 12 grid of the
+// bag's cells (InventoryPanel.cellSize, the bag's InventorySquare look), framed by a thin line
+// in the tab's colour. The window is only as tall as its title, tab and grid, so the life globe
+// and the flasks under it stay in view (as beside the vendor window). The real stash's other
+// tabs, its tab bar's arrows and list, its folder and settings buttons and the item search line
+// under it are left out (one tab, spec 120).
 // Items move by the bag's rules: a click picks an item up onto the cursor; a click with an item
 // on the cursor puts it down (one item in the way is swapped onto the cursor, two refuse, a
 // stack on a stack of its kind fills it); Shift + click takes one off a stack; Ctrl + click sends
@@ -28,37 +31,56 @@ import java.util.List;
 // Another window opening on the left (character, world) closes only the stash window.
 // A click anywhere on the open window is its own: it never walks the player.
 public class StashPanel extends UiPanel {
-    // The project's side-panel scale (the NPC and vendor windows, 0.68) on the backing's
-    // width: StashTabBackingPiece* are 997 atlas pixels wide (UI atlas InGame/13.dds).
-    public static final double PANEL_SCALE = 0.68;
-    private static final int BACKING_WIDTH = 997;
-    public static final int WIDTH = (int) Math.round(BACKING_WIDTH * PANEL_SCALE);
+    // Measured on the real stash at 1080p (spec 120: YouTube AwLjj-g-aK4 at 1:45, a 12 x 12
+    // tab): the window 662 px wide (StashTabBackingPiece* are 997 atlas pixels wide, UI atlas
+    // InGame/13.dds: 0.664 of them).
+    public static final int WIDTH = 662;
     public static final int COLUMNS = Stash.COLUMNS;
     public static final int ROWS = Stash.ROWS;
-    // The tab under the title: the vendor window's tab pieces (BuySellTabActive Left / Middle /
-    // Right, 83 x 61 atlas pixels each, InGame/15-16.dds; the atlas has no plain stash tab piece)
-    // at the panel's scale, with the tab's name. "1" is a placeholder: tab names are out of scope
-    // and the game's default name is unverified.
-    private static final String TAB_ART = "poe/ui/npc/BuySellTabActive";
-    private static final String TAB_NAME = "1";
-    private static final int TAB_TEXT_SIZE = 24;
-    private static final Color TAB_TEXT = new Color(240, 226, 196);
-    private static final int TAB_HEIGHT = (int) Math.round(61 * PANEL_SCALE);
-    // Gaps under the title bar, between the tab and the grid, and under the grid.
-    private static final int TAB_GAP = 4;
-    private static final int GRID_GAP = 6;
-    private static final int BOTTOM_GAP = 26;
+    // The title: the stash's medallion (IconStashPanel 113 x 60, InGame/16.dds) over the bar's
+    // middle where the character panel puts its own, and "Stash" (clientstrings r1045
+    // StashPanelTitle) in dark small capitals 17 px high, its baseline on the plate's row 113.
+    private static final String MEDALLION = "poe/ui/common/IconStashPanel";
+    private static final int MEDALLION_X = 428;
+    private static final int TITLE_BASELINE = 113;
+    public static final int TITLE_SIZE = 22;
+    public static final Color TITLE_TEXT = new Color(20, 12, 6);
+    // The tab: the game's tab pieces (TabLabelLeft / Middle / Right, Common/4.dds; the stash's
+    // tabs are these, tinted with the tab's colour) at the frame's size, 47 x 25 at the bar's
+    // start (x 43, y 98), in the frame's colour of a tab nobody coloured ("1", "2", "3"), with
+    // its name: a new account's first tab is "1", as on the frame.
+    public static final String TAB_NAME = "1";
+    private static final int TAB_LEFT = 43;
+    private static final int TAB_WIDTH = 47;
+    private static final int TAB_HEIGHT = 25;
+    // The digit 11 px high and 3 px thick (Dialog's bold digits are 0.72 of its size), its colour and the tab's
+    // body read on the frame's '1' (its brightest pixel; the mean left of the digit).
+    public static final int TAB_TEXT_SIZE = 15;
+    public static final Color TAB_TEXT = new Color(197, 165, 143);
+    public static final Color TAB_TINT = new Color(117, 70, 40);
+    // The close button: 27 px, its corner 19 px from the window's right edge and 55 from its top.
+    private static final int CLOSE_SIZE = 27;
+    private static final int CLOSE_RIGHT = 19;
+    private static final int CLOSE_TOP = 55;
+    private static final double CLOSE_SCALE = CLOSE_SIZE
+            / (double) ImageLoader.load("poe/ui/common/ButtonCloseNormal.png").getWidth();
+    // Gaps under the title bar (the tab's top at y 98), between the tab and the grid's frame
+    // line (y 125), and under the grid (the backing ends near y 790).
+    private static final int TAB_GAP = 14;
+    private static final int GRID_GAP = 2;
+    private static final int BOTTOM_GAP = 29;
     private static final int GRID_SIDE = (int) Math.round(ROWS * InventoryPanel.cellSize());
-    // Title bar, tab, grid (with its 2 px rim each side) and the backing's bottom edge: about
-    // 800 px, ending above the life globe (its text starts near y 840).
-    public static final int HEIGHT = titleBarHeight(WIDTH) + TAB_GAP + TAB_HEIGHT + GRID_GAP + GRID_SIDE + 4
+    // The frame line around the grid is 2 px; the cells start inside it.
+    private static final int RIM = 2;
+    public static final int HEIGHT = titleBarHeight(WIDTH) + TAB_GAP + TAB_HEIGHT + GRID_GAP + GRID_SIDE + 2 * RIM
             + BOTTOM_GAP;
 
     private static final Color CAN_PLACE = new Color(60, 200, 80, 70);
     private static final Color CANNOT_PLACE = new Color(220, 50, 40, 80);
     private static final Color HOVER = new Color(255, 255, 255, 30);
-    // The thin line around the grid (the bronze of the kit's insets) and the dark under it.
-    private static final Color GRID_RIM = new Color(132, 98, 52);
+    // The thin line around the grid: the game draws it in the tab's colour (the frame's green
+    // line goes with its green tabs); the atlas has no piece for it. The dark under the cells.
+    public static final Color GRID_RIM = TAB_TINT;
     private static final Color GRID_BACK = new Color(12, 12, 14);
     public static final String NO_ROOM_IN_STASH = "no room in the stash";
     public static final String NO_ROOM_IN_BAG = "no room in the inventory";
@@ -345,8 +367,8 @@ public class StashPanel extends UiPanel {
     // The grid's cells and items over the backing; the placement or hover highlight on top.
     @Override
     protected void drawUnderControls(Canvas canvas, int mouseX, int mouseY) {
-        canvas.drawImage(tab, left + gridOffsetX() - 2, top + tabTop());
-        canvas.drawImage(grid, left + gridOffsetX() - 2, top + gridOffsetY() - 2);
+        canvas.drawImage(tab, left + TAB_LEFT, top + tabTop());
+        canvas.drawImage(grid, left + gridOffsetX() - RIM, top + gridOffsetY() - RIM);
         for (Inventory.Placed placed : stash.getItems()) {
             Item item = placed.item();
             inventoryPanel.drawItem(canvas, item, cellX(placed.column()), cellY(placed.row()),
@@ -390,18 +412,52 @@ public class StashPanel extends UiPanel {
         return (int) Math.round((WIDTH - COLUMNS * InventoryPanel.cellSize()) / 2);
     }
 
-    // Under the title bar and the tab (plus the grid's 2 px rim).
+    // Under the title bar and the tab (plus the grid's frame line).
     private static int gridOffsetY() {
-        return tabTop() + TAB_HEIGHT + GRID_GAP + 2;
+        return tabTop() + TAB_HEIGHT + GRID_GAP + RIM;
     }
 
     private static int tabTop() {
         return titleBarHeight(WIDTH) + TAB_GAP;
     }
 
-    // The tab on the screen (left-aligned with the grid's rim).
+    // The close button where the frame has it (Window multiplies the offsets by the kit's scale).
+    @Override
+    protected int closeOffsetX() {
+        return (int) Math.round(CLOSE_RIGHT / KIT_SCALE);
+    }
+
+    @Override
+    protected int closeOffsetY() {
+        return (int) Math.round(CLOSE_TOP / KIT_SCALE);
+    }
+
+    @Override
+    protected double closeScale() {
+        return CLOSE_SCALE;
+    }
+
+    // The tab on the screen.
     public Rectangle tabBounds() {
-        return new Rectangle(left + gridOffsetX() - 2, top + tabTop(), tab.getWidth(), tab.getHeight());
+        return new Rectangle(left + TAB_LEFT, top + tabTop(), tab.getWidth(), tab.getHeight());
+    }
+
+    // The grid with its frame line on the screen.
+    public Rectangle gridFrameBounds() {
+        return new Rectangle(left + gridOffsetX() - RIM, top + gridOffsetY() - RIM, grid.getWidth(), grid.getHeight());
+    }
+
+    // "Stash" in dark small capitals over the medallion on the bar's plate (into the window's
+    // picture, made once).
+    @Override
+    protected void drawTitle(Canvas canvas, Graphics2D graphics, String title, double barScale) {
+        BufferedImage medallion = ImageLoader.load(MEDALLION + ".png");
+        UiPanel.countPicture();
+        canvas.drawImage(medallion, (int) Math.round(MEDALLION_X * barScale), 0,
+                (int) Math.round(medallion.getWidth() * barScale), (int) Math.round(medallion.getHeight() * barScale));
+        int width = GameFont.smallCapsWidth(canvas, title, TITLE_SIZE, true);
+        GameFont.drawSmallCaps(canvas, (int) Math.round(PLATE_MIDDLE_X * barScale) - width / 2,
+                (int) Math.round(TITLE_BASELINE * barScale), title, TITLE_SIZE, true, TITLE_TEXT, null);
     }
 
     private int cellX(int column) {
@@ -434,27 +490,21 @@ public class StashPanel extends UiPanel {
                 Math.max(0, Math.min(ROWS - item.getHeight(), r)));
     }
 
-    // The open tab: left end, middle, right end (scaled once), its name centred, made once.
+    // The tab: left end, middle, right end (tinted and scaled once), its name centred, made once.
     private static synchronized void tabPicture() {
         if (tab != null) {
             return;
         }
-        BufferedImage[] pieces = new BufferedImage[3];
-        String[] parts = {"Left", "Middle", "Right"};
-        for (int i = 0; i < 3; i++) {
-            BufferedImage image = ImageLoader.load(TAB_ART + parts[i] + ".png");
-            pieces[i] = ImageLoader.scaled(image, (int) Math.round(image.getWidth() * PANEL_SCALE), TAB_HEIGHT);
-        }
+        BufferedImage[] pieces = UiPanel.tabLabelPieces(TAB_HEIGHT, TAB_TINT);
         UiPanel.countPicture();
-        int width = pieces[0].getWidth() + pieces[2].getWidth();
-        BufferedImage picture = ImageLoader.createCompatibleImage(width, TAB_HEIGHT, Transparency.TRANSLUCENT);
+        BufferedImage picture = ImageLoader.createCompatibleImage(TAB_WIDTH, TAB_HEIGHT, Transparency.TRANSLUCENT);
         Graphics2D graphics = UiPanel.prepare(picture);
         Canvas canvas = new Canvas(graphics);
-        UiPanel.drawRow(canvas, pieces, 0, 0, width);
-        canvas.setFontSize(TAB_TEXT_SIZE);
-        FontMetrics font = graphics.getFontMetrics();
-        int baseline = (TAB_HEIGHT - font.getAscent() - font.getDescent()) / 2 + font.getAscent() + 2;
-        UiText.drawShadowed(canvas, TAB_NAME, (width - canvas.getTextWidth(TAB_NAME)) / 2, baseline, TAB_TEXT);
+        UiPanel.drawRow(canvas, pieces, 0, 0, TAB_WIDTH);
+        // The digit's top 0.72 of the size over its baseline, centred in the tab.
+        int baseline = (TAB_HEIGHT + (int) Math.round(TAB_TEXT_SIZE * 0.72)) / 2;
+        GameFont.draw(canvas, (TAB_WIDTH - GameFont.width(canvas, TAB_NAME, TAB_TEXT_SIZE, true)) / 2, baseline,
+                TAB_NAME, TAB_TEXT_SIZE, true, TAB_TEXT, UiText.SHADOW);
         graphics.dispose();
         tab = picture;
     }
@@ -467,22 +517,25 @@ public class StashPanel extends UiPanel {
         double cell = InventoryPanel.cellSize();
         int side = (int) Math.round(COLUMNS * cell);
         int height = (int) Math.round(ROWS * cell);
-        BufferedImage picture = ImageLoader.createCompatibleImage(side + 4, height + 4, Transparency.TRANSLUCENT);
+        BufferedImage picture = ImageLoader.createCompatibleImage(side + 2 * RIM, height + 2 * RIM,
+                Transparency.TRANSLUCENT);
         Graphics2D graphics = UiPanel.prepare(picture);
         graphics.setColor(GRID_BACK);
-        graphics.fillRect(2, 2, side, height);
+        graphics.fillRect(RIM, RIM, side, height);
         BufferedImage square = InventoryPanel.load("InventorySquare");
         for (int row = 0; row < ROWS; row++) {
             for (int column = 0; column < COLUMNS; column++) {
-                int x = 2 + (int) Math.round(column * cell);
-                int y = 2 + (int) Math.round(row * cell);
-                int nextX = 2 + (int) Math.round((column + 1) * cell);
-                int nextY = 2 + (int) Math.round((row + 1) * cell);
+                int x = RIM + (int) Math.round(column * cell);
+                int y = RIM + (int) Math.round(row * cell);
+                int nextX = RIM + (int) Math.round((column + 1) * cell);
+                int nextY = RIM + (int) Math.round((row + 1) * cell);
                 graphics.drawImage(square, x, y, nextX - x, nextY - y, null);
             }
         }
         graphics.setColor(GRID_RIM);
-        graphics.drawRect(0, 0, side + 3, height + 3);
+        for (int i = 0; i < RIM; i++) {
+            graphics.drawRect(i, i, side + 2 * RIM - 1 - 2 * i, height + 2 * RIM - 1 - 2 * i);
+        }
         graphics.dispose();
         UiPanel.countPicture();
         grid = picture;

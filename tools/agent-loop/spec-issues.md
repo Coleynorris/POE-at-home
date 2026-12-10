@@ -40,3 +40,9 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC4 says the charpanel_values notes 'stay the same', but scope 3 allows a new Defence order. Armour now comes first, so the notes differ in order only.
 - claude-data: AC4 says the charpanel_values notes stay the same, but the spec's own goal (Armour first, as in the real game) changes the Defence line order, so the notes cannot stay identical.
 - claude-look: AC1 'last line' cannot be met by place while the project leaves out 7 real Defence lines; it should be judged by label.
+
+## 120-stash-and-escape-menu-vs-real-game (2026-12-10)
+- claude-code: AC2 says 'the same limits' but does not repeat AC1's 'or listed in AC6 as not fixable' escape clause, so the menu's height and last-two-button positions are literally outside the limits. The 'Allowed differences' line (buttons with no screen: left out) covers it; state the escape clause in AC2.
+- claude-code: AC1/AC2 'measured +-3 px by eye' with hard-coded real boxes in the scenario cannot be re-checked automatically; the spec could ask for the crops to be kept next to the notes.
+- claude-data: AC2 asks for the menu height within 8 % of the frame's and the buttons' places by label. This cannot be met while the project has no shop and no log-in screen. The spec should say to compare buttons by place only, or to expect the 4-button menu.
+- claude-look: AC2's height and position limits cannot hold when the project has fewer buttons than the real menu; the spec should say that the height is judged per button, or list it under Allowed differences.

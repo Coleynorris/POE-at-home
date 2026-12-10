@@ -112,3 +112,31 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Dialog font instead of Fontin: letter widths differ by a few px.
 - [ ] differs from the game (claude-look): No area icon before the area name.
 - [ ] differs from the game (claude-look): The Offence tab was not compared with a real frame.
+
+## 120-stash-and-escape-menu-vs-real-game (2026-12-10)
+- [ ] fix (claude-code): Spec 065's escape_menu_open scenario still logs stale or now-false checks: 'label 28 px' (the labels are now 13 px bold capitals) and 'within 6 px of y 540 = false' (menu centre is now y 371). It is only logged, not asserted, so the smoke set stays green, but update those expectations to the new layout (test/scenarios Spec065EscapeMenu).
+- [ ] fix (claude-code): AC6 difference 3 in Spec120StashAndMenuVsRealGame.STASH_DIFFERENCES says TAB_TEXT_SIZE 18 (was 24); the constant is 15 (StashPanel.java). Correct the text.
+- [ ] fix (claude-code): Add a UnitTests check for the new layout numbers (EscapeMenu HEIGHT = 200 and 4 buttons inside the panel; StashPanel.WIDTH 662, grid inside HEIGHT) so a later constant change is caught without a capture run.
+- [ ] fix (claude-code): Stash tab digit is 5 px wide against the frame's 3 px (notes AC1 tab name line); a lighter weight or a smaller bold size would match the real digit better.
+- [ ] differs from the game (claude-code): The Escape menu has 4 buttons, not 6 (no Microtransaction Shop, no Exit to Log In Screen), so it is 200 px high, not 280, and the last two buttons sit two slots higher than on the real menu.
+- [ ] differs from the game (claude-code): The menu frame is the LoadingScreenBorder pieces over the stash backing; which piece the real menu uses is unverified.
+- [ ] differs from the game (claude-code): The stash grid frame line is brown (the tab colour) and drawn as a 2 px rectangle, because the atlas has no piece for it. The reference frame shows a premium green tab colour, which is not supported.
+- [ ] differs from the game (claude-code): The stash has one tab: no tab bar arrows, drop-down list, folder or settings buttons, or Highlight Items line.
+- [ ] differs from the game (claude-code): The stash backing's gold inset rim shows around the tab row (AC6 row 7).
+- [ ] differs from the game (claude-code): Dialog bold stands in for Fontin, so the digit and letter widths differ by a few px.
+- [ ] differs from the game (claude-code): Measurements were read by eye on crops, and the menu frame is a 720p still scaled x1.5.
+- [ ] fix (claude-data): The summary says TAB_TEXT_SIZE is 15, while notes line 451 says 18. Make the two agree.
+- [ ] fix (claude-data): If the Microtransaction Shop and Exit to Log In Screen buttons ever get screens, add them in the real order (clientstrings r546, r547) so the menu height becomes 280.
+- [ ] differs from the game (claude-data): The menu has 4 of the real 6 buttons (no Microtransaction Shop, no Exit to Log In Screen), so it is 200 px high instead of 280, and Exit to Character Selection and Exit Path of Exile sit two slots higher than in the real menu.
+- [ ] differs from the game (claude-data): The stash has one tab and no tab bar arrows, drop-down list, folder or settings buttons, or Highlight Items search line.
+- [ ] differs from the game (claude-data): The grid frame line is brown (the uncoloured tab's colour), where the reference frame showed a premium green.
+- [ ] differs from the game (claude-data): The menu frame uses LoadingScreenBorder pieces, because the atlas names no Escape menu piece. The real piece is unverified.
+- [ ] differs from the game (claude-data): The menu reference frame is 720p scaled to 1080p, so the label heights are only approximate.
+- [ ] fix (claude-look): Stash backing: the gold inset rim of StashTabBackingPieceTop shows as a gold rectangle around the tab row (y 95-125) in qa_stash_look.png. The real window shows plain dark ground there. Crop or cover it if the real window hides it under its tab bar.
+- [ ] fix (claude-look): Menu: when a shop or log-in screen is added, add the two missing buttons so the menu reaches the real 280 px height.
+- [ ] differs from the game (claude-look): The stash has one tab and none of the real bar's arrows, folder or settings buttons, or the search line.
+- [ ] differs from the game (claude-look): The grid frame line is brown; the real one takes the tab colour (green on the frame, a premium feature).
+- [ ] differs from the game (claude-look): The menu has 4 buttons instead of 6 and so is 200 px high instead of 280, and its vertical centre is at y 371 instead of about 411.
+- [ ] differs from the game (claude-look): The menu frame uses the LoadingScreenBorder pieces as the closest look; the real piece is unknown.
+- [ ] differs from the game (claude-look): The stash backing's gold inset rim is visible around the tab row.
+- [ ] differs from the game (claude-look): The font is Dialog instead of Fontin.

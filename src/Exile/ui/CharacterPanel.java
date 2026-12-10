@@ -546,15 +546,7 @@ public class CharacterPanel extends Window {
 
     // The TabLabel pieces at the tab's height, tinted.
     private static BufferedImage[] tabPieces(Color tint) {
-        String[] ends = {"Left", "Middle", "Right"};
-        BufferedImage[] pieces = new BufferedImage[3];
-        int height = screen(TAB_HEIGHT);
-        for (int i = 0; i < 3; i++) {
-            BufferedImage image = ImageLoader.load("poe/ui/npc/TabLabel" + ends[i] + ".png");
-            int width = (int) Math.round(image.getWidth() * (double) height / image.getHeight());
-            pieces[i] = VendorBuyPanel.tinted(ImageLoader.scaled(image, width, height), tint);
-        }
-        return pieces;
+        return UiPanel.tabLabelPieces(screen(TAB_HEIGHT), tint);
     }
 
     // A tab's labels in small capitals, each on its line, on a see-through picture of the panel's size.

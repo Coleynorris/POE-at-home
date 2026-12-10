@@ -30,7 +30,7 @@ public abstract class UiPanel extends Window implements UiElement {
     // is made for its smaller scale and would put a 28 px title's descenders on the rim.
     private static final int PLATE_TOP = 71;
     private static final int PLATE_BOTTOM = 115;
-    private static final int PLATE_MIDDLE_X = 484;
+    static final int PLATE_MIDDLE_X = 484;
     // Where InventoryPanel puts its close button on that picture: its corner from the right
     // end and the top.
     private static final int CLOSE_FROM_RIGHT = 34;
@@ -305,12 +305,19 @@ public abstract class UiPanel extends Window implements UiElement {
         // plate where InventoryPanel writes "Inventory".
         canvas.drawImage(InventoryPanel.load(TITLE_BAR), 0, 0, width, bar);
         countPicture();
+        drawTitle(canvas, graphics, title, barScale());
+    }
+
+    // The title on the bar's gold plate (into the picture made once). A panel measured on the
+    // real game draws its own (the stash's medallion and small capitals); it runs while the
+    // panel is being built, so it may only use constants.
+    protected void drawTitle(Canvas canvas, Graphics2D graphics, String title, double barScale) {
         canvas.setFontSize(UiText.TEXT_SIZE);
         FontMetrics font = graphics.getFontMetrics();
-        int plateTop = (int) Math.round(PLATE_TOP * barScale());
-        int plateHeight = (int) Math.round((PLATE_BOTTOM - PLATE_TOP) * barScale());
+        int plateTop = (int) Math.round(PLATE_TOP * barScale);
+        int plateHeight = (int) Math.round((PLATE_BOTTOM - PLATE_TOP) * barScale);
         int baseline = plateTop + (plateHeight - font.getAscent() - font.getDescent()) / 2 + font.getAscent();
-        int x = (int) Math.round(PLATE_MIDDLE_X * barScale()) - canvas.getTextWidth(title) / 2;
+        int x = (int) Math.round(PLATE_MIDDLE_X * barScale) - canvas.getTextWidth(title) / 2;
         // A light edge under the dark letters, as if cut into the metal.
         canvas.drawString(x + 1, baseline + 1, title, TITLE_GLOW);
         canvas.drawString(x, baseline, title, TITLE_TEXT);
@@ -338,12 +345,31 @@ public abstract class UiPanel extends Window implements UiElement {
         canvas.drawImage(end, right, y);
     }
 
+    // The game's tab pieces (TabLabelLeft, Middle, Right: grey, tinted by the game) scaled to a
+    // tab's height (keeping their shape) and tinted, made once by the panel that uses them (the
+    // vendor's, the character panel's and the stash's tabs). The caller counts them if it counts.
+    static BufferedImage[] tabLabelPieces(int height, Color tint) {
+        String[] ends = {"Left", "Middle", "Right"};
+        BufferedImage[] pieces = new BufferedImage[3];
+        for (int i = 0; i < 3; i++) {
+            BufferedImage image = ImageLoader.load("poe/ui/npc/TabLabel" + ends[i] + ".png");
+            int width = (int) Math.round(image.getWidth() * (double) height / image.getHeight());
+            pieces[i] = VendorBuyPanel.tinted(ImageLoader.scaled(image, width, height), tint);
+        }
+        return pieces;
+    }
+
     // A piece of the game's UI at the kit's scale (scaled once, when loaded).
     static BufferedImage piece(String path) {
+        return piece(path, KIT_SCALE);
+    }
+
+    // The same at another scale (game pixels per piece pixel).
+    static BufferedImage piece(String path, double scale) {
         BufferedImage image = ImageLoader.load(path + ".png");
         countPicture();
-        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * KIT_SCALE),
-                (int) Math.round(image.getHeight() * KIT_SCALE));
+        return ImageLoader.scaled(image, (int) Math.round(image.getWidth() * scale),
+                (int) Math.round(image.getHeight() * scale));
     }
 
     // The inventory's stone picture (InventoryPanelUpperBackground), loaded once.
