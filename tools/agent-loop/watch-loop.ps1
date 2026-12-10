@@ -1,7 +1,9 @@
 # Watches the Exile agent loop without using any Claude tokens. Every 5 minutes it checks that
 # run-forever.ps1 is still running and that the loop has written something recently. It exits (which
 # wakes the Claude session that started it) only when the loop has stopped or looks stuck.
-param([int]$EveryMinutes = 5, [int]$StallMinutes = 150)
+# -SlowHours: wake the session when one feature has run longer than this; -SlowSeen: a run folder
+# already looked at (it doesn't wake the session again).
+param([int]$EveryMinutes = 5, [int]$StallMinutes = 150, [double]$SlowHours = 3.5, [string]$SlowSeen = '')
 $repo = 'C:\Projects\projet-final-coleynorris'
 $runs = Join-Path $repo 'tools\agent-loop\runs'
 
@@ -27,6 +29,11 @@ while ($true) {
         ((Get-Date) - $stopFile.LastWriteTime).TotalHours -lt 8
     if (-not $waitingForReset -and $last -and ((Get-Date) - $last).TotalMinutes -gt $StallMinutes) {
         $why = "STALLED: nothing written under runs/ since $($last.ToString('HH:mm'))"; break
+    }
+    # Slow: one feature (a run folder) going on for hours, e.g. a reviewer failing over and over.
+    $run = Get-ChildItem $runs -Directory | Where-Object Name -match '^\d{8}-\d{6}-' | Sort-Object Name | Select-Object -Last 1
+    if (-not $waitingForReset -and $run -and ((Get-Date) - $run.CreationTime).TotalHours -gt $SlowHours -and $run.Name -ne $SlowSeen) {
+        $why = "SLOW: $($run.Name) has been running since $($run.CreationTime.ToString('HH:mm'))"; break
     }
 }
 "$why (checked at $(Get-Date -Format 'yyyy-MM-dd HH:mm'), watching since $($started.ToString('HH:mm')))"
