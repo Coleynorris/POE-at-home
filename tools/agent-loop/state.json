@@ -588,5 +588,10 @@
                                           "status":  "done",
                                           "note":  "accepted on attempt 1",
                                           "date":  "2026-12-09T22:33:04"
-                                      }
+                                      },
+    "119-character-panel-vs-real-game":  {
+                                             "status":  "done",
+                                             "note":  "accepted on attempt 1",
+                                             "date":  "2026-12-09T23:42:41"
+                                         }
 }
