@@ -814,8 +814,16 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
 
             # 2. build, smoke set and capture, by the script itself (the implementer's word isn't enough)
             Write-Step 'Build + screenshots'
-            if (-not (Invoke-Build (Join-Path $attemptDir 'build.log'))) {
-                $feedback = "The build failed. javac output:`n``````n$(Read-Text (Join-Path $attemptDir 'build.log'))`n``````"
+            $buildLog = Join-Path $attemptDir 'build.log'
+            $built = Invoke-Build $buildLog
+            if (-not $built) {
+                # A build can fail once for a passing reason (a game the implementer started still holds out/agent).
+                Write-Host 'Build failed; trying it once more in 30 s.' -ForegroundColor Yellow
+                Start-Sleep -Seconds 30
+                $built = Invoke-Build $buildLog
+            }
+            if (-not $built) {
+                $feedback = "The build failed. javac output:`n``````n$(Read-TextOr $buildLog '(the build printed nothing)')`n``````"
                 continue
             }
             # The regression gate: the smoke set of old scenarios must still play to the end.
@@ -827,7 +835,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 continue
             }
             if (-not (Invoke-Captures $spec $shotsDir (Join-Path $attemptDir 'capture.log'))) {
-                $feedback = "Building worked but a capture scenario failed:`n``````n$(Read-Text (Join-Path $attemptDir 'capture.log'))`n``````"
+                $feedback = "Building worked but a capture scenario failed:`n``````n$(Read-TextOr (Join-Path $attemptDir 'capture.log') '(the capture printed nothing)')`n``````"
                 $errors = Get-ChildItem $shotsDir -Filter *.err.log | ForEach-Object { "--- $($_.Name)`n" + (Get-Content $_.FullName -Tail 40 | Out-String) }
                 $feedback += "`n" + ($errors -join "`n")
                 continue
