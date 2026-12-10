@@ -58,3 +58,10 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: The spec lists npc_speech_scrolled as a capture scenario but only registers qa_npc_look as new. The scenario was an existing shot inside npc_speech, so attempt 1 failed with 'Unknown capture scenario'.
 - claude-data: The spec lists a 'Goodbye' row in the speech window; the real frames show only 'Continue', so the build follows the frames.
 - claude-look: No English frame of Nessa's list was found; the layout comes from a Portuguese client frame, which is fine for sizes.
+
+## 123-passive-tree-screen-vs-real-game (2026-12-10)
+- claude-code: AC7 'Behaviour unchanged' conflicts with the game's 'Click to unallocate' wording; the spec should say which wins (the implementer kept behaviour and added 'Right ').
+- claude-data: The spec and the reference name HUDPassivePoint(s) for the points bar, but the game's tree bar uses PassiveTreePointLeft/PointsLeft (r135/r136), as the frame shows.
+- claude-data: AC7 is titled 'behaviour unchanged', but the game's footer wording ('Click to unallocate') implies a left click refund. The spec does not say which wins. The implementer kept the project's right click refund.
+- claude-look: AC1 asks for centres and sizes for the popup, but its width depends on the text; the spec already allows judging it by the title line and the line pitch.
+- claude-look: The spec requires Thick Skin and Resolute Technique to be hovered, but neither is near the Marauder's start, so the capture re-centres the view; the two popups are therefore not shown at the start position.

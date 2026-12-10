@@ -135,6 +135,7 @@ public final class ScenarioRegistry {
         Spec120StashAndMenuVsRealGame.register(this);
         Spec121WorldPanelVsRealGame.register(this);
         Spec122NpcTalkWindowVsRealGame.register(this);
+        Spec123PassiveTreeScreenVsRealGame.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

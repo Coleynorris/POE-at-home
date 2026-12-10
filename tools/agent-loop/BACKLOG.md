@@ -197,3 +197,34 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The speech text is left-aligned; the real block is centred (within 10 px).
 - [ ] differs from the game (claude-look): Our body has a thin bronze rim (the project's own, reference F7).
 - [ ] differs from the game (claude-look): The hover look is a white label; the real one is unverified.
+
+## 123-passive-tree-screen-vs-real-game (2026-12-10)
+- [ ] fix (claude-code): The tooltip compare image still sets a 363 px popup next to a 735 px one because the texts differ; hover a node with a longer text if the image is reused.
+- [ ] fix (claude-code): Add the Skills title, Apply Points and Cancel when a pending-points rule exists.
+- [ ] differs from the game (claude-code): No 'Skills' title piece and no Apply/Cancel buttons.
+- [ ] differs from the game (claude-code): No 'Requirements not met' line and no flavour text.
+- [ ] differs from the game (claude-code): The 'Needs N points (you have M)' footer and the 'Right click to unallocate' wording are project text; the game unallocates with a left click.
+- [ ] differs from the game (claude-code): The popup body is a drawn dark fill (no atlas piece found).
+- [ ] differs from the game (claude-code): The help line at the bottom is not in the game.
+- [ ] differs from the game (claude-code): Dialog font instead of Fontin (allowed).
+- [ ] fix (claude-data): Notable and keystone popups still end with the project's 'Needs N points (you have M)' footer. Find the game's footer for a node out of reach from a frame and use it.
+- [ ] fix (claude-data): The footer 'Right click to unallocate' is a project string (the game's r154 'Click to unallocate' with 'Right ' added, because the game refunds with a left click and the project with a right click). If a later spec lets a left click refund, go back to the plain game string.
+- [ ] differs from the game (claude-data): The footer for an allocated node reads 'Right click to unallocate'. The game's r154 reads 'Click to unallocate', because the game refunds with a left click. The project refunds with the right click.
+- [ ] differs from the game (claude-data): The 'Needs N points (you have M)' footer on notable and keystone popups is a project string, not the game's.
+- [ ] differs from the game (claude-data): The 'Skills' title, the search box and the Apply Points / Cancel buttons are left out.
+- [ ] differs from the game (claude-data): 'Requirements not met' and the keystone flavour lines are missing.
+- [ ] differs from the game (claude-data): The project's help line at the bottom is not in the real game.
+- [ ] differs from the game (claude-data): No real frame of a hovered allocated node was found, so the footer's look for the unallocate case is UNVERIFIED.
+- [ ] differs from the game (claude-data): Frame-to-icon ratios were read by eye (about 0.05 error).
+- [ ] differs from the game (claude-data): The start-class numbers' colours and positions come from a single frame.
+- [ ] fix (claude-look): Stat line order in the popup: the real frame shows '+16 to maximum Life' before '16% increased Melee Physical Damage' (the passiveskills stat order); ours shows them the other way round (qa_tree_look_allocated.png). Check the order of the stats against the passiveskills row.
+- [ ] fix (claude-look): Popups for nodes that cannot be reached show the project string 'Needs N points (you have M)' in grey. The real game shows red 'Requirements not met'-style text instead; the real game takes nothing until Apply Points is pressed.
+- [ ] fix (claude-look): The help line at the bottom is drawn under the node icons, and a node covers part of the text at the bottom edge of qa_tree_look_keystone.png. Draw the help line on top.
+- [ ] fix (claude-look): The footer 'Right click to unallocate' is a project wording (the game unallocates with a left click). Consider making a left click on a taken node unallocate it, as the real game does, in a later spec.
+- [ ] differs from the game (claude-look): The real screen has a 'Skills' title piece, a search box and Apply Points / Cancel buttons; ours has none (left out, spec does not require them).
+- [ ] differs from the game (claude-look): The real popup shows 'Requirements not met' in red and flavour lines in italics; ours does not.
+- [ ] differs from the game (claude-look): The popup body is a drawn dark fill (no atlas piece found), and the real popup is wider because its text is longer.
+- [ ] differs from the game (claude-look): The project's help line at the bottom does not exist in the real game.
+- [ ] differs from the game (claude-look): The footer for an allocated node reads 'Right click to unallocate' because the project refunds with the right click; the real game says 'Click to unallocate' and uses a left click.
+- [ ] differs from the game (claude-look): Dialog font instead of Fontin, and the stat lines are a little smaller than the real ones.
+- [ ] differs from the game (claude-look): The real tree is shown at a higher zoom than our start zoom.

@@ -48,6 +48,7 @@ public final class UnitTests {
         run("VendorSell", UnitTests::vendorSell);
         run("WorldPanelLabel", UnitTests::worldPanelLabel);
         run("NpcTalkRows", UnitTests::npcTalkRows);
+        run("PassiveTreeScreen", UnitTests::passiveTreeScreen);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -90,6 +91,27 @@ public final class UnitTests {
         options.add(Exile.actors.NpcTalk.Option.windowRow("Goodbye", options.size()));
         int[] tops = Exile.ui.NpcTalkPanel.OptionList.rowTops(options);
         check("row tops and height", java.util.Arrays.equals(tops, new int[]{46, 84, 122, 144, 182, 212}));
+    }
+
+    // ---- PassiveTreeScreen: the bars' wording and the icons' sizes (spec 123) ----
+    // clientstrings r135 / r136 "{0} Point(s) Left", r133 / r134 "{0} Refund Point(s) Left": the
+    // singular for 1 only (the frame writes "0 Refund Points Left"). Each icon is its frame piece's
+    // width (51, 76, 109 picture px = 102, 152, 218 units) over the frames' frame / icon ratio.
+    private static void passiveTreeScreen() {
+        String[] expected = {"0 Points Left", "1 Point Left", "2 Points Left"};
+        String[] refunds = {"0 Refund Points Left", "1 Refund Point Left", "2 Refund Points Left"};
+        for (int n = 0; n <= 2; n++) {
+            check("points bar for " + n, Exile.ui.PassiveTreeScreen.barLine(n, Exile.ui.PassiveTreeScreen.POINT_LEFT,
+                    Exile.ui.PassiveTreeScreen.POINTS_LEFT).equals(expected[n]));
+            check("refund bar for " + n, Exile.ui.PassiveTreeScreen.barLine(n, Exile.ui.PassiveTreeScreen.REFUND_LEFT,
+                    Exile.ui.PassiveTreeScreen.REFUNDS_LEFT).equals(refunds[n]));
+        }
+        check("small icon", Math.abs(Exile.ui.PassiveTreeScreen.iconUnits(Exile.actors.PassiveTree.Kind.NORMAL)
+                - 102 / 1.38) < 1e-9);
+        check("notable icon", Math.abs(Exile.ui.PassiveTreeScreen.iconUnits(Exile.actors.PassiveTree.Kind.NOTABLE)
+                - 152 / 1.45) < 1e-9);
+        check("keystone icon", Math.abs(Exile.ui.PassiveTreeScreen.iconUnits(Exile.actors.PassiveTree.Kind.KEYSTONE)
+                - 218 / 1.70) < 1e-9);
     }
 
     // ---- Stats: flat adds, increased sums, more multiplies; attributes feed other stats ----

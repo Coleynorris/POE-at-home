@@ -27,8 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 // The passive skill tree screen (P), drawn full screen over the game with the game's own
-// pictures: the points bar (unspent passive points, and refund points on a second bar under it),
-// group backgrounds, class start medallions, node frames (normal, notable,
+// pictures: the points bar and the refund bar side by side at the top, group backgrounds, class start medallions, node frames (normal, notable,
 // keystone, jewel socket; each plain / can be taken / taken), every node's icon, the links (the
 // game's strand and ring pictures, in its three looks) and the player's attributes in the
 // sockets of the class medallion.
@@ -47,10 +46,17 @@ public class PassiveTreeScreen {
     private static final double[] ZOOMS = {0.05, 0.07, 0.1, 0.14, 0.2, 0.28, 0.38, 0.5};
     private static final int START_ZOOM = 5;
     // Tree pictures are saved at half size: 1 picture pixel = 2 tree units.
-    private static final double ART_UNITS = 2;
-    // Icons are saved at their size at the largest zoom.
-    private static final double ICON_ZOOM = 0.5;
-    // Node sizes on the tree (units), for hovering.
+    public static final double ART_UNITS = 2;
+    // Frame width / icon width of a small node, a notable and a keystone, read on the real game's
+    // 1080p frames (YouTube idWoxpHbJ6g 2:42 and 3:42, spec 123): each icon is drawn that much
+    // narrower than its kind's frame piece (PassiveFrame 51, NotableFrame 76, KeystoneFrame 109
+    // picture pixels).
+    public static final double SMALL_FRAME_TO_ICON = 1.38;
+    public static final double NOTABLE_FRAME_TO_ICON = 1.45;
+    public static final double KEYSTONE_FRAME_TO_ICON = 1.70;
+    // The frame pieces' widths as saved (picture pixels; the atlas's 103, 152 and 218 halved).
+    public static final int[] FRAME_PIECE_WIDTH = {51, 76, 109};
+    // Node sizes on the tree (units), for hovering: half the frame pieces' widths.
     private static final double NORMAL_RADIUS = 50;
     private static final double BIG_RADIUS = 75;
     private static final double KEYSTONE_RADIUS = 108;
@@ -90,38 +96,54 @@ public class PassiveTreeScreen {
     // crosses, cut to a band this many tree units on each side of the ring (the next ring is at
     // least 80 units away).
     private static final double RING_BAND = 35;
-    // Attribute bubbles: the medallion's own three sockets (red lower left, green lower right,
-    // blue at the top), measured on StartNode_str.png, in tree units from the start node; the
-    // disc and number sizes are in tree units too, so they scale with the zoom.
-    private static final double[][] BUBBLES = {{-120, 58}, {107, 58}, {-12, -137}};
-    private static final double BUBBLE_RADIUS = 40;
-    private static final double BUBBLE_TEXT = 50;
-    private static final Color[] BUBBLE_COLOURS = {new Color(150, 32, 22, 230), new Color(30, 120, 40, 230),
-            new Color(28, 70, 160, 230)};
-    private static final Color BUBBLE_EDGE = new Color(0, 0, 0, 160);
+    // Attributes: the medallion's own three sockets (red lower left, green lower right, blue at
+    // the top), measured on StartNode_str.png, in tree units from the start node. As in the real
+    // game (YouTube idWoxpHbJ6g 7:20) the number alone sits in the socket's dark middle, in the
+    // socket's colour; the medallion's lit rings are the sockets (no disc drawn over them). The
+    // number's size is in tree units (the frame's 8 px digits on a 208 px medallion, ours 250
+    // picture pixels = 500 units across), so it scales with the zoom.
+    public static final double[][] BUBBLES = {{-120, 58}, {107, 58}, {-12, -137}};
+    public static final double BUBBLE_TEXT = 27;
+    // The frame's numbers' brightest pixels.
+    public static final Color[] BUBBLE_COLOURS = {new Color(165, 53, 48), new Color(109, 158, 99),
+            new Color(101, 126, 212)};
 
     private static final Color BACKGROUND = new Color(9, 10, 13);
-    private static final Color TEXT = new Color(200, 200, 200);
-    private static final Color TEXT_BRIGHT = new Color(240, 236, 226);
-    private static final Color GOLD = new Color(220, 190, 130);
-    private static final Color MOD = new Color(136, 136, 255);
     private static final Color GREY = new Color(150, 150, 150);
-    private static final Color TOOLTIP_BACK = new Color(0, 0, 0, 225);
-    private static final Color TOOLTIP_EDGE = new Color(110, 90, 50);
     private static final Color SHADOW = new Color(0, 0, 0, 200);
     private static final int TEXT_SIZE = 22;
-    private static final int TITLE_SIZE = 28;
-    // Top of the points bar (game pixels); the refund bar sits right under it.
-    private static final int BAR_TOP = 18;
-    public static final String REFUND_FOOTER = "Right click to refund (1 refund point)";
-    public static final String NO_REFUND_POINTS = "No refund points";
+    // The points bar and the refund bar, side by side at the top centre: each the game's
+    // PassiveSkillScreenPointsBackground drawn at the frames' size (226 x 27, 7 px apart, top at
+    // y 104; YouTube idWoxpHbJ6g 2:18), the text centred on it.
+    public static final int BAR_TOP = 104;
+    public static final int BAR_WIDTH = 226;
+    public static final int BAR_HEIGHT = 27;
+    public static final int BAR_GAP = 7;
+    public static final int BAR_LEFT = (Config.GAME_WIDTH - 2 * BAR_WIDTH - BAR_GAP) / 2;
+    private static final int BAR_BASELINE = 18;
+    // The frame's letters are 14 px high: Dialog's at 18.
+    public static final int BAR_TEXT_SIZE = 18;
+    public static final Color BAR_TEXT = new Color(255, 254, 247);
+    // The game's strings (clientstrings r135 / r136 PassiveTreePointLeft / PointsLeft, r133 /
+    // r134 PassiveTreeRefundLeft / RefundsLeft): one for 1, the other for any other number.
+    public static final String POINT_LEFT = "{0} Point Left";
+    public static final String POINTS_LEFT = "{0} Points Left";
+    public static final String REFUND_LEFT = "{0} Refund Point Left";
+    public static final String REFUNDS_LEFT = "{0} Refund Points Left";
+    // Footers (clientstrings r153 PassiveNodeAllocate, r154 PassiveNodeUnallocate, r5017
+    // ClusterJewelRefundSubtreeConfirmationMessageNotEnoughPoints). The game unallocates with a
+    // left click; here the right click refunds (a left click on a taken node does nothing), so
+    // r154's "Click to unallocate" says which click.
+    public static final String ALLOCATE_FOOTER = "Click to allocate";
+    public static final String REFUND_FOOTER = "Right click to unallocate";
+    public static final String NO_REFUND_POINTS = "Not enough refund points!";
 
     // Pictures per zoom step, shared by every screen (made once per game by preload).
     private static Map<String, BufferedImage[]> scaledArt;
-    // Icons: [zoom * 2] darkened (not taken), [zoom * 2 + 1] bright (taken).
-    private static Map<String, BufferedImage[]> scaledIcons;
-    private static BufferedImage pointsBackground;
-    private static BufferedImage separator;
+    // Icons by name, then by node kind (Kind.ordinal(); null for a kind no node of that icon
+    // has): [zoom * 2] darkened (not taken), [zoom * 2 + 1] bright (taken).
+    private static Map<String, BufferedImage[][]> scaledIcons;
+    private static BufferedImage pointsBar;
 
     private final PassiveTree tree = PassiveTree.get();
     private final Player player;
@@ -144,8 +166,12 @@ public class PassiveTreeScreen {
     private PassiveTree.Node hovered;
     private List<PassiveTree.Node> hoveredPath = List.of();
     private int pathVersion = -1;
-    // The two lines of the points bar as last drawn (the scenarios read them).
+    // The two lines of the points bar as last drawn (the scenarios read them), made again only
+    // when the numbers change.
     private List<String> lastBarLines = List.of();
+    private int barPoints = -1;
+    private int barRefunds = -1;
+    private final PassiveTooltip tooltip = new PassiveTooltip();
     // The bubbles as last drawn: Strength, Dexterity, Intelligence, and the start node they were
     // drawn on (null: not drawn, the start out of view). The scenarios read them.
     private int[] lastBubbles = new int[0];
@@ -214,24 +240,42 @@ public class PassiveTreeScreen {
                 art.put(name + "Flipped", allZooms(flipped(source), ART_UNITS));
             }
         }
-        Map<String, BufferedImage[]> icons = new HashMap<>();
+        Map<String, BufferedImage[][]> icons = new HashMap<>();
         for (PassiveTree.Node node : tree.getNodes()) {
-            if (node.getIcon() == null || icons.containsKey(node.getIcon())) {
+            if (node.getIcon() == null || node.getKind() == PassiveTree.Kind.START) {
+                continue;
+            }
+            BufferedImage[][] kinds = icons.computeIfAbsent(node.getIcon(),
+                    name -> new BufferedImage[PassiveTree.Kind.values().length][]);
+            int kind = node.getKind().ordinal();
+            if (kinds[kind] != null) {
                 continue;
             }
             BufferedImage source = ImageLoader.load(ICONS + node.getIcon() + ".png");
+            double units = iconUnits(node.getKind());
             BufferedImage[] steps = new BufferedImage[ZOOMS.length * 2];
             for (int z = 0; z < ZOOMS.length; z++) {
-                BufferedImage bright = scale(source, ZOOMS[z] / ICON_ZOOM);
+                int size = Math.max(1, (int) Math.round(units * ZOOMS[z]));
+                BufferedImage bright = ImageLoader.scaled(source, size, size);
                 steps[z * 2 + 1] = bright;
                 steps[z * 2] = darkened(bright);
             }
-            icons.put(node.getIcon(), steps);
+            kinds[kind] = steps;
         }
-        pointsBackground = ImageLoader.load(ART + "PointsBackground.png");
-        separator = ImageLoader.load(ART + "PassivePopupSeparator.png");
+        pointsBar = ImageLoader.load(ART + "PointsBackground.png");
+        PassiveTooltip.preload();
         scaledIcons = icons;
         scaledArt = art;
+    }
+
+    // An icon's width on the tree (units): its kind's frame piece width over the frames'
+    // frame / icon ratio (a jewel socket has the notable's frame size and no icon).
+    public static double iconUnits(PassiveTree.Kind kind) {
+        return switch (kind) {
+            case NOTABLE, JEWEL -> FRAME_PIECE_WIDTH[1] * ART_UNITS / NOTABLE_FRAME_TO_ICON;
+            case KEYSTONE -> FRAME_PIECE_WIDTH[2] * ART_UNITS / KEYSTONE_FRAME_TO_ICON;
+            default -> FRAME_PIECE_WIDTH[0] * ART_UNITS / SMALL_FRAME_TO_ICON;
+        };
     }
 
     public boolean isOpen() {
@@ -315,7 +359,10 @@ public class PassiveTreeScreen {
         drawBubbles(canvas, originX, originY);
         drawTopBar(canvas);
         if (hovered != null && hovered.getKind() != PassiveTree.Kind.START) {
-            drawTooltip(canvas, hovered, mouseX, mouseY);
+            String footer = footer(hovered);
+            Color footerColour = ALLOCATE_FOOTER.equals(footer) || REFUND_FOOTER.equals(footer)
+                    ? PassiveTooltip.FOOTER : GREY;
+            tooltip.draw(canvas, hovered, footer, footerColour, mouseX, mouseY);
         }
     }
 
@@ -545,7 +592,6 @@ public class PassiveTreeScreen {
     private void drawBubbles(Canvas canvas, int originX, int originY) {
         PassiveTree.Node start = passives.getStart();
         double z = ZOOMS[zoom];
-        int radius = (int) Math.round(BUBBLE_RADIUS * z);
         int x = px(start.getX(), originX);
         int y = px(start.getY(), originY);
         int reach = (int) Math.round(200 * z);
@@ -559,11 +605,9 @@ public class PassiveTreeScreen {
         for (int i = 0; i < 3; i++) {
             int bx = x + (int) Math.round(BUBBLES[i][0] * z);
             int by = y + (int) Math.round(BUBBLES[i][1] * z);
-            canvas.drawCircle(bx - radius - 1, by - radius - 1, radius * 2 + 2, BUBBLE_EDGE);
-            canvas.drawCircle(bx - radius, by - radius, radius * 2, BUBBLE_COLOURS[i]);
             String text = String.valueOf(values[i]);
             int baseline = by + (canvas.getTextAscent() - canvas.getTextDescent()) / 2;
-            shadowed(canvas, text, bx - canvas.getTextWidth(text) / 2, baseline, TEXT_BRIGHT, Math.max(1, radius / 8));
+            shadowed(canvas, text, bx - canvas.getTextWidth(text) / 2, baseline, BUBBLE_COLOURS[i], 1);
         }
         lastBubbles = values;
         lastBubbleNode = start;
@@ -579,68 +623,38 @@ public class PassiveTreeScreen {
             default -> "PassiveFrame";
         };
         if (node.getIcon() != null) {
-            BufferedImage icon = scaledIcons.get(node.getIcon())[zoom * 2 + (taken ? 1 : 0)];
+            BufferedImage icon = scaledIcons.get(node.getIcon())[node.getKind().ordinal()][zoom * 2 + (taken ? 1 : 0)];
             canvas.drawImage(icon, px(node.getX(), originX) - icon.getWidth() / 2,
                     px(node.getY(), originY) - icon.getHeight() / 2);
         }
         drawCentred(canvas, frame + state, node.getX(), node.getY(), originX, originY);
     }
 
-    // "N Passive Skill Points Left" on the game's bar, "M Refund Points" on a second one under
-    // it, and the controls.
+    // The game's two bars side by side: "N Point(s) Left" and "M Refund Point(s) Left"; and the
+    // controls at the bottom.
     private void drawTopBar(Canvas canvas) {
-        int x = (Config.GAME_WIDTH - pointsBackground.getWidth()) / 2;
-        canvas.setFontSize(TEXT_SIZE);
         int points = passives.getUnspentPoints();
-        String text = points + (points == 1 ? " Passive Skill Point Left" : " Passive Skill Points Left");
-        canvas.drawImage(pointsBackground, x, BAR_TOP);
-        shadowed(canvas, text, (Config.GAME_WIDTH - canvas.getTextWidth(text)) / 2, BAR_TOP + 33, GOLD);
         int refunds = passives.getRefundPoints();
-        String refundText = refunds + (refunds == 1 ? " Refund Point" : " Refund Points");
-        lastBarLines = List.of(text, refundText);
-        int refundTop = BAR_TOP + pointsBackground.getHeight() + 2;
-        canvas.drawImage(pointsBackground, x, refundTop);
-        shadowed(canvas, refundText, (Config.GAME_WIDTH - canvas.getTextWidth(refundText)) / 2, refundTop + 33, GOLD);
+        if (points != barPoints || refunds != barRefunds) {
+            barPoints = points;
+            barRefunds = refunds;
+            lastBarLines = List.of(barLine(points, POINT_LEFT, POINTS_LEFT), barLine(refunds, REFUND_LEFT, REFUNDS_LEFT));
+        }
+        canvas.setFontSize(BAR_TEXT_SIZE);
+        for (int i = 0; i < 2; i++) {
+            int x = BAR_LEFT + i * (BAR_WIDTH + BAR_GAP);
+            canvas.drawImage(pointsBar, x, BAR_TOP, BAR_WIDTH, BAR_HEIGHT);
+            String text = lastBarLines.get(i);
+            shadowed(canvas, text, x + (BAR_WIDTH - canvas.getTextWidth(text)) / 2, BAR_TOP + BAR_BASELINE, BAR_TEXT, 1);
+        }
+        canvas.setFontSize(TEXT_SIZE);
         String help = "Left click: allocate    Right click: refund    Drag: move    Wheel: zoom    P: close";
         shadowed(canvas, help, (Config.GAME_WIDTH - canvas.getTextWidth(help)) / 2, Config.GAME_HEIGHT - 24, GREY);
     }
 
-    private void drawTooltip(Canvas canvas, PassiveTree.Node node, int mouseX, int mouseY) {
-        canvas.setFontSize(TITLE_SIZE);
-        String title = node.getKind() == PassiveTree.Kind.JEWEL ? "Jewel Socket" : node.getName();
-        int width = canvas.getTextWidth(title) + 40;
-        canvas.setFontSize(TEXT_SIZE);
-        List<String> lines = node.getKind() == PassiveTree.Kind.JEWEL
-                ? List.of("Jewels can't be socketed yet") : node.getLines();
-        for (String line : lines) {
-            width = Math.max(width, canvas.getTextWidth(line) + 40);
-        }
-        String footer = footer(node);
-        if (footer != null) {
-            width = Math.max(width, canvas.getTextWidth(footer) + 40);
-        }
-        int lineHeight = TEXT_SIZE + 6;
-        int height = 50 + 14 + lines.size() * lineHeight + (footer != null ? lineHeight + 10 : 0) + 10;
-        int x = Math.min(mouseX + 24, Config.GAME_WIDTH - width - 4);
-        int y = Math.min(mouseY + 24, Config.GAME_HEIGHT - height - 4);
-        canvas.drawRectangle(x, y, width, height, TOOLTIP_BACK);
-        canvas.drawRectangleOutline(x, y, width, height, 1, TOOLTIP_EDGE);
-        canvas.setFontSize(TITLE_SIZE);
-        Color titleColour = node.getKind() == PassiveTree.Kind.NORMAL ? TEXT : GOLD;
-        shadowed(canvas, title, x + (width - canvas.getTextWidth(title)) / 2, y + 36, titleColour);
-        canvas.drawImage(separator, x + (width - Math.min(width - 10, separator.getWidth())) / 2, y + 48,
-                Math.min(width - 10, separator.getWidth()), separator.getHeight());
-        canvas.setFontSize(TEXT_SIZE);
-        int lineY = y + 50 + 14 + TEXT_SIZE;
-        for (String line : lines) {
-            shadowed(canvas, line, x + (width - canvas.getTextWidth(line)) / 2, lineY, MOD);
-            lineY += lineHeight;
-        }
-        if (footer != null) {
-            // A refund that can be paid reads brighter than the greyed "No refund points".
-            Color footerColour = footer.equals(REFUND_FOOTER) ? TEXT : GREY;
-            shadowed(canvas, footer, x + (width - canvas.getTextWidth(footer)) / 2, lineY + 8, footerColour);
-        }
+    // A bar's text: the game's string for 1, or for any other number, with the number filled in.
+    public static String barLine(int number, String one, String many) {
+        return (number == 1 ? one : many).replace("{0}", String.valueOf(number));
     }
 
     // The last line of a node's tooltip (what a click would do), or null. Public for the scenarios.
@@ -658,7 +672,8 @@ public class PassiveTreeScreen {
         if (cost > passives.getUnspentPoints()) {
             return "Needs " + cost + (cost == 1 ? " point" : " points") + " (you have " + passives.getUnspentPoints() + ")";
         }
-        return "Click to allocate (" + cost + (cost == 1 ? " point)" : " points)");
+        // The game's line does not give the way's cost: the bar's number goes down by it.
+        return ALLOCATE_FOOTER;
     }
 
     private PassiveTree.Node nodeAt(int mouseX, int mouseY) {
@@ -770,6 +785,11 @@ public class PassiveTreeScreen {
 
     public List<String> getLastBarLines() {
         return lastBarLines;
+    }
+
+    // The hovered node's popup box as last drawn (title bar and body).
+    public Rectangle getTooltipBounds() {
+        return tooltip.getBounds();
     }
 
     // Where a node is on the screen at the current view (for scripted clicks).
