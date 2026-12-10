@@ -188,8 +188,9 @@ public class VendorBuyPanel extends UiPanel {
         return pieces;
     }
 
-    // A copy of a picture with each colour multiplied by a tint (its see-through kept).
-    private static BufferedImage tinted(BufferedImage image, Color tint) {
+    // A copy of a picture with each colour multiplied by a tint (its see-through kept); the
+    // character panel tints its pieces the same way.
+    static BufferedImage tinted(BufferedImage image, Color tint) {
         BufferedImage out = ImageLoader.createCompatibleImage(image.getWidth(), image.getHeight(), Transparency.TRANSLUCENT);
         for (int y = 0; y < image.getHeight(); y++) {
             for (int x = 0; x < image.getWidth(); x++) {

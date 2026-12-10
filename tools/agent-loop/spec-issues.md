@@ -35,3 +35,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: The 53.1 px cell size cannot be reached with the bag's 53.29 px cell; the implementer used a Sell-window-specific cell of 53.08 px, which fits the spec's own number.
 - claude-look: The spec makes Cancel enabled only with items, but the real frame shows it orange with nothing offered. The spec and the frame disagree (F4).
 - claude-look: The enabled Accept colour and what the real Cancel does are still UNVERIFIED.
+
+## 119-character-panel-vs-real-game (2026-12-09)
+- claude-code: AC4 says the charpanel_values notes 'stay the same', but scope 3 allows a new Defence order. Armour now comes first, so the notes differ in order only.
+- claude-data: AC4 says the charpanel_values notes stay the same, but the spec's own goal (Armour first, as in the real game) changes the Defence line order, so the notes cannot stay identical.
+- claude-look: AC1 'last line' cannot be met by place while the project leaves out 7 real Defence lines; it should be judged by label.

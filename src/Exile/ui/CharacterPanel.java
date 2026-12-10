@@ -9,109 +9,171 @@ import Engine.ImageLoader;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.awt.image.RescaleOp;
 import java.util.ArrayList;
 import java.util.List;
 
-// The character screen (C), made of the game's own pictures: the title bar, the character
-// sheet header (name and level bars, the three attribute orbs) and the bottom frame.
-// Under the sheet, two tabs as in the game, Offence and Defence (CharacterPanelTabs rows 0
-// and 1), each a list of stats with the label on the left and the value on the right
-// (CharacterSheet works them out each time the panel is drawn). It can be dragged by its
-// title bar and closed with the golden X; a click on a tab selects it.
+// The character screen (C), made of the game's own pictures and laid out as the real one at
+// 1080p (spec 119, measured on YouTube 03ff1Hhj934 at 2:40): docked at the top left; the title
+// bar with the character medallion and "Character" in small capitals, the close button at its
+// right end; the character sheet: the name, the area line, the Life and Mana lines, the level
+// in the ring at the bottom left, the three attribute orbs with their names; under it the
+// panel's frame, the tabs at the left (Offence and Defence, CharacterPanelTabs rows 0 and 1)
+// and the list of the tab's stats in a thin bordered box, the label in small capitals on the
+// left and the value in a column on the right (CharacterSheet works them out each time the
+// panel is drawn). Everything that does not change is drawn once into pictures: the panel,
+// each tab's three looks, each tab's labels. It can be dragged by its title bar and closed
+// with the golden X; a click on a tab selects it.
 public class CharacterPanel extends Window {
-    private static final int WIDTH = 969;
-    private static final int TITLE_HEIGHT = 123;
-    private static final int SHEET_TOP = TITLE_HEIGHT;
-    private static final int SHEET_HEIGHT = 322;
-    // The tab strip and the list under the sheet (picture pixels from the window's top).
-    private static final int TABS_TOP = SHEET_TOP + SHEET_HEIGHT + 14;
-    // The game's tab piece (InventoryTabSelected / UnSelected, 186x46) drawn larger so its
-    // name fits at 28 px.
-    private static final int TAB_WIDTH = 330;
-    private static final int TAB_HEIGHT = 82;
-    private static final int TAB_GAP = 24;
-    private static final int LIST_TOP = TABS_TOP + TAB_HEIGHT + 18;
-    // 58 picture pixels: 36 px a line on the screen.
-    private static final int LINE_HEIGHT = 58;
-    private static final int MOST_LINES = 10;
-    private static final int LIST_BOTTOM = LIST_TOP + MOST_LINES * LINE_HEIGHT + 14;
-    private static final int FRAME_HEIGHT = 45;
-    private static final int HEIGHT = LIST_BOTTOM + FRAME_HEIGHT;
-    private static final int LIST_LEFT = 40;
-    private static final int LIST_RIGHT = WIDTH - 40;
-    // Places on the sheet picture (picture pixels, relative to the sheet's top-left).
-    private static final int TITLE_X = 484;
-    private static final int TITLE_Y = 113;
-    private static final int BARS_CENTRE_X = 389;
-    private static final int NAME_Y = 68;
-    private static final int LEVEL_Y = 114;
-    private static final int LINES_LEFT = 200;
-    private static final int LINES_RIGHT = 580;
-    private static final int LIFE_Y = 185;
-    private static final int MANA_Y = 240;
-    private static final int[] STRENGTH_ORB = {705, 218};
-    private static final int[] DEXTERITY_ORB = {852, 218};
-    private static final int[] INTELLIGENCE_ORB = {777, 97};
-    private static final int[] STRENGTH_BOX = {680, 290};
-    private static final int[] DEXTERITY_BOX = {879, 290};
-    private static final int[] INTELLIGENCE_BOX = {776, 42};
+    // The real panel draws the game's pieces at this size at 1080p: the name bar (425 px in the
+    // piece) is 288 px wide there, Strength to Dexterity orb 146 piece px for 98 px (1080 / 1600).
+    public static final double PICTURE_SCALE = 0.675;
+    // Every place below is in picture pixels from the panel's top-left corner, read on the real
+    // frame at 1080p: (x - 8) / 0.675, y / 0.675.
+    private static final int LEFT = 8;
+    private static final int TOP = 0;
+    private static final int WIDTH = 970;
+    private static final int HEIGHT = 1274;
+    // The title bar (PanelTitleBar 970 x 124): its metal bar from x 15 to 651, its top at 4.
+    private static final int TITLE_TOP = 6;
+    private static final int TITLE_BAR_HEIGHT = 124;
+    // The medallion with the character's silhouette (IconCharacterPanel 113 x 60) over the
+    // bar's middle, and the title's baseline on the plaque.
+    private static final int MEDALLION_X = 428;
+    private static final int TITLE_X = 485;
+    private static final int TITLE_BASELINE = 114;
+    // The close button: its ring x 615-644, y 52-81 (29 px) on the frame.
+    private static final int CLOSE_RIGHT = 27;
+    private static final int CLOSE_TOP = 77;
+    private static final int CLOSE_SIZE = 29;
+    // The character sheet (CharacterPanelBackdrop 969 x 323): its orbs put it at y 92.
+    private static final int SHEET_TOP = 136;
+    // The ornament over the lower part (PanelFrameTop 937 x 46), at y 312.
+    private static final int FRAME_TOP = 462;
+    // The tabs: from x 34, y 461, 25 px high, 11 px apart, the name 11 px from each end.
+    private static final int TABS_LEFT = 39;
+    private static final int TABS_TOP = 683;
+    private static final int TAB_HEIGHT = 37;
+    private static final int TAB_GAP = 16;
+    private static final int TAB_PADDING = 16;
+    // The list's box: x 25-640, y 489-829, its thin border (InnerBorder pieces).
+    private static final int LIST_LEFT = 25;
+    private static final int LIST_TOP = 724;
+    private static final int LIST_RIGHT = 937;
+    private static final int LIST_BOTTOM = 1228;
+    // The lines: the first baseline at y 511, one every 17.6 px; labels from x 36, values from x 492.
+    private static final int FIRST_BASELINE = 757;
+    private static final double LINE_PITCH = 26.07;
+    private static final int LABEL_X = 41;
+    private static final int VALUE_X = 717;
+    // The bottom ornament (PanelFrameBottom 936 x 46), y 830-858.
+    private static final int FRAME_BOTTOM_TOP = 1229;
+    // Places on the sheet picture (picture pixels from the sheet's top-left).
+    private static final int NAME_X = 191;
+    private static final int NAME_BASELINE = 70;
+    private static final int AREA_X = 231;
+    private static final int AREA_BASELINE = 111;
+    private static final int LINES_X = 191;
+    private static final int LIFE_BASELINE = 169;
+    private static final int MANA_BASELINE = 194;
+    private static final int LINE_VALUE_X = 498;
+    private static final int[] LEVEL_RING = {96, 247};
+    private static final int[] STRENGTH_ORB = {705, 212};
+    private static final int[] DEXTERITY_ORB = {848, 216};
+    private static final int[] INTELLIGENCE_ORB = {774, 95};
+    // The middles of the names' plates (the piece's own plates), and their baselines.
+    private static final int[] STRENGTH_PLATE = {680, 289};
+    private static final int[] DEXTERITY_PLATE = {879, 289};
+    private static final int[] INTELLIGENCE_PLATE = {777, 40};
     // Defence is shown first (the game opens on the last tab used; spec 051).
     private static final String FIRST_TAB = "Defence";
+    public static final String TITLE = "Character";
 
-    private static final Color TITLE = new Color(60, 40, 20);
-    private static final Color GOLD = new Color(220, 190, 130);
-    private static final Color TEXT = new Color(200, 200, 200);
-    private static final Color LABEL = new Color(175, 170, 160);
-    private static final Color VALUE = new Color(240, 240, 240);
-    private static final Color DIM_TAB_TEXT = new Color(130, 125, 115);
-    private static final Color LIFE = new Color(225, 80, 70);
-    private static final Color MANA = new Color(110, 140, 255);
-    private static final Color FIRE = new Color(225, 75, 50);
-    private static final Color COLD = new Color(95, 145, 255);
-    private static final Color LIGHTNING = new Color(235, 215, 70);
-    private static final Color CHAOS = new Color(210, 90, 210);
-    private static final Color NEGATIVE = new Color(235, 60, 60);
-    private static final Color ABOVE_MAXIMUM = new Color(110, 160, 255);
+    // Text sizes (screen pixels): the real capitals' heights at 1080p (Dialog's capitals are
+    // 0.72 of its size): the title 16 px, the name 15, the area line and the header lines 10,
+    // the level's digits 15, the orbs' digits 14, the attribute names 11, the tabs' names 12,
+    // the list's capitals 9.
+    public static final int TITLE_SIZE = 25;
+    public static final int NAME_SIZE = 23;
+    public static final int AREA_SIZE = 14;
+    public static final int LINE_SIZE = 16;
+    public static final int LEVEL_SIZE = 25;
+    public static final int ORB_SIZE = 18;
+    public static final int ATTRIBUTE_SIZE = 14;
+    public static final int TAB_SIZE = 18;
+    public static final int LIST_SIZE = 14;
+
+    // Colours: the brightest pixel of each text on the real frame (the darkest for the title on
+    // its gold plaque; spec 119 notes, AC3). The frame's small letters are dim.
+    public static final Color TITLE_TEXT = new Color(4, 0, 0);
+    public static final Color NAME_TEXT = new Color(255, 219, 199);
+    public static final Color AREA_TEXT = new Color(120, 118, 116);
+    public static final Color LABEL_TEXT = new Color(113, 98, 84);
+    public static final Color VALUE_TEXT = new Color(106, 93, 79);
+    public static final Color LEVEL_TEXT = Color.WHITE;
+    public static final Color ORB_TEXT = Color.WHITE;
+    public static final Color ATTRIBUTE_TEXT = new Color(123, 91, 85);
+    public static final Color TAB_TEXT = new Color(255, 214, 173);
+    public static final Color TAB_OFF_TEXT = new Color(221, 188, 152);
+    public static final Color NEGATIVE_TEXT = new Color(230, 40, 30);
+    // The tab pieces are grey, tinted by the game: the lit tab, the others, one under the mouse
+    // (between the two). Chosen so the tabs' bodies come out at the frame's mean colours, lit
+    // rgb(88,58,38) and dim rgb(77,45,28) (AC3).
+    private static final Color TAB_TINT = new Color(193, 116, 66);
+    private static final Color TAB_OFF_TINT = new Color(169, 90, 49);
+    private static final Color TAB_HOVER_TINT = new Color(181, 103, 58);
+    // The list box's inside, and the tint of its border (InnerBorder pieces, grey in the atlas).
+    private static final Color LIST_BACK = new Color(28, 20, 15);
+    private static final Color BORDER_TINT = new Color(120, 90, 60);
     private static final Color SHADOW = new Color(0, 0, 0, 200);
-    private static final int TEXT_SIZE = 28;
-    private static final int LABEL_SIZE = 17;
 
     // One line as shown: its label, its value's text and how the value is coloured.
     public record ShownLine(String id, String label, String text, CharacterSheet.Shade shade) {
     }
 
     private final Player player;
-    // The title bar has see-through parts; the sheet under it is solid (faster to draw).
-    private final BufferedImage title = scaled(InventoryPanel.load("PanelTitleBar"));
-    private final BufferedImage sheet = buildSheet();
-    // The tab pieces, made once: lit (selected), dim, and dim under the mouse.
-    private final BufferedImage tabLit;
-    private final BufferedImage tabDim;
-    private final BufferedImage tabHover;
+    private final String areaName;
+    // The whole panel without what changes (the numbers, the tabs), drawn once.
+    private final BufferedImage panel;
     private final List<CharacterSheet.Tab> tabs = CharacterSheet.tabs();
     private final List<List<CharacterSheet.Row>> rowsByTab = new ArrayList<>();
+    // Each tab's looks (lit, dim, under the mouse) and box, and its labels, drawn once.
+    private final BufferedImage[][] tabLooks;
+    private final Rectangle[] tabBoxes;
+    private final BufferedImage[] labelColumns;
     // The values of the shown tab, filled again at each draw.
-    private final String[] texts = new String[MOST_LINES];
-    private final CharacterSheet.Shade[] shades = new CharacterSheet.Shade[MOST_LINES];
+    private final String[] texts;
+    private final CharacterSheet.Shade[] shades;
+    // The header's numbers (level, life, mana, the three attributes) and their texts, written
+    // again only when a number changes.
+    private final int[] numbers = {-1, -1, -1, -1, -1, -1};
+    private final String[] numberTexts = new String[6];
+    // The close button's picture is drawn CLOSE_SIZE px wide.
+    private final double closeScale = CLOSE_SIZE / (double) ImageLoader.load("poe/ui/common/ButtonCloseNormal.png")
+            .getWidth();
     private int selected;
     // The level of the area's monsters, for the hit chance and the defence estimates.
     private int areaLevel;
 
-    public CharacterPanel(Player player, int areaLevel) {
-        super((int) Math.round(WIDTH * SCALE), (int) Math.round(HEIGHT * SCALE), (int) Math.round(TITLE_HEIGHT * SCALE),
-                0, 160);
+    public CharacterPanel(Player player, int areaLevel, String areaName) {
+        super(screen(WIDTH), screen(HEIGHT), screen(TITLE_TOP + TITLE_BAR_HEIGHT), LEFT, TOP, PICTURE_SCALE, true, true);
         this.player = player;
         this.areaLevel = areaLevel;
-        int tabWidth = (int) Math.round(TAB_WIDTH * SCALE);
-        int tabHeight = (int) Math.round(TAB_HEIGHT * SCALE);
-        tabLit = ImageLoader.scaled(ImageLoader.load("poe/ui/common/InventoryTabSelected.png"), tabWidth, tabHeight);
-        BufferedImage unselected = ImageLoader.scaled(ImageLoader.load("poe/ui/common/InventoryTabUnSelected.png"),
-                tabWidth, tabHeight);
-        tabDim = brightened(unselected, 0.8f);
-        tabHover = brightened(unselected, 1.6f);
+        this.areaName = areaName;
+        int most = 0;
         for (CharacterSheet.Tab tab : tabs) {
-            rowsByTab.add(CharacterSheet.rows(tab.id()));
+            List<CharacterSheet.Row> rows = CharacterSheet.rows(tab.id());
+            rowsByTab.add(rows);
+            most = Math.max(most, rows.size());
+        }
+        texts = new String[most];
+        shades = new CharacterSheet.Shade[most];
+        panel = buildPanel();
+        tabLooks = new BufferedImage[tabs.size()][];
+        tabBoxes = new Rectangle[tabs.size()];
+        labelColumns = new BufferedImage[tabs.size()];
+        buildTabs();
+        for (int i = 0; i < tabs.size(); i++) {
+            labelColumns[i] = buildLabels(rowsByTab.get(i));
         }
         selected = Math.max(0, tabIndex(FIRST_TAB));
     }
@@ -130,71 +192,73 @@ public class CharacterPanel extends Window {
         if (!isOpen()) {
             return;
         }
-        canvas.drawImage(title, left, top);
-        canvas.drawImage(sheet, left, y(SHEET_TOP));
-        canvas.setFontSize(TEXT_SIZE);
-        centred(canvas, "Character", x(TITLE_X), y(TITLE_Y), TITLE);
+        canvas.drawImage(panel, left, top);
         drawCloseButton(canvas, mouseX, mouseY);
-
-        Stats stats = player.getStats();
-        String className = player.getCharacterClass().getDisplayName();
-        centred(canvas, className, x(BARS_CENTRE_X), sheetY(NAME_Y), GOLD);
-        centred(canvas, "Level " + player.getLevel(), x(BARS_CENTRE_X), sheetY(LEVEL_Y), TEXT);
-        line(canvas, "Life", (int) Math.ceil(player.getLife()) + " / " + player.getMaximumLife(), LIFE_Y, LIFE);
-        line(canvas, "Mana", (int) Math.ceil(player.getMana()) + " / " + player.getMaximumMana(), MANA_Y, MANA);
-
-        orb(canvas, STRENGTH_ORB, STRENGTH_BOX, "Strength", stats.getInt(Stat.STRENGTH));
-        orb(canvas, DEXTERITY_ORB, DEXTERITY_BOX, "Dexterity", stats.getInt(Stat.DEXTERITY));
-        orb(canvas, INTELLIGENCE_ORB, INTELLIGENCE_BOX, "Intelligence", stats.getInt(Stat.INTELLIGENCE));
-
-        drawTabs(canvas, mouseX, mouseY);
-        drawLines(canvas);
-    }
-
-    private void drawTabs(Canvas canvas, int mouseX, int mouseY) {
-        canvas.setFontSize(TEXT_SIZE);
+        drawHeaderNumbers(canvas);
         int hovered = tabAt(mouseX, mouseY);
         for (int i = 0; i < tabs.size(); i++) {
-            Rectangle box = tabBox(i);
-            boolean lit = i == selected;
-            canvas.drawImage(lit ? tabLit : i == hovered ? tabHover : tabDim, box.x, box.y);
-            int baseline = box.y + (box.height + canvas.getTextAscent() - canvas.getTextDescent()) / 2;
-            centred(canvas, tabs.get(i).text(), box.x + box.width / 2, baseline,
-                    lit ? GOLD : i == hovered ? TEXT : DIM_TAB_TEXT);
+            BufferedImage[] looks = tabLooks[i];
+            canvas.drawImage(i == selected ? looks[0] : i == hovered ? looks[2] : looks[1], left + tabBoxes[i].x,
+                    top + tabBoxes[i].y);
         }
+        canvas.drawImage(labelColumns[selected], left, top);
+        drawValues(canvas);
     }
 
-    private void drawLines(Canvas canvas) {
+    // The level in its ring, the maximum life and mana, the attributes in their orbs.
+    private void drawHeaderNumbers(Canvas canvas) {
+        Stats stats = player.getStats();
+        Font old = canvas.getFont();
+        canvas.setFont(GameFont.serif(LEVEL_SIZE, true));
+        centred(canvas, number(0, player.getLevel()), sheetX(LEVEL_RING[0]), sheetY(LEVEL_RING[1]) + middle(canvas),
+                LEVEL_TEXT);
+        canvas.setFont(GameFont.serif(LINE_SIZE, false));
+        shadowed(canvas, number(1, player.getMaximumLife()), sheetX(LINE_VALUE_X), sheetY(LIFE_BASELINE), VALUE_TEXT);
+        shadowed(canvas, number(2, player.getMaximumMana()), sheetX(LINE_VALUE_X), sheetY(MANA_BASELINE), VALUE_TEXT);
+        canvas.setFont(GameFont.serif(ORB_SIZE, true));
+        int[][] orbs = {STRENGTH_ORB, DEXTERITY_ORB, INTELLIGENCE_ORB};
+        Stat[] attributes = {Stat.STRENGTH, Stat.DEXTERITY, Stat.INTELLIGENCE};
+        for (int i = 0; i < 3; i++) {
+            centred(canvas, number(3 + i, stats.getInt(attributes[i])), sheetX(orbs[i][0]),
+                    sheetY(orbs[i][1]) + middle(canvas), ORB_TEXT);
+        }
+        canvas.setFont(old);
+    }
+
+    // How far below a middle the baseline goes for the digits to sit on it: half a digit's height
+    // (Dialog's digits are about 0.72 of its size).
+    private static int middle(Canvas canvas) {
+        return (int) Math.round(canvas.getFont().getSize() * 0.72 / 2);
+    }
+
+    // A header number's text, made again only when the number changed.
+    private String number(int slot, int value) {
+        if (numbers[slot] != value || numberTexts[slot] == null) {
+            numbers[slot] = value;
+            numberTexts[slot] = String.valueOf(value);
+        }
+        return numberTexts[slot];
+    }
+
+    private void drawValues(Canvas canvas) {
         List<CharacterSheet.Row> rows = rowsByTab.get(selected);
         CharacterSheet.fill(rows, player, areaLevel, texts, shades);
-        canvas.setFontSize(TEXT_SIZE);
+        Font old = canvas.getFont();
+        canvas.setFont(GameFont.serif(LIST_SIZE, false));
         for (int i = 0; i < rows.size(); i++) {
-            int baseline = y(LIST_TOP + i * LINE_HEIGHT + 42);
-            CharacterSheet.Row row = rows.get(i);
-            shadowed(canvas, row.label(), x(LIST_LEFT), baseline, labelColour(row.id()));
-            shadowed(canvas, texts[i], x(LIST_RIGHT) - canvas.getTextWidth(texts[i]), baseline, valueColour(shades[i]));
+            shadowed(canvas, texts[i], x(VALUE_X), y(baseline(i)), valueColour(shades[i]));
         }
+        canvas.setFont(old);
     }
 
-    // Resistance names in their element's colour, every other label in the text colour.
-    private static Color labelColour(String id) {
-        switch (id) {
-            case "FireResist":
-                return FIRE;
-            case "ColdResist":
-                return COLD;
-            case "LightningResist":
-                return LIGHTNING;
-            case "ChaosResist":
-                return CHAOS;
-            default:
-                return LABEL;
-        }
-    }
-
+    // As on the real frame, a value is in the value colour, a negative resistance in red (a
+    // resistance above its maximum is not coloured there: "75% (119%)").
     private static Color valueColour(CharacterSheet.Shade shade) {
-        return shade == CharacterSheet.Shade.NEGATIVE ? NEGATIVE
-                : shade == CharacterSheet.Shade.ABOVE_MAXIMUM ? ABOVE_MAXIMUM : VALUE;
+        return shade == CharacterSheet.Shade.NEGATIVE ? NEGATIVE_TEXT : VALUE_TEXT;
+    }
+
+    private static double baseline(int line) {
+        return FIRST_BASELINE + line * LINE_PITCH;
     }
 
     // The tab under (x, y), or -1.
@@ -210,11 +274,10 @@ public class CharacterPanel extends Window {
         return -1;
     }
 
-    // A tab's place on the screen: the tabs side by side, centred under the sheet.
+    // A tab's place on the screen.
     private Rectangle tabBox(int index) {
-        int strip = tabs.size() * TAB_WIDTH + (tabs.size() - 1) * TAB_GAP;
-        int pictureX = (WIDTH - strip) / 2 + index * (TAB_WIDTH + TAB_GAP);
-        return new Rectangle(x(pictureX), y(TABS_TOP), tabLit.getWidth(), tabLit.getHeight());
+        Rectangle box = tabBoxes[index];
+        return new Rectangle(left + box.x, top + box.y, box.width, box.height);
     }
 
     private int tabIndex(String id) {
@@ -224,6 +287,21 @@ public class CharacterPanel extends Window {
             }
         }
         return -1;
+    }
+
+    @Override
+    protected int closeOffsetX() {
+        return CLOSE_RIGHT;
+    }
+
+    @Override
+    protected int closeOffsetY() {
+        return CLOSE_TOP;
+    }
+
+    @Override
+    protected double closeScale() {
+        return closeScale;
     }
 
     // ---- Test hooks (capture scenarios) ----
@@ -248,6 +326,11 @@ public class CharacterPanel extends Window {
     public Point tabCentre(String id) {
         Rectangle box = tabBox(Math.max(0, tabIndex(id)));
         return new Point(box.x + box.width / 2, box.y + box.height / 2);
+    }
+
+    // A tab's box on the screen.
+    public Rectangle tabBounds(String id) {
+        return tabBox(Math.max(0, tabIndex(id)));
     }
 
     // A point of the title bar to drag the panel by (right of the "Character" title).
@@ -277,34 +360,59 @@ public class CharacterPanel extends Window {
         return drawn;
     }
 
-    // The screen box of a line of the shown tab (for overlap checks).
+    // The screen box of a line of the shown tab: the list's width, one line high, its baseline
+    // 4/5 of the way down.
     public Rectangle lineBox(int index) {
-        return new Rectangle(x(LIST_LEFT), y(LIST_TOP + index * LINE_HEIGHT), x(LIST_RIGHT) - x(LIST_LEFT),
-                (int) Math.round(LINE_HEIGHT * SCALE));
+        int pitch = (int) Math.round(LINE_PITCH * PICTURE_SCALE);
+        int baseline = y(baseline(index));
+        return new Rectangle(x(LIST_LEFT), baseline - pitch * 4 / 5, x(LIST_RIGHT) - x(LIST_LEFT), pitch);
+    }
+
+    // Where a line's label starts and its value starts, and its baseline (screen pixels).
+    public Point labelStart(int index) {
+        return new Point(x(LABEL_X), y(baseline(index)));
+    }
+
+    public int valueLeft() {
+        return x(VALUE_X);
     }
 
     public Rectangle bounds() {
         return new Rectangle(left, top, getWidth(), getHeight());
     }
 
-    // ---- Drawing helpers ----
-
-    private void line(Canvas canvas, String name, String value, int sheetY, Color colour) {
-        canvas.setFontSize(TEXT_SIZE);
-        shadowed(canvas, name, x(LINES_LEFT), sheetY(sheetY), colour);
-        shadowed(canvas, value, x(LINES_RIGHT) - canvas.getTextWidth(value), sheetY(sheetY), TEXT);
+    // The boxes of the panel's pictures on the screen: the title bar, the sheet, the list's box.
+    public Rectangle titleBarBounds() {
+        return new Rectangle(left, y(TITLE_TOP), screen(WIDTH), screen(TITLE_BAR_HEIGHT));
     }
 
-    // The value in the attribute's orb, its name in the small box under (or over) it.
-    private void orb(Canvas canvas, int[] orb, int[] box, String name, int value) {
-        canvas.setFontSize(TEXT_SIZE);
-        centred(canvas, String.valueOf(value), x(orb[0]), sheetY(orb[1]) + 10, Color.WHITE);
-        canvas.setFontSize(LABEL_SIZE);
-        centred(canvas, name, x(box[0]), sheetY(box[1]) + 6, TEXT);
+    public Rectangle sheetBounds() {
+        return new Rectangle(left, y(SHEET_TOP), screen(969), screen(323));
+    }
+
+    public Rectangle listBounds() {
+        return new Rectangle(x(LIST_LEFT), y(LIST_TOP), x(LIST_RIGHT) - x(LIST_LEFT), y(LIST_BOTTOM) - y(LIST_TOP));
+    }
+
+    // An attribute's orb middle and its name plate's middle (Strength, Dexterity, Intelligence).
+    public Point orbCentre(Stat attribute) {
+        int[] orb = attribute == Stat.STRENGTH ? STRENGTH_ORB : attribute == Stat.DEXTERITY ? DEXTERITY_ORB
+                : INTELLIGENCE_ORB;
+        return new Point(sheetX(orb[0]), sheetY(orb[1]));
+    }
+
+    // ---- Drawing helpers ----
+
+    private int sheetX(int sheetPictureX) {
+        return x(sheetPictureX);
     }
 
     private int sheetY(int sheetPictureY) {
         return y(SHEET_TOP + sheetPictureY);
+    }
+
+    private static int screen(double picture) {
+        return (int) Math.round(picture * PICTURE_SCALE);
     }
 
     private static void centred(Canvas canvas, String text, int centreX, int baseline, Color colour) {
@@ -312,37 +420,155 @@ public class CharacterPanel extends Window {
     }
 
     private static void shadowed(Canvas canvas, String text, int x, int y, Color colour) {
-        canvas.drawString(x + 2, y + 2, text, SHADOW);
+        canvas.drawString(x + 1, y + 1, text, SHADOW);
         canvas.drawString(x, y, text, colour);
     }
 
-    // The tab piece with its colours multiplied (its see-through parts kept).
-    private static BufferedImage brightened(BufferedImage image, float factor) {
-        BufferedImage copy = ImageLoader.createCompatibleImage(image.getWidth(), image.getHeight(), Transparency.TRANSLUCENT);
-        Graphics2D g = copy.createGraphics();
-        g.drawImage(image, 0, 0, null);
-        g.dispose();
-        return new RescaleOp(new float[]{factor, factor, factor, 1}, new float[4], null).filter(copy, null);
+    // The panel without its numbers and tabs, at the screen's size: the lower part's ground
+    // (PanelFiller), the title bar and its medallion, the sheet with its texts that never
+    // change (the name, the area, "Life", "Mana", the attributes' names), the ornaments and the
+    // list's box.
+    private BufferedImage buildPanel() {
+        BufferedImage picture = ImageLoader.createCompatibleImage(screen(WIDTH), screen(HEIGHT), Transparency.TRANSLUCENT);
+        Graphics2D graphics = UiPanel.prepare(picture);
+        Canvas canvas = new Canvas(graphics);
+        BufferedImage filler = ImageLoader.load("poe/ui/common/PanelFiller.png");
+        int fillerHeight = Math.max(1, screen(filler.getHeight()));
+        for (int y = screen(TITLE_TOP + TITLE_BAR_HEIGHT / 2); y < screen(HEIGHT); y += fillerHeight) {
+            graphics.drawImage(filler, 0, y, screen(WIDTH), fillerHeight, null);
+        }
+        drawPiece(graphics, "poe/ui/inventory/PanelTitleBar", 0, TITLE_TOP);
+        drawPiece(graphics, "poe/ui/common/IconCharacterPanel", MEDALLION_X, TITLE_TOP);
+        drawPiece(graphics, "poe/ui/common/CharacterPanelBackdrop", 0, SHEET_TOP);
+        drawPiece(graphics, "poe/ui/common/PanelFrameTop", (WIDTH - 937) / 2, FRAME_TOP);
+        drawPiece(graphics, "poe/ui/inventory/PanelFrameBottom", (WIDTH - 936) / 2, FRAME_BOTTOM_TOP);
+        drawListBox(graphics);
+        // In bold: Fontin's strokes on the plaque are heavier than Dialog's plain ones.
+        int titleWidth = GameFont.smallCapsWidth(canvas, TITLE, TITLE_SIZE, true);
+        GameFont.drawSmallCaps(canvas, screen(TITLE_X) - titleWidth / 2, screen(TITLE_BASELINE), TITLE, TITLE_SIZE, true,
+                TITLE_TEXT, null);
+        int sheet = SHEET_TOP;
+        GameFont.draw(canvas, screen(NAME_X), screen(sheet + NAME_BASELINE), player.getName(), NAME_SIZE, false,
+                NAME_TEXT, SHADOW);
+        GameFont.draw(canvas, screen(AREA_X), screen(sheet + AREA_BASELINE), areaName, AREA_SIZE, false, AREA_TEXT,
+                SHADOW);
+        GameFont.draw(canvas, screen(LINES_X), screen(sheet + LIFE_BASELINE), "Life", LINE_SIZE, false, LABEL_TEXT,
+                SHADOW);
+        GameFont.draw(canvas, screen(LINES_X), screen(sheet + MANA_BASELINE), "Mana", LINE_SIZE, false, LABEL_TEXT,
+                SHADOW);
+        String[] names = {"Strength", "Dexterity", "Intelligence"};
+        int[][] plates = {STRENGTH_PLATE, DEXTERITY_PLATE, INTELLIGENCE_PLATE};
+        for (int i = 0; i < 3; i++) {
+            int width = GameFont.width(canvas, names[i], ATTRIBUTE_SIZE, false);
+            GameFont.draw(canvas, screen(plates[i][0]) - width / 2, screen(sheet + plates[i][1]), names[i],
+                    ATTRIBUTE_SIZE, false, ATTRIBUTE_TEXT, SHADOW);
+        }
+        graphics.dispose();
+        UiPanel.countPicture();
+        return picture;
     }
 
-    // The sheet, the dark ground of the tab strip and list, and the bottom frame, in one picture.
-    private static BufferedImage buildSheet() {
-        int height = HEIGHT - SHEET_TOP;
-        BufferedImage full = ImageLoader.createCompatibleImage(WIDTH, height, Transparency.OPAQUE);
-        Graphics2D g = full.createGraphics();
-        g.setColor(new Color(12, 12, 14));
-        g.fillRect(0, 0, WIDTH, height);
-        g.drawImage(ImageLoader.load("poe/ui/common/CharacterPanelBackdrop.png"), 0, 0, null);
-        // A thin golden rule between the tab strip and the list.
-        g.setColor(new Color(90, 75, 50));
-        g.fillRect(LIST_LEFT - 20, LIST_TOP - SHEET_TOP - 8, LIST_RIGHT - LIST_LEFT + 40, 3);
-        g.drawImage(InventoryPanel.load("PanelFrameBottom"), (WIDTH - 936) / 2, LIST_BOTTOM - SHEET_TOP, null);
-        g.dispose();
-        BufferedImage scaled = ImageLoader.createCompatibleImage((int) Math.round(WIDTH * SCALE),
-                (int) Math.round(height * SCALE), Transparency.OPAQUE);
-        Graphics2D sg = scaled.createGraphics();
-        sg.drawImage(scaled(full), 0, 0, null);
-        sg.dispose();
-        return scaled;
+    // A piece of the game's UI at the panel's scale, its top-left at a picture place.
+    private static void drawPiece(Graphics2D graphics, String path, int pictureX, int pictureY) {
+        BufferedImage piece = ImageLoader.load(path + ".png");
+        graphics.drawImage(piece, screen(pictureX), screen(pictureY), screen(piece.getWidth()), screen(piece.getHeight()),
+                null);
+    }
+
+    // The list's dark box and its thin border, the game's InnerBorder pieces (4 x 4, grey,
+    // tinted by the game) laid along each edge.
+    private static void drawListBox(Graphics2D graphics) {
+        int x0 = screen(LIST_LEFT);
+        int y0 = screen(LIST_TOP);
+        int x1 = screen(LIST_RIGHT);
+        int y1 = screen(LIST_BOTTOM);
+        graphics.setColor(LIST_BACK);
+        graphics.fillRect(x0, y0, x1 - x0, y1 - y0);
+        String border = "poe/ui/common/InnerBorder";
+        BufferedImage top = border(border + "Top");
+        BufferedImage bottom = border(border + "Bottom");
+        BufferedImage left = border(border + "Left");
+        BufferedImage right = border(border + "Right");
+        int size = top.getWidth();
+        for (int x = x0 + size; x < x1 - size; x += size) {
+            graphics.drawImage(top, x, y0, null);
+            graphics.drawImage(bottom, x, y1 - size, null);
+        }
+        for (int y = y0 + size; y < y1 - size; y += size) {
+            graphics.drawImage(left, x0, y, null);
+            graphics.drawImage(right, x1 - size, y, null);
+        }
+        graphics.drawImage(border(border + "TopLeft"), x0, y0, null);
+        graphics.drawImage(border(border + "TopRight"), x1 - size, y0, null);
+        graphics.drawImage(border(border + "BottomLeft"), x0, y1 - size, null);
+        graphics.drawImage(border(border + "BottomRight"), x1 - size, y1 - size, null);
+    }
+
+    private static BufferedImage border(String path) {
+        return VendorBuyPanel.tinted(ImageLoader.load(path + ".png"), BORDER_TINT);
+    }
+
+    // Each tab's three looks (lit, dim, under the mouse): the game's TabLabel pieces (left,
+    // middle repeated, right) tinted, as wide as its name and the padding, the name on it.
+    private void buildTabs() {
+        Color[] tints = {TAB_TINT, TAB_OFF_TINT, TAB_HOVER_TINT};
+        Color[] colours = {TAB_TEXT, TAB_OFF_TEXT, TAB_TEXT};
+        BufferedImage[][] pieces = new BufferedImage[3][];
+        for (int look = 0; look < 3; look++) {
+            pieces[look] = tabPieces(tints[look]);
+        }
+        BufferedImage measure = ImageLoader.createCompatibleImage(1, 1, Transparency.TRANSLUCENT);
+        Graphics2D measuring = measure.createGraphics();
+        Canvas measureCanvas = new Canvas(measuring);
+        int x = screen(TABS_LEFT);
+        int height = screen(TAB_HEIGHT);
+        for (int i = 0; i < tabs.size(); i++) {
+            String name = tabs.get(i).text();
+            int width = GameFont.width(measureCanvas, name, TAB_SIZE, false) + 2 * screen(TAB_PADDING);
+            tabBoxes[i] = new Rectangle(x, screen(TABS_TOP), width, height);
+            tabLooks[i] = new BufferedImage[3];
+            for (int look = 0; look < 3; look++) {
+                BufferedImage picture = ImageLoader.createCompatibleImage(width, height, Transparency.TRANSLUCENT);
+                Graphics2D graphics = UiPanel.prepare(picture);
+                Canvas canvas = new Canvas(graphics);
+                UiPanel.drawRow(canvas, pieces[look], 0, 0, width);
+                canvas.setFont(GameFont.serif(TAB_SIZE, false));
+                int baseline = (height + canvas.getTextAscent() - canvas.getTextDescent()) / 2 + 1;
+                GameFont.draw(canvas, screen(TAB_PADDING), baseline, name, TAB_SIZE, false, colours[look], SHADOW);
+                graphics.dispose();
+                UiPanel.countPicture();
+                tabLooks[i][look] = picture;
+            }
+            x += width + screen(TAB_GAP);
+        }
+        measuring.dispose();
+    }
+
+    // The TabLabel pieces at the tab's height, tinted.
+    private static BufferedImage[] tabPieces(Color tint) {
+        String[] ends = {"Left", "Middle", "Right"};
+        BufferedImage[] pieces = new BufferedImage[3];
+        int height = screen(TAB_HEIGHT);
+        for (int i = 0; i < 3; i++) {
+            BufferedImage image = ImageLoader.load("poe/ui/npc/TabLabel" + ends[i] + ".png");
+            int width = (int) Math.round(image.getWidth() * (double) height / image.getHeight());
+            pieces[i] = VendorBuyPanel.tinted(ImageLoader.scaled(image, width, height), tint);
+        }
+        return pieces;
+    }
+
+    // A tab's labels in small capitals, each on its line, on a see-through picture of the panel's size.
+    private BufferedImage buildLabels(List<CharacterSheet.Row> rows) {
+        int bottom = screen(baseline(Math.max(0, rows.size() - 1))) + screen(LINE_PITCH);
+        BufferedImage picture = ImageLoader.createCompatibleImage(screen(WIDTH), bottom, Transparency.TRANSLUCENT);
+        Graphics2D graphics = UiPanel.prepare(picture);
+        Canvas canvas = new Canvas(graphics);
+        for (int i = 0; i < rows.size(); i++) {
+            GameFont.drawSmallCaps(canvas, screen(LABEL_X), screen(baseline(i)), rows.get(i).label(), LIST_SIZE,
+                    LABEL_TEXT, SHADOW);
+        }
+        graphics.dispose();
+        UiPanel.countPicture();
+        return picture;
     }
 }

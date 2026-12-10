@@ -385,7 +385,7 @@ public class ZoneScene extends Scene {
         inventoryPanel = new InventoryPanel(player.getInventory(), player.getEquipment());
         inventoryPanel.setPortalUse(zonePortals::startPortalCast);
         inventoryPanel.setPassives(player.getPassives());
-        characterPanel = new CharacterPanel(player, area.getLevel());
+        characterPanel = new CharacterPanel(player, area.getLevel(), area.getName());
         keyBindingPanel = new KeyBindingPanel(player, gamePad);
         uiKitPanel = new UiKitTestPanel();
         // Options opens the key binding screen (the game's options window, here).

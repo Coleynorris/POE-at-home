@@ -89,3 +89,26 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The real Cancel is orange (enabled) even with an empty offer, while ours is grey until an item is offered (as the spec asks).
 - [ ] differs from the game (claude-look): The hint is bold white, a little narrower than the real one (426 against 456 px).
 - [ ] differs from the game (claude-look): No mouse cursor in the real frame is expected in ours.
+
+## 119-character-panel-vs-real-game (2026-12-09)
+- [ ] fix (claude-code): Add a unit check or scenario note for the tab positions. Today they only get checked through the pixel measurement in qa_charpanel_look.
+- [ ] fix (claude-code): Find a real frame of the Offence tab and check its line list and order. It is UNVERIFIED now.
+- [ ] differs from the game (claude-code): Life and Mana are still listed at the end of the Defence tab. The real panel shows them in the header only. This is kept because charpanel_values reads them there.
+- [ ] differs from the game (claude-code): Tabs Misc and Charges, 7 Defence lines, the skill row, the portrait and the area icon are left out. The project has no values for them.
+- [ ] differs from the game (claude-code): The Offence tab's lines and order are UNVERIFIED because no frame was found.
+- [ ] differs from the game (claude-code): Dialog font stands in for Fontin, so some letter widths differ.
+- [ ] fix (claude-data): Life and Mana are still listed as the last two lines of the Defence tab; the real panel shows them only in the header. Move them off the list once charpanel_values can read them from the header.
+- [ ] fix (claude-data): Find a frame of the Offence tab to verify its labels and order (UNVERIFIED).
+- [ ] differs from the game (claude-data): Life and Mana lines are kept at the end of the Defence tab; the real panel has them only in the header.
+- [ ] differs from the game (claude-data): Misc and Charges tabs and 7 Defence lines (Energy Shield, regeneration, block, stun recovery, movement speed) are left out: the project has no values for them.
+- [ ] differs from the game (claude-data): Skill picker row, portrait and the area-line icon are left out.
+- [ ] differs from the game (claude-data): The Offence tab's labels and order are unverified against a real frame.
+- [ ] fix (claude-look): Show Life and Mana only in the header and not at the end of the Defence list, as in the real game (needs charpanel_values to read them from the header).
+- [ ] fix (claude-look): Fill the empty teal band between the sheet and the tabs (y 337-450) with a skill picker or something else, so the panel does not look unfinished.
+- [ ] differs from the game (claude-look): The band for the skill picker between the sheet and the tabs is empty.
+- [ ] differs from the game (claude-look): The portrait box is empty.
+- [ ] differs from the game (claude-look): Misc and Charges tabs are missing; 7 Defence lines are missing (no values in the project).
+- [ ] differs from the game (claude-look): Life and Mana are repeated at the end of the Defence list.
+- [ ] differs from the game (claude-look): Dialog font instead of Fontin: letter widths differ by a few px.
+- [ ] differs from the game (claude-look): No area icon before the area name.
+- [ ] differs from the game (claude-look): The Offence tab was not compared with a real frame.
