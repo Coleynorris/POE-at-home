@@ -31,6 +31,12 @@ public final class LeapSlamArt extends ParticleArt {
     public static final String TAKEOFF = "takeoff";
     public static final String FLIGHT = "flight";
     public static final String LANDING = "landing";
+    // The landing drawn smaller than the file's world units give at PX_PER_WORLD_UNIT (whose scale is unverified):
+    // real footage (spec 124, YouTube EQYAeIBkVTA 24:43.4, still 1481-1484-0.1/f015) shows the slam's burst 110 to
+    // 150 px across for a character about 150 px high, 0.87 heights; rig.ao's rings drew 322 px across our 123 px
+    // Marauder, 2.62 heights: 0.87 / 2.62 = 0.33. Only the landing's size on screen changes, not its times; the
+    // takeoff keeps the file's size.
+    public static final double LANDING_SCREEN_SCALE = 0.33;
 
     private static LeapSlamArt loaded;
     // Test hook: false switches the effect off (the old flash comes back), for a picture without it.
@@ -54,10 +60,6 @@ public final class LeapSlamArt extends ParticleArt {
         for (String part : List.of(TAKEOFF, FLIGHT, LANDING)) {
             phases.put(part, player.newPhase());
         }
-        if (!separated) {
-            // The landing plays the takeoff's emitters, the same pictures: one phase for both.
-            phases.put(LANDING, phases.get(TAKEOFF));
-        }
         for (ParticleFile.Emitter block : file.getBlocks()) {
             for (ParticleFile.Start start : block.starts()) {
                 if (!isRig(start)) {
@@ -76,14 +78,20 @@ public final class LeapSlamArt extends ParticleArt {
                 if (inputOnly == null && block.unread().isEmpty() && block.graphs().contains("Shimmer")) {
                     inputOnly = shimmer(block);
                 }
-                if (inputOnly != null) {
-                    phases.get(part).leaveOut(block, inputOnly);
-                } else {
-                    // `locked_to_bone 1`: its particles ride with the bone; the effect's point does not move, so the
-                    // same.
-                    boolean follow = block.number("locked_to_bone", 0) != 0;
-                    phases.get(part).add(block, RIG_FILE, 0, block.gain(),
-                            ParticlePlayer.PX_PER_WORLD_UNIT, null, follow);
+                // When the file does not separate its parts, the landing plays the takeoff's emitters again, in a
+                // phase of its own so that it can be drawn at the landing's size.
+                List<String> parts = separated ? List.of(part) : List.of(TAKEOFF, LANDING);
+                for (String each : parts) {
+                    if (inputOnly != null) {
+                        phases.get(each).leaveOut(block, inputOnly);
+                    } else {
+                        // `locked_to_bone 1`: its particles ride with the bone; the effect's point does not move, so
+                        // the same.
+                        boolean follow = block.number("locked_to_bone", 0) != 0;
+                        double scale = ParticlePlayer.PX_PER_WORLD_UNIT
+                                * (each.equals(LANDING) ? LANDING_SCREEN_SCALE : 1);
+                        phases.get(each).add(block, RIG_FILE, 0, block.gain(), scale, null, follow);
+                    }
                 }
                 break;
             }
@@ -185,7 +193,7 @@ public final class LeapSlamArt extends ParticleArt {
 
     public int countPictures() {
         int count = 0;
-        // The landing may share the takeoff's phase: each phase counted once.
+        // Each phase counted once.
         for (ParticlePlayer.Phase phase : new java.util.LinkedHashSet<>(phases.values())) {
             count += phase.countPictures();
         }

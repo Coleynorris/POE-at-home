@@ -245,3 +245,29 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The door arch is slightly blurry because it was cropped from a 2560x1440 frame (allowed).
 - [ ] differs from the game (claude-look): The player's white dot sits on top of the waypoint icon on the minimap when the player is next to it.
 - [ ] differs from the game (claude-look): The real minimap shows NPC names and the project does not (allowed).
+
+## 124-melee-skill-effects-vs-real-game (2026-12-10)
+- [ ] fix (claude-code): Spec 124's AC6 should say that Molten Strike's balls' damage on the struck monster is excluded when scope 5 moves the landing range; also keep the molten_strike_effect baseline value in step.
+- [ ] fix (claude-code): UnitTests.meleeEffectTiming still partly repeats constants' formulas (landing scales, mean distance). The jump check is a real behaviour test; add one that spawns balls with a seeded GameRandom and checks every distance falls in BALL_MIN..BALL_MAX.
+- [ ] differs from the game (claude-code): Molten Strike's balls land 17.5-32.5 units away, using the wiki's 15-unit spread centred on the video's 25-unit mean. The wiki says 5-20.
+- [ ] differs from the game (claude-code): Molten Strike's ball has no comet tail and its colours are paler (no additive HDR). Its landing is lit longer (717 ms vs about 450 ms).
+- [ ] differs from the game (claude-code): Leap Slam's landing size comes from one dark Act 2 frame (0.7-1.0 heights). The take-off dust is unverified.
+- [ ] differs from the game (claude-code): Shield Crush's wave sizes (about 3.65 x 5 heights) have no video value.
+- [ ] differs from the game (claude-code): No screen shake or distortion.
+- [ ] fix (claude-data): Leap Slam landing size was read from one dark Act 2 clip, where the burst may be partly blood. Re-check it on a clearer clip when one is found.
+- [ ] fix (claude-data): Molten Strike ball: draw a glowing head and a comet tail (0.5-0.75 heights) if a texture for it turns up.
+- [ ] differs from the game (claude-data): Molten Strike ball has no glowing head or comet tail, and the landing glow lasts longer (717 ms) than the video's roughly 450 ms.
+- [ ] differs from the game (claude-data): Molten Strike balls no longer hit the struck monster (the old 5-20 unit range did; the video suggests they land about 1.8 heights away). The wiki's 15-unit spread is kept; its 5-20 unit range was never verified against the game data.
+- [ ] differs from the game (claude-data): Leap Slam landing size comes from one frame of Act 2 footage (0.7-1.0 heights, maybe part blood).
+- [ ] differs from the game (claude-data): Shield Crush wave sizes (3.6 heights long, 5 wide) were not checked against any video because the player is hidden in the only footage found.
+- [ ] differs from the game (claude-data): Leap Slam take-off dust was not seen on the footage; ours plays rig.ao at the feet.
+- [ ] differs from the game (claude-data): No camera shake or distortion.
+- [ ] fix (claude-look): Leap Slam: qa_skill_leap_slam_c.jpg (+600 ms, about 200 ms after landing) shows only a tiny white spark of about 40 px at the feet. The real landing is a clearly visible 0.7-1.0 height burst. Add a shot at the landing frame, and check that the landing at LANDING_SCREEN_SCALE 0.33 is still visible on screen at the moment it lands.
+- [ ] fix (claude-look): Molten Strike: the landing rings (qa_skill_molten_strike_c) are thin and pale pink-red; the real ones are thick, bright orange flames with a yellow molten pool. Raise the ring's brightness or its additive alpha, even if Java2D cannot match HDR.
+- [ ] fix (claude-look): Shield Crush: the far-end white burst in qa_skill_shield_crush_c is a large, fully blown-out disc of about 70 px, much brighter than the video's burst. Lower its alpha.
+- [ ] fix (claude-look): Find a Shield Crush clip with the player visible, so the AC4 sizes can be measured instead of marked UNVERIFIED.
+- [ ] differs from the game (claude-look): Molten Strike landing rings are paler and thinner than the game's fiery orange rings with a yellow pool (the notes list this as 'not fixable').
+- [ ] differs from the game (claude-look): Molten Strike balls draw as a small rock with sparks, not a glowing comet head (left out in the notes).
+- [ ] differs from the game (claude-look): Leap Slam: the red streaks behind the body in the air are not drawn, and the landing burst is much fainter.
+- [ ] differs from the game (claude-look): Shield Crush: the far-end burst is oversized and blown out; the smoke is pale where the game's is brown.
+- [ ] differs from the game (claude-look): No camera shake or distortion.

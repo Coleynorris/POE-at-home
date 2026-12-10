@@ -50,6 +50,7 @@ public final class UnitTests {
         run("NpcTalkRows", UnitTests::npcTalkRows);
         run("PassiveTreeScreen", UnitTests::passiveTreeScreen);
         run("ExploredExits", UnitTests::exploredExits);
+        run("MeleeEffectTiming", UnitTests::meleeEffectTiming);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -59,6 +60,49 @@ public final class UnitTests {
         }
         System.out.println("UNIT TESTS OK (" + checks + " checks)");
         System.exit(0);
+    }
+
+    // ---- MeleeEffectTiming: Leap Slam's jump and Molten Strike's landing size read on real footage (spec 124) ----
+    // Leap Slam: 350 ms in the air = 21 updates at 60 a second, the feet lifted 0.95 of the standing Marauder's
+    // 123 px (117 px) at the top; Molten Strike's landings drawn at 0.77 of the file's size (1.32 / 1.71), Leap
+    // Slam's at 0.33 (0.87 / 2.62); Molten Strike's balls land 17.5 to 32.5 units away, a mean of 25 units = 1.77
+    // heights of 123 px at 8.70 px a unit.
+    private static void meleeEffectTiming() {
+        check("leap lasts 21 updates", Exile.combat.MovementSkills.LEAP_UPDATES == 21);
+        check("leap arc 0.95 of 123 px", Exile.combat.GemType.LEAP_ARC == Math.round(0.95 * 123));
+        check("molten landing scale", Math.abs(Exile.effects.MoltenStrikeArt.LANDING_SCREEN_SCALE
+                - Math.round(1.32 / 1.71 * 100) / 100.0) < 1e-9);
+        check("leap landing scale", Math.abs(Exile.effects.LeapSlamArt.LANDING_SCREEN_SCALE
+                - Math.round(0.87 / 2.62 * 100) / 100.0) < 1e-9);
+        double unit = Exile.actors.Player.PIXELS_PER_UNIT;
+        double meanUnits = (Exile.effects.SkillEffects.BALL_MIN_DISTANCE + Exile.effects.SkillEffects.BALL_MAX_DISTANCE)
+                / 2 / unit;
+        check("molten balls' mean landing 25 units", Math.abs(meanUnits - 25) < 1e-9);
+        check("molten balls' mean landing within 20 % of 1.77 heights",
+                Math.abs(meanUnits * unit / 123 - 1.77) <= 0.2 * 1.77);
+        // A 250 px jump played out: in the air LEAP_UPDATES updates, the picture lifted LEAP_ARC at the middle.
+        // A body with no sprites loaded: only its place matters here.
+        Exile.actors.Creature body = new Exile.actors.Creature(0, 0) {
+            @Override
+            public void face(Engine.Facing facing) {
+            }
+
+            @Override
+            public void setState(State state) {
+            }
+        };
+        Exile.combat.Dash jump = Exile.combat.Dash.jump(0, 0, 250, 0, 250, Exile.combat.MovementSkills.LEAP_UPDATES,
+                Exile.combat.GemType.LEAP_ARC);
+        double highest = 0;
+        while (!jump.isOver() && jump.getUpdates() < 100) {
+            jump.take(body, jump.next(body, null, 0));
+            highest = Math.max(highest, jump.getLift());
+        }
+        check("a jump lasts LEAP_UPDATES updates", jump.getUpdates() == Exile.combat.MovementSkills.LEAP_UPDATES);
+        check("a jump lands at its length", Math.abs(body.getFeetX() - 250) < 1e-6);
+        // 21 steps: the middle falls between two updates, so the top drawn is sin(10/21 pi) of the arc.
+        check("a jump peaks at LEAP_ARC", Math.abs(highest - Exile.combat.GemType.LEAP_ARC
+                * Math.sin(Math.PI * 10 / 21.0)) < 1e-6);
     }
 
     // ---- WorldPanelLabel: a pin's hover label (spec 121) ----

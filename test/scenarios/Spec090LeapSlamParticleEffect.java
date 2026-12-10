@@ -577,7 +577,7 @@ public final class Spec090LeapSlamParticleEffect {
                         Math.abs(lengthMax - nominalUpdates) <= 2));
             }
             note(f("AC3 / scope 4 timing: the file's effect has no takeoff-to-landing time (one animation, every block "
-                            + "at 0); the project's jump stays %d updates (%.0f ms, spec 058; the tables' cast time %d ms "
+                            + "at 0); the project's jump stays %d updates (%.0f ms, read on real footage by spec 124; the tables' cast time %d ms "
                             + "is not used by the jump: %d ms more); the effect plays from the jump's first update on, at "
                             + "the takeoff point, and outlasts the jump",
                     MovementSkills.LEAP_UPDATES, MovementSkills.LEAP_UPDATES * DT * 1000, GemType.LEAP_CAST_TIME_MILLIS,

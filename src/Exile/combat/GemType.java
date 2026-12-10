@@ -508,11 +508,15 @@ public enum GemType {
     // units, as Shield Charge) is brought in to it; the jump lasts LEAP_MILLIS whatever its length and
     // lifts the picture up to LEAP_ARC px at its middle. A landing point that is not open ground is
     // moved back toward the start, at least LEAP_LANDING_BACK px.
+    // LEAP_MILLIS and LEAP_ARC are read on real footage (spec 124, YouTube EQYAeIBkVTA 24:43.0-24:43.4, stills
+    // 1481-1484-0.1 f011-f015): the feet leave the ground between f011 and f012 and are down by f015, about
+    // 0.35 s in the air (was 500 ms); the body rises about 0.95 of the character's height at the top (0.8 to
+    // 1.2 read by eye), 0.95 x our standing Marauder's 123 px = 117 px (was 60).
     public static final double LEAP_SHORTEST = 70;
     public static final double LEAP_LONGEST = 520;
     public static final int LEAP_LONGEST_UNITS = 60;
-    public static final int LEAP_MILLIS = 500;
-    public static final double LEAP_ARC = 60;
+    public static final int LEAP_MILLIS = 350;
+    public static final double LEAP_ARC = 117;
     public static final double LEAP_LANDING_BACK = 40;
     // The slam's knock back (leap_slam_always_knockback_within_range) throws each monster in the radius
     // out to LEAP_KNOCKBACK_PAST px past its edge, and a monster closer than LEAP_PUSH_OUT px to the

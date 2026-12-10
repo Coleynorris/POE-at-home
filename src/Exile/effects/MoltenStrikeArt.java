@@ -33,6 +33,11 @@ public final class MoltenStrikeArt extends ParticleArt {
     public static final String FLIGHT_FILE = "chunks.ao";
     public static final String LANDING_FILE = "moltenchunk_impact.ao";
     public static final String LANDING_SCALED_FILE = "moltenimpact.ao";
+    // The landings drawn smaller than the file's world units give at PX_PER_WORLD_UNIT (whose scale is unverified):
+    // real footage (spec 124, YouTube lmklxPbpfRw 4:17.1, still 255-258-0.1/f022) shows the two fire rings 170 and
+    // 148 px across for a character about 120 px high, 1.32 heights; the file's ring drew 210 px across our 123 px
+    // Marauder, 1.71 heights: 1.32 / 1.71 = 0.77. Only the landings' size on screen changes, not their times.
+    public static final double LANDING_SCREEN_SCALE = 0.77;
 
     private static MoltenStrikeArt loaded;
     // Test hook: false switches the effect off (the old drawing comes back), for a picture without it.
@@ -74,7 +79,9 @@ public final class MoltenStrikeArt extends ParticleArt {
                 }
                 // `locked_to_bone 1`: its particles ride with the bone (the ball); 0: they stay where born.
                 boolean follow = block.number("locked_to_bone", 0) != 0;
-                phase.add(block, name, 0, block.gain(), ParticlePlayer.PX_PER_WORLD_UNIT, null, follow);
+                double scale = ParticlePlayer.PX_PER_WORLD_UNIT
+                        * (name.equals(LANDING_FILE) || name.equals(LANDING_SCALED_FILE) ? LANDING_SCREEN_SCALE : 1);
+                phase.add(block, name, 0, block.gain(), scale, null, follow);
             }
         }
         missing.putAll(player.getMissingTextures());

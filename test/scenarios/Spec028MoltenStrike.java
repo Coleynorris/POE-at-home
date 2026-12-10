@@ -179,8 +179,8 @@ public final class Spec028MoltenStrike {
                         strike.minPhysical + strike.minFire, strike.maxPhysical + strike.maxFire, strike.averageDamage(),
                         ball.averageDamage() / strike.averageDamage(), GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE,
                         ball.physicalToFire));
-                note(String.format(java.util.Locale.ROOT, "ball geometry: inner landing radius %.1f px (5 units), outer %.1f "
-                                + "px (20 units), burst radius %.1f px (9 units), arc %.0f degrees, at %.1f px per unit "
+                note(String.format(java.util.Locale.ROOT, "ball geometry: inner landing radius %.1f px (17.5 units), outer %.1f "
+                                + "px (32.5 units, spec 124), burst radius %.1f px (9 units), arc %.0f degrees, at %.1f px per unit "
                                 + "(Player.PIXELS_PER_UNIT)", SkillEffects.BALL_MIN_DISTANCE, SkillEffects.BALL_MAX_DISTANCE,
                         SkillEffects.BALL_RADIUS, SkillEffects.BALL_ARC_DEGREES, Player.PIXELS_PER_UNIT));
                 placeMouse(MOUSE_AWAY);

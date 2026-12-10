@@ -206,11 +206,15 @@ public class SkillEffects {
 
     // Molten Strike's balls of magma. Not in the game's tables (reference F7); from the wiki
     // (https://pathofexile.fandom.com/wiki/Molten_Strike, unverified against the data): they
-    // land at random over a 270 degree arc, 5 to 20 units from the struck enemy (uniform in
-    // angle and distance), and explode with a radius of 9 units, so the struck enemy can be
-    // hit by its own balls. Units to pixels as the melee reach (Player.PIXELS_PER_UNIT).
-    public static final double BALL_MIN_DISTANCE = 5 * Player.PIXELS_PER_UNIT;
-    public static final double BALL_MAX_DISTANCE = 20 * Player.PIXELS_PER_UNIT;
+    // land at random over a 270 degree arc (uniform in angle and distance), and explode with a
+    // radius of 9 units. Units to pixels as the melee reach (Player.PIXELS_PER_UNIT).
+    // The landing distance was the wiki's 5 to 20 units; real footage (spec 124, YouTube
+    // lmklxPbpfRw 4:17.1, still 255-258-0.1/f022) shows the balls landing 187 and 237 px from
+    // the hit for a character about 120 px high, a mean of 1.77 heights = 1.77 x our 123 px
+    // Marauder / 8.70 px per unit = 25 units. The wiki's 15 unit spread is kept, moved out so
+    // its middle is 25: 17.5 to 32.5 units (spec 124 allows this one change).
+    public static final double BALL_MIN_DISTANCE = 17.5 * Player.PIXELS_PER_UNIT;
+    public static final double BALL_MAX_DISTANCE = 32.5 * Player.PIXELS_PER_UNIT;
     public static final double BALL_RADIUS = 9 * Player.PIXELS_PER_UNIT;
     public static final double BALL_ARC_DEGREES = 270;
     // Flight time, about 0.4 s (unverified).
