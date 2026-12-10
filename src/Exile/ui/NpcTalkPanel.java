@@ -19,74 +19,79 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// The talk window of an NPC, as PoE 1 shows it: one dark, see-through window at the top
-// centre of the screen, its title bar (a menu bar) holding the NPC's name, its options under
-// it, one per menu bar (NPCMenuBar, or NPCMenuBarWide when a label doesn't fit), bars
-// separated by NPCDivider; quest rows carry a gold marker and the row under the mouse lights
-// up. Picking a talk or quest option replaces the list by the speech window: the option's
-// title on NPCSpeechBar, the text on the NPCTextFade backing in a scrolling list (always from
-// its first line), then the "Continue" (back to the list) and "Goodbye" (closes) rows at the
-// window's bottom. "Goodbye", Escape, walking away or opening the inventory close everything.
+// The talk window of an NPC, as PoE 1 shows it (measured on 1080p frames of Tarkleigh's and
+// Nessa's windows, spec 122): one dark, see-through window hanging from the top edge at the
+// screen's middle, its title bar (NPCMenuBar, or NPCMenuBarWide when a label doesn't fit)
+// holding the NPC's name, its options under it as plain centred text lines, the rows of one
+// kind together (talk, quest talk, trade, Goodbye last) with NPCDivider between two kinds; the
+// row under the mouse lights up. Picking a talk or quest option replaces the list by the speech
+// window: the NPC's name on NPCSpeechBar, the text on the NPCTextFade backing in a scrolling
+// list (always from its first line), a divider and the "Continue" row (back to the list).
+// "Goodbye" in the list, Escape, walking away or opening the inventory close everything.
 // The list holds only the options the character's quest flags show (NpcTalk.optionsOf), and
 // follows them while open; picking an option sets the flags it sets when read.
 // Both parts are frameless panels of the UI kit, so a click on them is theirs (it never walks
 // the player). The game's pictures are drawn at PICTURE_SCALE and every picture is made once
 // (per NPC for the list, per option for a speech).
 public class NpcTalkPanel {
-    // The menu pictures at 68 % of their atlas size: a 28 px label sits inside the 48 px bar.
-    public static final double PICTURE_SCALE = 0.68;
-    // The window's middle and top on the 1920x1080 screen (TODO D02: about y = 150,
-    // unverified; the spec allows 100 to 220). At 100, the list of a vendor (7 rows) ends
-    // above the name label of an NPC standing just below the player; the game hangs its
-    // window higher still, from the top edge.
+    // The bars at 65 % of their atlas size: on the frames NPCMenuBar is 253 px wide (396 in the
+    // atlas: 0.64), NPCSpeechBar 493 px (751: 0.66), NPCDivider 164 px (257: 0.64).
+    public static final double PICTURE_SCALE = 0.65;
+    // The window's middle and top on the 1920x1080 screen: the frames' windows are centred on
+    // x 960 and hang from the top edge (their bars' top rim at y 2).
     public static final int CENTRE_X = Config.GAME_WIDTH / 2;
-    public static final int TOP = 100;
+    public static final int TOP = 0;
     private static final String ART = "poe/ui/npc/";
-    // The free middle of the narrow menu bar, between the iron handles at its ends (atlas
-    // pixels, measured on the picture): a label wider than that needs the wide bar.
-    private static final int BAR_FREE = 200;
-    // Room between two bars (the divider sits in its middle), and between the window's rim
-    // and the bars.
-    private static final int ROW_GAP = 4;
-    private static final int BODY_PAD = 8;
-    // The window's body: a dark brown-black the world shows through, with a thin bronze rim.
+    // The body's left and right edges inside the bar's pointed ends (frames: bar 832-1085,
+    // body 842-1078; speech bar 711-1204, body 723-1197).
+    static final int BODY_INSET = 9;
+    // The rows (frames: Tarkleigh's first row's middle at y 57, one row every 22 px, 16 px more
+    // where a divider stands between two kinds of rows, the body ending 20 px under the middle
+    // of Goodbye).
+    static final int FIRST_ROW_TOP = 46;
+    static final int ROW_HEIGHT = 22;
+    static final int GROUP_GAP = 16;
+    static final int BOTTOM_PAD = 8;
+    // The label's baseline in its row ("Introduction": letters from y 52 to the baseline at 63).
+    private static final int ROW_BASELINE = 17;
+    // Room kept between a label and the body's edges: a label wider than the narrow window's
+    // rows less this needs the wide bar.
+    private static final int LABEL_MARGIN = 16;
+    // The NPC's name on the bar: its baseline ("Tarkleigh", "Nessa": y 27).
+    private static final int NAME_BASELINE = 27;
+    // Text sizes: Dialog at the size whose letters measure as the frames' Fontin for the same
+    // words ("Purchase Items" 128 x 16 px, "Continue" 76 x 14, the name "Nessa" 57 x 16).
+    public static final int ROW_TEXT_SIZE = 20;
+    public static final int NAME_TEXT_SIZE = 22;
+    // The window's body: a dark brown-black the world shows through, with a thin bronze rim
+    // (the project's own: the atlas has no body piece; the frames show a dark see-through body).
     private static final Color BODY_FILL = new Color(15, 12, 10, 200);
     private static final Color BODY_RIM = new Color(132, 98, 52);
     // The speech's NPCTextFade backing is laid over the body at this strength.
     private static final float TEXT_FADE_STRENGTH = 0.6f;
     private static final int FADE_DEPTH = 24;
     private static final int TEXT_SIDE_FADE = 16;
-    // The labels: light stone grey, brighter under the mouse, dimmer while pressed.
-    private static final Color ROW_TEXT = new Color(214, 206, 190);
-    private static final Color ROW_TEXT_HOVER = new Color(255, 252, 240);
-    private static final Color ROW_TEXT_PRESSED = new Color(170, 160, 142);
-    private static final Color PRESSED_SHADE = new Color(0, 0, 0, 110);
-    // The quest marker: a small gold diamond before the label.
-    private static final int MARKER_SIZE = 16;
-    private static final int MARKER_GAP = 10;
-    private static final Color MARKER_GOLD = new Color(240, 196, 92);
-    private static final Color MARKER_RIM = new Color(70, 44, 12);
-    // Hover: the bar's pixels made twice as bright, with a light rim round its plate (the
-    // game lights the row under the mouse strongly).
-    private static final double HOVER_BRIGHTNESS = 2.0;
-    private static final Color HOVER_RIM = new Color(255, 236, 190, 210);
-    // The speech: lines shown at most before it scrolls (a shorter text shows all its lines,
-    // so the window is only as tall as its text), room round the text.
-    private static final int SPEECH_LINES = 8;
+    // Colours read on the frames (brightest pixel of the letters): the name a warm white
+    // ("Nessa" 243,225,216, "Tarkleigh" 249,235,219), the labels ("Purchase Items" 240,235,221,
+    // "Goodbye" 240,237,224) and the speech (234,225,221) near white. Under the mouse and
+    // pressed: UNVERIFIED (no frame shows the mouse on a row), white and dimmer.
+    public static final Color NAME_TEXT = new Color(246, 230, 217);
+    public static final Color ROW_TEXT = new Color(240, 236, 222);
+    public static final Color ROW_TEXT_HOVER = new Color(255, 255, 255);
+    public static final Color ROW_TEXT_PRESSED = new Color(170, 164, 150);
+    public static final Color SPEECH_TEXT = new Color(234, 225, 221);
+    // The speech (frames: the text's lines from y 53 to 207, 22 px each, a divider, then the
+    // middle of "Continue" at y 230, the body ending at 248).
+    static final int SPEECH_TEXT_TOP = 53;
+    static final int SPEECH_LINES = 7;
+    static final int CONTINUE_GAP = 12;
     // A scripted speech opened with no list (the Dying Exile's) is short and cut off at its
     // end, so all of it shows at once, up to this many lines.
     private static final int ALONE_SPEECH_LINES = 12;
-    // ... and hangs higher (nearer the top edge, as the game's window does), so its bottom
-    // stays above the name label of the NPC lying just below the player: the Dying Exile's
-    // 10-line weapon speech ends at y = 572, his label starts at about 587.
-    public static final int ALONE_TOP = 64;
-    private static final int SPEECH_SIDE = 18;
     public static final String NOT_YET = "Not yet";
 
     private static BufferedImage bar;
     private static BufferedImage wideBar;
-    private static BufferedImage barBright;
-    private static BufferedImage wideBarBright;
     private static BufferedImage speechBar;
     private static BufferedImage textFade;
     private static BufferedImage divider;
@@ -153,12 +158,12 @@ public class NpcTalkPanel {
     }
 
     // Opens a speech at once, with no option list (the Dying Exile's scripted talks): the
-    // title on its bar, the text, and only the Goodbye row (no list to continue to).
+    // name on its bar, the text, and only the Goodbye row (no list to continue to).
     public void openSpeech(Npc talker, String title, String text) {
         closePanels();
         npc = talker;
         speech = speeches.computeIfAbsent(talker.getId() + "|alone|" + title + "|" + text,
-                key -> new Speech(this, title, text, false));
+                key -> new Speech(this, talker.getName(), title, text, false));
         speech.show();
     }
 
@@ -334,9 +339,10 @@ public class NpcTalkPanel {
             text = NOT_YET;
         }
         String speechText = text;
+        String name = npc.getName();
         list.close();
         speech = speeches.computeIfAbsent(npc.getId() + "|r" + option.row(),
-                key -> new Speech(this, option.title(), speechText, true));
+                key -> new Speech(this, name, option.title(), speechText, true));
         speech.show();
     }
 
@@ -353,8 +359,8 @@ public class NpcTalkPanel {
         }
     }
 
-    // The option list: the title bar with the name, then one menu bar per option and Goodbye
-    // last, all on one dark window body.
+    // The option list: the title bar with the name, then one text row per option and Goodbye
+    // last, the kinds of rows parted by dividers, all on one dark window body.
     public static class OptionList extends UiPanel {
         private final String name;
         // The NPC's options it lists (without Goodbye).
@@ -364,27 +370,46 @@ public class NpcTalkPanel {
         private final boolean wide;
 
         private OptionList(NpcTalkPanel window, String name, List<NpcTalk.Option> shown) {
-            this(window, name, shown, withGoodbye(shown));
+            this(window, name, shown, withGoodbye(shown), barFor(withGoodbye(shown)));
         }
 
-        private OptionList(NpcTalkPanel window, String name, List<NpcTalk.Option> shown, List<NpcTalk.Option> options) {
-            super(barFor(options).getWidth() + 2 * BODY_PAD, heightFor(options),
-                    CENTRE_X - (barFor(options).getWidth() + 2 * BODY_PAD) / 2, TOP);
+        private OptionList(NpcTalkPanel window, String name, List<NpcTalk.Option> shown, List<NpcTalk.Option> options,
+                           BufferedImage titleBar) {
+            super(titleBar.getWidth(), rowTops(options)[options.size()], CENTRE_X - titleBar.getWidth() / 2, TOP);
             this.name = name;
             this.shown = List.copyOf(shown);
-            wide = barFor(options) == wideBar;
-            BufferedImage[] looks = wide ? new BufferedImage[]{wideBar, wideBarBright} : new BufferedImage[]{bar, barBright};
-            int y = looks[0].getHeight() + ROW_GAP;
-            for (NpcTalk.Option option : options) {
-                rows.add(add(new MenuRow(this, BODY_PAD, y, looks, option, () -> window.choose(option))));
-                y += looks[0].getHeight() + ROW_GAP;
+            wide = titleBar == wideBar;
+            int[] tops = rowTops(options);
+            for (int i = 0; i < options.size(); i++) {
+                NpcTalk.Option option = options.get(i);
+                rows.add(add(new MenuRow(this, BODY_INSET, tops[i], getWidth() - 2 * BODY_INSET, option,
+                        () -> window.choose(option))));
             }
-            frame = drawFrame(looks[0]);
+            frame = drawFrame(titleBar);
         }
 
-        private static int heightFor(List<NpcTalk.Option> options) {
-            int rowHeight = barFor(options).getHeight();
-            return rowHeight + ROW_GAP + options.size() * (rowHeight + ROW_GAP) - ROW_GAP + BODY_PAD;
+        // Each row's top in the window, then the window's height: one row every ROW_HEIGHT,
+        // GROUP_GAP more where the kind of row changes.
+        public static int[] rowTops(List<NpcTalk.Option> options) {
+            int[] tops = new int[options.size() + 1];
+            int y = FIRST_ROW_TOP;
+            for (int i = 0; i < options.size(); i++) {
+                if (i > 0 && groupOf(options.get(i)) != groupOf(options.get(i - 1))) {
+                    y += GROUP_GAP;
+                }
+                tops[i] = y;
+                y += ROW_HEIGHT;
+            }
+            tops[options.size()] = y + BOTTOM_PAD;
+            return tops;
+        }
+
+        // The kind of a row: the frames part talk (Nessa's "Introduction"), quest talk (her
+        // "Lioneye's Watch", T:npctalk r5 Quests), the trade rows (Purchase and Sell Items
+        // together) and Goodbye.
+        static int groupOf(NpcTalk.Option option) {
+            NpcTalk.Category category = option.category();
+            return category.isTrade() ? NpcTalk.Category.BuyItems.getRank() : category.getRank();
         }
 
         private void show() {
@@ -414,14 +439,33 @@ public class NpcTalkPanel {
             return null;
         }
 
-        // True if the bars are the wide ones.
+        // True if the title bar is the wide one.
         public boolean isWide() {
             return wide;
         }
 
         // The title bar on the screen (for the notes).
+        @Override
         public Rectangle titleBarBounds() {
-            return new Rectangle(left, top, getWidth(), rows.get(0).bounds().height);
+            BufferedImage titleBar = wide ? wideBar : bar;
+            return new Rectangle(left, top, titleBar.getWidth(), titleBar.getHeight());
+        }
+
+        // The dividers on the screen, top to bottom (for the notes).
+        public List<Rectangle> dividerBounds() {
+            List<Rectangle> found = new ArrayList<>();
+            for (int i = 1; i < rows.size(); i++) {
+                if (groupOf(rows.get(i).getOption()) != groupOf(rows.get(i - 1).getOption())) {
+                    found.add(new Rectangle(left + (getWidth() - divider.getWidth()) / 2, top + dividerY(i),
+                            divider.getWidth(), divider.getHeight()));
+                }
+            }
+            return found;
+        }
+
+        // The divider's top above row i: in the middle of the gap.
+        private int dividerY(int i) {
+            return rows.get(i).y - GROUP_GAP / 2 - divider.getHeight() / 2;
         }
 
         @Override
@@ -438,18 +482,18 @@ public class NpcTalkPanel {
             super.draw(canvas, mouseX, mouseY);
         }
 
-        // The body, the title bar with the name, and the dividers between the rows.
-        private BufferedImage drawFrame(BufferedImage rowBar) {
+        // The body, the title bar with the name, and the dividers between the kinds of rows.
+        private BufferedImage drawFrame(BufferedImage titleBar) {
             BufferedImage picture = ImageLoader.createCompatibleImage(getWidth(), getHeight(), Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(picture);
             Canvas canvas = new Canvas(graphics);
-            int barHeight = rowBar.getHeight();
-            drawBody(canvas, barHeight / 2, getWidth(), getHeight() - barHeight / 2);
-            canvas.drawImage(rowBar, 0, 0, getWidth(), barHeight);
-            drawCentred(canvas, graphics, name, getWidth(), barHeight, UiText.GOLD);
+            drawBody(canvas, titleBar.getHeight() / 2, getWidth(), getHeight() - titleBar.getHeight() / 2);
+            canvas.drawImage(titleBar, 0, 0);
+            drawName(canvas, name, getWidth());
             for (int i = 1; i < rows.size(); i++) {
-                int y = rows.get(i).y - ROW_GAP / 2 - divider.getHeight() / 2;
-                canvas.drawImage(divider, (getWidth() - divider.getWidth()) / 2, y);
+                if (groupOf(rows.get(i).getOption()) != groupOf(rows.get(i - 1).getOption())) {
+                    canvas.drawImage(divider, (getWidth() - divider.getWidth()) / 2, dividerY(i));
+                }
             }
             graphics.dispose();
             UiPanel.countPicture();
@@ -462,19 +506,18 @@ public class NpcTalkPanel {
             return all;
         }
 
-        // The narrow bar if every label fits on it, else the wide one, so the rows line up.
+        // The narrow bar if every label fits the narrow window's rows, else the wide one.
         private static BufferedImage barFor(List<NpcTalk.Option> options) {
             int widest = 0;
             for (NpcTalk.Option option : options) {
-                widest = Math.max(widest, MenuRow.labelWidth(option));
+                widest = Math.max(widest, MenuRow.labelWidth(option.title()));
             }
-            return widest <= BAR_FREE * PICTURE_SCALE ? bar : wideBar;
+            return widest <= bar.getWidth() - 2 * BODY_INSET - 2 * LABEL_MARGIN ? bar : wideBar;
         }
     }
 
-    // One option on a menu bar: normal, hover (the bar twice as bright with a light rim, a
-    // white label) and pressed (darker, the label a pixel lower). A click counts when the
-    // button is let go over it.
+    // One option as a line of text across the window's body: normal, hover (white) and
+    // pressed (dimmer, a pixel lower). A click counts when the button is let go over it.
     public static class MenuRow extends UiControl {
         private final NpcTalk.Option option;
         private final Runnable onClick;
@@ -483,13 +526,13 @@ public class NpcTalkPanel {
         private boolean hovered;
         private boolean held;
 
-        private MenuRow(UiPanel panel, int x, int y, BufferedImage[] bars, NpcTalk.Option option, Runnable onClick) {
-            super(panel, x, y, bars[0].getWidth(), bars[0].getHeight());
+        private MenuRow(UiPanel panel, int x, int y, int width, NpcTalk.Option option, Runnable onClick) {
+            super(panel, x, y, width, ROW_HEIGHT);
             this.option = option;
             this.onClick = onClick;
-            looks[UiButton.Look.NORMAL.ordinal()] = drawLook(bars[0], ROW_TEXT, false, false);
-            looks[UiButton.Look.HOVER.ordinal()] = drawLook(bars[1], ROW_TEXT_HOVER, false, true);
-            looks[UiButton.Look.PRESSED.ordinal()] = drawLook(bars[0], ROW_TEXT_PRESSED, true, false);
+            looks[UiButton.Look.NORMAL.ordinal()] = drawLook(ROW_TEXT, 0);
+            looks[UiButton.Look.HOVER.ordinal()] = drawLook(ROW_TEXT_HOVER, 0);
+            looks[UiButton.Look.PRESSED.ordinal()] = drawLook(ROW_TEXT_PRESSED, 1);
         }
 
         public NpcTalk.Option getOption() {
@@ -500,6 +543,8 @@ public class NpcTalkPanel {
             return option.title();
         }
 
+        // A quest row (T:npctalk Category); the game draws no marker before it (the frames'
+        // quest rows, Nessa's "Lioneye's Watch" and Bestel's "The Medicine Chest", have none).
         public boolean isMarked() {
             return option.category().isMarked();
         }
@@ -547,54 +592,30 @@ public class NpcTalkPanel {
             canvas.drawImage(looks[getLook().ordinal()], screenX(), screenY());
         }
 
-        // The label's width with its marker.
-        static int labelWidth(NpcTalk.Option option) {
-            int marker = option.category().isMarked() ? MARKER_SIZE + MARKER_GAP : 0;
-            return marker + UiText.width(option.title());
+        static int labelWidth(String label) {
+            return UiText.width(label, ROW_TEXT_SIZE);
         }
 
-        private BufferedImage drawLook(BufferedImage barPicture, Color colour, boolean pressed, boolean lit) {
-            BufferedImage picture = ImageLoader.createCompatibleImage(width, height, Transparency.TRANSLUCENT);
+        private BufferedImage drawLook(Color colour, int shift) {
+            // Two pixels more under and right of the row for the label's shadow.
+            BufferedImage picture = ImageLoader.createCompatibleImage(width + 2, height + 2, Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(picture);
             Canvas canvas = new Canvas(graphics);
-            canvas.drawImage(barPicture, 0, 0);
-            if (pressed) {
-                canvas.drawRectangle(8, 6, width - 16, height - 12, PRESSED_SHADE);
-            }
-            if (lit) {
-                // Round the plate, inside the bar's pointed ends.
-                canvas.drawRectangleOutline(10, 4, width - 20, height - 9, 2, HOVER_RIM);
-            }
-            canvas.setFontSize(UiText.TEXT_SIZE);
-            FontMetrics font = graphics.getFontMetrics();
-            int shift = pressed ? 1 : 0;
-            int x = (width - labelWidth(option)) / 2 + shift;
-            int baseline = (height - font.getAscent() - font.getDescent()) / 2 + font.getAscent() + shift;
-            if (isMarked()) {
-                drawMarker(graphics, x + MARKER_SIZE / 2, height / 2 + shift);
-                x += MARKER_SIZE + MARKER_GAP;
-            }
-            UiText.drawShadowed(canvas, option.title(), x, baseline, colour);
+            canvas.setFontSize(ROW_TEXT_SIZE);
+            int x = (width - labelWidth(option.title())) / 2 + shift;
+            UiText.drawShadowed(canvas, option.title(), x, ROW_BASELINE + shift, colour);
             graphics.dispose();
             UiPanel.countPicture();
             return picture;
         }
-
-        // A gold diamond with a dark rim, centred on (x, y).
-        private static void drawMarker(Graphics2D graphics, int x, int y) {
-            int half = MARKER_SIZE / 2;
-            Polygon diamond = new Polygon(new int[]{x, x + half, x, x - half}, new int[]{y - half, y, y + half, y}, 4);
-            graphics.setColor(MARKER_GOLD);
-            graphics.fillPolygon(diamond);
-            graphics.setColor(MARKER_RIM);
-            graphics.setStroke(new BasicStroke(2f));
-            graphics.drawPolygon(diamond);
-        }
     }
 
-    // The speech: the title on its bar, the text scrolling on its backing, then the Continue
-    // and Goodbye rows at the bottom, all on one dark window body as tall as its text.
+    // The speech: the NPC's name on its bar, the text scrolling on its backing, a divider and
+    // the Continue row at the bottom (Goodbye alone for a speech with no list), all on one dark
+    // window body. A speech of the list is always as tall as the frames' (its text area holds
+    // SPEECH_LINES); one with no list as tall as its text.
     public static class Speech extends UiPanel {
+        private final String name;
         private final String title;
         private final String text;
         private final UiList lines;
@@ -603,29 +624,26 @@ public class NpcTalkPanel {
         private final BufferedImage frame;
 
         // withContinue: false for a speech opened with no list (only Goodbye under the text).
-        private Speech(NpcTalkPanel window, String title, String text, boolean withContinue) {
-            super(speechBar.getWidth(), heightFor(text, withContinue), CENTRE_X - speechBar.getWidth() / 2,
-                    withContinue ? TOP : ALONE_TOP);
+        private Speech(NpcTalkPanel window, String name, String title, String text, boolean withContinue) {
+            super(speechBar.getWidth(), heightFor(text, withContinue), CENTRE_X - speechBar.getWidth() / 2, TOP);
+            this.name = name;
             this.title = title;
             this.text = text;
-            int listTop = speechBar.getHeight() + BODY_PAD;
+            int listWidth = getWidth() - 2 * BODY_INSET;
             // The scrollbar only when the text doesn't fit (the game's window has none then).
-            lines = add(new UiList(this, SPEECH_SIDE, listTop, getWidth() - 2 * SPEECH_SIDE,
-                    visibleLines(text, withContinue), entries(text), false, true));
-            int rowsTop = listTop + lines.bounds().height + BODY_PAD;
-            int rowLeft = (getWidth() - bar.getWidth()) / 2;
-            BufferedImage[] looks = {bar, barBright};
-            int goodbyeTop = rowsTop;
-            if (withContinue) {
-                continueRow = add(new MenuRow(this, rowLeft, rowsTop, looks,
-                        NpcTalk.Option.windowRow("Continue", 0), window::backToList));
-                goodbyeTop += bar.getHeight() + ROW_GAP;
-            } else {
-                continueRow = null;
+            lines = add(new UiList(this, BODY_INSET, SPEECH_TEXT_TOP - UiList.padding(), listWidth,
+                    visibleLines(text, withContinue), entries(text), false, true, ROW_TEXT_SIZE, ROW_HEIGHT));
+            for (int i = 0; i < lines.getLineCount(); i++) {
+                lines.setLineLook(i, SPEECH_TEXT, null, null);
             }
-            goodbyeRow = add(new MenuRow(this, rowLeft, goodbyeTop, looks,
-                    NpcTalk.Option.windowRow("Goodbye", 1), window::close));
-            frame = drawFrame(listTop, lines.bounds().height, withContinue ? goodbyeTop - ROW_GAP / 2 : -1);
+            int textBottom = SPEECH_TEXT_TOP + areaLines(text, withContinue) * ROW_HEIGHT;
+            int rowTop = textBottom + CONTINUE_GAP;
+            NpcTalk.Option row = NpcTalk.Option.windowRow(withContinue ? "Continue" : "Goodbye", 0);
+            MenuRow only = add(new MenuRow(this, BODY_INSET, rowTop, listWidth, row,
+                    withContinue ? window::backToList : window::close));
+            continueRow = withContinue ? only : null;
+            goodbyeRow = withContinue ? null : only;
+            frame = drawFrame(textBottom, textBottom + CONTINUE_GAP / 2);
         }
 
         // Always from the first line, as the game starts every text it shows at its top.
@@ -636,6 +654,13 @@ public class NpcTalkPanel {
             }
         }
 
+        // The NPC's name, on the bar.
+        public String getName() {
+            return name;
+        }
+
+        // The option picked (the Dying Exile's speech: his name).
+        @Override
         public String getTitle() {
             return title;
         }
@@ -653,8 +678,29 @@ public class NpcTalkPanel {
             return continueRow;
         }
 
+        // The Goodbye row of a speech opened with no list, or null (the list's own speeches end
+        // on Continue alone, as the game's do; Goodbye is the list's last row).
         public MenuRow getGoodbyeButton() {
             return goodbyeRow;
+        }
+
+        // The row under the text (Continue, or Goodbye with no list).
+        public MenuRow getBottomRow() {
+            return continueRow != null ? continueRow : goodbyeRow;
+        }
+
+        // The divider over the bottom row, on the screen (for the notes).
+        public Rectangle dividerBounds() {
+            MenuRow row = getBottomRow();
+            return new Rectangle(left + (getWidth() - divider.getWidth()) / 2, row.bounds().y - CONTINUE_GAP / 2
+                    - divider.getHeight() / 2, divider.getWidth(), divider.getHeight());
+        }
+
+        // The text area on the screen (the NPCTextFade backing's box).
+        public Rectangle textAreaBounds() {
+            int textBottom = getBottomRow().bounds().y - top - CONTINUE_GAP;
+            return new Rectangle(left + BODY_INSET + 1, top + SPEECH_TEXT_TOP, getWidth() - 2 * BODY_INSET - 2,
+                    textBottom - SPEECH_TEXT_TOP);
         }
 
         // Paragraphs of the text (split at the table's blank lines).
@@ -676,21 +722,19 @@ public class NpcTalkPanel {
             super.draw(canvas, mouseX, mouseY);
         }
 
-        // The body, the text's backing, the title bar with the title and the divider between
-        // the two rows (dividerY < 0: one row, no divider).
-        private BufferedImage drawFrame(int textTop, int textHeight, int dividerY) {
+        // The body, the text's backing, the bar with the name and the divider over the row.
+        private BufferedImage drawFrame(int textBottom, int dividerY) {
             BufferedImage picture = ImageLoader.createCompatibleImage(getWidth(), getHeight(), Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(picture);
             Canvas canvas = new Canvas(graphics);
             drawBody(canvas, speechBar.getHeight() / 2, getWidth(), getHeight() - speechBar.getHeight() / 2);
             graphics.setComposite(AlphaComposite.SrcOver.derive(TEXT_FADE_STRENGTH));
-            canvas.drawImage(fadeBacking(getWidth() - 2, textHeight), 1, textTop);
+            canvas.drawImage(fadeBacking(getWidth() - 2 * BODY_INSET - 2, textBottom - SPEECH_TEXT_TOP), BODY_INSET + 1,
+                    SPEECH_TEXT_TOP);
             graphics.setComposite(AlphaComposite.SrcOver);
             canvas.drawImage(speechBar, 0, 0);
-            drawCentred(canvas, graphics, title, getWidth(), speechBar.getHeight(), UiText.GOLD);
-            if (dividerY >= 0) {
-                canvas.drawImage(divider, (getWidth() - divider.getWidth()) / 2, dividerY - divider.getHeight() / 2);
-            }
+            drawName(canvas, name, getWidth());
+            canvas.drawImage(divider, (getWidth() - divider.getWidth()) / 2, dividerY - divider.getHeight() / 2);
             graphics.dispose();
             UiPanel.countPicture();
             return picture;
@@ -711,10 +755,10 @@ public class NpcTalkPanel {
 
         // Lines the text takes in the speech's list.
         private static int lineCount(String text) {
-            int width = UiList.textWidthFor(speechBar.getWidth() - 2 * SPEECH_SIDE);
+            int width = UiList.textWidthFor(speechBar.getWidth() - 2 * BODY_INSET);
             int count = 0;
             for (String entry : entries(text)) {
-                count += Math.max(1, UiText.wrap(entry, width).size());
+                count += Math.max(1, UiText.wrap(entry, width, ROW_TEXT_SIZE).size());
             }
             return count;
         }
@@ -724,26 +768,27 @@ public class NpcTalkPanel {
             return Math.min(withContinue ? SPEECH_LINES : ALONE_SPEECH_LINES, lineCount(text));
         }
 
-        // One row (Goodbye) without Continue, else two.
+        // Lines of room the text area has: always SPEECH_LINES in a speech of the list.
+        private static int areaLines(String text, boolean withContinue) {
+            return withContinue ? SPEECH_LINES : visibleLines(text, false);
+        }
+
         private static int heightFor(String text, boolean withContinue) {
-            int rows = withContinue ? 2 : 1;
-            return speechBar.getHeight() + BODY_PAD + UiList.heightFor(visibleLines(text, withContinue)) + BODY_PAD
-                    + rows * bar.getHeight() + (rows - 1) * ROW_GAP + BODY_PAD;
+            return SPEECH_TEXT_TOP + areaLines(text, withContinue) * ROW_HEIGHT + CONTINUE_GAP + ROW_HEIGHT + BOTTOM_PAD;
         }
     }
 
-    // The window body from y down to its bottom: the dark see-through fill and a 1 px bronze rim.
+    // The window body from y down to its bottom, between the bar's pointed ends: the dark
+    // see-through fill and a 1 px bronze rim.
     private static void drawBody(Canvas canvas, int y, int width, int height) {
-        canvas.drawRectangle(0, y, width, height, BODY_FILL);
-        canvas.drawRectangleOutline(0, y, width, height, 1, BODY_RIM);
+        canvas.drawRectangle(BODY_INSET, y, width - 2 * BODY_INSET, height, BODY_FILL);
+        canvas.drawRectangleOutline(BODY_INSET, y, width - 2 * BODY_INSET, height, 1, BODY_RIM);
     }
 
-    // A text in gold, centred on a bar of that size.
-    private static void drawCentred(Canvas canvas, Graphics2D graphics, String text, int width, int height, Color colour) {
-        canvas.setFontSize(UiText.TEXT_SIZE);
-        FontMetrics font = graphics.getFontMetrics();
-        int baseline = (height - font.getAscent() - font.getDescent()) / 2 + font.getAscent();
-        UiText.drawShadowed(canvas, text, (width - canvas.getTextWidth(text)) / 2, baseline, colour);
+    // The NPC's name centred on the title bar.
+    private static void drawName(Canvas canvas, String name, int width) {
+        canvas.setFontSize(NAME_TEXT_SIZE);
+        UiText.drawShadowed(canvas, name, (width - UiText.width(name, NAME_TEXT_SIZE)) / 2, NAME_BASELINE, NAME_TEXT);
     }
 
     // A dark backing of that size made from NPCTextFade (a dark band fading out on one side):
@@ -770,7 +815,7 @@ public class NpcTalkPanel {
         return picture;
     }
 
-    // The game's pieces at PICTURE_SCALE, scaled once; the hover bars brightened once.
+    // The game's pieces at PICTURE_SCALE, scaled once.
     private static synchronized void loadPictures() {
         if (bar != null) {
             return;
@@ -780,8 +825,6 @@ public class NpcTalkPanel {
         speechBar = scaledPiece("NPCSpeechBar");
         divider = scaledPiece("NPCDivider");
         textFade = darkEndOnTop(scaledPiece("NPCTextFade"));
-        barBright = brightened(bar);
-        wideBarBright = brightened(wideBar);
     }
 
     private static BufferedImage scaledPiece(String name) {
@@ -804,19 +847,5 @@ public class NpcTalkPanel {
         graphics.drawImage(piece, 0, piece.getHeight(), piece.getWidth(), 0, 0, 0, piece.getWidth(), piece.getHeight(), null);
         graphics.dispose();
         return flipped;
-    }
-
-    private static BufferedImage brightened(BufferedImage piece) {
-        BufferedImage bright = ImageLoader.toCompatibleImage(piece);
-        for (int y = 0; y < bright.getHeight(); y++) {
-            for (int x = 0; x < bright.getWidth(); x++) {
-                int argb = bright.getRGB(x, y);
-                int r = Math.min(255, (int) Math.round(((argb >> 16) & 0xFF) * HOVER_BRIGHTNESS));
-                int g = Math.min(255, (int) Math.round(((argb >> 8) & 0xFF) * HOVER_BRIGHTNESS));
-                int b = Math.min(255, (int) Math.round((argb & 0xFF) * HOVER_BRIGHTNESS));
-                bright.setRGB(x, y, (argb & 0xFF000000) | (r << 16) | (g << 8) | b);
-            }
-        }
-        return bright;
     }
 }

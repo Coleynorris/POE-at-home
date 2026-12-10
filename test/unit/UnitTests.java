@@ -47,6 +47,7 @@ public final class UnitTests {
         run("VendorStock", UnitTests::vendorStock);
         run("VendorSell", UnitTests::vendorSell);
         run("WorldPanelLabel", UnitTests::worldPanelLabel);
+        run("NpcTalkRows", UnitTests::npcTalkRows);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -70,6 +71,25 @@ public final class UnitTests {
                 .equals(List.of("The Mud Flats", "Monster level: 4")));
         check("the town's label", Exile.ui.WorldPanel.labelOf(act1.get("1_1_town"))
                 .equals(List.of("Lioneye's Watch", "Town")));
+    }
+
+    // ---- NpcTalkRows: the talk list's rows (spec 122) ----
+    // A new character's Nessa: "Introduction" (T:npctalk r0, Gossip) before "Lioneye's Watch" (r5,
+    // Quests), the trade rows r20 r21, Goodbye; one row every 22 px from y 46, 16 px more between
+    // two kinds, the window ending 8 px under the last: the rows of the 1080p frame (label middles
+    // 57, 96, 133, 155, 193, the body's bottom 212).
+    private static void npcTalkRows() {
+        List<Exile.actors.NpcTalk.Option> options = new ArrayList<>(Exile.actors.NpcTalk.get()
+                .optionsOf("Metadata/NPC/Act1/Nessa", new QuestFlags()));
+        List<String> titles = new ArrayList<>();
+        for (Exile.actors.NpcTalk.Option option : options) {
+            titles.add(option.title());
+        }
+        check("Nessa's rows for a new character, talk before quest talk",
+                titles.equals(List.of("Introduction", "Lioneye's Watch", "Purchase Items", "Sell Items")));
+        options.add(Exile.actors.NpcTalk.Option.windowRow("Goodbye", options.size()));
+        int[] tops = Exile.ui.NpcTalkPanel.OptionList.rowTops(options);
+        check("row tops and height", java.util.Arrays.equals(tops, new int[]{46, 84, 122, 144, 182, 212}));
     }
 
     // ---- Stats: flat adds, increased sums, more multiplies; attributes feed other stats ----

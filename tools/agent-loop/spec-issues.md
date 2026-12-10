@@ -53,3 +53,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: AC3 asks for a 'Quest Complete' suffix, but the real strip shows none.
 - claude-look: AC1 lets a gap stay when it is listed 'not fixable', so a text-size gap can pass although it was a choice (the kit's 28 px text). The spec should say whether the project's text-size rule beats the real game's size.
 - claude-look: The title letters' box depends on a darkness threshold that picks up the plate's grain; the spec should say how to measure it. The new first-unbroken-run measure works but is the implementer's choice.
+
+## 122-npc-talk-window-vs-real-game (2026-12-10)
+- claude-code: The spec lists npc_speech_scrolled as a capture scenario but only registers qa_npc_look as new. The scenario was an existing shot inside npc_speech, so attempt 1 failed with 'Unknown capture scenario'.
+- claude-data: The spec lists a 'Goodbye' row in the speech window; the real frames show only 'Continue', so the build follows the frames.
+- claude-look: No English frame of Nessa's list was found; the layout comes from a Portuguese client frame, which is fine for sizes.

@@ -21,12 +21,13 @@ public final class NpcTalk {
     private static final String MARKUP = "<[a-z]+>\\{([^}]*)\\}";
 
     // T:npctalk Category. rank: where its options go in the list, as in the game: quest
-    // rewards first, then quests, then talk (gossip), then the trade options; marked: a gold
-    // marker before the label (quest rows).
+    // rewards first (unverified), then talk (gossip), then quests (the 1080p frames of spec 122:
+    // Nessa's "Introduction" over her "Lioneye's Watch", Bestel's talk over "The Medicine
+    // Chest"), then the trade options; marked: a quest row (the window draws no marker).
     public enum Category {
         QuestReward(0, true),
-        Quests(1, true),
-        Gossip(2, false),
+        Gossip(1, false),
+        Quests(2, true),
         BuyItems(3, false),
         SellItems(4, false),
         IdentifyItems(5, false),

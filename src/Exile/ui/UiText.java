@@ -23,7 +23,9 @@ public class UiText extends UiControl {
     public static final Color GOLD = new Color(232, 188, 128);
     public static final Color SHADOW = new Color(0, 0, 0, 200);
 
-    private static FontMetrics metrics;
+    // The font's measures per size (the kit's TEXT_SIZE, and the smaller text of the NPC talk
+    // window), each measured once.
+    private static final java.util.Map<Integer, FontMetrics> METRICS = new java.util.HashMap<>();
 
     private final List<String> lines;
     // Drawn once: the text never changes after the block is made.
@@ -88,12 +90,22 @@ public class UiText extends UiControl {
 
     // The baseline of line i from the top of a block (the text sits in the middle of its line).
     public static int baseline(int line) {
-        FontMetrics font = metrics();
-        return line * LINE_HEIGHT + (LINE_HEIGHT - font.getAscent() - font.getDescent()) / 2 + font.getAscent();
+        return baseline(line, TEXT_SIZE, LINE_HEIGHT);
+    }
+
+    // The same for text of that size on lines that far apart.
+    public static int baseline(int line, int size, int lineHeight) {
+        FontMetrics font = metrics(size);
+        return line * lineHeight + (lineHeight - font.getAscent() - font.getDescent()) / 2 + font.getAscent();
     }
 
     // Words put on lines no wider than width pixels; a word wider than that is cut.
     public static List<String> wrap(String text, int width) {
+        return wrap(text, width, TEXT_SIZE);
+    }
+
+    // The same, the text measured at that font size.
+    public static List<String> wrap(String text, int width, int size) {
         List<String> lines = new ArrayList<>();
         StringBuilder line = new StringBuilder();
         for (String word : text.split("\\s+")) {
@@ -101,7 +113,7 @@ public class UiText extends UiControl {
                 continue;
             }
             String longer = line.isEmpty() ? word : line + " " + word;
-            if (width(longer) <= width) {
+            if (width(longer, size) <= width) {
                 line = new StringBuilder(longer);
                 continue;
             }
@@ -111,9 +123,9 @@ public class UiText extends UiControl {
             }
             // A word too long for a line of its own is cut where the width runs out.
             String rest = word;
-            while (width(rest) > width) {
+            while (width(rest, size) > width) {
                 int fits = 1;
-                while (fits < rest.length() && width(rest.substring(0, fits + 1)) <= width) {
+                while (fits < rest.length() && width(rest.substring(0, fits + 1), size) <= width) {
                     fits++;
                 }
                 lines.add(rest.substring(0, fits));
@@ -128,28 +140,34 @@ public class UiText extends UiControl {
     }
 
     public static int width(String text) {
-        return metrics().stringWidth(text);
+        return width(text, TEXT_SIZE);
+    }
+
+    public static int width(String text, int size) {
+        return metrics(size).stringWidth(text);
     }
 
     // The font's height in pixels (ascent + descent + leading), for the notes.
     public static int fontHeight() {
-        return metrics().getHeight();
+        return metrics(TEXT_SIZE).getHeight();
     }
 
     public static String fontName() {
-        return metrics().getFont().getFontName();
+        return metrics(TEXT_SIZE).getFont().getFontName();
     }
 
     // Measured on a picture set up as the screen is (the same default font and hints).
-    private static synchronized FontMetrics metrics() {
-        if (metrics == null) {
+    private static synchronized FontMetrics metrics(int size) {
+        FontMetrics found = METRICS.get(size);
+        if (found == null) {
             BufferedImage scratch = ImageLoader.createCompatibleImage(1, 1, Transparency.TRANSLUCENT);
             Graphics2D graphics = UiPanel.prepare(scratch);
-            graphics.setFont(graphics.getFont().deriveFont((float) TEXT_SIZE));
-            metrics = graphics.getFontMetrics();
+            graphics.setFont(graphics.getFont().deriveFont((float) size));
+            found = graphics.getFontMetrics();
             graphics.dispose();
+            METRICS.put(size, found);
         }
-        return metrics;
+        return found;
     }
 
     public static void drawShadowed(Canvas canvas, String text, int x, int y, Color colour) {

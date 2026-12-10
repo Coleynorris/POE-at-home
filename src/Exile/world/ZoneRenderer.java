@@ -401,8 +401,13 @@ public final class ZoneRenderer {
         // other way round. Under the see-through talk window it is left out (as the NPCs' labels).
         zone.areaBanner.draw(canvas, bannerShown ? objectiveBannerBox() : null, zone.talkPanel.bounds());
         // The objective banner stays at one place, as in the game: over the world, under the
-        // HUD's frames and every window (the inventory too).
-        zone.hud.drawQuestBanner(canvas, zone.questTracker, ZoneExits.BANNER_TOP);
+        // HUD's frames and every window (the inventory too). Where the see-through talk window
+        // hanging from the top edge covers it, it is left out (as the area's name), so its
+        // letters don't show through the window's text.
+        Rectangle talkBox = zone.talkPanel.bounds();
+        if (!bannerShown || talkBox == null || !talkBox.intersects(objectiveBannerBox())) {
+            zone.hud.drawQuestBanner(canvas, zone.questTracker, ZoneExits.BANNER_TOP);
+        }
         // The inventory lies under the HUD (the mana globe covers its bottom, as in the game).
         zone.inventoryPanel.draw(canvas, zone.mouse.getX(), zone.mouse.getY());
         // The mana number sits over the bag's last row while the inventory is open: left out then.

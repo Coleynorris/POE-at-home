@@ -52,6 +52,9 @@ public class UiList extends UiControl {
 
     private final List<String> lines = new ArrayList<>();
     private final int visible;
+    // The text's font size and the room per line (the kit's, or a window's own smaller text).
+    private final int textSize;
+    private final int lineHeight;
     // False: no dark inset behind the lines (the panel draws its own backing).
     private final boolean inset;
     // The background, the frame and the scrollbar's arrows and track: drawn once.
@@ -93,12 +96,21 @@ public class UiList extends UiControl {
     // as the game's dialogue window has none then); the text keeps the same width.
     public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries, boolean inset,
                   boolean barOnlyWhenNeeded) {
-        super(panel, x, y, width, heightFor(visibleLines));
+        this(panel, x, y, width, visibleLines, entries, inset, barOnlyWhenNeeded, UiText.TEXT_SIZE, UiText.LINE_HEIGHT);
+    }
+
+    // textSize, lineHeight: text of that font size, one line every lineHeight pixels (the NPC
+    // speech's smaller text) instead of the kit's.
+    public UiList(UiPanel panel, int x, int y, int width, int visibleLines, List<String> entries, boolean inset,
+                  boolean barOnlyWhenNeeded, int textSize, int lineHeight) {
+        super(panel, x, y, width, heightFor(visibleLines, lineHeight));
         loadPieces();
         visible = visibleLines;
         this.inset = inset;
+        this.textSize = textSize;
+        this.lineHeight = lineHeight;
         for (String entry : entries) {
-            List<String> wrapped = UiText.wrap(entry, textWidth());
+            List<String> wrapped = UiText.wrap(entry, textWidth(), textSize);
             if (wrapped.isEmpty()) {
                 lines.add("");
             } else {
@@ -141,8 +153,8 @@ public class UiList extends UiControl {
         if (line < first || line >= first + visible) {
             return null;
         }
-        return new Rectangle(screenX() + TEXT_LEFT / 2, screenY() + PAD + (line - first) * UiText.LINE_HEIGHT,
-                textWidth() + TEXT_LEFT, UiText.LINE_HEIGHT);
+        return new Rectangle(screenX() + TEXT_LEFT / 2, screenY() + PAD + (line - first) * lineHeight,
+                textWidth() + TEXT_LEFT, lineHeight);
     }
 
     // Makes the lines selectable: a click on one selects it and calls back with its index.
@@ -168,8 +180,8 @@ public class UiList extends UiControl {
         if (offset < 0) {
             return -1;
         }
-        int line = first + offset / UiText.LINE_HEIGHT;
-        return offset / UiText.LINE_HEIGHT < visible && line < lines.size() ? line : -1;
+        int line = first + offset / lineHeight;
+        return offset / lineHeight < visible && line < lines.size() ? line : -1;
     }
 
     // False when the list has no scrollbar (see barOnlyWhenNeeded).
@@ -179,7 +191,17 @@ public class UiList extends UiControl {
 
     // The list's height for that many lines shown (its padding included).
     public static int heightFor(int visibleLines) {
-        return visibleLines * UiText.LINE_HEIGHT + 2 * PAD;
+        return heightFor(visibleLines, UiText.LINE_HEIGHT);
+    }
+
+    // The same with lines that far apart.
+    public static int heightFor(int visibleLines, int lineHeight) {
+        return visibleLines * lineHeight + 2 * PAD;
+    }
+
+    // Room above the first line (and under the last).
+    public static int padding() {
+        return PAD;
     }
 
     @Override
@@ -255,7 +277,7 @@ public class UiList extends UiControl {
 
     // A point on the text of a line shown (1 = the top line shown).
     public Point textPoint(int row) {
-        return new Point(screenX() + TEXT_LEFT + 40, screenY() + PAD + (row - 1) * UiText.LINE_HEIGHT + UiText.LINE_HEIGHT / 2);
+        return new Point(screenX() + TEXT_LEFT + 40, screenY() + PAD + (row - 1) * lineHeight + lineHeight / 2);
     }
 
     @Override
@@ -315,33 +337,33 @@ public class UiList extends UiControl {
         if (barShown) {
             canvas.drawImage(thumb, barX(), thumbY());
         }
-        canvas.setFontSize(UiText.TEXT_SIZE);
+        canvas.setFontSize(textSize);
         int bandWidth = textWidth() + TEXT_LEFT;
         // The line under the mouse of a selectable list: a fainter band than the selected one's.
         int hovered = onSelect == null || !hoverShown ? -1 : lineAt(mouseX, mouseY);
         if (hovered >= 0 && hovered != selected) {
-            int bandY = top + PAD + (hovered - first) * UiText.LINE_HEIGHT;
-            canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, HOVER_BAND);
+            int bandY = top + PAD + (hovered - first) * lineHeight;
+            canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, lineHeight, HOVER_BAND);
         }
         if (selected >= first && selected < first + visible) {
-            int bandY = top + PAD + (selected - first) * UiText.LINE_HEIGHT;
-            canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, SELECTED_BAND);
-            canvas.drawRectangleOutline(left + TEXT_LEFT / 2, bandY, bandWidth, UiText.LINE_HEIGHT, 1, SELECTED_RIM);
+            int bandY = top + PAD + (selected - first) * lineHeight;
+            canvas.drawRectangle(left + TEXT_LEFT / 2, bandY, bandWidth, lineHeight, SELECTED_BAND);
+            canvas.drawRectangleOutline(left + TEXT_LEFT / 2, bandY, bandWidth, lineHeight, 1, SELECTED_RIM);
         }
         for (int row = 0; row < visible && first + row < lines.size(); row++) {
             int line = first + row;
-            int baseline = top + PAD + UiText.baseline(row);
+            int baseline = top + PAD + UiText.baseline(row, textSize, lineHeight);
             String text = lines.get(line);
             UiText.drawShadowed(canvas, text, left + TEXT_LEFT, baseline, lineColours.getOrDefault(line, UiText.TEXT));
             String suffix = suffixes.get(line);
             if (suffix != null) {
-                UiText.drawShadowed(canvas, suffix, left + TEXT_LEFT + UiText.width(text + SUFFIX_GAP), baseline,
-                        suffixColours.get(line));
+                UiText.drawShadowed(canvas, suffix, left + TEXT_LEFT + UiText.width(text + SUFFIX_GAP, textSize),
+                        baseline, suffixColours.get(line));
             }
             String right = rightTexts.get(line);
             if (right != null) {
-                UiText.drawShadowed(canvas, right, left + TEXT_LEFT + textWidth() - UiText.width(right), baseline,
-                        rightColours.get(line));
+                UiText.drawShadowed(canvas, right, left + TEXT_LEFT + textWidth() - UiText.width(right, textSize),
+                        baseline, rightColours.get(line));
             }
         }
     }

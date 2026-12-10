@@ -168,3 +168,32 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The strip shows only the quest frames that exist, and the real one shows seven.
 - [ ] differs from the game (claude-look): Revealed pins show a '?' icon where the real frame shows plain dark rings (not confirmed for unvisited areas).
 - [ ] differs from the game (claude-look): The Upper Prison, Flooded Depths and Cavern of Anger pins are placed by eye (UNVERIFIED).
+
+## 122-npc-talk-window-vs-real-game (2026-12-10)
+- [ ] fix (claude-code): UnitTests.npcTalkRows hard-codes the same row tops the constants produce, so it only guards against accidental change. Add a case with a wide-label NPC or a one-group list to cover groupOf and dividerBounds.
+- [ ] fix (claude-code): UiText.METRICS uses fully qualified java.util.Map/HashMap; import them instead.
+- [ ] fix (claude-code): qa_npc_look_speech.png shows 'FPS 3' in the HUD. The implementer's explanation (the scenario's own file writes) was not checked. Confirm the capture is not hiding a real stall at speech open.
+- [ ] differs from the game (claude-code): Talks already heard are not drawn grey (the project keeps no heard-state).
+- [ ] differs from the game (claude-code): The speech text starts at its first line and scrolls with the wheel and the kit's scrollbar. The game scrolls it with the voice and has no scrollbar.
+- [ ] differs from the game (claude-code): The hover and pressed looks of the rows are unverified (no frame shows the mouse on a row).
+- [ ] differs from the game (claude-code): Fontin is replaced by Dialog, so text widths differ by a few px.
+- [ ] differs from the game (claude-code): The list layout comes from a Portuguese Nessa frame, and the wording and colours from Tarkleigh's English frames.
+- [ ] differs from the game (claude-code): The Dying Exile's single Goodbye speech row has an unverified look.
+- [ ] fix (claude-data): Record which talks a character has heard and draw heard talks grey (frame: 'Lioneye's Watch' rgb(127,120,123)).
+- [ ] fix (claude-data): Verify the hovered-row look and the wide-bar variant when a frame shows them.
+- [ ] differs from the game (claude-data): Talks already heard are not drawn grey in the option list (the project does not record heard talks).
+- [ ] differs from the game (claude-data): Speech text starts at its first line and scrolls with the wheel and a scrollbar; the real text rises by itself with the voice and has no scrollbar.
+- [ ] differs from the game (claude-data): Hovered and pressed look of a row is unverified: no frame shows the mouse on a row.
+- [ ] differs from the game (claude-data): The Dying Exile's speech keeps a single Goodbye row; its real look is unverified.
+- [ ] differs from the game (claude-data): List layout comes from a Portuguese Nessa frame; no English Nessa list frame was found.
+- [ ] differs from the game (claude-data): Dialog font stands in for Fontin; the speech text block is left-aligned instead of centred (within 10 px).
+- [ ] differs from the game (claude-data): Tarkleigh's speech 'Introduction' text is the Hillock reward text from the data table; that is the existing talk logic, outside this spec.
+- [ ] fix (claude-look): Draw talks already heard in grey (about rgb 127,120,123) as the real list does, once the project records heard talks.
+- [ ] fix (claude-look): Check the hover and pressed look of the rows against a real frame when one is found.
+- [ ] fix (claude-look): The FPS counter showed 3 in qa_npc_look_speech.png, caused by the capture scenario's file writes; keep an eye on it.
+- [ ] differs from the game (claude-look): Dialog font instead of Fontin (allowed).
+- [ ] differs from the game (claude-look): Talks already heard are not drawn grey.
+- [ ] differs from the game (claude-look): A long speech has a scrollbar and wheel scrolling; the real one scrolls with the voice and has no scrollbar.
+- [ ] differs from the game (claude-look): The speech text is left-aligned; the real block is centred (within 10 px).
+- [ ] differs from the game (claude-look): Our body has a thin bronze rim (the project's own, reference F7).
+- [ ] differs from the game (claude-look): The hover look is a white label; the real one is unverified.

@@ -66,20 +66,20 @@ public final class Spec021NpcTalk {
                 FrameCapture.request("npc_menu");
                 FrameCapture.note(String.format(java.util.Locale.ROOT,
                         "npc_menu: list at (%d, %d) size %d x %d: centre x = %d (|centre - 960| = %d <= 40: %b), top y = %d "
-                                + "(100..220: %b); name \"%s\" in gold (UiText.GOLD), %d px, centred on the title bar %s "
-                                + "(an NPCMenuBar%s piece); one dark see-through body (15,12,10 at 200/255, 1 px bronze "
-                                + "rim) behind the title bar and every row",
+                                + "(hangs from the top edge as the game's, spec 122: %b); name \"%s\" (%d px, "
+                                + "NpcTalkPanel.NAME_TEXT) centred on the title bar %s (an NPCMenuBar%s piece); one dark "
+                                + "see-through body (15,12,10 at 200/255, 1 px bronze rim) behind the title bar and every row",
                         list.getLeft(), list.getTop(), list.getWidth(), list.getHeight(),
                         list.getLeft() + list.getWidth() / 2, Math.abs(list.getLeft() + list.getWidth() / 2 - 960),
                         Math.abs(list.getLeft() + list.getWidth() / 2 - 960) <= 40, list.getTop(),
-                        list.getTop() >= 100 && list.getTop() <= 220, list.getName(), UiText.TEXT_SIZE,
+                        list.getTop() == NpcTalkPanel.TOP, list.getName(), NpcTalkPanel.NAME_TEXT_SIZE,
                         list.titleBarBounds(), list.isWide() ? "Wide" : ""));
-                FrameCapture.note("npc_menu: rows on " + (list.isWide() ? "NPCMenuBarWide (642x71 atlas px)"
-                        : "NPCMenuBar (396x71 atlas px)") + " at " + NpcTalkPanel.PICTURE_SCALE + " scale, "
-                        + list.getRows().get(0).bounds().width + " x " + list.getRows().get(0).bounds().height
-                        + " px, NPCDivider (257x4) between rows; widest label " + widestLabel(list) + " px; label font "
-                        + UiText.TEXT_SIZE + " px (font height " + UiText.fontHeight() + " px >= 28 = "
-                        + (UiText.fontHeight() >= 28) + "); quest marker = a gold diamond before the label");
+                FrameCapture.note("npc_menu: title bar " + (list.isWide() ? "NPCMenuBarWide (642x71 atlas px)"
+                        : "NPCMenuBar (396x71 atlas px)") + " at " + NpcTalkPanel.PICTURE_SCALE + " scale; rows of plain "
+                        + "text " + list.getRows().get(0).bounds().width + " x " + list.getRows().get(0).bounds().height
+                        + " px, NPCDivider (257x4) between two kinds of rows (spec 122); widest label "
+                        + widestLabel(list) + " px; label font " + NpcTalkPanel.ROW_TEXT_SIZE + " px; no quest marker "
+                        + "(the game's quest rows have none, spec 122)");
                 int k = 1;
                 int lastRank = -1;
                 boolean ordered = true;
@@ -91,7 +91,7 @@ public final class Spec021NpcTalk {
                     lastRank = option.category().getRank();
                 }
                 FrameCapture.note("npc_menu: categories ordered = " + ordered
-                        + " (QuestReward, Quests, Gossip, BuyItems, SellItems, IdentifyItems, Goodbye)");
+                        + " (QuestReward, Gossip, Quests, BuyItems, SellItems, IdentifyItems, Goodbye; spec 122)");
                 for (NpcTalkPanel.MenuRow row : list.getRows()) {
                     FrameCapture.note("npc_menu: row " + row.getOption().title() + " look=" + row.getLook());
                 }
@@ -111,7 +111,7 @@ public final class Spec021NpcTalk {
         private static int widestLabel(NpcTalkPanel.OptionList list) {
             int widest = 0;
             for (NpcTalkPanel.MenuRow row : list.getRows()) {
-                widest = Math.max(widest, UiText.width(row.getOption().title()));
+                widest = Math.max(widest, UiText.width(row.getOption().title(), NpcTalkPanel.ROW_TEXT_SIZE));
             }
             return widest;
         }
@@ -204,7 +204,7 @@ public final class Spec021NpcTalk {
             int widest = 0;
             for (String line : lines.getLines()) {
                 shown.append(shown.length() == 0 ? "" : line.isEmpty() ? "\n" : " ").append(line);
-                widest = Math.max(widest, UiText.width(line));
+                widest = Math.max(widest, UiText.width(line, NpcTalkPanel.ROW_TEXT_SIZE));
             }
             // A blank line stands for the table's paragraph break.
             String fromList = shown.toString().replace(" \n ", NpcTalk.PARAGRAPH_BREAK).replace("\n ", NpcTalk.PARAGRAPH_BREAK);
@@ -215,11 +215,11 @@ public final class Spec021NpcTalk {
                     + ", shown " + lines.getVisibleLines() + "; widest line = " + widest + " px, block width = "
                     + lines.textWidth() + " px (<= : " + (widest <= lines.textWidth()) + "); panel " + speech.getLeft() + ", "
                     + speech.getTop() + " size " + speech.getWidth() + " x " + speech.getHeight()
-                    + "; buttons \"" + speech.getContinueButton().getLabel() + "\" " + speech.getContinueButton().bounds()
-                    + " and \"" + speech.getGoodbyeButton().getLabel() + "\" " + speech.getGoodbyeButton().bounds());
+                    + "; row \"" + speech.getContinueButton().getLabel() + "\" " + speech.getContinueButton().bounds()
+                    + " (the only row, as the game's speech; Goodbye is the list's last row)");
             for (int i = 1; i <= lines.getLineCount(); i++) {
-                FrameCapture.note("npc_speech:   line " + i + ": \"" + lines.getLine(i) + "\" (" + UiText.width(lines.getLine(i))
-                        + " px)");
+                FrameCapture.note("npc_speech:   line " + i + ": \"" + lines.getLine(i) + "\" (" + UiText.width(lines.getLine(i),
+                        NpcTalkPanel.ROW_TEXT_SIZE) + " px)");
             }
         }
 
@@ -361,13 +361,15 @@ public final class Spec021NpcTalk {
                     + talk.isOpen() + " (the game still runs); player " + before + " -> " + playerPlace()
                     + ", player moved = " + !before.equals(playerPlace())));
 
-            // (7, again) the speech's own Goodbye button.
+            // (7, again) from a speech: Continue, then the list's Goodbye (since spec 122 the
+            // speech has only the Continue row, as the game's).
             click(() -> onNpc(tarkleigh));
             // "Lioneye's Watch" (T:npctalk r29) shows for any flags; since D03 "Brutus" needs Visited-1_7.
             click(() -> centre(talk.getList().row("Lioneye's Watch").bounds()));
             then(1, this::remember);
-            click(() -> centre(talk.getSpeech().getGoodbyeButton().bounds()));
-            then(2, () -> FrameCapture.note("npc_walk_talk: case 7: Goodbye button of the speech: talk window open = "
+            click(() -> centre(talk.getSpeech().getContinueButton().bounds()));
+            click(() -> centre(talk.getList().row("Goodbye").bounds()));
+            then(2, () -> FrameCapture.note("npc_walk_talk: case 7: Continue, then the list's Goodbye: talk window open = "
                     + talk.isOpen() + "; player " + before + " -> " + playerPlace() + ", player moved = "
                     + !before.equals(playerPlace())));
 
