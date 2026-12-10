@@ -1515,6 +1515,7 @@ list as allowed.
     panels per spec, `completes_item: no` until the last one.
   - Done so far (agent loop, 2026-12-09): spec 116-vendor-windows-vs-real-game, Match the vendor purchase and sell windows to the real game.
   - Done so far (agent loop, 2026-12-09): spec 117-vendor-sell-window-look, Give the vendor sell window the header and grid border of the real game.
+  - Done so far (agent loop, 2026-12-09): spec 118-vendor-sell-window-offers, Lay out the vendor sell window like the real one: vendor's offer on top, your offer below, Cancel button.
 - [ ] QA07 Skill and support effects: every gem the player can use in scope, on hit and while casting
   - Matches when: each skill's frames next to frames of the same skill in a video.
   - Done so far (agent loop, 2026-11-29): spec 082, Heavy Strike and Ground Slam.
