@@ -441,7 +441,7 @@ foreach ($shell in 'Bash', 'PowerShell') {
 function Invoke-Claude($promptFile, $logFile, $sessionId = '', $resumeId = '', $message = '', $model = $ImplementerModel) {
     if ($resumeId) {
         if (-not $message) {
-            $message = "Your usage limit stopped you in the middle of this task. It has reset: carry on from where you stopped and finish the task from $promptFile, including its Finish section. The files you changed are as you left them; you don't need to read again what you already read."
+            $message = "You were stopped in the middle of this task. Carry on from where you stopped and finish the task from $promptFile, including its Finish section. The files you changed are as you left them; you don't need to read again what you already read."
         }
         $cliArgs = @('-p', $message, '--resume', $resumeId)
     } else {
@@ -456,6 +456,7 @@ function Invoke-Claude($promptFile, $logFile, $sessionId = '', $resumeId = '', $
             '--disallowedTools', ($deniedTools -join ','))
     }
     Invoke-Native 'claude' $cliArgs $logFile
+    $script:claudeExitCode = $LASTEXITCODE
 }
 
 function Invoke-Build($logFile) {
@@ -799,7 +800,9 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                     Invoke-Claude $prompt $implementerLog $sessionId
                 }
             }
-            if (Test-OutOfQuota $implementerLog) {
+            # Only a run that failed can be out of usage: a finished answer exits 0, even when its
+            # text happens to say "usage limit" (as a resumed session's answer may).
+            if ($script:claudeExitCode -ne 0 -and (Test-OutOfQuota $implementerLog)) {
                 Stop-OutOfQuota 'Claude (implementer)' $implementerLog ([pscustomobject]@{
                     kind = 'implementer'; reviewers = $reviewers; specId = $spec.id; specPath = $spec.path; branch = $branch; base = $base
                     runDir = $runDir; attempt = $attempt; sessionId = $sessionId; stoppedBy = 'claude'; date = (Get-Date -Format 's') })
