@@ -15,6 +15,9 @@ public final class PackMonsters {
         if (kind.equals(SandSpitter.KIND)) {
             return new SandSpitter(feetX, feetY, seed, level);
         }
+        if (kind.equals(GravelEater.KIND)) {
+            return new GravelEater(feetX, feetY, seed, level);
+        }
         for (SavageCrab.Size size : SavageCrab.Size.values()) {
             if (size.kind().equals(kind)) {
                 return new SavageCrab(feetX, feetY, seed, level, size);

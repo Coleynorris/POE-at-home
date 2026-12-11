@@ -262,15 +262,19 @@ public final class TableSnapshotExport {
                 add("monster_kind", name, field, rowOf(type).get(field), "monstertypes", type[0]);
             }
             // The kinds with a "monster" line of tags in monster_mods.txt.
-            if (List.of("Drowned", "Sand Spitter", "Kelp Crab", "Shore Crab", "Coconut Crab", "Spider Crab",
+            if (List.of("Drowned", "Sand Spitter", "Gravel Eater", "Kelp Crab", "Shore Crab", "Coconut Crab", "Spider Crab",
                     "Savage Crab (small)", "Savage Crab (medium)", "Savage Crab (large)").contains(name)) {
                 add("monster_kind", name, "TagsKeys", new ArrayList<>(new TreeSet<>(refIds(row.get("TagsKeys")))),
                         "monstervarieties", number);
             }
         }
-        int number = varietyRow("SandSpitter12");
-        add("monster_kind", "Sand Spitter", "MinimumAttackDistance", varieties.get(number).get("MinimumAttackDistance"),
-                "monstervarieties", number);
+        // The Sand Spitter's and the Gravel Eater's minimum distance, kept in SandSpitter.
+        String[][] minimums = {{"Sand Spitter", "SandSpitter12"}, {"Gravel Eater", "SandSpitterEmergeStandard"}};
+        for (String[] spitter : minimums) {
+            int number = varietyRow(spitter[1]);
+            add("monster_kind", spitter[0], "MinimumAttackDistance", varieties.get(number).get("MinimumAttackDistance"),
+                    "monstervarieties", number);
+        }
     }
 
     // {value, row number} of a stat of a Mods row.

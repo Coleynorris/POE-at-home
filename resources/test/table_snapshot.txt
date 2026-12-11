@@ -146,6 +146,20 @@ monster_kind;Sand Spitter;Accuracy;100;monstertypes;r40
 monster_kind;Sand Spitter;Armour;0;monstertypes;r40
 monster_kind;Sand Spitter;Evasion;0;monstertypes;r40
 monster_kind;Sand Spitter;TagsKeys;beast,extra_extra_small_height,hard_armour,insect,is_unarmed,physical_affinity,ranged,red_blood,very_slow_movement;monstervarieties;r508
+monster_kind;Gravel Eater;Name;Gravel Eater;monstervarieties;r531
+monster_kind;Gravel Eater;Variety;SandSpitterEmergeStandard;monstervarieties;r531
+monster_kind;Gravel Eater;LifeMultiplier;70;monstervarieties;r531
+monster_kind;Gravel Eater;DamageMultiplier;120;monstervarieties;r531
+monster_kind;Gravel Eater;ExperienceMultiplier;65;monstervarieties;r531
+monster_kind;Gravel Eater;AttackSpeed;990;monstervarieties;r531
+monster_kind;Gravel Eater;MovementSpeed;20;monstervarieties;r531
+monster_kind;Gravel Eater;MaximumAttackDistance;50;monstervarieties;r531
+monster_kind;Gravel Eater;MonsterTypesKey;SandSpitterEmergeCoast;monstervarieties;r531
+monster_kind;Gravel Eater;DamageSpread;20;monstertypes;r37
+monster_kind;Gravel Eater;Accuracy;100;monstertypes;r37
+monster_kind;Gravel Eater;Armour;0;monstertypes;r37
+monster_kind;Gravel Eater;Evasion;0;monstertypes;r37
+monster_kind;Gravel Eater;TagsKeys;beast,cannot_be_monolith,extra_extra_small_height,hard_armour,hidden_monster,insect,is_unarmed,physical_affinity,ranged,red_blood,very_slow_movement;monstervarieties;r531
 monster_kind;Kelp Crab;Name;Kelp Crab;monstervarieties;r6586
 monster_kind;Kelp Crab;Variety;CrabKelpCoast;monstervarieties;r6586
 monster_kind;Kelp Crab;LifeMultiplier;85;monstervarieties;r6586
@@ -245,6 +259,7 @@ monster_kind;Savage Crab (large);Armour;50;monstertypes;r1568
 monster_kind;Savage Crab (large);Evasion;0;monstertypes;r1568
 monster_kind;Savage Crab (large);TagsKeys;beast,crustacean_beast,extra_small_height,fast_movement,hard_armour,is_unarmed,large_model,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r4621
 monster_kind;Sand Spitter;MinimumAttackDistance;6;monstervarieties;r508
+monster_kind;Gravel Eater;MinimumAttackDistance;6;monstervarieties;r531
 rarity;MAGIC;life;148;mods;r4098
 rarity;MAGIC;experience;250;mods;r4097
 rarity;MAGIC;damage;30;mods;r4101

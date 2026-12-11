@@ -454,3 +454,22 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The build's render is flatter and darker than the wiki picture (no lighting or normal maps; allowed).
 - [ ] differs from the game (claude-look): A few stray fragments appear in the early emerge frames, and the rise pops in between frames 2 and 3.
 - [ ] differs from the game (claude-look): No real gameplay footage was compared (reference found none); only the wiki still was.
+
+## 139-gravel-eater-monster (2026-12-11)
+- [ ] fix (claude-code): Spec139GravelEaterMonster.java: the 'hidden on the update before' value in the wake note comes from a flag that is only ever set true, so it would read true even if the check were wrong. Compute it from the previous update's instance.getHiddenMonsters().contains(eater).
+- [ ] fix (claude-code): GravelEater.canBeStunned() false during SPECIAL is an unrequested but harmless choice, in line with Hillock; note it in the spec if it should stay.
+- [ ] differs from the game (claude-code): Wake distance 435 px (MaximumAttackDistance) is the project's unverified rule (reference F5).
+- [ ] differs from the game (claude-code): No sand particles or dust when it rises, and no burrow back into the sand.
+- [ ] differs from the game (claude-code): A hidden monster is not drawn at all; the real one is the emerge clip held on frame 0.
+- [ ] differs from the game (claude-code): Gravel Eaters wake one by one, not as a pack.
+- [ ] fix (claude-data): The Marauder stops 404 px from the Gravel Eater instead of exactly 400; harmless, but the scenario could aim the move order 4 px closer.
+- [ ] differs from the game (claude-data): The wake distance (435 px = MaximumAttackDistance) is the project's own rule; the real trigger is not in any file that was read (reference F5, unverified).
+- [ ] differs from the game (claude-data): No sand burst, dust or waves when it rises (sand_emerge_*.pet), no burrow or other emerge clips; the Gravel Eater walks at the Strand spitter's speed, not its own MovementSpeed 20, and does not use BaseDamageIgnoresAttackSpeed.
+- [ ] differs from the game (claude-data): A hit during the rise cannot stun it (canBeStunned false in SPECIAL); the implementer's choice, not backed by a game file.
+- [ ] differs from the game (claude-data): The Gravel Eater stands on The Twilight Strand's map at level 2 until The Coast has a map.
+- [ ] fix (claude-look): Add the emerge sand burst / dust (sand_emerge_waves.pet, sand_emerge_dust.pet) so the rise reads as coming out of the ground; today the body just appears and unfolds on bare sand.
+- [ ] fix (claude-look): Consider a soft shadow or darker disturbed-sand decal at the hidden spot so players can notice it; right now nothing marks it.
+- [ ] differs from the game (claude-look): No sand burst or dust particles when the Gravel Eater rises (out of scope in the spec).
+- [ ] differs from the game (claude-look): The creature is small on the screen and the sac reads as a red blob; the real one shows a bumpy red cluster, with finer detail and cracked-earth lighting.
+- [ ] differs from the game (claude-look): The wake distance and rise timing are the project's own rule (unverified, no real footage compared).
+- [ ] differs from the game (claude-look): Level 2 Gravel Eater stands on The Twilight Strand with HUD 'Monster level: 1' (allowed).

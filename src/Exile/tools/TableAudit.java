@@ -28,6 +28,7 @@ import Exile.items.QuestRewards;
 import Exile.items.Rarity;
 import Exile.combat.Requirements;
 import Exile.actors.SandSpitter;
+import Exile.actors.GravelEater;
 import Exile.audio.SfxTable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -359,7 +360,7 @@ public final class TableAudit {
     }
 
     private static Object monsterKind(String key, String field) {
-        if (field.equals("MinimumAttackDistance") && key.equals(SandSpitter.KIND)) {
+        if (field.equals("MinimumAttackDistance") && (key.equals(SandSpitter.KIND) || key.equals(GravelEater.KIND))) {
             return SandSpitter.MIN_DISTANCE / Player.PIXELS_PER_UNIT;
         }
         if (field.equals("TagsKeys")) {

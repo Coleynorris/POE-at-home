@@ -560,6 +560,8 @@ public class ZoneScene extends Scene {
         // A buff with a picture not seen yet: loaded here, never while drawing.
         hud.prepareBuffPictures(player);
         pathFinder.startUpdate(MONSTER_SEARCHES_PER_UPDATE);
+        // A Gravel Eater hidden in the sand rises when the player comes near, before the monsters think.
+        instance.wakeHiddenMonsters(player.getFeetX(), player.getFeetY());
         List<Totem> totems = player.getTotems();
         for (Monster monster : instance.getMonsters()) {
             if (isNearScreen(monster)) {

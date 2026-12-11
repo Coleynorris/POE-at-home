@@ -2,6 +2,7 @@ package Exile.world;
 
 import Exile.GameFiles;
 import Exile.items.GroundItem;
+import Exile.actors.GravelEater;
 import Exile.actors.Hillock;
 import Exile.actors.Monster;
 import Exile.actors.MonsterModifiers;
@@ -47,6 +48,10 @@ public class AreaInstance {
     private final ZoneMap map;
     // Changed during an update only through add / remove, done at its end (applyChanges).
     private final ChangeList<Monster> monsters = new ChangeList<>();
+    // Gravel Eaters still hidden in the sand: apart from the monsters, so nothing but the wake check
+    // (wakeHiddenMonsters) sees them. Kept with the instance until woken.
+    private final List<GravelEater> hiddenMonsters = new ArrayList<>();
+    private final List<GravelEater> hiddenView = java.util.Collections.unmodifiableList(hiddenMonsters);
     private final List<MonsterPack> packs = new ArrayList<>();
     private final ChangeList<GroundItem> groundItems = new ChangeList<>();
     // What the player has seen of this instance, for the minimap.
@@ -275,6 +280,33 @@ public class AreaInstance {
         sheetKeys.addAll(monster.getSheetKeys());
         monster.setHome(this);
         monsters.addNow(monster);
+    }
+
+    // A Gravel Eater lying hidden in the sand. Immediate, only outside an update (building the zone, a
+    // capture scenario's set-up). Its sheets count as the instance's from now, as a placed monster's.
+    public void addHiddenMonsterNow(GravelEater monster) {
+        sheetKeys.addAll(monster.getSheetKeys());
+        monster.setHome(this);
+        hiddenMonsters.add(monster);
+    }
+
+    // Read-only: the monsters still hidden.
+    public List<GravelEater> getHiddenMonsters() {
+        return hiddenView;
+    }
+
+    // Each hidden monster whose wake distance the player's feet are within rises, facing the player, and
+    // joins the monsters at once (ZoneScene calls this before the monsters think, when no loop walks the
+    // list, so it thinks on this very update).
+    public void wakeHiddenMonsters(double playerX, double playerY) {
+        for (int i = hiddenMonsters.size() - 1; i >= 0; i--) {
+            GravelEater hidden = hiddenMonsters.get(i);
+            if (Math.hypot(hidden.getFeetX() - playerX, hidden.getFeetY() - playerY) <= hidden.getWakeDistance()) {
+                hiddenMonsters.remove(i);
+                hidden.rise(playerX, playerY);
+                monsters.addNow(hidden);
+            }
+        }
     }
 
     // Called by the cache when it drops this instance, just before its resources go.

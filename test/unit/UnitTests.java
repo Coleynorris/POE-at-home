@@ -56,6 +56,7 @@ public final class UnitTests {
         run("CoastDrowned", UnitTests::coastDrowned);
         run("CoastCrabs", UnitTests::coastCrabs);
         run("SavageCrab", UnitTests::savageCrab);
+        run("GravelEater", UnitTests::gravelEater);
         run("StrandPacks", UnitTests::strandPacks);
         run("CoastPackKinds", UnitTests::coastPackKinds);
         if (!FAILURES.isEmpty()) {
@@ -307,6 +308,52 @@ public final class UnitTests {
                 Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).kind().variety());
         near("Sand Spitter unchanged", 990,
                 Exile.actors.MonsterStats.of(Exile.actors.SandSpitter.KIND, 2, Rarity.NORMAL).kind().attackTime());
+    }
+
+    // ---- GravelEater: the Coast's Sand Spitter hidden in the sand (spec 139) ----
+    // T:monstervarieties r531 SandSpitterEmergeStandard (70 / 120 / 65 %, 990 ms, MaximumAttackDistance 50, Minimum 6),
+    // type r37 SandSpitterEmergeCoast (spread 20, accuracy 100, armour 0, evasion 0), on T:defaultmonsterstats level 2;
+    // the Strand spitter r508 (MaximumAttackDistance 30) unchanged. 8.7 px a unit (Player.PIXELS_PER_UNIT).
+    private static void gravelEater() {
+        String key = Exile.actors.GravelEater.KIND;
+        Exile.actors.MonsterStats.Kind kind = Exile.actors.MonsterStats.of(key, 2, Rarity.NORMAL).kind();
+        equal("Gravel Eater variety", "SandSpitterEmergeStandard", kind.variety());
+        equal("Gravel Eater type", "SandSpitterEmergeCoast", kind.type());
+        near("Gravel Eater MaximumAttackDistance", 50, kind.attackDistance());
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        double[] lives = {18, 45, 89};
+        double[] experience = {13, 46, 111};
+        for (int i = 0; i < rarities.length; i++) {
+            Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(key, 2, rarities[i]);
+            near("Gravel Eater " + rarities[i] + " life", lives[i], stats.maximumLife());
+            check("Gravel Eater " + rarities[i] + " experience " + stats.experience(),
+                    Math.abs(stats.experience() - experience[i]) <= 1);
+        }
+        Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(key, 2, Rarity.NORMAL);
+        equal("Gravel Eater attack updates", 59, normal.attackTimeUpdates());
+        near("Gravel Eater accuracy", 15, normal.accuracy());
+        near("Gravel Eater armour", 0, normal.armour());
+        near("Gravel Eater evasion", 0, normal.evasion());
+        near("Gravel Eater base hit", 5.56 * 1.2, normal.baseHit());
+        Exile.actors.GravelEater eater = new Exile.actors.GravelEater(0, 0, 139, 2);
+        Exile.actors.SandSpitter strand = new Exile.actors.SandSpitter(0, 0, 139, 1);
+        equal("Gravel Eater getName", "Gravel Eater", eater.getName());
+        equal("Gravel Eater kind key", key, eater.getKind().name());
+        near("Gravel Eater minimum distance", 52.2, eater.getMinDistance());
+        near("Gravel Eater maximum distance", 435, eater.getMaxDistance());
+        near("Gravel Eater shot range", 522, eater.getShotRange());
+        near("Gravel Eater wake distance", 435, eater.getWakeDistance());
+        near("Gravel Eater hitMoment", 0.3745 / 1.1, eater.getHitMoment());
+        near("Gravel Eater evasion object", 0, eater.getEvasion());
+        near("Gravel Eater walking speed", Exile.actors.Creature.WALK_SPEED, eater.getSpeed());
+        near("Strand spitter minimum distance", 52.2, strand.getMinDistance());
+        near("Strand spitter maximum distance", 261, strand.getMaxDistance());
+        near("Strand spitter shot range", 313.2, strand.getShotRange());
+        near("Strand spitter MAX_DISTANCE", 261, Exile.actors.SandSpitter.MAX_DISTANCE);
+        near("Strand spitter SHOT_RANGE", 313.2, Exile.actors.SandSpitter.SHOT_RANGE);
+        equal("Strand spitter getName", "Sand Spitter", strand.getName());
+        check("PackMonsters makes a Gravel Eater", Exile.actors.PackMonsters.make(key, 0, 0, 1, 2)
+                instanceof Exile.actors.GravelEater);
     }
 
     // ---- SavageCrab: the Savage Crab of The Coast in three sizes (spec 133) ----

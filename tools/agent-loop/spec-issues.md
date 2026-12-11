@@ -164,3 +164,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 
 ## 138-refactor-movement-effects (2026-12-11)
 - claude-code: The AC1 regex also matches the class comment's comment lines (32-33). The spec already excludes comment lines, so this is only a note.
+
+## 139-gravel-eater-monster (2026-12-11)
+- claude-code: AC5 'hidden on the update before (true)' can only be true by construction in this loop; the spec does not say how to check it independently.
+- claude-data: AC5 'stops there' at 400 px: the walk ends at about 404 px; the spec says 'about 400' elsewhere, so it can be judged, but the wording could say 'about'.
+- claude-look: AC1 asks a reviewer to read monster_stats.txt, but with the tools of this seat only the notes can be checked; harmless for a visual reviewer.

@@ -17,6 +17,8 @@ rarity	RARE	4	6	3	3	390	750	50	25	33
 monster	Drowned	flesh_armour,is_unarmed,medium_height,melee,physical_affinity,red_blood,undead,very_slow_movement,zombie
 #   MonsterVarieties Metadata/Monsters/SandSpitters/SandSpitter12 (row 508), TagsKeys
 monster	Sand Spitter	beast,extra_extra_small_height,hard_armour,insect,is_unarmed,physical_affinity,ranged,red_blood,very_slow_movement
+#   MonsterVarieties Metadata/Monsters/SandSpitterEmerge/SandSpitterEmergeStandard (row 531), TagsKeys
+monster	Gravel Eater	beast,cannot_be_monolith,extra_extra_small_height,hard_armour,hidden_monster,insect,is_unarmed,physical_affinity,ranged,red_blood,very_slow_movement
 #   MonsterVarieties Metadata/Monsters/CrabMonsters/CrabKelpCoast (row 6586), TagsKeys
 monster	Kelp Crab	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
 #   MonsterVarieties Metadata/Monsters/CrabMonsters/CrabNimbleCoast (row 6587), TagsKeys

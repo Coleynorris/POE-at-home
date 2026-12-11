@@ -43,6 +43,10 @@ kind	Hungry Corpse	ZombieBite	72	90	90	2400	8	8	ZombieTutorial	30	100	0	0
 #            type SandSpitterTwilightStrand: MonsterTypes row 40. Its MinimumAttackDistance (6)
 #            is not a field here: SandSpitter keeps it.
 kind	Sand Spitter	SandSpitter12	70	120	65	990	20	30	SandSpitterTwilightStrand	20	100	0	0
+#   Gravel Eater: MonsterVarieties row 531 (Metadata/Monsters/SandSpitterEmerge/SandSpitterEmergeStandard),
+#            its type SandSpitterEmergeCoast: MonsterTypes row 37. The Coast's Sand Spitter that hides in
+#            the sand; its MinimumAttackDistance (6) is not a field here: SandSpitter keeps it.
+kind	Gravel Eater	SandSpitterEmergeStandard	70	120	65	990	20	50	SandSpitterEmergeCoast	20	100	0	0
 #   Kelp Crab: MonsterVarieties row 6586 (Metadata/Monsters/CrabMonsters/CrabKelpCoast), its type
 #            CrabKelpCoast: MonsterTypes row 1575. Shore Crab: MonsterVarieties row 6587
 #            (Metadata/Monsters/CrabMonsters/CrabNimbleCoast), its type CrabNimbleCoast: MonsterTypes
