@@ -134,7 +134,7 @@ public class AreaInstance {
 
     // The monsters come in packs placed close together, of the area's pack kinds picked by their weights
     // (AreaPacks: the Strand's Drowned or Sand Spitters 1 to 3; the Coast's and the Tidal Island's Drowned
-    // 3 to 4 or crabs 2 to 4 with a large Savage Crab). Which packs are magic or led by a
+    // 3 to 4 or crabs 2 to 4 with a large Savage Crab; the Coast's hidden Gravel Eaters 3 to 4). Which packs are magic or led by a
     // rare isn't in the game's tables: about 17% are all magic and 8% are led by one rare
     // (that rare comes on top of the pack's normal monsters); the rest are normal. The
     // kinds are dealt from a shuffled list in those shares, so every instance has some of each.
@@ -204,13 +204,18 @@ public class AreaInstance {
     }
 
     // A pack's monster of a kind line at a spot: its life, damage, attack time and experience are those
-    // of the area's level.
+    // of the area's level. A Gravel Eater lies hidden in the sand until the player comes near
+    // (wakeHiddenMonsters); every other monster stands among the monsters.
     private Monster spawnMember(String monsterKind, double[] spot, Rarity rarity, Random random) {
         Monster monster = PackMonsters.make(monsterKind, spot[0], spot[1], random.nextLong(), area.getLevel());
         MonsterModifiers.give(monster, rarity, random);
         monster.load(map.getAmbient());
         monster.face(FACINGS[random.nextInt(FACINGS.length)]);
-        addMonsterNow(monster);
+        if (monster instanceof GravelEater hidden) {
+            addHiddenMonsterNow(hidden);
+        } else {
+            addMonsterNow(monster);
+        }
         return monster;
     }
 

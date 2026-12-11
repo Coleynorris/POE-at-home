@@ -203,7 +203,7 @@ public final class Spec136CoastCrabPacks {
 
         // AC4: magic packs all MAGIC; rare-led: the first RARE with its own name and not the large crab, the rest
         // NORMAL; normal packs all NORMAL.
-        private static int rarityMismatches(MonsterPack pack) {
+        static int rarityMismatches(MonsterPack pack) {
             int mismatches = 0;
             List<Monster> members = pack.members();
             for (int i = 0; i < members.size(); i++) {
@@ -222,7 +222,7 @@ public final class Spec136CoastCrabPacks {
             return mismatches;
         }
 
-        private static double percent(int part, int whole) {
+        static double percent(int part, int whole) {
             return 100.0 * part / Math.max(1, whole);
         }
 

@@ -1,6 +1,7 @@
 package Exile.world;
 
 import Exile.actors.CoastCrab;
+import Exile.actors.GravelEater;
 import Exile.actors.Monster;
 import Exile.actors.SandSpitter;
 import Exile.actors.SavageCrab;
@@ -75,12 +76,19 @@ public record AreaPacks(List<Pack> packs) {
         return new Pack("Act1-ZombieDrowned", weight, 3, 4, List.of(new Entry(Monster.COAST_KIND, 1)), null);
     }
 
+    // T:monsterpacks r4 Act1-SandspitterEmerge (1_1_2 only; 3-4, unknown_2 [100]; no boss monster), its one
+    // entry T:monsterpackentries r5000 (weight 100, SandSpitterEmergeStandard). Its members are placed hidden
+    // in the sand (AreaInstance.spawnMember).
+    private static final Pack COAST_GRAVEL_EATERS = new Pack("Act1-SandspitterEmerge", 100, 3, 4,
+            List.of(new Entry(GravelEater.KIND, 100)), null);
+
     // The Strand lists its spitters first: a spot rolls nextInt(150) and below 50 is a spitter pack, the
-    // roll the Strand had before this list, so its instances stay the same for the same seed. The Coast's
-    // and the Tidal Island's other packs (Gravel Eaters, water elementals, cannibals) are not made yet.
+    // roll the Strand had before this list, so its instances stay the same for the same seed. The Coast
+    // keeps its crabs and Drowned first and adds its Gravel Eaters after them; its cannibals and the Tidal
+    // Island's water elementals are not made yet.
     private static final Map<String, AreaPacks> BY_AREA = Map.of(
             "1_1_1", new AreaPacks(List.of(STRAND_SPITTERS, STRAND_DROWNED)),
-            "1_1_2", new AreaPacks(List.of(COAST_CRABS, coastDrowned(100))),
+            "1_1_2", new AreaPacks(List.of(COAST_CRABS, coastDrowned(100), COAST_GRAVEL_EATERS)),
             "1_1_2a", new AreaPacks(List.of(COAST_CRABS, coastDrowned(50))));
     // Any other area keeps the Strand's Drowned packs, without spitters.
     private static final AreaPacks OTHER = new AreaPacks(List.of(STRAND_DROWNED));

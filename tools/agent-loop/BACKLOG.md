@@ -473,3 +473,16 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The creature is small on the screen and the sac reads as a red blob; the real one shows a bumpy red cluster, with finer detail and cracked-earth lighting.
 - [ ] differs from the game (claude-look): The wake distance and rise timing are the project's own rule (unverified, no real footage compared).
 - [ ] differs from the game (claude-look): Level 2 Gravel Eater stands on The Twilight Strand with HUD 'Monster level: 1' (allowed).
+
+## 140-gravel-eater-packs (2026-12-11)
+- [ ] fix (claude-code): Spec140GravelEaterPacks.java: CLEAR_MARGIN is copied from Spec139GravelEaterMonster because spec 139's file had to stay untouched; make the constant package-visible once spec 139's file may change, and call it instead of the copy.
+- [ ] differs from the game (claude-code): Each Gravel Eater of a pack wakes on its own distance (435 px) instead of the whole pack waking together (BACKLOG 464, allowed by the spec).
+- [ ] differs from the game (claude-code): The Act1-SandspitterEmerge weight 100 is the project's reading of unknown_2 as a spawn weight (unverified, reference F3).
+- [ ] differs from the game (claude-code): A pack's make-up, spacing and rise are not compared with the real game: no reference frames exist.
+- [ ] differs from the game (claude-data): Reading unknown_2 [100] as the Coast spawn weight is unverified, so the one-third Gravel Eater share is the project's reading, not a confirmed game value.
+- [ ] differs from the game (claude-data): Each pack member wakes on its own at 435 px instead of the whole pack waking together; what wakes a pack in the real game is unknown.
+- [ ] differs from the game (claude-data): The first pack member is placed at the pack's centre (0.0 px) rather than 50-95 px from it; real pack spacing is unknown.
+- [ ] differs from the game (claude-data): Coast instances still have no cannibals, placed packs or water elementals.
+- [ ] differs from the game (claude-look): Whole pack rises by individual wake distance (spec 139 rule, unverified); in the real game pack behaviour was not compared (no reference frames).
+- [ ] differs from the game (claude-look): The screenshots only checked three gameplay pictures at this size; sprite was compared to one wiki picture, not to real gameplay footage.
+- [ ] differs from the game (claude-look): HUD reads 'Monster level: 1' on the Strand's map while eaters are level 2 (allowed).

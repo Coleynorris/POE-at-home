@@ -169,3 +169,7 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC5 'hidden on the update before (true)' can only be true by construction in this loop; the spec does not say how to check it independently.
 - claude-data: AC5 'stops there' at 400 px: the walk ends at about 404 px; the spec says 'about 400' elsewhere, so it can be judged, but the wording could say 'about'.
 - claude-look: AC1 asks a reviewer to read monster_stats.txt, but with the tools of this seat only the notes can be checked; harmless for a visual reviewer.
+
+## 140-gravel-eater-packs (2026-12-11)
+- claude-code: Scope 5 says nothing else in Spec139GravelEaterMonster.java changes, which stops CLEAR_MARGIN and COAST_LEVEL from being made package-visible for reuse; Scope 6 says to reuse spec 139's helpers by calling them, so the two instructions pull against each other. The copy in Spec140 is a minor duplication.
+- claude-data: The reference says pack members are 50-95 px from the centre, but the first member sits at the centre (0.0 px, notes line 498). Harmless to the criteria.

@@ -159,7 +159,8 @@ public final class Spec139GravelEaterMonster {
         private int noShotsAll;
         private int idleAll;
         // WALK
-        private boolean wasHidden = true;
+        // instance.getHiddenMonsters().contains(eater) as read on the previous update.
+        private boolean wasHidden;
         private int wokeAt = -1;
         private int lastFrame = -1;
         private boolean frameWentBack;
@@ -258,6 +259,7 @@ public final class Spec139GravelEaterMonster {
 
         // AC4: 120 updates with the Marauder standing 600 px away.
         private void hidden() {
+            wasHidden = instance.getHiddenMonsters().contains(eater);
             int hiddenCount = instance.getHiddenMonsters().size();
             boolean inMonsters = instance.getMonsters().contains(eater);
             Monster atFeet = monsterAtWorld(eater.getFeetX(), eater.getFeetY());
@@ -295,16 +297,17 @@ public final class Spec139GravelEaterMonster {
         // AC5: the Marauder walks at it; it wakes and rises.
         private void walk() {
             boolean hiddenNow = instance.getHiddenMonsters().contains(eater);
+            boolean hiddenBefore = wasHidden;
+            wasHidden = hiddenNow;
             if (wokeAt < 0) {
                 if (!hiddenNow) {
                     wokeAt = phaseUpdates;
                     FrameCapture.note(String.format(Locale.ROOT, "%s: AC5 woke on walk update %d: distance %.1f px "
                                     + "(425..435: %b), hidden on the update before %b, in getMonsters() now %b, hidden count "
                                     + "%d", NAME, phaseUpdates, distance(eater),
-                            distance(eater) >= 425 && distance(eater) <= 435, wasHidden,
+                            distance(eater) >= 425 && distance(eater) <= 435, hiddenBefore,
                             instance.getMonsters().contains(eater), instance.getHiddenMonsters().size()));
                 } else {
-                    wasHidden = true;
                     if (phaseUpdates > 300) {
                         FrameCapture.note(NAME + ": AC5 it never woke  <-- WRONG");
                         next(Phase.DONE);

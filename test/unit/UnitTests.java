@@ -190,16 +190,18 @@ public final class UnitTests {
     // T:monsterpacks r2 Act1-CoastCrabs (2-4, unknown_2 [100], BossMonsterSpawnChance 80, BossMonsterCount 1,
     // boss r4621 CrabParasiteLargeCoast), entries T:monsterpackentries r4990-r4995 (50 / 20 / 10 / 10 / 10 / 10);
     // r3 Act1-ZombieDrowned (3-4, unknown_2 [100, 50]: Coast 100, Tidal Island 50). Tags: T:monstervarieties
-    // r4607 / r4614 / r4621 TagsKeys.
+    // r4607 / r4614 / r4621 TagsKeys. Spec 140: r4 Act1-SandspitterEmerge (1_1_2 only, 3-4, unknown_2 [100], no boss
+    // monster), its one entry T:monsterpackentries r5000 (weight 100, SandSpitterEmergeStandard: the Gravel Eater).
     private static void coastPackKinds() {
         String[] crabs = {"Savage Crab (small)", "Savage Crab (medium)", "Kelp Crab", "Shore Crab", "Coconut Crab",
                 "Spider Crab"};
         int[] weights = {50, 20, 10, 10, 10, 10};
         String[] areas = {"1_1_2", "1_1_2a"};
         int[] drownedWeights = {100, 50};
+        int[] kindCounts = {3, 2};
         for (int a = 0; a < areas.length; a++) {
             java.util.List<Exile.world.AreaPacks.Pack> kinds = Exile.world.AreaPacks.of(areas[a]).packs();
-            equal(areas[a] + ": two pack kinds", 2, kinds.size());
+            equal(areas[a] + ": pack kinds", kindCounts[a], kinds.size());
             Exile.world.AreaPacks.Pack crabPack = kinds.get(0);
             checkPack(kinds.get(1), "Act1-ZombieDrowned", drownedWeights[a], 3, 4, Exile.actors.Monster.COAST_KIND);
             equal(areas[a] + " crab id", "Act1-CoastCrabs", crabPack.id());
@@ -214,6 +216,34 @@ public final class UnitTests {
                     && crabPack.extra().kind().equals("Savage Crab (large)") && crabPack.extra().chance() == 80
                     && crabPack.extra().count() == 1);
         }
+        Exile.world.AreaPacks.Pack eaters = Exile.world.AreaPacks.of("1_1_2").packs().get(2);
+        checkPack(eaters, "Act1-SandspitterEmerge", 100, 3, 4, Exile.actors.GravelEater.KIND);
+        equal("Gravel Eater entry weight", 100, eaters.entries().get(0).weight());
+        for (String other : new String[]{"1_1_2a", "1_1_1"}) {
+            for (Exile.world.AreaPacks.Pack pack : Exile.world.AreaPacks.of(other).packs()) {
+                check(other + " has no Act1-SandspitterEmerge", !pack.id().equals("Act1-SandspitterEmerge"));
+            }
+        }
+        check("Gravel Eater entry builds a GravelEater", Exile.actors.PackMonsters.make(Exile.actors.GravelEater.KIND,
+                0, 0, 140, 2) instanceof Exile.actors.GravelEater);
+        // A built Coast instance (on the Strand's map: the Coast has none yet) keeps its Gravel Eaters hidden, apart
+        // from the monsters, and every other member among the monsters.
+        Exile.world.AreaDefinition coast = Exile.world.AreaGraph.load("areas/act1.areas").get("1_1_2")
+                .withMap("twilight_strand");
+        AreaInstance built = new AreaInstance(coast, 140);
+        int eaterMembers = 0;
+        int misplaced = 0;
+        for (Exile.actors.MonsterPack pack : built.getPacks()) {
+            for (Exile.actors.Monster member : pack.members()) {
+                boolean eater = member instanceof Exile.actors.GravelEater;
+                eaterMembers += eater ? 1 : 0;
+                boolean hidden = built.getHiddenMonsters().contains(member);
+                misplaced += hidden == eater && built.getMonsters().contains(member) != eater ? 0 : 1;
+            }
+        }
+        check("built Coast instance has Gravel Eaters", eaterMembers > 0);
+        equal("built Coast: hidden count = Gravel Eater members", eaterMembers, built.getHiddenMonsters().size());
+        equal("built Coast: members in the wrong list", 0, misplaced);
         // Every entry and the extra build as their own class.
         for (String crab : crabs) {
             Exile.actors.Monster made = Exile.actors.PackMonsters.make(crab, 0, 0, 136, 2);

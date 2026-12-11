@@ -150,6 +150,7 @@ public final class ScenarioRegistry {
         Spec136CoastCrabPacks.register(this);
         Spec137GravelEaterSprites.register(this);
         Spec139GravelEaterMonster.register(this);
+        Spec140GravelEaterPacks.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {
