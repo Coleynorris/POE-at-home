@@ -8,7 +8,7 @@ function Read-Json($path) { if (-not (Test-Path $path)) { return $null }; try { 
 function Get-Short($text, $max) { $t = "$text" -replace '\s+', ' '; if ($t.Length -gt $max) { $t.Substring(0, $max) + '...' } else { $t } }
 
 $running = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
-    Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.ProcessId -ne $PID })
+    Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.CommandLine -notmatch 'agent-loop-test-' -and $_.ProcessId -ne $PID })
 if ($running.Count) {
     $first = $running | Sort-Object CreationDate | Select-Object -First 1
     "RUNNING: yes (pid $($running.ProcessId -join ', '), since $($first.CreationDate.ToString('yyyy-MM-dd HH:mm')))"
@@ -23,6 +23,14 @@ if ($resume) { "WAITING TO RESUME: $($resume.specId), attempt $($resume.attempt)
 foreach ($name in 'STOPPED.txt', 'FOREVER-STOPPED.txt') {
     $path = Join-Path $runs $name
     if (Test-Path $path) { "${name}: " + (Get-Short ((Get-Content $path -TotalCount 2) -join ' ') 300) }
+}
+
+# Why the loop is waiting, if it said so (NEEDS-USER.md, section "The loop itself").
+$needs = Join-Path $loop 'NEEDS-USER.md'
+if (Test-Path $needs) {
+    $waiting = @(Get-Content $needs -Encoding UTF8 | Where-Object { $_ -match '^- \*\*(Idle|Waiting)' })
+    foreach ($line in $waiting) { 'LOOP SAYS: ' + (Get-Short ($line.Substring(2)) 300) }
+    'NEEDS YOU: see tools/agent-loop/NEEDS-USER.md (blocked for good, items the planner could not start, [USER] items, open decisions)'
 }
 
 $state = Read-Json (Join-Path $loop 'state.json')

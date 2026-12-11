@@ -2,14 +2,15 @@
 # run-forever.ps1 is still running and that the loop has written something recently. It exits (which
 # wakes the Claude session that started it) only when the loop has stopped or looks stuck.
 # -SlowHours: wake the session when one feature has run longer than this; -SlowSeen: a run folder
-# already looked at (it doesn't wake the session again).
-param([int]$EveryMinutes = 5, [int]$StallMinutes = 150, [double]$SlowHours = 3.5, [string]$SlowSeen = '')
+# already looked at (it doesn't wake the session again). It also wakes the session once when the loop
+# says it is idle or waiting (NEEDS-USER.md); -IdleSeen: that was already looked at.
+param([int]$EveryMinutes = 5, [int]$StallMinutes = 150, [double]$SlowHours = 3.5, [string]$SlowSeen = '', [switch]$IdleSeen)
 $repo = 'C:\Projects\projet-final-coleynorris'
 $runs = Join-Path $repo 'tools\agent-loop\runs'
 
 function Get-Loop {
     @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
-        Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' })
+        Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.CommandLine -notmatch 'agent-loop-test-' })
 }
 function Get-LastWrite {
     # Newest file anywhere under runs/ (logs, screenshots, verdicts): the loop's heartbeat.
@@ -30,6 +31,9 @@ while ($true) {
     if (-not $waitingForReset -and $last -and ((Get-Date) - $last).TotalMinutes -gt $StallMinutes) {
         $why = "STALLED: nothing written under runs/ since $($last.ToString('HH:mm'))"; break
     }
+    # Idle or waiting: the loop has nothing it can start, or the last features were all blocked.
+    $idle = @(Get-Content (Join-Path $repo 'tools\agent-loop\NEEDS-USER.md') -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_ -match '^- \*\*(Idle|Waiting)' })
+    if ($idle.Count -and -not $IdleSeen) { $why = "IDLE: $($idle[0])"; break }
     # Slow: one feature (a run folder) going on for hours, e.g. a reviewer failing over and over.
     $run = Get-ChildItem $runs -Directory | Where-Object Name -match '^\d{8}-\d{6}-' | Sort-Object Name | Select-Object -Last 1
     if (-not $waitingForReset -and $run -and ((Get-Date) - $run.CreationTime).TotalHours -gt $SlowHours -and $run.Name -ne $SlowSeen) {

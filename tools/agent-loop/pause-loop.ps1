@@ -10,7 +10,7 @@ if ($Cancel) {
     exit 0
 }
 $running = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
-    Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.ProcessId -ne $PID })
+    Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.CommandLine -notmatch 'agent-loop-test-' -and $_.ProcessId -ne $PID })
 if (-not $running.Count) { 'NOT RUNNING: there is nothing to pause.'; exit 1 }
 New-Item -ItemType Directory -Force $runs | Out-Null
 Set-Content -Path $flag -Value (Get-Date -Format 's') -Encoding ASCII

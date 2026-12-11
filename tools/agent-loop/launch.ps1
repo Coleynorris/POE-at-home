@@ -11,7 +11,7 @@ Set-Location $repo
 $resumePath = Join-Path $loop 'runs\resume.json'
 
 $running = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
-    Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.ProcessId -ne $PID })
+    Where-Object { $_.CommandLine -match 'run-(loop|forever)\.ps1' -and $_.CommandLine -notmatch 'agent-loop-test-' -and $_.ProcessId -ne $PID })
 if ($running.Count) { "ALREADY RUNNING: pid $($running.ProcessId -join ', '). Use loop-status."; exit 1 }
 
 $branch = (& git rev-parse --abbrev-ref HEAD).Trim()
