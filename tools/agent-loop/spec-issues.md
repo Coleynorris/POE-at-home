@@ -156,3 +156,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC3 says 'extras placed' only in the notes, while AC2 counts extra rolled; the spec does not say what to do when the extra finds no room (the build skips it).
 - claude-data: AC8 says 'at least 3 members placed' and 'plate reads Savage Crab' but the scenario chose a rare-led pack whose rare small crab stands at the centre; fine, but the spec does not say which pack kind to prefer.
 - claude-look: AC8 asks that the large crab be 'clearly larger' but the picture does not state a size ratio; ModelSizeMultiplier 110 against 60/80 (reference F5) was used as the yardstick.
+
+## 137-gravel-eater-sprites (2026-12-11)
+- claude-code: Scope 3 asks for Blender's holdout shader, which the workbench renderer used by the export scripts does not honour; the spec should say 'holdout or an equivalent mask'.
+- claude-code: AC1 asks for 'the --step' as a logged value, but the render .json only stores updatesPerFrame, so the scenario derives step = updatesPerFrame / 2. It would be clearer to write the step into the .json.
+- claude-look: The spec says to use Blender's holdout shader, but the workbench renderer ignores it; the implementer used a second mask pass with the same result. The spec could allow this.

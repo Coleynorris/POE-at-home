@@ -121,17 +121,6 @@ final class CrabSpriteCaptures {
             return prefix + "_in_zone";
         }
 
-        // The crab placed nearest the player (the NPCs must stay away from it).
-        double[] nearest() {
-            double[] near = places[0];
-            for (double[] place : places) {
-                if (Math.hypot(place[0], place[1]) < Math.hypot(near[0], near[1])) {
-                    near = place;
-                }
-            }
-            return near;
-        }
-
         String heightRange(int crab) {
             return plain(heights[crab][0]) + ".." + plain(heights[crab][1]);
         }
@@ -357,11 +346,11 @@ final class CrabSpriteCaptures {
             done = true;
             FrameCapture.note(name + ": AC1 extract root " + extractRoot() + ", from " + extractRootSource());
             for (Crab crab : crabs) {
-                noteSource(crab);
+                noteSource(name, crab);
             }
             for (Crab crab : crabs) {
                 for (String[] sheet : crab.clips()) {
-                    noteSheet(crab, sheet);
+                    noteSheet(name, crab, sheet);
                 }
             }
 
@@ -441,53 +430,6 @@ final class CrabSpriteCaptures {
             return String.join(" / ", scales);
         }
 
-        // AC1: the paths and clip lengths read back from the files extracted from the game.
-        private void checkFiles(Crab crab) {
-            String ao = readText(crab.extracted(crab.ao()));
-            String act = readText(crab.extracted(crab.act()));
-            String sm = readText(crab.extracted(crab.sm()));
-            String material = readText(crab.extracted(crab.material()));
-            String amd = crab.ast().replace("rig.ast", "rig.amd");
-            String amdJson = readText(new java.io.File(crab.dir(), "json/" + amd.toLowerCase(Locale.ROOT) + ".json"));
-            boolean textureExtracted = crab.extracted(crab.texture()).isFile() || crab.texturePng().isFile();
-            if (ao == null || act == null || sm == null || material == null || amdJson == null) {
-                FrameCapture.note(name + ": AC1 " + crab.name() + ": the extracted files are not in "
-                        + crab.dir() + "; the paths above are the spec's, not read back");
-                return;
-            }
-            boolean aoNames = ao.contains("metadata = \"" + amd + "\"") && ao.contains("skeleton = \"" + crab.ast() + "\"")
-                    && ao.contains("skin = \"" + crab.sm() + "\"");
-            boolean noScale = !java.util.regex.Pattern.compile("(?im)^\\s*scale\\b").matcher(ao).find();
-            // The game writes these paths in varying letter case (CRAB-Nimble / Crab-Nimble).
-            String smLower = sm.toLowerCase(Locale.ROOT);
-            boolean smNames = smLower.contains(crab.smd().toLowerCase(Locale.ROOT))
-                    && smLower.contains(crab.material().toLowerCase(Locale.ROOT));
-            boolean materialNames = material.toLowerCase(Locale.ROOT).contains(crab.texture().toLowerCase(Locale.ROOT));
-            StringBuilder clips = new StringBuilder();
-            boolean clipsMatch = true;
-            String[][] table = crab.clips();
-            for (int i = 0; i < table.length; i++) {
-                String clip = table[i][1].substring(0, table[i][1].indexOf(' '));
-                String state = table[i][1].substring(table[i][1].indexOf('(') + 1, table[i][1].indexOf(')'));
-                // The clip the state plays first ("death, death1, death2": death).
-                boolean inAct = java.util.regex.Pattern.compile("(?m)^\\s*" + state + "\\s*=\\s*\"" + clip + "[\",]")
-                        .matcher(act).find();
-                java.util.regex.Matcher time = java.util.regex.Pattern.compile("\"name\":\"" + clip
-                        + "\",\"animation_type\":\"(\\w+)\",\"animation_time\":(\\d+)").matcher(amdJson);
-                int millis = time.find() ? Integer.parseInt(time.group(2)) : -1;
-                clipsMatch &= inAct && millis == crab.clipMillis()[i];
-                clips.append(i == 0 ? "" : ", ").append(clip).append(" (.act ").append(state).append(": ").append(inAct)
-                        .append(", .amd ").append(millis).append(" ms ").append(millis < 0 ? "?" : time.group(1))
-                        .append(')');
-            }
-            FrameCapture.note(String.format(Locale.ROOT,
-                    "%s: AC1 %s read back from %s: .ao names this .amd, skeleton and .sm: %b; no "
-                            + "scale line in the .ao: %b; .sm names the .smd and material: %b; .mat names the colour "
-                            + "texture: %b; colour texture extracted: %b; clips %s; all clips as used: %b",
-                    name, crab.name(), crab.dir(), aoNames, noScale, smNames, materialNames, textureExtracted, clips,
-                    clipsMatch));
-        }
-
         // AC3 evidence: how dark each crab's own colour texture is, against the walk frames rendered
         // from it, so a dark sprite can be told apart from a darkening render.
         private void noteColour(BufferedImage[] walks, Properties[] settings) {
@@ -523,45 +465,6 @@ final class CrabSpriteCaptures {
             }
             FrameCapture.note(name + ": AC3 colour: the render keeps " + kept
                     + " of the texture's brightness (same light for all)");
-        }
-
-        private void noteSource(Crab crab) {
-            checkFiles(crab);
-            StringBuilder clips = new StringBuilder();
-            String[][] table = crab.clips();
-            for (int i = 0; i < table.length; i++) {
-                clips.append(i == 0 ? "" : ", ").append(table[i][0]).append(" = ").append(table[i][1]).append(' ')
-                        .append(crab.clipMillis()[i]).append(" ms --step ").append(table[i][3]);
-            }
-            // ModelSizeMultiplier is a percentage of the model's size, so the sheets were rendered
-            // at that share of the project's 80 px per metre.
-            double wanted = PIXELS_PER_METRE * crab.modelSize() / 100;
-            FrameCapture.note(String.format(Locale.ROOT,
-                    "%s: AC1 %s: row %s, ModelSizeMultiplier %d; .ao %s, .act %s; mesh %s -> %s; "
-                            + "skeleton %s; material %s -> texture %s; no scale in the .ao; clips (.amd length, "
-                            + "make_sprites.py step): %s; --pixels-per-metre %.1f (80 x %d / 100 = %s within 0.5: %b)",
-                    name, crab.name(), crab.row(), crab.modelSize(), crab.ao(), crab.act(), crab.sm(), crab.smd(),
-                    crab.ast(), crab.material(), crab.texture(), clips, crab.pixelsPerMetre(), crab.modelSize(),
-                    plain(wanted), Math.abs(crab.pixelsPerMetre() - wanted) <= 0.5));
-        }
-
-        private void noteSheet(Crab crab, String[] sheet) {
-            String path = crab.sheets() + sheet[0];
-            Properties settings = ActorSprite.loadSettings(path + ".properties");
-            int width = ActorSprite.number(settings, "frameWidth");
-            int height = ActorSprite.number(settings, "frameHeight");
-            int count = ActorSprite.number(settings, "frameCount");
-            boolean looping = Boolean.parseBoolean(settings.getProperty("looping"));
-            boolean loopWanted = sheet[0].equals("idle") || sheet[0].equals("walk");
-            java.awt.Dimension png = pngSize(path + ".png");
-            FrameCapture.note(String.format(Locale.ROOT,
-                    "%s: AC2 %s %s (%s.png + .properties, clip %s): frame %d x %d, frameCount %d "
-                            + "(>= %s: %b), updatesPerFrame %d, looping %b (as wanted: %b), PNG %d x %d (height = 8 x "
-                            + "frameHeight: %b), anchor (%d, %d)",
-                    name, crab.name(), sheet[0], path, sheet[1], width, height, count, sheet[2],
-                    count >= Integer.parseInt(sheet[2]), ActorSprite.number(settings, "updatesPerFrame"), looping,
-                    looping == loopWanted, png.width, png.height, png.height == 8 * height,
-                    ActorSprite.number(settings, "anchorX"), ActorSprite.number(settings, "anchorY")));
         }
 
         // AC4: the widest and the tallest walk frame of each crab over all facings and frames.
@@ -628,6 +531,259 @@ final class CrabSpriteCaptures {
         }
     }
 
+    // AC1: the paths and clip lengths read back from the files extracted from the game.
+    static void checkFiles(String name, Crab crab) {
+        String ao = readText(crab.extracted(crab.ao()));
+        String act = readText(crab.extracted(crab.act()));
+        String sm = readText(crab.extracted(crab.sm()));
+        String material = readText(crab.extracted(crab.material()));
+        String amd = crab.ast().replace("rig.ast", "rig.amd");
+        String amdJson = readText(new java.io.File(crab.dir(), "json/" + amd.toLowerCase(Locale.ROOT) + ".json"));
+        boolean textureExtracted = crab.extracted(crab.texture()).isFile() || crab.texturePng().isFile();
+        if (ao == null || act == null || sm == null || material == null || amdJson == null) {
+            FrameCapture.note(name + ": AC1 " + crab.name() + ": the extracted files are not in "
+                    + crab.dir() + "; the paths above are the spec's, not read back");
+            return;
+        }
+        boolean aoNames = ao.contains("metadata = \"" + amd + "\"") && ao.contains("skeleton = \"" + crab.ast() + "\"")
+                && ao.contains("skin = \"" + crab.sm() + "\"");
+        boolean noScale = !java.util.regex.Pattern.compile("(?im)^\\s*scale\\b").matcher(ao).find();
+        // The game writes these paths in varying letter case (CRAB-Nimble / Crab-Nimble).
+        String smLower = sm.toLowerCase(Locale.ROOT);
+        boolean smNames = smLower.contains(crab.smd().toLowerCase(Locale.ROOT))
+                && smLower.contains(crab.material().toLowerCase(Locale.ROOT));
+        boolean materialNames = material.toLowerCase(Locale.ROOT).contains(crab.texture().toLowerCase(Locale.ROOT));
+        StringBuilder clips = new StringBuilder();
+        boolean clipsMatch = true;
+        String[][] table = crab.clips();
+        for (int i = 0; i < table.length; i++) {
+            String clip = table[i][1].substring(0, table[i][1].indexOf(' '));
+            String state = table[i][1].substring(table[i][1].indexOf('(') + 1, table[i][1].indexOf(')'));
+            // The clip the state plays first ("death, death1, death2": death).
+            boolean inAct = java.util.regex.Pattern.compile("(?m)^\\s*" + state + "\\s*=\\s*\"" + clip + "[\",]")
+                    .matcher(act).find();
+            java.util.regex.Matcher time = java.util.regex.Pattern.compile("\"name\":\"" + clip
+                    + "\",\"animation_type\":\"(\\w+)\",\"animation_time\":(\\d+)").matcher(amdJson);
+            int millis = time.find() ? Integer.parseInt(time.group(2)) : -1;
+            clipsMatch &= inAct && millis == crab.clipMillis()[i];
+            clips.append(i == 0 ? "" : ", ").append(clip).append(" (.act ").append(state).append(": ").append(inAct)
+                    .append(", .amd ").append(millis).append(" ms ").append(millis < 0 ? "?" : time.group(1))
+                    .append(')');
+        }
+        FrameCapture.note(String.format(Locale.ROOT,
+                "%s: AC1 %s read back from %s: .ao names this .amd, skeleton and .sm: %b; no "
+                        + "scale line in the .ao: %b; .sm names the .smd and material: %b; .mat names the colour "
+                        + "texture: %b; colour texture extracted: %b; clips %s; all clips as used: %b",
+                name, crab.name(), crab.dir(), aoNames, noScale, smNames, materialNames, textureExtracted, clips,
+                clipsMatch));
+    }
+
+    // AC1: the files read back, then the row, the paths and each sheet's clip, length and --step.
+    static void noteSource(String name, Crab crab) {
+        checkFiles(name, crab);
+        StringBuilder clips = new StringBuilder();
+        String[][] table = crab.clips();
+        for (int i = 0; i < table.length; i++) {
+            clips.append(i == 0 ? "" : ", ").append(table[i][0]).append(" = ").append(table[i][1]).append(' ')
+                    .append(crab.clipMillis()[i]).append(" ms --step ").append(table[i][3]);
+        }
+        // ModelSizeMultiplier is a percentage of the model's size, so the sheets were rendered
+        // at that share of the project's 80 px per metre.
+        double wanted = PIXELS_PER_METRE * crab.modelSize() / 100;
+        FrameCapture.note(String.format(Locale.ROOT,
+                "%s: AC1 %s: row %s, ModelSizeMultiplier %d; .ao %s, .act %s; mesh %s -> %s; "
+                        + "skeleton %s; material %s -> texture %s; no scale in the .ao; clips (.amd length, "
+                        + "make_sprites.py step): %s; --pixels-per-metre %.1f (80 x %d / 100 = %s within 0.5: %b)",
+                name, crab.name(), crab.row(), crab.modelSize(), crab.ao(), crab.act(), crab.sm(), crab.smd(),
+                crab.ast(), crab.material(), crab.texture(), clips, crab.pixelsPerMetre(), crab.modelSize(),
+                plain(wanted), Math.abs(crab.pixelsPerMetre() - wanted) <= 0.5));
+    }
+
+    // AC2: one sheet's settings and PNG size. A clip table row may give a fifth column, the most
+    // frames allowed; idle and walk loop, the others play once.
+    static void noteSheet(String name, Crab crab, String[] sheet) {
+        String path = crab.sheets() + sheet[0];
+        Properties settings = ActorSprite.loadSettings(path + ".properties");
+        int width = ActorSprite.number(settings, "frameWidth");
+        int height = ActorSprite.number(settings, "frameHeight");
+        int count = ActorSprite.number(settings, "frameCount");
+        boolean looping = Boolean.parseBoolean(settings.getProperty("looping"));
+        boolean loopWanted = sheet[0].equals("idle") || sheet[0].equals("walk");
+        java.awt.Dimension png = pngSize(path + ".png");
+        String range = sheet.length > 4 ? sheet[2] + ".." + sheet[4] : ">= " + sheet[2];
+        boolean inRange = count >= Integer.parseInt(sheet[2]) && (sheet.length <= 4 || count <= Integer.parseInt(sheet[4]));
+        FrameCapture.note(String.format(Locale.ROOT,
+                "%s: AC2 %s %s (%s.png + .properties, clip %s): frame %d x %d, frameCount %d "
+                        + "(%s: %b), updatesPerFrame %d, looping %b (as wanted: %b), PNG %d x %d (height = 8 x "
+                        + "frameHeight: %b), anchor (%d, %d)",
+                name, crab.name(), sheet[0], path, sheet[1], width, height, count, range, inRange,
+                ActorSprite.number(settings, "updatesPerFrame"), looping, looping == loopWanted, png.width,
+                png.height, png.height == 8 * height, ActorSprite.number(settings, "anchorX"),
+                ActorSprite.number(settings, "anchorY")));
+    }
+
+    // Open ground for a row of figures around the player: places are each figure's feet (dx, dy)
+    // from the player's; clearMargin (or null) also keeps open sand, with no weeds or driftwood
+    // drawn, that far {left, up, right, down} around each figure's feet.
+    static final class OpenSand {
+        private final Exile.world.ZoneScene zone;
+        private final double[][] places;
+        private final int[] clearMargin;
+        // The figure placed nearest the player (the NPCs must stay away from it).
+        private final double[] nearest;
+        // Why near turned spots down, for its error message.
+        private int nearNpc;
+        private int notWalkable;
+        private int notClear;
+
+        OpenSand(Exile.world.ZoneScene zone, double[][] places, int[] clearMargin) {
+            this.zone = zone;
+            this.places = places;
+            this.clearMargin = clearMargin;
+            double[] near = places[0];
+            for (double[] place : places) {
+                if (Math.hypot(place[0], place[1]) < Math.hypot(near[0], near[1])) {
+                    near = place;
+                }
+            }
+            nearest = near;
+        }
+
+        // The nearest open spot for the player around (x0, y0), away from the NPCs (their labels
+        // would cover the row).
+        double[] near(double x0, double y0) {
+            for (int radius = 0; radius <= 4000; radius += 40) {
+                int steps = Math.max(1, radius / 10);
+                for (int step = 0; step < steps; step++) {
+                    double angle = 2 * Math.PI * step / steps;
+                    double x = x0 + Math.cos(angle) * radius;
+                    double y = y0 + Math.sin(angle) * radius;
+                    if (isOpen(x, y)) {
+                        return new double[]{x, y};
+                    }
+                }
+            }
+            throw new IllegalStateException("No open ground for the row (spots too near an NPC: " + nearNpc
+                    + ", not walkable: " + notWalkable + ", not clear of decorations: " + notClear + ")");
+        }
+
+        boolean isOpen(double x, double y) {
+            for (Npc npc : zone.getNpcs()) {
+                if (Math.hypot(npc.getFeetX() - (x + nearest[0]), npc.getFeetY() - (y + nearest[1])) < 500) {
+                    nearNpc++;
+                    return false;
+                }
+            }
+            // Walkable along the line from the player to each figure, 40 px either side of it, from
+            // 40 px behind the player to 60 px past the figure.
+            for (double[] place : places) {
+                double length = Math.hypot(place[0], place[1]);
+                double alongX = place[0] / length;
+                double alongY = place[1] / length;
+                for (double along = -40; along <= length + 60; along += 20) {
+                    for (double side = -40; side <= 40; side += 40) {
+                        if (!zone.isOpenGround(x + alongX * along - alongY * side, y + alongY * along + alongX * side)) {
+                            notWalkable++;
+                            return false;
+                        }
+                    }
+                }
+            }
+            if (clearMargin == null) {
+                return true;
+            }
+            for (double[] place : places) {
+                if (!clearAround(x + place[0], y + place[1])) {
+                    notClear++;
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Open sand and no decoration drawn where a figure stands and plays its sheets (clearMargin
+        // around its feet: a death's frames reach about 150 px right of them).
+        private boolean clearAround(double x, double y) {
+            Rectangle area = new Rectangle((int) (x - clearMargin[0]), (int) (y - clearMargin[1]),
+                    clearMargin[0] + clearMargin[2], clearMargin[1] + clearMargin[3]);
+            for (int px = area.x; px <= area.x + area.width; px += 20) {
+                for (int py = area.y; py <= area.y + area.height; py += 30) {
+                    if (!zone.isOpenGround(px, py)) {
+                        return false;
+                    }
+                }
+            }
+            for (Exile.world.Decoration decoration
+                    : Exile.world.ZoneObjects.load(zone.getInstance().getMap()).all()) {
+                if (!decoration.getBounds().intersects(area)) {
+                    continue;
+                }
+                for (int px = area.x; px <= area.x + area.width; px += 30) {
+                    for (int py = area.y; py <= area.y + area.height; py += 30) {
+                        if (decoration.isDrawnNear(px, py, 20)) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+    }
+
+    // Watches a figure play a once-only sheet: the frame it shows at the start, the middle (update
+    // duration / 2) and the end (update duration - 1), and 30 updates after the end.
+    static final class OnceWatch {
+        private CrabFigure figure;
+        // Updates played since the switch (-1: not watching).
+        private int played = -1;
+        private int[] seen;
+
+        // Switches the figure to the sheet (already loaded) and starts watching; returns how long
+        // the switch took on the game thread (ms).
+        double start(CrabFigure figure, String sheet) {
+            long start = System.nanoTime();
+            figure.show(sheet);
+            double millis = (System.nanoTime() - start) / 1e6;
+            this.figure = figure;
+            seen = new int[]{figure.getSprite().getCurrentFrame(), -1, -1, -1};
+            played = 0;
+            return millis;
+        }
+
+        // Once per update, after the figure's own update.
+        void update() {
+            if (played < 0) {
+                return;
+            }
+            played++;
+            int duration = figure.getSprite().getDuration();
+            int frame = figure.getSprite().getCurrentFrame();
+            if (played == duration / 2) {
+                seen[1] = frame;
+            } else if (played == duration - 1) {
+                seen[2] = frame;
+            } else if (played == duration - 1 + 30) {
+                seen[3] = frame;
+            }
+        }
+
+        // Stops watching: "<sheet> (n frames x u updates = d updates): frame at the start ...",
+        // with the checks (start 0, end = frameCount - 1, middle between, stays on the last).
+        String stop(String sheet) {
+            played = -1;
+            ActorSprite sprite = figure.getSprite();
+            int duration = sprite.getDuration();
+            int last = sprite.getFrameCount() - 1;
+            return String.format(Locale.ROOT,
+                    "%s (%d frames x %d updates = %d updates): frame at the start %d, at the middle (update %d) %d, at "
+                            + "the end (update %d) %d, 30 updates after the end %d; start 0: %b, end = frameCount - 1 "
+                            + "(%d): %b, middle between: %b, stays on the last frame: %b",
+                    sheet, sprite.getFrameCount(), sprite.getUpdatesPerFrame(), duration, seen[0], duration / 2,
+                    seen[1], duration - 1, seen[2], seen[3], seen[0] == 0, last, seen[2] == last,
+                    seen[0] < seen[1] && seen[1] < seen[2], seen[3] == last);
+        }
+    }
+
     // AC5-AC7 in the Twilight Strand: the Marauder, a standing Drowned and one crab of each kind
     // around the player; eight crabs of each kind for 300 updates of frame times; then one crab's
     // attack and death.
@@ -650,10 +806,8 @@ final class CrabSpriteCaptures {
         // Opaque pixels of the acting crab's first walk frame and last death frame, facing LEFT.
         private int walkOpaque;
         private int deathOpaque;
-        // The once-only sheet being watched: updates played and the frames seen at the start,
-        // the middle, the end and 30 updates after the end.
-        private int playedUpdates = -1;
-        private int[] seen;
+        // The once-only sheet being played by the acting crab.
+        private final OnceWatch watch = new OnceWatch();
 
         InZone(Lineup lineup) {
             this.lineup = lineup;
@@ -730,7 +884,7 @@ final class CrabSpriteCaptures {
         }
 
         // Opaque pixels of one frame (-1: the last) of a sheet, facing LEFT.
-        private static int opaqueOf(String path, int frame) {
+        static int opaqueOf(String path, int frame) {
             Properties settings = ActorSprite.loadSettings(path + ".properties");
             int count = ActorSprite.number(settings, "frameCount");
             return frameStats(Engine.ImageLoader.load(path + ".png"), frame < 0 ? count - 1 : frame,
@@ -746,27 +900,14 @@ final class CrabSpriteCaptures {
             Properties settings = ActorSprite.loadSettings(lineup.onceOnly().sheets() + sheet + ".properties");
             int duration = ActorSprite.number(settings, "frameCount") * ActorSprite.number(settings, "updatesPerFrame");
             then(duration + 32, () -> {
-                long start = System.nanoTime();
-                actor.show(sheet);
-                double millis = (System.nanoTime() - start) / 1e6;
+                double millis = watch.start(actor, sheet);
                 FrameCapture.note(String.format(Locale.ROOT,
                         "%s: AC7 switching the %s to its %s sheet on the game thread took "
                                 + "%.2f ms (at most 50: %b)", name, crabName, sheet, millis, millis <= 50));
-                seen = new int[]{actor.getSprite().getCurrentFrame(), -1, -1, -1};
-                playedUpdates = 0;
             });
             then(1, () -> {
                 ActorSprite sprite = actor.getSprite();
-                int last = sprite.getFrameCount() - 1;
-                playedUpdates = -1;
-                FrameCapture.note(String.format(Locale.ROOT,
-                        "%s: AC6 %s %s (%d frames x %d updates = %d updates): frame at the "
-                                + "start %d, at the middle (update %d) %d, at the end (update %d) %d, 30 updates after the "
-                                + "end %d; start 0: %b, end = frameCount - 1 (%d): %b, middle between: %b, stays on the "
-                                + "last frame: %b",
-                        name, crabName, sheet, sprite.getFrameCount(), sprite.getUpdatesPerFrame(), duration, seen[0],
-                        duration / 2, seen[1], duration - 1, seen[2], seen[3], seen[0] == 0, last, seen[2] == last,
-                        seen[0] < seen[1] && seen[1] < seen[2], seen[3] == last));
+                FrameCapture.note(name + ": AC6 " + crabName + " " + watch.stop(sheet));
                 if (shoot) {
                     String shot = lineup.prefix() + "_death";
                     FrameCapture.request(shot);
@@ -798,24 +939,14 @@ final class CrabSpriteCaptures {
             for (CrabFigure figure : ring) {
                 figure.update();
             }
-            if (playedUpdates >= 0) {
-                playedUpdates++;
-                int duration = actor.getSprite().getDuration();
-                int frame = actor.getSprite().getCurrentFrame();
-                if (playedUpdates == duration / 2) {
-                    seen[1] = frame;
-                } else if (playedUpdates == duration - 1) {
-                    seen[2] = frame;
-                } else if (playedUpdates == duration - 1 + 30) {
-                    seen[3] = frame;
-                }
-            }
+            watch.update();
         }
 
         // The player stopped facing right; a Drowned to his right and the crabs at their places
         // around him, the crabs facing LEFT, on open ground.
         private void placeRow() {
-            double[] place = openRow();
+            OpenSand sand = new OpenSand(zone, lineup.places(), lineup.clearMargin());
+            double[] place = sand.near(player.getFeetX(), player.getFeetY());
             player.placeAt(place[0], place[1]);
             player.stop();
             zone.walkTo(place[0], place[1]);
@@ -844,7 +975,7 @@ final class CrabSpriteCaptures {
             FrameCapture.note(String.format(Locale.ROOT,
                     "%s: player (the Marauder) at (%.0f, %.0f) facing RIGHT; a standing Drowned "
                             + "%.0f px to the right facing LEFT%s (walk sheets, facing LEFT); all on open ground: %b",
-                    name, place[0], place[1], DROWNED_X, text, rowIsOpen(place[0], place[1])));
+                    name, place[0], place[1], DROWNED_X, text, sand.isOpen(place[0], place[1])));
         }
 
         // AC5: opaque heights of the frames shown, and the boxes every frame of each one stays in.
@@ -890,95 +1021,6 @@ final class CrabSpriteCaptures {
         private static Rectangle creatureBox(Creature creature) {
             return sheetBox(creature.getSprite(creature.getState()), creature.getFacing(), creature.getFeetX(),
                     creature.getFeetY());
-        }
-
-        // Open ground for the row, away from the NPCs (their labels would cover it): the nearest
-        // such spot around the player's start.
-        private double[] openRow() {
-            double x0 = player.getFeetX();
-            double y0 = player.getFeetY();
-            for (int radius = 0; radius <= 4000; radius += 40) {
-                int steps = Math.max(1, radius / 10);
-                for (int step = 0; step < steps; step++) {
-                    double angle = 2 * Math.PI * step / steps;
-                    double x = x0 + Math.cos(angle) * radius;
-                    double y = y0 + Math.sin(angle) * radius;
-                    if (rowIsOpen(x, y)) {
-                        return new double[]{x, y};
-                    }
-                }
-            }
-            throw new IllegalStateException("No open ground for the crab row (spots too near an NPC: " + nearNpc
-                    + ", not walkable: " + notWalkable + ", not clear of decorations: " + notClear + ")");
-        }
-
-        // Why openRow turned spots down, for its error message.
-        private int nearNpc;
-        private int notWalkable;
-        private int notClear;
-
-        private boolean rowIsOpen(double x, double y) {
-            double[] near = lineup.nearest();
-            for (Npc npc : zone.getNpcs()) {
-                if (Math.hypot(npc.getFeetX() - (x + near[0]), npc.getFeetY() - (y + near[1])) < 500) {
-                    nearNpc++;
-                    return false;
-                }
-            }
-            // Walkable along the line from the player to each crab, 40 px either side of it, from
-            // 40 px behind the player to 60 px past the crab.
-            for (double[] place : lineup.places()) {
-                double length = Math.hypot(place[0], place[1]);
-                double alongX = place[0] / length;
-                double alongY = place[1] / length;
-                for (double along = -40; along <= length + 60; along += 20) {
-                    for (double side = -40; side <= 40; side += 40) {
-                        if (!zone.isOpenGround(x + alongX * along - alongY * side, y + alongY * along + alongX * side)) {
-                            notWalkable++;
-                            return false;
-                        }
-                    }
-                }
-            }
-            if (lineup.clearMargin() == null) {
-                return true;
-            }
-            for (double[] place : lineup.places()) {
-                if (!clearAround(x + place[0], y + place[1])) {
-                    notClear++;
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        // Open sand and no decoration drawn where a crab stands and plays its sheets (clearMargin
-        // around its feet: a death's frames reach about 150 px right of them).
-        private boolean clearAround(double x, double y) {
-            int[] margin = lineup.clearMargin();
-            Rectangle crabs = new Rectangle((int) (x - margin[0]), (int) (y - margin[1]), margin[0] + margin[2],
-                    margin[1] + margin[3]);
-            for (int px = crabs.x; px <= crabs.x + crabs.width; px += 20) {
-                for (int py = crabs.y; py <= crabs.y + crabs.height; py += 30) {
-                    if (!zone.isOpenGround(px, py)) {
-                        return false;
-                    }
-                }
-            }
-            for (Exile.world.Decoration decoration
-                    : Exile.world.ZoneObjects.load(zone.getInstance().getMap()).all()) {
-                if (!decoration.getBounds().intersects(crabs)) {
-                    continue;
-                }
-                for (int px = crabs.x; px <= crabs.x + crabs.width; px += 30) {
-                    for (int py = crabs.y; py <= crabs.y + crabs.height; py += 30) {
-                        if (decoration.isDrawnNear(px, py, 20)) {
-                            return false;
-                        }
-                    }
-                }
-            }
-            return true;
         }
 
         // "16 crabs (8 Kelp, 8 Shore, one per facing, walk sheet, in place)", for the notes.

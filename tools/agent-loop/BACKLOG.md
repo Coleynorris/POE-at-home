@@ -434,3 +434,23 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Crabs are drawn at close spacing with the large one near-overlapping small ones; allowed by the spec.
 - [ ] differs from the game (claude-look): Only one wiki still of a single Savage Crab was compared; no real footage of a mixed crab pack was found (reference F7), so the pack's make-up is not compared with the real game.
 - [ ] differs from the game (claude-look): The rare crab's name plate and rarity colour are not visible in the shot (the hovered one is the normal large crab).
+
+## 137-gravel-eater-sprites (2026-12-11)
+- [ ] fix (claude-code): Emerge frames 0-2 still hold 0-5 stray opaque pixels per facing (leg tips at the ground line); a small alpha threshold in make_sprites.py's cut would make the hidden state exactly empty for the next slice.
+- [ ] fix (claude-code): The emerge sheet is untrimmed (172x156 against about 110x104 for the others); the next slice can trim it with a margin if memory matters (8 x 11 frames).
+- [ ] fix (claude-code): Spec137GravelEaterSprites.java is a 723-line file. Fine for test code, but later slices should extend it rather than copy it.
+- [ ] differs from the game (claude-code): No lighting or specular, so the shell is flatter and darker than in the game (render/texture brightness 0.76).
+- [ ] differs from the game (claude-code): No sand burst, dust or waves when it rises (out of scope in the spec).
+- [ ] differs from the game (claude-code): The ground cut is made by a second mask pass (flat black plane, white model) multiplied into the alpha, not Blender's holdout shader: the workbench renderer ignored the holdout. The result is the same (what is under the ground is transparent). The spec's wording says 'holdout shader', so this is a deviation in method only.
+- [ ] differs from the game (claude-code): Emerge frames 3-4 show a few detached fragments above the ground line (leg tips and plates breaking the plane), which is plausible for the clip without particles.
+- [ ] differs from the game (claude-code): No real-game reference footage exists for the look or the speed of the rise (spec 'no reference found').
+- [ ] fix (claude-data): Emerge frames 3-4 show a few detached specks of leg tips above the ground line (picture row 3); a cosmetic artefact of the mask pass, not worth failing.
+- [ ] differs from the game (claude-data): No sand burst, dust or waves on emerge (out of scope, allowed).
+- [ ] differs from the game (claude-data): Emerge sheet is untrimmed (172 x 156) so no opaque pixel touches the frame edge.
+- [ ] differs from the game (claude-data): Death sheet keeps the first 2400 ms of a 15866 ms clip, as the Strand spitter's does.
+- [ ] differs from the game (claude-data): No real footage was found to compare the look or the rise speed; the look comes from the game's own mesh and texture.
+- [ ] fix (claude-look): Emerge frames 3 and 4 show a few detached leg-tip and body fragments floating near the ground line (row 3 of gravel_eater_facings.png); the jump from about 4 opaque px (frame 2) to about 530 px (frame 3) makes the rise pop in. A finer step or earlier frames of the clip would smooth it.
+- [ ] differs from the game (claude-look): No sand burst, dust or waves on emerge (out of scope); the body simply comes up through the ground line.
+- [ ] differs from the game (claude-look): The build's render is flatter and darker than the wiki picture (no lighting or normal maps; allowed).
+- [ ] differs from the game (claude-look): A few stray fragments appear in the early emerge frames, and the rise pops in between frames 2 and 3.
+- [ ] differs from the game (claude-look): No real gameplay footage was compared (reference found none); only the wiki still was.
