@@ -330,3 +330,22 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The Coconut Crab's claws are small and not very visible at 80 px per metre in the zone. The wiki picture shows pale claws.
 - [ ] differs from the game (claude-look): The Spider Crab's dead frame is faint in the zone's dark tint, thin legs only.
 - [ ] differs from the game (claude-look): The real size on screen is unverified against the game's camera (TODO R1).
+
+## 131-coast-drowned (2026-12-11)
+- [ ] fix (claude-code): Add a unit test or scenario check pinning a few of the 1_1_1 pack kinds, sizes and centres for a fixed seed as literals, so AC8 stays protected after later AreaInstance changes.
+- [ ] fix (claude-code): resources/test/table_snapshot.txt: the scenario still reports a mismatch at line 7983 (gem;ARCANE_SURGE). This was already the case before this change, so regenerate the snapshot when export_table_snapshot.py can run.
+- [ ] differs from the game (claude-code): A Coast instance holds Drowned packs only (no crabs, Gravel Eaters or cannibals), as the spec allows.
+- [ ] differs from the game (claude-code): The pack weights 100/50 for 1_1_2 and 1_1_2a are stored in AreaPacks but unused, because there is no second pack kind there (reference F5, unverified).
+- [ ] differs from the game (claude-code): Evasion stays 67 for both kinds (spec).
+- [ ] differs from the game (claude-code): BaseDamageIgnoresAttackSpeed is not modelled (spec, reference F4).
+- [ ] fix (claude-data): tools/export_table_snapshot.py could not be run; the 13 hand-written monster_kind lines were checked only through the Java table_snapshot_export (identical for monster_kind). Run the Python script once when allowed.
+- [ ] differs from the game (claude-data): The Coast and Tidal Island packs stand on the Twilight Strand map (the Coast has no map yet).
+- [ ] differs from the game (claude-data): The 1_1_2a Drowned weight of 50 comes from unknown_2 [100, 50], which is unverified. It is unused, since no other pack is generated.
+- [ ] differs from the game (claude-data): The Coast's Drowned has the same evasion 67 as the Strand's (out of scope in the spec).
+- [ ] differs from the game (claude-data): The three Coast varieties are merged into one kind, and the Strand Wake variants are not modelled.
+- [ ] differs from the game (claude-data): The hand-written snapshot lines were checked by the Java export only; the committed snapshot differs from the export at line 7983 (gem;ARCANE_SURGE), older than this change.
+- [ ] fix (claude-look): Optional: draw a hover highlight on the hovered monster, so a screenshot shows which monster the plate belongs to without the notes.
+- [ ] differs from the game (claude-look): The Coast Drowned shares the Strand's Drowned sprite (Zombie.ao); the spec allows it, and the real game uses the same Zombie.ao.
+- [ ] differs from the game (claude-look): The kind key 'Drowned of the Coast' is the project's own name and shows only in notes.
+- [ ] differs from the game (claude-look): The plate's frame and the HUD text overlays (the 'Click: move / attack' help text, 'Life: 66/66') are the project's own, as before this change.
+- [ ] differs from the game (claude-look): A Coast pack's Drowned stand on the Strand's map in the scenarios, since the Coast has no map yet (the spec allows it).

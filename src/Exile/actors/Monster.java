@@ -34,9 +34,13 @@ import java.util.Random;
 // modifiers and the bonuses of their rarity.
 public class Monster extends Creature implements Damageable {
     // By default a Drowned zombie of the Twilight Strand: its life, damage, attack time and
-    // experience come from the game's tables for its level (MonsterStats). Other kinds
-    // (Hillock) change them in their constructor.
-    private static final String KIND = "Drowned";
+    // experience come from the game's tables for its level (MonsterStats). A Drowned of another
+    // kind line (the Drowned of the Coast) is made with its key; other monsters (Hillock) change
+    // them in their constructor.
+    public static final String KIND = "Drowned";
+    // The Drowned of The Coast and The Tidal Island (MonsterVarieties r1207 ZombieDrowned1): the
+    // Strand's model, twice its damage.
+    public static final String COAST_KIND = "Drowned of the Coast";
     // Level of the Twilight Strand, for monsters a capture scenario places there.
     private static final int STRAND_LEVEL = 1;
     private final int level;
@@ -61,6 +65,8 @@ public class Monster extends Creature implements Damageable {
     // Accuracy and armour from the tables (MonsterStats; a level 1 Drowned: 14 and 0).
     private double accuracy;
     private double armour;
+    // Its kind line (MonsterStats): its numbers, and those its rarity's bonuses apply to.
+    private MonsterStats.Kind kind;
     // The stun threshold reduction (percent) of the hit being taken (0 between hits).
     private double hitStunThresholdReduction;
     // True for a monster that never drops a random item (the Hungry Corpse); what the others
@@ -165,18 +171,28 @@ public class Monster extends Creature implements Damageable {
         this(feetX, feetY, seed, STRAND_LEVEL);
     }
 
-    // A Drowned of an area of this level.
+    // A Drowned of the Twilight Strand of an area of this level.
     public Monster(double feetX, double feetY, long seed, int level) {
-        this(feetX, feetY, seed, level, ZOMBIE_SHEETS);
+        this(feetX, feetY, seed, level, KIND);
     }
 
-    // sheets: one sprite sheet per Creature.State.
+    // A Drowned of a kind line of monster_stats.txt (KIND, COAST_KIND) of an area of this level:
+    // the same sprite sheets, that kind's numbers.
+    public Monster(double feetX, double feetY, long seed, int level, String kind) {
+        this(feetX, feetY, seed, level, ZOMBIE_SHEETS, kind);
+    }
+
+    // sheets: one sprite sheet per Creature.State. The subclass sets its own numbers (useStats).
     protected Monster(double feetX, double feetY, long seed, int level, String[] sheets) {
+        this(feetX, feetY, seed, level, sheets, KIND);
+    }
+
+    private Monster(double feetX, double feetY, long seed, int level, String[] sheets, String kind) {
         super(feetX, feetY, sheets);
         this.level = level;
         spawnX = feetX;
         spawnY = feetY;
-        useStats(MonsterStats.of(KIND, level, Rarity.NORMAL));
+        useStats(MonsterStats.of(kind, level, Rarity.NORMAL));
         random = new Random(seed);
         // Spread the route searches of different monsters over different updates.
         repath.start(random.nextInt(REPATH_UPDATES));
@@ -185,6 +201,7 @@ public class Monster extends Creature implements Damageable {
     // Takes its life, hit range, attack time and experience from the tables (another kind,
     // or a unique monster, calls this again in its constructor).
     protected void useStats(MonsterStats stats) {
+        kind = stats.kind();
         baseLife = stats.baseLife();
         lifeBeforeRarity = baseLife;
         maximumLife = stats.maximumLife();
@@ -839,7 +856,7 @@ public class Monster extends Creature implements Damageable {
         this.rareName = rareName;
         modifiers.clear();
         modifiers.addAll(mods);
-        MonsterStats stats = MonsterStats.of(getTypeName(), level, rarity);
+        MonsterStats stats = MonsterStats.of(kind.name(), level, rarity);
         double increasedLife = 0;
         double increasedEvasion = 0;
         double shieldShare = 0;
@@ -957,7 +974,13 @@ public class Monster extends Creature implements Damageable {
 
     // The kind of monster (MonsterVarieties.Name), shown under a rare's own name.
     public String getTypeName() {
-        return "Drowned";
+        return kind.shownName();
+    }
+
+    // Its kind line of monster_stats.txt (key, variety, numbers): which Drowned it is, as the
+    // shown name doesn't tell the Strand's from the Coast's.
+    public MonsterStats.Kind getKind() {
+        return kind;
     }
 
     public Rarity getRarity() {

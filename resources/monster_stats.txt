@@ -19,11 +19,18 @@ level	13	14.74	107	297	339	26	174
 #
 # kind <Name> <MonsterVarieties Id> <LifeMultiplier> <DamageMultiplier> <ExperienceMultiplier>
 #      <AttackSpeed (ms per attack)> <MovementSpeed> <MaximumAttackDistance>
-#      <its MonsterTypes Id> <DamageSpread> <Accuracy> <Armour> <Evasion>
+#      <its MonsterTypes Id> <DamageSpread> <Accuracy> <Armour> <Evasion> [<MonsterVarieties Name>]
+#   The last field only when the game's Name is not the key (two kinds the game calls the same).
 #   Drowned: MonsterVarieties row 1219 (Metadata/Monsters/ZombieDismember/ZombieDrownedStrand1),
 #            its type ZombieStrand: MonsterTypes row 97.
 #   MovementSpeed and MaximumAttackDistance are kept here but not used yet (their unit is unknown).
 kind	Drowned	ZombieDrownedStrand1	108	90	90	2400	8	8	ZombieStrand	30	100	0	0
+#   Drowned of the Coast (the game calls it "Drowned" too; the key is ours): MonsterVarieties
+#            row 1207 (Metadata/Monsters/ZombieDismember/ZombieDrowned1); rows 1209 ZombieDrowned2
+#            and 1211 ZombieDrowned3 have the same numbers and model (pack weights 33 each:
+#            MonsterPackEntries rows 4996-4998). Its type Zombie: MonsterTypes row 91. The same
+#            model as the Strand's Drowned (Zombie.ao), twice its DamageMultiplier.
+kind	Drowned of the Coast	ZombieDrowned1	108	180	90	2400	8	8	Zombie	30	100	0	0	Drowned
 #   Hillock: MonsterVarieties row 1193 (Metadata/Monsters/ZombieBoss/ZombieBossHillockNormal),
 #            its type ZombieBossNormal: MonsterTypes row 498. A unique monster: the unique
 #            line's bonuses are added to these (MonsterStats.unique).

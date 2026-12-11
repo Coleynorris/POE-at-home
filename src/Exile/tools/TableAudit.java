@@ -371,7 +371,7 @@ public final class TableAudit {
             return null;
         }
         return switch (field) {
-            case "Name" -> kind.name();
+            case "Name" -> kind.shownName();
             case "Variety" -> kind.variety();
             case "LifeMultiplier" -> kind.lifePercent();
             case "DamageMultiplier" -> kind.damagePercent();

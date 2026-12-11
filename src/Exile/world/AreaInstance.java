@@ -26,10 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
 // The InstanceCache keeps instances for a while, so coming back to an area finds it
 // as it was left.
 public class AreaInstance {
-    // 22 packs of 1-3 (plus the rares) make about the 45 monsters the strand had before.
+    // 22 packs of 1-3 (plus the rares) make about the 45 monsters the strand had before. What
+    // the packs are made of, by area, is in AreaPacks.
     private static final int PACK_COUNT = 22;
-    private static final int PACK_MIN = 1;
-    private static final int PACK_MAX = 3;
     // Shares of magic and rare-led packs: not in the game's tables (see spawnMonsters).
     private static final double MAGIC_PACK_SHARE = 0.17;
     private static final double RARE_PACK_SHARE = 0.08;
@@ -42,13 +41,6 @@ public class AreaInstance {
     private static final double SAFE_DISTANCE = 900;
     private static final double MONSTER_RADIUS = 20;
     private static final double BOSS_CLEARING = 700;
-    // Which monsters make up each pack, by weight: MonsterPacks Act1-ZombieDrownedStrand (row 0)
-    // and Act1-SandspitterStrand (row 1), both 1 to 3 monsters, weights 100 and 50 (the column
-    // unknown_2, read as the spawn weight: unverified). So about one pack in three is spitters.
-    private static final int DROWNED_PACK_WEIGHT = 100;
-    private static final int SPITTER_PACK_WEIGHT = 50;
-    // Both rows are for The Twilight Strand only (WorldAreasKeys 1_1_1); other areas keep their Drowned.
-    private static final String SPITTER_AREA = "1_1_1";
 
     private final AreaDefinition area;
     private final ZoneMap map;
@@ -134,9 +126,9 @@ public class AreaInstance {
         return boss;
     }
 
-    // The monsters come in packs of 1 to 3 placed close together (MonsterPacks
-    // Act1-ZombieDrownedStrand and Act1-SandspitterStrand: MinCount 1, MaxCount 3), each pack
-    // Drowned or Sand Spitters by the packs' weights. Which packs are magic or led by a
+    // The monsters come in packs placed close together, of the area's sizes and kinds (AreaPacks:
+    // the Strand's Drowned or Sand Spitters 1 to 3, by the packs' weights; the Coast's Drowned
+    // 3 to 4). Which packs are magic or led by a
     // rare isn't in the game's tables: about 17% are all magic and 8% are led by one rare
     // (that rare comes on top of the pack's normal monsters); the rest are normal. The
     // kinds are dealt from a shuffled list in those shares, so every instance has some of each.
@@ -155,6 +147,7 @@ public class AreaInstance {
                     : MonsterPack.Kind.NORMAL);
         }
         java.util.Collections.shuffle(kinds, random);
+        AreaPacks areaPacks = AreaPacks.of(area.getId());
         int attempts = 0;
         while (!kinds.isEmpty() && attempts < PACK_COUNT * 200) {
             attempts++;
@@ -165,18 +158,20 @@ public class AreaInstance {
                     || !ground.canStandAt(x, y, MONSTER_RADIUS) || isNearBoss(x, y) || isNearPack(x, y)) {
                 continue;
             }
-            boolean spitters = area.getId().equals(SPITTER_AREA)
-                    && random.nextInt(DROWNED_PACK_WEIGHT + SPITTER_PACK_WEIGHT) < SPITTER_PACK_WEIGHT;
-            packs.add(spawnPack(kinds.remove(kinds.size() - 1), spitters, x, y, ground, random));
+            // No roll at all in an area without spitters, so the Strand's draws stay in the same order.
+            boolean spitters = areaPacks.hasSpitters()
+                    && random.nextInt(areaPacks.drownedWeight() + areaPacks.spitterWeight()) < areaPacks.spitterWeight();
+            packs.add(spawnPack(kinds.remove(kinds.size() - 1), areaPacks, spitters, x, y, ground, random));
         }
     }
 
     // One pack around (x, y): its rare (if any) in the middle, the others around it. A pack is
-    // all of one kind of monster: Drowned, or Sand Spitters (spitters true).
-    private MonsterPack spawnPack(MonsterPack.Kind kind, boolean spitters, double x, double y, Ground ground,
-                                  Random random) {
+    // all of one kind of monster: the area's Drowned, or Sand Spitters (spitters true).
+    private MonsterPack spawnPack(MonsterPack.Kind kind, AreaPacks areaPacks, boolean spitters, double x, double y,
+                                  Ground ground, Random random) {
         Facing[] facings = Facing.values();
-        int size = PACK_MIN + random.nextInt(PACK_MAX - PACK_MIN + 1) + (kind == MonsterPack.Kind.RARE_LED ? 1 : 0);
+        int size = areaPacks.min() + random.nextInt(areaPacks.max() - areaPacks.min() + 1)
+                + (kind == MonsterPack.Kind.RARE_LED ? 1 : 0);
         List<Monster> members = new ArrayList<>();
         for (int i = 0; i < size; i++) {
             double[] spot = i == 0 ? new double[]{x, y} : freeSpotNear(x, y, members, ground, random);
@@ -185,7 +180,7 @@ public class AreaInstance {
             }
             // Its life, damage, attack time and experience are those of the area's level.
             Monster monster = spitters ? new SandSpitter(spot[0], spot[1], random.nextLong(), area.getLevel())
-                    : new Monster(spot[0], spot[1], random.nextLong(), area.getLevel());
+                    : new Monster(spot[0], spot[1], random.nextLong(), area.getLevel(), areaPacks.drownedKind());
             Rarity rarity = kind == MonsterPack.Kind.MAGIC ? Rarity.MAGIC
                     : kind == MonsterPack.Kind.RARE_LED && i == 0 ? Rarity.RARE : Rarity.NORMAL;
             MonsterModifiers.give(monster, rarity, random);
@@ -194,7 +189,7 @@ public class AreaInstance {
             members.add(monster);
             addMonsterNow(monster);
         }
-        return new MonsterPack(kind, x, y, List.copyOf(members));
+        return new MonsterPack(kind, x, y, List.copyOf(members), size);
     }
 
     // A spot close to a pack's centre where a monster can stand, not on top of the others.

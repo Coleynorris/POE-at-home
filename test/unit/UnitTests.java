@@ -53,6 +53,7 @@ public final class UnitTests {
         run("MeleeEffectTiming", UnitTests::meleeEffectTiming);
         run("ShieldChargeDome", UnitTests::shieldChargeDome);
         run("HalfLight", UnitTests::halfLight);
+        run("CoastDrowned", UnitTests::coastDrowned);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -105,6 +106,63 @@ public final class UnitTests {
         // 21 steps: the middle falls between two updates, so the top drawn is sin(10/21 pi) of the arc.
         check("a jump peaks at LEAP_ARC", Math.abs(highest - Exile.combat.GemType.LEAP_ARC
                 * Math.sin(Math.PI * 10 / 21.0)) < 1e-6);
+    }
+
+    // ---- CoastDrowned: the Drowned of The Coast (spec 131) ----
+    // T:monstervarieties r1207 ZombieDrowned1 (life 108 %, damage 180 %, experience 90 %, 2400 ms), type Zombie
+    // (r91: spread 30, accuracy 100, armour 0) on T:defaultmonsterstats level 2 (damage 5.56, life 26,
+    // experience 20, accuracy 15); rarity bonuses from monster_mods.txt. Packs: T:monsterpacks r3 (3-4) and r0 (1-3).
+    private static void coastDrowned() {
+        String coast = Exile.actors.Monster.COAST_KIND;
+        Exile.actors.MonsterStats.Kind kind = Exile.actors.MonsterStats.of(coast, 2, Rarity.NORMAL).kind();
+        equal("variety", "ZombieDrowned1", kind.variety());
+        equal("shown name", "Drowned", kind.shownName());
+        equal("type", "Zombie", kind.type());
+        near("damage percent", 180, kind.damagePercent());
+        equal("Strand Drowned unchanged: variety", "ZombieDrownedStrand1",
+                Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).kind().variety());
+        double[] lives = {28, 70, 138};
+        double[] experience = {18, 63, 153};
+        double[] millis = {2400, 2000, 1804.5};
+        int[] updates = {144, 120, 108};
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        for (int i = 0; i < rarities.length; i++) {
+            Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(coast, 2, rarities[i]);
+            String r = rarities[i].name();
+            near(r + " life", lives[i], stats.maximumLife());
+            near(r + " experience", experience[i], stats.experience());
+            check(r + " attack ms " + stats.attackTimeMillis(), Math.abs(stats.attackTimeMillis() - millis[i]) <= 1);
+            equal(r + " attack updates", updates[i], stats.attackTimeUpdates());
+            near(r + " accuracy", 15, stats.accuracy());
+            near(r + " armour", 0, stats.armour());
+        }
+        Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(coast, 2, Rarity.NORMAL);
+        near("base hit 5.56 x 1.80", 10.008, normal.baseHit());
+        check("range 7.01-13.01", Math.abs(normal.minHit() - 7.0056) < 1e-9 && Math.abs(normal.maxHit() - 13.0104) < 1e-9);
+        double strand = Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).baseHit();
+        near("twice the Strand's hit", 2, normal.baseHit() / strand);
+        near("level 3 life 31 x 1.08", 33, Exile.actors.MonsterStats.of(coast, 3, Rarity.NORMAL).maximumLife());
+        // A Coast Drowned made with its kind: its numbers and every rolled hit inside 7.0-13.0.
+        Exile.actors.Monster drowned = new Exile.actors.Monster(0, 0, 7, 2, coast);
+        equal("monster's kind", coast, drowned.getKind().name());
+        equal("monster's name", "Drowned", drowned.getName());
+        near("monster's life", 28, drowned.getMaximumLife());
+        for (int i = 0; i < 200; i++) {
+            double hit = drowned.rollHit().physical();
+            check("rolled hit " + hit + " in 7.0-13.0", hit >= 7.0 && hit <= 13.0);
+        }
+        equal("old constructor makes the Strand's", Exile.actors.Monster.KIND,
+                new Exile.actors.Monster(0, 0, 7, 2).getKind().name());
+        // The packs by area.
+        Exile.world.AreaPacks strandPacks = Exile.world.AreaPacks.of("1_1_1");
+        check("Strand: Drowned 1-3, spitters 100/50", strandPacks.drownedKind().equals(Exile.actors.Monster.KIND)
+                && strandPacks.min() == 1 && strandPacks.max() == 3 && strandPacks.drownedWeight() == 100
+                && strandPacks.spitterWeight() == 50);
+        for (String area : new String[]{"1_1_2", "1_1_2a"}) {
+            Exile.world.AreaPacks packs = Exile.world.AreaPacks.of(area);
+            check(area + ": Coast Drowned 3-4, no spitters", packs.drownedKind().equals(coast) && packs.min() == 3
+                    && packs.max() == 4 && !packs.hasSpitters());
+        }
     }
 
     // ---- HalfLight: added light laid at half resolution (Canvas.beginHalfLight, spec 127 AC8) ----

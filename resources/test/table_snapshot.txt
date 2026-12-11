@@ -93,6 +93,19 @@ monster_kind;Drowned;Accuracy;100;monstertypes;r97
 monster_kind;Drowned;Armour;0;monstertypes;r97
 monster_kind;Drowned;Evasion;0;monstertypes;r97
 monster_kind;Drowned;TagsKeys;flesh_armour,is_unarmed,medium_height,melee,physical_affinity,red_blood,undead,very_slow_movement,zombie;monstervarieties;r1219
+monster_kind;Drowned of the Coast;Name;Drowned;monstervarieties;r1207
+monster_kind;Drowned of the Coast;Variety;ZombieDrowned1;monstervarieties;r1207
+monster_kind;Drowned of the Coast;LifeMultiplier;108;monstervarieties;r1207
+monster_kind;Drowned of the Coast;DamageMultiplier;180;monstervarieties;r1207
+monster_kind;Drowned of the Coast;ExperienceMultiplier;90;monstervarieties;r1207
+monster_kind;Drowned of the Coast;AttackSpeed;2400;monstervarieties;r1207
+monster_kind;Drowned of the Coast;MovementSpeed;8;monstervarieties;r1207
+monster_kind;Drowned of the Coast;MaximumAttackDistance;8;monstervarieties;r1207
+monster_kind;Drowned of the Coast;MonsterTypesKey;Zombie;monstervarieties;r1207
+monster_kind;Drowned of the Coast;DamageSpread;30;monstertypes;r91
+monster_kind;Drowned of the Coast;Accuracy;100;monstertypes;r91
+monster_kind;Drowned of the Coast;Armour;0;monstertypes;r91
+monster_kind;Drowned of the Coast;Evasion;0;monstertypes;r91
 monster_kind;Hillock;Name;Hillock;monstervarieties;r1193
 monster_kind;Hillock;Variety;ZombieBossHillockNormal;monstervarieties;r1193
 monster_kind;Hillock;LifeMultiplier;180;monstervarieties;r1193

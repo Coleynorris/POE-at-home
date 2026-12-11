@@ -124,3 +124,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC6 says the dead Spider Crab's opaque pixel count is 'logged' from the shot, but a sheet-frame count satisfies it; the spec could say which of the two is meant.
 - claude-look: AC5's 'facing the player' is met by LEFT-facing sheets, while the player faces RIGHT. This is fine, but the spec could say which facing is meant.
 - claude-look: The reference F9 says no real picture was usable. Wiki pictures File:Coconut_Crab.jpg and File:Spider_Crab.jpg exist and can serve as the reference.
+
+## 131-coast-drowned (2026-12-11)
+- claude-code: AC8 depends on a base-commit run, which a read-only reviewer cannot make. The implementer's saved base notes made it checkable this time; the loop should keep a stored base notes.txt for monster_packs.
+- claude-look: AC5 asks that the plate be shown for 'the mouse on' the Coast Drowned but sets no criterion that makes the hovered monster visible in the picture; the hover bar over the upper zombie does it here.
+- claude-look: The spec says that no real picture is to be compared. The reviewer charter still caps fidelity at 6 without one; I found one wiki picture (File:Drowned.jpg) and judged the look from it.

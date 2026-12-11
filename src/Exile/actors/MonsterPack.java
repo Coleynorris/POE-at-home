@@ -4,8 +4,9 @@ import java.util.List;
 
 // A group of monsters placed close together when an area instance is made. As in PoE 1,
 // most packs are plain normal monsters, some are all magic, and some are normal monsters
-// led by one rare.
-public record MonsterPack(Kind kind, double centreX, double centreY, List<Monster> members) {
+// led by one rare. plannedSize: the size rolled for it; members may be fewer when there was no
+// room to stand around its centre.
+public record MonsterPack(Kind kind, double centreX, double centreY, List<Monster> members, int plannedSize) {
 
     public enum Kind { NORMAL, MAGIC, RARE_LED }
 

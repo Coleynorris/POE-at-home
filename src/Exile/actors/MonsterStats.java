@@ -20,10 +20,13 @@ public final class MonsterStats {
                         double evasion, double accuracy, double armour) {
     }
 
-    // One kind of monster (MonsterVarieties and its MonsterTypes row).
+    // One kind of monster (MonsterVarieties and its MonsterTypes row). name: the key of its line;
+    // shownName: its MonsterVarieties Name (the key, unless the line gives another, as the Drowned
+    // of the Coast, whom the game calls "Drowned" as the Strand's).
     public record Kind(String name, String variety, double lifePercent, double damagePercent,
                        double experiencePercent, int attackTime, double movementSpeed, double attackDistance,
-                       String type, double damageSpread, double accuracy, double armour, double evasion) {
+                       String type, double damageSpread, double accuracy, double armour, double evasion,
+                       String shownName) {
     }
 
     // The bonuses of a unique monster (Hillock): more life and damage (final) and experience.
@@ -240,7 +243,7 @@ public final class MonsterStats {
                         Double.parseDouble(parts[4]), Double.parseDouble(parts[5]), Integer.parseInt(parts[6]),
                         Double.parseDouble(parts[7]), Double.parseDouble(parts[8]), parts[9],
                         Double.parseDouble(parts[10]), Double.parseDouble(parts[11]), Double.parseDouble(parts[12]),
-                        Double.parseDouble(parts[13])));
+                        Double.parseDouble(parts[13]), parts.length > 14 ? parts[14] : parts[1]));
                 case "unique" -> uniqueBonus = new UniqueBonus(Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
                         Double.parseDouble(parts[3]));
                 default -> throw new IllegalArgumentException("Unknown line in " + FILE + ": " + line);
