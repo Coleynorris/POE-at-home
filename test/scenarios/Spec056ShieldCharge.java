@@ -87,6 +87,41 @@ public final class Spec056ShieldCharge {
             }
             player.refreshSkills();
         }
+
+        // A spot of open sand where a charge of `length` px, a monster in its path and its push fit, the charge
+        // nearly level on screen (spec 091's search): the player is moved there and the charge's turn (radians)
+        // returned; NaN when no spot was found (the player left at the last open start tried).
+        protected double placeForCharge(double length) {
+            java.util.List<double[]> offsets = new java.util.ArrayList<>();
+            for (double along = -40; along <= length + 160; along += 30) {
+                for (double side : new double[]{-160, -80, 0, 80, 160}) {
+                    offsets.add(new double[]{along, side});
+                }
+            }
+            double[][] starts = {{0, 0}, {260, 120}, {-300, 200}, {300, -200}, {0, 400}, {-500, -150}, {500, 300},
+                    {-700, 300}, {700, -100}, {0, -400}, {900, 200}, {-900, 0}};
+            double[] turns = {0, Math.PI, Math.PI / 18, -Math.PI / 18, Math.PI - Math.PI / 18, Math.PI + Math.PI / 18,
+                    Math.PI / 9, -Math.PI / 9};
+            double startX = player.getFeetX();
+            double startY = player.getFeetY();
+            for (double[] start : starts) {
+                if (!zone.isOpenGround(startX + start[0], startY + start[1])) {
+                    continue;
+                }
+                player.respawn(startX + start[0], startY + start[1]);
+                for (double candidate : turns) {
+                    boolean open = true;
+                    for (double[] offset : offsets) {
+                        double[] at = turned(offset, candidate);
+                        open &= zone.isOpenGround(at[0], at[1]);
+                    }
+                    if (open) {
+                        return candidate;
+                    }
+                }
+            }
+            return Double.NaN;
+        }
     }
 
     // AC1, AC2, AC5, AC8 on players made for the numbers and through the reward window, then the

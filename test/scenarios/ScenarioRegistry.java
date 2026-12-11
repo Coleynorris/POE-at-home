@@ -139,6 +139,7 @@ public final class ScenarioRegistry {
         Spec123PassiveTreeScreenVsRealGame.register(this);
         Spec124MeleeSkillEffectsVsRealGame.register(this);
         Spec125MapIcons.register(this);
+        Spec127ShieldChargeEffectVsRealGame.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

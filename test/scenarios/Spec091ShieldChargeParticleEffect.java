@@ -163,40 +163,11 @@ public final class Spec091ShieldChargeParticleEffect {
 
         // A spot of open sand where the charge, the Drowned and its push fit, the charge nearly level on screen.
         private void placeForTheRun() {
-            java.util.List<double[]> offsets = new java.util.ArrayList<>();
-            for (double along = -40; along <= CHARGE + 160; along += 30) {
-                for (double side : new double[]{-160, -80, 0, 80, 160}) {
-                    offsets.add(new double[]{along, side});
-                }
-            }
-            double[][] starts = {{0, 0}, {260, 120}, {-300, 200}, {300, -200}, {0, 400}, {-500, -150}, {500, 300},
-                    {-700, 300}, {700, -100}, {0, -400}, {900, 200}, {-900, 0}};
-            double[] turns = {0, Math.PI, Math.PI / 18, -Math.PI / 18, Math.PI - Math.PI / 18, Math.PI + Math.PI / 18,
-                    Math.PI / 9, -Math.PI / 9};
-            double startX = player.getFeetX();
-            double startY = player.getFeetY();
-            boolean found = false;
-            search:
-            for (double[] start : starts) {
-                if (!zone.isOpenGround(startX + start[0], startY + start[1])) {
-                    continue;
-                }
-                player.respawn(startX + start[0], startY + start[1]);
-                for (double candidate : turns) {
-                    boolean open = true;
-                    for (double[] offset : offsets) {
-                        double[] at = turned(offset, candidate);
-                        open &= zone.isOpenGround(at[0], at[1]);
-                    }
-                    if (open) {
-                        turn = candidate;
-                        found = true;
-                        break search;
-                    }
-                }
-            }
-            if (!found) {
+            double found = placeForCharge(CHARGE);
+            if (Double.isNaN(found)) {
                 note("setup: no open spot found for the whole set-up  <-- WRONG");
+            } else {
+                turn = found;
             }
             standX = player.getFeetX();
             standY = player.getFeetY();

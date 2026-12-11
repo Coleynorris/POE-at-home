@@ -10,6 +10,16 @@ public class Canvas {
     // drawBlended's pictures kept between beginBlended and endBlended (nested: the depth).
     private final java.util.List<ParticleRaster.Job> blended = new java.util.ArrayList<>();
     private int blendedDepth;
+    // drawBlended's added pictures kept between beginHalfLight and endHalfLight, laid on the half layer.
+    private final java.util.List<ParticleRaster.Job> halfJobs = new java.util.ArrayList<>();
+    private int halfDepth;
+    // The half layer's pixels the kept pictures touch (half layer pixels), null when none.
+    private Rectangle halfUsed;
+    // The half layer: half the screen's width and height, opaque black where nothing is laid. One for the game (a
+    // canvas is made every frame; drawing happens on the game's one thread), made at the first use.
+    private static BufferedImage halfLayer;
+    private static int[] halfPixels;
+    private static final ParticleBlend HALF_ADD = new ParticleBlend(ParticleBlend.Mode.ADD, 1, 1);
 
     public Canvas(Graphics2D graphics) {
         this(graphics, (ScreenDarkener) null);
@@ -279,6 +289,10 @@ public class Canvas {
         java.awt.geom.AffineTransform full = graphics.getTransform();
         full.concatenate(transform);
         int[] screenPixels = ((java.awt.image.DataBufferInt) screen.getRaster().getDataBuffer()).getData();
+        if (halfDepth > 0 && blend.getMode() == ParticleBlend.Mode.ADD && keepHalf(screen, clip, image, pixels, source,
+                full, blend)) {
+            return;
+        }
         if (blendedDepth == 0) {
             ParticleRaster.draw(screenPixels, screen.getWidth(), clip, image, pixels, source, full, blend);
             return;
@@ -302,6 +316,71 @@ public class Canvas {
         if (blendedDepth == 0) {
             flushBlended();
         }
+    }
+
+    // Between these two, drawBlended's added pictures (ParticleBlend ADD) are laid at half the screen's resolution on
+    // a layer of their own, which endHalfLight then adds to the screen, smoothed: a quarter of the pixels to blend,
+    // for large soft lights. Added light sums the same in any order and is clipped at white either way, so the
+    // result is the full-size drawing's, smoothed. Measured in qa_skill_charge_frame_time (spec 127): Shield Charge's
+    // domes cover about 2.7 million screen pixels an update. Other blends, and a canvas off the game's screen, draw
+    // as usual.
+    public void beginHalfLight() {
+        halfDepth++;
+    }
+
+    public void endHalfLight() {
+        halfDepth = Math.max(0, halfDepth - 1);
+        if (halfDepth > 0 || halfUsed == null) {
+            return;
+        }
+        // What the batch holds was drawn before: it goes first, to keep the order.
+        flushBlended();
+        ParticleRaster.drawAll(halfJobs);
+        halfJobs.clear();
+        BufferedImage screen = darkener == null || !darkener.canDarken() ? null : darkener.image();
+        Rectangle used = halfUsed;
+        halfUsed = null;
+        if (screen != null) {
+            int[] screenPixels = ((java.awt.image.DataBufferInt) screen.getRaster().getDataBuffer()).getData();
+            java.awt.geom.AffineTransform up = new java.awt.geom.AffineTransform(2, 0, 0, 2, 2.0 * used.x,
+                    2.0 * used.y);
+            ParticleRaster.Job job = ParticleRaster.prepare(screenPixels, screen.getWidth(), new Rectangle(0, 0,
+                    screen.getWidth(), screen.getHeight()), halfLayer, halfPixels, used, up, HALF_ADD);
+            if (job != null) {
+                ParticleRaster.drawAll(java.util.List.of(job.blackIsEmpty()));
+            }
+        }
+        int w = halfLayer.getWidth();
+        for (int y = used.y; y < used.y + used.height; y++) {
+            java.util.Arrays.fill(halfPixels, y * w + used.x, y * w + used.x + used.width, 0xFF000000);
+        }
+    }
+
+    // Keeps a picture for the half layer (see beginHalfLight): false when the layer cannot be used.
+    private boolean keepHalf(BufferedImage screen, Rectangle clip, BufferedImage image, int[] pixels, Rectangle source,
+                             java.awt.geom.AffineTransform full, ParticleBlend blend) {
+        int w = (screen.getWidth() + 1) / 2;
+        int h = (screen.getHeight() + 1) / 2;
+        if (halfLayer == null || halfLayer.getWidth() != w || halfLayer.getHeight() != h) {
+            halfLayer = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
+            halfPixels = ((java.awt.image.DataBufferInt) halfLayer.getRaster().getDataBuffer()).getData();
+            java.util.Arrays.fill(halfPixels, 0xFF000000);
+        }
+        java.awt.geom.AffineTransform half = java.awt.geom.AffineTransform.getScaleInstance(0.5, 0.5);
+        half.concatenate(full);
+        Rectangle halfClip = new Rectangle(clip.x / 2, clip.y / 2, (clip.x + clip.width + 1) / 2 - clip.x / 2,
+                (clip.y + clip.height + 1) / 2 - clip.y / 2).intersection(new Rectangle(0, 0, w, h));
+        ParticleRaster.Job job = ParticleRaster.prepare(halfPixels, w, halfClip, image, pixels, source, half, blend);
+        if (job == null) {
+            return true;
+        }
+        halfJobs.add(job);
+        // One pixel more on each side: the smoothing up to the screen reads the neighbours (black, untouched).
+        Rectangle touched = job.bounds();
+        touched.grow(1, 1);
+        touched = touched.intersection(new Rectangle(0, 0, w, h));
+        halfUsed = halfUsed == null ? touched : halfUsed.union(touched);
+        return true;
     }
 
     private void flushBlended() {

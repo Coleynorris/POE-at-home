@@ -31,6 +31,19 @@ public abstract class ParticleArt {
         warmUpMillis = (System.nanoTime() - start) / 1e6;
     }
 
+    // A picture kept beside a skill's particle file (`folder` + `name`), or null when it is not there (a mesh
+    // painter's own texture).
+    protected static java.awt.image.BufferedImage picture(String folder, String name) {
+        if (name == null || name.equals("-")) {
+            return null;
+        }
+        try {
+            return Engine.ImageLoader.load(folder + name);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     // Test hooks: the file, what could not be loaded, the warm-up time.
     public ParticleFile getFile() {
         return file;

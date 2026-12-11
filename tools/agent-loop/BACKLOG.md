@@ -271,3 +271,34 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Leap Slam: the red streaks behind the body in the air are not drawn, and the landing burst is much fainter.
 - [ ] differs from the game (claude-look): Shield Crush: the far-end burst is oversized and blown out; the smoke is pale where the game's is brown.
 - [ ] differs from the game (claude-look): No camera shake or distortion.
+
+## 127-shield-charge-effect-vs-real-game (2026-12-11)
+- [ ] fix (claude-code): The streaks (shield_charge_start.pet #1 at START_STREAK_SCALE 3) measure 2.28 H on lit pixels but are very faint in qa_skill_shield_charge_b (the compare's row 1 shows little behind the dome, where the video has bright red streaks). Consider more alpha or gain for that emitter only if the look reviewer asks.
+- [ ] fix (claude-code): Remove the dead tuning knobs START_DOME_SCALE / DOME_SCALE / WIDE_DOME_SCALE / FAST_DOME_SCALE (all 1.0) and the unused DOME_UP_WITHOUT_RIG branch.
+- [ ] fix (claude-code): Wrap the over-long comment lines added in ShieldChargeArt.java (header comment) and UnitTests.java (shieldChargeDome comment) to the file's line width.
+- [ ] fix (claude-code): Canvas.halfLayer/halfPixels are static and shared: note the single-draw-thread assumption beside the fields.
+- [ ] differs from the game (claude-code): The dome is a flat picture of the mesh seen from its side with an edge-shading rule, not a lit 3D shell; its brightness is solid and striped compared with the real shell's flame texture.
+- [ ] differs from the game (claude-code): The red streaks behind the dome are much fainter than the video's bright red streaks.
+- [ ] differs from the game (claude-code): No ghost shield (f020), no distortions, no shockwave trails.
+- [ ] differs from the game (claude-code): The end part uses shared display scales END_SCREEN_SCALE 0.8 and END_LIFE_SCALE 0.6, not file values; the shockwave.mat graph reading is unverified.
+- [ ] differs from the game (claude-code): The dome's axis orientation is deduced from rotation_lock Velocity, stretch and the video frames, not from a file line.
+- [ ] fix (claude-data): START_STREAK_SCALE 3 enlarges the whole streak emitter (width as well as length) to reach the video's 2.17 H; if a closer look is wanted, scale only the length (the stretch) and keep the file's width.
+- [ ] fix (claude-data): Verify the graph reading of shockwave.mat (LuminanceAlpha, HeightFade, DarkenTex gain 1.35) against the real game's look when a closer reference of the dome exists.
+- [ ] fix (claude-data): The dome's orientation (axis along the dash, seen from its side) is inferred from rotation_lock Velocity and stretch, not stated in the file; re-check if the exact mesh orientation is ever extracted.
+- [ ] differs from the game (claude-data): The dome is a flat picture of the mesh seen from its side, not a lit 3D shell; its brightness, rim highlight and exact colour differ from the real game.
+- [ ] differs from the game (claude-data): The dome's orientation and the see-through rule (1 - |n_y|) are a drawing rule, and the shockwave.mat graph reading is unverified.
+- [ ] differs from the game (claude-data): The red ghost shield left for about 0.2 s after the charge (ghost_shield.epk / shield_fade.epk), the distortion emitters (shimmer, shockwave_base_distortion, fat_shimmer) and the shockwave.trl trails are not drawn.
+- [ ] differs from the game (claude-data): END_SCREEN_SCALE 0.8 and END_LIFE_SCALE 0.6 are display fits against the video, not the file's values; the end part is smaller and shorter than the particle file says.
+- [ ] differs from the game (claude-data): START_STREAK_SCALE 3 enlarges the streak emitter (width and length) over the file's size to match the video's streak length; the dash's meshes are cut at the dash's end instead of living their 0.3-1 s lifetimes.
+- [ ] differs from the game (claude-data): The dome is drawn at half resolution to meet the frame time budget.
+- [ ] differs from the game (claude-data): The dust looks as the file gives it, on the Strand's sand rather than the dark prison floor.
+- [ ] fix (claude-look): The streaks behind the dome in qa_skill_shield_charge_b (area x 70-720, y 225-490) are a wide, faint pink band, not the thin red lines of f012 and f014. Narrow and brighten them, for example a thinner, longer streak emitter scale.
+- [ ] fix (claude-look): The impact flash in _c is a round starburst, but the real f018 flash is a directional flame with red wisps spreading forward. Stretch it along the charge direction.
+- [ ] fix (claude-look): The dome shows faint vertical banding from the muddle texture. Soften it if there is time.
+- [ ] differs from the game (claude-look): The real dome is a lit 3D shell with many fine red streaks; ours is a flat picture with faint vertical banding, which is allowed.
+- [ ] differs from the game (claude-look): The streaks behind are a wide faint wash, not thin red lines.
+- [ ] differs from the game (claude-look): The impact flash is a round starburst; the real one is a directional flame with red wisps spreading forward.
+- [ ] differs from the game (claude-look): The red ghost shield after the impact (f020) is missing, which is out of scope.
+- [ ] differs from the game (claude-look): The distortion bend and the trails are missing, which is out of scope.
+- [ ] differs from the game (claude-look): The dust is larger and browner on the sand, which is allowed.
+- [ ] differs from the game (claude-look): The player's shield is not drawn in the hand, which is allowed.

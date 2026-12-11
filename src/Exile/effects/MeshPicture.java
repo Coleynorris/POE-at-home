@@ -18,6 +18,12 @@ public final class MeshPicture {
         int argb(double u, double v, double x, double y);
     }
 
+    // The same with the mesh's height z there (world units of the mesh, dropped from the picture), for a material
+    // that fades by height (Shield Charge's dome: HeightFade).
+    public interface HeightShader {
+        int argb(double u, double v, double x, double y, double z);
+    }
+
     private final String name;
     private final List<double[]> points = new ArrayList<>();
     private final List<double[]> uvs = new ArrayList<>();
@@ -41,13 +47,22 @@ public final class MeshPicture {
             return null;
         }
         Map<String, Object> section = GameMaterial.cast((Map<?, ?>) sections.values().iterator().next());
+        // A version 9 mesh (shieldbarrier.fmt) keeps its vertices and indices per level of detail: the first, the
+        // finest, read as an older mesh's buffers.
+        List<Object> lods = GameMaterial.list(section.get("lods"));
+        if (section.get("vertex_buffer") == null && !lods.isEmpty() && lods.get(0) instanceof Map<?, ?> finest) {
+            Map<String, Object> lod = GameMaterial.cast(finest);
+            section = new java.util.HashMap<>();
+            section.put("vertex_buffer", lod.get("vertices"));
+            section.put("index_buffer", lod.get("indices"));
+        }
         MeshPicture mesh = new MeshPicture(GameMaterial.fileName(gamePath));
         for (Object vertex : GameMaterial.list(section.get("vertex_buffer"))) {
             if (!(vertex instanceof Map<?, ?> v)) {
                 continue;
             }
             List<Object> pos = GameMaterial.list(v.get("pos"));
-            List<Object> uv = GameMaterial.list(v.get("uv"));
+            List<Object> uv = GameMaterial.list(v.get(v.containsKey("uv") ? "uv" : "tex_coord0"));
             if (pos.size() != 3) {
                 continue;
             }
@@ -71,10 +86,31 @@ public final class MeshPicture {
 
     // The picture at `pxPerUnit`, its pixels from the shader; `origin` is set to the mesh origin's place in it (px).
     public BufferedImage paint(double pxPerUnit, Shader shader, double[] origin) {
+        return paint(pxPerUnit, (u, v, x, y, z) -> shader.argb(u, v, x, y), origin);
+    }
+
+    // The same, the shader also given the height.
+    public BufferedImage paint(double pxPerUnit, HeightShader shader, double[] origin) {
+        return paint(pxPerUnit, shader, origin, 1);
+    }
+
+    // The mesh seen from its side: x across, its z (its depth, 0 at the top row) down the picture, y dropped. A cap
+    // whose axis is z (Shield Charge's dome) shows as its outline along that axis.
+    public BufferedImage paintSide(double pxPerUnit, HeightShader shader, double[] origin) {
+        return paint(pxPerUnit, shader, origin, 2);
+    }
+
+    // The deepest z of its vertices (world units of the mesh).
+    public double depth() {
+        return box[5];
+    }
+
+    // x across the picture, the axis `down` (1: y, 2: z) down it.
+    private BufferedImage paint(double pxPerUnit, HeightShader shader, double[] origin, int down) {
         int left = (int) Math.floor(box[0] * pxPerUnit) - 1;
-        int top = (int) Math.floor(box[2] * pxPerUnit) - 1;
+        int top = (int) Math.floor(box[2 * down] * pxPerUnit) - 1;
         int width = (int) Math.ceil(box[1] * pxPerUnit) + 2 - left;
-        int height = (int) Math.ceil(box[3] * pxPerUnit) + 2 - top;
+        int height = (int) Math.ceil(box[2 * down + 1] * pxPerUnit) + 2 - top;
         origin[0] = -left;
         origin[1] = -top;
         int[] pixels = new int[width * height];
@@ -89,11 +125,11 @@ public final class MeshPicture {
             double[] b = points.get(ib);
             double[] c = points.get(ic);
             double ax = a[0] * pxPerUnit - left;
-            double ay = a[1] * pxPerUnit - top;
+            double ay = a[down] * pxPerUnit - top;
             double bx = b[0] * pxPerUnit - left;
-            double by = b[1] * pxPerUnit - top;
+            double by = b[down] * pxPerUnit - top;
             double cx = c[0] * pxPerUnit - left;
-            double cy = c[1] * pxPerUnit - top;
+            double cy = c[down] * pxPerUnit - top;
             double area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
             if (Math.abs(area) < 1e-9) {
                 continue;
@@ -119,7 +155,8 @@ public final class MeshPicture {
                     double v = wa * ua[1] + wb * ub[1] + wc * uc[1];
                     double mx = wa * a[0] + wb * b[0] + wc * c[0];
                     double my = wa * a[1] + wb * b[1] + wc * c[1];
-                    int argb = shader.argb(u, v, mx, my);
+                    double mz = wa * a[2] + wb * b[2] + wc * c[2];
+                    int argb = shader.argb(u, v, mx, my, mz);
                     int at = y * width + x;
                     if ((argb >>> 24) > (pixels[at] >>> 24)) {
                         pixels[at] = argb;

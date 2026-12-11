@@ -344,14 +344,7 @@ public final class PrismaticBurstArt extends ParticleArt {
     }
 
     private static BufferedImage picture(String name) {
-        if (name == null || name.equals("-")) {
-            return null;
-        }
-        try {
-            return Engine.ImageLoader.load(FOLDER + name);
-        } catch (RuntimeException e) {
-            return null;
-        }
+        return picture(FOLDER, name);
     }
 
     // Plays each part once at loading, headless, on an off-screen picture of the screen's size: the first draw of

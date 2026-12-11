@@ -88,3 +88,14 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 
 ## 126-refactor-molten-effects (2026-12-10)
 - claude-code: Scope 4 lists Spec057MeleeSplashLifetap among the callers to change, but it names none of the moved members; the implementer built it unchanged. The reference already hints at this, so the list could be corrected.
+
+## 127-shield-charge-effect-vs-real-game (2026-12-11)
+- claude-code: AC3 says H = 130 px 'logged as measured on our sprite', but the sprite measures 123 px; state which H applies.
+- claude-code: Scope 4 says 'one display scale per drawn emitter' for the end part too, while the build uses one shared END_SCREEN_SCALE for all end emitters.
+- claude-code: Scope 2 says the dome is 'seen from above' (as Shield Crush); the build paints it from its side, which the video supports. The spec wording is outdated.
+- claude-data: AC3 says H = 130 px but our Marauder measures 123 px; the AC3 centre limit now passes by a wide margin (0.23 H), but the spec's number should be the measured one.
+- claude-data: Scope 4 says one display scale per drawn emitter, but END_SCREEN_SCALE is one scale for the whole end part; the wording should say whether that is allowed.
+- claude-data: AC3's 'streaks' measurement is not defined in the spec (here: emitter #1's lit pixels behind the dome's back edge); the spec should say how it is measured.
+- claude-look: AC3 says H = 130 px but the Marauder sprite measures 123 px. The spec could say 'as measured' without a number.
+- claude-look: Scope 3's rig bone alone puts the dome 0.57-0.60 H from the H/2 point. That is only just within AC3's 0.6 H. The build now meets it through the dome's orientation, not the bone.
+- claude-look: No video pixel measurement was done by me; AC1's values are the implementer's readings.

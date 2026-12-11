@@ -262,6 +262,8 @@ final class ParticleRaster {
         // The screen rows it covers, y0 (included) to y1.
         private final int y0;
         private final int y1;
+        // An opaque picture whose black adds nothing (Canvas' half layer): black pixels are passed over as empty.
+        private boolean blackIsEmpty;
 
         Job(int[] screen, int width, boolean premultiplied, int stride, int[] source, Rectangle region,
             AffineTransform inverse, ParticleBlend blend, int x0, int x1, int y0, int y1) {
@@ -282,6 +284,17 @@ final class ParticleRaster {
             this.x1 = x1;
         }
 
+        // Its picture's black pixels are passed over as empty (an opaque picture of added light).
+        Job blackIsEmpty() {
+            blackIsEmpty = true;
+            return this;
+        }
+
+        // The screen pixels it may touch.
+        Rectangle bounds() {
+            return new Rectangle(x0, y0, x1 - x0, y1 - y0);
+        }
+
         // Screen rows y0 (included) to y1.
         void rows(int y0, int y1) {
             int lastX = w - 1;
@@ -292,6 +305,9 @@ final class ParticleRaster {
             // between the four nearest pixel centres).
             long stepU = Math.round(du * 65536);
             long stepV = Math.round(dv * 65536);
+            // A pixel with none of these bits, and its three neighbours, adds nothing: no alpha (no colour, as
+            // premultiplied), or for an opaque picture of added light, black.
+            int empty = blackIsEmpty ? 0x00FFFFFF : 0xFF000000;
             for (int y = y0; y < y1; y++) {
                 // The picture point under the first pixel centre of the row.
                 double u = du * (x0 + 0.5) + inverse.getShearX() * (y + 0.5) + inverse.getTranslateX();
@@ -324,7 +340,7 @@ final class ParticleRaster {
                     int p10 = source[rowTop + right];
                     int p01 = source[rowBottom + left];
                     int p11 = source[rowBottom + right];
-                    if (((p00 | p10 | p01 | p11) >>> 24) == 0) {
+                    if (((p00 | p10 | p01 | p11) & empty) == 0) {
                         continue;
                     }
                     if (!premultiplied) {

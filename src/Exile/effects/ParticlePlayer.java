@@ -817,8 +817,19 @@ public final class ParticlePlayer {
         // one bone (Molten Strike's chunk trail: `bone midpt jnt_moltenChunk`) has no span, its size is read as
         // world units (span 1, unverified). A skill that reads the span from its own rig sets it (setSpan).
         private double span;
-        private final double lifetime;
-        private final double lifetimeVariance;
+        // Its lifetime and variance, times the caller's time scale (setLifeScale; 1: the file's).
+        private double lifetime;
+        private double lifetimeVariance;
+        private double lifeScale = 1;
+        // A mesh emitter's drawn size times this (setMeshScale; 1: the file's), and whether its `stretch` lengthens
+        // it along its forward from its front edge (setMeshStretch; off: the mesh drawn unstretched, as before).
+        private double meshScale = 1;
+        private boolean meshStretch;
+        // Once the play stops, its particles fade out over this many seconds and are gone (setFadeOnStop; 0: gone
+        // at once; below 0, the default: they live their whole life).
+        private double fadeOnStop = -1;
+        // Its added light is laid at half the screen's resolution (setHalfResolution, Canvas.beginHalfLight).
+        private boolean halfResolution;
         private final double duration;
         private final boolean infinite;
         // `raw scale_duration_to_parent 1`: its emitter_duration is stretched to its parent effect's length (a
@@ -1348,6 +1359,58 @@ public final class ParticlePlayer {
             return lifetimeVariance;
         }
 
+        // Its particles live `scale` times the file's lifetime (and variance); the curves, read over the share of a
+        // life, play faster. Set at loading, before any play.
+        public void setLifeScale(double scale) {
+            lifetime = lifetime / lifeScale * scale;
+            lifetimeVariance = lifetimeVariance / lifeScale * scale;
+            lifeScale = scale;
+        }
+
+        public double getLifeScale() {
+            return lifeScale;
+        }
+
+        // A mesh emitter drawn `scale` times its size (its picture is not painted again: scaled when drawn).
+        public void setMeshScale(double scale) {
+            meshScale = scale;
+        }
+
+        public double getMeshScale() {
+            return meshScale;
+        }
+
+        // A mesh emitter lengthened by its `stretch` curve along its forward, its front edge kept where it is: the
+        // rest of the mesh drawn behind it (a picture's stretch along its flight, rotation_lock Velocity; read so for a
+        // mesh, unverified).
+        public void setMeshStretch(boolean stretch) {
+            meshStretch = stretch;
+        }
+
+        public boolean isMeshStretch() {
+            return meshStretch;
+        }
+
+        // Its particles fade out over `seconds` once their play stops, and are gone then (0: gone, not drawn, from
+        // the stop).
+        public void setFadeOnStop(double seconds) {
+            fadeOnStop = seconds;
+        }
+
+        public double getFadeOnStop() {
+            return fadeOnStop;
+        }
+
+        // Its pictures, when added light, are laid at half the screen's resolution and added smoothed: a quarter of
+        // the pixels to blend, for a large soft light (Shield Charge's domes). Drawn first in its pass.
+        public void setHalfResolution(boolean half) {
+            halfResolution = half;
+        }
+
+        public boolean isHalfResolution() {
+            return halfResolution;
+        }
+
         // The colour channel its material's graph takes as the alpha (0..3: R, G, B, A), or -1 (setReadsGraphs).
         public int getAlphaChannel() {
             return alphaChannel;
@@ -1680,7 +1743,13 @@ public final class ParticlePlayer {
         // added source, or null (listed as not drawn) when its picture cannot be painted.
         public Source addMesh(ParticleFile.Emitter block, String phase, double gain, double scale,
                               MeshPainter painter) {
-            Source source = new Source(block, phase, 0, gain, scale, null, false, painter);
+            return addMesh(block, phase, gain, scale, painter, false);
+        }
+
+        // The same; `follow`: its particles ride with the play's head while it moves (Source).
+        public Source addMesh(ParticleFile.Emitter block, String phase, double gain, double scale,
+                              MeshPainter painter, boolean follow) {
+            Source source = new Source(block, phase, 0, gain, scale, null, follow, painter);
             if (!source.isLoaded()) {
                 notDrawn.put(block, "mesh " + block.text("mesh", "-") + ": its picture could not be painted");
                 return null;
@@ -1901,6 +1970,8 @@ public final class ParticlePlayer {
         private final double dirY;
         private double age;
         private boolean stopped;
+        // Its age when it stopped (s).
+        private double stoppedAge;
         private double parentDuration;
         private final double[] emitted;
         private final int[] bornCount;
@@ -2022,7 +2093,15 @@ public final class ParticlePlayer {
 
         // The emitters stop (the Fireball ended); what was spawned lives its life out.
         public void stop() {
+            if (!stopped) {
+                stoppedAge = age;
+            }
             stopped = true;
+        }
+
+        // Seconds since the play stopped (0 while it plays).
+        private double sinceStop() {
+            return stopped ? age - stoppedAge : 0;
         }
 
         public boolean isStopped() {
@@ -2142,7 +2221,10 @@ public final class ParticlePlayer {
                 particle.age += dt;
                 // Gone on the update nearest to the end of its life (not the first one past it), so its age at
                 // death is its lifetime within half an update.
-                if (particle.age >= particle.lifetime - dt / 2) {
+                // A source that fades once the play stops: gone when its fade is over (setFadeOnStop).
+                boolean faded = particle.source.fadeOnStop >= 0 && stopped
+                        && sinceStop() + dt >= particle.source.fadeOnStop - dt / 2;
+                if (particle.age >= particle.lifetime - dt / 2 || faded) {
                     Measured m = measured.get(particle.source);
                     m.died++;
                     m.ageAtDeathSum += particle.age;
@@ -2374,16 +2456,42 @@ public final class ParticlePlayer {
                 // out to the cores once for all of them (Canvas.beginBlended), not once a picture.
                 canvas.beginBlended();
                 try {
-                    for (Live p : particles) {
-                        if (p.source.flat == onGround && p.source.light == light
-                                && (only == null || only.test(p.source))) {
-                            drawParticle(canvas, p);
+                    // The half-resolution lights first, laid together (Canvas.beginHalfLight), then the rest.
+                    if (hasHalfResolution()) {
+                        canvas.beginHalfLight();
+                        try {
+                            drawPass(canvas, onGround, light, only, Boolean.TRUE);
+                        } finally {
+                            canvas.endHalfLight();
                         }
+                        drawPass(canvas, onGround, light, only, Boolean.FALSE);
+                    } else {
+                        drawPass(canvas, onGround, light, only, null);
                     }
                 } finally {
                     canvas.endBlended();
                 }
             }
+        }
+
+        // The particles of one pass; `half`: only the half-resolution sources (TRUE), only the others (FALSE), all
+        // (null).
+        private void drawPass(Canvas canvas, boolean onGround, boolean light, Predicate<Source> only, Boolean half) {
+            for (Live p : particles) {
+                if (p.source.flat == onGround && p.source.light == light && (only == null || only.test(p.source))
+                        && (half == null || p.source.halfResolution == half)) {
+                    drawParticle(canvas, p);
+                }
+            }
+        }
+
+        private boolean hasHalfResolution() {
+            for (Source s : phase.sources) {
+                if (s.halfResolution) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // One picture of a source at the play's head as it is born (its alpha and colour at the start of its life,
@@ -2413,6 +2521,9 @@ public final class ParticlePlayer {
             double share = Math.min(1, p.age / p.lifetime);
             double size = Math.max(0, s.size.at(share) + p.sizeRoll) * s.emitScale.at(0) * s.scale;
             double opacity = (s.alphaInPicture ? 1 : s.alpha.at(share)) * s.opacity.at(share) * s.emitAlpha.at(0);
+            if (s.fadeOnStop >= 0 && stopped) {
+                opacity *= s.fadeOnStop <= 0 ? 0 : Math.max(0, 1 - sinceStop() / s.fadeOnStop);
+            }
             if (size < 0.5 || opacity <= 0.004) {
                 return;
             }
@@ -2487,15 +2598,20 @@ public final class ParticlePlayer {
                 return;
             }
             // A mesh on the effect's rig is laid along it: scaled with the rig (setPathScale).
-            double k = size / s.meshPxPerUnit * (s.path != null ? pathScale : 1);
+            double k = size / s.meshPxPerUnit * (s.path != null ? pathScale : 1) * s.meshScale;
+            // Stretched from its front edge (the picture's top row, the mesh's forward): that row stays, the rest
+            // lies `stretch` times as far behind it.
+            double stretch = s.meshStretch ? Math.max(1e-3, s.stretch.at(share)) : 1;
             AffineTransform place = new AffineTransform();
             place.translate(screenX, screenY);
             if (!s.standing) {
                 place.scale(1, FLAT);
             }
-            place.rotate(Math.atan2(p.dirY, p.dirX) + Math.PI / 2);
-            place.scale(k, k);
-            place.translate(-s.meshOrigin[0] + cut.x, -s.meshOrigin[1] + cut.y);
+            // A standing stretched mesh lies along its way on the ground as the screen shows it (squashed by FLAT).
+            double way = s.meshStretch && s.standing ? Math.atan2(p.dirY * FLAT, p.dirX) : Math.atan2(p.dirY, p.dirX);
+            place.rotate(way + Math.PI / 2);
+            place.scale(k, k * stretch);
+            place.translate(-s.meshOrigin[0] + cut.x, -s.meshOrigin[1] / stretch + cut.y);
             int o = (int) Math.round(Math.max(0, Math.min(1, opacity)) * OPACITY_STEPS);
             canvas.drawBlended(s.pictures[step], cut, place, s.screenBlends[step][o], s.blends[step][o]);
         }

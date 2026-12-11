@@ -51,6 +51,8 @@ public final class UnitTests {
         run("PassiveTreeScreen", UnitTests::passiveTreeScreen);
         run("ExploredExits", UnitTests::exploredExits);
         run("MeleeEffectTiming", UnitTests::meleeEffectTiming);
+        run("ShieldChargeDome", UnitTests::shieldChargeDome);
+        run("HalfLight", UnitTests::halfLight);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -103,6 +105,185 @@ public final class UnitTests {
         // 21 steps: the middle falls between two updates, so the top drawn is sin(10/21 pi) of the arc.
         check("a jump peaks at LEAP_ARC", Math.abs(highest - Exile.combat.GemType.LEAP_ARC
                 * Math.sin(Math.PI * 10 / 21.0)) < 1e-6);
+    }
+
+    // ---- HalfLight: added light laid at half resolution (Canvas.beginHalfLight, spec 127 AC8) ----
+    // The same soft added picture drawn straight and through the half layer adds about the same light at the same
+    // place; another blend inside is drawn as usual; the layer is left clean for the next use.
+    private static void halfLight() {
+        java.awt.image.BufferedImage blob = new java.awt.image.BufferedImage(60, 60,
+                java.awt.image.BufferedImage.TYPE_INT_ARGB_PRE);
+        for (int y = 0; y < 60; y++) {
+            for (int x = 0; x < 60; x++) {
+                double r = Math.hypot(x - 29.5, y - 29.5) / 30;
+                int a = (int) Math.round(255 * Math.max(0, 1 - r));
+                blob.setRGB(x, y, (a << 24) | (200 << 16) | (60 << 8) | 40);
+            }
+        }
+        java.awt.Rectangle whole = new java.awt.Rectangle(0, 0, 60, 60);
+        java.awt.geom.AffineTransform place = new java.awt.geom.AffineTransform();
+        place.translate(110, 70);
+        place.rotate(0.3);
+        place.scale(1.5, 0.8);
+        place.translate(-30, -30);
+        Engine.ParticleBlend add = new Engine.ParticleBlend(Engine.ParticleBlend.Mode.ADD, 0.8, 1.35);
+        Engine.ParticleBlend over = new Engine.ParticleBlend(Engine.ParticleBlend.Mode.BLEND, 0.5, 1);
+        java.awt.image.BufferedImage straight = greyScreen();
+        Engine.Canvas a = new Engine.Canvas(straight.createGraphics(), straight);
+        a.drawBlended(blob, whole, place, add, add);
+        java.awt.image.BufferedImage[] halves = {greyScreen(), greyScreen()};
+        for (java.awt.image.BufferedImage half : halves) {
+            Engine.Canvas b = new Engine.Canvas(half.createGraphics(), half);
+            b.beginHalfLight();
+            b.drawBlended(blob, whole, place, add, add);
+            b.endHalfLight();
+        }
+        double[] s = addedRed(straight);
+        double[] h = addedRed(halves[0]);
+        check("the half layer adds the same light within 5 % (" + s[0] + " / " + h[0] + ")",
+                s[0] > 0 && Math.abs(h[0] - s[0]) <= 0.05 * s[0]);
+        check("at the same place within 1 px", Math.hypot(h[1] - s[1], h[2] - s[2]) <= 1);
+        check("the half layer is clean after use (a second use draws the same)",
+                java.util.Arrays.equals(pixelsOf(halves[0]), pixelsOf(halves[1])));
+        java.awt.image.BufferedImage plain = greyScreen();
+        new Engine.Canvas(plain.createGraphics(), plain).drawBlended(blob, whole, place, over, over);
+        java.awt.image.BufferedImage inside = greyScreen();
+        Engine.Canvas c = new Engine.Canvas(inside.createGraphics(), inside);
+        c.beginHalfLight();
+        c.drawBlended(blob, whole, place, over, over);
+        c.endHalfLight();
+        check("another blend inside is drawn as usual", java.util.Arrays.equals(pixelsOf(plain), pixelsOf(inside)));
+    }
+
+    private static java.awt.image.BufferedImage greyScreen() {
+        java.awt.image.BufferedImage screen = new java.awt.image.BufferedImage(240, 160,
+                java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.util.Arrays.fill(pixelsOf(screen), 0x1E1E1E);
+        return screen;
+    }
+
+    private static int[] pixelsOf(java.awt.image.BufferedImage image) {
+        return ((java.awt.image.DataBufferInt) image.getRaster().getDataBuffer()).getData();
+    }
+
+    // The red added over the grey (30): the sum, and its centre (x, y).
+    private static double[] addedRed(java.awt.image.BufferedImage screen) {
+        double sum = 0;
+        double sx = 0;
+        double sy = 0;
+        for (int y = 0; y < screen.getHeight(); y++) {
+            for (int x = 0; x < screen.getWidth(); x++) {
+                int red = ((screen.getRGB(x, y) >> 16) & 255) - 30;
+                sum += red;
+                sx += red * (x + 0.5);
+                sy += red * (y + 0.5);
+            }
+        }
+        return new double[]{sum, sum > 0 ? sx / sum : 0, sum > 0 ? sy / sum : 0};
+    }
+
+    // ---- ShieldChargeDome: Shield Charge's dome and end burst against real footage (spec 127) ----
+    // The five shockwave.mat mesh emitters on shieldbarrier.fmt are drawn, standing, stretched from their front,
+    // riding with the feet, on the rig's bone aux_midcircle (90 units ahead, 100 up: shieldbarrier.ast, aux_mid
+    // (-2, -90, -106.5) + aux_midcircle (0, 0, 6.5)); they are cut when the dash stops (DASH_MESH_FADE_SECONDS 0); the end part lives END_LIFE_SCALE (0.6) of the file's lifetimes (impact_dust.pet #2: 1 s ->
+    // 0.6 s); the streaks are drawn at 3 times their size.
+    // (The art's pictures need a screen; here the rules are played on the file's own blocks with a plain painter.)
+    private static void shieldChargeDome() {
+        String folder = Exile.effects.ShieldChargeArt.FOLDER;
+        Exile.effects.ParticleFile file = Exile.effects.ParticleFile.load(Exile.effects.ShieldChargeArt.PARTICLE_FILE);
+        Exile.effects.ParticleFile.Emitter dome = null;
+        Exile.effects.ParticleFile.Emitter dust = null;
+        for (Exile.effects.ParticleFile.Emitter block : file.getBlocks()) {
+            dome = block.label().equals("shield_charge.pet #0") ? block : dome;
+            dust = block.label().equals("impact_dust.pet #2") ? block : dust;
+        }
+        check("the file holds the dome and the dust", dome != null && dust != null);
+        if (dome == null || dust == null) {
+            return;
+        }
+        near("the streaks' display scale", 3,
+                Exile.effects.ShieldChargeArt.domeScale("shield_charge_start.pet #1"));
+        near("a dome's display scale", 1, Exile.effects.ShieldChargeArt.domeScale("shield_charge.pet #0"));
+        near("the dash's meshes cut when it ends", 0, Exile.effects.ShieldChargeArt.DASH_MESH_FADE_SECONDS);
+        near("the end's time scale", 0.6, Exile.effects.ShieldChargeArt.END_LIFE_SCALE);
+        Exile.effects.EffectRig rig = new Exile.effects.EffectRig(folder, "shield_charge.ao");
+        double[] bone = rig.point("aux_midcircle", 0);
+        check("aux_midcircle 90 units ahead", Math.abs(bone[1] + 90) < 1e-3);
+        check("aux_midcircle 100 units up", Math.abs(bone[2] + 100) < 1e-3);
+        // A plain painter: a 9 x 9 lit square, its origin in the middle.
+        Exile.effects.ParticlePlayer.MeshPainter square = new Exile.effects.ParticlePlayer.MeshPainter() {
+            @Override
+            public java.awt.image.BufferedImage paint(double share, double pxPerUnit, double[] origin) {
+                java.awt.image.BufferedImage picture = new java.awt.image.BufferedImage(9, 9,
+                        java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                for (int y = 0; y < 9; y++) {
+                    for (int x = 0; x < 9; x++) {
+                        picture.setRGB(x, y, 0xFFFF4020);
+                    }
+                }
+                origin[0] = 4.5;
+                origin[1] = 4.5;
+                return picture;
+            }
+
+            @Override
+            public double gain() {
+                return 1;
+            }
+
+            @Override
+            public boolean onGround() {
+                return false;
+            }
+        };
+        Exile.effects.ParticlePlayer player = new Exile.effects.ParticlePlayer(folder);
+        Exile.effects.ParticlePlayer.Phase phase = player.newPhase();
+        Exile.effects.ParticlePlayer.Source source = phase.addMesh(dome, "dash", 1,
+                Exile.effects.ParticlePlayer.PX_PER_WORLD_UNIT, square, true);
+        check("the dome's mesh source made", source != null);
+        if (source == null) {
+            return;
+        }
+        source.setFadeOnStop(Exile.effects.ShieldChargeArt.DASH_MESH_FADE_SECONDS);
+        // Played 30 updates, moved, then stopped: its particles ride with the head, and are gone on the first update
+        // after the stop though their lifetime is 1 s.
+        Exile.effects.ParticlePlayer.Play play = phase.play(0, 0, 0, 127);
+        for (int i = 0; i < 30; i++) {
+            play.update();
+        }
+        int born = play.countParticles(source);
+        check("the dome emits during the dash", born > 0);
+        double firstX = play.positions().get(0)[0];
+        play.moveTo(50, 0);
+        near("the dome rides with the feet", firstX + 50, play.positions().get(0)[0]);
+        play.stop();
+        play.update();
+        equal("cut on the first update after the stop", 0, play.countParticles(source));
+        // A fade of 0.1 s (6 updates) instead: still there 5 updates after the stop, gone at 6.
+        source.setFadeOnStop(0.1);
+        Exile.effects.ParticlePlayer.Play fading = phase.play(0, 0, 0, 127);
+        for (int i = 0; i < 30; i++) {
+            fading.update();
+        }
+        fading.stop();
+        int[] left = new int[7];
+        for (int i = 1; i <= 6; i++) {
+            fading.update();
+            left[i] = fading.countParticles(source);
+        }
+        check("still fading 5 updates after the stop", left[5] > 0);
+        equal("gone 6 updates after the stop", 0, left[6]);
+        // The end's time scale: a 1 s lifetime lives 0.6 s, its variance scaled too.
+        Exile.effects.ParticlePlayer.Phase end = player.newPhase();
+        Exile.effects.ParticlePlayer.Source scaled = end.addMesh(dust, "end", 1,
+                Exile.effects.ParticlePlayer.PX_PER_WORLD_UNIT, square, false);
+        check("the dust's source made", scaled != null);
+        if (scaled != null) {
+            double variance = scaled.getLifetimeVariance();
+            scaled.setLifeScale(Exile.effects.ShieldChargeArt.END_LIFE_SCALE);
+            near("impact_dust.pet #2 lives 0.6 of its 1 s", 0.6, scaled.getLifetime());
+            near("its variance scaled too", variance * 0.6, scaled.getLifetimeVariance());
+        }
     }
 
     // ---- WorldPanelLabel: a pin's hover label (spec 121) ----
