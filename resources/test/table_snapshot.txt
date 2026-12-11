@@ -146,6 +146,34 @@ monster_kind;Sand Spitter;Accuracy;100;monstertypes;r40
 monster_kind;Sand Spitter;Armour;0;monstertypes;r40
 monster_kind;Sand Spitter;Evasion;0;monstertypes;r40
 monster_kind;Sand Spitter;TagsKeys;beast,extra_extra_small_height,hard_armour,insect,is_unarmed,physical_affinity,ranged,red_blood,very_slow_movement;monstervarieties;r508
+monster_kind;Kelp Crab;Name;Kelp Crab;monstervarieties;r6586
+monster_kind;Kelp Crab;Variety;CrabKelpCoast;monstervarieties;r6586
+monster_kind;Kelp Crab;LifeMultiplier;85;monstervarieties;r6586
+monster_kind;Kelp Crab;DamageMultiplier;60;monstervarieties;r6586
+monster_kind;Kelp Crab;ExperienceMultiplier;50;monstervarieties;r6586
+monster_kind;Kelp Crab;AttackSpeed;1500;monstervarieties;r6586
+monster_kind;Kelp Crab;MovementSpeed;29;monstervarieties;r6586
+monster_kind;Kelp Crab;MaximumAttackDistance;8;monstervarieties;r6586
+monster_kind;Kelp Crab;MonsterTypesKey;CrabKelpCoast;monstervarieties;r6586
+monster_kind;Kelp Crab;DamageSpread;20;monstertypes;r1575
+monster_kind;Kelp Crab;Accuracy;100;monstertypes;r1575
+monster_kind;Kelp Crab;Armour;50;monstertypes;r1575
+monster_kind;Kelp Crab;Evasion;0;monstertypes;r1575
+monster_kind;Kelp Crab;TagsKeys;beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r6586
+monster_kind;Shore Crab;Name;Shore Crab;monstervarieties;r6587
+monster_kind;Shore Crab;Variety;CrabNimbleCoast;monstervarieties;r6587
+monster_kind;Shore Crab;LifeMultiplier;78;monstervarieties;r6587
+monster_kind;Shore Crab;DamageMultiplier;65;monstervarieties;r6587
+monster_kind;Shore Crab;ExperienceMultiplier;50;monstervarieties;r6587
+monster_kind;Shore Crab;AttackSpeed;1500;monstervarieties;r6587
+monster_kind;Shore Crab;MovementSpeed;29;monstervarieties;r6587
+monster_kind;Shore Crab;MaximumAttackDistance;7;monstervarieties;r6587
+monster_kind;Shore Crab;MonsterTypesKey;CrabNimbleCoast;monstervarieties;r6587
+monster_kind;Shore Crab;DamageSpread;20;monstertypes;r1577
+monster_kind;Shore Crab;Accuracy;100;monstertypes;r1577
+monster_kind;Shore Crab;Armour;50;monstertypes;r1577
+monster_kind;Shore Crab;Evasion;0;monstertypes;r1577
+monster_kind;Shore Crab;TagsKeys;beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r6587
 monster_kind;Sand Spitter;MinimumAttackDistance;6;monstervarieties;r508
 rarity;MAGIC;life;148;mods;r4098
 rarity;MAGIC;experience;250;mods;r4097

@@ -117,8 +117,8 @@ def monster_kind(snap):
         type_row_number, type_row = find('monstertypes', 'Id', ref_id(row['MonsterTypesKey']))
         for field in ('DamageSpread', 'Accuracy', 'Armour', 'Evasion'):
             snap.add('monster_kind', name, field, type_row[field], 'monstertypes', type_row_number)
-        if name in ('Drowned', 'Sand Spitter'):
-            # The two kinds monster_mods.txt lists the tags of (what a modifier rolls on).
+        if name in ('Drowned', 'Sand Spitter', 'Kelp Crab', 'Shore Crab'):
+            # The kinds monster_mods.txt lists the tags of (what a modifier rolls on).
             snap.add('monster_kind', name, 'TagsKeys', sorted(ref_ids(row['TagsKeys'])), 'monstervarieties',
                      row_number)
     # The Sand Spitter's minimum distance, kept in SandSpitter.

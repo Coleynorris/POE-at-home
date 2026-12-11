@@ -54,6 +54,7 @@ public final class UnitTests {
         run("ShieldChargeDome", UnitTests::shieldChargeDome);
         run("HalfLight", UnitTests::halfLight);
         run("CoastDrowned", UnitTests::coastDrowned);
+        run("CoastCrabs", UnitTests::coastCrabs);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -163,6 +164,63 @@ public final class UnitTests {
             check(area + ": Coast Drowned 3-4, no spitters", packs.drownedKind().equals(coast) && packs.min() == 3
                     && packs.max() == 4 && !packs.hasSpitters());
         }
+    }
+
+    // ---- CoastCrabs: the Kelp Crab and the Shore Crab of The Coast (spec 134) ----
+    // T:monstervarieties r6586 CrabKelpCoast (life 85 %, damage 60 %, experience 50 %, 1500 ms, movement 29, reach 8)
+    // and r6587 CrabNimbleCoast (78 %, 65 %, 50 %, 1500 ms, 29, 7), types r1575 / r1577 (spread 20, accuracy 100,
+    // armour 50, evasion 0), on T:defaultmonsterstats level 2 (damage 5.56, life 26, experience 20, accuracy 15,
+    // armour 23); attack clips' contact at 600 / 433 ms of 1000 (rig.amd).
+    private static void coastCrabs() {
+        Exile.actors.CoastCrab.Crab[] crabs = Exile.actors.CoastCrab.Crab.values();
+        String[] names = {"Kelp Crab", "Shore Crab"};
+        double[][] lives = {{22, 55, 108}, {20, 50, 99}};
+        double[] baseHits = {3.336, 3.614};
+        double[] reaches = {69.6, 60.9};
+        double[] moments = {0.600, 0.433};
+        String[] walkSheets = {"poe/kelpcrab/kelpcrab_walk", "poe/shorecrab/shorecrab_walk"};
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        double[] experience = {10, 35, 85};
+        int[] updates = {90, 75, 68};
+        for (int c = 0; c < crabs.length; c++) {
+            String name = names[c];
+            equal(name + " kind", name, crabs[c].kind());
+            for (int i = 0; i < rarities.length; i++) {
+                Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(name, 2, rarities[i]);
+                String r = name + " " + rarities[i].name();
+                near(r + " life", lives[c][i], stats.maximumLife());
+                near(r + " experience", experience[i], stats.experience());
+                equal(r + " attack updates", updates[i], stats.attackTimeUpdates());
+                near(r + " accuracy", 15, stats.accuracy());
+                near(r + " armour 23 x 50 %", 11.5, stats.armour());
+                near(r + " evasion", 0, stats.evasion());
+            }
+            Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(name, 2, Rarity.NORMAL);
+            near(name + " base hit", baseHits[c], normal.baseHit());
+            near(name + " smallest hit", baseHits[c] * 0.8, normal.minHit());
+            near(name + " largest hit", baseHits[c] * 1.2, normal.maxHit());
+            Exile.actors.CoastCrab crab = new Exile.actors.CoastCrab(0, 0, 134, 2, crabs[c]);
+            equal(name + " getName", name, crab.getName());
+            equal(name + " kind key", name, crab.getKind().name());
+            equal(name + " walk sheet", walkSheets[c], crabs[c].sheet(Exile.actors.Creature.State.WALK));
+            near(name + " speed 7 x 29 / 37", 7.0 * 29 / 37, crab.getSpeed());
+            near(name + " attackReach", reaches[c], crab.getAttackReach());
+            near(name + " hitReach", reaches[c] + 25, crab.getHitReach());
+            near(name + " hitMoment", moments[c], crab.getHitMoment());
+            near(name + " evasion", 0, crab.getEvasion());
+            near(name + " armour", 11.5, crab.getArmour());
+            java.util.Set<String> tags = Exile.actors.MonsterModifiers.tagsOf(name);
+            check(name + " 12 tags with not_dex", tags.size() == 12 && tags.contains("not_dex")
+                    && tags.contains("crustacean_beast"));
+            for (int i = 0; i < 200; i++) {
+                double hit = crab.rollHit().physical();
+                check(name + " rolled hit " + hit, hit >= baseHits[c] * 0.8 - 0.06 && hit <= baseHits[c] * 1.2 + 0.06);
+            }
+        }
+        equal("Drowned unchanged", "ZombieDrownedStrand1",
+                Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).kind().variety());
+        near("Sand Spitter unchanged", 990,
+                Exile.actors.MonsterStats.of(Exile.actors.SandSpitter.KIND, 2, Rarity.NORMAL).kind().attackTime());
     }
 
     // ---- HalfLight: added light laid at half resolution (Canvas.beginHalfLight, spec 127 AC8) ----

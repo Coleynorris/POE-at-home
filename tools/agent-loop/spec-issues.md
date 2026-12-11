@@ -139,3 +139,6 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 
 ## 133-savage-crab-monster (2026-12-11)
 - SPEC LINT: acceptance criteria numbered twice: AC8
+
+## 134-kelp-shore-crab-monsters (2026-12-11)
+- claude-look: AC5/AC6 use screenshots at fixed points; the Shore Crab walk shot shows no name plate, which the spec did not require.

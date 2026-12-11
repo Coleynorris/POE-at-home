@@ -366,3 +366,18 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The crabs stand on one line through the player instead of around it, because the Strand's open sand is a narrow band (implementer's summary).
 - [ ] differs from the game (claude-look): The death sheet keeps 1 frame in 6, so it plays less smoothly: allowed by the spec.
 - [ ] differs from the game (claude-look): The legs show a slightly paler banding in the wiki picture than in the render at this size.
+
+## 134-kelp-shore-crab-monsters (2026-12-11)
+- [ ] fix (claude-code): Run tools/export_table_snapshot.py once to confirm resources/test/table_snapshot.txt matches what the Python exporter writes (the crab lines were copied from the Java export by hand).
+- [ ] fix (claude-code): Test-only reflection on ActorSprite's private SHEETS/sheet fields in Spec134KelpShoreCrabMonsters.shownSheet breaks if those are renamed; consider a shared ScenarioSupport helper if more scenarios need it.
+- [ ] differs from the game (claude-code): Crabs keep the Drowned's body radius and spacing; MeleeAtAnimationSpeed not applied; walking speed scale (7 x 29 / 37) and 8.7 px per unit are unverified project rules.
+- [ ] differs from the game (claude-code): Crabs are placed on The Twilight Strand at level 2; no Coast map or Act1-CoastCrabs packs yet.
+- [ ] differs from the game (claude-data): Walking speed and px-per-unit scale are the project's unverified rules; MeleeAtAnimationSpeed granted effect not used.
+- [ ] differs from the game (claude-data): Crabs use the Drowned's body radius/spacing (ObjectSize 3 not applied); crabs shown on The Twilight Strand, not The Coast.
+- [ ] differs from the game (claude-data): Attack sheet is 66 updates while the clip is 1000 ms; no real Coast footage found to compare look or speed.
+- [ ] fix (claude-look): Optional: the Shore Crab sheet is very dark against the dark Strand sand, so the crab is hard to see in the walk shot (art belongs to spec 129).
+- [ ] fix (claude-look): Optional: the Marauder is level 1 and the crabs level 2 while the HUD says 'Monster level: 1'; show the real monster level once The Coast has its own map.
+- [ ] differs from the game (claude-look): The crabs stand on The Twilight Strand at level 2 (the HUD says Monster level: 1) because The Coast has no map yet (allowed by the spec).
+- [ ] differs from the game (claude-look): The Shore Crab is very dark and low-contrast on the Strand sand (spec 129 art, allowed).
+- [ ] differs from the game (claude-look): No real footage of a Kelp Crab was found, so only the Shore Crab was compared against a real PoE 1 picture (a still wiki photo).
+- [ ] differs from the game (claude-look): The walk sheet's legs may slide because its frame rate is not tied to the speed (allowed).

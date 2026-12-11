@@ -261,7 +261,8 @@ public final class TableSnapshotExport {
             for (String field : new String[]{"DamageSpread", "Accuracy", "Armour", "Evasion"}) {
                 add("monster_kind", name, field, rowOf(type).get(field), "monstertypes", type[0]);
             }
-            if (name.equals("Drowned") || name.equals("Sand Spitter")) {
+            // The kinds with a "monster" line of tags in monster_mods.txt.
+            if (List.of("Drowned", "Sand Spitter", "Kelp Crab", "Shore Crab").contains(name)) {
                 add("monster_kind", name, "TagsKeys", new ArrayList<>(new TreeSet<>(refIds(row.get("TagsKeys")))),
                         "monstervarieties", number);
             }

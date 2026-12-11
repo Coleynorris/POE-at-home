@@ -43,6 +43,12 @@ kind	Hungry Corpse	ZombieBite	72	90	90	2400	8	8	ZombieTutorial	30	100	0	0
 #            type SandSpitterTwilightStrand: MonsterTypes row 40. Its MinimumAttackDistance (6)
 #            is not a field here: SandSpitter keeps it.
 kind	Sand Spitter	SandSpitter12	70	120	65	990	20	30	SandSpitterTwilightStrand	20	100	0	0
+#   Kelp Crab: MonsterVarieties row 6586 (Metadata/Monsters/CrabMonsters/CrabKelpCoast), its type
+#            CrabKelpCoast: MonsterTypes row 1575. Shore Crab: MonsterVarieties row 6587
+#            (Metadata/Monsters/CrabMonsters/CrabNimbleCoast), its type CrabNimbleCoast: MonsterTypes
+#            row 1577. The crabs of The Coast (CoastCrab).
+kind	Kelp Crab	CrabKelpCoast	85	60	50	1500	29	8	CrabKelpCoast	20	100	50	0
+kind	Shore Crab	CrabNimbleCoast	78	65	50	1500	29	7	CrabNimbleCoast	20	100	50	0
 #
 # unique <life +% final> <experience +%> <damage +% final>
 #   Mods MonsterUnique2 (row 4121) monster_life_+%_final_from_rarity,
