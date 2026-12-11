@@ -1156,7 +1156,7 @@ Rules for every item of this phase:
   - Done so far (agent loop, 2026-12-11): spec 134-kelp-shore-crab-monsters, The Kelp Crab and the Shore Crab of The Coast fight with their own numbers.
   - Done so far (agent loop, 2026-12-11): spec 133-savage-crab-monster, The Savage Crab of The Coast fights with its own numbers in three sizes.
   - Done so far (agent loop, 2026-12-11): spec 135-coconut-spider-crab-monsters, The Coconut Crab and the Spider Crab of The Coast fight with their own numbers.
-- [ ] M04 Coast Drowned and Gravel Eaters
+- [x] M04 Coast Drowned and Gravel Eaters (agent loop, 2026-12-11)
   - Values: Drowned of the Coast `ZombieDrowned1–3` r1207–1211: damage 180 (twice the Strand's 90), the
     rest as the Strand's. Gravel Eater r531: as the Sand Spitter but hidden in the sand until the player
     comes near (emerge animation), reach up to 50 units.
