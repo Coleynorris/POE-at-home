@@ -55,6 +55,7 @@ public final class UnitTests {
         run("HalfLight", UnitTests::halfLight);
         run("CoastDrowned", UnitTests::coastDrowned);
         run("CoastCrabs", UnitTests::coastCrabs);
+        run("SavageCrab", UnitTests::savageCrab);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -221,6 +222,64 @@ public final class UnitTests {
                 Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).kind().variety());
         near("Sand Spitter unchanged", 990,
                 Exile.actors.MonsterStats.of(Exile.actors.SandSpitter.KIND, 2, Rarity.NORMAL).kind().attackTime());
+    }
+
+    // ---- SavageCrab: the Savage Crab of The Coast in three sizes (spec 133) ----
+    // T:monstervarieties r4607 / r4614 / r4621 (life 55 / 83 / 120 %, damage 70 / 158 / 216 %, experience 50 / 75 / 120 %,
+    // 1005 ms, movement 25 / 34 / 47, reach 8 / 11 / 15), types r1560 / r1564 / r1568 (spread 20, accuracy 100, armour
+    // 0 / 0 / 50, evasion 50 / 50 / 0), on T:defaultmonsterstats level 2 (damage 5.56, life 26, experience 20, evasion
+    // 86, accuracy 15, armour 23); the rig's attack clip: contact at 366 of 1000 ms.
+    private static void savageCrab() {
+        Exile.actors.SavageCrab.Size[] sizes = Exile.actors.SavageCrab.Size.values();
+        String[] keys = {"Savage Crab (small)", "Savage Crab (medium)", "Savage Crab (large)"};
+        double[][] lives = {{14, 35, 70}, {22, 54, 106}, {31, 77, 153}};
+        double[][] experience = {{10, 35, 85}, {15, 53, 128}, {24, 84, 204}};
+        double[] baseHits = {5.56 * 0.70, 5.56 * 1.58, 5.56 * 2.16};
+        double[] speeds = {7.0 * 25 / 37, 7.0 * 34 / 37, 7.0 * 47 / 37};
+        double[] reaches = {69.6, 95.7, 130.5};
+        double[] armours = {0, 0, 11.5};
+        double[] evasions = {43, 43, 0};
+        String[] walkSheets = {"poe/savagecrab/savagecrab_small_walk", "poe/savagecrab/savagecrab_medium_walk",
+                "poe/savagecrab/savagecrab_large_walk"};
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        int[] updates = {60, 50, 45};
+        for (int s = 0; s < sizes.length; s++) {
+            String key = keys[s];
+            equal(key + " kind", key, sizes[s].kind());
+            for (int i = 0; i < rarities.length; i++) {
+                Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(key, 2, rarities[i]);
+                String r = key + " " + rarities[i].name();
+                near(r + " life", lives[s][i], stats.maximumLife());
+                check(r + " experience " + stats.experience(), Math.abs(stats.experience() - experience[s][i]) <= 1);
+                equal(r + " attack updates", updates[i], stats.attackTimeUpdates());
+                near(r + " accuracy", 15, stats.accuracy());
+                near(r + " armour", armours[s], stats.armour());
+                near(r + " evasion", evasions[s], stats.evasion());
+            }
+            Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(key, 2, Rarity.NORMAL);
+            near(key + " base hit", baseHits[s], normal.baseHit());
+            near(key + " smallest hit", baseHits[s] * 0.8, normal.minHit());
+            near(key + " largest hit", baseHits[s] * 1.2, normal.maxHit());
+            equal(key + " shown name", "Savage Crab", normal.kind().shownName());
+            Exile.actors.SavageCrab crab = new Exile.actors.SavageCrab(0, 0, 133, 2, sizes[s]);
+            equal(key + " getName", "Savage Crab", crab.getName());
+            equal(key + " kind key", key, crab.getKind().name());
+            equal(key + " walk sheet", walkSheets[s], sizes[s].sheet(Exile.actors.Creature.State.WALK));
+            near(key + " speed", speeds[s], crab.getSpeed());
+            near(key + " attackReach", reaches[s], crab.getAttackReach());
+            near(key + " hitReach", reaches[s] + 25, crab.getHitReach());
+            near(key + " hitMoment", 0.366, crab.getHitMoment());
+            near(key + " evasion", evasions[s], crab.getEvasion());
+            near(key + " armour", armours[s], crab.getArmour());
+            for (int i = 0; i < 200; i++) {
+                double hit = crab.rollHit().physical();
+                check(key + " rolled hit " + hit, hit >= baseHits[s] * 0.8 - 0.06 && hit <= baseHits[s] * 1.2 + 0.06);
+            }
+        }
+        equal("Drowned unchanged", "ZombieDrownedStrand1",
+                Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).kind().variety());
+        near("Drowned of the Coast unchanged", 180,
+                Exile.actors.MonsterStats.of("Drowned of the Coast", 2, Rarity.NORMAL).kind().damagePercent());
     }
 
     // ---- HalfLight: added light laid at half resolution (Canvas.beginHalfLight, spec 127 AC8) ----

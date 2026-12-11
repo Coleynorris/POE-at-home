@@ -381,3 +381,20 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The Shore Crab is very dark and low-contrast on the Strand sand (spec 129 art, allowed).
 - [ ] differs from the game (claude-look): No real footage of a Kelp Crab was found, so only the Shore Crab was compared against a real PoE 1 picture (a still wiki photo).
 - [ ] differs from the game (claude-look): The walk sheet's legs may slide because its frame rate is not tied to the speed (allowed).
+
+## 133-savage-crab-monster (2026-12-11)
+- [ ] fix (claude-code): SavageCrab.BLOW_MARGIN duplicates CoastCrab.BLOW_MARGIN (25 px) and the setup in both constructors is nearly identical; a shared constant or helper in Monster would remove the duplication (not required by this spec).
+- [ ] differs from the game (claude-code): Crabs use the Drowned's body radius and spacing, not ObjectSize 2/4/4, so a crowd of 9 only partly reaches the player (6 of 9 landed a blow).
+- [ ] differs from the game (claude-code): Walking speed, reach (8.7 px per unit) and the 25 px blow margin are project rules, unverified against the real game; BaseDamageIgnoresAttackSpeed is not used.
+- [ ] differs from the game (claude-code): No real-game picture or video was found, so look and animation are not compared with PoE 1.
+- [ ] fix (claude-data): When The Coast has a map, place the crabs there (Act1-CoastCrabs, T:monsterpacks r2) instead of the Twilight Strand test setup.
+- [ ] differs from the game (claude-data): Crabs are shown on The Twilight Strand at The Coast's level 2 because The Coast has no map yet.
+- [ ] differs from the game (claude-data): The walking speed scale (MovementSpeed / 37 of 7 px) and 8.7 px per unit are the project's unverified rules; the large crab walks faster than the Marauder.
+- [ ] differs from the game (claude-data): Attack sheet lasts 66 updates against the table's 60 (1005 ms), so swings start 66 apart.
+- [ ] differs from the game (claude-data): BaseDamageIgnoresAttackSpeed is not used; body size stays the Drowned's; no real picture or video comparison was found.
+- [ ] fix (claude-look): When the Coast gets a map, check the crab's size on screen against the real game (ModelSizeMultiplier 60 / 80 / 110).
+- [ ] fix (claude-look): Crabs in a pack stack almost on top of each other (savage_crab_crowd.png); a larger body radius (ObjectSize 2 / 4 / 4) would spread them.
+- [ ] differs from the game (claude-look): The sprites are darker and less saturated than the wiki render because of the scene lighting (allowed, no lighting maps).
+- [ ] differs from the game (claude-look): Crabs stand in The Twilight Strand's sand, not The Coast, which has no map yet (allowed).
+- [ ] differs from the game (claude-look): No real PoE 1 footage of the crabs walking or swinging was compared, so speed and swing feel are unchecked.
+- [ ] differs from the game (claude-look): The crabs' body radius stays the Drowned's, so a pack stacks tighter than in the real game.

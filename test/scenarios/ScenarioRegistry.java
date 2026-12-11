@@ -144,6 +144,7 @@ public final class ScenarioRegistry {
         Spec130CoconutSpiderCrabSprites.register(this);
         Spec131CoastDrowned.register(this);
         Spec132SavageCrabSprites.register(this);
+        Spec133SavageCrabMonster.register(this);
         Spec134KelpShoreCrabMonsters.register(this);
     }
 
