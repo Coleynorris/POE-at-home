@@ -18,7 +18,7 @@
 $text = ($args | ForEach-Object { "$_" }) -join "`n"
 $message = ''
 for ($i = 0; $i -lt $args.Count - 1; $i++) { if ("$($args[$i])" -eq '-p') { $message = "$($args[$i + 1])" } }
-if ($message -notmatch '([A-Za-z]:\\[^\r\n]*?-prompt\.md)') { Write-Output "fake-claude: no prompt file in: $message"; exit 1 }
+if ($message -notmatch '([A-Za-z]:\\[^\r\n:]*?-prompt\.md)') { Write-Output "fake-claude: no prompt file in: $message"; exit 1 }
 $promptFile = $Matches[1]
 $prompt = [IO.File]::ReadAllText($promptFile)
 $leaf = Split-Path $promptFile -Leaf

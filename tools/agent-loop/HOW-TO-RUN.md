@@ -52,7 +52,7 @@ it again.
   exit code 0 means every scenario's notes are the same apart from timings.
 - After changing the loop's rules: `powershell -NoProfile -File tools/agent-loop/test-gate.ps1`.
 - After changing the loop itself: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/test-loop.ps1`
-  (the whole loop in throw-away repositories with a script playing Claude; about 12 minutes, no tokens).
+  (the whole loop in throw-away repositories with a script playing Claude; 15 to 25 minutes, no tokens).
 
 ## Working on the code while the loop runs
 The loop switches branches in this folder, so nothing else can work here while it runs. Use a second

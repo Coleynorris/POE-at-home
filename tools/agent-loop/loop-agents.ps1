@@ -15,6 +15,11 @@ $networkPatterns = @('ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'ENOTFOUND', 'EA
     'Connection (dropped|error|reset)', 'API Error: (5\d\d|Overloaded)', 'overloaded_error', 'Request timed out',
     'fetch failed', 'AGENT TIMEOUT')
 
+# A login that expired or a missing key: nothing a retry of the feature can fix, and nothing the feature
+# did wrong. Handled like a usage stop: the loop stops, run-forever tries again every 20 minutes, and
+# STOPPED.txt shows what Claude printed, until someone logs in.
+$authPatterns = @('Invalid API key', 'Please run /login', 'authentication_error', 'OAuth token (has )?expired', 'Not logged in')
+
 # Only the end of a log counts: an agent's own answer further up may use the same words
 # (a finished implementer once wrote "before the usage limit" and was read as out of usage).
 function Get-LogTail($logFile, $lines = 15) {
@@ -25,7 +30,7 @@ function Test-NetworkError($logFile) {
     return [bool](@(Get-LogTail $logFile) | Select-String -Quiet -Pattern $networkPatterns)
 }
 function Test-OutOfQuota($logFile) {
-    return [bool](@(Get-LogTail $logFile) | Select-String -Quiet -Pattern $quotaPatterns)
+    return [bool](@(Get-LogTail $logFile) | Select-String -Quiet -Pattern ($quotaPatterns + $authPatterns))
 }
 
 # The files Claude Code keeps for a session (its transcript, and its helper agents' transcripts): their

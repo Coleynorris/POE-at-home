@@ -41,7 +41,7 @@ what it is waiting for, and `run-forever.ps1` looks again every hour.
 | `loop-agents.ps1` | how a Claude call is run: its own process tree, a time limit, how it ended, small copies of big pictures |
 | `loop-gate.ps1` | the rules: when a review passes, waivers, the spec lint, what the planner is given, retries, skips, NEEDS-USER.md |
 | `test-gate.ps1` | checks those rules without running the loop (run it after changing them, about a minute) |
-| `test-loop.ps1`, `test/` | runs the whole loop and run-forever in throw-away repositories with a script playing Claude: accept, reject, crashes, usage stops, pause, build failures, spec repair, idle (run it after changing the loop, about 12 minutes, no tokens) |
+| `test-loop.ps1`, `test/` | runs the whole loop and run-forever in throw-away repositories with a script playing Claude: accept, reject, crashes, usage stops, pause, build failures, spec repair, idle (run it after changing the loop, 15 to 25 minutes, no tokens) |
 | `read-guard.py` | a hook on every session's Read tool: a picture over 1 MB is not opened, a small JPEG copy is offered instead |
 | `build.ps1` | compiles the game (`src/`, and the capture scenarios) into `out/agent` |
 | `capture.ps1` | plays one capture scenario: `java -Dcapture.dir=… -Dcapture.scenario=…` |
@@ -68,7 +68,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/run-loop.ps
 ```
 Options: `-MaxAttempts 3`, `-NoPlanner`, `-PlannerModel opus`, `-ReviewerModel sonnet`, `-FreshAttempts`,
 `-Retry <spec id,...>`, `-Push`, `-NoSmoke` (debugging the loop only), `-Unattended`; time limits in minutes
-`-ImplementerTimeoutMin 150`, `-ReviewTimeoutMin 25`, `-PlannerTimeoutMin 30`, `-IdleMin 15` (a session that
+`-ImplementerTimeoutMin 150`, `-ReviewTimeoutMin 25`, `-PlannerTimeoutMin 30`, `-IdleMin 20` (a session that
 writes nothing for that long is stopped and run again); `-FreshSessionOverMB 25` (a new attempt starts a new
 session when the old transcript is larger); and switches that turn a new behaviour off: `-SerialReviews`,
 `-NoSpecCheck`, `-NoBacklog`, `-NoAutoRetry`, `-NoStreakWait`.

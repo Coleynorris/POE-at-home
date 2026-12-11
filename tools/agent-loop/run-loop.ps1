@@ -53,7 +53,7 @@
 #                                       their last attempt and the reviews it got, with fresh attempts
 #                                       (every reviewer judges the retry; one that passed before gets only the changes since)
 #   ... -ContextWindow 400000           Claude's context cap in tokens (auto-compacts past it; 0 = model default)
-#   ... -ImplementerTimeoutMin 150 -ReviewTimeoutMin 25 -PlannerTimeoutMin 30 -IdleMin 15
+#   ... -ImplementerTimeoutMin 150 -ReviewTimeoutMin 25 -PlannerTimeoutMin 30 -IdleMin 20
 #                                       time limits of one claude call, and how long its session may write nothing
 #   ... -FreshSessionOverMB 25          a new attempt starts a new session when the last one's transcript is bigger
 #   ... -SerialReviews                  reviewers one after the other, after the smoke set (the old order)
@@ -65,7 +65,7 @@ param(
     [double]$ImplementerTimeoutMin = 150,   # the longest clean implementer run since 12-08 took 65 min
     [double]$ReviewTimeoutMin = 25,         # a review takes 1 to 11 min; the hung ones took 19 to 28
     [double]$PlannerTimeoutMin = 30,        # a planner run takes 1 to 12 min
-    [double]$IdleMin = 15,                  # no tool call runs longer than 10 min
+    [double]$IdleMin = 20,                  # a healthy session is silent for up to 10 min (one long tool call)
     [int]$FreshSessionOverMB = 25,
     [switch]$SerialReviews,
     [switch]$NoSpecCheck,
@@ -1184,7 +1184,10 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 # Same session, same context: Claude doesn't read and redo what it already did.
                 $run.sessionId = $resume.sessionId
                 $run.log = Join-Path $attemptDir ("implementer-resumed-" + (Get-Date -Format 'HHmmss') + '.log')
-                $run.message = $(if ($specNote) { "You were stopped in the middle of this task. $specNote" + "Then carry on and finish the task from $prompt, including its Finish section." } else { '' })
+                # The change goes in a file, not in the message: a diff holds quotes, which a command line mangles.
+                $specChangeFile = Join-Path $attemptDir 'spec-change.md'
+                if ($specNote) { Write-Text $specChangeFile $specNote }
+                $run.message = $(if ($specNote) { "You were stopped in the middle of this task, and the spec was edited meanwhile. Read $specChangeFile first: the new text overrides what you remember. Then carry on and finish the task from $prompt, including its Finish section." } else { '' })
             } else {
                 Write-Text $feedbackFile ($specNote + $feedback)
                 New-Prompt 'implementer.md' @{
