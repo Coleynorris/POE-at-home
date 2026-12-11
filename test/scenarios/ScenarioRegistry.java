@@ -140,6 +140,7 @@ public final class ScenarioRegistry {
         Spec124MeleeSkillEffectsVsRealGame.register(this);
         Spec125MapIcons.register(this);
         Spec127ShieldChargeEffectVsRealGame.register(this);
+        Spec129KelpShoreCrabSprites.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

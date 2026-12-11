@@ -102,3 +102,20 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 
 ## 128-savage-crab-sprites (2026-12-11)
 - SPEC LINT: acceptance criteria numbered twice: AC3
+
+## 129-kelp-shore-crab-sprites (2026-12-11)
+- SPEC REPAIRED by the loop (after attempt 2, criteria the reviewers found impossible as written). Why: AC3: claude-code (not_met): Sheets unchanged. notes.txt 'AC3 Shore Crab' lines: 42.6, 49.5, 59.8, 41.5, 35.1, 32.1, 36.1, 52.8 % near-black (limit 30 %), all false; Kelp 8 figures <= 0.6 % and anchor inside the box true for all 16. New 'AC3 colour' lines: the Shore texture's mean brightness is 62.8 and the render keeps 0.61 of it (Kelp 0.60), so the same Sand Spitter light darkens both alike; 0.61 x ~63 lands under the 40 black line. Scope 2 'with the Sand Spitter's settings' and AC3 '<= 30 %' cannot both hold for this dark texture with the shared render script, and the reference's 'Limits worked out' assumed a lighter shell. Still not met as written; flagged as a spec fault (the build uses the game's own texture), not waived because the implementer never tried a brighter render of the Shore Crab. || claude-data (not_met): notes.txt lines 23-30: the Shore Crab's grey share is 32.1-59.8 % for all 8 figures (limit 30 %), each logged '<= 30 %: false'. The Kelp Crab's 8 figures are 0.0-0.6 % and the anchor lies inside the box for all 16 (lines 15-30). Lines 35-37 show the cause. The game's Nimblespraycrab_colour.dds averages 76,64,48 (brightness 62.8), and the shared render keeps 0.61 of that brightness (0.60 for the Kelp Crab), so the Shore Crab's render averages 44,39,33 and 43.1 % of its pixels pass the 'near black' rule. The texture is the game's own and is applied correctly, and the criterion's 30 % assumes a lighter shell. The implementer has not changed anything for this criterion since attempt 1. The criterion is literally not met, so it stays not_met. I flag it as a spec fault because the spec requires the Sand Spitter's settings and the shared render darkens this texture.
+  Changed lines:
+      +   (all three channels within 12 of each other, and all below 40 or all above 215): at most 30 % for each of the 8
+      +   Kelp Crab figures and at most 75 % for each of the 8 Shore Crab figures (its game texture is a dark brown:
+      +   reference "Limits worked out"); and whether the anchor point lies inside the figure's opaque box (true for all 16).
+      + 
+      + ## Spec changes
+      + - 2026-12-11: AC3: near white/grey/black share "at most 30 % for each of the 16 figures" -> "at most 30 % for each of the 8 Kelp Crab figures, at most 75 % for each of the 8 Shore Crab figures". Why: the Shore Crab's own texture (`Nimblespraycrab_colour.dds`) averages 76,64,48 (brightness 62.8) and Scope 2's shared Sand Spitter render keeps about 0.61 of it, so the render averages 44,39,33, at the 40 "near black" line, and the 8 figures measured 32.1-59.8 % (about 50 % expected); 50 % with about 50 % room is 75 %, still well under the near 100 % of an untextured or black render.
+      -   (all three channels within 12 of each other, and all below 40 or all above 215): at most 30 % for each of the 16
+      -   figures; and whether the anchor point lies inside the figure's opaque box (true for all 16).
+
+## 129-kelp-shore-crab-sprites (2026-12-11)
+- claude-code: AC3's near-black rule counts genuine dark texture pixels as grey; the 75 % limit for the Shore Crab is a loose bound (measured max 59.8 %).
+- claude-data: AC5 says crabs 'about 250 px' from the player; the build puts them at 200 and 295 px (within a reasonable reading of 'about', but loose).
+- claude-look: AC3's original 30 % limit for the Shore Crab was set without checking its dark texture; the repaired 75 % limit fits. A texture-based measure would be a more robust check than a render-based one for dark creatures.

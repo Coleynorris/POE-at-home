@@ -302,3 +302,17 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The distortion bend and the trails are missing, which is out of scope.
 - [ ] differs from the game (claude-look): The dust is larger and browner on the sand, which is allowed.
 - [ ] differs from the game (claude-look): The player's shield is not drawn in the hand, which is allowed.
+
+## 129-kelp-shore-crab-sprites (2026-12-11)
+- [ ] fix (claude-code): The facings scenario reads the extracted game files through a hard-coded C:/Projects/poe-extract path in test code; make the root configurable if the project moves.
+- [ ] fix (claude-code): Optional: the Shore Crab sheets are dark (about 44,39,33 mean); a brighter shared light for all small crabs could be considered in a later art pass.
+- [ ] differs from the game (claude-code): No lighting, normal or specular maps (allowed): the Shore Crab's dark brown shell reads dark next to the Kelp Crab.
+- [ ] differs from the game (claude-code): Size and look are not compared with the real game (no reference picture exists, reference F9).
+- [ ] differs from the game (claude-data): No lighting, normal or specular maps, so the crab shells look flatter. The shared studio light keeps about 0.6 of the texture's brightness, so the Shore Crab's dark-brown shell reads very dark (43 % of its pixels count as near black).
+- [ ] differs from the game (claude-data): Crabs in the zone are tinted with the zone's ambient light, as other monsters are.
+- [ ] differs from the game (claude-data): Sprite scale follows 80 px per metre (unverified against the real camera).
+- [ ] differs from the game (claude-data): Crabs stand 200 px (Shore) and 295 px (Kelp) from the player instead of exactly 250 px.
+- [ ] fix (claude-look): Optional: a slightly lighter Shore Crab render (e.g. a lighter studio light for dark textures) would make its shell read less like a silhouette in the dark zone.
+- [ ] differs from the game (claude-look): Shore Crab renders darker than its own texture (about 0.61 of its brightness) and shows less of the lighter leg banding than the real wiki picture; it still reads as the real dark spider-like crab.
+- [ ] differs from the game (claude-look): No lighting, normal or specular maps, as the spec allows.
+- [ ] differs from the game (claude-look): No real picture of the Kelp Crab was compared (only the Shore Crab's wiki picture), so the Kelp Crab's colour and size are judged from its own texture.
