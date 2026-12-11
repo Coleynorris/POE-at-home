@@ -518,3 +518,22 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The dagger is fixed to R_Weapon at the rest pose, so it may sit slightly differently in the hand than in the game: allowed.
 - [ ] differs from the game (claude-look): Death is soul_suck without the black soul or blood: allowed.
 - [ ] differs from the game (claude-look): Every female wears the same body parts, while the real game varies them: allowed.
+
+## 143-cannibal-fire-eater-sprites (2026-12-11)
+- [ ] fix (claude-code): Update the spec 143 reference: AC5 walk ratios assumed the torch changes the top little, but run_torch holds it above the head in the UP facings; the walk limits should be about 1.40..1.70 for male and 1.40..1.75 for the Drowned.
+- [ ] fix (claude-code): CannibalSpriteCaptures.InZone.openSand falls through a list of CAST_PLACES by catching IllegalStateException: a spot for the cast figure could be chosen once and logged to make the capture more predictable.
+- [ ] fix (claude-code): Kind is a 16-field record built positionally in each Spec file; a small builder would make the Spec141/142/143 values easier to read.
+- [ ] differs from the game (claude-code): The torch is an unlit stick with no flame, glow or light (spec out of scope).
+- [ ] differs from the game (claude-code): The breath sheet is the channel pose only with no fire.
+- [ ] differs from the game (claude-code): Every Fire-eater wears arms03/legs03/pants03/torso03; the game picks one part per group at random.
+- [ ] differs from the game (claude-code): Hand choice (club R_Weapon, torch L_Weapon) is deduced from the .ao's sound bones, not read from a game table.
+- [ ] fix (claude-data): Repair AC5's walk ratios in the spec (run_torch carries the torch overhead: 208 px tall, ratio about 1.58 against the male's walk) or measure the walk height without the held torch.
+- [ ] differs from the game (claude-data): The torch has no flame or glow and the breath sheet has no fire (out of scope, M06).
+- [ ] differs from the game (claude-data): Every Fire-eater wears the same body parts (the game picks one per group).
+- [ ] differs from the game (claude-data): The torch is a plain grey wooden stick without its emissive embers.
+- [ ] fix (claude-look): Spec 143 AC5: raise the walk/male and walk/Drowned limits (or measure the body without the held torch), since the raised torch in run_torch adds about 57 px.
+- [ ] fix (claude-look): Later (M06): add the torch's flame and glow; the real Fire-eater carries a burning torch.
+- [ ] differs from the game (claude-look): The torch is an unlit pale-grey stick with no flame, glow or light (allowed; the real one burns).
+- [ ] differs from the game (claude-look): No normal or specular maps, so skin and cloth are flatter and darker than in the game (allowed).
+- [ ] differs from the game (claude-look): The breath sheet is a pose with no fire (allowed).
+- [ ] differs from the game (claude-look): In run_torch the torch is carried high above the head; this follows the game clip but reads taller than the body.

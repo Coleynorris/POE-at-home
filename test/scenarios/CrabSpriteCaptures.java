@@ -745,8 +745,14 @@ final class CrabSpriteCaptures {
                 plain(wanted), Math.abs(crab.pixelsPerMetre() - wanted) <= 0.5));
     }
 
+    // Whether a clip table row's sheet loops: its sixth column ("loop" or "once") when it has one,
+    // else idle and walk loop and the others play once.
+    static boolean loops(String[] sheet) {
+        return sheet.length > 5 ? sheet[5].equals("loop") : sheet[0].equals("idle") || sheet[0].equals("walk");
+    }
+
     // AC2: one sheet's settings and PNG size. A clip table row may give a fifth column, the most
-    // frames allowed; idle and walk loop, the others play once.
+    // frames allowed, and a sixth, whether it loops (loops).
     static void noteSheet(String name, Crab crab, String[] sheet) {
         String path = crab.sheets() + sheet[0];
         Properties settings = ActorSprite.loadSettings(path + ".properties");
@@ -754,7 +760,7 @@ final class CrabSpriteCaptures {
         int height = ActorSprite.number(settings, "frameHeight");
         int count = ActorSprite.number(settings, "frameCount");
         boolean looping = Boolean.parseBoolean(settings.getProperty("looping"));
-        boolean loopWanted = sheet[0].equals("idle") || sheet[0].equals("walk");
+        boolean loopWanted = loops(sheet);
         java.awt.Dimension png = pngSize(path + ".png");
         String range = sheet.length > 4 ? sheet[2] + ".." + sheet[4] : ">= " + sheet[2];
         boolean inRange = count >= Integer.parseInt(sheet[2]) && (sheet.length <= 4 || count <= Integer.parseInt(sheet[4]));
