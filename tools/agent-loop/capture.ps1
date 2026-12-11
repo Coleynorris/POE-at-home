@@ -5,6 +5,9 @@
 # arguments below (EXILE_CAPTURE_MONITOR then picks the monitor: 1 = the first one that isn't the main one).
 # Captures are silent (-Daudio.mute=true); set EXILE_CAPTURE_SOUND=1 to hear one.
 # Exit code 0 = the game ended normally and wrote at least one PNG.
+# After a capture, a small JPEG copy of every screenshot over 1 MB is written to <OutDir>\small and listed:
+# a Claude session opens those, never the full-size PNGs (a few of them in one request stall the
+# connection until it drops). -NoCopies skips that (the smoke set and the loop's own captures).
 param(
     [Parameter(Mandatory = $true)][string]$Scenario,
     [Parameter(Mandatory = $true)][string]$OutDir,
@@ -14,7 +17,8 @@ param(
     [string]$Seed = '',
     # The capture's own frame limit (-Dcapture.maxFrames, 3600 by default). Loading frames count
     # too, and loading is slow on a busy machine: smoke.ps1 raises it so a scenario is not cut short.
-    [int]$MaxFrames = 0
+    [int]$MaxFrames = 0,
+    [switch]$NoCopies
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -59,5 +63,14 @@ if ($shots.Count -eq 0) {
     exit 1
 }
 Write-Host "CAPTURE OK: $($shots.Count) screenshot(s) in $OutDir"
-$shots | ForEach-Object { Write-Host "  $($_.Name)" }
+$big = @($shots | Where-Object { $_.Length -gt 1MB })
+if ($NoCopies -or -not $big.Count) {
+    $shots | ForEach-Object { Write-Host "  $($_.Name)" }
+    exit 0
+}
+$ErrorActionPreference = 'Continue'
+$copies = @(& python -X utf8 (Join-Path $PSScriptRoot 'read-guard.py') copy --to (Join-Path $OutDir 'small') @($big | ForEach-Object { $_.FullName }) 2>$null)
+Write-Host 'Open these small copies to look at the screenshots (not the full-size PNGs):'
+$copies | ForEach-Object { Write-Host "  $_" }
+$shots | Where-Object { $_.Length -le 1MB } | ForEach-Object { Write-Host "  $($_.FullName)" }
 exit 0

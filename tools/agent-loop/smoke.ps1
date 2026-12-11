@@ -60,7 +60,7 @@ while ($pending.Count -gt 0 -or $running.Count -gt 0) {
         $dir = Join-Path $OutDir $name
         New-Item -ItemType Directory -Force $dir | Out-Null
         $process = Start-Process -FilePath 'powershell' -PassThru -WindowStyle Hidden `
-            -ArgumentList @('-NoProfile', '-File', "`"$capture`"", '-Scenario', $name, '-OutDir', "`"$dir`"", '-TimeoutSec', '240', '-Seed', '1', '-MaxFrames', '12000') `
+            -ArgumentList @('-NoProfile', '-File', "`"$capture`"", '-Scenario', $name, '-OutDir', "`"$dir`"", '-TimeoutSec', '240', '-Seed', '1', '-MaxFrames', '12000', '-NoCopies') `
             -RedirectStandardOutput (Join-Path $dir 'capture.out.txt')
         $null = $process.Handle
         $running += [pscustomobject]@{ Name = $name; Process = $process; Dir = $dir }
