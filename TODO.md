@@ -1153,6 +1153,7 @@ Rules for every item of this phase:
     75; all 1500 ms. Plain melee. Level 2 base: life 26, damage 5.56.
   - Needs: M02, B01.
   - Done so far (agent loop, 2026-12-11): spec 134-kelp-shore-crab-monsters, The Kelp Crab and the Shore Crab of The Coast fight with their own numbers.
+  - Done so far (agent loop, 2026-12-11): spec 133-savage-crab-monster, The Savage Crab of The Coast fights with its own numbers in three sizes.
 - [ ] M04 Coast Drowned and Gravel Eaters
   - Values: Drowned of the Coast `ZombieDrowned1–3` r1207–1211: damage 180 (twice the Strand's 90), the
     rest as the Strand's. Gravel Eater r531: as the Sand Spitter but hidden in the sand until the player
