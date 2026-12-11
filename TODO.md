@@ -1164,7 +1164,7 @@ Rules for every item of this phase:
   - Done so far (agent loop, 2026-12-11): spec 131-coast-drowned, The Drowned of The Coast, with their own numbers and packs.
   - Done so far (agent loop, 2026-12-11): spec 137-gravel-eater-sprites, Sprites for the Gravel Eater of The Coast, with its rise out of the sand.
   - Done so far (agent loop, 2026-12-11): spec 139-gravel-eater-monster, The Gravel Eater of The Coast hides in the sand, rises when the player comes near and spits from further away.
-- [ ] M05 [ART] Cannibals (male, female, Fire-eater)
+- [x] M05 [ART] Cannibals (male, female, Fire-eater) (agent loop, 2026-12-11)
   - Values: T:monstervarieties r2964, r2924, r2992.
   - Done so far (agent loop, 2026-12-11): spec 141-male-cannibal-sprites, Sprites for the male Cannibal of The Coast, with his club.
   - Done so far (agent loop, 2026-12-11): spec 142-female-cannibal-sprites, Sprites for the female Cannibal of The Coast, with her dagger.
