@@ -1,6 +1,6 @@
 # What the loop needs from you
 
-Rewritten by the loop (2026-12-11 15:25). Nothing here stops the loop by itself: it works on what it can and
+Rewritten by the loop (2026-12-11 16:26). Nothing here stops the loop by itself: it works on what it can and
 comes back to an item when its line in TODO.md changes. An empty section means nothing is waiting.
 
 ## The loop itself

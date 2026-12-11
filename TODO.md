@@ -1166,6 +1166,7 @@ Rules for every item of this phase:
   - Done so far (agent loop, 2026-12-11): spec 139-gravel-eater-monster, The Gravel Eater of The Coast hides in the sand, rises when the player comes near and spits from further away.
 - [ ] M05 [ART] Cannibals (male, female, Fire-eater)
   - Values: T:monstervarieties r2964, r2924, r2992.
+  - Done so far (agent loop, 2026-12-11): spec 141-male-cannibal-sprites, Sprites for the male Cannibal of The Coast, with his club.
 - [ ] M06 Cannibals
   - Values: Cannibal r2964 / r2924: life 100, damage 100, experience 100, attack 1995 ms, speed 38; skills
     melee and `ScavengerThrow` (a thrown weapon); the "ThrowFire" kinds r2967 / r2931 throw fire that burns
