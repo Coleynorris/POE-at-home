@@ -20,45 +20,97 @@ import static scenarios.ScenarioSupport.frameTimeSummary;
 import static scenarios.ScenarioSupport.paintGroundAround;
 import static scenarios.Spec034TownNpcSprites.pngSize;
 
-// The capture scenarios shared by the small crabs of The Coast (specs 129 and 130): two crabs
-// rendered by the same pipeline, their sheets measured side by side and shown in the Twilight
-// Strand. Each spec gives its two crabs and limits as a Pair.
+// The capture scenarios shared by the crabs of The Coast (specs 129, 130 and 132): crabs rendered
+// by the same pipeline, their sheets measured side by side and shown in the Twilight Strand. Each
+// spec gives its crabs, their places and limits as a Lineup.
 final class CrabSpriteCaptures {
     private CrabSpriteCaptures() {
     }
 
-    // The five sheets of each crab: file name, the clip of the .act it was rendered from, and the
-    // fewest frames AC2 allows.
+    // The five sheets of each small crab (specs 129, 130): file name, the clip of the .act it was
+    // rendered from, the fewest frames AC2 allows, and the make_sprites.py --step it was rendered
+    // with.
     static final String[][] SHEETS = {
-            {"idle", "idle_01 (Idle)", "1"},
-            {"walk", "run_01 (Run)", "6"},
-            {"attack", "attack_01 (Melee)", "6"},
-            {"flinch", "flinch_01 (TakeHit)", "3"},
-            {"death", "death_01 (Death)", "6"},
+            {"idle", "idle_01 (Idle)", "1", "3"},
+            {"walk", "run_01 (Run)", "6", "3"},
+            {"attack", "attack_01 (Melee)", "6", "3"},
+            {"flinch", "flinch_01 (TakeHit)", "3", "3"},
+            {"death", "death_01 (Death)", "6", "3"},
     };
 
-    // One crab: where its sheets are and the game files they were made from. clipMillis are the
-    // .amd's animation_time for the clips of SHEETS, in order; greyLimit is AC3's largest near
-    // white/grey/black share per figure; widest is AC4's range for the widest walk frame (px).
-    record Crab(String name, String sheets, String row, String ao, String act, String sm, String smd, String ast,
-                String material, String texture, int[] clipMillis, double greyLimit, double[] widest) {
+    // The project's scale (TODO R1): make_sprites.py's pixels per metre at ModelSizeMultiplier 100.
+    static final double PIXELS_PER_METRE = 80;
+
+    // Where the game files the sheets were made from were extracted (outside the repo, on the
+    // machine that made the sheets): the facings scenarios read them back for AC1 and AC3. Set
+    // -Dexile.poeExtract=<folder> when the extraction folder is somewhere else.
+    static final String ROOT_PROPERTY = "exile.poeExtract";
+    private static final String DEFAULT_ROOT = "C:/Projects/poe-extract";
+
+    static String extractRoot() {
+        return System.getProperty(ROOT_PROPERTY, DEFAULT_ROOT);
+    }
+
+    static String extractRootSource() {
+        return System.getProperty(ROOT_PROPERTY) == null ? "the default (" + ROOT_PROPERTY + " not set)"
+                : "the system property " + ROOT_PROPERTY;
+    }
+
+    // One crab: where its sheets are and the game files they were made from. modelSize is the
+    // row's ModelSizeMultiplier and pixelsPerMetre the make_sprites.py scale it was rendered at;
+    // extract is its folder under the extract root; clips is its table in the shape of SHEETS;
+    // clipMillis are the .amd's animation_time for those clips, in order; greyLimit is AC3's
+    // largest near white/grey/black share per figure; widest is AC4's range for the widest walk
+    // frame (px).
+    record Crab(String name, String sheets, String row, int modelSize, double pixelsPerMetre, String extract,
+                String[][] clips, String ao, String act, String sm, String smd, String ast, String material,
+                String texture, int[] clipMillis, double greyLimit, double[] widest) {
+        // A small crab of specs 129 and 130: ModelSizeMultiplier 100, the default sheets.
+        Crab(String name, String sheets, String row, String ao, String act, String sm, String smd, String ast,
+             String material, String texture, int[] clipMillis, double greyLimit, double[] widest) {
+            this(name, sheets, row, 100, PIXELS_PER_METRE, "out/m02_smallcrabs/", SHEETS, ao, act, sm, smd, ast,
+                    material, texture, clipMillis, greyLimit, widest);
+        }
+
         // "Kelp" for the Kelp Crab, as the notes count them.
         String shortName() {
             return name.replace(" Crab", "");
         }
+
+        // The folder its game files were extracted to.
+        java.io.File dir() {
+            return new java.io.File(extractRoot(), extract);
+        }
+
+        // A game path as the extracted copy (the tool writes lower-case paths).
+        java.io.File extracted(String gamePath) {
+            return new java.io.File(dir(), gamePath.toLowerCase(Locale.ROOT));
+        }
+
+        // The colour texture as dump-art wrote it (a PNG under tex/).
+        java.io.File texturePng() {
+            return new java.io.File(dir(), "tex/" + texture.replace(".dds", ".png").toLowerCase(Locale.ROOT));
+        }
     }
 
-    // One spec's two crabs. first is row 1 of the facings picture; the in-zone row puts each crab
-    // its own distance right of the player; onceOnly is the one that plays attack and death (AC6);
-    // heightMin..heightMax is AC5's range against the Drowned; secondWider adds AC4's "the second
-    // crab's widest frame is greater" check; firstRingY / secondRingY place the speed test's rings;
-    // clearAround also keeps open sand, with no weeds or driftwood drawn, all around the crabs and
-    // under the far crab's death frames.
-    record Pair(String prefix, Crab first, Crab second, double firstX, double secondX, Crab onceOnly,
-                double heightMin, double heightMax, boolean secondWider, double firstRingY, double secondRingY,
-                boolean clearAround) {
-        Crab[] crabs() {
-            return new Crab[]{first, second};
+    // One spec's crabs. crabs are the facings picture's rows, in order; places are each crab's
+    // feet (dx, dy) from the player's in the zone; onceOnly is the one that plays attack and death
+    // (AC6); heights are AC5's {min, max} against the Drowned per crab; secondWider adds AC4's "the
+    // second crab's widest frame is greater" check; sizeRatios (or null) are AC4's expected size of
+    // each crab over the first's (one mesh at several scales); ringY places each crab's ring of the
+    // speed test below (or above) the player; clearMargin (or null) also keeps open sand, with no
+    // weeds or driftwood drawn, that far {left, up, right, down} around each crab's feet.
+    record Lineup(String prefix, Crab[] crabs, double[][] places, Crab onceOnly, double[][] heights,
+                  boolean secondWider, double[] sizeRatios, double[] ringY, int[] clearMargin) {
+        // Two crabs in a row right of the player (specs 129, 130); clearAround keeps the sand
+        // clear from 60 px left of each crab to 150 px right of it (the far crab's death frames).
+        static Lineup pair(String prefix, Crab first, Crab second, double firstX, double secondX, Crab onceOnly,
+                           double heightMin, double heightMax, boolean secondWider, double firstRingY,
+                           double secondRingY, boolean clearAround) {
+            double[] heights = {heightMin, heightMax};
+            return new Lineup(prefix, new Crab[]{first, second}, new double[][]{{firstX, 0}, {secondX, 0}}, onceOnly,
+                    new double[][]{heights, heights}, secondWider, null, new double[]{firstRingY, secondRingY},
+                    clearAround ? new int[]{60, 100, 150, 30} : null);
         }
 
         String facings() {
@@ -69,35 +121,41 @@ final class CrabSpriteCaptures {
             return prefix + "_in_zone";
         }
 
-        double nearX() {
-            return Math.min(firstX, secondX);
+        // The crab placed nearest the player (the NPCs must stay away from it).
+        double[] nearest() {
+            double[] near = places[0];
+            for (double[] place : places) {
+                if (Math.hypot(place[0], place[1]) < Math.hypot(near[0], near[1])) {
+                    near = place;
+                }
+            }
+            return near;
         }
 
-        double farX() {
-            return Math.max(firstX, secondX);
+        String heightRange(int crab) {
+            return plain(heights[crab][0]) + ".." + plain(heights[crab][1]);
         }
 
-        String heightRange() {
-            return plain(heightMin) + ".." + plain(heightMax);
+        // "the Kelp Crab and the Shore Crab", for the notes.
+        String names() {
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < crabs.length; i++) {
+                text.append(i == 0 ? "" : i == crabs.length - 1 ? " and " : ", ").append("the ").append(crabs[i].name());
+            }
+            return text.toString();
+        }
+
+        int sheetCount() {
+            int count = 0;
+            for (Crab crab : crabs) {
+                count += crab.clips().length;
+            }
+            return count;
         }
     }
 
     private static String plain(double value) {
         return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
-    }
-
-    // ModelSizeMultiplier of all the small crabs' rows (a percentage of the model's own size) and
-    // the make_sprites.py scale they were rendered at.
-    static final int MODEL_SIZE_MULTIPLIER = 100;
-    static final double PIXELS_PER_METRE = 80;
-
-    // Where the game files the sheets were made from were extracted (outside the repo, on the
-    // machine that made the sheets): the facings scenario reads them back for AC1 and AC3.
-    static final String EXTRACT = "C:/Projects/poe-extract/out/m02_smallcrabs/";
-
-    // A game path as the extracted copy (the tool writes lower-case paths).
-    static java.io.File extracted(String gamePath) {
-        return new java.io.File(EXTRACT, gamePath.toLowerCase(Locale.ROOT));
     }
 
     // A game text file (UTF-16 with or without its byte order mark, or UTF-8), or null if missing.
@@ -122,8 +180,10 @@ final class CrabSpriteCaptures {
     }
 
     // Colour of the opaque pixels of an area: mean r, g, b, mean brightness ((r + g + b) / 3), the
-    // share (%) with all three channels below 40, and the share near white, grey or black by AC3's
-    // rule. paintedOnly leaves out pure-white gutter pixels (all channels above 215) of a texture.
+    // share (%) with all three channels below 40, the share near white, grey or black by AC3's
+    // rule, and the share (%) of the area's pixels counted. paintedOnly leaves out a texture's gutters between its painted islands: pure white (all
+    // channels above 215, the small crabs' textures) or flat black (all channels 8 or below, the
+    // Savage Crab's).
     static double[] colourStats(BufferedImage image, int x0, int y0, int width, int height, boolean paintedOnly) {
         double r = 0;
         double g = 0;
@@ -139,7 +199,7 @@ final class CrabSpriteCaptures {
                 int blue = argb & 255;
                 int low = Math.min(red, Math.min(green, blue));
                 int high = Math.max(red, Math.max(green, blue));
-                if ((argb >>> 24) < OPAQUE || (paintedOnly && low > 215)) {
+                if ((argb >>> 24) < OPAQUE || (paintedOnly && (low > 215 || high <= 8))) {
                     continue;
                 }
                 r += red;
@@ -151,7 +211,8 @@ final class CrabSpriteCaptures {
             }
         }
         double n = Math.max(1, count);
-        return new double[]{r / n, g / n, b / n, (r + g + b) / (3 * n), 100.0 * dark / n, 100.0 * grey / n};
+        return new double[]{r / n, g / n, b / n, (r + g + b) / (3 * n), 100.0 * dark / n, 100.0 * grey / n,
+                100.0 * count / (width * height)};
     }
     private static final int OPAQUE = 128;
 
@@ -266,7 +327,7 @@ final class CrabSpriteCaptures {
         }
     }
 
-    // AC1-AC4: the source files, the ten sheets' settings, and the first walk frame of each crab
+    // AC1-AC4: the source files, the sheets' settings, and the first walk frame of each crab
     // in each facing side by side at the game's scale on a dark background.
     static class Facings implements CaptureScenario {
         private static final int CELL_WIDTH = 150;
@@ -276,15 +337,15 @@ final class CrabSpriteCaptures {
         private static final int FOOTER = 36;
         private static final Color BACKGROUND = new Color(22, 22, 26);
         private static final Color GROUND = new Color(70, 70, 80);
-        private final Pair pair;
+        private final Lineup lineup;
         private final Crab[] crabs;
         private final String name;
         private boolean done;
 
-        Facings(Pair pair) {
-            this.pair = pair;
-            this.crabs = pair.crabs();
-            this.name = pair.facings();
+        Facings(Lineup lineup) {
+            this.lineup = lineup;
+            this.crabs = lineup.crabs();
+            this.name = lineup.facings();
         }
 
         @Override
@@ -294,11 +355,12 @@ final class CrabSpriteCaptures {
                 return;
             }
             done = true;
+            FrameCapture.note(name + ": AC1 extract root " + extractRoot() + ", from " + extractRootSource());
             for (Crab crab : crabs) {
                 noteSource(crab);
             }
             for (Crab crab : crabs) {
-                for (String[] sheet : SHEETS) {
+                for (String[] sheet : crab.clips()) {
                     noteSheet(crab, sheet);
                 }
             }
@@ -354,26 +416,43 @@ final class CrabSpriteCaptures {
                 rowTop += ROW_LABEL + rowHeight + ROW_GAP;
             }
             canvas.drawString(6, picture.getHeight() - 12, "First walk frame in each facing at the game's scale "
-                    + "(80 px per metre, 1:1); grey line = the feet", Color.GRAY);
+                    + "(" + scales() + " px per metre, 1:1); grey line = the feet", Color.GRAY);
             graphics.dispose();
             FrameCapture.save(name, picture);
-            FrameCapture.note(name + ": shot " + name + ".png: row 1 the " + crabs[0].name() + ", row 2 the "
-                    + crabs[1].name() + "; columns in Facing order (DOWN, DOWN_LEFT, LEFT, UP_LEFT, UP, UP_RIGHT, RIGHT, DOWN_RIGHT)");
+            StringBuilder rows = new StringBuilder();
+            for (int i = 0; i < crabs.length; i++) {
+                rows.append(i == 0 ? "" : ", ").append("row ").append(i + 1).append(" the ").append(crabs[i].name());
+            }
+            FrameCapture.note(name + ": shot " + name + ".png: " + rows
+                    + "; columns in Facing order (DOWN, DOWN_LEFT, LEFT, UP_LEFT, UP, UP_RIGHT, RIGHT, DOWN_RIGHT)");
             noteShape(walks, settings);
             noteColour(walks, settings);
         }
 
+        // "80" or "48 / 64 / 88": the scales the rows were rendered at.
+        private String scales() {
+            List<String> scales = new ArrayList<>();
+            for (Crab crab : crabs) {
+                String scale = plain(crab.pixelsPerMetre());
+                if (!scales.contains(scale)) {
+                    scales.add(scale);
+                }
+            }
+            return String.join(" / ", scales);
+        }
+
         // AC1: the paths and clip lengths read back from the files extracted from the game.
         private void checkFiles(Crab crab) {
-            String ao = readText(extracted(crab.ao()));
-            String act = readText(extracted(crab.act()));
-            String sm = readText(extracted(crab.sm()));
-            String material = readText(extracted(crab.material()));
+            String ao = readText(crab.extracted(crab.ao()));
+            String act = readText(crab.extracted(crab.act()));
+            String sm = readText(crab.extracted(crab.sm()));
+            String material = readText(crab.extracted(crab.material()));
             String amd = crab.ast().replace("rig.ast", "rig.amd");
-            String amdJson = readText(new java.io.File(EXTRACT, "json/" + amd.toLowerCase(Locale.ROOT) + ".json"));
+            String amdJson = readText(new java.io.File(crab.dir(), "json/" + amd.toLowerCase(Locale.ROOT) + ".json"));
+            boolean textureExtracted = crab.extracted(crab.texture()).isFile() || crab.texturePng().isFile();
             if (ao == null || act == null || sm == null || material == null || amdJson == null) {
                 FrameCapture.note(name + ": AC1 " + crab.name() + ": the extracted files are not in "
-                        + EXTRACT + "; the paths above are the spec's, not read back");
+                        + crab.dir() + "; the paths above are the spec's, not read back");
                 return;
             }
             boolean aoNames = ao.contains("metadata = \"" + amd + "\"") && ao.contains("skeleton = \"" + crab.ast() + "\"")
@@ -386,10 +465,12 @@ final class CrabSpriteCaptures {
             boolean materialNames = material.toLowerCase(Locale.ROOT).contains(crab.texture().toLowerCase(Locale.ROOT));
             StringBuilder clips = new StringBuilder();
             boolean clipsMatch = true;
-            for (int i = 0; i < SHEETS.length; i++) {
-                String clip = SHEETS[i][1].substring(0, SHEETS[i][1].indexOf(' '));
-                String state = SHEETS[i][1].substring(SHEETS[i][1].indexOf('(') + 1, SHEETS[i][1].indexOf(')'));
-                boolean inAct = java.util.regex.Pattern.compile("(?m)^\\s*" + state + "\\s*=\\s*\"" + clip + "\"")
+            String[][] table = crab.clips();
+            for (int i = 0; i < table.length; i++) {
+                String clip = table[i][1].substring(0, table[i][1].indexOf(' '));
+                String state = table[i][1].substring(table[i][1].indexOf('(') + 1, table[i][1].indexOf(')'));
+                // The clip the state plays first ("death, death1, death2": death).
+                boolean inAct = java.util.regex.Pattern.compile("(?m)^\\s*" + state + "\\s*=\\s*\"" + clip + "[\",]")
                         .matcher(act).find();
                 java.util.regex.Matcher time = java.util.regex.Pattern.compile("\"name\":\"" + clip
                         + "\",\"animation_type\":\"(\\w+)\",\"animation_time\":(\\d+)").matcher(amdJson);
@@ -402,8 +483,9 @@ final class CrabSpriteCaptures {
             FrameCapture.note(String.format(Locale.ROOT,
                     "%s: AC1 %s read back from %s: .ao names this .amd, skeleton and .sm: %b; no "
                             + "scale line in the .ao: %b; .sm names the .smd and material: %b; .mat names the colour "
-                            + "texture: %b; clips %s; all clips as used: %b",
-                    name, crab.name(), EXTRACT, aoNames, noScale, smNames, materialNames, clips, clipsMatch));
+                            + "texture: %b; colour texture extracted: %b; clips %s; all clips as used: %b",
+                    name, crab.name(), crab.dir(), aoNames, noScale, smNames, materialNames, textureExtracted, clips,
+                    clipsMatch));
         }
 
         // AC3 evidence: how dark each crab's own colour texture is, against the walk frames rendered
@@ -412,46 +494,55 @@ final class CrabSpriteCaptures {
             double[] ratio = new double[crabs.length];
             for (int i = 0; i < crabs.length; i++) {
                 Crab crab = crabs[i];
-                BufferedImage texture = readImage(new java.io.File(EXTRACT, "tex/" + crab.texture()
-                        .replace(".dds", ".png").toLowerCase(Locale.ROOT)));
+                BufferedImage texture = readImage(crab.texturePng());
                 if (texture == null) {
-                    FrameCapture.note(name + ": AC3 colour " + crab.name() + ": texture not found in "
-                            + EXTRACT + "tex");
+                    FrameCapture.note(name + ": AC3 colour " + crab.name() + ": texture not found: "
+                            + crab.texturePng());
                     return;
                 }
-                // The texture's white gutters between its painted islands are left out.
+                // The texture's white or black gutters between its painted islands are left out.
                 double[] painted = colourStats(texture, 0, 0, texture.getWidth(), texture.getHeight(), true);
                 int width = ActorSprite.number(settings[i], "frameWidth");
                 double[] drawn = colourStats(walks[i], 0, 0, width, walks[i].getHeight(), false);
                 ratio[i] = drawn[3] / painted[3];
                 FrameCapture.note(String.format(Locale.ROOT,
-                        "%s: AC3 colour %s: texture %s (painted pixels, white gutters left out): "
+                        "%s: AC3 colour %s: texture %s %d x %d (painted pixels: %.1f %% of it, white gutters (all "
+                                + "channels above 215) and flat black ones (all 8 or below) left out): "
                                 + "mean r,g,b %.0f,%.0f,%.0f, mean brightness %.1f, all channels below 40: %.1f %%, near "
                                 + "white/grey/black by the AC3 rule: %.1f %%; walk frame 0 in the 8 facings (opaque "
                                 + "pixels): mean r,g,b %.0f,%.0f,%.0f, brightness %.1f, all below 40: %.1f %%, AC3 rule: "
                                 + "%.1f %%; render brightness / texture brightness %.2f",
-                        name, crab.name(), crab.texture(), painted[0], painted[1], painted[2], painted[3], painted[4],
+                        name, crab.name(), crab.texture(), texture.getWidth(), texture.getHeight(), painted[6],
+                        painted[0], painted[1], painted[2], painted[3], painted[4],
                         painted[5], drawn[0], drawn[1], drawn[2], drawn[3], drawn[4], drawn[5], ratio[i]));
             }
-            FrameCapture.note(String.format(Locale.ROOT,
-                    "%s: AC3 colour: the render keeps %.2f of the texture's brightness for the %s and %.2f for the %s "
-                            + "(same light for both)", name, ratio[0], crabs[0].name(), ratio[1], crabs[1].name()));
+            StringBuilder kept = new StringBuilder();
+            for (int i = 0; i < crabs.length; i++) {
+                kept.append(i == 0 ? "" : i == crabs.length - 1 ? " and " : ", ")
+                        .append(String.format(Locale.ROOT, "%.2f for the %s", ratio[i], crabs[i].name()));
+            }
+            FrameCapture.note(name + ": AC3 colour: the render keeps " + kept
+                    + " of the texture's brightness (same light for all)");
         }
 
         private void noteSource(Crab crab) {
             checkFiles(crab);
             StringBuilder clips = new StringBuilder();
-            for (int i = 0; i < SHEETS.length; i++) {
-                clips.append(i == 0 ? "" : ", ").append(SHEETS[i][0]).append(" = ").append(SHEETS[i][1]).append(' ')
-                        .append(crab.clipMillis()[i]).append(" ms");
+            String[][] table = crab.clips();
+            for (int i = 0; i < table.length; i++) {
+                clips.append(i == 0 ? "" : ", ").append(table[i][0]).append(" = ").append(table[i][1]).append(' ')
+                        .append(crab.clipMillis()[i]).append(" ms --step ").append(table[i][3]);
             }
+            // ModelSizeMultiplier is a percentage of the model's size, so the sheets were rendered
+            // at that share of the project's 80 px per metre.
+            double wanted = PIXELS_PER_METRE * crab.modelSize() / 100;
             FrameCapture.note(String.format(Locale.ROOT,
                     "%s: AC1 %s: row %s, ModelSizeMultiplier %d; .ao %s, .act %s; mesh %s -> %s; "
-                            + "skeleton %s; material %s -> texture %s; no scale in the .ao; clips (.amd length): %s; "
-                            + "--pixels-per-metre %.1f (80 within 0.5: %b)",
-                    name, crab.name(), crab.row(), MODEL_SIZE_MULTIPLIER, crab.ao(), crab.act(), crab.sm(), crab.smd(),
-                    crab.ast(), crab.material(), crab.texture(), clips, PIXELS_PER_METRE,
-                    Math.abs(PIXELS_PER_METRE - 80) <= 0.5));
+                            + "skeleton %s; material %s -> texture %s; no scale in the .ao; clips (.amd length, "
+                            + "make_sprites.py step): %s; --pixels-per-metre %.1f (80 x %d / 100 = %s within 0.5: %b)",
+                    name, crab.name(), crab.row(), crab.modelSize(), crab.ao(), crab.act(), crab.sm(), crab.smd(),
+                    crab.ast(), crab.material(), crab.texture(), clips, crab.pixelsPerMetre(), crab.modelSize(),
+                    plain(wanted), Math.abs(crab.pixelsPerMetre() - wanted) <= 0.5));
         }
 
         private void noteSheet(Crab crab, String[] sheet) {
@@ -476,6 +567,7 @@ final class CrabSpriteCaptures {
         // AC4: the widest and the tallest walk frame of each crab over all facings and frames.
         private void noteShape(BufferedImage[] walks, Properties[] settings) {
             int[] widest = new int[crabs.length];
+            int[] tallest = new int[crabs.length];
             for (int i = 0; i < crabs.length; i++) {
                 int width = ActorSprite.number(settings[i], "frameWidth");
                 int height = ActorSprite.number(settings[i], "frameHeight");
@@ -498,6 +590,7 @@ final class CrabSpriteCaptures {
                     }
                 }
                 widest[i] = wide.width;
+                tallest[i] = tall.height;
                 double[] limits = crabs[i].widest();
                 FrameCapture.note(String.format(Locale.ROOT,
                         "%s: AC4 %s walk: widest frame %s %d x %d px (%.1f..%.1f: %b); tallest "
@@ -505,7 +598,9 @@ final class CrabSpriteCaptures {
                         name, crabs[i].name(), wideAt, wide.width, wide.height, limits[0], limits[1],
                         wide.width >= limits[0] && wide.width <= limits[1], tallAt, tall.width, tall.height));
             }
-            if (pair.secondWider()) {
+            if (lineup.sizeRatios() != null) {
+                noteRatios(widest, tallest);
+            } else if (lineup.secondWider()) {
                 FrameCapture.note(String.format(Locale.ROOT,
                         "%s: AC4 widest walk frame: %s %d px, %s %d px; the %s's is greater: %b", name,
                         crabs[1].name(), widest[1], crabs[0].name(), widest[0], crabs[1].name(), widest[1] > widest[0]));
@@ -515,18 +610,35 @@ final class CrabSpriteCaptures {
                         crabs[0].name(), widest[0], crabs[1].name(), widest[1]));
             }
         }
+
+        // AC4 for one mesh at several scales: each crab's widest width and tallest height over the
+        // first crab's, against the ratio of their scales (within 10 %).
+        private void noteRatios(int[] widest, int[] tallest) {
+            for (int i = 1; i < crabs.length; i++) {
+                double expected = lineup.sizeRatios()[i];
+                double width = widest[i] / (double) widest[0];
+                double height = tallest[i] / (double) tallest[0];
+                FrameCapture.note(String.format(Locale.ROOT,
+                        "%s: AC4 %s / %s: widest width %d / %d = %.3f, tallest height %d / %d = %.3f; "
+                                + "expected %.3f +-10 %% (%.3f..%.3f): width %b, height %b",
+                        name, crabs[i].name(), crabs[0].name(), widest[i], widest[0], width, tallest[i], tallest[0],
+                        height, expected, expected * 0.9, expected * 1.1, Math.abs(width / expected - 1) <= 0.1,
+                        Math.abs(height / expected - 1) <= 0.1));
+            }
+        }
     }
 
-    // AC5-AC7 in the Twilight Strand: the Marauder, a standing Drowned and one crab of each kind in
-    // a row; sixteen crabs for 300 updates of frame times; then one crab's attack and death.
+    // AC5-AC7 in the Twilight Strand: the Marauder, a standing Drowned and one crab of each kind
+    // around the player; eight crabs of each kind for 300 updates of frame times; then one crab's
+    // attack and death.
     static class InZone extends CurrencyScript {
         private static final double DROWNED_X = 110;
-        private final Pair pair;
+        private final Lineup lineup;
         private final String name;
         private final List<CrabFigure> ring = new ArrayList<>();
-        private CrabFigure first;
-        private CrabFigure second;
-        // The row's crab that plays its once-only sheets (first or second).
+        // One figure per crab of the lineup, in its order (null until placed).
+        private CrabFigure[] row;
+        // The lineup's crab that plays its once-only sheets.
         private CrabFigure actor;
         private StandingMonster drowned;
         private Color light;
@@ -543,9 +655,9 @@ final class CrabSpriteCaptures {
         private int playedUpdates = -1;
         private int[] seen;
 
-        InZone(Pair pair) {
-            this.pair = pair;
-            this.name = pair.inZone();
+        InZone(Lineup lineup) {
+            this.lineup = lineup;
+            this.name = lineup.inZone();
         }
 
         @Override
@@ -555,7 +667,7 @@ final class CrabSpriteCaptures {
             FrameCapture.note(name + ": zone " + zone.getInstance().getArea().getName() + " ("
                     + zone.getInstance().getArea().getId() + ")");
             light = zone.getInstance().getMap().getAmbient();
-            // The ten sheets are read off the game thread, as a zone loads its monsters.
+            // The sheets are read off the game thread, as a zone loads its monsters.
             then(1, () -> {
                 watchingLoad = true;
                 loader = new Thread(this::loadSheets, "crab-sheets");
@@ -571,8 +683,9 @@ final class CrabSpriteCaptures {
                 }
                 watchingLoad = false;
                 FrameCapture.note(String.format(Locale.ROOT,
-                        "%s: AC7 while the ten sheets loaded: %d frames, slowest game frame %.2f "
-                                + "ms (under 50: %b)", name, framesWhileLoading, slowestWhileLoading, slowestWhileLoading < 50));
+                        "%s: AC7 while the %d sheets loaded: %d frames, slowest game frame %.2f "
+                                + "ms (under 50: %b)", name, lineup.sheetCount(), framesWhileLoading, slowestWhileLoading,
+                        slowestWhileLoading < 50));
                 placeRow();
             });
             then(30, () -> {
@@ -588,9 +701,8 @@ final class CrabSpriteCaptures {
             then(1, () -> {
                 List<Double> frames = measuring;
                 measuring = null;
-                FrameCapture.note(frameTimeSummary(name + ": AC7 sixteen crabs (8 " + pair.first().shortName()
-                        + ", 8 " + pair.second().shortName() + ", one per facing, walk sheet, in place), the row's two, "
-                        + "a Drowned and the Marauder on screen", frames));
+                FrameCapture.note(frameTimeSummary(name + ": AC7 " + ringText() + ", the lineup's "
+                        + lineup.crabs().length + ", a Drowned and the Marauder on screen", frames));
                 FrameCapture.note(frameLimits(name + ": AC7", frames));
                 for (CrabFigure figure : ring) {
                     zone.getFigures().remove(figure);
@@ -602,8 +714,8 @@ final class CrabSpriteCaptures {
         }
 
         private void loadSheets() {
-            for (Crab crab : pair.crabs()) {
-                for (String[] sheet : SHEETS) {
+            for (Crab crab : lineup.crabs()) {
+                for (String[] sheet : crab.clips()) {
                     long start = System.nanoTime();
                     ActorSprite.preload(crab.sheets() + sheet[0], light);
                     FrameCapture.note(String.format(Locale.ROOT,
@@ -613,8 +725,8 @@ final class CrabSpriteCaptures {
                 }
             }
             // AC6's pixel counts, from the plain sheets, also off the game thread.
-            walkOpaque = opaqueOf(pair.onceOnly().sheets() + "walk", 0);
-            deathOpaque = opaqueOf(pair.onceOnly().sheets() + "death", -1);
+            walkOpaque = opaqueOf(lineup.onceOnly().sheets() + "walk", 0);
+            deathOpaque = opaqueOf(lineup.onceOnly().sheets() + "death", -1);
         }
 
         // Opaque pixels of one frame (-1: the last) of a sheet, facing LEFT.
@@ -630,8 +742,8 @@ final class CrabSpriteCaptures {
         private void playOnce(String sheet, boolean shoot) {
             // A step runs first and its wait follows: the switch, the whole sheet and 30 more
             // updates, then the note.
-            String crabName = pair.onceOnly().name();
-            Properties settings = ActorSprite.loadSettings(pair.onceOnly().sheets() + sheet + ".properties");
+            String crabName = lineup.onceOnly().name();
+            Properties settings = ActorSprite.loadSettings(lineup.onceOnly().sheets() + sheet + ".properties");
             int duration = ActorSprite.number(settings, "frameCount") * ActorSprite.number(settings, "updatesPerFrame");
             then(duration + 32, () -> {
                 long start = System.nanoTime();
@@ -656,7 +768,7 @@ final class CrabSpriteCaptures {
                         duration / 2, seen[1], duration - 1, seen[2], seen[3], seen[0] == 0, last, seen[2] == last,
                         seen[0] < seen[1] && seen[1] < seen[2], seen[3] == last));
                 if (shoot) {
-                    String shot = pair.prefix() + "_death";
+                    String shot = lineup.prefix() + "_death";
                     FrameCapture.request(shot);
                     FrameCapture.note(String.format(Locale.ROOT,
                             "%s: AC6 shot %s.png on the death's last frame (%d): "
@@ -678,9 +790,10 @@ final class CrabSpriteCaptures {
             if (measuring != null) {
                 measuring.add(game.getLastFrameMillis());
             }
-            if (first != null) {
-                first.update();
-                second.update();
+            if (row != null) {
+                for (CrabFigure figure : row) {
+                    figure.update();
+                }
             }
             for (CrabFigure figure : ring) {
                 figure.update();
@@ -699,8 +812,8 @@ final class CrabSpriteCaptures {
             }
         }
 
-        // The player stopped facing right; a Drowned and the two crabs to his right on the same
-        // line, the crabs facing him, on open ground.
+        // The player stopped facing right; a Drowned to his right and the crabs at their places
+        // around him, the crabs facing LEFT, on open ground.
         private void placeRow() {
             double[] place = openRow();
             player.placeAt(place[0], place[1]);
@@ -712,50 +825,66 @@ final class CrabSpriteCaptures {
             zone.prepare(drowned);
             drowned.face(Facing.LEFT);
             zone.getInstance().addMonsterNow(drowned);
-            first = new CrabFigure(pair.first(), "walk", place[0] + pair.firstX(), place[1], Facing.LEFT, light);
-            second = new CrabFigure(pair.second(), "walk", place[0] + pair.secondX(), place[1], Facing.LEFT, light);
-            actor = pair.onceOnly() == pair.first() ? first : second;
-            zone.getFigures().add(first);
-            zone.getFigures().add(second);
+            Crab[] crabs = lineup.crabs();
+            row = new CrabFigure[crabs.length];
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < crabs.length; i++) {
+                double[] offset = lineup.places()[i];
+                row[i] = new CrabFigure(crabs[i], "walk", place[0] + offset[0], place[1] + offset[1], Facing.LEFT, light);
+                zone.getFigures().add(row[i]);
+                if (crabs[i] == lineup.onceOnly()) {
+                    actor = row[i];
+                }
+                double distance = Math.hypot(offset[0], offset[1]);
+                text.append(String.format(Locale.ROOT, "; the %s at (%+.0f, %+.0f) from the player = %.0f px anchor "
+                        + "to anchor (200..450: %b)", crabs[i].name(), offset[0], offset[1], distance,
+                        distance >= 200 && distance <= 450));
+            }
             game.getMouse().placeAt(160, 900);
             FrameCapture.note(String.format(Locale.ROOT,
                     "%s: player (the Marauder) at (%.0f, %.0f) facing RIGHT; a standing Drowned "
-                            + "%.0f px to the right facing LEFT; the %s %.0f px and the %s %.0f px from the "
-                            + "player (walk sheets, facing LEFT, toward the player); all on open ground: %b",
-                    name, place[0], place[1], DROWNED_X, pair.first().name(), pair.firstX(), pair.second().name(),
-                    pair.secondX(), rowIsOpen(place[0], place[1])));
+                            + "%.0f px to the right facing LEFT%s (walk sheets, facing LEFT); all on open ground: %b",
+                    name, place[0], place[1], DROWNED_X, text, rowIsOpen(place[0], place[1])));
         }
 
         // AC5: opaque heights of the frames shown, and the boxes every frame of each one stays in.
         private void noteRow() {
             int marauder = player.getShownHeight();
             int drownedHeight = drowned.getShownHeight();
-            int firstHeight = first.getSprite().getShownHeight();
-            int secondHeight = second.getSprite().getShownHeight();
+            Crab[] crabs = lineup.crabs();
+            StringBuilder heights = new StringBuilder();
+            boolean growing = true;
+            for (int i = 0; i < crabs.length; i++) {
+                int height = row[i].getSprite().getShownHeight();
+                double ratio = height / (double) drownedHeight;
+                heights.append(String.format(Locale.ROOT, ", %s %d px = %.3f x the Drowned's (%s: %b)",
+                        crabs[i].name(), height, ratio, lineup.heightRange(i),
+                        ratio >= lineup.heights()[i][0] && ratio <= lineup.heights()[i][1]));
+                growing &= i == 0 || height > row[i - 1].getSprite().getShownHeight();
+            }
             FrameCapture.note(String.format(Locale.ROOT,
-                    "%s: AC5 opaque heights of the frames shown (alpha >= 128): Marauder %d px, "
-                            + "Drowned %d px, %s %d px = %.3f x the Drowned's (%s: %b), %s %d px = "
-                            + "%.3f x the Drowned's (%s: %b)",
-                    name, marauder, drownedHeight, pair.first().name(), firstHeight, firstHeight / (double) drownedHeight,
-                    pair.heightRange(), inRange(firstHeight / (double) drownedHeight), pair.second().name(), secondHeight,
-                    secondHeight / (double) drownedHeight, pair.heightRange(),
-                    inRange(secondHeight / (double) drownedHeight)));
-            Rectangle[] boxes = {creatureBox(player), creatureBox(drowned), first.getBox(), second.getBox()};
-            String[] names = {"Marauder", "Drowned", pair.first().name(), pair.second().name()};
+                    "%s: AC5 opaque heights of the frames shown (alpha >= 128): Marauder %d px, Drowned %d px%s",
+                    name, marauder, drownedHeight, heights));
+            if (lineup.sizeRatios() != null) {
+                FrameCapture.note(name + ": AC5 each crab taller than the one before it (" + lineup.names()
+                        + "): " + growing);
+            }
+            List<Rectangle> boxes = new ArrayList<>(List.of(creatureBox(player), creatureBox(drowned)));
+            List<String> names = new ArrayList<>(List.of("Marauder", "Drowned"));
+            for (int i = 0; i < crabs.length; i++) {
+                boxes.add(row[i].getBox());
+                names.add(crabs[i].name());
+            }
             boolean overlap = false;
             StringBuilder text = new StringBuilder();
-            for (int i = 0; i < boxes.length; i++) {
-                text.append(i == 0 ? "" : "; ").append(names[i]).append(' ').append(box(boxes[i]));
-                for (int j = i + 1; j < boxes.length; j++) {
-                    overlap |= boxes[i].intersects(boxes[j]);
+            for (int i = 0; i < boxes.size(); i++) {
+                text.append(i == 0 ? "" : "; ").append(names.get(i)).append(' ').append(box(boxes.get(i)));
+                for (int j = i + 1; j < boxes.size(); j++) {
+                    overlap |= boxes.get(i).intersects(boxes.get(j));
                 }
             }
             FrameCapture.note(name + ": AC5 opaque boxes (world px; every frame of the animation shown "
                     + "stays inside its box): " + text + "; any two overlap: " + overlap);
-        }
-
-        private boolean inRange(double ratio) {
-            return ratio >= pair.heightMin() && ratio <= pair.heightMax();
         }
 
         private static Rectangle creatureBox(Creature creature) {
@@ -768,7 +897,7 @@ final class CrabSpriteCaptures {
         private double[] openRow() {
             double x0 = player.getFeetX();
             double y0 = player.getFeetY();
-            for (int radius = 0; radius <= 2000; radius += 40) {
+            for (int radius = 0; radius <= 4000; radius += 40) {
                 int steps = Math.max(1, radius / 10);
                 for (int step = 0; step < steps; step++) {
                     double angle = 2 * Math.PI * step / steps;
@@ -779,30 +908,56 @@ final class CrabSpriteCaptures {
                     }
                 }
             }
-            throw new IllegalStateException("No open ground for the crab row");
+            throw new IllegalStateException("No open ground for the crab row (spots too near an NPC: " + nearNpc
+                    + ", not walkable: " + notWalkable + ", not clear of decorations: " + notClear + ")");
         }
 
+        // Why openRow turned spots down, for its error message.
+        private int nearNpc;
+        private int notWalkable;
+        private int notClear;
+
         private boolean rowIsOpen(double x, double y) {
+            double[] near = lineup.nearest();
             for (Npc npc : zone.getNpcs()) {
-                if (Math.hypot(npc.getFeetX() - (x + pair.nearX()), npc.getFeetY() - y) < 500) {
+                if (Math.hypot(npc.getFeetX() - (x + near[0]), npc.getFeetY() - (y + near[1])) < 500) {
+                    nearNpc++;
                     return false;
                 }
             }
-            for (double dx = -40; dx <= pair.farX() + 60; dx += 20) {
-                for (double dy = -40; dy <= 40; dy += 40) {
-                    if (!zone.isOpenGround(x + dx, y + dy)) {
-                        return false;
+            // Walkable along the line from the player to each crab, 40 px either side of it, from
+            // 40 px behind the player to 60 px past the crab.
+            for (double[] place : lineup.places()) {
+                double length = Math.hypot(place[0], place[1]);
+                double alongX = place[0] / length;
+                double alongY = place[1] / length;
+                for (double along = -40; along <= length + 60; along += 20) {
+                    for (double side = -40; side <= 40; side += 40) {
+                        if (!zone.isOpenGround(x + alongX * along - alongY * side, y + alongY * along + alongX * side)) {
+                            notWalkable++;
+                            return false;
+                        }
                     }
                 }
             }
-            return !pair.clearAround() || clearAround(x, y);
+            if (lineup.clearMargin() == null) {
+                return true;
+            }
+            for (double[] place : lineup.places()) {
+                if (!clearAround(x + place[0], y + place[1])) {
+                    notClear++;
+                    return false;
+                }
+            }
+            return true;
         }
 
-        // Open sand and no decoration drawn where the crabs stand and play their sheets (the far
-        // crab's death frames reach about 150 px right of its feet).
+        // Open sand and no decoration drawn where a crab stands and plays its sheets (clearMargin
+        // around its feet: a death's frames reach about 150 px right of them).
         private boolean clearAround(double x, double y) {
-            Rectangle crabs = new Rectangle((int) (x + pair.nearX() - 60), (int) (y - 100),
-                    (int) (pair.farX() - pair.nearX() + 210), 130);
+            int[] margin = lineup.clearMargin();
+            Rectangle crabs = new Rectangle((int) (x - margin[0]), (int) (y - margin[1]), margin[0] + margin[2],
+                    margin[1] + margin[3]);
             for (int px = crabs.x; px <= crabs.x + crabs.width; px += 20) {
                 for (int py = crabs.y; py <= crabs.y + crabs.height; py += 30) {
                     if (!zone.isOpenGround(px, py)) {
@@ -826,11 +981,23 @@ final class CrabSpriteCaptures {
             return true;
         }
 
-        // Sixteen more crabs, one per facing of each kind, in two rings below the row (on screen).
+        // "16 crabs (8 Kelp, 8 Shore, one per facing, walk sheet, in place)", for the notes.
+        private String ringText() {
+            Crab[] crabs = lineup.crabs();
+            StringBuilder kinds = new StringBuilder();
+            for (int i = 0; i < crabs.length; i++) {
+                kinds.append(i == 0 ? "" : ", ").append(Facing.values().length).append(' ').append(crabs[i].shortName());
+            }
+            return Facing.values().length * crabs.length + " crabs (" + kinds + ", one per facing, walk sheet, in place)";
+        }
+
+        // Eight more crabs of each kind, one per facing, in one ring per kind (on screen).
         private void placeRing() {
             double centreX = player.getFeetX() + 160;
-            for (Crab crab : pair.crabs()) {
-                double centreY = player.getFeetY() + (crab == pair.first() ? pair.firstRingY() : pair.secondRingY());
+            Crab[] crabs = lineup.crabs();
+            for (int i = 0; i < crabs.length; i++) {
+                Crab crab = crabs[i];
+                double centreY = player.getFeetY() + lineup.ringY()[i];
                 for (Facing facing : Facing.values()) {
                     double angle = Math.PI * 2 * facing.ordinal() / Facing.values().length;
                     CrabFigure figure = new CrabFigure(crab, "walk", centreX + Math.cos(angle) * 300,
@@ -839,10 +1006,8 @@ final class CrabSpriteCaptures {
                     zone.getFigures().add(figure);
                 }
             }
-            FrameCapture.note(name + ": AC7 sixteen crabs placed (8 " + pair.first().shortName() + ", 8 "
-                    + pair.second().shortName() + ", one per facing, walk sheet, not moving); figures drawn = "
-                    + zone.getFigures().size());
-            FrameCapture.request(pair.prefix() + "_sixteen");
+            FrameCapture.note(name + ": AC7 " + ringText() + " placed; figures drawn = " + zone.getFigures().size());
+            FrameCapture.request(lineup.prefix() + "_speed");
         }
     }
 }

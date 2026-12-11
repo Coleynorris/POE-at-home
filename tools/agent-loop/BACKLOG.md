@@ -349,3 +349,20 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The kind key 'Drowned of the Coast' is the project's own name and shows only in notes.
 - [ ] differs from the game (claude-look): The plate's frame and the HUD text overlays (the 'Click: move / attack' help text, 'Life: 66/66') are the project's own, as before this change.
 - [ ] differs from the game (claude-look): A Coast pack's Drowned stand on the Strand's map in the scenarios, since the Coast has no map yet (the spec allows it).
+
+## 132-savage-crab-sprites (2026-12-11)
+- [ ] fix (claude-code): Make the zone scenario's placement actually arc 'around' the player once the Strand's open ground allows it (today all three crabs are on one horizontal line through the player).
+- [ ] fix (claude-code): The facings scenarios' extract-root reading was only checked with the default; add a note or check for the exile.poeExtract path.
+- [ ] differs from the game (claude-code): Sprite size and brightness are not compared with real game footage (reference F9: none found); the look comes from the game's own model and texture, rendered without normal or specular maps.
+- [ ] differs from the game (claude-code): The death sheet keeps 1 frame in 6, so it plays less smoothly than the other sheets.
+- [ ] fix (claude-data): Put the crabs on an arc around the player once The Coast's wider ground exists, instead of one line through the player.
+- [ ] differs from the game (claude-data): Name: all three rows are named 'Savage Crab' as in the game, and the game's other crab rows are not included.
+- [ ] differs from the game (claude-data): No lighting, normal or specular maps, so the shell is darker than in the game (brightness ratio 0.75-0.76).
+- [ ] differs from the game (claude-data): Sprite size follows 80 px per metre x ModelSizeMultiplier (TODO R1, unverified against the real camera). No real picture of the Savage Crab was found.
+- [ ] differs from the game (claude-data): The death sheet keeps 1 frame in 6 (14 frames over 2666 ms), so it plays less smoothly.
+- [ ] differs from the game (claude-data): The large crab is not a member of the Act1-CoastCrabs pack in the game data (reference F2); it is only rendered here, and its spawning is M03.
+- [ ] fix (claude-look): Place the crabs on an arc around the player rather than on one line when The Twilight Strand has room, as the spec's 'around the player' suggests (savage_crab_in_zone.jpg).
+- [ ] differs from the game (claude-look): The sprites are darker and flatter than the wiki render (no normal or specular maps, shared light): allowed by the spec.
+- [ ] differs from the game (claude-look): The crabs stand on one line through the player instead of around it, because the Strand's open sand is a narrow band (implementer's summary).
+- [ ] differs from the game (claude-look): The death sheet keeps 1 frame in 6, so it plays less smoothly: allowed by the spec.
+- [ ] differs from the game (claude-look): The legs show a slightly paler banding in the wiki picture than in the render at this size.

@@ -1,7 +1,7 @@
 package scenarios;
 
 import static scenarios.CrabSpriteCaptures.Crab;
-import static scenarios.CrabSpriteCaptures.Pair;
+import static scenarios.CrabSpriteCaptures.Lineup;
 
 // The capture scenarios of spec 129-kelp-shore-crab-sprites:
 // Sprites for the Kelp Crab and the Shore Crab of The Coast. The scenarios themselves are shared
@@ -37,6 +37,6 @@ public final class Spec129KelpShoreCrabSprites {
 
     // The dark Shore Crab nearer the player, on bare sand, plays the attack and death; the Kelp
     // Crab last in the row. AC5: 0.25..1.2 of the Drowned's height.
-    static final Pair PAIR = new Pair("kelp_shore_crab", KELP, SHORE, 295, 200, SHORE, 0.25, 1.2, true, 150, 270,
+    static final Lineup PAIR = Lineup.pair("kelp_shore_crab", KELP, SHORE, 295, 200, SHORE, 0.25, 1.2, true, 150, 270,
             false);
 }

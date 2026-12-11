@@ -1,7 +1,7 @@
 package scenarios;
 
 import static scenarios.CrabSpriteCaptures.Crab;
-import static scenarios.CrabSpriteCaptures.Pair;
+import static scenarios.CrabSpriteCaptures.Lineup;
 
 // The capture scenarios of spec 130-coconut-spider-crab-sprites:
 // Sprites for the Coconut Crab and the Spider Crab of The Coast (scenarios shared with spec 129
@@ -41,6 +41,6 @@ public final class Spec130CoconutSpiderCrabSprites {
     // long legs clear the Coconut Crab, plays the attack and death. AC5: 0.30..1.60 of the
     // Drowned's height. The row stands clear of weeds and driftwood, which hid the Spider Crab's
     // thin legs.
-    static final Pair PAIR = new Pair("coconut_spider_crab", COCONUT, SPIDER, 200, 348, SPIDER, 0.30, 1.60, false,
+    static final Lineup PAIR = Lineup.pair("coconut_spider_crab", COCONUT, SPIDER, 200, 348, SPIDER, 0.30, 1.60, false,
             150, 290, true);
 }

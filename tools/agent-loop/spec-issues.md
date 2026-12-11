@@ -129,3 +129,10 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC8 depends on a base-commit run, which a read-only reviewer cannot make. The implementer's saved base notes made it checkable this time; the loop should keep a stored base notes.txt for monster_packs.
 - claude-look: AC5 asks that the plate be shown for 'the mouse on' the Coast Drowned but sets no criterion that makes the hovered monster visible in the picture; the hover bar over the upper zombie does it here.
 - claude-look: The spec says that no real picture is to be compared. The reviewer charter still caps fidelity at 6 without one; I found one wiki picture (File:Drowned.jpg) and judged the look from it.
+
+## 132-savage-crab-sprites (2026-12-11)
+- claude-code: AC3 says 'painted pixels' but the Savage Crab texture has flat black gutters, not white ones; the measuring rule had to be widened (this changed the Coconut Crab's spec 130 ratio from 0.78 to 0.77).
+- claude-code: AC5 says 'placed around the player', which the Strand's narrow open band of sand cannot give; a line through the player was used.
+- claude-data: AC3: the colour texture CrabParasite_colour_DXT1 has flat-black gutters (only 75 % of its pixels are painted), not white ones like the small crabs' textures. Counting them gave a ratio of about 1.00, outside 0.40-0.90. The implementer excluded black gutters (all channels 8 or below) from 'painted pixels', which also moved the Coconut Crab's ratio from 0.78 to 0.77. The spec should define 'painted' for black gutters.
+- claude-data: AC5 says 'placed around the player', but the Strand's open sand is a narrow band, so the crabs stand on one line through the player. All distance and overlap limits are met.
+- claude-look: AC5 says the crabs are 'placed around the player', but the criterion itself only checks distance and overlap; the Strand's open sand is narrow, so 'around' could not be a ring. Say 'on open sand within 200-450 px'.
