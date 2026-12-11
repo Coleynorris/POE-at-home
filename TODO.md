@@ -1146,7 +1146,7 @@ Rules for every item of this phase:
     Spider Crab).
   - Done so far (agent loop, 2026-12-11): spec 129-kelp-shore-crab-sprites, Sprites for the Kelp Crab and the Shore Crab of The Coast.
   - Done so far (agent loop, 2026-12-11): spec 130-coconut-spider-crab-sprites, Sprites for the Coconut Crab and the Spider Crab of The Coast.
-- [ ] M03 Coast crabs
+- [x] M03 Coast crabs (agent loop, 2026-12-11)
   - Values: Savage Crab small r4607: life 55, damage 70, experience 50, 1005 ms, speed 25; medium r4614:
     83 / 158 / 75, speed 34; large r4621: 120 / 216 / 120, speed 47 (80 % of crab packs have one). Kelp
     Crab r6586 85 / 60 / 50, Shore Crab r6587 78 / 65, Coconut Crab r6588 90 / 50, Spider Crab r6589 83 /
