@@ -3,6 +3,7 @@ package scenarios;
 import Exile.combat.MovementSkills;
 import Exile.combat.GemType;
 import Exile.effects.MoltenStrikeArt;
+import Exile.effects.MovementEffects;
 import Exile.actors.Monster;
 import Exile.effects.ParticleFile;
 import Exile.effects.ParticlePlayer;
@@ -113,7 +114,7 @@ public final class Spec091ShieldChargeParticleEffect {
                         shield.getArmour(), gem(charge), slotOf(GemType.SHIELD_CHARGE),
                         player.getSkillBar().getKeyName(slotOf(GemType.SHIELD_CHARGE)), standX, standY, CHARGE,
                         Math.toDegrees(turn), LIFE, IN_PATH[0], SEED));
-                ShieldChargeArt art = zone.getEffects().getChargeArt();
+                ShieldChargeArt art = zone.getEffects().getMovement().getChargeArt();
                 fileLines(art);
                 emitterLines(art);
                 lifetimes(art);
@@ -135,9 +136,9 @@ public final class Spec091ShieldChargeParticleEffect {
                 then(2, () -> {
                     zone.getCombat().seedSkillEffects(SEED);
                     zone.getCombat().seedDamageRandom(SEED);
-                    dashBefore = zone.getEffects().getLastChargeDash();
+                    dashBefore = zone.getEffects().getMovement().getLastChargeDash();
                     dash = null;
-                    endBefore = zone.getEffects().getLastChargeEnd();
+                    endBefore = zone.getEffects().getMovement().getLastChargeEnd();
                     end = null;
                     startedAt = -1;
                     endedAt = -1;
@@ -200,11 +201,11 @@ public final class Spec091ShieldChargeParticleEffect {
                 endedAt = tick;
             }
             if (run == 1) {
-                if (dash == null && effects.getLastChargeDash() != null && effects.getLastChargeDash() != dashBefore) {
-                    dash = effects.getLastChargeDash();
+                if (dash == null && effects.getMovement().getLastChargeDash() != null && effects.getMovement().getLastChargeDash() != dashBefore) {
+                    dash = effects.getMovement().getLastChargeDash();
                 }
-                if (endedAt == tick && effects.getLastChargeEnd() != endBefore) {
-                    end = effects.getLastChargeEnd();
+                if (endedAt == tick && effects.getMovement().getLastChargeEnd() != endBefore) {
+                    end = effects.getMovement().getLastChargeEnd();
                 }
                 // The charge starts in the update the key is read (it has run one step when drawn).
                 if (tick == startedAt + 6 && !watched.isFinished()) {
@@ -233,11 +234,11 @@ public final class Spec091ShieldChargeParticleEffect {
                                         + "plays %d: 0 = %b; the shared particle budget (%d): peak %d live, particles skipped "
                                 + "%d (0: one charge plays every particle the file gives)", tick - endedAt,
                                 tick - startedAt,
-                                (int) Math.ceil(effects.getChargeArt().getPhase(ShieldChargeArt.END).longestLife() / DT),
-                                effects.countChargeParticles(), effects.countChargePlays(),
-                                effects.countChargeParticles() == 0 && effects.countChargePlays() == 0,
-                                effects.getChargeBudget().getMost(), effects.getChargeBudget().getPeak(),
-                                effects.getChargeBudget().getSkipped()));
+                                (int) Math.ceil(effects.getMovement().getChargeArt().getPhase(ShieldChargeArt.END).longestLife() / DT),
+                                effects.getMovement().countChargeParticles(), effects.getMovement().countChargePlays(),
+                                effects.getMovement().countChargeParticles() == 0 && effects.getMovement().countChargePlays() == 0,
+                                effects.getMovement().getChargeBudget().getMost(), effects.getMovement().getChargeBudget().getPeak(),
+                                effects.getMovement().getChargeBudget().getSkipped()));
                     }
                 }
             } else if (endedAt == tick && taken.add("charge_no_effect")) {
@@ -245,7 +246,7 @@ public final class Spec091ShieldChargeParticleEffect {
                 note(f("AC5 charge_no_effect: the effect off, +0 ms after the dash ends (as charge_end_a): the old flash "
                                 + "(a disc of the slam's radius %.0f px fading over 14 updates) drawn %d; Shield Charge plays "
                                 + "%d, particles %d", GemType.CHARGE_SLAM_RADIUS, effects.countFlashes(),
-                        effects.countChargePlays(), effects.countChargeParticles()));
+                        effects.getMovement().countChargePlays(), effects.getMovement().countChargeParticles()));
             }
         }
 
@@ -257,7 +258,7 @@ public final class Spec091ShieldChargeParticleEffect {
             }
             FrameCapture.request(shot);
             SkillEffects effects = zone.getEffects();
-            ShieldChargeArt art = effects.getChargeArt();
+            ShieldChargeArt art = effects.getMovement().getChargeArt();
             StringBuilder text = new StringBuilder(f("AC5 %s: %s; the charge's start at (%.0f, %.0f), the player now at "
                             + "(%.0f, %.0f) (%d dash updates, %.1f px run); the file's %s part plays %d emitters", shot,
                     when, standX, standY, player.getFeetX(), player.getFeetY(), watched.getDash().getUpdates(),
@@ -285,7 +286,7 @@ public final class Spec091ShieldChargeParticleEffect {
                 }
             }
             text.append(f("; Shield Charge plays %d, live particles %d; the Drowned's feet at (%.0f, %.0f)",
-                    effects.countChargePlays(), effects.countChargeParticles(), drowned.getFeetX(), drowned.getFeetY()));
+                    effects.getMovement().countChargePlays(), effects.getMovement().countChargeParticles(), drowned.getFeetX(), drowned.getFeetY()));
             note(text.toString());
         }
 
@@ -627,7 +628,7 @@ public final class Spec091ShieldChargeParticleEffect {
                             + "under it (its peak and 0 skipped are in the AC6 line below), so a single charge plays every particle of the file, and only several "
                             + "charges at once are capped; ShieldChargeArt.WARM_UP_LIMIT = 200 updates (a warm-up play's "
                             + "longest run at loading, over the end part's 89: AC3). Warm-up at loading took %.0f ms",
-                    SkillEffects.CHARGE_PARTICLE_BUDGET, art.getWarmUpMillis()));
+                    MovementEffects.CHARGE_PARTICLE_BUDGET, art.getWarmUpMillis()));
             ParticleFile.Emitter biggest = null;
             for (ParticlePlayer.Source source : art.getPhase(ShieldChargeArt.END).getSources()) {
                 if (source.isFlat() && (biggest == null || largest(source.getBlock()) > largest(biggest))) {
@@ -687,18 +688,18 @@ public final class Spec091ShieldChargeParticleEffect {
         private java.util.List<double[]> chargeHeadless(long seed) {
             SkillEffects effects = new SkillEffects();
             effects.seed(seed);
-            ParticlePlayer.Play dashPlay = effects.addChargeDash(standX, standY, 0);
+            ParticlePlayer.Play dashPlay = effects.getMovement().addChargeDash(standX, standY, 0);
             for (int i = 0; i < HEADLESS_UPDATES + 9; i++) {
                 if (i < HEADLESS_UPDATES && dashPlay != null) {
                     dashPlay.moveTo(standX + CHARGE * (i + 1) / HEADLESS_UPDATES, standY);
                 }
                 if (i == HEADLESS_UPDATES) {
-                    effects.addChargeEnd(standX + CHARGE, standY, GemType.CHARGE_SLAM_RADIUS, 0, true, dashPlay);
+                    effects.getMovement().addChargeEnd(standX + CHARGE, standY, GemType.CHARGE_SLAM_RADIUS, 0, true, dashPlay);
                 }
                 effects.update(java.util.List.of(), player, zone.getInstance().getMap(), (monster, hit) -> { },
                         hit -> { });
             }
-            return effects.chargePositions();
+            return effects.getMovement().chargePositions();
         }
     }
 
@@ -751,7 +752,7 @@ public final class Spec091ShieldChargeParticleEffect {
                                 + "stopping the dashes); pictures made by the particle player before %d (prepared at "
                                 + "loading: %d)", cycle(), DASH_UPDATES, java.util.Arrays.deepToString(LAYOUT),
                         CHARGE_PX / 2 + LAYOUT[0][0], CHARGE_PX, DASH_UPDATES, lastMade,
-                        zone.getEffects().getChargeArt().countPictures()));
+                        zone.getEffects().getMovement().getChargeArt().countPictures()));
                 lastMade = ParticlePlayer.getImagesMade();
                 startThree();
                 counting = true;
@@ -763,7 +764,7 @@ public final class Spec091ShieldChargeParticleEffect {
 
         // Updates from one batch of charges to the next: the dash, then the end's whole effect.
         private int cycle() {
-            ParticlePlayer.Phase end = zone.getEffects().getChargeArt().getPhase(ShieldChargeArt.END);
+            ParticlePlayer.Phase end = zone.getEffects().getMovement().getChargeArt().getPhase(ShieldChargeArt.END);
             return DASH_UPDATES + (int) Math.ceil(end.longestLife() / ParticlePlayer.SECONDS_PER_UPDATE - 1e-9);
         }
 
@@ -776,7 +777,7 @@ public final class Spec091ShieldChargeParticleEffect {
             dashes.clear();
             for (int k = 0; k < LAYOUT.length; k++) {
                 double[] p = at(k, 0);
-                dashes.add(effects.addChargeDash(p[0], p[1], 0));
+                dashes.add(effects.getMovement().addChargeDash(p[0], p[1], 0));
             }
             startedAt = counted;
             triples++;
@@ -793,10 +794,10 @@ public final class Spec091ShieldChargeParticleEffect {
             madePerFrame.add(made - lastMade);
             lastMade = made;
             SkillEffects effects = zone.getEffects();
-            peak = Math.max(peak, effects.countChargeParticles());
+            peak = Math.max(peak, effects.getMovement().countChargeParticles());
             if (game.getLastFrameMillis() > 33) {
                 slow.add(String.format(java.util.Locale.ROOT, "update %d (%d after its dashes started): %.1f ms, %d live",
-                        counted, counted - startedAt, game.getLastFrameMillis(), effects.countChargeParticles()));
+                        counted, counted - startedAt, game.getLastFrameMillis(), effects.getMovement().countChargeParticles()));
             }
             counted++;
             int age = counted - startedAt;
@@ -811,7 +812,7 @@ public final class Spec091ShieldChargeParticleEffect {
             if (!dashes.isEmpty() && age == DASH_UPDATES) {
                 for (int k = 0; k < dashes.size(); k++) {
                     double[] p = at(k, CHARGE_PX);
-                    effects.addChargeEnd(p[0], p[1], GemType.CHARGE_SLAM_RADIUS, 0, true, dashes.get(k));
+                    effects.getMovement().addChargeEnd(p[0], p[1], GemType.CHARGE_SLAM_RADIUS, 0, true, dashes.get(k));
                 }
                 dashes.clear();
             }
@@ -819,7 +820,7 @@ public final class Spec091ShieldChargeParticleEffect {
                 FrameCapture.request("shield_charge_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC8 shot shield_charge_effect_frame_time at +300 ms after the "
                         + "first three dashes started: Shield Charge plays %d, live particles %d",
-                        effects.countChargePlays(), effects.countChargeParticles()));
+                        effects.getMovement().countChargePlays(), effects.getMovement().countChargeParticles()));
             }
             if (age == cycle() && counted < SAMPLE) {
                 startThree();
@@ -836,12 +837,12 @@ public final class Spec091ShieldChargeParticleEffect {
             }
             note(frameTimeSummary("AC8 three Shield Charge effects", measured));
             note("AC8 frames over 33 ms: " + (slow.isEmpty() ? "none" : String.join("; ", slow)));
-            ParticlePlayer.Budget budget = zone.getEffects().getChargeBudget();
+            ParticlePlayer.Budget budget = zone.getEffects().getMovement().getChargeBudget();
             note(String.format(java.util.Locale.ROOT, "AC8 the shared particle budget (SkillEffects.CHARGE_PARTICLE_BUDGET "
                             + "%d): the file gives 360 particles per dash, 1080 for three at once; peak live %d, particles "
                             + "not born because the budget was full %d; the pictures and drawing were warmed up at "
                             + "loading (ShieldChargeArt, %.0f ms)", budget.getMost(), budget.getPeak(),
-                    budget.getSkipped(), zone.getEffects().getChargeArt().getWarmUpMillis()));
+                    budget.getSkipped(), zone.getEffects().getMovement().getChargeArt().getWarmUpMillis()));
             note(String.format(java.util.Locale.ROOT, "AC8 %d updates measured (the first left out), %d times three "
                             + "effects: average %.2f ms (under 16.7 = %b), slowest %.2f ms (no frame over 50 = %b); peak "
                             + "live particles %d (under 600 = %b)", measured.size(), triples, average, average < 16.7,

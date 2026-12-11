@@ -65,7 +65,7 @@ public final class MovementSkills {
         Dash dash = new Dash(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), toX, toY, length, speed);
         // The game's charge effect (shield_charge_003) at the player's feet as the run starts (spec 091); the look
         // only.
-        chargeDashPlay = combat.zone.effects.addChargeDash(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), Math.atan2(dash.getDirectionY(),
+        chargeDashPlay = combat.zone.effects.getMovement().addChargeDash(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), Math.atan2(dash.getDirectionY(),
                 dash.getDirectionX()));
         combat.zone.player.startDash(dash);
         chargeSkill = skill;
@@ -182,7 +182,7 @@ public final class MovementSkills {
         double radius = GemType.CHARGE_SLAM_RADIUS * Math.sqrt(chargeStats.areaMultiplier);
         // The dash part stops emitting; with the slam, the file's end part plays here (or the old flash when the
         // effect is off).
-        combat.zone.effects.addChargeEnd(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), radius, Math.atan2(dash.getDirectionY(),
+        combat.zone.effects.getMovement().addChargeEnd(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), radius, Math.atan2(dash.getDirectionY(),
                 dash.getDirectionX()), slam, chargeDashPlay);
         chargeDashPlay = null;
         if (slam) {
@@ -318,7 +318,7 @@ public final class MovementSkills {
         Dash dash = Dash.jump(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), landing[0], landing[1], landing[3], LEAP_UPDATES,
                 GemType.LEAP_ARC);
         // The game's leap effect (leapslam rig.ao) at the player's feet as the jump starts (spec 090).
-        leapTakeoff = combat.zone.effects.addLeapTakeoff(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), Math.atan2(dash.getDirectionY(),
+        leapTakeoff = combat.zone.effects.getMovement().addLeapTakeoff(combat.zone.player.getFeetX(), combat.zone.player.getFeetY(), Math.atan2(dash.getDirectionY(),
                 dash.getDirectionX()));
         combat.zone.player.startDash(dash);
         leapSkill = skill;
@@ -378,7 +378,7 @@ public final class MovementSkills {
         double radius = leapRadius(leapStats);
         // The file's landing part at the landing point (rig.ao: its whole effect again), the takeoff's ended; or the
         // old flash when the effect is off.
-        combat.zone.effects.addLeapSlam(x, y, radius, Math.atan2(dash.getDirectionY(), dash.getDirectionX()), leapTakeoff);
+        combat.zone.effects.getMovement().addLeapSlam(x, y, radius, Math.atan2(dash.getDirectionY(), dash.getDirectionX()), leapTakeoff);
         leapTakeoff = null;
         for (Monster monster : combat.zone.instance.getMonsters()) {
             if (!monster.isDead() && Math.hypot(monster.getFeetX() - x, monster.getFeetY() - y) < GemType.LEAP_PUSH_OUT) {

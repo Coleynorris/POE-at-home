@@ -161,3 +161,6 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: Scope 3 asks for Blender's holdout shader, which the workbench renderer used by the export scripts does not honour; the spec should say 'holdout or an equivalent mask'.
 - claude-code: AC1 asks for 'the --step' as a logged value, but the render .json only stores updatesPerFrame, so the scenario derives step = updatesPerFrame / 2. It would be clearer to write the step into the .json.
 - claude-look: The spec says to use Blender's holdout shader, but the workbench renderer ignores it; the implementer used a second mask pass with the same result. The spec could allow this.
+
+## 138-refactor-movement-effects (2026-12-11)
+- claude-code: The AC1 regex also matches the class comment's comment lines (32-33). The spec already excludes comment lines, so this is only a note.

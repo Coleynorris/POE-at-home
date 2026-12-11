@@ -11,7 +11,7 @@ writing code and its reviewers fail a change that breaks it. Keep it short: when
 | `Exile` | Start-up and what every part shares. | `App`, `ExileGame`, `ExileGamePad`, `DevMode`, `GameFiles`, `GameRandom`, `CharacterSave` |
 | `Exile.actors` | What lives in a zone and its numbers. | `Creature`, `Player`, `Monster` and its kinds, `Npc`, `PassiveTree` |
 | `Exile.combat` | The rules of a fight. | `PlayerCombat` and its helpers (`MovementSkills`, `HolyArmaments`, `ThrownWeapons`, `CombatLog`), `SkillBehaviour` and its classes, `Skill`, `SkillStats`, `Stats`, `Damage`, `Ailment`, `GemType` |
-| `Exile.effects` | What a skill looks like. | `ParticleArt` and the `*Art` classes, `ParticlePlayer`, `SkillEffects` and its families of effects (`MoltenEffects`, `CrushEffects`, `ThrowEffects`...) |
+| `Exile.effects` | What a skill looks like. | `ParticleArt` and the `*Art` classes, `ParticlePlayer`, `SkillEffects` and its families of effects (`MoltenEffects`, `MovementEffects`, `CrushEffects`, `ThrowEffects`...) |
 | `Exile.items` | Items, the bag, drops, shops' stock. | `Item`, `ItemGenerator`, `Inventory`, `Equipment`, `MonsterDrops` |
 | `Exile.ui` | Panels, windows, the HUD, the menus. | `UiPanel`, `Window`, `Hud`, `InventoryPanel`, `TitleScreen` |
 | `Exile.world` | Zones: the map, the ground, what stands on it, travel. | `ZoneScene`, `ZoneRenderer`, `ZoneInput`, `Terrain`, `Ground`, `PathFinder` |
@@ -29,7 +29,7 @@ the root `Exile` package unless every part of the game uses it.
 |---|---|---|
 | An active skill | A class implementing `SkillBehaviour` (or extending `StrikeBehaviour` / `AreaBehaviour`) in `Exile.combat`, and one line in `SkillBehaviours.of`. | A new `if` on the gem type in `PlayerCombat`. |
 | A skill that moves the player, summons or throws something that lives on | Its own class beside `MovementSkills`, `HolyArmaments` and `ThrownWeapons`, owned by `PlayerCombat`. | More fields and update methods in `PlayerCombat`. |
-| The plays of a new family of effects (started, updated, drawn, counted) | Its own class in `Exile.effects` beside `BuffEffects`, `CrushEffects`, `MoltenEffects`, `ThrowEffects`..., owned by `SkillEffects`, which calls its update and draw. | More lists and `add…` / `update…` / `get…` methods in `SkillEffects`. |
+| The plays of a new family of effects (started, updated, drawn, counted) | Its own class in `Exile.effects` beside `BuffEffects`, `CrushEffects`, `MoltenEffects`, `MovementEffects`, `ThrowEffects`..., owned by `SkillEffects`, which calls its update and draw. | More lists and `add…` / `update…` / `get…` methods in `SkillEffects`. |
 | A skill's look from a particle file | A class extending `ParticleArt` in `Exile.effects`; warm up with `warmUpOn`. | Copying the fields and the warm-up of another `*Art` class. |
 | A damage-over-time ailment | A subclass of `Ailment` (or `StrongestAilment`) and one field in `Monster`, applied by `Monster.sufferFrom`. | New counters and timers written straight into `Monster`. |
 | A panel or window | A class extending `UiPanel` or `Window` in `Exile.ui`, built from the `Ui*` controls. | Drawing and hit-testing by hand in `ZoneRenderer` or `ZoneInput`. |

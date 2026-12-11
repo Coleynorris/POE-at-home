@@ -573,14 +573,14 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                     note(f("%s%s: +%.0f ms (%d updates) after the takeoff effect started; the player lifted %.1f px, "
                                     + "jump update %d of %d, landed %b; Leap Slam plays %d, live particles %d", SHOT,
                             SHOT_SUFFIX[s], after * 1000 / 60.0, after, player.getLift(), watched.getDash().getUpdates(),
-                            MovementSkills.LEAP_UPDATES, watched.isFinished(), zone.getEffects().countLeapPlays(),
-                            zone.getEffects().countLeapParticles()));
+                            MovementSkills.LEAP_UPDATES, watched.isFinished(), zone.getEffects().getMovement().countLeapPlays(),
+                            zone.getEffects().getMovement().countLeapParticles()));
                 }
             }
             if (after == GONE_UPDATES) {
                 note(f("AC5 Leap Slam effect playing at +2000 ms = %b (plays %d, live particles %d)",
-                        zone.getEffects().countLeapPlays() > 0, zone.getEffects().countLeapPlays(),
-                        zone.getEffects().countLeapParticles()));
+                        zone.getEffects().getMovement().countLeapPlays() > 0, zone.getEffects().getMovement().countLeapPlays(),
+                        zone.getEffects().getMovement().countLeapParticles()));
             }
         }
 
@@ -731,7 +731,7 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                             + "leap_slam_effect's jump, before this spec: %.2f px for a %.0f px cursor)",
                     watched.getDash().getTravelled(), watched.getDash().getTravelled() / Player.PIXELS_PER_UNIT,
                     Player.PIXELS_PER_UNIT, JUMP, BEFORE_JUMPED, REPLAY_JUMP));
-            double[] landing = Probe.life(zone.getEffects().getLeapArt().getPhase(LeapSlamArt.LANDING), 0, 4242);
+            double[] landing = Probe.life(zone.getEffects().getMovement().getLeapArt().getPhase(LeapSlamArt.LANDING), 0, 4242);
             note(f("AC3 landing effect (rig.ao alone, headless, seed 4242): widest lit width %.0f px at age %.0f updates "
                             + "= %.2f character heights; video %.2f: %s; lit for %.0f updates (%.0f ms)", landing[1],
                     landing[2], landing[1] / height, Ref.LEAP_LANDING_WIDTH_HEIGHTS,
@@ -1058,7 +1058,7 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
             frames.add(game.getLastFrameMillis());
             SkillEffects effects = zone.getEffects();
             int molten = effects.getMolten().countMoltenParticles();
-            int leap = effects.countLeapParticles();
+            int leap = effects.getMovement().countLeapParticles();
             int crush = effects.getCrush().countCrushParticles();
             peak = Math.max(peak, molten + leap + crush);
             peakMolten = Math.max(peakMolten, molten);

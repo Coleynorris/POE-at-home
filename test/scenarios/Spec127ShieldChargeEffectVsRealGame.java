@@ -4,6 +4,7 @@ import Exile.actors.Monster;
 import Exile.combat.GemType;
 import Exile.combat.MovementSkills;
 import Exile.effects.EffectRig;
+import Exile.effects.MovementEffects;
 import Exile.effects.ParticleFile;
 import Exile.effects.ParticlePlayer;
 import Exile.effects.ShieldChargeArt;
@@ -302,7 +303,7 @@ public final class Spec127ShieldChargeEffectVsRealGame {
                                 + "damage seeded with %d", player.getLevel(), shield.getName(), gem(charge), standX, standY,
                         CHARGE, Math.toDegrees(turn), LIFE, IN_PATH[0], SEED));
                 reference();
-                artLines(zone.getEffects().getChargeArt());
+                artLines(zone.getEffects().getMovement().getChargeArt());
             });
             // The area's name banner is gone before the charge (no text over the shots).
             then(QaActors.START, () -> {
@@ -318,8 +319,8 @@ public final class Spec127ShieldChargeEffectVsRealGame {
             then(2, () -> {
                 zone.getCombat().seedSkillEffects(SEED);
                 zone.getCombat().seedDamageRandom(SEED);
-                dashBefore = zone.getEffects().getLastChargeDash();
-                endBefore = zone.getEffects().getLastChargeEnd();
+                dashBefore = zone.getEffects().getMovement().getLastChargeDash();
+                endBefore = zone.getEffects().getMovement().getLastChargeEnd();
                 pressKey(game, key, true);
             });
             then(RUN_UPDATES, () -> pressKey(game, key, false));
@@ -430,13 +431,13 @@ public final class Spec127ShieldChargeEffectVsRealGame {
                 return;
             }
             SkillEffects effects = zone.getEffects();
-            if (dash == null && effects.getLastChargeDash() != dashBefore) {
-                dash = effects.getLastChargeDash();
+            if (dash == null && effects.getMovement().getLastChargeDash() != dashBefore) {
+                dash = effects.getMovement().getLastChargeDash();
             }
             if (watched.isFinished() && endedAt < 0) {
                 endedAt = tick;
-                if (effects.getLastChargeEnd() != endBefore) {
-                    end = effects.getLastChargeEnd();
+                if (effects.getMovement().getLastChargeEnd() != endBefore) {
+                    end = effects.getMovement().getLastChargeEnd();
                 }
             }
             if (endedAt < 0) {
@@ -513,7 +514,7 @@ public final class Spec127ShieldChargeEffectVsRealGame {
             note(f("AC3 the dome's lit box centre at (%+.0f, %+.0f) px from the feet; the point H / 2 above the feet "
                             + "(0, %+.0f): %.0f px = %.2f H away, within 0.6 H = %b", shell[5], shell[6], -h / 2, off,
                     off / h, off <= 0.6 * h));
-            double[] bone = zone.getEffects().getChargeArt().getDomeRig().point("aux_midcircle", 0);
+            double[] bone = zone.getEffects().getMovement().getChargeArt().getDomeRig().point("aux_midcircle", 0);
             double ahead = -bone[1] * ParticlePlayer.PX_PER_WORLD_UNIT;
             double up = -bone[2] * ParticlePlayer.PX_PER_WORLD_UNIT;
             double boneOff = Math.hypot(ahead, up - h / 2);
@@ -549,7 +550,7 @@ public final class Spec127ShieldChargeEffectVsRealGame {
                 shot("_e", "+600 ms after the dash ends");
             } else if (since == 120) {
                 note(f("AC5 Shield Charge effect playing at +2000 ms = %b (plays %d, live particles %d)",
-                        effects.countChargePlays() > 0, effects.countChargePlays(), effects.countChargeParticles()));
+                        effects.getMovement().countChargePlays() > 0, effects.getMovement().countChargePlays(), effects.getMovement().countChargeParticles()));
             }
         }
 
@@ -563,8 +564,8 @@ public final class Spec127ShieldChargeEffectVsRealGame {
             SkillEffects effects = zone.getEffects();
             note(f("AC5 %s%s: %s; the player's feet at (%.0f, %.0f), on screen (%.0f, %.0f); Shield Charge plays %d, "
                             + "live particles %d; dash play %s, end play %s", SHOT, suffix, when, player.getFeetX(),
-                    player.getFeetY(), feet[0], feet[1], effects.countChargePlays(),
-                    effects.countChargeParticles(), dash == null ? "none" : f("%d particles, stopped %b",
+                    player.getFeetY(), feet[0], feet[1], effects.getMovement().countChargePlays(),
+                    effects.getMovement().countChargeParticles(), dash == null ? "none" : f("%d particles, stopped %b",
                             dash.countParticles(), dash.isStopped()), end == null ? "none"
                             : f("%d particles", end.countParticles())));
         }
@@ -757,7 +758,7 @@ public final class Spec127ShieldChargeEffectVsRealGame {
                 }
                 lastMade = made;
             }
-            peak = Math.max(peak, effects.countChargeParticles());
+            peak = Math.max(peak, effects.getMovement().countChargeParticles());
             if (counted % EVERY == 0) {
                 player.setManaForTesting(player.getMaximumMana());
                 double angle = charges % 2 == 0 ? turn : turn + Math.PI;
@@ -772,13 +773,13 @@ public final class Spec127ShieldChargeEffectVsRealGame {
             if (counted == 18) {
                 FrameCapture.request("qa_skill_charge_frame_time");
                 note(f("AC8 shot qa_skill_charge_frame_time at +300 ms after the first charge's key: Shield Charge plays "
-                        + "%d, live particles %d", effects.countChargePlays(), effects.countChargeParticles()));
+                        + "%d, live particles %d", effects.getMovement().countChargePlays(), effects.getMovement().countChargeParticles()));
             }
             counted++;
         }
 
         private void report() {
-            ParticlePlayer.Budget budget = zone.getEffects().getChargeBudget();
+            ParticlePlayer.Budget budget = zone.getEffects().getMovement().getChargeBudget();
             double average = frames.stream().mapToDouble(Double::doubleValue).average().orElse(0);
             double worst = frames.stream().mapToDouble(Double::doubleValue).max().orElse(0);
             note(frameTimeSummary("AC8 " + frames.size() + " updates, " + charges + " charges", frames));
@@ -790,8 +791,8 @@ public final class Spec127ShieldChargeEffectVsRealGame {
             note(f("AC8 %d updates, %d charges, Drowned hit %d of %d: average %.2f ms (under 16.7 = %b), slowest %.2f ms "
                             + "(no frame over 50 = %b); live Shield Charge particles peak %d (at most %d = %b); the shared "
                             + "budget's peak %d, particles skipped %d", frames.size(), charges, hurt, pack.size(), average,
-                    average < 16.7, worst, worst <= 50, peak, SkillEffects.CHARGE_PARTICLE_BUDGET,
-                    peak <= SkillEffects.CHARGE_PARTICLE_BUDGET, budget.getPeak(), budget.getSkipped()));
+                    average < 16.7, worst, worst <= 50, peak, MovementEffects.CHARGE_PARTICLE_BUDGET,
+                    peak <= MovementEffects.CHARGE_PARTICLE_BUDGET, budget.getPeak(), budget.getSkipped()));
             note(f("AC8 pictures made by ParticlePlayer while drawing after the first charge: %d (0 = %b)",
                     madeAfterFirst, madeAfterFirst == 0));
         }

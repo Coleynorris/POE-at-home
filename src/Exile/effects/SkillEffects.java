@@ -34,8 +34,8 @@ import java.util.function.Consumer;
 // ShieldCrushArt, WarcryArt, BuffArt, MeleeSplashArt, FlamewoodArt); the others keep placeholder
 // looks (a fading wedge, band or disc) until their effects are extracted.
 // Families of effects with a class of their own, owned and updated from here: MoltenEffects (Molten Strike's hit,
-// balls and landings), CrushEffects, BuffEffects, HallowEffects, ThrowEffects, HolyStrikeEffects, StrikeHitEffects,
-// FlamewoodEffects and AilmentLooks.
+// balls and landings), MovementEffects (Leap Slam's and Shield Charge's plays), CrushEffects, BuffEffects,
+// HallowEffects, ThrowEffects, HolyStrikeEffects, StrikeHitEffects, FlamewoodEffects and AilmentLooks.
 public class SkillEffects {
     // The families of effects that have a class of their own; each keeps its plays and is updated and
     // drawn from here. A new family of effects is a new class beside them, not more fields below.
@@ -47,6 +47,7 @@ public class SkillEffects {
     final StrikeHitEffects strikeHits = new StrikeHitEffects(this);
     final FlamewoodEffects flamewood = new FlamewoodEffects(this);
     final MoltenEffects molten = new MoltenEffects(this);
+    final MovementEffects movement = new MovementEffects(this);
     final AilmentLooks ailmentLooks = new AilmentLooks(this);
     // World pixels per update, and how far a projectile flies.
     public static final double PROJECTILE_SPEED = 13;
@@ -75,25 +76,6 @@ public class SkillEffects {
     // the plays never draw from `random`, which carries the gameplay).
     // Unseeded play starts from the clock, so each zone's first strike does not play the same particles.
     private long playSeed = GameRandom.seedFor("effect plays");
-
-    // Leap Slam's effect (LeapSlamArt): the takeoffs and landings playing, and the newest of each (kept after it
-    // ends). Seeded as Molten Strike's plays (nextPlaySeed).
-    private final LeapSlamArt leapArt = LeapSlamArt.get();
-    private final List<ParticlePlayer.Play> leapPlays = new ArrayList<>();
-    private ParticlePlayer.Play lastLeapTakeoff;
-    private ParticlePlayer.Play lastLeapLanding;
-
-    // Shield Charge's effect (ShieldChargeArt): the dashes and ends playing, and the newest of each (kept after it
-    // ends). Seeded as the others (nextPlaySeed).
-    private final ShieldChargeArt chargeArt = ShieldChargeArt.get();
-    private final List<ParticlePlayer.Play> chargePlays = new ArrayList<>();
-    private ParticlePlayer.Play lastChargeDash;
-    private ParticlePlayer.Play lastChargeEnd;
-    // The most live particles Shield Charge's plays hold together (spec 091 AC8: under 600). One charge (its dash and
-    // its end, under 400 together) is under it and plays every particle the file gives; several charges at once share
-    // it, and the particles past it are not born. A cap for drawing speed, not a number of the effect.
-    public static final int CHARGE_PARTICLE_BUDGET = 599;
-    private final ParticlePlayer.Budget chargeBudget = new ParticlePlayer.Budget(CHARGE_PARTICLE_BUDGET);
 
     // Shield Crush's effect (ShieldCrushArt, spec 095): the swipe played when the skill is used and one wave play
     // per wave, started on the update that wave hits; the plays going on, the newest of each (kept after it ends),
@@ -939,145 +921,6 @@ public class SkillEffects {
         return groundSlamArt.countPictures() + heavyStrikeArt.countPictures();
     }
 
-    // Leap Slam's takeoff at the player's feet (x, y), the jump going `angle`: the file's takeoff part (LeapSlamArt;
-    // for rig.ao the whole effect), or nothing without it. The jump starts in ZoneScene's update, after this
-    // update's update(): the takeoff plays its first update here, so the first frame shows its first particles.
-    // The play started, for addLeapSlam to end (null when nothing plays).
-    public ParticlePlayer.Play addLeapTakeoff(double x, double y, double angle) {
-        if (!leapArt.playsTakeoff()) {
-            return null;
-        }
-        lastLeapTakeoff = leapArt.start(LeapSlamArt.TAKEOFF, x, y, angle, nextPlaySeed());
-        lastLeapTakeoff.update();
-        leapPlays.add(lastLeapTakeoff);
-        return lastLeapTakeoff;
-    }
-
-    // Leap Slam's landing at (x, y), the jump going `angle`: the file's landing part (LeapSlamArt; for rig.ao the
-    // whole effect again), or the old flash of the slam's radius when the file gives the landing nothing or the
-    // effect is off. Its first update is played here too. The jump's `takeoff` play (null: none) ends here: its
-    // effect is the landing's too, and its dust left at the old feet read as a stain after the slam.
-    public void addLeapSlam(double x, double y, double radius, double angle, ParticlePlayer.Play takeoff) {
-        if (takeoff != null) {
-            leapPlays.remove(takeoff);
-        }
-        if (!leapArt.playsLanding()) {
-            addFlash(x, y, radius, 0, Math.PI);
-            return;
-        }
-        lastLeapLanding = leapArt.start(LeapSlamArt.LANDING, x, y, angle, nextPlaySeed());
-        lastLeapLanding.update();
-        leapPlays.add(lastLeapLanding);
-    }
-
-    // Test hooks: the newest Leap Slam takeoff and landing played (kept after they end), the plays going on and
-    // their live particles, where each is drawn now (in birth order, oldest play first), the art.
-    public ParticlePlayer.Play getLastLeapTakeoff() {
-        return lastLeapTakeoff;
-    }
-
-    public ParticlePlayer.Play getLastLeapLanding() {
-        return lastLeapLanding;
-    }
-
-    public boolean isLeapPlaying(ParticlePlayer.Play play) {
-        return leapPlays.contains(play);
-    }
-
-    public int countLeapPlays() {
-        return leapPlays.size();
-    }
-
-    public int countLeapParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : leapPlays) {
-            count += play.countParticles();
-        }
-        return count;
-    }
-
-    public List<double[]> leapPositions() {
-        List<double[]> at = new ArrayList<>();
-        for (ParticlePlayer.Play play : leapPlays) {
-            at.addAll(play.positions());
-        }
-        return at;
-    }
-
-    // Shield Charge's dash part at the player's feet (x, y), the charge going `angle`, or nothing without it. The
-    // charge starts in ZoneScene's update, after this update's update(): the play takes its first update here, so the
-    // first frame shows its first particles. The play, for the charge to move (Play.moveTo, each of its updates) and
-    // to end (addChargeEnd); null when nothing plays.
-    public ParticlePlayer.Play addChargeDash(double x, double y, double angle) {
-        if (!chargeArt.playsDash()) {
-            return null;
-        }
-        lastChargeDash = chargeArt.start(ShieldChargeArt.DASH, x, y, angle, nextPlaySeed());
-        lastChargeDash.setBudget(chargeBudget);
-        lastChargeDash.update();
-        chargePlays.add(lastChargeDash);
-        return lastChargeDash;
-    }
-
-    // The charge is over at (x, y): its `dash` play (null: none) stops emitting, what it kicked up lives out its
-    // lifetime. With the slam (`slam`), the file's end part plays there, or the old flash of the slam's radius when
-    // the effect is off or the file gives the end nothing; its first update is played here too.
-    public void addChargeEnd(double x, double y, double radius, double angle, boolean slam,
-                             ParticlePlayer.Play dash) {
-        if (dash != null) {
-            dash.stop();
-        }
-        if (!slam) {
-            return;
-        }
-        if (!chargeArt.playsEnd()) {
-            addFlash(x, y, radius, 0, Math.PI);
-            return;
-        }
-        lastChargeEnd = chargeArt.start(ShieldChargeArt.END, x, y, angle, nextPlaySeed());
-        lastChargeEnd.setBudget(chargeBudget);
-        lastChargeEnd.update();
-        chargePlays.add(lastChargeEnd);
-    }
-
-    // Test hooks: the newest Shield Charge dash and end played (kept after they end), the plays going on and their
-    // live particles, where each is drawn now (in birth order, oldest play first), the art.
-    public ParticlePlayer.Play getLastChargeDash() {
-        return lastChargeDash;
-    }
-
-    public ParticlePlayer.Play getLastChargeEnd() {
-        return lastChargeEnd;
-    }
-
-    public int countChargePlays() {
-        return chargePlays.size();
-    }
-
-    public int countChargeParticles() {
-        int count = 0;
-        for (ParticlePlayer.Play play : chargePlays) {
-            count += play.countParticles();
-        }
-        return count;
-    }
-
-    public List<double[]> chargePositions() {
-        List<double[]> at = new ArrayList<>();
-        for (ParticlePlayer.Play play : chargePlays) {
-            at.addAll(play.positions());
-        }
-        return at;
-    }
-
-    public ParticlePlayer.Budget getChargeBudget() {
-        return chargeBudget;
-    }
-
-    public ShieldChargeArt getChargeArt() {
-        return chargeArt;
-    }
-
     // A warcry let out at the player's feet (x, y): the file's cast effect (WarcryArt) plays there, or, when it is
     // switched off or its file gives the cast nothing to draw, the old ring of `radius` in `ringColour`. The cast
     // ends in ZoneScene.updateAttack, before this update's update(): the play takes its first update there, so the
@@ -1125,10 +968,6 @@ public class SkillEffects {
 
     public int countFlashes() {
         return flashes.size();
-    }
-
-    public LeapSlamArt getLeapArt() {
-        return leapArt;
     }
 
     // A filled fire burst on the ground, fading over 14 updates.
@@ -1196,8 +1035,7 @@ public class SkillEffects {
         // update when it starts (end), so it is drawn from its first particles.
         updatePlays(fireballImpacts);
         updatePlays(fireballFading);
-        updatePlays(leapPlays);
-        updatePlays(chargePlays);
+        movement.update();
         updatePlays(crushPlays);
         updatePlays(warcryPlays);
         updatePlays(splashPlays);
@@ -1430,14 +1268,8 @@ public class SkillEffects {
         for (ParticlePlayer.Play play : fireballImpacts) {
             play.draw(canvas, false);
         }
-        // Leap Slam's effects: the dust cloud and the standing (ZLock) pictures, over the creatures.
-        for (ParticlePlayer.Play play : leapPlays) {
-            play.draw(canvas, false);
-        }
-        // Shield Charge's effects facing the camera (its dust, flash and sparks), over the creatures.
-        for (ParticlePlayer.Play play : chargePlays) {
-            play.draw(canvas, false);
-        }
+        // Leap Slam's and Shield Charge's parts facing the camera, over the creatures.
+        movement.drawAir(canvas);
         // Shield Crush's swipe and waves facing the camera (the waves' dust, ring, glow and sparks), over the
         // creatures.
         for (ParticlePlayer.Play play : crushPlays) {
@@ -1704,14 +1536,8 @@ public class SkillEffects {
         }
         // Molten Strike's flat (XYLock) particles: the landings' ring of light, under the creatures.
         molten.drawGround(canvas);
-        // Leap Slam's flat (XYLock) parts: its rings, shock waves and light, under the creatures.
-        for (ParticlePlayer.Play play : leapPlays) {
-            play.draw(canvas, true);
-        }
-        // Shield Charge's flat (XYLock) parts, under the creatures.
-        for (ParticlePlayer.Play play : chargePlays) {
-            play.draw(canvas, true);
-        }
+        // Leap Slam's and Shield Charge's flat (XYLock) parts, under the creatures.
+        movement.drawGround(canvas);
         // The warcries' flat (XYLock) shock wave, under the creatures.
         for (ParticlePlayer.Play play : warcryPlays) {
             play.draw(canvas, true);
@@ -1914,6 +1740,10 @@ public class SkillEffects {
 
     public MoltenEffects getMolten() {
         return molten;
+    }
+
+    public MovementEffects getMovement() {
+        return movement;
     }
 
 
