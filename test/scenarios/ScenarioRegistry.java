@@ -103,6 +103,7 @@ public final class ScenarioRegistry {
         Spec066SkillBarTooltips.register(this);
         Spec067TitleScreenCharacterCreation.register(this);
         Spec069SaveAndLoadCharacter.register(this);
+        PlayerSessions.register(this);
         Spec070MusicPerArea.register(this);
         Spec071SoundEffects.register(this);
         Spec072TableAudit.register(this);

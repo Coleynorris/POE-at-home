@@ -45,3 +45,10 @@ tree_bubbles
 save_roundtrip
 currency_use
 +mod_tiers_rolls
+# A player's session, checked by the scenario itself (a wrong check ends the run with an error):
+# kill the boss, save and reload; leave a zone and come back, at once and after its copy expired;
+# die and resurrect; level up and reload
+player_reload_boss_dead
+player_leave_and_return
+player_die_and_respawn
+player_level_up
