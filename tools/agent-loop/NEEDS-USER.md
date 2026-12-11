@@ -1,13 +1,13 @@
 # What the loop needs from you
 
-Rewritten by the loop (2026-12-11 00:54). Nothing here stops the loop by itself: it works on what it can and
+Rewritten by the loop (2026-12-11 02:20). Nothing here stops the loop by itself: it works on what it can and
 comes back to an item when its line in TODO.md changes. An empty section means nothing is waiting.
 
 ## The loop itself
 - Nothing: it is running, or it stopped for a reason shown by `status.ps1`.
 
 ## Features blocked for good (the automatic retry also failed, or the spec could not be fixed)
-- None.
+- `128-savage-crab-sprites`: spec lint: acceptance criteria numbered twice: AC3. Fix its spec in `specs/` and run the loop with `-Retry 128-savage-crab-sprites`, or leave it.
 
 ## TODO items the planner could not start (skipped until their text in TODO.md changes)
 - None.

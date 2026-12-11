@@ -633,5 +633,10 @@
                                                   "status":  "done",
                                                   "note":  "accepted on attempt 2",
                                                   "date":  "2026-12-11T00:54:06"
-                                              }
+                                              },
+    "128-savage-crab-sprites":  {
+                                    "status":  "blocked",
+                                    "note":  "spec lint: acceptance criteria numbered twice: AC3",
+                                    "date":  "2026-12-11T02:20:55"
+                                }
 }

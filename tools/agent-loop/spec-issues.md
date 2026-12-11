@@ -99,3 +99,6 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-look: AC3 says H = 130 px but the Marauder sprite measures 123 px. The spec could say 'as measured' without a number.
 - claude-look: Scope 3's rig bone alone puts the dome 0.57-0.60 H from the H/2 point. That is only just within AC3's 0.6 H. The build now meets it through the dome's orientation, not the bone.
 - claude-look: No video pixel measurement was done by me; AC1's values are the implementer's readings.
+
+## 128-savage-crab-sprites (2026-12-11)
+- SPEC LINT: acceptance criteria numbered twice: AC3
