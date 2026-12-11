@@ -1043,11 +1043,16 @@ final class CrabSpriteCaptures {
 
         // Opaque pixels of one frame (-1: the last) of a sheet, facing LEFT.
         static int opaqueOf(String path, int frame) {
+            return statsOf(path, frame).opaque();
+        }
+
+        // The opaque pixels of one frame (-1: the last) of a sheet, facing LEFT.
+        static FrameStats statsOf(String path, int frame) {
             Properties settings = ActorSprite.loadSettings(path + ".properties");
             int count = ActorSprite.number(settings, "frameCount");
             return frameStats(Engine.ImageLoader.load(path + ".png"), frame < 0 ? count - 1 : frame,
                     Facing.LEFT.ordinal(), ActorSprite.number(settings, "frameWidth"),
-                    ActorSprite.number(settings, "frameHeight")).opaque();
+                    ActorSprite.number(settings, "frameHeight"));
         }
 
         // Plays a once-only sheet on the acting crab; everyUpdate notes the frames shown.

@@ -504,3 +504,17 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Every male Cannibal has the same four body parts.
 - [ ] differs from the game (claude-look): Death is soul_suck without the black soul effect, blood or decals.
 - [ ] differs from the game (claude-look): The real game's V3 frame is too blurry to confirm which hand holds the club; the right-hand choice comes from the bone name R_Weapon (--mirror), which is a deduction.
+
+## 142-female-cannibal-sprites (2026-12-11)
+- [ ] fix (claude-code): Spec141CannibalSprites.InZone logs the hard-coded text 'AC8 while the 7 sheets loaded'; derive the count from the paths list so a Kind with a different number of sheets stays correct.
+- [ ] fix (claude-code): Kind/Compare live in Spec141CannibalSprites together with the male's values; when the Fire-eater slice arrives, move Facings/InZone/Kind/Compare to a neutral CannibalSpriteCaptures file so the 'Spec141' name stops implying male only.
+- [ ] differs from the game (claude-code): Every female wears the same four body parts (the game picks one per group).
+- [ ] differs from the game (claude-code): Dagger fixed at R_Weapon's rest pose; no lighting, normal or specular maps; no soul effect on the death.
+- [ ] differs from the game (claude-data): All female Cannibals wear the same body parts (arms03/legs03/skirt03/torso03); the game picks one per group.
+- [ ] differs from the game (claude-data): The dagger is fixed at R_Weapon's rest pose; flat lighting (render about 0.51 of the texture's brightness).
+- [ ] differs from the game (claude-data): Death sheet is soul_suck without the black soul effect, blood or decals.
+- [ ] differs from the game (claude-data): Rendered female is about 114 px tall against the male's 132 px, as the meshes (159.3 vs 184.1 units) say; the real camera zoom is not verified (TODO R1).
+- [ ] differs from the game (claude-look): The sprites render darker and flatter than the real game (about 0.5 of the texture brightness): allowed by the spec (no lighting or specular maps).
+- [ ] differs from the game (claude-look): The dagger is fixed to R_Weapon at the rest pose, so it may sit slightly differently in the hand than in the game: allowed.
+- [ ] differs from the game (claude-look): Death is soul_suck without the black soul or blood: allowed.
+- [ ] differs from the game (claude-look): Every female wears the same body parts, while the real game varies them: allowed.

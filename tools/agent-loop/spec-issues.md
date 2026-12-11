@@ -177,3 +177,6 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 ## 141-male-cannibal-sprites (2026-12-11)
 - claude-code: AC6 does not say which walk frame the 108 px height is read on; the walking sheet's height changes per frame.
 - claude-data: Reference expects 31 idle frames (floor(90/3)+1) but the render gave 30; harmless, AC2's range is 25..35.
+
+## 142-female-cannibal-sprites (2026-12-11)
+- claude-code: AC1 asks for the clip 'death' = soul_suck while the reference F7 lists a separate 'death' clip (1666 ms); the spec is clear enough that it is not blocking.
