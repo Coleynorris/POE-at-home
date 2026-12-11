@@ -49,10 +49,19 @@ public final class MonsterModifiers {
         if (rarity == Rarity.NORMAL) {
             return;
         }
-        Set<String> tags = tagsOf(monster.getTypeName());
+        Set<String> tags = tagsFor(monster);
         List<MonsterMod> mods = roll(rarity, tags, random);
         String name = rarity == Rarity.RARE ? rareName(tags, random) : null;
         monster.becomeRarity(rarity, rules(rarity), mods, name);
+    }
+
+    // The tags a monster's modifiers and rare name roll on: those of its kind line (the three Savage Crab
+    // sizes share one shown name but not their tags) when monster_mods.txt has a line for it, else those
+    // of its shown name (both Drowned kinds use the "Drowned" line).
+    public static Set<String> tagsFor(Monster monster) {
+        load();
+        Set<String> own = TAGS.get(monster.getKind().name());
+        return own != null ? own : tagsOf(monster.getTypeName());
     }
 
     public static RarityRules rules(Rarity rarity) {

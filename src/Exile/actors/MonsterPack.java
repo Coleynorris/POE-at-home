@@ -4,9 +4,12 @@ import java.util.List;
 
 // A group of monsters placed close together when an area instance is made. As in PoE 1,
 // most packs are plain normal monsters, some are all magic, and some are normal monsters
-// led by one rare. plannedSize: the size rolled for it; members may be fewer when there was no
-// room to stand around its centre.
-public record MonsterPack(Kind kind, double centreX, double centreY, List<Monster> members, int plannedSize) {
+// led by one rare. id: the game's pack Id (T:monsterpacks). plannedSize: the size rolled for it, its
+// extra monsters included; members may be fewer when there was no room to stand around its centre.
+// extras: how many extra monsters were rolled for it (the Coast's crabs: its large Savage Crab, 0 or 1);
+// those placed are its last members.
+public record MonsterPack(String id, Kind kind, double centreX, double centreY, List<Monster> members,
+                          int plannedSize, int extras) {
 
     public enum Kind { NORMAL, MAGIC, RARE_LED }
 
@@ -24,8 +27,8 @@ public record MonsterPack(Kind kind, double centreX, double centreY, List<Monste
         return text.toString();
     }
 
-    // The kind of monster the pack is made of (every member is the same kind): "Drowned" or
-    // "Sand Spitter".
+    // The kind of monster the pack is made of: "Drowned" or "Sand Spitter"; for a crab pack, whose members
+    // may be of several kinds, its first member's.
     public String monsterKind() {
         return members.isEmpty() ? "" : members.get(0).getTypeName();
     }

@@ -147,6 +147,7 @@ public final class ScenarioRegistry {
         Spec133SavageCrabMonster.register(this);
         Spec134KelpShoreCrabMonsters.register(this);
         Spec135CoconutSpiderCrabMonsters.register(this);
+        Spec136CoastCrabPacks.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

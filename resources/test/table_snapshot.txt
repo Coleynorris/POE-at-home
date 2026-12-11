@@ -215,6 +215,7 @@ monster_kind;Savage Crab (small);DamageSpread;20;monstertypes;r1560
 monster_kind;Savage Crab (small);Accuracy;100;monstertypes;r1560
 monster_kind;Savage Crab (small);Armour;0;monstertypes;r1560
 monster_kind;Savage Crab (small);Evasion;50;monstertypes;r1560
+monster_kind;Savage Crab (small);TagsKeys;beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,melee,not_int,not_str,physical_affinity,puncturing_weapon,red_blood,slow_movement;monstervarieties;r4607
 monster_kind;Savage Crab (medium);Name;Savage Crab;monstervarieties;r4614
 monster_kind;Savage Crab (medium);Variety;CrabParasiteMediumCoast;monstervarieties;r4614
 monster_kind;Savage Crab (medium);LifeMultiplier;83;monstervarieties;r4614
@@ -228,6 +229,7 @@ monster_kind;Savage Crab (medium);DamageSpread;20;monstertypes;r1564
 monster_kind;Savage Crab (medium);Accuracy;100;monstertypes;r1564
 monster_kind;Savage Crab (medium);Armour;0;monstertypes;r1564
 monster_kind;Savage Crab (medium);Evasion;50;monstertypes;r1564
+monster_kind;Savage Crab (medium);TagsKeys;beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,large_model,medium_movement,melee,not_int,not_str,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r4614
 monster_kind;Savage Crab (large);Name;Savage Crab;monstervarieties;r4621
 monster_kind;Savage Crab (large);Variety;CrabParasiteLargeCoast;monstervarieties;r4621
 monster_kind;Savage Crab (large);LifeMultiplier;120;monstervarieties;r4621
@@ -241,6 +243,7 @@ monster_kind;Savage Crab (large);DamageSpread;20;monstertypes;r1568
 monster_kind;Savage Crab (large);Accuracy;100;monstertypes;r1568
 monster_kind;Savage Crab (large);Armour;50;monstertypes;r1568
 monster_kind;Savage Crab (large);Evasion;0;monstertypes;r1568
+monster_kind;Savage Crab (large);TagsKeys;beast,crustacean_beast,extra_small_height,fast_movement,hard_armour,is_unarmed,large_model,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r4621
 monster_kind;Sand Spitter;MinimumAttackDistance;6;monstervarieties;r508
 rarity;MAGIC;life;148;mods;r4098
 rarity;MAGIC;experience;250;mods;r4097

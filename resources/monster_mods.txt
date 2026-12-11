@@ -12,7 +12,7 @@
 rarity	MAGIC	1	2	1	1	148	250	30	10	20
 rarity	RARE	4	6	3	3	390	750	50	25	33
 #
-# monster <type name> <tags, comma separated>
+# monster <kind line of monster_stats.txt, or shown name> <tags, comma separated>
 #   MonsterVarieties ZombieDrownedStrand1 (row 1219), TagsKeys
 monster	Drowned	flesh_armour,is_unarmed,medium_height,melee,physical_affinity,red_blood,undead,very_slow_movement,zombie
 #   MonsterVarieties Metadata/Monsters/SandSpitters/SandSpitter12 (row 508), TagsKeys
@@ -25,6 +25,12 @@ monster	Shore Crab	beast,crustacean_beast,extra_extra_small_height,hard_armour,i
 monster	Coconut Crab	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
 #   MonsterVarieties Metadata/Monsters/CrabMonsters/CrabSpiderCoast (row 6589), TagsKeys
 monster	Spider Crab	beast,crustacean_beast,extra_small_height,hard_armour,is_unarmed,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood,slow_movement
+#   MonsterVarieties Metadata/Monsters/CrabParasite/CrabParasiteSmallCoast_ (row 4607), TagsKeys
+monster	Savage Crab (small)	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,melee,not_int,not_str,physical_affinity,puncturing_weapon,red_blood,slow_movement
+#   MonsterVarieties Metadata/Monsters/CrabParasite/CrabParasiteMediumCoast (row 4614), TagsKeys
+monster	Savage Crab (medium)	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,large_model,medium_movement,melee,not_int,not_str,physical_affinity,puncturing_weapon,red_blood
+#   MonsterVarieties Metadata/Monsters/CrabParasite/CrabParasiteLargeCoast (row 4621), TagsKeys
+monster	Savage Crab (large)	beast,crustacean_beast,extra_small_height,fast_movement,hard_armour,is_unarmed,large_model,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
 #
 # mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
 #   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).

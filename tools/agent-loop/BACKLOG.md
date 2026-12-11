@@ -415,3 +415,22 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The crabs sit on The Twilight Strand's sand with the HUD saying 'Monster level: 1' (the spec allows it).
 - [ ] differs from the game (claude-look): The Coconut Crab's death plays 7 frames of 200 ms instead of 14 of 100 ms, so it looks a little steppier (the spec allows it).
 - [ ] differs from the game (claude-look): Crabs of the crowd stack on one spot (the spec allows it).
+
+## 136-coast-crab-packs (2026-12-11)
+- [ ] fix (claude-code): src/Engine/ImageLoader.java createCompatibleImage: the headless ARGB fallback is engine code changed for the unit tests; if STRUCTURE.md prefers, keep it but note it in the structure doc.
+- [ ] fix (claude-code): AreaInstance.spawnPack: the extra is skipped when a member found no room although the roll still counts it in plannedSize/extras (2 of 91 in the capture); consider logging this as accepted behaviour or rolling the extra even when members are short.
+- [ ] differs from the game (claude-code): Pack weight 100 of Act1-CoastCrabs read as the weight in both areas (unverified, reference F3).
+- [ ] differs from the game (claude-code): Each member's kind is rolled independently, so a pack mixes crab kinds (unverified reading of monsterpackentries).
+- [ ] differs from the game (claude-code): The large crab is placed only when all rolled members found room; plannedSize still counts it.
+- [ ] differs from the game (claude-code): Large crab in a rare-led or normal pack is normal, in a magic pack magic (rule unverified).
+- [ ] differs from the game (claude-code): No real-game picture exists for crab pack make-up (reference F7).
+- [ ] fix (claude-data): Add a short code comment or unit pin that the large Savage Crab's rarity in a normal or rare-led pack follows the project's unverified rule (see spec Allowed differences).
+- [ ] fix (claude-data): When The Coast's real map exists (Z02-MAP), recheck whether the crab pack's unknown_2 [100] is its weight in both areas and whether members mix kinds.
+- [ ] differs from the game (claude-data): The crab pack's weight 100 is read as its weight in both areas, and each member's kind is rolled on its own (both unverified in the reference).
+- [ ] differs from the game (claude-data): Coast and Tidal Island instances hold only Drowned and crab packs: no Gravel Eater, water elemental or cannibal packs yet.
+- [ ] differs from the game (claude-data): The large crab's rarity follows the project's own rule, not a verified game rule.
+- [ ] differs from the game (claude-data): Pack Grounds, unknown_3 and PackFormation are not read.
+- [ ] differs from the game (claude-look): The pack stands on the Twilight Strand's dark sand under a 'Monster level: 1' HUD, allowed by the spec; the real Coast has wet beach ground.
+- [ ] differs from the game (claude-look): Crabs are drawn at close spacing with the large one near-overlapping small ones; allowed by the spec.
+- [ ] differs from the game (claude-look): Only one wiki still of a single Savage Crab was compared; no real footage of a mixed crab pack was found (reference F7), so the pack's make-up is not compared with the real game.
+- [ ] differs from the game (claude-look): The rare crab's name plate and rarity colour are not visible in the shot (the hovered one is the normal large crab).

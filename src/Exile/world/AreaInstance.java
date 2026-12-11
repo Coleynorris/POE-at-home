@@ -7,8 +7,8 @@ import Exile.actors.Monster;
 import Exile.actors.MonsterModifiers;
 import Exile.actors.MonsterPack;
 import Exile.actors.Npc;
+import Exile.actors.PackMonsters;
 import Exile.items.Rarity;
-import Exile.actors.SandSpitter;
 import Exile.audio.SoundEffects;
 import Exile.combat.PlayerCombat;
 import Engine.ChangeList;
@@ -41,6 +41,7 @@ public class AreaInstance {
     private static final double SAFE_DISTANCE = 900;
     private static final double MONSTER_RADIUS = 20;
     private static final double BOSS_CLEARING = 700;
+    private static final Facing[] FACINGS = Facing.values();
 
     private final AreaDefinition area;
     private final ZoneMap map;
@@ -126,9 +127,9 @@ public class AreaInstance {
         return boss;
     }
 
-    // The monsters come in packs placed close together, of the area's sizes and kinds (AreaPacks:
-    // the Strand's Drowned or Sand Spitters 1 to 3, by the packs' weights; the Coast's Drowned
-    // 3 to 4). Which packs are magic or led by a
+    // The monsters come in packs placed close together, of the area's pack kinds picked by their weights
+    // (AreaPacks: the Strand's Drowned or Sand Spitters 1 to 3; the Coast's and the Tidal Island's Drowned
+    // 3 to 4 or crabs 2 to 4 with a large Savage Crab). Which packs are magic or led by a
     // rare isn't in the game's tables: about 17% are all magic and 8% are led by one rare
     // (that rare comes on top of the pack's normal monsters); the rest are normal. The
     // kinds are dealt from a shuffled list in those shares, so every instance has some of each.
@@ -158,19 +159,18 @@ public class AreaInstance {
                     || !ground.canStandAt(x, y, MONSTER_RADIUS) || isNearBoss(x, y) || isNearPack(x, y)) {
                 continue;
             }
-            // No roll at all in an area without spitters, so the Strand's draws stay in the same order.
-            boolean spitters = areaPacks.hasSpitters()
-                    && random.nextInt(areaPacks.drownedWeight() + areaPacks.spitterWeight()) < areaPacks.spitterWeight();
-            packs.add(spawnPack(kinds.remove(kinds.size() - 1), areaPacks, spitters, x, y, ground, random));
+            // No roll in an area with one pack kind; the Strand's one roll is the one it always had.
+            AreaPacks.Pack pack = areaPacks.pick(random);
+            packs.add(spawnPack(kinds.remove(kinds.size() - 1), pack, x, y, ground, random));
         }
     }
 
-    // One pack around (x, y): its rare (if any) in the middle, the others around it. A pack is
-    // all of one kind of monster: the area's Drowned, or Sand Spitters (spitters true).
-    private MonsterPack spawnPack(MonsterPack.Kind kind, AreaPacks areaPacks, boolean spitters, double x, double y,
+    // One pack around (x, y): its rare (if any) in the middle, the others around it, each of a kind
+    // picked by the pack's entries; then, if the pack kind has one and its roll comes, its extra monster
+    // (the Coast's large Savage Crab), magic in a magic pack, else normal.
+    private MonsterPack spawnPack(MonsterPack.Kind kind, AreaPacks.Pack pack, double x, double y,
                                   Ground ground, Random random) {
-        Facing[] facings = Facing.values();
-        int size = areaPacks.min() + random.nextInt(areaPacks.max() - areaPacks.min() + 1)
+        int size = pack.min() + random.nextInt(pack.max() - pack.min() + 1)
                 + (kind == MonsterPack.Kind.RARE_LED ? 1 : 0);
         List<Monster> members = new ArrayList<>();
         for (int i = 0; i < size; i++) {
@@ -178,18 +178,35 @@ public class AreaInstance {
             if (spot == null) {
                 break;
             }
-            // Its life, damage, attack time and experience are those of the area's level.
-            Monster monster = spitters ? new SandSpitter(spot[0], spot[1], random.nextLong(), area.getLevel())
-                    : new Monster(spot[0], spot[1], random.nextLong(), area.getLevel(), areaPacks.drownedKind());
             Rarity rarity = kind == MonsterPack.Kind.MAGIC ? Rarity.MAGIC
                     : kind == MonsterPack.Kind.RARE_LED && i == 0 ? Rarity.RARE : Rarity.NORMAL;
-            MonsterModifiers.give(monster, rarity, random);
-            monster.load(map.getAmbient());
-            monster.face(facings[random.nextInt(facings.length)]);
-            members.add(monster);
-            addMonsterNow(monster);
+            members.add(spawnMember(pack.pickKind(random), spot, rarity, random));
         }
-        return new MonsterPack(kind, x, y, List.copyOf(members), size);
+        int extras = 0;
+        AreaPacks.Extra extra = pack.extra();
+        if (extra != null && random.nextInt(100) < extra.chance()) {
+            extras = extra.count();
+            Rarity rarity = kind == MonsterPack.Kind.MAGIC ? Rarity.MAGIC : Rarity.NORMAL;
+            // Placed only when every member found room, so a pack's extras are always its last members.
+            for (int i = 0; i < extras && members.size() == size + i; i++) {
+                double[] spot = freeSpotNear(x, y, members, ground, random);
+                if (spot != null) {
+                    members.add(spawnMember(extra.kind(), spot, rarity, random));
+                }
+            }
+        }
+        return new MonsterPack(pack.id(), kind, x, y, List.copyOf(members), size + extras, extras);
+    }
+
+    // A pack's monster of a kind line at a spot: its life, damage, attack time and experience are those
+    // of the area's level.
+    private Monster spawnMember(String monsterKind, double[] spot, Rarity rarity, Random random) {
+        Monster monster = PackMonsters.make(monsterKind, spot[0], spot[1], random.nextLong(), area.getLevel());
+        MonsterModifiers.give(monster, rarity, random);
+        monster.load(map.getAmbient());
+        monster.face(FACINGS[random.nextInt(FACINGS.length)]);
+        addMonsterNow(monster);
+        return monster;
     }
 
     // A spot close to a pack's centre where a monster can stand, not on top of the others.

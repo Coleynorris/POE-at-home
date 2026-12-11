@@ -151,3 +151,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC1 says any other 'not ok:' line in notes.txt must be the old gem;ARCANE_SURGE one, but the audit's notes print about 100 'not ok:' lines that are all listed exceptions (flasks, gems, drops, music); none is ARCANE_SURGE. Read literally it cannot be met; the implementer's reading (no non-exception mismatch, none naming the crabs) was used and the audit reports mismatches 0.
 - claude-look: AC1 asks for 28 ok lines in table_audit.txt but notes.txt only carries the totals (0 mismatches); a reviewer who can't open table_audit.txt must rely on the totals.
 - claude-look: The reference has no real picture of the Spider Crab or of the Coast crabs' motion, so the speed and animation can't be compared with the real game.
+
+## 136-coast-crab-packs (2026-12-11)
+- claude-code: AC3 says 'extras placed' only in the notes, while AC2 counts extra rolled; the spec does not say what to do when the extra finds no room (the build skips it).
+- claude-data: AC8 says 'at least 3 members placed' and 'plate reads Savage Crab' but the scenario chose a rare-led pack whose rare small crab stands at the centre; fine, but the spec does not say which pack kind to prefer.
+- claude-look: AC8 asks that the large crab be 'clearly larger' but the picture does not state a size ratio; ModelSizeMultiplier 110 against 60/80 (reference F5) was used as the yardstick.

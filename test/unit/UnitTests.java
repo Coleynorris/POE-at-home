@@ -56,6 +56,8 @@ public final class UnitTests {
         run("CoastDrowned", UnitTests::coastDrowned);
         run("CoastCrabs", UnitTests::coastCrabs);
         run("SavageCrab", UnitTests::savageCrab);
+        run("StrandPacks", UnitTests::strandPacks);
+        run("CoastPackKinds", UnitTests::coastPackKinds);
         if (!FAILURES.isEmpty()) {
             System.out.println("UNIT TESTS FAILED: " + FAILURES.size() + " of " + checks + " checks");
             for (String failure : FAILURES) {
@@ -155,16 +157,90 @@ public final class UnitTests {
         }
         equal("old constructor makes the Strand's", Exile.actors.Monster.KIND,
                 new Exile.actors.Monster(0, 0, 7, 2).getKind().name());
-        // The packs by area.
-        Exile.world.AreaPacks strandPacks = Exile.world.AreaPacks.of("1_1_1");
-        check("Strand: Drowned 1-3, spitters 100/50", strandPacks.drownedKind().equals(Exile.actors.Monster.KIND)
-                && strandPacks.min() == 1 && strandPacks.max() == 3 && strandPacks.drownedWeight() == 100
-                && strandPacks.spitterWeight() == 50);
-        for (String area : new String[]{"1_1_2", "1_1_2a"}) {
-            Exile.world.AreaPacks packs = Exile.world.AreaPacks.of(area);
-            check(area + ": Coast Drowned 3-4, no spitters", packs.drownedKind().equals(coast) && packs.min() == 3
-                    && packs.max() == 4 && !packs.hasSpitters());
+        // The packs by area: see strandPacks and coastPackKinds.
+    }
+
+    // ---- StrandPacks: The Twilight Strand's instance is the same for the same seed (BACKLOG 335, spec 136) ----
+    // T:monsterpacks r0 Act1-ZombieDrownedStrand (1-3, weight 100) and r1 Act1-SandspitterStrand (1-3, weight 50).
+    // The literals are what new AreaInstance(area, 136).getPacks() gave on the build before spec 136.
+    private static void strandPacks() {
+        java.util.List<Exile.world.AreaPacks.Pack> kinds = Exile.world.AreaPacks.of("1_1_1").packs();
+        equal("Strand: two pack kinds", 2, kinds.size());
+        checkPack(kinds.get(0), "Act1-SandspitterStrand", 50, 1, 3, Exile.actors.SandSpitter.KIND);
+        checkPack(kinds.get(1), "Act1-ZombieDrownedStrand", 100, 1, 3, Exile.actors.Monster.KIND);
+        Exile.world.AreaDefinition area = Exile.world.AreaGraph.load("areas/act1.areas").get("1_1_1");
+        List<Exile.actors.MonsterPack> packs = new AreaInstance(area, 136).getPacks();
+        String[] kind = {"NORMAL", "NORMAL", "RARE_LED"};
+        String[] monster = {"Sand Spitter", "Drowned", "Sand Spitter"};
+        int[] size = {1, 1, 4};
+        long[][] centre = {{9328, 2320}, {3664, 6320}, {9296, 4880}};
+        for (int i = 0; i < 3; i++) {
+            Exile.actors.MonsterPack pack = packs.get(i);
+            equal("pack " + i + " kind", kind[i], pack.kind().name());
+            equal("pack " + i + " monsterKind", monster[i], pack.monsterKind());
+            equal("pack " + i + " planned size", size[i], pack.plannedSize());
+            equal("pack " + i + " centre x", centre[i][0], Math.round(pack.centreX()));
+            equal("pack " + i + " centre y", centre[i][1], Math.round(pack.centreY()));
+            equal("pack " + i + " no extra", 0, pack.extras());
         }
+    }
+
+    // ---- CoastPackKinds: The Coast's and The Tidal Island's packs (spec 136) ----
+    // T:monsterpacks r2 Act1-CoastCrabs (2-4, unknown_2 [100], BossMonsterSpawnChance 80, BossMonsterCount 1,
+    // boss r4621 CrabParasiteLargeCoast), entries T:monsterpackentries r4990-r4995 (50 / 20 / 10 / 10 / 10 / 10);
+    // r3 Act1-ZombieDrowned (3-4, unknown_2 [100, 50]: Coast 100, Tidal Island 50). Tags: T:monstervarieties
+    // r4607 / r4614 / r4621 TagsKeys.
+    private static void coastPackKinds() {
+        String[] crabs = {"Savage Crab (small)", "Savage Crab (medium)", "Kelp Crab", "Shore Crab", "Coconut Crab",
+                "Spider Crab"};
+        int[] weights = {50, 20, 10, 10, 10, 10};
+        String[] areas = {"1_1_2", "1_1_2a"};
+        int[] drownedWeights = {100, 50};
+        for (int a = 0; a < areas.length; a++) {
+            java.util.List<Exile.world.AreaPacks.Pack> kinds = Exile.world.AreaPacks.of(areas[a]).packs();
+            equal(areas[a] + ": two pack kinds", 2, kinds.size());
+            Exile.world.AreaPacks.Pack crabPack = kinds.get(0);
+            checkPack(kinds.get(1), "Act1-ZombieDrowned", drownedWeights[a], 3, 4, Exile.actors.Monster.COAST_KIND);
+            equal(areas[a] + " crab id", "Act1-CoastCrabs", crabPack.id());
+            check(areas[a] + " crab weight 100, 2-4", crabPack.weight() == 100 && crabPack.min() == 2
+                    && crabPack.max() == 4);
+            equal(areas[a] + " crab entries", crabs.length, crabPack.entries().size());
+            for (int i = 0; i < crabs.length; i++) {
+                equal(areas[a] + " entry " + i, crabs[i], crabPack.entries().get(i).kind());
+                equal(areas[a] + " entry " + i + " weight", weights[i], crabPack.entries().get(i).weight());
+            }
+            check(areas[a] + " extra: large Savage Crab, 80 %, 1", crabPack.extra() != null
+                    && crabPack.extra().kind().equals("Savage Crab (large)") && crabPack.extra().chance() == 80
+                    && crabPack.extra().count() == 1);
+        }
+        // Every entry and the extra build as their own class.
+        for (String crab : crabs) {
+            Exile.actors.Monster made = Exile.actors.PackMonsters.make(crab, 0, 0, 136, 2);
+            equal(crab + " built kind", crab, made.getKind().name());
+        }
+        check("large Savage Crab is a SavageCrab", Exile.actors.PackMonsters.make("Savage Crab (large)", 0, 0, 136, 2)
+                instanceof Exile.actors.SavageCrab large && large.getSize() == Exile.actors.SavageCrab.Size.LARGE);
+        // Tags by kind key: 12 / 13 / 13; the Drowned kinds keep the "Drowned" line.
+        int[] tagCounts = {12, 13, 13};
+        for (Exile.actors.SavageCrab.Size size : Exile.actors.SavageCrab.Size.values()) {
+            java.util.Set<String> tags = Exile.actors.MonsterModifiers.tagsFor(
+                    new Exile.actors.SavageCrab(0, 0, 136, 2, size));
+            equal(size + " tag count", tagCounts[size.ordinal()], tags.size());
+            check(size + " tags equal its line", tags.equals(Exile.actors.MonsterModifiers.tagsOf(size.kind())));
+        }
+        java.util.Set<String> drowned = Exile.actors.MonsterModifiers.tagsOf(Exile.actors.Monster.KIND);
+        check("Coast Drowned uses the Drowned line", drowned.equals(Exile.actors.MonsterModifiers.tagsFor(
+                new Exile.actors.Monster(0, 0, 136, 2, Exile.actors.Monster.COAST_KIND))));
+        check("Strand Drowned uses the Drowned line", drowned.size() == 9 && drowned.equals(
+                Exile.actors.MonsterModifiers.tagsFor(new Exile.actors.Monster(0, 0, 136, 1))));
+    }
+
+    // A pack kind with one entry and no extra.
+    private static void checkPack(Exile.world.AreaPacks.Pack pack, String id, int weight, int min, int max,
+                                  String entry) {
+        check(id + " (got " + pack + ")", pack.id().equals(id) && pack.weight() == weight && pack.min() == min
+                && pack.max() == max && pack.entries().size() == 1 && pack.entries().get(0).kind().equals(entry)
+                && pack.extra() == null);
     }
 
     // ---- CoastCrabs: the Kelp, Shore, Coconut and Spider Crabs of The Coast (specs 134, 135) ----
