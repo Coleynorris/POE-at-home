@@ -307,6 +307,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     `Terrain` (painting apart from the walkable ground); `InventoryPanel`; `BuffArt`; the `*Art` classes
     not yet on `ParticleArt` (`GroundSlamArt`, `DecoyTotemArt`, `HeavyStrikeArt`, `AilmentArt`); the NPC
     and container code still in `ZoneScene`.
+  - Done so far (agent loop, 2026-12-10): spec 126-refactor-molten-effects, Move Molten Strike's balls, hits and landings out of SkillEffects into MoltenEffects.
 
 ### Phase A — Engine upkeep
 
