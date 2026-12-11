@@ -1554,6 +1554,7 @@ list as allowed.
     other classes' start gems (Burning Arrow, Double Strike, Viper Strike, Holy Strike, Spectral Throw,
     Arcane Surge). Two or three skills per spec, `completes_item: no` until the last one.
   - Done so far (agent loop, 2026-12-10): spec 124-melee-skill-effects-vs-real-game, Match Molten Strike, Leap Slam and Shield Crush effects to the real game.
+  - Done so far (agent loop, 2026-12-11): spec 127-shield-charge-effect-vs-real-game, Match Shield Charge's effect to the real game: the shield dome during the dash and the end burst.
 - [x] QA08 The first ten minutes as one run: from waking on the beach to talking to Nessa, compared (agent loop, 2026-12-04)
   with one full video of the same run (monster count and spacing, drops, pace, sounds and music cues)
   - Matches when: frames every 20 s of both runs side by side; `notes.txt` gives both run times.

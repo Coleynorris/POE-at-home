@@ -628,5 +628,10 @@
                                         "status":  "done",
                                         "note":  "accepted on attempt 1",
                                         "date":  "2026-12-10T22:48:19"
-                                    }
+                                    },
+    "127-shield-charge-effect-vs-real-game":  {
+                                                  "status":  "done",
+                                                  "note":  "accepted on attempt 2",
+                                                  "date":  "2026-12-11T00:54:06"
+                                              }
 }
