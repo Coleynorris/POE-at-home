@@ -90,7 +90,7 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}` with your 
   "model": "the exact model you are running as",
   "verdict": "pass" | "fail",
   "fidelity": 0-10,
-  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the numbers that prove it can't be met", "evidence": "screenshot + area, notes line or file:line" } ],
+  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the proof, with its numbers", "spec_fault": true (only with not_met: no build could meet it as written), "evidence": "screenshot + area, notes line or file:line" } ],
   "bugs": [ "each real bug: what, where, why it's wrong" ],
   "fixes": [ "concrete change, most important first" ],
   "inspected": [ { "source": "screenshot file or URL you opened", "what_i_saw": "specific details" } ],

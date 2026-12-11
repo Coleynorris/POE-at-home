@@ -71,7 +71,7 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}` with your 
   "model": "the exact model you are running as",
   "verdict": "pass" | "fail",
   "fidelity": 0-10,
-  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the numbers that prove it can't be met", "evidence": "notes line, file:line or table row" } ],
+  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the proof, with its numbers", "spec_fault": true (only with not_met: no build could meet it as written), "evidence": "notes line, file:line or table row" } ],
   "bugs": [ "each real bug: what, where, why it's wrong, the right value" ],
   "fixes": [ "concrete change, most important first" ],
   "data_checked": [ { "value": "what was checked", "game_data": "table + row + value", "matches": true | false } ],

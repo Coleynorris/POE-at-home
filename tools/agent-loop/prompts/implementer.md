@@ -74,9 +74,21 @@ This is attempt {{ATTEMPT}} of {{MAX_ATTEMPTS}}.
   `test/unit/UnitTests.java`; run them: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/unit-tests.ps1`
 - Build: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/build.ps1`
 - Capture: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/capture.ps1 -Scenario <name> -OutDir {{SCRATCH}}`
-  Then **open the PNGs and look at them**. Compare them with the reference yourself
-  before you finish: overlapping text, things off screen, the wrong colour or the wrong
-  size are bugs.
+  Then **look at the screenshots**: the capture lists a small copy of each one (under
+  `<OutDir>/small`); open those. Compare them with the reference yourself before you
+  finish: overlapping text, things off screen, the wrong colour or the wrong size are bugs.
+- **Pictures are the most expensive thing you read**: each one you open is sent again with every later
+  step of this session, and a few big ones stall the connection until it drops. So: open the small
+  copy, never the full-size PNG (a Read of a picture over 1 MB is refused and answers with the path
+  of a small copy); for a detail, cut the area out with `crop.py` and open the crop; open a picture
+  once and write down what you saw instead of opening it again; after a fix, open only the
+  screenshots the fix changes.
+- **Real pictures:** use the ones the reference names (files in `C:\Projects\poe-extract`, or a video id
+  and seconds: `python -X utf8 tools/agent-loop/video-frames.py frames <id> <start> <end> [every]`
+  prints the saved frames without downloading them again). Search for other footage only when the
+  reference names none for something the spec asks you to match, and open at most six frames of it.
+- Run builds and captures in the foreground and wait for them. Don't start helper agents or
+  background timers to wait for something.
 - Run these two scripts written exactly as above with the Bash tool. With the PowerShell
   tool, call them directly instead (it refuses a nested `powershell`):
   `tools/agent-loop/build.ps1` and
@@ -106,9 +118,13 @@ screenshots. So, on your final build and capture:
 - Go through the acceptance criteria one by one and name the screenshot or `notes.txt`
   line that shows each. Fix any you can't name before you finish.
 - An acceptance criterion that the game data itself makes impossible (say a particle cap
-  below what the file's own rates give): don't bend the data to meet it. Put the arithmetic
-  that shows why at the top of your summary under **Spec problems**, and log the measured
-  value in `notes.txt`.
+  below what the file's own rates give), or that contradicts another part of the spec: don't bend the
+  data to meet it, and don't spend the session trying. Do what the game data and the reference say, put
+  the arithmetic or the two spec lines that show the problem at the top of your summary under
+  **Spec problems**, and log the measured value in `notes.txt`. The reviewers can waive such a
+  criterion, and the loop repairs the spec when they agree.
+- "Not fixable", "left out" and "UNVERIFIED" are not ways to meet a criterion: the reviewers judge
+  the criterion's limit, not your word for it.
 
 ## Don't
 - Don't commit, branch, push, or run any other git command that changes something. The
@@ -118,10 +134,13 @@ screenshots. So, on your final build and capture:
 - Don't add a field or a getter to a game class only so that a scenario can read it (`last…`, `count…`,
   `force…`): record what happened in `CombatLog`, or return it from the method the scenario calls. Don't
   put scenario code under `src/`, and don't make the game name a class of `test/`.
-- Don't remove or weaken features that already work in order to make this one pass. After every build
-  the loop replays the smoke set of old scenarios (`tools/agent-loop/smoke.ps1`): one that crashes or never
-  ends fails the attempt. You can run it yourself (it takes about six minutes), so you don't need to
-  replay old scenarios by hand.
+- Don't remove or weaken features that already work in order to make this one pass. After you finish
+  the loop replays the smoke set of old scenarios (`tools/agent-loop/smoke.ps1`, about six minutes): one
+  that crashes or never ends fails the attempt. Don't run the whole set yourself (in 17 runs by
+  implementers it never found anything the loop's own run would not): replay only the two or three old
+  scenarios closest to what you changed, with
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-loop/smoke.ps1 -NoBuild -Scenarios <a>,<b>`
+  (the names are in `tools/agent-loop/smoke-scenarios.txt`).
 - Don't leave a switch, flag or system property in the game whose only use is to bring an old
   behaviour back for a before/after picture.
 - No AI attribution anywhere (comments, files, strings).

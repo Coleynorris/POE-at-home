@@ -89,7 +89,7 @@ Write **only** this JSON (UTF-8, no Markdown fences) to `{{VERDICT}}` with your 
   "model": "the exact model you are running as",
   "verdict": "pass" | "fail",
   "fidelity": 0-10,
-  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the numbers that prove it can't be met", "evidence": "file:line or notes line" } ],
+  "criteria": [ { "id": "AC1", "state": "met" | "not_met" | "waived", "waiver": "only when waived: the proof, with its numbers", "spec_fault": true (only with not_met: no build could meet it as written), "evidence": "file:line or notes line" } ],
   "bugs": [ "each real bug: what, where (file:line), why it's wrong" ],
   "fixes": [ "concrete change, most important first" ],
   "scope": { "touched_files": [ "..." ], "out_of_scope": [ "file or change the spec didn't ask for" ] },
