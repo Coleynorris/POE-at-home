@@ -167,19 +167,25 @@ public final class UnitTests {
         }
     }
 
-    // ---- CoastCrabs: the Kelp Crab and the Shore Crab of The Coast (spec 134) ----
-    // T:monstervarieties r6586 CrabKelpCoast (life 85 %, damage 60 %, experience 50 %, 1500 ms, movement 29, reach 8)
-    // and r6587 CrabNimbleCoast (78 %, 65 %, 50 %, 1500 ms, 29, 7), types r1575 / r1577 (spread 20, accuracy 100,
-    // armour 50, evasion 0), on T:defaultmonsterstats level 2 (damage 5.56, life 26, experience 20, accuracy 15,
-    // armour 23); attack clips' contact at 600 / 433 ms of 1000 (rig.amd).
+    // ---- CoastCrabs: the Kelp, Shore, Coconut and Spider Crabs of The Coast (specs 134, 135) ----
+    // T:monstervarieties r6586 CrabKelpCoast (life 85 %, damage 60 %, experience 50 %, 1500 ms, movement 29, reach 8),
+    // r6587 CrabNimbleCoast (78 %, 65 %, 50 %, 1500 ms, 29, 7), r6588 CrabCoconutCoast (90 %, 50 %, 50 %, 1500 ms,
+    // 29, 8) and r6589 CrabSpiderCoast (83 %, 75 %, 50 %, 1500 ms, 26, 11), types r1575 / r1577 / r1572 / r1579
+    // (spread 20, accuracy 100, armour 50, evasion 0), on T:defaultmonsterstats level 2 (damage 5.56, life 26,
+    // experience 20, accuracy 15, armour 23); attack clips' contact at 600 / 433 / 500 / 466 ms of 1000 (rig.amd).
     private static void coastCrabs() {
         Exile.actors.CoastCrab.Crab[] crabs = Exile.actors.CoastCrab.Crab.values();
-        String[] names = {"Kelp Crab", "Shore Crab"};
-        double[][] lives = {{22, 55, 108}, {20, 50, 99}};
-        double[] baseHits = {3.336, 3.614};
-        double[] reaches = {69.6, 60.9};
-        double[] moments = {0.600, 0.433};
-        String[] walkSheets = {"poe/kelpcrab/kelpcrab_walk", "poe/shorecrab/shorecrab_walk"};
+        String[] names = {"Kelp Crab", "Shore Crab", "Coconut Crab", "Spider Crab"};
+        double[][] lives = {{22, 55, 108}, {20, 50, 99}, {23, 58, 115}, {22, 54, 106}};
+        double[] baseHits = {3.336, 3.614, 2.78, 4.17};
+        double[] movements = {29, 29, 29, 26};
+        double[] reaches = {69.6, 60.9, 69.6, 95.7};
+        double[] moments = {0.600, 0.433, 0.500, 0.466};
+        String[] walkSheets = {"poe/kelpcrab/kelpcrab_walk", "poe/shorecrab/shorecrab_walk",
+                "poe/coconutcrab/coconutcrab_walk", "poe/spidercrab/spidercrab_walk"};
+        // The Spider Crab's tags (r6589): extra_small_height and slow_movement where the others have
+        // extra_extra_small_height and medium_movement.
+        boolean[] spiderTags = {false, false, false, true};
         Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
         double[] experience = {10, 35, 85};
         int[] updates = {90, 75, 68};
@@ -204,7 +210,7 @@ public final class UnitTests {
             equal(name + " getName", name, crab.getName());
             equal(name + " kind key", name, crab.getKind().name());
             equal(name + " walk sheet", walkSheets[c], crabs[c].sheet(Exile.actors.Creature.State.WALK));
-            near(name + " speed 7 x 29 / 37", 7.0 * 29 / 37, crab.getSpeed());
+            near(name + " speed 7 x movement / 37", 7.0 * movements[c] / 37, crab.getSpeed());
             near(name + " attackReach", reaches[c], crab.getAttackReach());
             near(name + " hitReach", reaches[c] + 25, crab.getHitReach());
             near(name + " hitMoment", moments[c], crab.getHitMoment());
@@ -213,6 +219,9 @@ public final class UnitTests {
             java.util.Set<String> tags = Exile.actors.MonsterModifiers.tagsOf(name);
             check(name + " 12 tags with not_dex", tags.size() == 12 && tags.contains("not_dex")
                     && tags.contains("crustacean_beast"));
+            check(name + " height and movement tags", spiderTags[c]
+                    ? tags.contains("extra_small_height") && tags.contains("slow_movement")
+                    : tags.contains("extra_extra_small_height") && tags.contains("medium_movement"));
             for (int i = 0; i < 200; i++) {
                 double hit = crab.rollHit().physical();
                 check(name + " rolled hit " + hit, hit >= baseHits[c] * 0.8 - 0.06 && hit <= baseHits[c] * 1.2 + 0.06);

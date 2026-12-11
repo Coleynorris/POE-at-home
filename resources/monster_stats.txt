@@ -49,6 +49,12 @@ kind	Sand Spitter	SandSpitter12	70	120	65	990	20	30	SandSpitterTwilightStrand	20
 #            row 1577. The crabs of The Coast (CoastCrab).
 kind	Kelp Crab	CrabKelpCoast	85	60	50	1500	29	8	CrabKelpCoast	20	100	50	0
 kind	Shore Crab	CrabNimbleCoast	78	65	50	1500	29	7	CrabNimbleCoast	20	100	50	0
+#   Coconut Crab: MonsterVarieties row 6588 (Metadata/Monsters/CrabMonsters/CrabCoconutCoast), its
+#            type CrabCoconutCoast: MonsterTypes row 1572. Spider Crab: MonsterVarieties row 6589
+#            (Metadata/Monsters/CrabMonsters/CrabSpiderCoast), its type CrabSpiderCoast: MonsterTypes
+#            row 1579. The crabs of The Coast (CoastCrab).
+kind	Coconut Crab	CrabCoconutCoast	90	50	50	1500	29	8	CrabCoconutCoast	20	100	50	0
+kind	Spider Crab	CrabSpiderCoast	83	75	50	1500	26	11	CrabSpiderCoast	20	100	50	0
 #   Savage Crab, three sizes the game all calls "Savage Crab" (the keys are ours): MonsterVarieties
 #            rows 4607 (Metadata/Monsters/CrabParasite/CrabParasiteSmallCoast_), 4614
 #            (CrabParasiteMediumCoast) and 4621 (CrabParasiteLargeCoast); their types

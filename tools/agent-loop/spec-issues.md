@@ -146,3 +146,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 ## 133-savage-crab-monster (2026-12-11)
 - claude-code: AC6 says swings are 60 to 70 updates apart and the allowed differences explain 66; fine, but AC7 and AC5 wording 'its 3rd update in the WALK state' leaves the first counted step ambiguous (21 positions are needed for 20 steps); the scenario's reading is reasonable.
 - claude-look: AC5 says savage_crab_walk.png shows the medium crab walking but does not say whether its plate should show; the capture has none, which is fine.
+
+## 135-coconut-spider-crab-monsters (2026-12-11)
+- claude-code: AC1 says any other 'not ok:' line in notes.txt must be the old gem;ARCANE_SURGE one, but the audit's notes print about 100 'not ok:' lines that are all listed exceptions (flasks, gems, drops, music); none is ARCANE_SURGE. Read literally it cannot be met; the implementer's reading (no non-exception mismatch, none naming the crabs) was used and the audit reports mismatches 0.
+- claude-look: AC1 asks for 28 ok lines in table_audit.txt but notes.txt only carries the totals (0 mismatches); a reviewer who can't open table_audit.txt must rely on the totals.
+- claude-look: The reference has no real picture of the Spider Crab or of the Coast crabs' motion, so the speed and animation can't be compared with the real game.

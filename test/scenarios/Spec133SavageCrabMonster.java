@@ -24,7 +24,7 @@ import static scenarios.ScenarioSupport.paintGroundAround;
 import static scenarios.ScenarioSupport.placeBeside;
 import static scenarios.ScenarioSupport.pointAt;
 import static scenarios.ScenarioSupport.setStat;
-import static scenarios.Spec134KelpShoreCrabMonsters.shownSheet;
+import static scenarios.ScenarioSupport.shownSheet;
 
 // The capture scenarios of spec 133-savage-crab-monster: the Savage Crab of The Coast (T:monstervarieties r4607
 // small, r4614 medium, r4621 large) as a monster with its own numbers per size, shown on The Twilight Strand at

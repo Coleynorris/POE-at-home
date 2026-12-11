@@ -26,6 +26,8 @@ public class ActorSprite {
 
     private final DirectionalAnimation animation;
     private final SpriteSheet sheet;
+    // The sheet's path without extension (no tint), as given to the constructor.
+    private final String path;
     // getTallestHeadHeight's answer (-1: not measured yet).
     private int tallestHeadHeight = -1;
     private final int frameWidth;
@@ -42,6 +44,7 @@ public class ActorSprite {
 
     // light: tint for the zone's ambient light, or null. Tinted sheets are shared too.
     public ActorSprite(String path, Color light) {
+        this.path = path;
         Properties settings = SETTINGS.computeIfAbsent(path, key -> loadSettings(key + ".properties"));
         frameWidth = number(settings, "frameWidth");
         frameHeight = number(settings, "frameHeight");
@@ -205,6 +208,11 @@ public class ActorSprite {
 
     public int getFrameCount() {
         return frameCount;
+    }
+
+    // The sheet this sprite was made from (its path without extension, without the tint).
+    public String getPath() {
+        return path;
     }
 
     public static Properties loadSettings(String path) {

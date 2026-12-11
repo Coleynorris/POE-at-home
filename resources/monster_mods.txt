@@ -21,6 +21,10 @@ monster	Sand Spitter	beast,extra_extra_small_height,hard_armour,insect,is_unarme
 monster	Kelp Crab	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
 #   MonsterVarieties Metadata/Monsters/CrabMonsters/CrabNimbleCoast (row 6587), TagsKeys
 monster	Shore Crab	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
+#   MonsterVarieties Metadata/Monsters/CrabMonsters/CrabCoconutCoast (row 6588), TagsKeys
+monster	Coconut Crab	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
+#   MonsterVarieties Metadata/Monsters/CrabMonsters/CrabSpiderCoast (row 6589), TagsKeys
+monster	Spider Crab	beast,crustacean_beast,extra_small_height,hard_armour,is_unarmed,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood,slow_movement
 #
 # mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
 #   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).

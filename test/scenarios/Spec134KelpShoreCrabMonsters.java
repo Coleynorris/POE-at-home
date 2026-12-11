@@ -3,7 +3,6 @@ package scenarios;
 import Engine.FrameCapture;
 import Exile.CaptureScenario;
 import Exile.ExileGame;
-import Exile.actors.ActorSprite;
 import Exile.actors.CoastCrab;
 import Exile.actors.Creature;
 import Exile.actors.Monster;
@@ -20,7 +19,6 @@ import Exile.world.ZoneScene;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.TreeSet;
 import static scenarios.ScenarioSupport.frameLimits;
 import static scenarios.ScenarioSupport.frameTimeSummary;
@@ -28,6 +26,7 @@ import static scenarios.ScenarioSupport.paintGroundAround;
 import static scenarios.ScenarioSupport.placeBeside;
 import static scenarios.ScenarioSupport.pointAt;
 import static scenarios.ScenarioSupport.setStat;
+import static scenarios.ScenarioSupport.shownSheet;
 
 // The capture scenarios of spec 134-kelp-shore-crab-monsters: the Kelp Crab (T:monstervarieties r6586) and the
 // Shore Crab (r6587) of The Coast as monsters with their own numbers, shown on The Twilight Strand at level 2.
@@ -42,28 +41,8 @@ public final class Spec134KelpShoreCrabMonsters {
         registry.register("kelp_shore_crab_fight", KelpShoreCrabFight::new);
     }
 
-    // The sheet a creature shows now (its state's), found by the picture its sprite draws from in
-    // ActorSprite's shared sheets. Read from the private fields, so the game keeps no getter for it.
-    static String shownSheet(Creature creature) {
-        try {
-            ActorSprite sprite = creature.getSprite(creature.getState());
-            java.lang.reflect.Field sheetField = ActorSprite.class.getDeclaredField("sheet");
-            sheetField.setAccessible(true);
-            Object sheet = sheetField.get(sprite);
-            java.lang.reflect.Field sheetsField = ActorSprite.class.getDeclaredField("SHEETS");
-            sheetsField.setAccessible(true);
-            for (Map.Entry<?, ?> entry : ((Map<?, ?>) sheetsField.get(null)).entrySet()) {
-                if (entry.getValue() == sheet) {
-                    String key = (String) entry.getKey();
-                    int tint = key.indexOf('@');
-                    return tint < 0 ? key : key.substring(0, tint);
-                }
-            }
-            return "?";
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("ActorSprite's sheet fields not found", e);
-        }
-    }
+    // The two crabs of this spec (the Coconut and Spider Crabs are spec 135's).
+    private static final CoastCrab.Crab[] CRABS = {CoastCrab.Crab.KELP, CoastCrab.Crab.SHORE};
 
     // AC1 to AC4: the kind lines, the tags, the level 2 numbers, the hits, and one crab of each kind built at level 2.
     static class KelpShoreCrabStats implements CaptureScenario {
@@ -95,7 +74,7 @@ public final class Spec134KelpShoreCrabMonsters {
                         kind.attackTime(), kind.movementSpeed(), kind.attackDistance(), kind.type(), kind.damageSpread(),
                         kind.accuracy(), kind.armour(), kind.evasion(), kind.shownName()));
             }
-            for (CoastCrab.Crab crab : CoastCrab.Crab.values()) {
+            for (CoastCrab.Crab crab : CRABS) {
                 TreeSet<String> tags = new TreeSet<>(MonsterModifiers.tagsOf(crab.kind()));
                 FrameCapture.note(String.format(Locale.ROOT, "AC1: MonsterModifiers.tagsOf(\"%s\"): %d tags %s; "
                         + "has not_dex = %b", crab.kind(), tags.size(), tags, tags.contains("not_dex")));
@@ -104,7 +83,7 @@ public final class Spec134KelpShoreCrabMonsters {
 
         // AC2: each crab at level 2 per rarity, before modifiers.
         private void logLevelTwo() {
-            for (CoastCrab.Crab crab : CoastCrab.Crab.values()) {
+            for (CoastCrab.Crab crab : CRABS) {
                 for (Rarity rarity : new Rarity[]{Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE}) {
                     MonsterStats stats = MonsterStats.of(crab.kind(), COAST_LEVEL, rarity);
                     FrameCapture.note(String.format(Locale.ROOT, "AC2: %s level 2 %s: maximum life %.0f, experience "
@@ -117,7 +96,7 @@ public final class Spec134KelpShoreCrabMonsters {
 
         // AC3: the base hit and the normal range at level 2.
         private void logHits() {
-            for (CoastCrab.Crab crab : CoastCrab.Crab.values()) {
+            for (CoastCrab.Crab crab : CRABS) {
                 MonsterStats stats = MonsterStats.of(crab.kind(), COAST_LEVEL, Rarity.NORMAL);
                 FrameCapture.note(String.format(Locale.ROOT, "AC3: %s level 2 normal: base hit %.2f, range %.2f-%.2f",
                         crab.kind(), stats.baseHit(), stats.minHit(), stats.maxHit()));
@@ -126,7 +105,7 @@ public final class Spec134KelpShoreCrabMonsters {
 
         // AC3: 200 hits of a normal level 2 crab of each kind.
         private void logRolls() {
-            for (CoastCrab.Crab crab : CoastCrab.Crab.values()) {
+            for (CoastCrab.Crab crab : CRABS) {
                 CoastCrab roller = new CoastCrab(0, 0, 1340 + crab.ordinal(), COAST_LEVEL, crab);
                 double smallest = Double.MAX_VALUE;
                 double largest = 0;
@@ -145,7 +124,7 @@ public final class Spec134KelpShoreCrabMonsters {
 
         // AC4: one crab of each kind built at level 2 (not placed).
         private void logObjects() {
-            for (CoastCrab.Crab crab : CoastCrab.Crab.values()) {
+            for (CoastCrab.Crab crab : CRABS) {
                 CoastCrab made = new CoastCrab(0, 0, 1342 + crab.ordinal(), COAST_LEVEL, crab);
                 FrameCapture.note(String.format(Locale.ROOT, "AC4: %s: getName() \"%s\", kind key \"%s\", walk sheet %s, "
                                 + "speed %.3f px per update, attackReach %.1f, hitReach %.1f, hitMoment %.3f, evasion %.1f, "
@@ -250,7 +229,7 @@ public final class Spec134KelpShoreCrabMonsters {
         }
 
         private CoastCrab.Crab kind() {
-            return CoastCrab.Crab.values()[crabIndex];
+            return CRABS[crabIndex];
         }
 
         private void startCrab(int index) {
@@ -399,7 +378,7 @@ public final class Spec134KelpShoreCrabMonsters {
                         player.getExperience()));
             } else if (phaseUpdates == end + 32) {
                 zone.getInstance().removeMonsterNow(crab);
-                if (crabIndex + 1 < CoastCrab.Crab.values().length) {
+                if (crabIndex + 1 < CRABS.length) {
                     startCrab(crabIndex + 1);
                 } else {
                     startCrowd();
@@ -410,7 +389,7 @@ public final class Spec134KelpShoreCrabMonsters {
         // AC8: 8 crabs (4 of each) on the sand 150 to 450 px from the Marauder.
         private void startCrowd() {
             for (int i = 0; i < 8; i++) {
-                CoastCrab one = new CoastCrab(0, 0, 1350 + i, COAST_LEVEL, CoastCrab.Crab.values()[i % 2]);
+                CoastCrab one = new CoastCrab(0, 0, 1350 + i, COAST_LEVEL, CRABS[i % 2]);
                 placeBeside(zone, player, one, 0, 150 + 40 * i);
                 crowd.add(one);
                 FrameCapture.note(String.format(Locale.ROOT, "%s: AC8 %s at %.0f px, open ground %b", NAME,

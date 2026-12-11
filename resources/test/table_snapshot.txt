@@ -174,6 +174,34 @@ monster_kind;Shore Crab;Accuracy;100;monstertypes;r1577
 monster_kind;Shore Crab;Armour;50;monstertypes;r1577
 monster_kind;Shore Crab;Evasion;0;monstertypes;r1577
 monster_kind;Shore Crab;TagsKeys;beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r6587
+monster_kind;Coconut Crab;Name;Coconut Crab;monstervarieties;r6588
+monster_kind;Coconut Crab;Variety;CrabCoconutCoast;monstervarieties;r6588
+monster_kind;Coconut Crab;LifeMultiplier;90;monstervarieties;r6588
+monster_kind;Coconut Crab;DamageMultiplier;50;monstervarieties;r6588
+monster_kind;Coconut Crab;ExperienceMultiplier;50;monstervarieties;r6588
+monster_kind;Coconut Crab;AttackSpeed;1500;monstervarieties;r6588
+monster_kind;Coconut Crab;MovementSpeed;29;monstervarieties;r6588
+monster_kind;Coconut Crab;MaximumAttackDistance;8;monstervarieties;r6588
+monster_kind;Coconut Crab;MonsterTypesKey;CrabCoconutCoast;monstervarieties;r6588
+monster_kind;Coconut Crab;DamageSpread;20;monstertypes;r1572
+monster_kind;Coconut Crab;Accuracy;100;monstertypes;r1572
+monster_kind;Coconut Crab;Armour;50;monstertypes;r1572
+monster_kind;Coconut Crab;Evasion;0;monstertypes;r1572
+monster_kind;Coconut Crab;TagsKeys;beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,medium_movement,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood;monstervarieties;r6588
+monster_kind;Spider Crab;Name;Spider Crab;monstervarieties;r6589
+monster_kind;Spider Crab;Variety;CrabSpiderCoast;monstervarieties;r6589
+monster_kind;Spider Crab;LifeMultiplier;83;monstervarieties;r6589
+monster_kind;Spider Crab;DamageMultiplier;75;monstervarieties;r6589
+monster_kind;Spider Crab;ExperienceMultiplier;50;monstervarieties;r6589
+monster_kind;Spider Crab;AttackSpeed;1500;monstervarieties;r6589
+monster_kind;Spider Crab;MovementSpeed;26;monstervarieties;r6589
+monster_kind;Spider Crab;MaximumAttackDistance;11;monstervarieties;r6589
+monster_kind;Spider Crab;MonsterTypesKey;CrabSpiderCoast;monstervarieties;r6589
+monster_kind;Spider Crab;DamageSpread;20;monstertypes;r1579
+monster_kind;Spider Crab;Accuracy;100;monstertypes;r1579
+monster_kind;Spider Crab;Armour;50;monstertypes;r1579
+monster_kind;Spider Crab;Evasion;0;monstertypes;r1579
+monster_kind;Spider Crab;TagsKeys;beast,crustacean_beast,extra_small_height,hard_armour,is_unarmed,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood,slow_movement;monstervarieties;r6589
 monster_kind;Savage Crab (small);Name;Savage Crab;monstervarieties;r4607
 monster_kind;Savage Crab (small);Variety;CrabParasiteSmallCoast_;monstervarieties;r4607
 monster_kind;Savage Crab (small);LifeMultiplier;55;monstervarieties;r4607

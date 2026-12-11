@@ -214,6 +214,20 @@ public class Monster extends Creature implements Damageable {
         armour = stats.armour();
     }
 
+    // The Drowned's blow reaches 25 px past where it starts its swing (70 / 95); the monsters with their own
+    // reach keep that.
+    private static final double BLOW_MARGIN = 25;
+
+    // Takes its walking speed and reach from its kind line, and the share of its swing at which the blow lands
+    // (its attack clip's contact over its length). Creature.WALK_SPEED's rule with its own MovementSpeed; a magic
+    // monster's bonus goes on top later.
+    protected void useMovementAndReach(MonsterStats stats, double blowMoment) {
+        setSpeed(Player.BASE_SPEED * stats.kind().movementSpeed() / Player.BASE_SPEED_UNITS);
+        attackReach = stats.kind().attackDistance() * Player.PIXELS_PER_UNIT;
+        hitReach = attackReach + BLOW_MARGIN;
+        hitMoment = blowMoment;
+    }
+
     // One update of behaviour. crowd: the other monsters, to keep apart from.
     public void think(Player player, Ground ground, PathFinder paths, List<Monster> crowd) {
         fillLife();

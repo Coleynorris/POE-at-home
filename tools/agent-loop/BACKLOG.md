@@ -398,3 +398,20 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Crabs stand in The Twilight Strand's sand, not The Coast, which has no map yet (allowed).
 - [ ] differs from the game (claude-look): No real PoE 1 footage of the crabs walking or swinging was compared, so speed and swing feel are unchecked.
 - [ ] differs from the game (claude-look): The crabs' body radius stays the Drowned's, so a pack stacks tighter than in the real game.
+
+## 135-coconut-spider-crab-monsters (2026-12-11)
+- [ ] fix (claude-code): Spec135 logs 'life the Marauder lost' and 'rolled hit' from the same player.getLastHitLifeLost() value (Spec135CoconutSpiderCrabMonsters fight, swing blow note), so it proves nothing about the crab's own roll; read the rolled hit from the crab (e.g. a rolled-hit getter) if one exists.
+- [ ] fix (claude-code): UnitTests.coastCrabs: the Kelp/Shore/Coconut/Spider tag check uses a boolean spiderTags array; a plain expected-tag-set array per crab would read more clearly.
+- [ ] differs from the game (claude-code): The Coconut Crab's death plays 7 frames of 200 ms instead of 14 of 100 ms (allowed by the spec); frame is 343x261 after the crop.
+- [ ] differs from the game (claude-code): Walking speed, reach scale (8.7 px per unit) and speed scale (MovementSpeed/37) are the project's unverified rules.
+- [ ] differs from the game (claude-code): Crabs keep the Drowned's body radius; MeleeAtAnimationSpeed is not used.
+- [ ] differs from the game (claude-data): Speed scale (7 x MovementSpeed / 37) and 8.7 px per unit are the project's unverified rules, not table values.
+- [ ] differs from the game (claude-data): Coconut Crab death sheet is 7 frames of 200 ms (every second frame kept, 343x261 crop) instead of 14 of 100 ms; last pose is the clip's frame 12.
+- [ ] differs from the game (claude-data): The crabs keep the Drowned's body radius (ObjectSize 3 not applied); granted effect MeleeAtAnimationSpeed is not used.
+- [ ] differs from the game (claude-data): The crabs are shown on The Twilight Strand at level 2 (The Coast has no map yet); the HUD says Monster level: 1.
+- [ ] differs from the game (claude-data): The Coconut Crab's shell is very dark blue and nearly lost against the dark sand (art, no lighting maps).
+- [ ] differs from the game (claude-look): The Coconut Crab shell is very dark blue and small on screen; the real one is lighter blue-violet (spec 130's art, listed in the spec's allowed differences).
+- [ ] differs from the game (claude-look): The Spider Crab is pink and thin and was not compared with a real picture; the reference found no PoE footage of the Coast crabs.
+- [ ] differs from the game (claude-look): The crabs sit on The Twilight Strand's sand with the HUD saying 'Monster level: 1' (the spec allows it).
+- [ ] differs from the game (claude-look): The Coconut Crab's death plays 7 frames of 200 ms instead of 14 of 100 ms, so it looks a little steppier (the spec allows it).
+- [ ] differs from the game (claude-look): Crabs of the crowd stack on one spot (the spec allows it).

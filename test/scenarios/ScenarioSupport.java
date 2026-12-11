@@ -26,6 +26,11 @@ public final class ScenarioSupport {
     private ScenarioSupport() {
     }
 
+    // The sheet a creature shows now: the path (no tint) of its current state's sprite.
+    static String shownSheet(Exile.actors.Creature creature) {
+        return creature.getSprite(creature.getState()).getPath();
+    }
+
     // Frame count, average, 95th percentile and slowest of a list of frame times (ms),
     // as one line for the notes.
     static String frameTimeSummary(String label, java.util.List<Double> millis) {

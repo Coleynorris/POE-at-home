@@ -38,8 +38,6 @@ public class SavageCrab extends Monster {
 
     // The three sizes share one rig: its attack clip lasts 1000 ms, event "contact" at 366 ms.
     public static final double HIT_MOMENT = 366.0 / 1000;
-    // The Drowned's blow reaches 25 px past where it starts its swing (70 / 95); the crabs keep that.
-    private static final double BLOW_MARGIN = 25;
 
     private final Size size;
 
@@ -51,11 +49,7 @@ public class SavageCrab extends Monster {
         useStats(stats);
         // MonsterTypes r1560 / r1564: Evasion 50 %, r1568: 0 (the Drowned keeps the level's).
         evasion = stats.evasion();
-        // Creature.WALK_SPEED's rule with its own MovementSpeed; a magic crab's bonus goes on top later.
-        setSpeed(Player.BASE_SPEED * stats.kind().movementSpeed() / Player.BASE_SPEED_UNITS);
-        attackReach = stats.kind().attackDistance() * Player.PIXELS_PER_UNIT;
-        hitReach = attackReach + BLOW_MARGIN;
-        hitMoment = HIT_MOMENT;
+        useMovementAndReach(stats, HIT_MOMENT);
     }
 
     public Size getSize() {
