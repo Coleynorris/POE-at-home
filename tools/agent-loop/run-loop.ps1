@@ -717,6 +717,18 @@ if ($BaseBranch -eq 'master') { throw "The loop never works on ${BaseBranch}: us
 # starts, kept there (with the WIP commit) when it's blocked, deleted when it's accepted into $BaseBranch.
 function Push-AgentBranch($name) { if ($Push) { Invoke-GitRaw push -q -f origin $name | Out-Null } }
 function Remove-RemoteAgentBranch($name) { if ($Push) { Invoke-GitRaw push -q origin --delete $name | Out-Null } }
+# Pushing only backs the base branch up to GitHub. A failed push (a slow upload timing out with
+# HTTP 408, no network) is tried twice more, then logged and never ends the loop: the next push
+# sends every commit still waiting.
+function Push-Base {
+    if (-not $Push) { return }
+    foreach ($wait in 0, 30, 120) {
+        if ($wait) { Start-Sleep -Seconds $wait }
+        $output = Invoke-GitRaw -c http.version=HTTP/1.1 push -q origin $BaseBranch
+        if ($LASTEXITCODE -eq 0) { return }
+    }
+    Write-Host "WARNING: git push of $BaseBranch failed 3 times; the next push sends it again.`n$(($output | Select-Object -Last 3) -join "`n")" -ForegroundColor Yellow
+}
 $resume = $null
 $currentBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
 if (Test-Path $resumePath) {
@@ -952,7 +964,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
             Write-Host 'See tools/agent-loop/NEEDS-USER.md. To go on now: run the loop with -NoStreakWait.' -ForegroundColor Yellow
             Update-NeedsUser @("**Waiting until $($streak.until.ToString('yyyy-MM-dd HH:mm'))**: the last $($streak.count) features were all blocked ($($streak.ids -join ', ')). When every feature fails, the cause is usually shared: read one ``final-feedback.md`` of these runs. The loop tries the next feature by itself after that time; ``-NoStreakWait`` makes it go on now.")
             Save-LoopRecord 'Loop: waiting, the last features were all blocked'
-            if ($Push) { Invoke-GitRaw push -q origin $BaseBranch | Out-Null }
+            Push-Base
             exit 5
         }
         $spec = Get-NextSpec
@@ -998,7 +1010,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
                 Write-Skips $skips
                 Update-NeedsUser @('**Idle**: nothing is left that the loop can start by itself. Add or untick items in the "Priority order" list of TODO.md, or answer what is listed below.')
                 Save-LoopRecord 'Loop: idle, nothing left that it can start'
-                if ($Push) { Invoke-GitRaw push -q origin $BaseBranch | Out-Null }
+                Push-Base
                 exit 5
             }
         }
@@ -1485,7 +1497,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         Update-Todo $spec
         Set-SpecState $spec.id 'done' "accepted on attempt $attempt"
         Save-LoopRecord "TODO: $($spec.title)"
-        if ($Push) { Invoke-Git push -q origin $BaseBranch | Out-Null }
+        Push-Base
         Remove-RemoteAgentBranch $branch
         Write-Step "ACCEPTED: $($spec.title)"
         $featuresDone++
@@ -1498,7 +1510,7 @@ while ($MaxFeatures -eq 0 -or $featuresDone -lt $MaxFeatures) {
         # A feature blocked again on a retry is not retried by the loop a second time: it waits for the user.
         Set-SpecState $spec.id 'blocked' "rejected $MaxAttempts times; work kept on branch $branch; last feedback in $runDir" @{ autoRetried = [bool]$retryOf }
         Save-LoopRecord "Loop state: $($spec.id) blocked"
-        if ($Push) { Invoke-GitRaw push -q origin $BaseBranch | Out-Null }
+        Push-Base
         Write-Step "BLOCKED: $($spec.title) (kept on $branch). $(if ($retryOf) { 'It waits for you (NEEDS-USER.md).' } else { 'The loop retries it once, later.' }) Moving on."
     }
     $resume = $null
