@@ -464,13 +464,13 @@ public final class Spec062FireballEffectArt {
             // A Sand Spitter's kind of shot (a monster's projectile) flying away from the player, and a ball of magma.
             Monster shooter = new StandingMonster(player.getFeetX() + 3000, player.getFeetY(), 778);
             effects.addProjectileNow(player.getFeetX() + 60, player.getFeetY() - 40, -Math.PI / 4, shooter, 8, 400);
-            effects.throwBalls(player.getFeetX(), player.getFeetY(), 1, fireballStats(player), 1,
+            effects.getMolten().throwBalls(player.getFeetX(), player.getFeetY(), 1, fireballStats(player), 1,
                     zone.getInstance().getMap());
         }
 
         private void others() {
             int since = now - phaseStart;
-            if ((effects.countProjectiles() > 0 || effects.countBalls() > 0) && since < 120) {
+            if ((effects.countProjectiles() > 0 || effects.getMolten().countBalls() > 0) && since < 120) {
                 return;
             }
             boolean untouched = java.util.Arrays.equals(lastDrawBefore, effects.getLastFireballDraw())

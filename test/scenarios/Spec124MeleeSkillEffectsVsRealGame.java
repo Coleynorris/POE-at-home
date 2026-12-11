@@ -11,6 +11,7 @@ import Exile.effects.LeapSlamArt;
 import Exile.effects.MoltenStrikeArt;
 import Exile.effects.ParticlePlayer;
 import Exile.effects.ShieldCrushArt;
+import Exile.effects.MoltenEffects;
 import Exile.effects.SkillEffects;
 import Engine.FrameCapture;
 import scenarios.Spec030ShieldCrush.ShieldCrushScript;
@@ -279,7 +280,7 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
         private java.util.List<PlayerCombat.Struck> seenStruck;
         private ParticlePlayer.Play hitBefore;
         private ParticlePlayer.Play hit;
-        private java.util.List<SkillEffects.MagmaBall> balls;
+        private java.util.List<MoltenEffects.MagmaBall> balls;
         private boolean stunned;
         private double struckFor;
         private final double[] lifeBefore = new double[3];
@@ -308,9 +309,9 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                 stunned = pack[1].getState() == Creature.State.FLINCH;
                 balls = zone.getCombat().getLog().getLastMagmaBalls();
             }
-            if (effectTick < 0 && zone.getEffects().getLastMoltenHit() != hitBefore) {
+            if (effectTick < 0 && zone.getEffects().getMolten().getLastMoltenHit() != hitBefore) {
                 effectTick = tick;
-                hit = zone.getEffects().getLastMoltenHit();
+                hit = zone.getEffects().getMolten().getLastMoltenHit();
                 box = new int[]{Math.max(0, zone.getCamera().toScreenX(pack[1].getFeetX()) - 400),
                         Math.max(0, zone.getCamera().toScreenY(pack[1].getFeetY()) - 330), 800, 560};
             }
@@ -324,13 +325,13 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                     note(f("%s%s: +%.0f ms (%d updates) after the hit effect started; hit play age %d, balls in the "
                                     + "air %d, Molten Strike plays %d, live particles %d", SHOT, SHOT_SUFFIX[s],
                             after * 1000 / 60.0, after, hit.getAge(), zone.getCombat().countMagmaBallsInFlight(),
-                            zone.getEffects().countMoltenPlays(), zone.getEffects().countMoltenParticles()));
+                            zone.getEffects().getMolten().countMoltenPlays(), zone.getEffects().getMolten().countMoltenParticles()));
                 }
             }
             if (after == GONE_UPDATES) {
-                playingLate = zone.getEffects().countMoltenPlays() > 0;
+                playingLate = zone.getEffects().getMolten().countMoltenPlays() > 0;
                 note(f("AC5 Molten Strike effect playing at +2000 ms = %b (plays %d, live particles %d)", playingLate,
-                        zone.getEffects().countMoltenPlays(), zone.getEffects().countMoltenParticles()));
+                        zone.getEffects().getMolten().countMoltenPlays(), zone.getEffects().getMolten().countMoltenParticles()));
                 watching = false;
             }
         }
@@ -366,9 +367,9 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
             then(110, () -> {
             });
             then(1, () -> {
-                java.util.List<SkillEffects.MagmaBall> thrown = zone.getCombat().getLog().getLastMagmaBalls();
+                java.util.List<MoltenEffects.MagmaBall> thrown = zone.getCombat().getLog().getLastMagmaBalls();
                 double rolled = 0;
-                for (SkillEffects.MagmaBall ball : thrown) {
+                for (MoltenEffects.MagmaBall ball : thrown) {
                     for (Exile.combat.Damage d : ball.getHits()) {
                         rolled += d.total();
                     }
@@ -388,8 +389,8 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                         zone.getCombat().getLog().didLastStrikeLand(), thrown.size(), BEFORE_BALLS, strikeLost,
                         strikeBefore, thrown.size() == BEFORE_BALLS && Math.abs(strikeLost - strikeBefore) < 0.0006,
                         rolled, BEFORE_BALLS_ROLLED, lost, BEFORE_LOST,
-                        SkillEffects.BALL_MIN_DISTANCE / Player.PIXELS_PER_UNIT,
-                        SkillEffects.BALL_MAX_DISTANCE / Player.PIXELS_PER_UNIT, SkillEffects.BALL_RADIUS));
+                        MoltenEffects.BALL_MIN_DISTANCE / Player.PIXELS_PER_UNIT,
+                        MoltenEffects.BALL_MAX_DISTANCE / Player.PIXELS_PER_UNIT, MoltenEffects.BALL_RADIUS));
                 zone.getInstance().removeMonster(pack[0]);
             });
             then(QaActors.START, () -> {
@@ -417,7 +418,7 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                 zone.getCombat().seedDamageRandom(124);
                 pointAtMonster(pack[1]);
                 seenStruck = zone.getCombat().getLog().getLastStruck();
-                hitBefore = zone.getEffects().getLastMoltenHit();
+                hitBefore = zone.getEffects().getMolten().getLastMoltenHit();
                 watching = true;
                 pressTick = tick;
                 pressKey(game, keyOf(GemType.MOLTEN_STRIKE), true);
@@ -450,7 +451,7 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                             + "video frame is 1/30 s): match" : "not the same frame  <-- WRONG"));
             double sum = 0;
             StringBuilder each = new StringBuilder();
-            for (SkillEffects.MagmaBall ball : balls) {
+            for (MoltenEffects.MagmaBall ball : balls) {
                 double d = Math.hypot(ball.getLandX() - ball.fromX, ball.getLandY() - ball.fromY);
                 sum += d;
                 each.append(f("%s%.1f", each.length() == 0 ? "" : ", ", d));
@@ -467,11 +468,11 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                             + "(43.5-174.0 px, mean 12.5 units), new %.1f-%.1f units (%.1f-%.1f px, mean %.1f units)",
                     each, mean, mean / Player.PIXELS_PER_UNIT, Player.PIXELS_PER_UNIT, mean / height, height,
                     Ref.MOLTEN_LANDING_DISTANCE_HEIGHTS, Ref.against(mean / height, Ref.MOLTEN_LANDING_DISTANCE_HEIGHTS,
-                            0.2), SkillEffects.BALL_MIN_DISTANCE / Player.PIXELS_PER_UNIT,
-                    SkillEffects.BALL_MAX_DISTANCE / Player.PIXELS_PER_UNIT, SkillEffects.BALL_MIN_DISTANCE,
-                    SkillEffects.BALL_MAX_DISTANCE, (SkillEffects.BALL_MIN_DISTANCE + SkillEffects.BALL_MAX_DISTANCE)
+                            0.2), MoltenEffects.BALL_MIN_DISTANCE / Player.PIXELS_PER_UNIT,
+                    MoltenEffects.BALL_MAX_DISTANCE / Player.PIXELS_PER_UNIT, MoltenEffects.BALL_MIN_DISTANCE,
+                    MoltenEffects.BALL_MAX_DISTANCE, (MoltenEffects.BALL_MIN_DISTANCE + MoltenEffects.BALL_MAX_DISTANCE)
                             / 2 / Player.PIXELS_PER_UNIT));
-            MoltenStrikeArt art = zone.getEffects().getMoltenArt();
+            MoltenStrikeArt art = zone.getEffects().getMolten().getMoltenArt();
             double[] landing = Probe.life(art.getPhase(MoltenStrikeArt.LANDING_FILE), 0, 4242);
             note(f("AC2 landing effect (moltenchunk_impact.ao alone, headless, seed 4242): widest lit width %.0f px at age "
                             + "%.0f updates = %.2f character heights; video %.2f: %s; lit for %.0f updates (%.0f ms), over "
@@ -485,15 +486,15 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
                             + "%.0f updates; the ball's rock %s px (%.2f character heights across); arc top %.0f px "
                             + "(SkillEffects.BALL_ARC_HEIGHT, %.2f character heights), flight %d updates (%.0f ms)",
                     hitLife[1], hitLife[1] / height, hitLife[5], rock == null ? "-" : f("%.0f x %.0f", rock[0], rock[1]),
-                    rock == null ? 0 : rock[0] / height, SkillEffects.BALL_ARC_HEIGHT,
-                    SkillEffects.BALL_ARC_HEIGHT / height, SkillEffects.BALL_FLIGHT_UPDATES,
-                    SkillEffects.BALL_FLIGHT_UPDATES * 1000 / 60.0));
+                    rock == null ? 0 : rock[0] / height, MoltenEffects.BALL_ARC_HEIGHT,
+                    MoltenEffects.BALL_ARC_HEIGHT / height, MoltenEffects.BALL_FLIGHT_UPDATES,
+                    MoltenEffects.BALL_FLIGHT_UPDATES * 1000 / 60.0));
             note(f("AC5 effect playing at +2000 ms: %b (expected false)", playingLate));
             StringBuilder hurt = new StringBuilder();
             String[] names = {"left", "middle (struck)", "right"};
             for (int i = 0; i < 3; i++) {
                 int hits = (i == 1 && struckFor > 0) ? 1 : 0;
-                for (SkillEffects.MagmaBall ball : balls) {
+                for (MoltenEffects.MagmaBall ball : balls) {
                     hits += ball.getHurt().contains(pack[i]) ? 1 : 0;
                 }
                 hurt.append(f("%s[%s Drowned: damage %.4f, hits %d%s]", hurt.length() == 0 ? "" : " ", names[i],
@@ -1056,7 +1057,7 @@ public final class Spec124MeleeSkillEffectsVsRealGame {
             }
             frames.add(game.getLastFrameMillis());
             SkillEffects effects = zone.getEffects();
-            int molten = effects.countMoltenParticles();
+            int molten = effects.getMolten().countMoltenParticles();
             int leap = effects.countLeapParticles();
             int crush = effects.getCrush().countCrushParticles();
             peak = Math.max(peak, molten + leap + crush);

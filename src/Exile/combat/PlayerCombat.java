@@ -1089,7 +1089,7 @@ public final class PlayerCombat {
     }
 
     public int countMagmaBallsInFlight() {
-        return zone.effects.countBalls();
+        return zone.effects.getMolten().countBalls();
     }
 
     public int countFireBursts() {

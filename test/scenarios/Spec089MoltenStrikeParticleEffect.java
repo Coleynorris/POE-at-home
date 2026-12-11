@@ -7,6 +7,7 @@ import Exile.actors.Monster;
 import Exile.effects.ParticleFile;
 import Exile.effects.ParticlePlayer;
 import Exile.actors.Player;
+import Exile.effects.MoltenEffects;
 import Exile.effects.SkillEffects;
 import Exile.combat.SkillStats;
 import Engine.FrameCapture;
@@ -65,7 +66,7 @@ public final class Spec089MoltenStrikeParticleEffect {
         private ParticlePlayer.Play landingBefore;
         private ParticlePlayer.Play hit;
         private ParticlePlayer.Play landing;
-        private java.util.List<SkillEffects.MagmaBall> watched;
+        private java.util.List<MoltenEffects.MagmaBall> watched;
         private final java.util.Set<String> taken = new java.util.HashSet<>();
         private final java.util.List<double[]> landedOn = new java.util.ArrayList<>();
         private final java.util.List<double[]> landedOff = new java.util.ArrayList<>();
@@ -101,7 +102,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                         slotOf(GemType.MOLTEN_STRIKE), player.getSkillBar().getKeyName(slotOf(GemType.MOLTEN_STRIKE)),
                         standX, standY, drowned.getName(), Math.hypot(drowned.getFeetX() - standX,
                                 drowned.getFeetY() - standY), LIFE, SEED));
-                MoltenStrikeArt art = zone.getEffects().getMoltenArt();
+                MoltenStrikeArt art = zone.getEffects().getMolten().getMoltenArt();
                 fileLines(art);
                 emitterLines(art);
                 lifetimes(art);
@@ -135,8 +136,8 @@ public final class Spec089MoltenStrikeParticleEffect {
                 player.respawn(standX, standY);
                 pointAtMonster(drowned);
                 lifeBefore[0] = drowned.getLife();
-                hitBefore = zone.getEffects().getLastMoltenHit();
-                landingBefore = zone.getEffects().getLastMoltenLanding();
+                hitBefore = zone.getEffects().getMolten().getLastMoltenHit();
+                landingBefore = zone.getEffects().getMolten().getLastMoltenLanding();
                 hit = null;
                 landing = null;
                 watched = null;
@@ -149,10 +150,10 @@ public final class Spec089MoltenStrikeParticleEffect {
             then(1, () -> {
                 watching = false;
                 SkillEffects effects = zone.getEffects();
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
+                java.util.List<MoltenEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
                 StringBuilder points = new StringBuilder();
                 double ballDamage = 0;
-                for (SkillEffects.MagmaBall ball : balls) {
+                for (MoltenEffects.MagmaBall ball : balls) {
                     (run == 1 ? landedOn : landedOff).add(new double[]{ball.getLandX(), ball.getLandY()});
                     points.append(f(" (%.3f, %.3f)", ball.getLandX(), ball.getLandY()));
                     for (Damage d : ball.getHits()) {
@@ -165,8 +166,8 @@ public final class Spec089MoltenStrikeParticleEffect {
                                 + "defences); the Drowned lost %.4f life, now %.4f; after the last effect ended: live "
                                 + "Molten Strike particles %d, trail points %d, plays %d: 0 = %b", run, use,
                         zone.getCombat().getLog().didLastStrikeLand(), balls.size(), points, ballDamage, lost, drowned.getLife(),
-                        effects.countMoltenParticles(), effects.countMoltenTrailPoints(), effects.countMoltenPlays(),
-                        effects.countMoltenParticles() == 0 && effects.countMoltenTrailPoints() == 0));
+                        effects.getMolten().countMoltenParticles(), effects.getMolten().countMoltenTrailPoints(), effects.getMolten().countMoltenPlays(),
+                        effects.getMolten().countMoltenParticles() == 0 && effects.getMolten().countMoltenTrailPoints() == 0));
             });
         }
 
@@ -185,19 +186,19 @@ public final class Spec089MoltenStrikeParticleEffect {
                         && taken.add("molten_old_drawing")) {
                     FrameCapture.request("molten_old_drawing");
                     int old = 0;
-                    for (SkillEffects.MagmaBall ball : watched) {
+                    for (MoltenEffects.MagmaBall ball : watched) {
                         old += ball.getFlight() == null ? 1 : 0;
                     }
                     note(f("AC5 molten_old_drawing: the effect off; balls half way (%.0f %% of the flight), %d of %d "
                                     + "drawn the old way (circle, rim, glow, three-step trail); old fire bursts on the "
                                     + "ground %d (the strike's, fading); Molten Strike particles %d", 100 * watched.get(0)
                                     .progress(), old, watched.size(), zone.getCombat().countFireBursts(),
-                            effects.countMoltenParticles()));
+                            effects.getMolten().countMoltenParticles()));
                 }
                 return;
             }
-            if (hit == null && effects.getLastMoltenHit() != null && effects.getLastMoltenHit() != hitBefore) {
-                hit = effects.getLastMoltenHit();
+            if (hit == null && effects.getMolten().getLastMoltenHit() != null && effects.getMolten().getLastMoltenHit() != hitBefore) {
+                hit = effects.getMolten().getLastMoltenHit();
             }
             if (hit != null) {
                 shotAt(hit, 1, "molten_hit_a", "+0 ms after the swing landed (the hit's first update: its first "
@@ -209,7 +210,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                 FrameCapture.request("molten_flight");
                 int lit = 0;
                 StringBuilder each = new StringBuilder();
-                for (SkillEffects.MagmaBall ball : watched) {
+                for (MoltenEffects.MagmaBall ball : watched) {
                     if (ball.getFlight() == null) {
                         continue;
                     }
@@ -219,21 +220,21 @@ public final class Spec089MoltenStrikeParticleEffect {
                     each.append(f(" [at (%.0f, %.0f), %d particles, %d trail points, %d lit px]", at[0], at[1],
                             ball.getFlight().countParticles(), ball.getFlight().countTrailPoints(), m[0]));
                 }
-                MoltenStrikeArt art = effects.getMoltenArt();
+                MoltenStrikeArt art = effects.getMolten().getMoltenArt();
                 double[] rockSize = art.getRockSize();
                 note(f("AC5 molten_flight: the balls %.0f %% of the way along their arc (%d updates of %d); each "
                                 + "ball's file effect (chunks.ao: mid.pet sparks and trail.trl #0):%s; lit pixels of the "
                                 + "flights drawn alone %d; each ball's rock drawn %b (%s px, chunks.sm); old circles "
                                 + "drawn %d; the hit's particles still live then: %d (its glow at the Drowned's feet is "
                                 + "the hit, not a ball)", 100 * watched.get(0).progress(),
-                        Math.round(watched.get(0).progress() * SkillEffects.BALL_FLIGHT_UPDATES),
-                        SkillEffects.BALL_FLIGHT_UPDATES, each, lit, art.drawsRock(), rockSize == null ? "-"
+                        Math.round(watched.get(0).progress() * MoltenEffects.BALL_FLIGHT_UPDATES),
+                        MoltenEffects.BALL_FLIGHT_UPDATES, each, lit, art.drawsRock(), rockSize == null ? "-"
                                 : f("%.0f x %.0f", rockSize[0], rockSize[1]), oldBalls(),
                         hit == null ? 0 : hit.countParticles()));
             }
-            if (landing == null && effects.getLastMoltenLanding() != null
-                    && effects.getLastMoltenLanding() != landingBefore) {
-                landing = effects.getLastMoltenLanding();
+            if (landing == null && effects.getMolten().getLastMoltenLanding() != null
+                    && effects.getMolten().getLastMoltenLanding() != landingBefore) {
+                landing = effects.getMolten().getLastMoltenLanding();
             }
             if (landing != null) {
                 shotAt(landing, 1, "molten_land_a", "+0 ms after the balls landed (the landing's first update)", null);
@@ -244,7 +245,7 @@ public final class Spec089MoltenStrikeParticleEffect {
 
         private int oldBalls() {
             int old = 0;
-            for (SkillEffects.MagmaBall ball : watched) {
+            for (MoltenEffects.MagmaBall ball : watched) {
                 old += ball.getFlight() == null ? 1 : 0;
             }
             return old;
@@ -261,7 +262,7 @@ public final class Spec089MoltenStrikeParticleEffect {
             if (hitPlay != null) {
                 plays.add(hitPlay);
             } else {
-                for (SkillEffects.MagmaBall ball : watched) {
+                for (MoltenEffects.MagmaBall ball : watched) {
                     if (ball.getLanding() != null) {
                         plays.add(ball.getLanding());
                     }
@@ -379,7 +380,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                 note("AC1 the ball's rock (chunks.ao's skinned mesh, not a particle of the file): " + rockLine);
             }
             note("AC1 the rock's rig animation (projectile/projectile2, a \"contact\" event at 0.6 s, its spin) is not "
-                    + "played: the ball keeps the game's arc and its " + SkillEffects.BALL_FLIGHT_UPDATES
+                    + "played: the ball keeps the game's arc and its " + MoltenEffects.BALL_FLIGHT_UPDATES
                     + "-update flight, so the file's own motion is not played; Rockc.fxgraph's own emissive (lava "
                     + "cracks read from Rock_NormalAoGloss through the mesh's texture coordinates, which the "
                     + "translated .smd does not give) is not drawn: the rock is its base colour plus GlowCenter");
@@ -588,8 +589,8 @@ public final class Spec089MoltenStrikeParticleEffect {
                 }
                 if (i == 1) {
                     note(f("AC3 flight: in the game the ball's emitters stop at its landing (%d updates = %.2f s), "
-                            + "before mid.pet's emitter_duration; then its sparks and trail live out", SkillEffects
-                            .BALL_FLIGHT_UPDATES, SkillEffects.BALL_FLIGHT_UPDATES * DT));
+                            + "before mid.pet's emitter_duration; then its sparks and trail live out", MoltenEffects
+                            .BALL_FLIGHT_UPDATES, MoltenEffects.BALL_FLIGHT_UPDATES * DT));
                     continue;
                 }
                 int nominalUpdates = (int) Math.round(nominal / DT);
@@ -654,8 +655,8 @@ public final class Spec089MoltenStrikeParticleEffect {
                                 + "half-size %.1f px (size x emit_scale x %.4f / 2); BALL_RADIUS = 9 units x "
                                 + "%.3f = %.1f px (the damage burst, diameter %.1f px at area scale 1): %.1f px %s; nothing "
                                 + "is resized", name, played ? biggest.label() : "none", extent, K, Player.PIXELS_PER_UNIT,
-                        SkillEffects.BALL_RADIUS, 2 * SkillEffects.BALL_RADIUS,
-                        Math.abs(extent - SkillEffects.BALL_RADIUS), extent > SkillEffects.BALL_RADIUS ? "larger"
+                        MoltenEffects.BALL_RADIUS, 2 * MoltenEffects.BALL_RADIUS,
+                        Math.abs(extent - MoltenEffects.BALL_RADIUS), extent > MoltenEffects.BALL_RADIUS ? "larger"
                                 : "smaller"));
                 if (biggest != null) {
                     double px = largest(biggest) * K;
@@ -664,9 +665,9 @@ public final class Spec089MoltenStrikeParticleEffect {
                                     + "BALL_RADIUS %.1f px: %.1f px %s (x%.2f)", name, biggest.label(),
                             biggest.text("texture", "-"), played ? "played" : "not played: "
                                     + phase.getNotDrawn().get(biggest), biggest.curve("size", 0).largest(0),
-                            biggest.emitScale(), K, px, px / 2, SkillEffects.BALL_RADIUS,
-                            Math.abs(px / 2 - SkillEffects.BALL_RADIUS), px / 2 > SkillEffects.BALL_RADIUS ? "larger"
-                                    : "smaller", px / 2 / SkillEffects.BALL_RADIUS));
+                            biggest.emitScale(), K, px, px / 2, MoltenEffects.BALL_RADIUS,
+                            Math.abs(px / 2 - MoltenEffects.BALL_RADIUS), px / 2 > MoltenEffects.BALL_RADIUS ? "larger"
+                                    : "smaller", px / 2 / MoltenEffects.BALL_RADIUS));
                 }
                 if (phase.getSources().isEmpty()) {
                     note("AC4 landing " + name + " plays no emitter (every one is a mesh, a distortion or a noise): a "
@@ -716,13 +717,13 @@ public final class Spec089MoltenStrikeParticleEffect {
             SkillStats stats = skillOf(GemType.MOLTEN_STRIKE).computeStats(player);
             double x = drowned.getFeetX();
             double y = drowned.getFeetY();
-            effects.addMoltenHit(x, y, 0.4);
-            effects.throwBalls(x, y, GemType.MOLTEN_STRIKE_BALLS, stats,
+            effects.getMolten().addMoltenHit(x, y, 0.4);
+            effects.getMolten().throwBalls(x, y, GemType.MOLTEN_STRIKE_BALLS, stats,
                     1 - GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE / 100.0, zone.getInstance().getMap());
-            for (int i = 0; i < SkillEffects.BALL_FLIGHT_UPDATES + 9; i++) {
-                effects.updateBalls(java.util.List.of(), (monster, hit, s) -> false);
+            for (int i = 0; i < MoltenEffects.BALL_FLIGHT_UPDATES + 9; i++) {
+                effects.getMolten().updateBalls(java.util.List.of(), (monster, hit, s) -> false);
             }
-            return effects.moltenPositions();
+            return effects.getMolten().moltenPositions();
         }
 
         // AC6: the two runs side by side.
@@ -785,7 +786,7 @@ public final class Spec089MoltenStrikeParticleEffect {
                                 + "every %d updates the three are struck in the same update (SkillEffects.addMoltenHit and "
                                 + "throwBalls at each one's feet, %d balls each: the skill's count); pictures made by the "
                                 + "particle player before %d (prepared at loading: %d)", TRIPLE_EVERY,
-                        strikeBalls(), lastMade, zone.getEffects().getMoltenArt().countPictures()));
+                        strikeBalls(), lastMade, zone.getEffects().getMolten().getMoltenArt().countPictures()));
                 strikeThree();
                 counting = true;
             });
@@ -803,9 +804,9 @@ public final class Spec089MoltenStrikeParticleEffect {
             SkillStats stats = skillOf(GemType.MOLTEN_STRIKE).computeStats(player);
             SkillEffects effects = zone.getEffects();
             for (Monster monster : three) {
-                effects.addMoltenHit(monster.getFeetX(), monster.getFeetY(), Math.atan2(monster.getFeetY()
+                effects.getMolten().addMoltenHit(monster.getFeetX(), monster.getFeetY(), Math.atan2(monster.getFeetY()
                         - player.getFeetY(), monster.getFeetX() - player.getFeetX()));
-                balls += effects.throwBalls(monster.getFeetX(), monster.getFeetY(), strikeBalls(), stats,
+                balls += effects.getMolten().throwBalls(monster.getFeetX(), monster.getFeetY(), strikeBalls(), stats,
                         1 - GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE / 100.0, zone.getInstance().getMap()).size();
             }
             triples++;
@@ -822,15 +823,15 @@ public final class Spec089MoltenStrikeParticleEffect {
             madePerFrame.add(made - lastMade);
             lastMade = made;
             SkillEffects effects = zone.getEffects();
-            peak = Math.max(peak, effects.countMoltenParticles());
-            peakTrail = Math.max(peakTrail, effects.countMoltenTrailPoints());
+            peak = Math.max(peak, effects.getMolten().countMoltenParticles());
+            peakTrail = Math.max(peakTrail, effects.getMolten().countMoltenTrailPoints());
             counted++;
             if (counted == 18) {
                 FrameCapture.request("molten_strike_effect_frame_time");
                 note(String.format(java.util.Locale.ROOT, "AC8 shot molten_strike_effect_frame_time at +300 ms after the "
                                 + "first three strikes: balls in the air %d, Molten Strike plays %d, live particles %d, "
-                                + "trail points %d", zone.getCombat().countMagmaBallsInFlight(), effects.countMoltenPlays(),
-                        effects.countMoltenParticles(), effects.countMoltenTrailPoints()));
+                                + "trail points %d", zone.getCombat().countMagmaBallsInFlight(), effects.getMolten().countMoltenPlays(),
+                        effects.getMolten().countMoltenParticles(), effects.getMolten().countMoltenTrailPoints()));
             }
             if (counted % TRIPLE_EVERY == 0 && counted < SAMPLE) {
                 strikeThree();

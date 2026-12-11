@@ -85,3 +85,6 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: AC4 cannot be checked without footage showing the player; the spec could name a video.
 - claude-look: AC6 asks for equal damage and also lets Molten Strike's ball landing distance change by Scope 5. The balls' damage to the struck Drowned can therefore not stay equal. The spec should say that only the strike's own share must match.
 - claude-look: The only Shield Crush footage found hides the player, so AC4's 25 % size match could not be measured. The spec should name a usable clip or accept UNVERIFIED.
+
+## 126-refactor-molten-effects (2026-12-10)
+- claude-code: Scope 4 lists Spec057MeleeSplashLifetap among the callers to change, but it names none of the moved members; the implementer built it unchanged. The reference already hints at this, so the list could be corrected.

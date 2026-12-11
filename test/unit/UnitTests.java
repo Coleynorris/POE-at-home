@@ -75,7 +75,7 @@ public final class UnitTests {
         check("leap landing scale", Math.abs(Exile.effects.LeapSlamArt.LANDING_SCREEN_SCALE
                 - Math.round(0.87 / 2.62 * 100) / 100.0) < 1e-9);
         double unit = Exile.actors.Player.PIXELS_PER_UNIT;
-        double meanUnits = (Exile.effects.SkillEffects.BALL_MIN_DISTANCE + Exile.effects.SkillEffects.BALL_MAX_DISTANCE)
+        double meanUnits = (Exile.effects.MoltenEffects.BALL_MIN_DISTANCE + Exile.effects.MoltenEffects.BALL_MAX_DISTANCE)
                 / 2 / unit;
         check("molten balls' mean landing 25 units", Math.abs(meanUnits - 25) < 1e-9);
         check("molten balls' mean landing within 20 % of 1.77 heights",

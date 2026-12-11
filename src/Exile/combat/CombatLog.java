@@ -2,6 +2,7 @@ package Exile.combat;
 
 import Exile.items.Item;
 import Exile.actors.Player;
+import Exile.effects.MoltenEffects;
 import Exile.effects.SkillEffects;
 import java.util.List;
 
@@ -47,7 +48,7 @@ public final class CombatLog {
     int warcriesCast;
     int chargesRefusedShort;
     int leapsRefused;
-    List<SkillEffects.MagmaBall> lastMagmaBalls = List.of();
+    List<MoltenEffects.MagmaBall> lastMagmaBalls = List.of();
     List<SkillEffects.Wave> lastWaves = List.of();
     boolean lastUseNeededShield;
     boolean lastUseRefusedWeapon;
@@ -304,7 +305,7 @@ public final class CombatLog {
         return lastStrikeLanded;
     }
 
-    public List<SkillEffects.MagmaBall> getLastMagmaBalls() {
+    public List<MoltenEffects.MagmaBall> getLastMagmaBalls() {
         return lastMagmaBalls;
     }
 

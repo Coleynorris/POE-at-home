@@ -397,7 +397,7 @@ public final class Spec035LioneyesWatchMap {
 
         private int effects() {
             SkillEffects effects = zone.getEffects();
-            return effects.countProjectiles() + effects.countBursts() + effects.countWaves() + effects.countBalls()
+            return effects.countProjectiles() + effects.countBursts() + effects.countWaves() + effects.getMolten().countBalls()
                     + effects.countStrikeMarks();
         }
 

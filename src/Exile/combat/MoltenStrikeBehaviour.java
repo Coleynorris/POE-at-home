@@ -11,8 +11,8 @@ final class MoltenStrikeBehaviour extends StrikeBehaviour {
     @Override
     void afterSupports(PlayerCombat combat, Monster target, SkillStats stats, double blow) {
         ZoneScene zone = combat.zone;
-        zone.effects.addMoltenHit(target.getFeetX(), target.getFeetY(), blow);
-        combat.log.lastMagmaBalls = zone.effects.throwBalls(target.getFeetX(), target.getFeetY(),
+        zone.effects.getMolten().addMoltenHit(target.getFeetX(), target.getFeetY(), blow);
+        combat.log.lastMagmaBalls = zone.effects.getMolten().throwBalls(target.getFeetX(), target.getFeetY(),
                 stats.strikeBalls + stats.projectiles - 1, stats,
                 1 - GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE / 100.0, zone.map);
     }

@@ -12,6 +12,7 @@ import Exile.items.ItemGenerator;
 import Exile.actors.Monster;
 import Exile.actors.Player;
 import Exile.combat.Skill;
+import Exile.effects.MoltenEffects;
 import Exile.effects.SkillEffects;
 import Exile.combat.SkillStats;
 import Exile.items.SocketColour;
@@ -158,10 +159,10 @@ public final class Spec028MoltenStrike {
                 SkillEffects effects = new SkillEffects();
                 ZoneMap map = zone.getInstance().getMap();
                 double factor = 1 - GemType.MOLTEN_STRIKE_BALL_LESS_DAMAGE / 100.0;
-                SkillEffects.MagmaBall plainBall = effects.throwBalls(player.getFeetX(), player.getFeetY(), 1, strike,
+                MoltenEffects.MagmaBall plainBall = effects.getMolten().throwBalls(player.getFeetX(), player.getFeetY(), 1, strike,
                         factor, map).get(0);
                 double plainRadius = plainBall.getRadius();
-                double biggerRadius = effects.throwBalls(player.getFeetX(), player.getFeetY(), 1, bigger, factor, map)
+                double biggerRadius = effects.getMolten().throwBalls(player.getFeetX(), player.getFeetY(), 1, bigger, factor, map)
                         .get(0).getRadius();
                 note(String.format(java.util.Locale.ROOT, "AC7 Molten Strike with Increased Area of Effect (%d%% increased "
                                 + "area): area multiplier %.2f, ball radius %.2f px against %.2f px unsupported (x%.4f = "
@@ -169,8 +170,8 @@ public final class Spec028MoltenStrike {
                                 + "one stays %.2f px)",
                         (int) GemType.INCREASED_AREA_OF_EFFECT.getValue(1), bigger.areaMultiplier, biggerRadius,
                         plainRadius, biggerRadius / plainRadius, bigger.areaMultiplier, Math.sqrt(bigger.areaMultiplier),
-                        biggerRadius > plainRadius, SkillEffects.outerLandingRadius(bigger.areaMultiplier),
-                        SkillEffects.outerLandingRadius(1), SkillEffects.BALL_MIN_DISTANCE));
+                        biggerRadius > plainRadius, MoltenEffects.outerLandingRadius(bigger.areaMultiplier),
+                        MoltenEffects.outerLandingRadius(1), MoltenEffects.BALL_MIN_DISTANCE));
                 SkillStats ball = plainBall.getStats();
                 note(String.format(java.util.Locale.ROOT, "ball hit against strike hit (level 1, no supports): ball %.3f-%.3f "
                                 + "(average %.3f), strike %.3f-%.3f (average %.3f): ratio %.4f (%d%% less, the wiki's 3.7.0 "
@@ -181,8 +182,8 @@ public final class Spec028MoltenStrike {
                         ball.physicalToFire));
                 note(String.format(java.util.Locale.ROOT, "ball geometry: inner landing radius %.1f px (17.5 units), outer %.1f "
                                 + "px (32.5 units, spec 124), burst radius %.1f px (9 units), arc %.0f degrees, at %.1f px per unit "
-                                + "(Player.PIXELS_PER_UNIT)", SkillEffects.BALL_MIN_DISTANCE, SkillEffects.BALL_MAX_DISTANCE,
-                        SkillEffects.BALL_RADIUS, SkillEffects.BALL_ARC_DEGREES, Player.PIXELS_PER_UNIT));
+                                + "(Player.PIXELS_PER_UNIT)", MoltenEffects.BALL_MIN_DISTANCE, MoltenEffects.BALL_MAX_DISTANCE,
+                        MoltenEffects.BALL_RADIUS, MoltenEffects.BALL_ARC_DEGREES, Player.PIXELS_PER_UNIT));
                 placeMouse(MOUSE_AWAY);
             });
             then(3, () -> FrameCapture.request("molten_strike_numbers"));
@@ -194,7 +195,7 @@ public final class Spec028MoltenStrike {
         // Updates from the strike to the other shots: in flight (0.2 s), 0.1 s after the balls
         // land (they land at 0.4 s), and 0.8 s.
         private static final int IN_FLIGHT = 12;
-        private static final int LANDED = SkillEffects.BALL_FLIGHT_UPDATES + 6;
+        private static final int LANDED = MoltenEffects.BALL_FLIGHT_UPDATES + 6;
         private static final int AFTER = 48;
         private static final int REPEATS = 20;
         // Enough for a strike (about 10) and four balls (about 5 each) without dying.
@@ -319,11 +320,11 @@ public final class Spec028MoltenStrike {
             });
             then(1, () -> {
                 watching = false;
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
+                java.util.List<MoltenEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
                 boolean othersHurt = false;
                 boolean struckHurt = false;
                 StringBuilder each = new StringBuilder();
-                for (SkillEffects.MagmaBall ball : balls) {
+                for (MoltenEffects.MagmaBall ball : balls) {
                     boolean other = false;
                     boolean own = ball.getHurt().contains(struck);
                     for (Monster monster : ball.getHurt()) {
@@ -336,7 +337,7 @@ public final class Spec028MoltenStrike {
                     each.append(String.format(java.util.Locale.ROOT, " [landed %.1f px from the struck one at %.0f "
                                     + "degrees (%.1f to %.1f: %b), hurt %d monster(s)%s%s%s]", from,
                             Math.toDegrees(Math.atan2(ball.getLandY() - struck.getFeetY(), ball.getLandX() - struck.getFeetX())),
-                            SkillEffects.BALL_MIN_DISTANCE, SkillEffects.BALL_MAX_DISTANCE, within(from),
+                            MoltenEffects.BALL_MIN_DISTANCE, MoltenEffects.BALL_MAX_DISTANCE, within(from),
                             ball.getHurt().size(), own ? ", the struck one" : "", other ? ", another Drowned" : "",
                             hitsOf(ball)));
                 }
@@ -465,10 +466,10 @@ public final class Spec028MoltenStrike {
         }
 
         private static boolean within(double distance) {
-            return distance >= SkillEffects.BALL_MIN_DISTANCE - 1e-6 && distance <= SkillEffects.BALL_MAX_DISTANCE + 1e-6;
+            return distance >= MoltenEffects.BALL_MIN_DISTANCE - 1e-6 && distance <= MoltenEffects.BALL_MAX_DISTANCE + 1e-6;
         }
 
-        private static String hitsOf(SkillEffects.MagmaBall ball) {
+        private static String hitsOf(MoltenEffects.MagmaBall ball) {
             StringBuilder text = new StringBuilder();
             for (Damage hit : ball.getHits()) {
                 text.append(String.format(java.util.Locale.ROOT, "; hit %.2f physical + %.2f fire", hit.physical(),
@@ -522,7 +523,7 @@ public final class Spec028MoltenStrike {
         private boolean wasAttacking;
         private int uses;
         private int ballsThrown;
-        private java.util.List<SkillEffects.MagmaBall> lastSeen = java.util.List.of();
+        private java.util.List<MoltenEffects.MagmaBall> lastSeen = java.util.List.of();
 
         @Override
         protected String name() {

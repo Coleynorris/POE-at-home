@@ -16,6 +16,7 @@ import Exile.ui.ItemTooltip;
 import Exile.actors.Monster;
 import Exile.combat.PlayerCombat;
 import Exile.combat.Skill;
+import Exile.effects.MoltenEffects;
 import Exile.effects.SkillEffects;
 import Exile.combat.SkillStats;
 import Exile.items.SocketColour;
@@ -929,13 +930,13 @@ public final class Spec031AttackSupportsBleedMomentumAncestral {
                     names.append(names.length() == 0 ? "" : ", ").append(nameOf(one.monster()));
                     extras += one.spirit() ? 1 : 0;
                 }
-                java.util.List<SkillEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
+                java.util.List<MoltenEffects.MagmaBall> balls = zone.getCombat().getLog().getLastMagmaBalls();
                 Monster main = five.get(0);
                 boolean fromMain = true;
-                for (SkillEffects.MagmaBall ball : balls) {
+                for (MoltenEffects.MagmaBall ball : balls) {
                     double from = distanceFrom(main, ball.getLandX(), ball.getLandY());
-                    fromMain &= from >= SkillEffects.BALL_MIN_DISTANCE - 1e-6
-                            && from <= SkillEffects.BALL_MAX_DISTANCE + 1e-6;
+                    fromMain &= from >= MoltenEffects.BALL_MIN_DISTANCE - 1e-6
+                            && from <= MoltenEffects.BALL_MAX_DISTANCE + 1e-6;
                 }
                 note("AC8 Molten Strike with Ancestral Call: struck " + names + " (" + extras + " extra strikes); balls "
                         + "thrown " + balls.size() + " (four = " + (balls.size() == GemType.MOLTEN_STRIKE_BALLS)

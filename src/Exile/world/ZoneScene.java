@@ -516,7 +516,7 @@ public class ZoneScene extends Scene {
         effects.update(instance.getMonsters(), instance.getContainers(), player, map, combat::damage,
                 hit -> player.takeHit(hit, damageRandom), this::hitContainer);
         // Molten Strike's balls are attack hits: each monster under one rolls to be hit.
-        effects.updateBalls(instance.getMonsters(), (monster, hit, stats) -> {
+        effects.getMolten().updateBalls(instance.getMonsters(), (monster, hit, stats) -> {
             if (!combat.hits(monster, Set.of(SkillTag.ATTACK))) {
                 return false;
             }
