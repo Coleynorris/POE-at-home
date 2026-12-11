@@ -688,5 +688,10 @@
                                           "status":  "done",
                                           "note":  "accepted on attempt 1",
                                           "date":  "2026-12-11T14:06:54"
-                                      }
+                                      },
+    "139-gravel-eater-monster":  {
+                                     "status":  "done",
+                                     "note":  "accepted on attempt 1",
+                                     "date":  "2026-12-11T14:51:15"
+                                 }
 }
