@@ -659,11 +659,6 @@
                                     "note":  "accepted on attempt 1",
                                     "date":  "2026-12-11T09:01:33"
                                 },
-    "133-savage-crab-monster":  {
-                                    "status":  "blocked",
-                                    "note":  "spec lint: acceptance criteria numbered twice: AC8",
-                                    "date":  "2026-12-11T09:16:30"
-                                },
     "134-kelp-shore-crab-monsters":  {
                                          "status":  "done",
                                          "note":  "accepted on attempt 1",

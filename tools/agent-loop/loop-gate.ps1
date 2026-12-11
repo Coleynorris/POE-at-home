@@ -184,7 +184,12 @@ function Get-SpecLint($spec, $knownScenarios, $todoLines = $null, $refsDir = '')
     if ($refsDir -and $spec.reference -and -not (Test-Path (Join-Path $refsDir (Split-Path "$($spec.reference)" -Leaf)))) {
         $problems += "reference '$($spec.reference)' is not a file in references/"
     }
-    $ids = @([regex]::Matches("$($spec.text)", '(?m)^\s*(?:[-*]\s+|\d+\.\s+)?\**(AC\d+)\b') | ForEach-Object { $_.Groups[1].Value })
+    # Criteria are counted in the Acceptance criteria section only: a capture step whose wrapped line starts
+    # with "AC8. Stop." is not a second AC8 (specs 128 and 133 were blocked for that).
+    $criteria = "$($spec.text)"
+    $section = [regex]::Match($criteria, '(?ms)^#{1,2}\s*Acceptance criteria[^\n]*\n(.*?)(?=^#{1,2}\s|\z)')
+    if ($section.Success) { $criteria = $section.Groups[1].Value }
+    $ids = @([regex]::Matches($criteria, '(?m)^\s*(?:[-*]\s+|\d+\.\s+)?\**(AC\d+)\b') | ForEach-Object { $_.Groups[1].Value })
     if ($spec.text -and $ids.Count -eq 0) { $problems += 'no acceptance criterion found (lines starting with AC1, AC2, ...)' }
     $twice = @($ids | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
     if ($twice.Count) { $problems += "acceptance criteria numbered twice: $($twice -join ', ')" }

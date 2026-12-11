@@ -50,6 +50,8 @@ $lintSpec.text = $body -replace 'AC1\. x\n- \*\*AC2\*\* y', 'criteria come later
 Check 'lint: a spec without AC lines is a problem' ((@(Get-SpecLint $lintSpec @('zone_start')) -join '|') -match 'no acceptance criterion')
 $lintSpec.text = $body -replace '- \*\*AC2\*\* y', 'AC1. again'
 Check 'lint: a criterion numbered twice is a problem' ((@(Get-SpecLint $lintSpec @('zone_start')) -join '|') -match 'numbered twice: AC1')
+$lintSpec.text = $body -replace '# Allowed differences', "  AC2. Stop.`n# Allowed differences"
+Check 'lint: a line of another section starting with AC2 is not a second AC2 (specs 128, 133)' (@(Get-SpecLint $lintSpec @('zone_start')).Count -eq 0)
 $lintSpec.text = $body
 $lintTodo = @('- [x] QA05 Done thing', '- [ ] QA06 Every panel in the game', '  - Needs: nothing')
 Check 'lint: todo_item that starts an open TODO line is fine' (@(Get-SpecLint $lintSpec @('zone_start') $lintTodo).Count -eq 0)
