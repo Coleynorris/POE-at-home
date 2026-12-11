@@ -316,3 +316,17 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Shore Crab renders darker than its own texture (about 0.61 of its brightness) and shows less of the lighter leg banding than the real wiki picture; it still reads as the real dark spider-like crab.
 - [ ] differs from the game (claude-look): No lighting, normal or specular maps, as the spec allows.
 - [ ] differs from the game (claude-look): No real picture of the Kelp Crab was compared (only the Shore Crab's wiki picture), so the Kelp Crab's colour and size are judged from its own texture.
+
+## 130-coconut-spider-crab-sprites (2026-12-11)
+- [ ] fix (claude-code): The Coconut Crab death sheet is 4816 x 2104 px (frames 344 x 263), about 40 MB decoded, far larger than the other sheets, because the game's death_01 flips the crab high above its feet. Consider trimming the frames or keeping the sheet lazy-loaded when the crab becomes a real Monster in M03.
+- [ ] fix (claude-code): AC6's pixel-count check reads the plain sheet frame instead of counting pixels in the shot; a count taken from the shot would also prove the draw path.
+- [ ] differs from the game (claude-code): No real-game picture was available (reference F9), so the Coconut Crab's very dark blue texture (brightness ratio 0.78) and the sizes are not compared with the real game.
+- [ ] differs from the game (claude-code): No lighting, normal or specular maps, as the spec allows.
+- [ ] differs from the game (claude-data): Coconut Crab death_01 sheet frames are very large (344x263) because the clip lifts the crab high; it is the game's own clip.
+- [ ] differs from the game (claude-data): Shells are flatter and darker than in the game (no lighting or normal maps), as the spec allows.
+- [ ] differs from the game (claude-data): Sprite scale of 80 px per metre is unverified against the real camera; no real crab picture was found.
+- [ ] fix (claude-look): Optional: the Spider Crab's death last frame is thin and dark in the zone tint (coconut_spider_crab_death.jpg, right of the Drowned). The legs are curled and the body is small, so it is easy to miss. A slightly brighter shared light would help, as the BACKLOG of spec 129 already suggests.
+- [ ] differs from the game (claude-look): No normal or specular maps, so the shells are flatter and darker than on the wiki pictures. The spec allows this.
+- [ ] differs from the game (claude-look): The Coconut Crab's claws are small and not very visible at 80 px per metre in the zone. The wiki picture shows pale claws.
+- [ ] differs from the game (claude-look): The Spider Crab's dead frame is faint in the zone's dark tint, thin legs only.
+- [ ] differs from the game (claude-look): The real size on screen is unverified against the game's camera (TODO R1).

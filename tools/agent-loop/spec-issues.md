@@ -119,3 +119,8 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: AC3's near-black rule counts genuine dark texture pixels as grey; the 75 % limit for the Shore Crab is a loose bound (measured max 59.8 %).
 - claude-data: AC5 says crabs 'about 250 px' from the player; the build puts them at 200 and 295 px (within a reasonable reading of 'about', but loose).
 - claude-look: AC3's original 30 % limit for the Shore Crab was set without checking its dark texture; the repaired 75 % limit fits. A texture-based measure would be a more robust check than a render-based one for dark creatures.
+
+## 130-coconut-spider-crab-sprites (2026-12-11)
+- claude-code: AC6 says the dead Spider Crab's opaque pixel count is 'logged' from the shot, but a sheet-frame count satisfies it; the spec could say which of the two is meant.
+- claude-look: AC5's 'facing the player' is met by LEFT-facing sheets, while the player faces RIGHT. This is fine, but the spec could say which facing is meant.
+- claude-look: The reference F9 says no real picture was usable. Wiki pictures File:Coconut_Crab.jpg and File:Spider_Crab.jpg exist and can serve as the reference.
