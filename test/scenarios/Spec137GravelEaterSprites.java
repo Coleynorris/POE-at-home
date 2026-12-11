@@ -17,10 +17,10 @@ import java.util.regex.Pattern;
 import static scenarios.CrabSpriteCaptures.Crab;
 import static scenarios.CrabSpriteCaptures.CrabFigure;
 import static scenarios.CrabSpriteCaptures.FrameStats;
+import static scenarios.CrabSpriteCaptures.Sheet;
 import static scenarios.CrabSpriteCaptures.colourStats;
 import static scenarios.CrabSpriteCaptures.extractRoot;
 import static scenarios.CrabSpriteCaptures.extractRootSource;
-import static scenarios.CrabSpriteCaptures.frameStats;
 import static scenarios.CrabSpriteCaptures.readImage;
 import static scenarios.CrabSpriteCaptures.readText;
 import static scenarios.CrabSpriteCaptures.sheetBox;
@@ -226,10 +226,10 @@ public final class Spec137GravelEaterSprites {
         // facing, then every frame of the emerge sheet facing LEFT, numbered.
         private void drawPicture(Sheet sandWalk, Sheet walk, Sheet emerge) {
             int facings = Facing.values().length;
-            int width = Math.max(facings * FACING_CELL, emerge.count * EMERGE_CELL);
+            int width = Math.max(facings * FACING_CELL, emerge.count() * EMERGE_CELL);
             int cell = width / facings;
-            int walkHeight = Math.max(sandWalk.height, walk.height);
-            int height = HEADER + 2 * (ROW_LABEL + walkHeight + ROW_GAP) + ROW_LABEL + emerge.height + NUMBER_ROW
+            int walkHeight = Math.max(sandWalk.height(), walk.height());
+            int height = HEADER + 2 * (ROW_LABEL + walkHeight + ROW_GAP) + ROW_LABEL + emerge.height() + NUMBER_ROW
                     + FOOTER;
             BufferedImage picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
             java.awt.Graphics2D graphics = picture.createGraphics();
@@ -245,24 +245,25 @@ public final class Spec137GravelEaterSprites {
             for (int i = 0; i < rows.length; i++) {
                 Sheet sheet = rows[i];
                 canvas.drawString(6, rowTop + 20, labels[i], Color.LIGHT_GRAY);
-                int feetY = rowTop + ROW_LABEL + (walkHeight - sheet.height) + sheet.anchorY;
+                int feetY = rowTop + ROW_LABEL + (walkHeight - sheet.height()) + sheet.anchorY();
                 for (Facing facing : Facing.values()) {
                     int left = facing.ordinal() * cell;
                     canvas.drawRectangle(left + 8, feetY, cell - 16, 1, GROUND);
-                    sheet.frames.draw(canvas, 0, facing.ordinal(), left + cell / 2 - sheet.anchorX, feetY - sheet.anchorY);
+                    sheet.frames().draw(canvas, 0, facing.ordinal(), left + cell / 2 - sheet.anchorX(),
+                            feetY - sheet.anchorY());
                 }
                 rowTop += ROW_LABEL + walkHeight + ROW_GAP;
             }
             canvas.drawString(6, rowTop + 20, "Row 3: the Gravel Eater's emerge, every frame facing LEFT (ground cut "
                     + "at the feet)", Color.LIGHT_GRAY);
-            int feetY = rowTop + ROW_LABEL + emerge.anchorY;
-            int emergeCell = width / emerge.count;
-            for (int frame = 0; frame < emerge.count; frame++) {
+            int feetY = rowTop + ROW_LABEL + emerge.anchorY();
+            int emergeCell = width / emerge.count();
+            for (int frame = 0; frame < emerge.count(); frame++) {
                 int left = frame * emergeCell;
                 canvas.drawRectangle(left + 6, feetY, emergeCell - 12, 1, GROUND);
-                emerge.frames.draw(canvas, frame, Facing.LEFT.ordinal(), left + emergeCell / 2 - emerge.anchorX,
-                        feetY - emerge.anchorY);
-                canvas.drawString(left + emergeCell / 2 - 6, rowTop + ROW_LABEL + emerge.height + 18,
+                emerge.frames().draw(canvas, frame, Facing.LEFT.ordinal(), left + emergeCell / 2 - emerge.anchorX(),
+                        feetY - emerge.anchorY());
+                canvas.drawString(left + emergeCell / 2 - 6, rowTop + ROW_LABEL + emerge.height() + 18,
                         String.valueOf(frame), Color.WHITE);
             }
             canvas.drawString(6, height - 12, "At the game's scale (80 px per metre, 1:1); grey line = the feet",
@@ -271,7 +272,7 @@ public final class Spec137GravelEaterSprites {
             FrameCapture.save(NAME, picture);
             FrameCapture.note(NAME + ": shot " + NAME + ".png: row 1 the Strand's Sand Spitter, row 2 the Gravel Eater "
                     + "(walk frame 0, columns in Facing order DOWN, DOWN_LEFT, LEFT, UP_LEFT, UP, UP_RIGHT, RIGHT, "
-                    + "DOWN_RIGHT), row 3 the Gravel Eater's emerge frames 0.." + (emerge.count - 1) + " facing LEFT");
+                    + "DOWN_RIGHT), row 3 the Gravel Eater's emerge frames 0.." + (emerge.count() - 1) + " facing LEFT");
         }
 
         // AC3: each texture's painted pixels against its render's walk frame 0 in the 8 facings,
@@ -288,7 +289,7 @@ public final class Spec137GravelEaterSprites {
                     return;
                 }
                 double[] painted = paintedMeans(texture);
-                drawn[i] = colourStats(walks[i].image, 0, 0, walks[i].width, walks[i].image.getHeight(), false);
+                drawn[i] = colourStats(walks[i].image(), 0, 0, walks[i].width(), walks[i].image().getHeight(), false);
                 double ratio = drawn[i][3] / painted[3];
                 FrameCapture.note(String.format(Locale.ROOT,
                         "%s: AC3 colour %s: texture %s (%d x %d, painted = not all three channels 8 or below: %.1f %% "
@@ -342,8 +343,8 @@ public final class Spec137GravelEaterSprites {
         // AC4: the widest and the tallest walk frame over all facings, and the Gravel Eater's over
         // the Strand spitter's.
         private void noteShape(Sheet sandWalk, Sheet walk) {
-            Rectangle[] gravel = widestAndTallest(walk);
-            Rectangle[] sand = widestAndTallest(sandWalk);
+            Rectangle[] gravel = walk.widestAndTallest();
+            Rectangle[] sand = sandWalk.widestAndTallest();
             double width = gravel[0].width / (double) sand[0].width;
             double height = gravel[1].height / (double) sand[1].height;
             FrameCapture.note(String.format(Locale.ROOT,
@@ -353,20 +354,6 @@ public final class Spec137GravelEaterSprites {
                     NAME, gravel[0].width, gravel[0].height, gravel[1].width, gravel[1].height, sand[0].width,
                     sand[0].height, sand[1].width, sand[1].height, width, width >= 0.9 && width <= 1.1, height,
                     height >= 0.9 && height <= 1.1));
-        }
-
-        // The opaque boxes of the widest and of the tallest frame of a sheet, over all facings.
-        private static Rectangle[] widestAndTallest(Sheet sheet) {
-            Rectangle wide = new Rectangle();
-            Rectangle tall = new Rectangle();
-            for (Facing facing : Facing.values()) {
-                for (int frame = 0; frame < sheet.count; frame++) {
-                    Rectangle box = sheet.stats(frame, facing).box();
-                    wide = box.width > wide.width ? box : wide;
-                    tall = box.height > tall.height ? box : tall;
-                }
-            }
-            return new Rectangle[]{wide, tall};
         }
 
         // AC5: the rise in each facing: the emerge frames' opaque pixels, the last against the
@@ -379,7 +366,7 @@ public final class Spec137GravelEaterSprites {
                 int edges = 0;
                 FrameStats first = null;
                 FrameStats last = null;
-                for (int frame = 0; frame < emerge.count; frame++) {
+                for (int frame = 0; frame < emerge.count(); frame++) {
                     FrameStats stats = emerge.stats(frame, facing);
                     counts.append(frame == 0 ? "" : " ").append(stats.opaque());
                     edges += emerge.edgeCount(frame, facing);
@@ -404,46 +391,13 @@ public final class Spec137GravelEaterSprites {
                                 + "%d emerge frames: %d (0: %b)",
                         NAME, facing.name(), counts, standing.opaque(), share, share <= 0.25, toIdle,
                         toIdle >= 0.6 && toIdle <= 1.6, box(lastBox), box(idleBox), bottom, centre,
-                        Math.abs(bottom) <= 20, Math.abs(centre) <= 20, emerge.count, edges, edges == 0));
+                        Math.abs(bottom) <= 20, Math.abs(centre) <= 20, emerge.count(), edges, edges == 0));
             }
             FrameCapture.note(NAME + ": AC5 every facing meets every limit: " + all);
         }
 
         private static Rectangle relative(Rectangle box, Sheet sheet) {
-            return new Rectangle(box.x - sheet.anchorX, box.y - sheet.anchorY, box.width, box.height);
-        }
-    }
-
-    // One sheet read from the resources with its settings.
-    private record Sheet(BufferedImage image, Engine.SpriteSheet frames, int width, int height, int count,
-                         int anchorX, int anchorY) {
-        static Sheet load(Crab crab, String name) {
-            String path = crab.sheets() + name;
-            Properties settings = ActorSprite.loadSettings(path + ".properties");
-            BufferedImage image = Engine.ImageLoader.load(path + ".png");
-            int width = number(settings, "frameWidth");
-            int height = number(settings, "frameHeight");
-            return new Sheet(image, new Engine.SpriteSheet(image, width, height), width, height,
-                    number(settings, "frameCount"), number(settings, "anchorX"), number(settings, "anchorY"));
-        }
-
-        FrameStats stats(int frame, Facing facing) {
-            return frameStats(image, frame, facing.ordinal(), width, height);
-        }
-
-        // Opaque pixels (alpha >= 128) on a frame's outer rows and columns: more than 0 means the
-        // frame cuts the body off.
-        int edgeCount(int frame, Facing facing) {
-            int left = frame * width;
-            int top = facing.ordinal() * height;
-            int count = 0;
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    boolean edge = x == 0 || y == 0 || x == width - 1 || y == height - 1;
-                    count += edge && (image.getRGB(left + x, top + y) >>> 24) >= 128 ? 1 : 0;
-                }
-            }
-            return count;
+            return new Rectangle(box.x - sheet.anchorX(), box.y - sheet.anchorY(), box.width, box.height);
         }
     }
 

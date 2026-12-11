@@ -173,3 +173,7 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 ## 140-gravel-eater-packs (2026-12-11)
 - claude-code: Scope 5 says nothing else in Spec139GravelEaterMonster.java changes, which stops CLEAR_MARGIN and COAST_LEVEL from being made package-visible for reuse; Scope 6 says to reuse spec 139's helpers by calling them, so the two instructions pull against each other. The copy in Spec140 is a minor duplication.
 - claude-data: The reference says pack members are 50-95 px from the centre, but the first member sits at the centre (0.0 px, notes line 498). Harmless to the criteria.
+
+## 141-male-cannibal-sprites (2026-12-11)
+- claude-code: AC6 does not say which walk frame the 108 px height is read on; the walking sheet's height changes per frame.
+- claude-data: Reference expects 31 idle frames (floor(90/3)+1) but the render gave 30; harmless, AC2's range is 25..35.

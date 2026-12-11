@@ -486,3 +486,21 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Whole pack rises by individual wake distance (spec 139 rule, unverified); in the real game pack behaviour was not compared (no reference frames).
 - [ ] differs from the game (claude-look): The screenshots only checked three gameplay pictures at this size; sprite was compared to one wiki picture, not to real gameplay footage.
 - [ ] differs from the game (claude-look): HUD reads 'Monster level: 1' on the Strand's map while eaters are level 2 (allowed).
+
+## 141-male-cannibal-sprites (2026-12-11)
+- [ ] fix (claude-code): The walking Cannibal's AC6 height is read on whatever walk frame is showing at the shot (frame 5), so it can differ from the sheet's tallest frame; compare the same frame or the sheet maximum if this ever gets tight.
+- [ ] fix (claude-code): The scenario sets the held attack frame through a 'held' state in CrabFigure; fine for test code, but keep it in test/ only.
+- [ ] differs from the game (claude-code): Every male Cannibal uses the same four body parts (spec allows it).
+- [ ] differs from the game (claude-code): The right-hand mirroring is deduced from the R_ bone names, not from a table; the reference video frames were too blurry to confirm.
+- [ ] differs from the game (claude-code): Flat lighting, no specular or normal maps.
+- [ ] differs from the game (claude-code): Death sheet is soul_suck without the black soul effect.
+- [ ] fix (claude-data): Optional, later slice: add the other body-part choices (arms03/04, legs03/04, pants03/skirt04, torso03/04) so the packs look varied as in the game.
+- [ ] differs from the game (claude-data): Every male Cannibal wears the same four body parts (arms02, legs02, skirt02, torso02); the game picks one of three per group.
+- [ ] differs from the game (claude-data): No normal or specular lighting, so skin and club are flatter and darker than in the game.
+- [ ] differs from the game (claude-data): Death sheet is soul_suck without the black soul effect, blood or decals.
+- [ ] differs from the game (claude-data): The --mirror export option is deduced from the R_ bone names, not stated by any table; it looks correct in the picture (club in his right hand).
+- [ ] fix (claude-look): Add lighting and normal maps later so the skin and club get depth; they look slightly flat and dark.
+- [ ] differs from the game (claude-look): No dynamic lighting, normal or specular maps: skin and club look flatter and darker than the game's.
+- [ ] differs from the game (claude-look): Every male Cannibal has the same four body parts.
+- [ ] differs from the game (claude-look): Death is soul_suck without the black soul effect, blood or decals.
+- [ ] differs from the game (claude-look): The real game's V3 frame is too blurry to confirm which hand holds the club; the right-hand choice comes from the bone name R_Weapon (--mirror), which is a deduction.

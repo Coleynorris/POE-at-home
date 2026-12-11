@@ -72,6 +72,13 @@ final class CrabSpriteCaptures {
                     material, texture, clipMillis, greyLimit, widest);
         }
 
+        // A figure only drawn from its sheets (the Drowned next to a new monster): no game files
+        // are read back for it.
+        static Crab sheetsOnly(String name, String sheets, String row) {
+            return new Crab(name, sheets, row, 100, PIXELS_PER_METRE, "", new String[0][], "", "", "", "", "", "", "",
+                    new int[0], 1, new double[]{0, Double.MAX_VALUE});
+        }
+
         // "Kelp" for the Kelp Crab, as the notes count them.
         String shortName() {
             return name.replace(" Crab", "");
@@ -205,6 +212,109 @@ final class CrabSpriteCaptures {
     }
     private static final int OPAQUE = 128;
 
+    // A colour texture with an alpha cut (the material's ForceAlphaTestWithShadow): mean r, g, b
+    // and brightness of its painted pixels (alpha >= 128 and not all three channels 8 or below),
+    // their count, and the count of pixels with alpha below 128 (not drawn).
+    static double[] cutTextureStats(BufferedImage texture) {
+        double r = 0;
+        double g = 0;
+        double b = 0;
+        int painted = 0;
+        int cut = 0;
+        for (int y = 0; y < texture.getHeight(); y++) {
+            for (int x = 0; x < texture.getWidth(); x++) {
+                int argb = texture.getRGB(x, y);
+                int red = (argb >> 16) & 255;
+                int green = (argb >> 8) & 255;
+                int blue = argb & 255;
+                if ((argb >>> 24) < OPAQUE) {
+                    cut++;
+                    continue;
+                }
+                if (red <= 8 && green <= 8 && blue <= 8) {
+                    continue;
+                }
+                r += red;
+                g += green;
+                b += blue;
+                painted++;
+            }
+        }
+        double n = Math.max(1, painted);
+        return new double[]{r / n, g / n, b / n, (r + g + b) / (3 * n), painted, cut};
+    }
+
+    // Share (%) of an area's opaque pixels that are flat light grey (highest minus lowest channel
+    // 10 or less, lowest 110 or more): a texture's gutter drawn where the alpha cut should hide it.
+    static double flatGreyShare(BufferedImage image, int x0, int y0, int width, int height) {
+        int opaque = 0;
+        int grey = 0;
+        for (int y = y0; y < y0 + height; y++) {
+            for (int x = x0; x < x0 + width; x++) {
+                int argb = image.getRGB(x, y);
+                if ((argb >>> 24) < OPAQUE) {
+                    continue;
+                }
+                int red = (argb >> 16) & 255;
+                int green = (argb >> 8) & 255;
+                int blue = argb & 255;
+                int low = Math.min(red, Math.min(green, blue));
+                int high = Math.max(red, Math.max(green, blue));
+                opaque++;
+                grey += high - low <= 10 && low >= 110 ? 1 : 0;
+            }
+        }
+        return opaque == 0 ? 0 : 100.0 * grey / opaque;
+    }
+
+    // One sheet read from the resources with its settings.
+    record Sheet(BufferedImage image, Engine.SpriteSheet frames, int width, int height, int count,
+                 int anchorX, int anchorY) {
+        static Sheet load(Crab crab, String name) {
+            String path = crab.sheets() + name;
+            Properties settings = ActorSprite.loadSettings(path + ".properties");
+            BufferedImage image = Engine.ImageLoader.load(path + ".png");
+            int width = ActorSprite.number(settings, "frameWidth");
+            int height = ActorSprite.number(settings, "frameHeight");
+            return new Sheet(image, new Engine.SpriteSheet(image, width, height), width, height,
+                    ActorSprite.number(settings, "frameCount"), ActorSprite.number(settings, "anchorX"),
+                    ActorSprite.number(settings, "anchorY"));
+        }
+
+        FrameStats stats(int frame, Facing facing) {
+            return frameStats(image, frame, facing.ordinal(), width, height);
+        }
+
+        // Opaque pixels (alpha >= 128) on a frame's outer rows and columns: more than 0 means the
+        // frame cuts the body off.
+        int edgeCount(int frame, Facing facing) {
+            int left = frame * width;
+            int top = facing.ordinal() * height;
+            int count = 0;
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    boolean edge = x == 0 || y == 0 || x == width - 1 || y == height - 1;
+                    count += edge && (image.getRGB(left + x, top + y) >>> 24) >= 128 ? 1 : 0;
+                }
+            }
+            return count;
+        }
+
+        // The opaque boxes of the widest and of the tallest frame, over all facings.
+        Rectangle[] widestAndTallest() {
+            Rectangle wide = new Rectangle();
+            Rectangle tall = new Rectangle();
+            for (Facing facing : Facing.values()) {
+                for (int frame = 0; frame < count; frame++) {
+                    Rectangle box = stats(frame, facing).box();
+                    wide = box.width > wide.width ? box : wide;
+                    tall = box.height > tall.height ? box : tall;
+                }
+            }
+            return new Rectangle[]{wide, tall};
+        }
+    }
+
     // What one frame's opaque pixels (alpha >= 128) are: their box inside the frame, how many,
     // and how many of them are near white, grey or black.
     record FrameStats(Rectangle box, int opaque, int grey) {
@@ -275,6 +385,8 @@ final class CrabSpriteCaptures {
         // The zone's ambient light, as the zone's monsters are tinted.
         private final Color light;
         private ActorSprite sprite;
+        // The one frame drawn while held (-1: the sheet plays).
+        private int held = -1;
 
         CrabFigure(Crab crab, String sheet, double feetX, double feetY, Facing facing, Color light) {
             this.crab = crab;
@@ -291,23 +403,56 @@ final class CrabSpriteCaptures {
             sprite = new ActorSprite(crab.sheets() + sheet, light);
             sprite.setFacing(facing);
             sprite.reset();
+            held = -1;
+        }
+
+        // Shows only this frame of the sheet from now on (a pose picked by the caller).
+        void hold(int frame) {
+            held = frame;
+        }
+
+        // The frame drawn now.
+        int getFrame() {
+            return held >= 0 ? held : sprite.getCurrentFrame();
+        }
+
+        // How tall what is drawn now is (opaque rows, alpha >= 128), in px.
+        int getShownHeight() {
+            int[] rows = sprite.getOpaqueRows(facing, getFrame());
+            return rows == null ? 0 : rows[1] - rows[0] + 1;
         }
 
         void update() {
-            sprite.update();
+            if (held < 0) {
+                sprite.update();
+            }
         }
 
         ActorSprite getSprite() {
             return sprite;
         }
 
+        // The box every frame of the sheet stays in, or only the held frame's box.
         Rectangle getBox() {
-            return sheetBox(sprite, facing, feetX, feetY);
+            if (held < 0) {
+                return sheetBox(sprite, facing, feetX, feetY);
+            }
+            int[] rows = sprite.getOpaqueRows(facing, held);
+            int[] sides = sprite.getOpaqueSides(facing, held);
+            if (rows == null || sides == null) {
+                return new Rectangle();
+            }
+            return new Rectangle((int) Math.round(feetX) - sprite.getAnchorX() + sides[0],
+                    (int) Math.round(feetY) - sprite.getAnchorY() + rows[0], sides[1] - sides[0] + 1, rows[1] - rows[0] + 1);
         }
 
         @Override
         public void draw(Engine.Canvas canvas) {
-            sprite.draw(canvas, (int) Math.round(feetX), (int) Math.round(feetY));
+            if (held >= 0) {
+                sprite.drawFrame(canvas, facing, held, (int) Math.round(feetX), (int) Math.round(feetY));
+            } else {
+                sprite.draw(canvas, (int) Math.round(feetX), (int) Math.round(feetY));
+            }
         }
 
         @Override
@@ -537,7 +682,8 @@ final class CrabSpriteCaptures {
         String act = readText(crab.extracted(crab.act()));
         String sm = readText(crab.extracted(crab.sm()));
         String material = readText(crab.extracted(crab.material()));
-        String amd = crab.ast().replace("rig.ast", "rig.amd");
+        // rig.ast -> rig.amd, in the letter case the .ao writes (Rig.ast for the Cannibal).
+        String amd = crab.ast().substring(0, crab.ast().length() - ".ast".length()) + ".amd";
         String amdJson = readText(new java.io.File(crab.dir(), "json/" + amd.toLowerCase(Locale.ROOT) + ".json"));
         boolean textureExtracted = crab.extracted(crab.texture()).isFile() || crab.texturePng().isFile();
         if (ao == null || act == null || sm == null || material == null || amdJson == null) {
@@ -629,6 +775,9 @@ final class CrabSpriteCaptures {
         private final Exile.world.ZoneScene zone;
         private final double[][] places;
         private final int[] clearMargin;
+        // Also keeps the player's own spot clear that far {left, up, right, down} around his feet
+        // (null: not checked).
+        private final int[] playerMargin;
         // The figure placed nearest the player (the NPCs must stay away from it).
         private final double[] nearest;
         // Why near turned spots down, for its error message.
@@ -637,9 +786,14 @@ final class CrabSpriteCaptures {
         private int notClear;
 
         OpenSand(Exile.world.ZoneScene zone, double[][] places, int[] clearMargin) {
+            this(zone, places, clearMargin, null);
+        }
+
+        OpenSand(Exile.world.ZoneScene zone, double[][] places, int[] clearMargin, int[] playerMargin) {
             this.zone = zone;
             this.places = places;
             this.clearMargin = clearMargin;
+            this.playerMargin = playerMargin;
             double[] near = places[0];
             for (double[] place : places) {
                 if (Math.hypot(place[0], place[1]) < Math.hypot(near[0], near[1])) {
@@ -692,8 +846,12 @@ final class CrabSpriteCaptures {
             if (clearMargin == null) {
                 return true;
             }
+            if (playerMargin != null && !clearAround(x, y, playerMargin)) {
+                notClear++;
+                return false;
+            }
             for (double[] place : places) {
-                if (!clearAround(x + place[0], y + place[1])) {
+                if (!clearAround(x + place[0], y + place[1], clearMargin)) {
                     notClear++;
                     return false;
                 }
@@ -701,11 +859,11 @@ final class CrabSpriteCaptures {
             return true;
         }
 
-        // Open sand and no decoration drawn where a figure stands and plays its sheets (clearMargin
-        // around its feet: a death's frames reach about 150 px right of them).
-        private boolean clearAround(double x, double y) {
-            Rectangle area = new Rectangle((int) (x - clearMargin[0]), (int) (y - clearMargin[1]),
-                    clearMargin[0] + clearMargin[2], clearMargin[1] + clearMargin[3]);
+        // Open sand and no decoration drawn where a figure stands and plays its sheets (margin
+        // {left, up, right, down} around its feet: a death's frames reach about 150 px right of them).
+        private boolean clearAround(double x, double y, int[] margin) {
+            Rectangle area = new Rectangle((int) (x - margin[0]), (int) (y - margin[1]), margin[0] + margin[2],
+                    margin[1] + margin[3]);
             for (int px = area.x; px <= area.x + area.width; px += 20) {
                 for (int py = area.y; py <= area.y + area.height; py += 30) {
                     if (!zone.isOpenGround(px, py)) {
