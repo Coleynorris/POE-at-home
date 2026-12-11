@@ -1167,6 +1167,7 @@ Rules for every item of this phase:
 - [ ] M05 [ART] Cannibals (male, female, Fire-eater)
   - Values: T:monstervarieties r2964, r2924, r2992.
   - Done so far (agent loop, 2026-12-11): spec 141-male-cannibal-sprites, Sprites for the male Cannibal of The Coast, with his club.
+  - Done so far (agent loop, 2026-12-11): spec 142-female-cannibal-sprites, Sprites for the female Cannibal of The Coast, with her dagger.
 - [ ] M06 Cannibals
   - Values: Cannibal r2964 / r2924: life 100, damage 100, experience 100, attack 1995 ms, speed 38; skills
     melee and `ScavengerThrow` (a thrown weapon); the "ThrowFire" kinds r2967 / r2931 throw fire that burns
