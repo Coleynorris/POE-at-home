@@ -1,6 +1,6 @@
 # What the loop needs from you
 
-Rewritten by the loop (2026-12-11 09:01). Nothing here stops the loop by itself: it works on what it can and
+Rewritten by the loop (2026-12-11 09:16). Nothing here stops the loop by itself: it works on what it can and
 comes back to an item when its line in TODO.md changes. An empty section means nothing is waiting.
 
 ## The loop itself
@@ -8,6 +8,7 @@ comes back to an item when its line in TODO.md changes. An empty section means n
 
 ## Features blocked for good (the automatic retry also failed, or the spec could not be fixed)
 - `128-savage-crab-sprites`: spec lint: acceptance criteria numbered twice: AC3. Fix its spec in `specs/` and run the loop with `-Retry 128-savage-crab-sprites`, or leave it.
+- `133-savage-crab-monster`: spec lint: acceptance criteria numbered twice: AC8. Fix its spec in `specs/` and run the loop with `-Retry 133-savage-crab-monster`, or leave it.
 
 ## TODO items the planner could not start (skipped until their text in TODO.md changes)
 - `QA07`: every remaining slice (Fireball next, then Steelskin, the warcry, Vitality, Decoy Totem, the supports, the other classes' start gems) is a comparison with real gameplay frames, and no video can be downloaded this night: `video-frames.py search` works, but `video-frames.py frames qbyLBt0UQzg 30 90 5` and `... 40 70 5` (a 3.30 Witch leveling video that casts Fireball) both failed in this run: yt-dlp exits with an error whose text holds a cp1252 "’" (byte 0x92), which crashes the script's own error report (`got.stderr` is None: UnicodeDecodeError in video-frames.py line 89), likely YouTube's "Sign in to confirm you’re not a bot". The two planning runs before this one hit the same with `Bkk6SQg6i-g`. The cache holds no Fireball footage and no usable frames of the other skills. Unblock: make downloads work again (update yt-dlp: `winget upgrade yt-dlp.yt-dlp`, or give it browser cookies with `--cookies-from-browser`), and let video-frames.py decode yt-dlp's stderr with `errors="replace"` so the real error shows; or put a few real screenshots of Fireball in flight and on impact in C:\Projects\poe-extract.

@@ -136,3 +136,6 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: AC3: the colour texture CrabParasite_colour_DXT1 has flat-black gutters (only 75 % of its pixels are painted), not white ones like the small crabs' textures. Counting them gave a ratio of about 1.00, outside 0.40-0.90. The implementer excluded black gutters (all channels 8 or below) from 'painted pixels', which also moved the Coconut Crab's ratio from 0.78 to 0.77. The spec should define 'painted' for black gutters.
 - claude-data: AC5 says 'placed around the player', but the Strand's open sand is a narrow band, so the crabs stand on one line through the player. All distance and overlap limits are met.
 - claude-look: AC5 says the crabs are 'placed around the player', but the criterion itself only checks distance and overlap; the Strand's open sand is narrow, so 'around' could not be a ring. Say 'on open sand within 200-450 px'.
+
+## 133-savage-crab-monster (2026-12-11)
+- SPEC LINT: acceptance criteria numbered twice: AC8
