@@ -1157,6 +1157,7 @@ Rules for every item of this phase:
     rest as the Strand's. Gravel Eater r531: as the Sand Spitter but hidden in the sand until the player
     comes near (emerge animation), reach up to 50 units.
   - Needs: C02.
+  - Done so far (agent loop, 2026-12-11): spec 131-coast-drowned, The Drowned of The Coast, with their own numbers and packs.
 - [ ] M05 [ART] Cannibals (male, female, Fire-eater)
   - Values: T:monstervarieties r2964, r2924, r2992.
 - [ ] M06 Cannibals
