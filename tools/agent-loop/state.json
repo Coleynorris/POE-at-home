@@ -728,5 +728,10 @@
                                     "status":  "done",
                                     "note":  "accepted on attempt 1",
                                     "date":  "2026-12-11T21:24:40"
-                                }
+                                },
+    "147-cannibal-firethrower-male-sprites":  {
+                                                  "status":  "done",
+                                                  "note":  "accepted on attempt 2",
+                                                  "date":  "2026-12-11T22:45:41"
+                                              }
 }

@@ -1177,6 +1177,7 @@ Rules for every item of this phase:
   - Done so far (agent loop, 2026-12-11): spec 144-cannibal-monsters, The male and female Cannibals of The Coast fight in melee with their own numbers.
   - Done so far (agent loop, 2026-12-11): spec 145-cannibal-fire-eater-monster, The Cannibal Fire-eater of The Coast fights in melee with his own numbers.
   - Done so far (agent loop, 2026-12-11): spec 146-cannibal-rock-throw, The male and female Cannibals throw a rock at the player before they close in.
+  - Done so far (agent loop, 2026-12-11): spec 147-cannibal-firethrower-male-sprites, Sprites for the fire-throwing male Cannibal of The Coast, with his club and torch.
 - [ ] B10 Fire Fury (The Coast's unique)
   - Values: r2927 `CannibalFemaleBossWitch`: life 180, damage 126, experience 180, speed 44; skills
     `FemaleCannibalBossFireStorm`, `FireFuryFlameWhip`, `FireFurySummonExplodingSkeletons`,
