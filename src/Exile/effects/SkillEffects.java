@@ -36,8 +36,8 @@ import java.util.function.Supplier;
 // looks (a fading wedge, band or disc) until their effects are extracted.
 // Families of effects with a class of their own, owned and updated from here: MoltenEffects (Molten Strike's hit,
 // balls and landings), MovementEffects (Leap Slam's and Shield Charge's plays), CrushEffects, BuffEffects,
-// HallowEffects, ThrowEffects, HolyStrikeEffects, StrikeHitEffects, FlamewoodEffects, AilmentLooks and BreathEffects
-// (a monster's fire breath, spec 153).
+// HallowEffects, ThrowEffects, HolyStrikeEffects, StrikeHitEffects, FlamewoodEffects, AilmentLooks, BreathEffects
+// (a monster's fire breath, spec 153) and FireMortars (the fire-throwing Cannibals' burning wood).
 public class SkillEffects {
     // The families of effects that have a class of their own; each keeps its plays and is updated and
     // drawn from here. A new family of effects is a new class beside them, not more fields below.
@@ -52,6 +52,7 @@ public class SkillEffects {
     final MovementEffects movement = new MovementEffects(this);
     final AilmentLooks ailmentLooks = new AilmentLooks(this);
     final BreathEffects breaths = new BreathEffects(this);
+    final FireMortars fireMortars = new FireMortars(this);
     // World pixels per update, and how far a projectile flies.
     public static final double PROJECTILE_SPEED = 13;
     private static final double PROJECTILE_RANGE = 1100;
@@ -1160,6 +1161,8 @@ public class SkillEffects {
                 end(p);
             }
         }
+        // The fire-throwers' burning wood flies over everything and bursts where the player stood.
+        fireMortars.update(player);
         for (int i = flashes.size() - 1; i >= 0; i--) {
             if (--flashes.get(i).left()[0] <= 0) {
                 flashes.remove(i);
@@ -1182,24 +1185,30 @@ public class SkillEffects {
     // no number. A hit is the shot's own roll, through the player's armour and stun. A spell (a breath's flame:
     // rollsAccuracy false) always lands, and is recorded as a breath hit.
     private void hitPlayerWith(MonsterAttack attack, Player player, boolean rollsAccuracy) {
-        Monster shooter = attack.shooter();
-        if (rollsAccuracy && !shooter.rollsToHit(player)) {
-            lastMonsterShot = new MonsterShot(shooter, false, null, 0);
-            return;
+        lastMonsterShot = strikePlayer(attack.shooter(), attack.hit(), player, rollsAccuracy);
+        if (lastMonsterShot.hit() && attack.flame() != null) {
+            breaths.recordHit(attack.flame().getVolley(), lastMonsterShot.damage(), lastMonsterShot.lifeLost(),
+                    rollsAccuracy);
         }
-        Damage hit = attack.hit().get();
+    }
+
+    // A monster's attack reaching the player (a shot, a breath's flame, or the fire-throwers' burning wood): its hit
+    // roll (an attack's; a spell, rollsAccuracy false, always lands), then its own damage roll through the player's
+    // defences, with its number shown. Returns what it did.
+    MonsterShot strikePlayer(Monster shooter, Supplier<Damage> roll, Player player, boolean rollsAccuracy) {
+        if (rollsAccuracy && !shooter.rollsToHit(player)) {
+            return new MonsterShot(shooter, false, null, 0);
+        }
+        Damage hit = roll.get();
         double before = player.getLife();
         player.takeHit(hit, shooter.getRandom());
         double lost = before - player.getLife();
-        lastMonsterShot = new MonsterShot(shooter, true, hit, lost);
-        if (attack.flame() != null) {
-            breaths.recordHit(attack.flame().getVolley(), hit, lost, rollsAccuracy);
-        }
         // A hit a guard took part of gets its two numbers from ZoneScene (showGuardedHits).
         if (lost > 0 && player.getLastHitAbsorbed() <= 0) {
             addNumber(player.getFeetX(), player.getFeetY() - player.getHeadHeight() - 30,
                     String.valueOf(Math.max(1, Math.round(lost))));
         }
+        return new MonsterShot(shooter, true, hit, lost);
     }
 
     // The player's totems standing now, for the monsters' shots (ZoneScene sets them each update).
@@ -1316,6 +1325,8 @@ public class SkillEffects {
         }
         // Leap Slam's and Shield Charge's parts facing the camera, over the creatures.
         movement.drawAir(canvas);
+        // The fire-throwers' burning wood in the air.
+        fireMortars.drawAir(canvas);
         // Shield Crush's swipe and waves facing the camera (the waves' dust, ring, glow and sparks), over the
         // creatures.
         for (ParticlePlayer.Play play : crushPlays) {
@@ -1614,6 +1625,8 @@ public class SkillEffects {
             }
         }
         buffEffects.drawBuffPlays(canvas, true);
+        // The burning wood's shadows.
+        fireMortars.drawGround(canvas);
         for (Burst b : bursts) {
             int alpha = 220 * b.left()[0] / BURST_UPDATES;
             float r = (float) b.radius();
@@ -1799,6 +1812,10 @@ public class SkillEffects {
 
     public MovementEffects getMovement() {
         return movement;
+    }
+
+    public FireMortars getFireMortars() {
+        return fireMortars;
     }
 
 

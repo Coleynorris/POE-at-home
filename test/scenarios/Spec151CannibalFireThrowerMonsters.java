@@ -110,11 +110,13 @@ public final class Spec151CannibalFireThrowerMonsters {
             super.update(game, updatesInZone);
             for (int i = 0; i < fighters.length; i++) {
                 Cannibal one = fighters[i];
-                if (one != null && !logged[i] && one.getState() == Creature.State.ATTACK) {
+                // Its first melee swing (since spec 152 a fire throw may come first on its way in).
+                if (one != null && !logged[i] && one.getState() == Creature.State.ATTACK && !one.isThrowing()) {
                     logged[i] = true;
                     FrameCapture.note(String.format(Locale.ROOT, "firethrower_fight: AC5 %s rocks thrown "
-                                    + "(getThrowsMade) from placement to its first swing: %d; throwsRocks() %b", KEYS[i],
-                            one.getThrowsMade(), one.getVariety().throwsRocks()));
+                                    + "(getThrowsMade) from placement to its first swing: %d; throwsRocks() %b; burning "
+                                    + "wood thrown (getFireThrowsMade, spec 152): %d", KEYS[i], one.getThrowsMade(),
+                            one.getVariety().throwsRocks(), one.getFireThrowsMade()));
                 }
             }
         }

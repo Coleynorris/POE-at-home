@@ -573,8 +573,8 @@ public final class UnitTests {
         equal("male throw sheet", "poe/cannibal/cannibal_male_throw", male.throwSheet());
         equal("female throw sheet", "poe/cannibal/cannibal_female_throw", female.throwSheet());
         check("Fire-eater does not throw", !eater.throwsRocks() && eater.throwSheet() == null);
-        // The Fire-eater's sixth is his breath (spec 153).
-        int[] sheetCounts = {6, 6, 6, 5, 5};
+        // The Fire-eater's sixth is his breath (spec 153); the fire-throwers' throw sheet is counted since spec 152.
+        int[] sheetCounts = {6, 6, 6, 6, 6};
         Exile.actors.Cannibal.Variety[] varieties = Exile.actors.Cannibal.Variety.values();
         for (int v = 0; v < varieties.length; v++) {
             String[] sheets = varieties[v].allSheets();
@@ -692,7 +692,8 @@ public final class UnitTests {
                     variety.sheet(Exile.actors.Creature.State.WALK));
             equal(key + " attack sheet", "poe/cannibal/cannibal_" + arts[v] + "_attack",
                     variety.sheet(Exile.actors.Creature.State.ATTACK));
-            check(key + " does not throw rocks", !variety.throwsRocks() && variety.throwSheet() == null);
+            check(key + " does not throw rocks", !variety.throwsRocks());
+            check(key + " throws fire (spec 152)", variety.throwsFire());
             near(key + " speed", 7.0 * 38 / 37, made.getSpeed());
             near(key + " attackReach", reach[v], made.getAttackReach());
             near(key + " hitReach", reach[v] + 25, made.getHitReach());
@@ -703,6 +704,46 @@ public final class UnitTests {
                 double hit = made.rollHit().physical();
                 check(key + " rolled hit " + hit, hit >= 4.3 && hit <= 6.8);
             }
+        }
+        cannibalFireThrow();
+    }
+
+    // ---- The fire-throwers' burning wood (spec 152) ----
+    // T:grantedeffectstatsets r2287 ScavengerThrowFire: main_hand_base_maximum_attack_distance 70 and
+    // projectile_minimum_range 15 units (8.7 px a unit), skill_physical_damage_%_to_convert_to_fire 75; T:projectiles
+    // r568 ProjectileSpeed 500 at 13 px per update for the Fireball's 1040; the rigs' throw_torch: contact at 566 / 599
+    // of 1166 ms. A normal level 2 fire-thrower's hit: the melee roll 4.4-6.7 kept to a tenth, 75 % of it fire.
+    private static void cannibalFireThrow() {
+        near("fire throw distance", 609.0, Exile.actors.Cannibal.FIRE_THROW_DISTANCE);
+        near("fire minimum range", 130.5, Exile.actors.Cannibal.FIRE_MINIMUM_RANGE);
+        near("fire wood speed", 6.25, Exile.actors.Cannibal.FIRE_WOOD_SPEED);
+        near("fire impact radius", 87.0, Exile.actors.Cannibal.FIRE_IMPACT_RADIUS);
+        near("fire share", 0.75, Exile.actors.Cannibal.FIRE_SHARE);
+        near("wood lift at the start", 55, Exile.effects.FireMortars.liftAt(0));
+        near("wood lift at the middle", 147.5, Exile.effects.FireMortars.liftAt(0.5));
+        near("wood lift at the end", 0, Exile.effects.FireMortars.liftAt(1));
+        Exile.actors.Cannibal.Variety[] varieties = {Exile.actors.Cannibal.Variety.FIRE_THROWER_MALE,
+                Exile.actors.Cannibal.Variety.FIRE_THROWER_FEMALE};
+        double[] moments = {566.0 / 1166, 599.0 / 1166};
+        String[] sheets = {"poe/cannibal/cannibal_firethrower_male_throw", "poe/cannibal/cannibal_firethrower_female_throw"};
+        for (int v = 0; v < varieties.length; v++) {
+            Exile.actors.Cannibal.Variety variety = varieties[v];
+            near(variety + " fire throw moment", moments[v], variety.throwMoment());
+            equal(variety + " fire throw sheet", sheets[v], variety.throwSheet());
+            Exile.actors.Cannibal made = new Exile.actors.Cannibal(0, 0, 152, 2, variety);
+            for (int i = 0; i < 200; i++) {
+                Exile.combat.Damage hit = made.rollFireThrowHit();
+                double total = hit.total();
+                check(variety + " fire throw hit " + total, total >= 4.3 && total <= 6.8);
+                near(variety + " fire part of " + total, 0.75 * total, hit.fire());
+                near(variety + " physical part of " + total, 0.25 * total, hit.physical());
+                check(variety + " fire throw hit kept to a tenth " + total,
+                        Math.abs(total * 10 - Math.round(total * 10)) < 1e-9);
+            }
+        }
+        for (Exile.actors.Cannibal.Variety plain : new Exile.actors.Cannibal.Variety[]{Exile.actors.Cannibal.Variety.MALE,
+                Exile.actors.Cannibal.Variety.FEMALE, Exile.actors.Cannibal.Variety.FIRE_EATER}) {
+            check(plain + " does not throw fire", !plain.throwsFire());
         }
     }
 

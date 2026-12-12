@@ -161,6 +161,7 @@ public final class ScenarioRegistry {
         Spec148CoastMap.register(this);
         Spec150CannibalFireThrowerFemaleSprites.register(this);
         Spec151CannibalFireThrowerMonsters.register(this);
+        Spec152CannibalFireThrow.register(this);
         Spec153CannibalFireEaterBreath.register(this);
         Spec154TidalIslandMap.register(this);
     }

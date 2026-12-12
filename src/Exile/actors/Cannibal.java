@@ -24,6 +24,9 @@ import java.util.List;
 // `throw` sheet; the rock is a monster projectile like the Sand Spitter's spit, an attack dealing 40 % less than
 // their melee hit. The throw takes the same attack rest as a swing, so in practice they throw once on the way in.
 // The Fire-eater and the fire-throwers have no ScavengerThrow (T:monstervarieties r2992, r2967, r2931).
+// The fire-throwers lob burning wood instead (spec 152, ScavengerThrowFire): from 130.5 to 609 px of the player, with a
+// clear line and their rest over, they throw it with their own `throw` sheet to the spot where he stands at the
+// release, where it bursts (FireMortars): their melee hit, 75 % of it turned to fire.
 //
 // The Fire-eater breathes fire (spec 153, GTCannibalFlameBreathe with MonsterFlameRedCannibal): with the player
 // within the breath distance, a clear line, no swing going on and his breath's 2 s cooldown over, he stands on his
@@ -34,20 +37,22 @@ public class Cannibal extends Monster {
     public enum Variety {
         // MonsterVarieties r2964 CannibalMale (type r1174); cannibals/male rig.amd: attack1 1333 ms, event
         // "contact" at 766 ms; throw 1166 ms, "contact" at 433 ms.
-        MALE("Cannibal (male)", "male", 766, 1333, 433, 1166),
+        MALE("Cannibal (male)", "male", 766, 1333, 433, 1166, false),
         // MonsterVarieties r2924 CannibalFemale (type r1175); cannibals/female rig.amd: attack1 1333 ms, event
         // "contact" at 699 ms; throw 1166 ms, "contact" at 466 ms.
-        FEMALE("Cannibal (female)", "female", 699, 1333, 466, 1166),
+        FEMALE("Cannibal (female)", "female", 699, 1333, 466, 1166, false),
         // MonsterVarieties r2992 CannibalMaleChampion (type r1183); MaleCannibalChampion.act swings
         // attack_torch_01 of the male rig.amd: 1333 ms, event "contact" at 766 ms. No ScavengerThrow. He breathes
         // fire (GTCannibalFlameBreathe, spec 153) with his `breath` sheet (spec 143), his SPECIAL state's.
-        FIRE_EATER("Cannibal Fire-eater", "fireeater", 766, 1333, 0, 0),
+        FIRE_EATER("Cannibal Fire-eater", "fireeater", 766, 1333, 0, 0, false),
         // MonsterVarieties r2967 CannibalMaleThrowFire (type r1174); swings attack_torch_01 of the male rig.amd:
-        // 1333 ms, event "contact" at 766 ms. No ScavengerThrow (its ScavengerThrowFire comes later).
-        FIRE_THROWER_MALE("Cannibal fire-thrower (male)", "firethrower_male", 766, 1333, 0, 0),
+        // 1333 ms, event "contact" at 766 ms. Throws fire (ScavengerThrowFire) with throw_torch of the male rig.amd:
+        // 1166 ms, event "contact" at 566 ms.
+        FIRE_THROWER_MALE("Cannibal fire-thrower (male)", "firethrower_male", 766, 1333, 566, 1166, true),
         // MonsterVarieties r2931 CannibalFemaleThrowFire (type r1175); swings attack_torch_01 of the female rig.amd:
-        // 1333 ms, event "contact" at 699 ms. No ScavengerThrow.
-        FIRE_THROWER_FEMALE("Cannibal fire-thrower (female)", "firethrower_female", 699, 1333, 0, 0);
+        // 1333 ms, event "contact" at 699 ms. Throws fire with throw_torch of the female rig.amd: 1166 ms, event
+        // "contact" at 599 ms.
+        FIRE_THROWER_FEMALE("Cannibal fire-thrower (female)", "firethrower_female", 699, 1333, 599, 1166, true);
 
         private final String kind;
         private final String[] sheets;
@@ -56,9 +61,11 @@ public class Cannibal extends Monster {
         // The throw's sheet and its clip's contact over its length; null and 0 for a variety that does not throw.
         private final String throwSheet;
         private final double throwMoment;
+        // Whether its throw is the burning wood (ScavengerThrowFire) rather than the rock (ScavengerThrow).
+        private final boolean fire;
 
         Variety(String kind, String art, double contactMillis, double clipMillis, double throwContactMillis,
-                double throwClipMillis) {
+                double throwClipMillis, boolean fire) {
             this.kind = kind;
             String path = "poe/cannibal/cannibal_" + art + "_";
             // In Creature.State order; the Fire-eater's breath sheet is his SPECIAL (the others have none: their
@@ -71,6 +78,7 @@ public class Cannibal extends Monster {
             this.clipMillis = clipMillis;
             this.throwSheet = throwClipMillis > 0 ? path + "throw" : null;
             this.throwMoment = throwClipMillis > 0 ? throwContactMillis / throwClipMillis : 0;
+            this.fire = fire;
         }
 
         // Its kind line in monster_stats.txt.
@@ -90,7 +98,12 @@ public class Cannibal extends Monster {
 
         // Whether it throws rocks (has ScavengerThrow).
         public boolean throwsRocks() {
-            return throwSheet != null;
+            return throwSheet != null && !fire;
+        }
+
+        // Whether it lobs burning wood (has ScavengerThrowFire): the fire-throwers.
+        public boolean throwsFire() {
+            return throwSheet != null && fire;
         }
 
         // Its throw's sheet, or null if it does not throw.
@@ -98,7 +111,8 @@ public class Cannibal extends Monster {
             return throwSheet;
         }
 
-        // The share of the throw at which the rock leaves: the throw clip's contact over its length (0: no throw).
+        // The share of the throw at which the rock or the wood leaves: the throw clip's contact over its length (0: no
+        // throw).
         public double throwMoment() {
             return throwMoment;
         }
@@ -136,7 +150,7 @@ public class Cannibal extends Monster {
     public static final double ROCK_RANGE = 1.2 * THROW_DISTANCE;
     // The rock's damage against the melee hit: r810 physical_damage_+% -40.
     public static final double ROCK_DAMAGE_FACTOR = 1 - 0.40;
-    // The rock leaves this far in front of its feet (the Sand Spitter's mouth).
+    // The rock (and the burning wood) leaves this far in front of its feet (the Sand Spitter's mouth).
     private static final double HAND = 22;
 
     // The Fire-eater's breath (spec 153): T:grantedeffects r10566 GTCannibalFlameBreathe casts T:grantedeffects
@@ -175,14 +189,30 @@ public class Cannibal extends Monster {
     private static final double BREATH_MINIMUM_SHARE = 0.3;
     private static final double BREATH_MAXIMUM_SHARE = 0.6;
 
+    // The fire-throwers' burning wood (spec 152, T:grantedeffects r2278 ScavengerThrowFire, stat set
+    // T:grantedeffectstatsets r2287). How far it throws from: main_hand_base_maximum_attack_distance 70 units, and
+    // how near it may stand: projectile_minimum_range 15 units (Player.PIXELS_PER_UNIT 8.7 px a unit, unverified).
+    public static final double FIRE_THROW_DISTANCE = 70 * Player.PIXELS_PER_UNIT;
+    public static final double FIRE_MINIMUM_RANGE = 15 * Player.PIXELS_PER_UNIT;
+    // Its speed along the ground: T:projectiles r568 ScavengerFireMortar ProjectileSpeed 500, at the Fireball's scale
+    // (SkillEffects.PROJECTILE_SPEED 13 px per update for r0's 1040, unverified).
+    public static final double FIRE_WOOD_SPEED = 500 * SkillEffects.PROJECTILE_SPEED / 1040;
+    // The burst's radius where it lands: 10 units. No table row gives it (r2287 has no radius stat); the planner's
+    // choice near Molten Strike's 9-unit balls (reference 152 F9, unverified).
+    public static final double FIRE_IMPACT_RADIUS = 10 * Player.PIXELS_PER_UNIT;
+    // The part of its hit turned to fire: r2287 skill_physical_damage_%_to_convert_to_fire 75.
+    public static final double FIRE_SHARE = 0.75;
+
     private final Variety variety;
     // Whether the attack being started is a throw (set by fight just before startAttack), and whether the current
     // or last attack is one.
     private boolean throwNext;
     private boolean throwing;
-    // The rock thrown this update, waiting for releaseShots: x, y, angle; null when none.
-    private double[] pendingRock;
+    // The rock or wood thrown this update, waiting for releaseShots: x, y, angle, and the spot its target stood on;
+    // null when none.
+    private double[] pendingThrow;
     private int throwsMade;
+    private int fireThrowsMade;
     // The breath: its rest since the last one started (ready at the start), whether one is going on, the volley to
     // let go this update (x, y, aim; null when none) and how many breaths it has started.
     private final Cooldown breathRest = new Cooldown();
@@ -258,9 +288,9 @@ public class Cannibal extends Monster {
     }
 
     // The Fire-eater breathes at the player (not a totem) within the breath distance with a clear line, his
-    // breath's rest over (fight is only called when no swing is going on). Out of melee reach but within its throw
-    // distance, with a clear line and its rest over, a thrower throws. Anything else is the Monster's fight (swing in
-    // reach, else walk closer).
+    // breath's rest over (fight is only called when no swing is going on). Within its throw's distances (throwsFrom),
+    // with a clear line and its rest over, a thrower throws. Anything else is the Monster's fight (swing in reach, else
+    // walk closer).
     @Override
     protected void fight(Damageable target, Ground ground, PathFinder paths, List<Monster> crowd,
                          double dx, double dy, double distance) {
@@ -274,7 +304,7 @@ public class Cannibal extends Monster {
             breathsMade++;
             return;
         }
-        if (variety.throwsRocks() && distance > attackReach && distance <= THROW_DISTANCE && isRested()
+        if (throwsFrom(target, distance) && isRested()
                 && paths.isClear(getFeetX(), getFeetY(), target.getFeetX(), target.getFeetY())) {
             face(Facing.fromVector(dx, dy));
             throwNext = true;
@@ -283,6 +313,16 @@ public class Cannibal extends Monster {
             return;
         }
         super.fight(target, ground, paths, crowd, dx, dy, distance);
+    }
+
+    // The rock: out of melee reach, within THROW_DISTANCE. The burning wood: at the player only (not a totem), from
+    // FIRE_MINIMUM_RANGE to FIRE_THROW_DISTANCE.
+    private boolean throwsFrom(Damageable target, double distance) {
+        if (variety.throwsRocks()) {
+            return distance > attackReach && distance <= THROW_DISTANCE;
+        }
+        return variety.throwsFire() && target instanceof Player && distance >= FIRE_MINIMUM_RANGE
+                && distance <= FIRE_THROW_DISTANCE;
     }
 
     // The throw or the swing: its sheet and its contact moment. The sheet changes only when the attack does.
@@ -295,7 +335,8 @@ public class Cannibal extends Monster {
         hitMoment = throwing ? variety.throwMoment : variety.hitMoment();
     }
 
-    // The contact moment: a throw lets the rock go toward where its target stands now; a swing is the melee blow.
+    // The contact moment: a throw lets the rock (or the wood) go toward where its target stands now; a swing is the
+    // melee blow.
     @Override
     public void landBlow(Damageable target, double dx, double dy, double distance) {
         if (!throwing) {
@@ -303,9 +344,12 @@ public class Cannibal extends Monster {
             return;
         }
         double angle = Math.atan2(dy, dx);
-        pendingRock = new double[]{getFeetX() + Math.cos(angle) * HAND, getFeetY() + Math.sin(angle) * HAND, angle};
+        pendingThrow = new double[]{getFeetX() + Math.cos(angle) * HAND, getFeetY() + Math.sin(angle) * HAND, angle,
+                target.getFeetX(), target.getFeetY()};
     }
 
+    // The breath's volley flies as flames; the rock flies as a monster shot; the burning wood is lobbed to the spot the player stood on (UseTargetLocation:
+    // it does not follow him) and bursts there.
     @Override
     public void releaseShots(SkillEffects effects) {
         if (pendingVolley != null) {
@@ -313,13 +357,31 @@ public class Cannibal extends Monster {
                     Cannibal::flameOffsetDegrees, FLAME_SPEED, FLAME_RANGE, MOUTH_HEIGHT, this::rollBreathHit);
             pendingVolley = null;
         }
-        if (pendingRock == null) {
+        if (pendingThrow == null) {
             return;
         }
-        effects.addMonsterShotNow(pendingRock[0], pendingRock[1], pendingRock[2], this, ROCK_SPEED, ROCK_RANGE,
-                this::rollThrowHit, MonsterShotLook.STONE);
-        pendingRock = null;
-        throwsMade++;
+        if (variety.throwsFire()) {
+            effects.getFireMortars().launch(this, pendingThrow[0], pendingThrow[1], pendingThrow[3], pendingThrow[4],
+                    FIRE_WOOD_SPEED, FIRE_IMPACT_RADIUS, this::rollFireThrowHit);
+            fireThrowsMade++;
+        } else {
+            effects.addMonsterShotNow(pendingThrow[0], pendingThrow[1], pendingThrow[2], this, ROCK_SPEED, ROCK_RANGE,
+                    this::rollThrowHit, MonsterShotLook.STONE);
+            throwsMade++;
+        }
+        pendingThrow = null;
+    }
+
+    // One burning wood's hit: the melee roll (in the table's range, then the rarity's damage factor), kept to a tenth
+    // once (MonsterStats.roundHit); FIRE_SHARE of it is fire and the rest physical (not rounded again), and the
+    // elemental damage its modifiers add comes on the physical part (as rollThrowHit's).
+    public Damage rollFireThrowHit() {
+        double total = MonsterStats.roundHit((minDamage + getRandom().nextDouble() * (maxDamage - minDamage))
+                * getDamageMultiplier());
+        double physical = total * (1 - FIRE_SHARE);
+        double[] added = getAddedElements();
+        return new Damage(physical, total * FIRE_SHARE + physical * added[0] / 100, physical * added[1] / 100,
+                physical * added[2] / 100);
     }
 
     // One rock's hit: the melee roll (in the table's range, then the rarity's damage factor) times
@@ -356,6 +418,11 @@ public class Cannibal extends Monster {
     // Rocks thrown since it was made.
     public int getThrowsMade() {
         return throwsMade;
+    }
+
+    // Burning wood lobbed since it was made.
+    public int getFireThrowsMade() {
+        return fireThrowsMade;
     }
 
     // Whether its current attack (or its last one, between attacks) is a throw.
