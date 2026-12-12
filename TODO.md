@@ -1140,7 +1140,7 @@ Rules for every item of this phase:
 
 **The Coast and The Tidal Island**
 - [x] Z02-CAP [USER] Capture The Coast (`1_1_2`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_2\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
-- [ ] Z02-MAP Build The Coast (level 2, waypoint, exits to town, Mud Flats, Tidal Island)
+- [x] Z02-MAP Build The Coast (level 2, waypoint, exits to town, Mud Flats, Tidal Island) (agent loop, 2026-12-12)
   - Needs: Z02-CAP, Z01-MAP, G14.
 - [x] M02 [ART] Crabs: Savage Crab (three sizes) and the four small crabs (agent loop, 2026-12-11)
   - Values: T:monstervarieties r4607, r4614, r4621 (`CrabParasite…`), r6586–6589 (Kelp, Shore, Coconut,
