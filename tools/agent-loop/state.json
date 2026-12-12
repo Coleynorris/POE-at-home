@@ -754,11 +754,6 @@
                                               "note":  "accepted on attempt 1",
                                               "date":  "2026-12-12T04:07:44"
                                           },
-    "152-cannibal-fire-throw":  {
-                                    "status":  "blocked",
-                                    "note":  "rejected 3 times; work kept on branch agent/152-cannibal-fire-throw; last feedback in C:\\Projects\\projet-final-coleynorris\\tools\\agent-loop\\runs\\20261212-042506-152-cannibal-fire-throw",
-                                    "date":  "2026-12-12T07:18:47"
-                                },
     "153-cannibal-fire-eater-breath":  {
                                            "status":  "done",
                                            "note":  "accepted on attempt 2",
@@ -768,5 +763,11 @@
                                  "status":  "done",
                                  "note":  "accepted on attempt 2",
                                  "date":  "2026-12-12T09:06:56"
-                             }
+                             },
+    "152-cannibal-fire-throw":  {
+                                    "status":  "blocked",
+                                    "note":  "rejected 3 times; work kept on branch agent/152-cannibal-fire-throw; last feedback in C:\\Projects\\projet-final-coleynorris\\tools\\agent-loop\\runs\\20261212-042506-152-cannibal-fire-throw",
+                                    "date":  "2026-12-12T09:07:00",
+                                    "autoRetried":  true
+                                }
 }
