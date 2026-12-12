@@ -766,8 +766,8 @@
                              },
     "152-cannibal-fire-throw":  {
                                     "status":  "blocked",
-                                    "note":  "rejected 3 times; work kept on branch agent/152-cannibal-fire-throw; last feedback in C:\\Projects\\projet-final-coleynorris\\tools\\agent-loop\\runs\\20261212-042506-152-cannibal-fire-throw",
-                                    "date":  "2026-12-12T09:07:00",
+                                    "note":  "rejected 3 times; work kept on branch agent/152-cannibal-fire-throw; last feedback in C:\\Projects\\projet-final-coleynorris\\tools\\agent-loop\\runs\\20261212-090703-152-cannibal-fire-throw",
+                                    "date":  "2026-12-12T09:33:53",
                                     "autoRetried":  true
                                 }
 }
