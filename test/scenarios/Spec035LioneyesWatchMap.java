@@ -506,16 +506,16 @@ public final class Spec035LioneyesWatchMap {
                 game.getMouse().setLeftPressed(true);
             });
             then(3, () -> game.getMouse().setLeftPressed(false));
-            // The shots wait a second after the click (the closed line stays two), so the FPS
-            // counter no longer counts the scenario's jump next to the exit.
-            then(60, () -> note("AC7 click on the Coast exit: line \"" + zone.getClosedLine() + "\", area "
-                    + game.getCurrentAreaId() + " (stays 1_1_town = " + TOWN.equals(game.getCurrentAreaId()) + ")"));
-            // The click walked him on, so the camera moved: the mouse goes back over the exit,
-            // and the shot shows its label together with the "(not built yet)" line.
-            then(2, () -> pointAtExit(exit));
+            // The Coast has its own map since spec 148: the click travels there (it used to say
+            // "(not built yet)"), and the scenario comes back to the town for the Strand exit.
+            thenWhen(() -> zone != null && "1_1_2".equals(game.getCurrentAreaId()), 30, () -> note(
+                    "AC7 click on the Coast exit: open, it travels to " + game.getCurrentAreaId() + " ("
+                            + zone.getArea().getName() + ")"));
             then(1, () -> {
-                noteLabel("AC7 Coast exit hovered for the shot, line \"" + zone.getClosedLine() + "\"");
                 FrameCapture.request("town_rules_coast_exit");
+                game.travelTo(TOWN);
+            });
+            thenWhen(() -> zone != null && TOWN.equals(game.getCurrentAreaId()), 10, () -> {
             });
             then(1, () -> {
                 exit = exitTo(STRAND);

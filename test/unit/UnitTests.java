@@ -50,6 +50,7 @@ public final class UnitTests {
         run("NpcTalkRows", UnitTests::npcTalkRows);
         run("PassiveTreeScreen", UnitTests::passiveTreeScreen);
         run("ExploredExits", UnitTests::exploredExits);
+        run("CoastMap", UnitTests::coastMap);
         run("MeleeEffectTiming", UnitTests::meleeEffectTiming);
         run("ShieldChargeDome", UnitTests::shieldChargeDome);
         run("HalfLight", UnitTests::halfLight);
@@ -1105,6 +1106,50 @@ public final class UnitTests {
         } catch (CharacterSave.BadFile e) {
             check("the save reads back (" + e.getMessage() + ")", false);
         }
+    }
+
+    // ---- CoastMap: The Coast's own map (spec 148) ----
+    // T:worldareas r6 1_1_2 (level 2, waypoint, Connections 1_1_town, 1_1_3, 1_1_2a) plays on maps/the_coast; its exits
+    // from left to right lead to those three areas; each arrival point is walkable, off the exit tiles and within
+    // 250 px of its exit's centre (the town's new entrance.1_1_2 too); the waypoint stands on walkable ground; the
+    // music line is T:music r6 Act1_SandBeach.
+    private static void coastMap() {
+        Exile.world.AreaGraph act1 = Exile.world.AreaGraph.load("areas/act1.areas");
+        Exile.world.AreaDefinition coast = act1.get("1_1_2");
+        check("The Coast has its map", coast.hasMap());
+        equal("its map", "the_coast", coast.getMapName());
+        equal("its level", 2, coast.getLevel());
+        Exile.world.ZoneMap map = Exile.world.ZoneMap.load("the_coast");
+        String[] targets = {"1_1_town", "1_1_3", "1_1_2a"};
+        equal("three exits", 3, map.getExits().size());
+        for (int i = 0; i < targets.length; i++) {
+            Exile.world.ZoneMap.Exit exit = map.getExits().get(i);
+            equal("exit " + i + " target", targets[i], exit.getTarget());
+            check("exit to " + targets[i] + " unlocked", exit.getLock() == null);
+            arrivalNear(map, targets[i], exit);
+        }
+        check("The Mud Flats and The Tidal Island have no map yet", !act1.get("1_1_3").hasMap()
+                && !act1.get("1_1_2a").hasMap());
+        String[] waypoint = map.getSettings().getProperty("waypoint").split(",");
+        check("the waypoint on walkable ground", map.isWalkable(Double.parseDouble(waypoint[0]),
+                Double.parseDouble(waypoint[1])));
+        Exile.world.ZoneMap town = Exile.world.ZoneMap.load("lioneyes_watch");
+        for (Exile.world.ZoneMap.Exit exit : town.getExits()) {
+            if ("1_1_2".equals(exit.getTarget())) {
+                arrivalNear(town, "1_1_2", exit);
+            }
+        }
+        Exile.audio.MusicTable.Line line = Exile.audio.MusicTable.load().lineFor("1_1_2");
+        check("The Coast's music line", line != null && line.trackId().equals("Act1_SandBeach"));
+    }
+
+    private static void arrivalNear(Exile.world.ZoneMap map, String from, Exile.world.ZoneMap.Exit exit) {
+        check(map.getName() + " has an entrance from " + from, map.hasEntranceFrom(from));
+        double[] arrival = map.entranceFrom(from);
+        check(map.getName() + " arrival from " + from + " walkable, not an exit tile", map.isWalkable(arrival[0], arrival[1])
+                && !map.isExit(arrival[0], arrival[1]));
+        check(map.getName() + " arrival from " + from + " within 250 px of the exit's centre",
+                Math.hypot(arrival[0] - exit.getCentreX(), arrival[1] - exit.getCentreY()) <= 250);
     }
 
     // ---- ExploredExits: each exit of a zone is known on its own (spec 125) ----

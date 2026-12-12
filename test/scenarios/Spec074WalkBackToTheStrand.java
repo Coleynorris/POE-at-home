@@ -235,7 +235,8 @@ public final class Spec074WalkBackToTheStrand {
                         spawn[1], away, away <= 48));
                 FrameCapture.request("strand_back_in_town");
             });
-            // AC6: the Coast exit still has no map.
+            // AC6: the Coast exit. The Coast has its own map since spec 148, so the click travels
+            // there (it used to be refused with "(not built yet)").
             thenWhen(this::sampled, 1, () -> {
                 exit = exitTo("1_1_2");
                 standFromExit(300);
@@ -243,13 +244,11 @@ public final class Spec074WalkBackToTheStrand {
             then(5, () -> pointAtExit(exit));
             then(1, () -> game.getMouse().setLeftPressed(true));
             then(3, () -> game.getMouse().setLeftPressed(false));
-            then(20, () -> {
+            thenWhen(() -> zone != null && "1_1_2".equals(game.getCurrentAreaId()), 20, () -> {
             });
             then(1, () -> {
-                note("AC6 click on the Coast exit: line \"" + zone.getClosedLine() + "\" (the \"" + ZoneExits.NOT_BUILT
-                        + "\" refusal = " + ZoneExits.NOT_BUILT.equals(zone.getClosedLine()) + "), exitClosedReason = "
-                        + zone.getExits().exitClosedReason(exit) + ", area " + game.getCurrentAreaId() + " (stays 1_1_town = "
-                        + TOWN.equals(game.getCurrentAreaId()) + ")");
+                note("AC6 click on the Coast exit: open, it travels to " + game.getCurrentAreaId() + " ("
+                        + zone.getArea().getName() + ")");
                 for (int i = 0; i < arrivals.size(); i++) {
                     java.util.List<Double> sample = arrivals.get(i);
                     note("AC9 arrival " + (i + 1) + " in " + arrivalNames.get(i) + ": "

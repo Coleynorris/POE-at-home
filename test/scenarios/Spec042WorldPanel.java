@@ -298,8 +298,9 @@ public final class Spec042WorldPanel {
     }
 
     // AC4, AC5, AC7: from the Strand with the town activated, a click on the town's pin travels
-    // through the loading screen; in the town the Coast's pin (activated, no map) is refused
-    // with its line; the sets after the zone change; frame times with the panel open.
+    // through the loading screen; in the town the Submerged Passage's pin (activated, no map; The
+    // Coast has its map since spec 148) is refused with its line; the sets after the zone change;
+    // frame times with the panel open.
     static class WorldPanelTravel extends WorldPanelScript {
         private final java.util.List<Double> openFrames = new java.util.ArrayList<>();
         private final java.util.List<Double> openPanelFrames = new java.util.ArrayList<>();
@@ -317,11 +318,11 @@ public final class Spec042WorldPanel {
         protected void script() {
             then(1, () -> {
                 waypoints().activate(TOWN);
-                waypoints().activate(COAST);
+                waypoints().activate(SUBMERGED_PASSAGE);
                 activatedBefore = new java.util.LinkedHashSet<>(waypoints().getActivated());
                 activatedObject = waypoints().getActivated();
                 enteredObject = waypoints().getEntered();
-                note("AC4 start in " + game.getCurrentAreaId() + ", the town and The Coast activated by the test hook: "
+                note("AC4 start in " + game.getCurrentAreaId() + ", the town and The Submerged Passage activated by the test hook: "
                         + sets());
                 game.getMouse().placeAt(1500, 900);
                 openFrames.clear();
@@ -355,10 +356,10 @@ public final class Spec042WorldPanel {
                         && enteredObject == waypoints().getEntered()) + " (the same two set objects after the zone change)");
                 panel().openForTravel();
             });
-            clickPin(COAST);
+            clickPin(SUBMERGED_PASSAGE);
             then(10, () -> {
                 FrameCapture.request("world_panel_travel");
-                noteClick("in the town, openForTravel, click on The Coast's pin (activated, no map yet)");
+                noteClick("in the town, openForTravel, click on The Submerged Passage's pin (activated, no map yet)");
                 noteLabel("AC4");
                 note("AC4 area still " + game.getCurrentAreaId() + "; line shown \"" + panel().getMessage()
                         + "\" right of the panel (x " + (panel().getLeft() + panel().getWidth()) + "+)");

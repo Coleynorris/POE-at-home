@@ -605,3 +605,23 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Body and skirt choice are spec 141's.
 - [ ] differs from the game (claude-look): Sprites are darker and less saturated than the real game's lighting (project lighting, outside this spec).
 - [ ] differs from the game (claude-look): No real picture of the fire-throwing male himself was found; the comparison is with the Fire-eater's torch.
+
+## 148-coast-map (2026-12-12)
+- [ ] fix (claude-code): ZoneScene.useWaypoint prints 'Waypoint of ... activated' with System.out.println on every first activation; route it through the project's logging convention or drop it.
+- [ ] fix (claude-code): The coast_map_build tool scenario is registered next to the real scenarios; fold it into the tools list or document it so it is not counted as a test.
+- [ ] differs from the game (claude-code): The Coast uses the Strand's beach look, light and decoration; the real Coast's own .env is not extracted and no reference frame exists.
+- [ ] differs from the game (claude-code): StrandLookPlacer was not run, since it centres its palisade and weeds on the mean of all E tiles, which is a point in the middle of the zone for three exits; this follows the spec's 'if it applies'.
+- [ ] differs from the game (claude-code): Waypoint travellers arrive where they left the area, not at the waypoint (F11, out of scope).
+- [ ] differs from the game (claude-code): The two cannibal placed packs and Fire Fury are missing (out of scope).
+- [ ] fix (claude-data): The waypoint tile is walkable but the notes log 'open ground for the body = false' for it; move waypoint= a tile or two onto wider ground so the stone's footprint is clear of rock edges.
+- [ ] differs from the game (claude-data): The Coast keeps the Strand's beach look, light and decoration pieces, and StrandLookPlacer was not run (no reference for its own look).
+- [ ] differs from the game (claude-data): The cannibals' placed packs and Fire Fury are missing (out of scope, M06/B10).
+- [ ] differs from the game (claude-data): A waypoint traveller arrives where he left the area, not at the waypoint (reference F11).
+- [ ] differs from the game (claude-data): The Mud Flats and Tidal Island exits stay '(not built yet)'.
+- [ ] differs from the game (claude-data): The extra Spec148CoastMap scenario coast_map_build and the two developer tools MapDoorStamp and ClearAroundMarks are added beyond the spec.
+- [ ] fix (claude-look): The decoration is sparse and uniform (planks and debris on bare sand, very few rocks or weeds). A later pass could add the Coast's own rocks and weeds, as StrandLookPlacer does for the Strand.
+- [ ] fix (claude-look): No screenshot shows the exit's own drawing: in coast_exit_mudflats.png the exit is off-screen above the player and only the hover label shows. A shot that frames the exit would let a reviewer judge the default exit art.
+- [ ] differs from the game (claude-look): No gameplay frame of The Coast could be fetched (the planner's two video attempts failed and I did not retry). The only real picture is the user's overlay screenshot, shown in the overview. The ground colour, light and decoration density are the Strand's, as the spec allows.
+- [ ] differs from the game (claude-look): Cliff faces show stretched vertical texture streaks, as already on the Strand.
+- [ ] differs from the game (claude-look): The waypoint stone is the project's blue ring plate, not PoE 1's tall waypoint monolith, as in town.
+- [ ] differs from the game (claude-look): The Tab map draws only small revealed patches near the player, as spec 125 built it.

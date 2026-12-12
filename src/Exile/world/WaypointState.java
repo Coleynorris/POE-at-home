@@ -8,7 +8,7 @@ import java.util.Set;
 // areas it has entered at least once. Kept with the quest flags (InstanceCache), so it lasts
 // from zone to zone; two plain sets of area ids, kept in the save file (CharacterSave).
 // A town's waypoint is activated the first time the character enters the town (W:Waypoint,
-// unverified); every other waypoint needs activate() (the stone's click, next slice of D08).
+// unverified); every other waypoint is activated by a click on its stone (ZoneScene.useWaypoint).
 public class WaypointState {
     private final Set<String> activated = new LinkedHashSet<>();
     private final Set<String> entered = new LinkedHashSet<>();

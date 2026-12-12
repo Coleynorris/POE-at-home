@@ -400,8 +400,9 @@ public final class Spec070MusicPerArea {
             });
             // AC10: an area with no line fades the track out to silence.
             then(1, () -> {
-                music.playFor("1_1_2");
-                note("AC10 playFor(1_1_2) (no line in music.txt): fade started = " + music.didLastPlayStartFade()
+                // The Mud Flats: no line in music.txt (The Coast got its line with its map, spec 148).
+                music.playFor("1_1_3");
+                note("AC10 playFor(1_1_3) (no line in music.txt): fade started = " + music.didLastPlayStartFade()
                         + ", current " + trackName(music.getCurrentTrack()) + ", fading out "
                         + trackName(music.getFadingOutTrack()));
             });

@@ -199,3 +199,11 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-code: The reference's 1.38 size ratio is not seen (the walk ratio is 1.07 and the AC6 ratio 1.000), but the 0.90..1.60 range holds.
 - claude-look: The reference and the earlier review described the torch as 'brown wooden'; the game's own texture (woodburn_colour_dxt1) is charred grey-blue. The spec text should say 'charred grey wood'.
 - claude-look: AC3 does not say how visible the torch must be in each facing; the added orange-marked rows are what make it checkable.
+
+## 148-coast-map (2026-12-12)
+- claude-code: Scope 1 gives --crop as 'x y w h' but overlay_to_map.py takes X0 Y0 X1 Y1.
+- claude-code: overlay_1.png has a gap in its outline under the Tidal Island door icon, so the script leaks unless that icon is patched; the spec does not mention it.
+- claude-data: Scope 1 gives --crop as 'x y w h' but overlay_to_map.py takes X0 Y0 X1 Y1.
+- claude-data: overlay_1.png has a gap under the Tidal Island door icon, so the script leaks unless that icon is patched; the spec does not say so.
+- claude-look: Scope 1 gives --crop as 'x y w h' but overlay_to_map.py takes X0 Y0 X1 Y1 (the implementer noted this).
+- claude-look: overlay_1.png needs a small patch over the Tidal Island door icon for the script not to leak; the spec does not say so.

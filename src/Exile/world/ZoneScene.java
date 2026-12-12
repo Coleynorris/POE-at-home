@@ -1419,9 +1419,16 @@ public class ZoneScene extends Scene {
         characterPanel.close();
     }
 
-    // The player reached the waypoint he clicked: the world panel opens, a click on an
-    // activated waypoint's pin travels there. Already open, it stays as it is.
+    // The player reached the waypoint he clicked: the area's waypoint is activated for good if it
+    // was not (TODO D08: "stepping to it and clicking activates it"; towns activate on entry), then
+    // the world panel opens, a click on an activated waypoint's pin travels there. Already open, it
+    // stays as it is.
     private void useWaypoint(Container waypoint) {
+        WaypointState waypoints = cache.getWaypoints();
+        if (!waypoints.isActivated(area.getId())) {
+            waypoints.activate(area.getId());
+            System.out.println("Waypoint of " + area.getName() + " activated");
+        }
         if (!worldPanel.isOpen() || !worldPanel.isTravelMode()) {
             worldPanel.openForTravel();
             closeBesideWorldPanel();

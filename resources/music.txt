@@ -5,9 +5,10 @@
 # An area with no line plays nothing (the track before it fades out). Lines starting with # are skipped.
 1_1_1;Act1_TwilightStrand;act1_twilight_strand.wav;true
 1_1_town;Act1_Encampment;act1_encampment.wav;true
-# The other Act 1 areas (paused zone items Z02-Z16): un-comment a line once its zone is built and its file extracted.
+# The Coast (Z02-MAP): T:music r6 Act1_SandBeach, Act1_SandBeach.ogg, Music1.bank.
+1_1_2;Act1_SandBeach;act1_twilight_strand.wav;true
+# The other Act 1 areas (paused zone items Z03-Z16): un-comment a line once its zone is built and its file extracted.
 # T:music row, SoundFile, BankFile after each line.
-#1_1_2;Act1_SandBeach;act1_twilight_strand.wav;true              r6  Act1_SandBeach.ogg, Music1.bank
 #1_1_2a;Act1_TidalIsland;act1_twilight_strand.wav;true           r7  Act1_SandBeach.ogg, Music1.bank
 #1_1_3;Act1_MudFlats;act1_twilight_strand.wav;true               r8  Act1_SandBeach.ogg, Music1.bank
 #1_1_3a;Act1_FetidPool;act3_sewers.wav;true                      r9  Act3_Sewers.ogg, Music6.bank
