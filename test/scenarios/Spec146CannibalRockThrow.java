@@ -87,7 +87,8 @@ public final class Spec146CannibalRockThrow {
                     frames, length, made.getAttackRestUpdates()));
         }
 
-        private static void logSheets(Cannibal.Variety variety) {
+        // Spec 153 calls it too.
+        static void logSheets(Cannibal.Variety variety) {
             String[] sheets = variety.allSheets();
             StringBuilder found = new StringBuilder();
             boolean all = true;

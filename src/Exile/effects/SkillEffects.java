@@ -36,7 +36,8 @@ import java.util.function.Supplier;
 // looks (a fading wedge, band or disc) until their effects are extracted.
 // Families of effects with a class of their own, owned and updated from here: MoltenEffects (Molten Strike's hit,
 // balls and landings), MovementEffects (Leap Slam's and Shield Charge's plays), CrushEffects, BuffEffects,
-// HallowEffects, ThrowEffects, HolyStrikeEffects, StrikeHitEffects, FlamewoodEffects and AilmentLooks.
+// HallowEffects, ThrowEffects, HolyStrikeEffects, StrikeHitEffects, FlamewoodEffects, AilmentLooks and BreathEffects
+// (a monster's fire breath, spec 153).
 public class SkillEffects {
     // The families of effects that have a class of their own; each keeps its plays and is updated and
     // drawn from here. A new family of effects is a new class beside them, not more fields below.
@@ -50,6 +51,7 @@ public class SkillEffects {
     final MoltenEffects molten = new MoltenEffects(this);
     final MovementEffects movement = new MovementEffects(this);
     final AilmentLooks ailmentLooks = new AilmentLooks(this);
+    final BreathEffects breaths = new BreathEffects(this);
     // World pixels per update, and how far a projectile flies.
     public static final double PROJECTILE_SPEED = 13;
     private static final double PROJECTILE_RANGE = 1100;
@@ -163,13 +165,31 @@ public class SkillEffects {
     private SkillHit spellHit;
 
     // A monster's attack flying as a projectile: whose it is, the hit it deals when it lands (the Sand Spitter's spit:
-    // its rollHit; the Cannibal's rock: its rollThrowHit), and its look (MonsterShotLook).
-    private record MonsterAttack(Monster shooter, Supplier<Damage> hit, MonsterShotLook look) {
+    // its rollHit; the Cannibal's rock: its rollThrowHit), and its look (MonsterShotLook); a breath's flame
+    // (BreathEffects) has its flame instead of a look: a spell, no accuracy roll, one hit per volley.
+    private record MonsterAttack(Monster shooter, Supplier<Damage> hit, MonsterShotLook look,
+                                 BreathEffects.Flame flame) {
     }
 
     // What became of a monster's shot that reached the player: hit (with its rolled damage,
     // before the player's defences, and the life it took) or missed (evaded).
     public record MonsterShot(Monster shooter, boolean hit, Damage damage, double lifeLost) {
+    }
+
+    // A flame of a monster's breath (BreathEffects.release), joining at once: `position` is the flame's own point on
+    // the ground, moved here; its particles' play rides on it at the flame's lift.
+    void addBreathFlameNow(double[] position, double angle, Monster shooter, double speed, double range,
+                           Supplier<Damage> hit, BreathEffects.Flame flame) {
+        projectiles.addNow(new Projectile(position, Math.cos(angle), Math.sin(angle), null, new double[]{range},
+                CollisionRules.Side.MONSTER, speed, new MonsterAttack(shooter, hit, null, flame), flame.getPlay(), null));
+    }
+
+    // How high above its ground point a projectile's particles ride: an arrow's bow, a breath's mouth, else 0.
+    private static double liftOf(Projectile p) {
+        if (p.arrow() != null) {
+            return p.arrow().lift;
+        }
+        return p.monster() != null && p.monster().flame() != null ? p.monster().flame().getLift() : 0;
     }
 
     private record Flash(double x, double y, double radius, double angle, double halfAngle, int[] left) {
@@ -759,8 +779,8 @@ public class SkillEffects {
     public void addMonsterShotNow(double x, double y, double angle, Monster shooter, double speed, double range,
                                   Supplier<Damage> hit, MonsterShotLook look) {
         projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), null,
-                new double[]{range}, CollisionRules.Side.MONSTER, speed, new MonsterAttack(shooter, hit, look), null,
-                null));
+                new double[]{range}, CollisionRules.Side.MONSTER, speed, new MonsterAttack(shooter, hit, look, null),
+                null, null));
     }
 
     // Burning Arrow's arrow, released at once (the player's skill, before update moves the projectiles): it flies
@@ -1050,6 +1070,7 @@ public class SkillEffects {
         updatePlays(armamentPlaysFading);
         updatePlays(hallowPlaysFading);
         updatePlays(arrowFading);
+        breaths.update();
         // An impact emits for its own length (BurningArrowArt.getImpactUpdates), then lives out its particles.
         for (int i = 0; i < arrowImpacts.size(); i++) {
             ParticlePlayer.Play impact = arrowImpacts.get(i);
@@ -1068,8 +1089,9 @@ public class SkillEffects {
             double fromY = p.position()[1];
             boolean stopped = moveUntilStopped(p, map);
             if (p.flight() != null) {
-                // The flight's emitters and trails follow the head (an arrow's at the bow's height).
-                p.flight().moveTo(p.position()[0], p.position()[1] - (p.arrow() == null ? 0 : p.arrow().lift));
+                // The flight's emitters and trails follow the head (an arrow's at the bow's height, a breath's flame at
+                // the mouth's).
+                p.flight().moveTo(p.position()[0], p.position()[1] - liftOf(p));
                 p.flight().update();
             }
             if (stopped) {
@@ -1122,8 +1144,16 @@ public class SkillEffects {
             } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && !player.isDead()
                     && Math.hypot(player.getFeetX() - p.position()[0], player.getFeetY() - p.position()[1])
                     <= PROJECTILE_HIT) {
+                if (p.monster() != null && p.monster().flame() != null) {
+                    // A breath's flame: the first of its volley to reach him hits (a spell: no accuracy roll); every
+                    // flame flies on through him.
+                    if (p.monster().flame().getVolley().takeHit()) {
+                        hitPlayerWith(p.monster(), player, false);
+                    }
+                    continue;
+                }
                 if (p.monster() != null) {
-                    hitPlayerWith(p.monster(), player);
+                    hitPlayerWith(p.monster(), player, true);
                 } else {
                     hitPlayer.accept(p.stats().rollHit(random));
                 }
@@ -1149,10 +1179,11 @@ public class SkillEffects {
 
     // A monster's shot reaching the player is an attack of that monster, as its melee blow is:
     // it may miss (its accuracy against the player's evasion), and a miss does nothing and shows
-    // no number. A hit is the shot's own roll, through the player's armour and stun.
-    private void hitPlayerWith(MonsterAttack attack, Player player) {
+    // no number. A hit is the shot's own roll, through the player's armour and stun. A spell (a breath's flame:
+    // rollsAccuracy false) always lands, and is recorded as a breath hit.
+    private void hitPlayerWith(MonsterAttack attack, Player player, boolean rollsAccuracy) {
         Monster shooter = attack.shooter();
-        if (!shooter.rollsToHit(player)) {
+        if (rollsAccuracy && !shooter.rollsToHit(player)) {
             lastMonsterShot = new MonsterShot(shooter, false, null, 0);
             return;
         }
@@ -1161,6 +1192,9 @@ public class SkillEffects {
         player.takeHit(hit, shooter.getRandom());
         double lost = before - player.getLife();
         lastMonsterShot = new MonsterShot(shooter, true, hit, lost);
+        if (attack.flame() != null) {
+            breaths.recordHit(attack.flame().getVolley(), hit, lost, rollsAccuracy);
+        }
         // A hit a guard took part of gets its two numbers from ZoneScene (showGuardedHits).
         if (lost > 0 && player.getLastHitAbsorbed() <= 0) {
             addNumber(player.getFeetX(), player.getFeetY() - player.getHeadHeight() - 30,
@@ -1251,6 +1285,14 @@ public class SkillEffects {
         }
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
+            if (p.monster() != null && p.monster().flame() != null) {
+                // A breath's flame: the fire spray's particles riding on it (nothing without the art).
+                if (p.flight() != null) {
+                    p.flight().draw(canvas, true);
+                    p.flight().draw(canvas, false);
+                }
+                continue;
+            }
             if (p.monster() != null) {
                 p.monster().look().draw(canvas, x, (int) p.position()[1]);
                 continue;
@@ -1262,6 +1304,8 @@ public class SkillEffects {
             int y = (int) p.position()[1] - FLIGHT_HEIGHT;
             drawFireball(canvas, p, x, y);
         }
+        // The ended breath flames' particles living out their lives.
+        breaths.draw(canvas);
         // The ended Fireballs' last flame bits and trail, then the impacts' flash, smoke and sparks in the air
         // (their ring and shock wave are on the ground: drawGround).
         for (ParticlePlayer.Play play : fireballFading) {
@@ -1464,7 +1508,7 @@ public class SkillEffects {
     public int countFireballParticles() {
         int count = 0;
         for (Projectile p : projectiles.items()) {
-            count += p.flight() == null ? 0 : p.flight().countParticles();
+            count += p.flight() == null || p.monster() != null ? 0 : p.flight().countParticles();
         }
         for (ParticlePlayer.Play play : fireballFading) {
             count += play.countParticles();
@@ -1478,7 +1522,7 @@ public class SkillEffects {
     public int countFireballTrailPoints() {
         int count = 0;
         for (Projectile p : projectiles.items()) {
-            count += p.flight() == null ? 0 : p.flight().countTrailPoints();
+            count += p.flight() == null || p.monster() != null ? 0 : p.flight().countTrailPoints();
         }
         for (ParticlePlayer.Play play : fireballFading) {
             count += play.countTrailPoints();
@@ -1650,6 +1694,11 @@ public class SkillEffects {
     private void end(Projectile p) {
         lastEnd = p.position().clone();
         projectiles.remove(p);
+        if (p.monster() != null && p.monster().flame() != null) {
+            // A breath's flame just stops; its particles live out their lives (BreathEffects).
+            breaths.ended(p.monster().flame());
+            return;
+        }
         if (p.arrow() != null) {
             // An arrow: its flame bits and trail live out their lives; where it struck (a monster, a barrel, a wall,
             // not the end of its range) the impact's sparks and burst play, at its height.
@@ -1714,6 +1763,10 @@ public class SkillEffects {
 
     public FlamewoodEffects getFlamewood() {
         return flamewood;
+    }
+
+    public BreathEffects getBreaths() {
+        return breaths;
     }
 
     public StrikeHitEffects getStrikeHits() {

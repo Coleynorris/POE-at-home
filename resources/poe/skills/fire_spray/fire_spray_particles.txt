@@ -1,0 +1,1103 @@
+# Particle effects of one skill, read from the game files by the rules of
+# C:/Projects/poe-extract/scripts/export_particles.py. Format: tools/agent-loop/GAME_DATA.md, "Particle effect
+# files". Times in seconds; curve times 0..1 over the life; sizes and speeds in the game's world units.
+# `raw <name> <value>` = a field the exporter does not read.
+skill fire_spray
+writer C:/Projects/poe-extract/scripts/export_particles.py
+from metadata/effects/spells/totems/spells/firespray.ao
+note T:projectiles r53 TotemFireSpray (planner's choice, reference F7)
+visited ao metadata/effects/spells/totems/spells/firespray.ao
+visited pet metadata/particles/totems/spells/firespray/mid.pet
+visited mat art/particles/blink_strike/white_sparks.mat
+visited mat art/particles/distortion/poison_shimmer.mat
+visited mat art/particles/ground_effects/fire/smoke6frey.mat
+visited mat art/particles/ground_effects/fire/smoketest.mat
+visited mat art/particles/surge/fire/frenzytrail_suckin.mat
+visited mat art/particles/surge/fire/spark2.mat
+visited mat art/particles/surge/fire/spark3.mat
+visited mat art/particles/traps/immolation_trap/fireball_flame.mat
+visited mat art/particles/traps/immolation_trap/fireball_flame2.mat
+visited mat art/particles/traps/immolation_trap/light_glare_mid.mat
+visited mat art/particles/traps/immolation_trap/light_gradient.mat
+count emitters 11
+count trails 0
+count raw 0
+count mesh 0
+count distortion 1
+count unknown_curve 0
+count epk_unread 0
+count textures_named 11
+count textures_found 11
+
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 0
+material art/particles/surge/fire/spark2.mat
+texture spark2.png
+texture_game Art/particles/surge/fire/spark2.dds
+graph BasicColour
+graph DisableLighting
+graph IndirectLightMult
+graph RGBMult_Albedo_HDR
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 2.98967
+stretch 0.166667 2.98967
+stretch 0.333333 2.98967
+stretch 0.5 2.98967
+stretch 0.666667 2.98967
+stretch 0.833333 2.98967
+stretch 1 2.98967
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.3
+infinite 0
+rate 0 50.4348
+rate 0.166667 50.4348
+rate 0.333333 50.4348
+rate 0.5 50.4348
+rate 0.666667 50.4348
+rate 0.833333 50.4348
+rate 1 50.4348
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 317.954
+speed 0.166667 317.954
+speed 0.333333 317.954
+speed 0.5 317.954
+speed 0.666667 317.954
+speed 0.833333 317.954
+speed 1 317.954
+speed_variance 25.6522
+speed_up 0 24.165
+speed_up 0.166667 24.165
+speed_up 0.333333 24.165
+speed_up 0.5 24.165
+speed_up 0.666667 24.165
+speed_up 0.833333 24.165
+speed_up 1 24.165
+speed_up_variance 18.4114
+size 0 1.30435
+size 0.166667 2.6087
+size 0.333333 2.6087
+size 0.5 2.6087
+size 0.666667 1.73913
+size 0.833333 1.73913
+size 1 0
+size_variance 0
+rotation_speed 0 7.91304
+rotation_speed 0.166667 3.04348
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.38
+colour 0 0.192157 0.580392 0.807843
+colour 0.166667 0.913725 0.443137 0.0117647
+colour 0.333333 1 0.501961 0.25098
+colour 0.5 1 0.501961 0
+colour 0.666667 1 0 0
+colour 0.833333 0.501961 0.25098 0.25098
+colour 1 0.501961 0.25098 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 1
+material art/particles/surge/fire/spark3.mat
+texture spark3.png
+texture_game Art/particles/surge/fire/spark3.dds
+graph BasicColour
+graph DisableLighting
+graph IndirectLightMult
+graph Channel_LookUpColor
+graph HDR
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 2.98967
+stretch 0.166667 2.98967
+stretch 0.333333 2.98967
+stretch 0.5 2.98967
+stretch 0.666667 2.98967
+stretch 0.833333 2.98967
+stretch 1 2.98967
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.2
+infinite 0
+rate 0 50.4348
+rate 0.166667 50.4348
+rate 0.333333 50.4348
+rate 0.5 50.4348
+rate 0.666667 50.4348
+rate 0.833333 50.4348
+rate 1 50.4348
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 534
+speed 0.166667 577.647
+speed 0.333333 455.806
+speed 0.5 571.192
+speed 0.666667 455.806
+speed 0.833333 534
+speed 1 534
+speed_variance 25.6522
+speed_up 0 144.179
+speed_up 0.166667 144.179
+speed_up 0.333333 144.179
+speed_up 0.5 144.179
+speed_up 0.666667 144.179
+speed_up 0.833333 144.179
+speed_up 1 144.179
+speed_up_variance 19.7238
+size 0 5.21739
+size 0.166667 6.52174
+size 0.333333 6.52174
+size 0.5 5.21739
+size 0.666667 3.91304
+size 0.833333 1.73913
+size 1 0
+size_variance 0
+rotation_speed 0 7.91304
+rotation_speed 0.166667 3.04348
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.38
+colour 0 0.192157 0.580392 0.807843
+colour 0.166667 0.913725 0.443137 0.0117647
+colour 0.333333 1 0.501961 0.25098
+colour 0.5 1 0.501961 0
+colour 0.666667 1 0 0
+colour 0.833333 0.501961 0.25098 0.25098
+colour 1 0.501961 0.25098 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 2
+material Art/particles/traps/immolation_trap/fireball_flame.mat
+texture fireball_flame.png
+texture_game Art/particles/traps/immolation_trap/fireball_flame.dds
+graph BasicColour
+graph DisableLighting
+graph Muddle
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.2
+infinite 0
+rate 0 62.6087
+rate 0.166667 62.6087
+rate 0.333333 62.6087
+rate 0.5 62.6087
+rate 0.666667 62.6087
+rate 0.833333 62.6087
+rate 1 62.6087
+opacity 0 1
+opacity 0.166667 0.704348
+opacity 0.333333 0.478261
+opacity 0.5 0.304348
+opacity 0.666667 0.173913
+opacity 0.833333 0.0695652
+opacity 1 0
+speed 0 287.068
+speed 0.166667 287.068
+speed 0.333333 300.563
+speed 0.5 276.634
+speed 0.666667 294.894
+speed 0.833333 284.46
+speed 1 287.068
+speed_variance 25.6522
+speed_up 0 0.43478
+speed_up 0.166667 0.43478
+speed_up 0.333333 0.43478
+speed_up 0.5 0.43478
+speed_up 0.666667 0.43478
+speed_up 0.833333 0.43478
+speed_up 1 0.43478
+speed_up_variance 0
+size 0 62.5571
+size 0.166667 100.673
+size 0.333333 82.7794
+size 0.5 67.1682
+size 0.666667 48.6524
+size 0.833333 21.2203
+size 1 0
+size_variance 19.8384
+rotation_speed 0 0.26087
+rotation_speed 0.166667 0.434782
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.38
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 3
+material Art/particles/traps/immolation_trap/fireball_flame2.mat
+texture fireball_flame2.png
+texture_game Art/particles/traps/immolation_trap/fireball_flame2.dds
+graph BasicColour
+graph DisableLighting
+graph Muddle
+graph AlphaTestNoScaling
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.25
+infinite 0
+rate 0 36.5217
+rate 0.166667 36.5217
+rate 0.333333 36.5217
+rate 0.5 36.5217
+rate 0.666667 36.5217
+rate 0.833333 36.5217
+rate 1 36.5217
+opacity 0 1
+opacity 0.166667 0.73913
+opacity 0.333333 0.6
+opacity 0.5 0.408696
+opacity 0.666667 0.278261
+opacity 0.833333 0.130435
+opacity 1 0
+speed 0 134.174
+speed 0.166667 134.174
+speed 0.333333 149.918
+speed 0.5 123.74
+speed 0.666667 142
+speed 0.833333 131.566
+speed 1 134.174
+speed_variance 25.6522
+speed_up 0 0.43478
+speed_up 0.166667 0.43478
+speed_up 0.333333 0.43478
+speed_up 0.5 0.43478
+speed_up 0.666667 0.43478
+speed_up 0.833333 0.43478
+speed_up 1 0.43478
+speed_up_variance 0
+size 0 97.8881
+size 0.166667 120.164
+size 0.333333 115.894
+size 0.5 102.358
+size 0.666667 72.9565
+size 0.833333 38.6241
+size 1 0
+size_variance 28.6078
+rotation_speed 0 0.26087
+rotation_speed 0.166667 0.434782
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.38
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 4
+material Art/particles/traps/immolation_trap/light_glare_mid.mat
+texture light_glare_mid.png
+texture_game Art/particles/traps/immolation_trap/light_glare_mid.dds
+graph BasicColour
+graph DisableLighting
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 1.01773
+stretch 0.166667 1.01773
+stretch 0.333333 1.01773
+stretch 0.5 1.01773
+stretch 0.666667 1.01773
+stretch 0.833333 1.01773
+stretch 1 1.01773
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 1
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 0.251327
+lifetime 0.11
+infinite 0
+rate 0 24.3478
+rate 0.166667 24.3478
+rate 0.333333 24.3478
+rate 0.5 24.3478
+rate 0.666667 24.3478
+rate 0.833333 24.3478
+rate 1 24.3478
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 0.73913
+opacity 0.833333 0.286957
+opacity 1 0
+speed 0 3.32471
+speed 0.166667 3.32471
+speed 0.333333 3.32471
+speed 0.5 3.32471
+speed 0.666667 3.32471
+speed 0.833333 3.32471
+speed 1 3.32471
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 134.271
+size 0.166667 101.587
+size 0.333333 72.6158
+size 0.5 52.2311
+size 0.666667 28.7724
+size 0.833333 11.509
+size 1 0
+size_variance 3.47826
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.38
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 5
+material Art/particles/distortion/poison_shimmer.mat
+texture poison_shimmer.png
+texture_game Art/particles/distortion/poison_shimmer.dds
+graph BasicColour
+graph Shimmer
+unread distortion emitter: bends the picture behind it
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.25
+infinite 0
+rate 0 40
+rate 0.166667 40
+rate 0.333333 40
+rate 0.5 40
+rate 0.666667 40
+rate 0.833333 40
+rate 1 40
+opacity 0 0
+opacity 0.166667 0.116459
+opacity 0.333333 0.0809203
+opacity 0.5 0.046138
+opacity 0.666667 0.0227238
+opacity 0.833333 0.00852141
+opacity 1 0
+speed 0 134.174
+speed 0.166667 134.174
+speed 0.333333 149.918
+speed 0.5 123.74
+speed 0.666667 142
+speed 0.833333 131.566
+speed 1 134.174
+speed_variance 25.6522
+speed_up 0 0.43478
+speed_up 0.166667 0.43478
+speed_up 0.333333 0.43478
+speed_up 0.5 0.43478
+speed_up 0.666667 0.43478
+speed_up 0.833333 0.43478
+speed_up 1 0.43478
+speed_up_variance 0
+size 0 71.7655
+size 0.166667 94.0414
+size 0.333333 89.7714
+size 0.5 76.2354
+size 0.666667 46.8339
+size 0.833333 12.5015
+size 1 0
+size_variance 28.6078
+rotation_speed 0 0.26087
+rotation_speed 0.166667 0.434782
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.38
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 6
+material art/particles/surge/fire/frenzytrail_suckin.mat
+texture frenzytrail_suckin.png
+texture_game Art/particles/surge/fire/frenzytrail_suckin.dds
+graph MuddleTex_ByLifetime
+graph BasicColour
+graph Channel_HueShift
+graph DisableLighting
+graph HDR
+graph DarkenTex
+graph Alpha_SmoothStep
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.28
+infinite 0
+rate 0 48.6956
+rate 0.166667 48.6956
+rate 0.333333 48.6956
+rate 0.5 48.6956
+rate 0.666667 48.6956
+rate 0.833333 48.6956
+rate 1 48.6956
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 0.721739
+opacity 0.5 0.417391
+opacity 0.666667 0.156522
+opacity 0.833333 0.026087
+opacity 1 0.0173913
+speed 0 227.244
+speed 0.166667 200.712
+speed 0.333333 167.667
+speed 0.5 139.841
+speed 0.666667 158.102
+speed 0.833333 147.667
+speed 1 150.276
+speed_variance 25.6522
+speed_up 0 30.2198
+speed_up 0.166667 30.2198
+speed_up 0.333333 30.2198
+speed_up 0.5 30.2198
+speed_up 0.666667 30.2198
+speed_up 0.833333 30.2198
+speed_up 1 30.2198
+speed_up_variance 91.8261
+size 0 59.576
+size 0.166667 52.359
+size 0.333333 48.446
+size 0.5 44.533
+size 0.666667 42.9356
+size 0.833333 41.5894
+size 1 40.2432
+size_variance 11.1799
+rotation_speed 0 7.91304
+rotation_speed 0.166667 3.04348
+rotation_speed 0.333333 -0.260869
+rotation_speed 0.5 -0.086956
+rotation_speed 0.666667 -0.086956
+rotation_speed 0.833333 0.086956
+rotation_speed 1 0.434782
+rotation_speed_variance 0.956522
+emitter_duration 0.4
+colour 0 0.192157 0.580392 0.807843
+colour 0.166667 0.913725 0.443137 0.0117647
+colour 0.333333 1 0.501961 0.25098
+colour 0.5 1 0.501961 0
+colour 0.666667 1 0 0
+colour 0.833333 0.501961 0.25098 0.25098
+colour 1 0.501961 0.25098 0.25098
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 7
+material art/particles/blink_strike/white_sparks.mat
+texture white_sparks.png
+texture_game Art/particles/blink_strike/white_sparks.dds
+graph BasicColour
+graph DisableLighting
+graph HDR
+graph DarkenTex
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 1
+stretch 0 2.31407
+stretch 0.166667 2.31407
+stretch 0.333333 1.95806
+stretch 0.5 1.42404
+stretch 0.666667 0.979028
+stretch 0.833333 0.534015
+stretch 1 0
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.07
+infinite 0
+rate 0 243.847
+rate 0.166667 243.847
+rate 0.333333 243.847
+rate 0.5 243.847
+rate 0.666667 243.847
+rate 0.833333 243.847
+rate 1 243.847
+opacity 0 1
+opacity 0.166667 1
+opacity 0.333333 1
+opacity 0.5 1
+opacity 0.666667 1
+opacity 0.833333 1
+opacity 1 1
+speed 0 1242.94
+speed 0.166667 1242.94
+speed 0.333333 1242.94
+speed 0.5 1242.94
+speed 0.666667 1242.94
+speed 0.833333 1242.94
+speed 1 1242.94
+speed_variance 292.27
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 0
+size 0.166667 3.04349
+size 0.333333 7.39135
+size 0.5 8.69565
+size 0.666667 6.52175
+size 0.833333 2.17392
+size 1 0
+size_variance 2.9454
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.42
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 8
+material Art/particles/traps/immolation_trap/light_gradient.mat
+texture light_gradient.png
+texture_game Art/particles/traps/immolation_trap/light_gradient.dds
+graph BasicColour
+graph DisableLighting
+type PointEmitter
+frames 1 1
+blend AdditiveBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face XYLock
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 1
+lifetime 0.28
+infinite 0
+rate 0 13.913
+rate 0.166667 13.913
+rate 0.333333 13.913
+rate 0.5 13.913
+rate 0.666667 13.913
+rate 0.833333 13.913
+rate 1 13.913
+opacity 0 0
+opacity 0.166667 0.288573
+opacity 0.333333 0.255018
+opacity 0.5 0.154353
+opacity 0.666667 0.087243
+opacity 0.833333 0.040266
+opacity 1 0
+speed 0 0.43478
+speed 0.166667 0.43478
+speed 0.333333 0.43478
+speed 0.5 0.43478
+speed 0.666667 0.43478
+speed 0.833333 0.43478
+speed 1 0.43478
+speed_variance 0
+speed_up 0 0
+speed_up 0.166667 0
+speed_up 0.333333 0
+speed_up 0.5 0
+speed_up 0.666667 0
+speed_up 0.833333 0
+speed_up 1 0
+speed_up_variance 0
+size 0 352.724
+size 0.166667 317.839
+size 0.333333 282.954
+size 0.5 248.07
+size 0.666667 217.061
+size 0.833333 182.176
+size 1 162.796
+size_variance 0
+rotation_speed 0 0
+rotation_speed 0.166667 0
+rotation_speed 0.333333 0
+rotation_speed 0.5 0
+rotation_speed 0.666667 0
+rotation_speed 0.833333 0
+rotation_speed 1 0
+rotation_speed_variance 0
+emitter_duration 0.42
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 1 1 1
+colour 1 1 1 1
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 9
+material Art/particles/ground_effects/fire/smoke6frey.mat
+texture smoke6frey.png
+texture_game Art/particles/ground_effects/fire/smoke6frey.dds
+graph BasicColour
+type PointEmitter
+frames 1 1
+blend DownScaledAlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.6
+infinite 0
+rate 0 26.087
+rate 0.166667 26.087
+rate 0.333333 26.087
+rate 0.5 26.087
+rate 0.666667 26.087
+rate 0.833333 26.087
+rate 1 26.087
+opacity 0 0.650588
+opacity 0.166667 0.50185
+opacity 0.333333 0.367724
+opacity 0.5 0.254578
+opacity 0.666667 0.164061
+opacity 0.833333 0.0735448
+opacity 1 0
+speed 0 24.7826
+speed 0.166667 24.7826
+speed 0.333333 24.7826
+speed 0.5 24.7826
+speed 0.666667 24.7826
+speed 0.833333 24.7826
+speed 1 24.7826
+speed_variance 7.3913
+speed_up 0 29.1675
+speed_up 0.166667 29.1675
+speed_up 0.333333 29.1675
+speed_up 0.5 29.1675
+speed_up 0.666667 29.1675
+speed_up 0.833333 29.1675
+speed_up 1 29.1675
+speed_up_variance 26.7559
+size 0 97.289
+size 0.166667 104.296
+size 0.333333 109.902
+size 0.5 114.107
+size 0.666667 118.311
+size 0.833333 121.98
+size 1 121.98
+size_variance 11.1799
+rotation_speed 0 0.434782
+rotation_speed 0.166667 0.434782
+rotation_speed 0.333333 0.434782
+rotation_speed 0.5 0.434782
+rotation_speed 0.666667 0.434782
+rotation_speed 0.833333 0.434782
+rotation_speed 1 0.434782
+rotation_speed_variance 0
+emitter_duration 0.42
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 0.996078 0.996078 0.996078
+colour 1 0.972549 0.937255 0.937255
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end
+emitter
+source metadata/particles/totems/spells/firespray/mid.pet
+index 10
+material Art/particles/ground_effects/fire/smoketest.mat
+texture smoketest.png
+texture_game Art/particles/ground_effects/fire/smoketest.dds
+graph BasicColour
+graph Muddle
+type PointEmitter
+frames 1 1
+blend DownScaledAlphaBlend
+rotation_lock 0
+stretch 0 1
+stretch 0.166667 1
+stretch 0.333333 1
+stretch 0.5 1
+stretch 0.666667 1
+stretch 0.833333 1
+stretch 1 1
+stretch_variance 0
+face FaceCamera
+offset 0 0
+locked_to_parent 0
+rotation_direction 0
+anim_speed 1
+anim_play_once 0
+lifetime_variance 0
+flip_x 0
+flip_y 0
+spread 0 3.14159
+lifetime 0.45
+infinite 0
+rate 0 33.0435
+rate 0.166667 33.0435
+rate 0.333333 33.0435
+rate 0.5 33.0435
+rate 0.666667 33.0435
+rate 0.833333 33.0435
+rate 1 33.0435
+opacity 0 1
+opacity 0.166667 0.817391
+opacity 0.333333 0.626087
+opacity 0.5 0.46087
+opacity 0.666667 0.304348
+opacity 0.833333 0.165217
+opacity 1 0
+speed 0 35.2174
+speed 0.166667 35.2174
+speed 0.333333 35.2174
+speed 0.5 35.2174
+speed 0.666667 35.2174
+speed 0.833333 35.2174
+speed 1 35.2174
+speed_variance 7.3913
+speed_up 0 49.9711
+speed_up 0.166667 49.9711
+speed_up 0.333333 49.9711
+speed_up 0.5 49.9711
+speed_up 0.666667 49.9711
+speed_up 0.833333 49.9711
+speed_up 1 49.9711
+speed_up_variance 38.4617
+size 0 136.819
+size 0.166667 136.819
+size 0.333333 132.154
+size 0.5 125.935
+size 0.666667 115.052
+size 0.833333 105.723
+size 1 93.2854
+size_variance 27.9856
+rotation_speed 0 0.434782
+rotation_speed 0.166667 0.434782
+rotation_speed 0.333333 0.434782
+rotation_speed 0.5 0.434782
+rotation_speed 0.666667 0.434782
+rotation_speed 0.833333 0.434782
+rotation_speed 1 0.434782
+rotation_speed_variance 0
+emitter_duration 0.4
+colour 0 1 1 1
+colour 0.166667 1 1 1
+colour 0.333333 1 1 1
+colour 0.5 1 1 1
+colour 0.666667 1 1 1
+colour 0.833333 0.996078 0.996078 0.996078
+colour 1 0.972549 0.937255 0.937255
+alpha 0 1
+alpha 0.166667 1
+alpha 0.333333 1
+alpha 0.5 1
+alpha 0.666667 1
+alpha 0.833333 1
+alpha 1 1
+start 0 firespray_shoot mid metadata/effects/spells/totems/spells/firespray.ao
+bone mid root mid
+end

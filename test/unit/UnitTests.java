@@ -508,6 +508,49 @@ public final class UnitTests {
         cannibalFireEater();
         cannibalRocks();
         cannibalFireThrowers();
+        cannibalFireEaterBreath();
+    }
+
+    // ---- The Cannibal Fire-eater's fire breath (spec 153) ----
+    // Reference F6: E(L) = (3.885209 + 0.360246 (L - 1)) x 1.4 x 1.037^(L - 1) (T:gameconstants r11, r12;
+    // T:grantedeffectstatsets r2391), minimum / maximum = round(0.3 / 0.6 x E) (T:grantedeffectstatsetsperlevel r22186,
+    // whose BaseResolvedValues at level 3 are [2, 4]); x DamageMultiplier 1.20 (T:monstervarieties r2992). The breath's
+    // numbers: 520 x (1 - 0.75) px, T:projectiles r53 ProjectileSpeed 750, CastTime 330 ms, skill_repeat_count 2,
+    // number_of_additional_projectiles 3, Cooldown 2000 ms.
+    private static void cannibalFireEaterBreath() {
+        near("breath distance", 130.0, Exile.actors.Cannibal.BREATH_DISTANCE);
+        near("flame range", 156.0, Exile.actors.Cannibal.FLAME_RANGE);
+        near("flame speed", 9.375, Exile.actors.Cannibal.FLAME_SPEED);
+        equal("updates per cast", 20, Exile.actors.Cannibal.CAST_UPDATES);
+        equal("volleys", 3, Exile.actors.Cannibal.VOLLEYS);
+        equal("flames per volley", 4, Exile.actors.Cannibal.FLAMES_PER_VOLLEY);
+        double[] offsets = {-10, -10.0 / 3, 10.0 / 3, 10};
+        for (int i = 0; i < offsets.length; i++) {
+            near("flame " + i + " offset", offsets[i], Exile.actors.Cannibal.flameOffsetDegrees(i));
+        }
+        equal("release update", 2, Exile.actors.Cannibal.RELEASE_UPDATE);
+        equal("breath cooldown", 120, Exile.actors.Cannibal.BREATH_COOLDOWN);
+        check("E(2) " + Exile.actors.Cannibal.breathEffectiveness(2) + " is 6.1636",
+                Math.abs(6.1636 - Exile.actors.Cannibal.breathEffectiveness(2)) < 0.001);
+        near("breath minimum level 2", 2, Exile.actors.Cannibal.breathMinimum(2));
+        near("breath maximum level 2", 4, Exile.actors.Cannibal.breathMaximum(2));
+        near("breath minimum level 3 (BaseResolvedValues)", 2, Exile.actors.Cannibal.breathMinimum(3));
+        near("breath maximum level 3 (BaseResolvedValues)", 4, Exile.actors.Cannibal.breathMaximum(3));
+        Exile.actors.Cannibal.Variety eater = Exile.actors.Cannibal.Variety.FIRE_EATER;
+        check("Fire-eater breathes", eater.breathes());
+        equal("Fire-eater breath sheet", "poe/cannibal/cannibal_fireeater_breath", eater.breathSheet());
+        for (Exile.actors.Cannibal.Variety other : Exile.actors.Cannibal.Variety.values()) {
+            if (other != eater) {
+                check(other + " does not breathe", !other.breathes() && other.breathSheet() == null);
+            }
+        }
+        Exile.actors.Cannibal cannibal = new Exile.actors.Cannibal(0, 0, 153, 2, eater);
+        for (int i = 0; i < 100; i++) {
+            Damage hit = cannibal.rollBreathHit();
+            check("breath hit all fire " + hit, hit.physical() == 0 && hit.cold() == 0 && hit.lightning() == 0
+                    && hit.chaos() == 0);
+            check("breath hit " + hit.fire() + " within 2.4-4.8", hit.fire() >= 2.4 - 1e-9 && hit.fire() <= 4.8 + 1e-9);
+        }
     }
 
     // ---- The Cannibals' thrown rock (spec 146) ----
@@ -529,7 +572,8 @@ public final class UnitTests {
         equal("male throw sheet", "poe/cannibal/cannibal_male_throw", male.throwSheet());
         equal("female throw sheet", "poe/cannibal/cannibal_female_throw", female.throwSheet());
         check("Fire-eater does not throw", !eater.throwsRocks() && eater.throwSheet() == null);
-        int[] sheetCounts = {6, 6, 5, 5, 5};
+        // The Fire-eater's sixth is his breath (spec 153).
+        int[] sheetCounts = {6, 6, 6, 5, 5};
         Exile.actors.Cannibal.Variety[] varieties = Exile.actors.Cannibal.Variety.values();
         for (int v = 0; v < varieties.length; v++) {
             String[] sheets = varieties[v].allSheets();

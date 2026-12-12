@@ -664,3 +664,21 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The HUD reads 'Monster level: 1' while the fire-throwers are level 2 (allowed).
 - [ ] differs from the game (claude-look): The Cannibals are about the size of the Marauder here; no real picture shows a torch-carrier, so their look was judged only against the spec and the earlier sprite specs.
 - [ ] differs from the game (claude-look): The 8 fire-throwers overlap in a pile (allowed).
+
+## 153-cannibal-fire-eater-breath (2026-12-12)
+- [ ] fix (claude-code): Spec 145's fireeater_fight 8-Fire-eater crowd averaged about 19 ms per frame in attempt 1 because all 8 breathe at once. If packs of Fire-eaters must hold 60 fps, draw the fire-spray particles more cheaply (fewer or cached emitters) or cap simultaneous breaths.
+- [ ] fix (claude-code): BreathEffects keeps the newest 16 releases and hits, and the hitsMade/volleysReleased counters, only for the scenarios. They are bounded, but they could move to a scenario-side listener if the STRUCTURE.md rule against scenario state in game classes is applied strictly.
+- [ ] fix (claude-code): The unit test checks rollBreathHit only for a normal Fire-eater. Add a magic/rare case to cover the rarity factor.
+- [ ] differs from the game (claude-code): The breath distance, 20 degree fan, 95 px mouth height, one hit per volley and the projectile link to TotemFireSpray are the project's unverified decisions (reference F6, F7, F12).
+- [ ] differs from the game (claude-code): The flames fly level at 95 px from the first update (no rise from the mouth bone). The Fire-eater's torch flame is still not drawn.
+- [ ] differs from the game (claude-code): The breath is not applied to totems and does not ignite the player.
+- [ ] fix (claude-data): Spec 145's fireeater_fight 8-Fire-eater crowd averages about 19 ms per frame (over 16.7) because all 8 breathe at once; consider cheaper particle rendering for crowds of breathers.
+- [ ] fix (claude-data): Reference F12's mouth height of 95 px was read by eye from the sheet and is unverified; check it against the real game's breath footage when a frame of the Coast's Fire-eater is found.
+- [ ] differs from the game (claude-data): The volley hits at most once (project decision; the real flames pierce and each could hit).
+- [ ] differs from the game (claude-data): Breath distance 130 px, the 20 degree fan, the 95 px mouth height, the link to the TotemFireSpray projectile and the F6 damage formula are project decisions, unverified; DamageMultiplier is applied to the spell.
+- [ ] differs from the game (claude-data): The flame's own skill_repeat_count is not applied a second time; no ignite, no torch flame; the flames fly level at 95 px with no rise from the mouth bone.
+- [ ] differs from the game (claude-data): The breath has no fallback look when the fire-spray art fails to load.
+- [ ] fix (claude-look): In fireeater_breath.png the four flames merge into one dense dark-smoke blob. Real footage (V1) shows separate bright streaks. This could be improved later, for example with a wider fan or less dominant smoke, if the planner agrees that the particle numbers may be changed.
+- [ ] differs from the game (claude-look): Flames merge into one dense cloud with heavy dark smoke at close range. Real streaks read as separate lines of yellow sparks (allowed: fewer and smaller flames than V1/V2).
+- [ ] differs from the game (claude-look): Flames fly 95 world px up (114 screen px), above the head, not out of the mouth bone (allowed).
+- [ ] differs from the game (claude-look): HUD reads 'Monster level: 1' (allowed).
