@@ -365,6 +365,11 @@ public class Monster extends Creature implements Damageable {
                 ground, paths, crowd);
     }
 
+    // True once its rest since the last attack is over (it may start another).
+    protected boolean isRested() {
+        return attackRest.isReady();
+    }
+
     // Starts an attack if its rest since the last one is over; false if still resting.
     protected boolean startAttack() {
         if (!attackRest.isReady()) {

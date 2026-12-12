@@ -568,3 +568,19 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The torch is unlit and has no flame or glow; no fire breath or fire spray (out of scope).
 - [ ] differs from the game (claude-look): The Fire-eater's body looks darker/greyer than the cannibals in the wiki picture; lighting is the project's own.
 - [ ] differs from the game (claude-look): The 'Monster level: 1' HUD text and missing 'Resists Chaos' plate line are allowed by the spec.
+
+## 146-cannibal-rock-throw (2026-12-11)
+- [ ] fix (claude-code): Cannibal.fight throws every time the rest is over while the player is out of reach and within 364 px, so a held-off crowd member throws repeatedly (14 rocks in 300 updates); this matches the spec's allowed differences, but PoE would likely weigh it with a cooldown if it looks too frequent in play.
+- [ ] differs from the game (claude-code): The rock is a placeholder stone ball (no rock model, no impact effect), it leaves 22 px in front of the feet.
+- [ ] differs from the game (claude-code): The 364 px throw distance, the 13/1040 projectile scale and the Scavenger projectile link are project choices (unverified).
+- [ ] differs from the game (claude-code): The throw uses the swing's attack time (1995 ms), not ScavengerThrow's CastTime 1500 ms.
+- [ ] fix (claude-data): Replace the hard-coded 1000, 0.50, 1040 and 520 in Cannibal's constants by reads of the projectiles/grantedeffectstatsets rows if the project ever loads them at run time.
+- [ ] differs from the game (claude-data): Throw distance base (520 px notice range) and the projectile-speed scale 13/1040 are project choices, unverified.
+- [ ] differs from the game (claude-data): The throw uses the swing's attack time (1995 ms), not ScavengerThrow's CastTime 1500 ms.
+- [ ] differs from the game (claude-data): The rock is a placeholder stone, no scavenger_rock model or impact effect; ScavengerThrow's link to the Scavenger projectile row is by name only.
+- [ ] fix (claude-look): Check that the rock reads as a grey-brown stone: in cannibal_rock.png the ball looks tan with a cream highlight, close to the Sand Spitter's spit, although MonsterShotLook.STONE is (95,86,76)/(150,138,122) in code. If it is the scene lighting, darken STONE a little so a player can tell a rock from a spit.
+- [ ] fix (claude-look): A later slice should replace the placeholder ball with the real scavenger_rock model and its rock_travel / rock_explode effect once a reference picture exists.
+- [ ] differs from the game (claude-look): No real PoE 1 picture of a Cannibal throwing or of the scavenger rock was found (the reference says none exists), so the throw and the rock were not compared with the real game. The fidelity is judged from the existing Cannibal art and the numbers.
+- [ ] differs from the game (claude-look): The rock is a placeholder ball with a shadow, not the real scavenger_rock model and its impact effect (allowed).
+- [ ] differs from the game (claude-look): The stone's colour reads tan, near the spit's, rather than grey-brown.
+- [ ] differs from the game (claude-look): In the 8-Cannibal crowd the figures overlap on one spot (allowed).

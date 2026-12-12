@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 // What skills leave in the world: projectiles that fly until they hit an enemy or a wall
 // (Fireball), balls of magma that arc to the ground and burst there (Molten Strike), waves
@@ -105,12 +106,12 @@ public class SkillEffects {
     private double[] lastFireballDraw;
     private int explosionsStarted;
 
-    // speed: world pixels per update. shooter: the monster whose attack it is (its hit and hit
-    // chance are rolled when it reaches the player), or null for a skill's projectile (stats).
+    // speed: world pixels per update. monster: the monster's attack it is (its hit and hit chance are rolled when it
+    // reaches the player), or null for a skill's projectile (stats).
     // flight: the Fireball's (or the arrow's) particles following it (null for a monster's shot, or without the
     // art). arrow: Burning Arrow's own state, null for any other projectile.
     private record Projectile(double[] position, double dx, double dy, SkillStats stats, double[] left,
-                              CollisionRules.Side side, double speed, Monster shooter, ParticlePlayer.Play flight,
+                              CollisionRules.Side side, double speed, MonsterAttack monster, ParticlePlayer.Play flight,
                               Arrow arrow) {
     }
 
@@ -161,14 +162,10 @@ public class SkillEffects {
     // numbers, so its ailment rolls (a linked Chance to Poison) are made (ZoneScene.hitMonster). Null: the plain hit.
     private SkillHit spellHit;
 
-    // A monster's spit (the Sand Spitter's): a small ball of sand at about mouth height, with
-    // its shadow on the ground under it so it reads as in the air (placeholder look).
-    private static final int SAND_FLIGHT_HEIGHT = 30;
-    private static final int SAND_SIZE = 20;
-    private static final int SAND_CORE_SIZE = 12;
-    private static final Color SAND_OUTER = new Color(140, 105, 60);
-    private static final Color SAND_INNER = new Color(205, 170, 115);
-    private static final Color SAND_SHADOW = new Color(0, 0, 0, 70);
+    // A monster's attack flying as a projectile: whose it is, the hit it deals when it lands (the Sand Spitter's spit:
+    // its rollHit; the Cannibal's rock: its rollThrowHit), and its look (MonsterShotLook).
+    private record MonsterAttack(Monster shooter, Supplier<Damage> hit, MonsterShotLook look) {
+    }
 
     // What became of a monster's shot that reached the player: hit (with its rolled damage,
     // before the player's defences, and the life it took) or missed (evaded).
@@ -753,10 +750,17 @@ public class SkillEffects {
     // A monster's attack fired as a projectile (side MONSTER: it hits only the player, and is
     // stopped by terrain like any other). speed in world pixels per update, range in pixels.
     // Its hit is the shooter's (Monster.rollHit), rolled against the player's evasion when it
-    // gets there.
+    // gets there; it looks like a ball of sand (the Sand Spitter's spit).
     public void addProjectileNow(double x, double y, double angle, Monster shooter, double speed, double range) {
+        addMonsterShotNow(x, y, angle, shooter, speed, range, shooter::rollHit, MonsterShotLook.SAND);
+    }
+
+    // The same with the shot's own hit (rolled when it lands, after its hit roll) and look: the Cannibal's rock.
+    public void addMonsterShotNow(double x, double y, double angle, Monster shooter, double speed, double range,
+                                  Supplier<Damage> hit, MonsterShotLook look) {
         projectiles.addNow(new Projectile(new double[]{x, y}, Math.cos(angle), Math.sin(angle), null,
-                new double[]{range}, CollisionRules.Side.MONSTER, speed, shooter, null, null));
+                new double[]{range}, CollisionRules.Side.MONSTER, speed, new MonsterAttack(shooter, hit, look), null,
+                null));
     }
 
     // Burning Arrow's arrow, released at once (the player's skill, before update moves the projectiles): it flies
@@ -1109,17 +1113,17 @@ public class SkillEffects {
                 }
                 hitContainer.accept(barrel, p.stats().rollHit(random));
                 end(p);
-            } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && p.shooter() != null
+            } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && p.monster() != null
                     && totemOnPath(p) != null) {
                 // The player's totem stands on the player's side: a monster's shot reaching it hits it
                 // (always: totems_cannot_evade) and is used up there.
-                hitTotemWith(p.shooter(), totemOnPath(p));
+                hitTotemWith(p.monster(), totemOnPath(p));
                 end(p);
             } else if (CollisionRules.hits(p.side(), CollisionRules.Side.PLAYER) && !player.isDead()
                     && Math.hypot(player.getFeetX() - p.position()[0], player.getFeetY() - p.position()[1])
                     <= PROJECTILE_HIT) {
-                if (p.shooter() != null) {
-                    hitPlayerWith(p.shooter(), player);
+                if (p.monster() != null) {
+                    hitPlayerWith(p.monster(), player);
                 } else {
                     hitPlayer.accept(p.stats().rollHit(random));
                 }
@@ -1145,13 +1149,14 @@ public class SkillEffects {
 
     // A monster's shot reaching the player is an attack of that monster, as its melee blow is:
     // it may miss (its accuracy against the player's evasion), and a miss does nothing and shows
-    // no number. A hit is the monster's own roll, through the player's armour and stun.
-    private void hitPlayerWith(Monster shooter, Player player) {
+    // no number. A hit is the shot's own roll, through the player's armour and stun.
+    private void hitPlayerWith(MonsterAttack attack, Player player) {
+        Monster shooter = attack.shooter();
         if (!shooter.rollsToHit(player)) {
             lastMonsterShot = new MonsterShot(shooter, false, null, 0);
             return;
         }
-        Damage hit = shooter.rollHit();
+        Damage hit = attack.hit().get();
         double before = player.getLife();
         player.takeHit(hit, shooter.getRandom());
         double lost = before - player.getLife();
@@ -1178,8 +1183,9 @@ public class SkillEffects {
         return null;
     }
 
-    private void hitTotemWith(Monster shooter, Totem totem) {
-        Damage hit = shooter.rollHit();
+    private void hitTotemWith(MonsterAttack attack, Totem totem) {
+        Monster shooter = attack.shooter();
+        Damage hit = attack.hit().get();
         double before = totem.getLife();
         totem.countBlow(true);
         totem.takeHit(hit, shooter.getRandom());
@@ -1245,12 +1251,8 @@ public class SkillEffects {
         }
         for (Projectile p : projectiles.items()) {
             int x = (int) p.position()[0];
-            if (p.shooter() != null) {
-                int groundY = (int) p.position()[1];
-                canvas.drawArc(x - SAND_SIZE / 2, groundY - SAND_SIZE / 4, SAND_SIZE, SAND_SIZE / 2, 0, 360, SAND_SHADOW);
-                int y = groundY - SAND_FLIGHT_HEIGHT;
-                canvas.drawCircle(x - SAND_SIZE / 2, y - SAND_SIZE / 2, SAND_SIZE, SAND_OUTER);
-                canvas.drawCircle(x - SAND_CORE_SIZE / 2 - 2, y - SAND_CORE_SIZE / 2 - 2, SAND_CORE_SIZE, SAND_INNER);
+            if (p.monster() != null) {
+                p.monster().look().draw(canvas, x, (int) p.position()[1]);
                 continue;
             }
             if (p.arrow() != null) {
@@ -1670,7 +1672,7 @@ public class SkillEffects {
             p.flight().stop();
             fireballFading.add(p.flight());
         }
-        if (p.shooter() == null) {
+        if (p.monster() == null) {
             if (fireballArt.hasExplosion()) {
                 lastFireballImpact = fireballArt.startImpact(lastEnd[0], lastEnd[1], Math.atan2(p.dy(), p.dx()));
                 lastFireballImpact.update();

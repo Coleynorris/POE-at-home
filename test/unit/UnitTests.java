@@ -505,6 +505,46 @@ public final class UnitTests {
             }
         }
         cannibalFireEater();
+        cannibalRocks();
+    }
+
+    // ---- The Cannibals' thrown rock (spec 146) ----
+    // T:grantedeffectstatsets r810 ScavengerThrow: physical_damage_+% -40, spell_maximum_action_distance_+% -30 (of the
+    // 520 px notice range, the project's choice), base_projectile_speed_+% +50 on T:projectiles r13 Scavenger's
+    // ProjectileSpeed 1000 at 13 px per update for the Fireball's 1040; the rigs' throw clips: contact at 433 / 466 of
+    // 1166 ms. Every sheet of each variety (the five state sheets and the male's and female's throw) is in the
+    // resources as a picture and its settings.
+    private static void cannibalRocks() {
+        near("throw distance", 364.0, Exile.actors.Cannibal.THROW_DISTANCE);
+        near("rock speed", 18.75, Exile.actors.Cannibal.ROCK_SPEED);
+        near("rock range", 436.8, Exile.actors.Cannibal.ROCK_RANGE);
+        near("rock damage factor", 0.60, Exile.actors.Cannibal.ROCK_DAMAGE_FACTOR);
+        Exile.actors.Cannibal.Variety male = Exile.actors.Cannibal.Variety.MALE;
+        Exile.actors.Cannibal.Variety female = Exile.actors.Cannibal.Variety.FEMALE;
+        Exile.actors.Cannibal.Variety eater = Exile.actors.Cannibal.Variety.FIRE_EATER;
+        near("male throw moment", 433.0 / 1166, male.throwMoment());
+        near("female throw moment", 466.0 / 1166, female.throwMoment());
+        equal("male throw sheet", "poe/cannibal/cannibal_male_throw", male.throwSheet());
+        equal("female throw sheet", "poe/cannibal/cannibal_female_throw", female.throwSheet());
+        check("Fire-eater does not throw", !eater.throwsRocks() && eater.throwSheet() == null);
+        int[] sheetCounts = {6, 6, 5};
+        Exile.actors.Cannibal.Variety[] varieties = Exile.actors.Cannibal.Variety.values();
+        for (int v = 0; v < varieties.length; v++) {
+            String[] sheets = varieties[v].allSheets();
+            equal(varieties[v] + " sheet count", sheetCounts[v], sheets.length);
+            for (String sheet : sheets) {
+                check(sheet + ".properties found", Exile.GameFiles.exists(sheet + ".properties"));
+                check(sheet + ".png found", Exile.GameFiles.exists(sheet + ".png"));
+            }
+        }
+        for (Exile.actors.Cannibal.Variety sex : new Exile.actors.Cannibal.Variety[]{male, female}) {
+            Exile.actors.Cannibal cannibal = new Exile.actors.Cannibal(0, 0, 146, 2, sex);
+            for (int i = 0; i < 200; i++) {
+                double hit = cannibal.rollThrowHit().physical();
+                check(sex + " rock hit " + hit, hit >= 2.6 && hit <= 4.1);
+                check(sex + " rock hit kept to a tenth " + hit, Math.abs(hit * 10 - Math.round(hit * 10)) < 1e-9);
+            }
+        }
     }
 
     // ---- The Cannibal Fire-eater of The Coast (spec 145) ----

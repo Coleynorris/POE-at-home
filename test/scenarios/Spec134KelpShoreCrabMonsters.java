@@ -128,17 +128,23 @@ public final class Spec134KelpShoreCrabMonsters {
 
     // AC3: 200 hits (physical part) of one normal level 2 monster.
     static void logRolls(String label, Monster roller) {
+        logRolls("AC3: 200 rolled hits", label, roller, roller::rollHit);
+    }
+
+    // 200 rolls (physical part) of one hit of a monster (its melee hit, or another of its attacks: spec 146's rock),
+    // under a heading of the notes.
+    static void logRolls(String heading, String label, Monster roller, java.util.function.Supplier<Damage> roll) {
         double smallest = Double.MAX_VALUE;
         double largest = 0;
         double total = 0;
         for (int i = 0; i < 200; i++) {
-            double hit = roller.rollHit().physical();
+            double hit = roll.get().physical();
             smallest = Math.min(smallest, hit);
             largest = Math.max(largest, hit);
             total += hit;
         }
-        FrameCapture.note(String.format(Locale.ROOT, "AC3: 200 rolled hits of a normal level 2 %s (kind \"%s\"): "
-                        + "smallest %.1f, largest %.1f, mean %.3f", label, roller.getKind().name(),
+        FrameCapture.note(String.format(Locale.ROOT, "%s of a normal level 2 %s (kind \"%s\"): "
+                        + "smallest %.1f, largest %.1f, mean %.3f", heading, label, roller.getKind().name(),
                 smallest, largest, total / 200));
     }
 
@@ -475,40 +481,44 @@ public final class Spec134KelpShoreCrabMonsters {
             return Math.hypot(fighter.getFeetX() - player.getFeetX(), fighter.getFeetY() - player.getFeetY());
         }
 
-        // Open ground for the player and STRIP px to his right (a band 60 px high), away from the NPCs: the nearest
-        // such spot around his start.
         private void findStrip() {
-            double x0 = player.getFeetX();
-            double y0 = player.getFeetY();
-            for (int ring = 0; ring <= 3000; ring += 40) {
-                for (int step = 0; step < Math.max(1, ring / 10); step++) {
-                    double angle = 2 * Math.PI * step / Math.max(1, ring / 10);
-                    double x = x0 + Math.cos(angle) * ring;
-                    double y = y0 + Math.sin(angle) * ring;
-                    if (stripIsOpen(x, y)) {
-                        stripX = x;
-                        stripY = y;
-                        return;
-                    }
+            double[] at = Spec134KelpShoreCrabMonsters.findStrip(zone, player, STRIP, plural);
+            stripX = at[0];
+            stripY = at[1];
+        }
+    }
+
+    // Open ground for the player and `strip` px to his right (a band 60 px high), away from the NPCs: the nearest
+    // such spot around his start, as {x, y}. Spec 146 calls it too.
+    static double[] findStrip(ZoneScene zone, Player player, double strip, String plural) {
+        double x0 = player.getFeetX();
+        double y0 = player.getFeetY();
+        for (int ring = 0; ring <= 3000; ring += 40) {
+            for (int step = 0; step < Math.max(1, ring / 10); step++) {
+                double angle = 2 * Math.PI * step / Math.max(1, ring / 10);
+                double x = x0 + Math.cos(angle) * ring;
+                double y = y0 + Math.sin(angle) * ring;
+                if (stripIsOpen(zone, x, y, strip)) {
+                    return new double[]{x, y};
                 }
             }
-            throw new IllegalStateException("No open strip for the " + plural);
         }
+        throw new IllegalStateException("No open strip for the " + plural);
+    }
 
-        private boolean stripIsOpen(double x, double y) {
-            for (Npc npc : zone.getNpcs()) {
-                if (Math.hypot(npc.getFeetX() - (x + STRIP / 2), npc.getFeetY() - y) < STRIP / 2 + 300) {
+    private static boolean stripIsOpen(ZoneScene zone, double x, double y, double strip) {
+        for (Npc npc : zone.getNpcs()) {
+            if (Math.hypot(npc.getFeetX() - (x + strip / 2), npc.getFeetY() - y) < strip / 2 + 300) {
+                return false;
+            }
+        }
+        for (double dx = -40; dx <= strip; dx += 20) {
+            for (double dy = -60; dy <= 60; dy += 30) {
+                if (!zone.isOpenGround(x + dx, y + dy)) {
                     return false;
                 }
             }
-            for (double dx = -40; dx <= STRIP; dx += 20) {
-                for (double dy = -60; dy <= 60; dy += 30) {
-                    if (!zone.isOpenGround(x + dx, y + dy)) {
-                        return false;
-                    }
-                }
-            }
-            return true;
         }
+        return true;
     }
 }
