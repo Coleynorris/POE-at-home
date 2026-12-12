@@ -57,6 +57,7 @@ public final class UnitTests {
         run("CoastCrabs", UnitTests::coastCrabs);
         run("SavageCrab", UnitTests::savageCrab);
         run("GravelEater", UnitTests::gravelEater);
+        run("Cannibals", UnitTests::cannibals);
         run("StrandPacks", UnitTests::strandPacks);
         run("CoastPackKinds", UnitTests::coastPackKinds);
         if (!FAILURES.isEmpty()) {
@@ -442,6 +443,66 @@ public final class UnitTests {
                 Exile.actors.MonsterStats.of(Exile.actors.Monster.KIND, 2, Rarity.NORMAL).kind().variety());
         near("Drowned of the Coast unchanged", 180,
                 Exile.actors.MonsterStats.of("Drowned of the Coast", 2, Rarity.NORMAL).kind().damagePercent());
+    }
+
+    // ---- Cannibals: the male and female Cannibals of The Coast (spec 144) ----
+    // T:monstervarieties r2964 / r2924 (life, damage, experience 100 %, 1995 ms, movement 38, reach 12 / 6), types
+    // r1174 / r1175 (spread 20, accuracy 100, armour 0, evasion 15), on T:defaultmonsterstats level 2 (damage 5.56,
+    // life 26, experience 20, evasion 86, accuracy 15, armour 23); the rigs' attack1 clips: contact at 766 / 699 of
+    // 1333 ms.
+    private static void cannibals() {
+        Exile.actors.Cannibal.Sex[] sexes = Exile.actors.Cannibal.Sex.values();
+        String[] keys = {"Cannibal (male)", "Cannibal (female)"};
+        double[] reaches = {104.4, 52.2};
+        double[] moments = {766.0 / 1333, 699.0 / 1333};
+        String[] art = {"poe/cannibal/cannibal_male_", "poe/cannibal/cannibal_female_"};
+        String[][] tags = {
+                {"bludgeoning_weapon", "fast_movement", "has_one_hand_mace", "has_one_handed_melee", "human", "humanoid",
+                        "light_armour", "medium_height", "melee", "not_int", "not_str", "physical_affinity", "ranged",
+                        "red_blood"},
+                {"fast_movement", "has_dagger", "has_one_handed_melee", "human", "humanoid", "light_armour",
+                        "medium_height", "melee", "not_int", "not_str", "physical_affinity", "ranged", "red_blood",
+                        "slashing_weapon"}};
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        double[] lives = {26, 64, 127};
+        double[] experience = {20, 70, 170};
+        int[] updates = {120, 100, 90};
+        for (int s = 0; s < sexes.length; s++) {
+            String key = keys[s];
+            equal(key + " kind", key, sexes[s].kind());
+            equal(key + " tags", new java.util.TreeSet<>(java.util.List.of(tags[s])).toString(),
+                    new java.util.TreeSet<>(Exile.actors.MonsterModifiers.tagsOf(key)).toString());
+            for (int i = 0; i < rarities.length; i++) {
+                Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(key, 2, rarities[i]);
+                String r = key + " " + rarities[i].name();
+                near(r + " life", lives[i], stats.maximumLife());
+                near(r + " experience", experience[i], stats.experience());
+                equal(r + " attack updates", updates[i], stats.attackTimeUpdates());
+                near(r + " accuracy", 15, stats.accuracy());
+                near(r + " armour", 0, stats.armour());
+                near(r + " evasion", 12.9, stats.evasion());
+            }
+            Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(key, 2, Rarity.NORMAL);
+            near(key + " base hit", 5.56, normal.baseHit());
+            near(key + " smallest hit", 5.56 * 0.8, normal.minHit());
+            near(key + " largest hit", 5.56 * 1.2, normal.maxHit());
+            equal(key + " shown name", "Cannibal", normal.kind().shownName());
+            Exile.actors.Cannibal cannibal = new Exile.actors.Cannibal(0, 0, 144, 2, sexes[s]);
+            equal(key + " getName", "Cannibal", cannibal.getName());
+            equal(key + " kind key", key, cannibal.getKind().name());
+            equal(key + " walk sheet", art[s] + "walk", sexes[s].sheet(Exile.actors.Creature.State.WALK));
+            equal(key + " attack sheet", art[s] + "attack", sexes[s].sheet(Exile.actors.Creature.State.ATTACK));
+            near(key + " speed", 7.0 * 38 / 37, cannibal.getSpeed());
+            near(key + " attackReach", reaches[s], cannibal.getAttackReach());
+            near(key + " hitReach", reaches[s] + 25, cannibal.getHitReach());
+            near(key + " hitMoment", moments[s], cannibal.getHitMoment());
+            near(key + " evasion", 12.9, cannibal.getEvasion());
+            near(key + " armour", 0, cannibal.getArmour());
+            for (int i = 0; i < 200; i++) {
+                double hit = cannibal.rollHit().physical();
+                check(key + " rolled hit " + hit, hit >= 4.3 && hit <= 6.8);
+            }
+        }
     }
 
     // ---- HalfLight: added light laid at half resolution (Canvas.beginHalfLight, spec 127 AC8) ----

@@ -67,6 +67,12 @@ kind	Spider Crab	CrabSpiderCoast	83	75	50	1500	26	11	CrabSpiderCoast	20	100	50	0
 kind	Savage Crab (small)	CrabParasiteSmallCoast_	55	70	50	1005	25	8	CrabParasiteSmallCoast	20	100	0	50	Savage Crab
 kind	Savage Crab (medium)	CrabParasiteMediumCoast	83	158	75	1005	34	11	CrabParasiteMediumCoast	20	100	0	50	Savage Crab
 kind	Savage Crab (large)	CrabParasiteLargeCoast	120	216	120	1005	47	15	CrabParasiteLargeCoast	20	100	50	0	Savage Crab
+#   Cannibal, male and female, both called "Cannibal" by the game (the keys are ours): MonsterVarieties
+#            rows 2964 (Metadata/Monsters/Cannibal/CannibalMale) and 2924 (Metadata/Monsters/Cannibal/
+#            CannibalFemale); their types CannibalMale and CannibalFemale: MonsterTypes rows 1174 and 1175.
+#            Their MinimumAttackDistance (4) is not a field here. The Cannibals of The Coast (Cannibal).
+kind	Cannibal (male)	CannibalMale	100	100	100	1995	38	12	CannibalMale	20	100	0	15	Cannibal
+kind	Cannibal (female)	CannibalFemale	100	100	100	1995	38	6	CannibalFemale	20	100	0	15	Cannibal
 #
 # unique <life +% final> <experience +%> <damage +% final>
 #   Mods MonsterUnique2 (row 4121) monster_life_+%_final_from_rarity,

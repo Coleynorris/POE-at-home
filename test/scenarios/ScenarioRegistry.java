@@ -150,6 +150,7 @@ public final class ScenarioRegistry {
         Spec136CoastCrabPacks.register(this);
         Spec137GravelEaterSprites.register(this);
         Spec139GravelEaterMonster.register(this);
+        Spec144CannibalMonsters.register(this);
         Spec140GravelEaterPacks.register(this);
         Spec141CannibalSprites.register(this);
         Spec142FemaleCannibalSprites.register(this);

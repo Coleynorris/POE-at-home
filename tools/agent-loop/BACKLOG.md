@@ -537,3 +537,19 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): No normal or specular maps, so skin and cloth are flatter and darker than in the game (allowed).
 - [ ] differs from the game (claude-look): The breath sheet is a pose with no fire (allowed).
 - [ ] differs from the game (claude-look): In run_torch the torch is carried high above the head; this follows the game clip but reads taller than the body.
+
+## 144-cannibal-monsters (2026-12-11)
+- [ ] fix (claude-code): cannibal_stats and the unit test check the same numbers the data produce; a future slice should add a check that Cannibal sheets exist as resource files (spec 141/142 properties) so a renamed sheet fails a unit test, not only a capture.
+- [ ] differs from the game (claude-code): No walk stance slow-down (-58 % / -52 %), no ScavengerThrow, no taunt, no MeleeAtAnimationSpeed (all out of scope).
+- [ ] differs from the game (claude-code): Cannibals are not spawned in normal play yet (no packs); they exist only as a class and in scenarios.
+- [ ] differs from the game (claude-code): The attack1 clip's contact moment is hardcoded in the Sex enum (766/699 of 1333 ms) rather than read from a data file.
+- [ ] differs from the game (claude-data): No walk stance slow-down (StanceScavengerWalkMale -58 %, Female -52 %), so Cannibals always move at full speed 7.19 px per update.
+- [ ] differs from the game (claude-data): No ScavengerThrow ranged attack, no taunt, and MeleeAtAnimationSpeed is not modelled; they are only melee.
+- [ ] differs from the game (claude-data): Cannibals appear on The Twilight Strand at The Coast's level 2, and no packs spawn them yet.
+- [ ] differs from the game (claude-data): Walking speed scale (x38/37) and 8.7 px per unit are the project's unverified rules.
+- [ ] fix (claude-look): When the Cannibal Fire-eater / hover plate slice comes, add the 'Resists Chaos' line under the plate name (the real game shows it, reference V3).
+- [ ] differs from the game (claude-look): The real plate shows a 'Resists Chaos' subtitle; the build's plate has the name only (explicitly out of scope).
+- [ ] differs from the game (claude-look): The build's plate is larger than the real one and has no red outline on the hovered monster.
+- [ ] differs from the game (claude-look): The real game's lighting, shadows and the torch glow are missing (later slices).
+- [ ] differs from the game (claude-look): The Cannibals walk at full speed, legs may slide (allowed).
+- [ ] differs from the game (claude-look): The crowd stands in one tight band, so bodies overlap (allowed).

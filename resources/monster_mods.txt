@@ -33,6 +33,10 @@ monster	Savage Crab (small)	beast,crustacean_beast,extra_extra_small_height,hard
 monster	Savage Crab (medium)	beast,crustacean_beast,extra_extra_small_height,hard_armour,is_unarmed,large_model,medium_movement,melee,not_int,not_str,physical_affinity,puncturing_weapon,red_blood
 #   MonsterVarieties Metadata/Monsters/CrabParasite/CrabParasiteLargeCoast (row 4621), TagsKeys
 monster	Savage Crab (large)	beast,crustacean_beast,extra_small_height,fast_movement,hard_armour,is_unarmed,large_model,melee,not_dex,not_int,physical_affinity,puncturing_weapon,red_blood
+#   MonsterVarieties Metadata/Monsters/Cannibal/CannibalMale (row 2964), TagsKeys
+monster	Cannibal (male)	bludgeoning_weapon,fast_movement,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood
+#   MonsterVarieties Metadata/Monsters/Cannibal/CannibalFemale (row 2924), TagsKeys
+monster	Cannibal (female)	fast_movement,has_dagger,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood,slashing_weapon
 #
 # mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
 #   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).
