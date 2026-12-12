@@ -309,6 +309,7 @@ capture scenario). Phase Z needs the user's captures (OD9) and the `[ART]` items
     and container code still in `ZoneScene`.
   - Done so far (agent loop, 2026-12-10): spec 126-refactor-molten-effects, Move Molten Strike's balls, hits and landings out of SkillEffects into MoltenEffects.
   - Done so far (agent loop, 2026-12-11): spec 138-refactor-movement-effects, Move Leap Slam's and Shield Charge's plays out of SkillEffects into MovementEffects.
+  - Done so far (agent loop, 2026-12-12): spec 149-refactor-skill-cooldowns, Move the skills' cooldowns out of Player into SkillCooldowns.
 
 ### Phase A — Engine upkeep
 
