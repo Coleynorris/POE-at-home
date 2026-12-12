@@ -451,7 +451,8 @@ public final class UnitTests {
     // life 26, experience 20, evasion 86, accuracy 15, armour 23); the rigs' attack1 clips: contact at 766 / 699 of
     // 1333 ms.
     private static void cannibals() {
-        Exile.actors.Cannibal.Sex[] sexes = Exile.actors.Cannibal.Sex.values();
+        Exile.actors.Cannibal.Variety[] sexes = {Exile.actors.Cannibal.Variety.MALE,
+                Exile.actors.Cannibal.Variety.FEMALE};
         String[] keys = {"Cannibal (male)", "Cannibal (female)"};
         double[] reaches = {104.4, 52.2};
         double[] moments = {766.0 / 1333, 699.0 / 1333};
@@ -502,6 +503,57 @@ public final class UnitTests {
                 double hit = cannibal.rollHit().physical();
                 check(key + " rolled hit " + hit, hit >= 4.3 && hit <= 6.8);
             }
+        }
+        cannibalFireEater();
+    }
+
+    // ---- The Cannibal Fire-eater of The Coast (spec 145) ----
+    // T:monstervarieties r2992 (life 144 %, damage 120 %, experience 120 %, 1995 ms, movement 44, reach 12), type
+    // r1183 (spread 20, accuracy 100, armour 0, evasion 15), on T:defaultmonsterstats level 2; the male rig's
+    // attack_torch_01: contact at 766 of 1333 ms.
+    private static void cannibalFireEater() {
+        String key = "Cannibal Fire-eater";
+        Exile.actors.Cannibal.Variety variety = Exile.actors.Cannibal.Variety.FIRE_EATER;
+        equal("Fire-eater kind", key, variety.kind());
+        equal("Fire-eater tags", "[bludgeoning_weapon, caster, fast_movement, fire_affinity, has_one_hand_mace, "
+                        + "has_one_handed_melee, human, humanoid, light_armour, medium_height, melee, not_int, not_str, "
+                        + "physical_affinity, red_blood]",
+                new java.util.TreeSet<>(Exile.actors.MonsterModifiers.tagsOf(key)).toString());
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        double[] lives = {37, 93, 183};
+        double[] experience = {24, 84, 204};
+        int[] updates = {120, 100, 90};
+        for (int i = 0; i < rarities.length; i++) {
+            Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(key, 2, rarities[i]);
+            String r = key + " " + rarities[i].name();
+            near(r + " life", lives[i], stats.maximumLife());
+            near(r + " experience", experience[i], stats.experience());
+            equal(r + " attack updates", updates[i], stats.attackTimeUpdates());
+            near(r + " accuracy", 15, stats.accuracy());
+            near(r + " armour", 0, stats.armour());
+            near(r + " evasion", 12.9, stats.evasion());
+        }
+        Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(key, 2, Rarity.NORMAL);
+        near("Fire-eater base hit", 5.56 * 1.2, normal.baseHit());
+        near("Fire-eater smallest hit", 5.56 * 1.2 * 0.8, normal.minHit());
+        near("Fire-eater largest hit", 5.56 * 1.2 * 1.2, normal.maxHit());
+        equal("Fire-eater shown name", key, normal.kind().shownName());
+        Exile.actors.Cannibal eater = new Exile.actors.Cannibal(0, 0, 145, 2, variety);
+        equal("Fire-eater getName", key, eater.getName());
+        equal("Fire-eater kind key", key, eater.getKind().name());
+        equal("Fire-eater walk sheet", "poe/cannibal/cannibal_fireeater_walk",
+                variety.sheet(Exile.actors.Creature.State.WALK));
+        equal("Fire-eater attack sheet", "poe/cannibal/cannibal_fireeater_attack",
+                variety.sheet(Exile.actors.Creature.State.ATTACK));
+        near("Fire-eater speed", 7.0 * 44 / 37, eater.getSpeed());
+        near("Fire-eater attackReach", 104.4, eater.getAttackReach());
+        near("Fire-eater hitReach", 129.4, eater.getHitReach());
+        near("Fire-eater hitMoment", 766.0 / 1333, eater.getHitMoment());
+        near("Fire-eater evasion", 12.9, eater.getEvasion());
+        near("Fire-eater armour", 0, eater.getArmour());
+        for (int i = 0; i < 200; i++) {
+            double hit = eater.rollHit().physical();
+            check("Fire-eater rolled hit " + hit, hit >= 5.2 && hit <= 8.1);
         }
     }
 

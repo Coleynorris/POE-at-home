@@ -18,7 +18,7 @@ import static scenarios.Spec134KelpShoreCrabMonsters.logTags;
 // The measuring is spec 134's (its logging helpers and its MonsterFight).
 public final class Spec144CannibalMonsters {
     private static final int COAST_LEVEL = 2;
-    private static final Cannibal.Sex[] SEXES = {Cannibal.Sex.MALE, Cannibal.Sex.FEMALE};
+    private static final Cannibal.Variety[] SEXES = {Cannibal.Variety.MALE, Cannibal.Variety.FEMALE};
     private static final String[] KEYS = {"Cannibal (male)", "Cannibal (female)"};
 
     private Spec144CannibalMonsters() {
@@ -42,20 +42,21 @@ public final class Spec144CannibalMonsters {
                 logTags(KEYS);
                 logLevelTwo(KEYS);
                 logHits(KEYS);
-                for (Cannibal.Sex sex : SEXES) {
+                for (Cannibal.Variety sex : SEXES) {
                     logRolls(sex.kind(), new Cannibal(0, 0, 1440 + sex.ordinal(), COAST_LEVEL, sex));
                 }
-                logObjects();
+                logObjects(SEXES, 1442);
                 FrameCapture.request("cannibal_stats");
             } else if (updatesInZone == 32) {
                 game.stop();
             }
         }
 
-        // AC4: one Cannibal of each sex built at level 2.
-        private void logObjects() {
-            for (Cannibal.Sex sex : SEXES) {
-                Cannibal made = new Cannibal(0, 0, 1442 + sex.ordinal(), COAST_LEVEL, sex);
+        // AC4: one Cannibal of each variety built at level 2 (seed: the first one's seed, plus the variety's
+        // ordinal). Spec 145 calls it too.
+        static void logObjects(Cannibal.Variety[] varieties, long seed) {
+            for (Cannibal.Variety sex : varieties) {
+                Cannibal made = new Cannibal(0, 0, seed + sex.ordinal(), COAST_LEVEL, sex);
                 FrameCapture.note(String.format(Locale.ROOT, "AC4: %s: getName() \"%s\", kind key \"%s\", walk sheet %s, "
                                 + "attack sheet %s, speed %.3f px per update, attackReach %.1f, hitReach %.1f, hitMoment "
                                 + "%.3f, evasion %.1f, armour %.1f, accuracy %.1f, maximum life %.0f, experience %.0f, "

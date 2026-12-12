@@ -264,7 +264,7 @@ public final class TableSnapshotExport {
             // The kinds with a "monster" line of tags in monster_mods.txt.
             if (List.of("Drowned", "Sand Spitter", "Gravel Eater", "Kelp Crab", "Shore Crab", "Coconut Crab", "Spider Crab",
                     "Savage Crab (small)", "Savage Crab (medium)", "Savage Crab (large)", "Cannibal (male)",
-                    "Cannibal (female)").contains(name)) {
+                    "Cannibal (female)", "Cannibal Fire-eater").contains(name)) {
                 add("monster_kind", name, "TagsKeys", new ArrayList<>(new TreeSet<>(refIds(row.get("TagsKeys")))),
                         "monstervarieties", number);
             }

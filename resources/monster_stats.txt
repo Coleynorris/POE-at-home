@@ -73,6 +73,10 @@ kind	Savage Crab (large)	CrabParasiteLargeCoast	120	216	120	1005	47	15	CrabParas
 #            Their MinimumAttackDistance (4) is not a field here. The Cannibals of The Coast (Cannibal).
 kind	Cannibal (male)	CannibalMale	100	100	100	1995	38	12	CannibalMale	20	100	0	15	Cannibal
 kind	Cannibal (female)	CannibalFemale	100	100	100	1995	38	6	CannibalFemale	20	100	0	15	Cannibal
+#   Cannibal Fire-eater: MonsterVarieties row 2992 (Metadata/Monsters/Cannibal/CannibalMaleChampion); its type
+#            CannibalChampion: MonsterTypes row 1183. His MinimumAttackDistance (4) is not a field here.
+#            The Cannibals of The Coast (Cannibal).
+kind	Cannibal Fire-eater	CannibalMaleChampion	144	120	120	1995	44	12	CannibalChampion	20	100	0	15	Cannibal Fire-eater
 #
 # unique <life +% final> <experience +%> <damage +% final>
 #   Mods MonsterUnique2 (row 4121) monster_life_+%_final_from_rarity,

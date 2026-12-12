@@ -553,3 +553,18 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The real game's lighting, shadows and the torch glow are missing (later slices).
 - [ ] differs from the game (claude-look): The Cannibals walk at full speed, legs may slide (allowed).
 - [ ] differs from the game (claude-look): The crowd stands in one tight band, so bodies overlap (allowed).
+
+## 145-cannibal-fire-eater-monster (2026-12-11)
+- [ ] fix (claude-code): resources/test/table_snapshot.txt: the 14 Fire-eater lines were hand-inserted; regenerate the committed snapshot with the Python export when allowed so ordering matches generator output.
+- [ ] differs from the game (claude-code): No fire breath, fire spray or torch flame (later M06 slices).
+- [ ] differs from the game (claude-code): Speed scale (MovementSpeed/37 of 7 px) and 8.7 px per unit are the project's unverified rules.
+- [ ] differs from the game (claude-code): No 'Resists Chaos' line under the plate name.
+- [ ] differs from the game (claude-data): No fire breath (GTCannibalFlameBreathe), no fire spray (MonsterFlameRedCannibal) and no torch flame: out of scope, later M06 slice.
+- [ ] differs from the game (claude-data): The Fire-eater is shown in The Twilight Strand at level 2; in the real game he appears only in The Coast pack 1_1_2-cannibalfire (weight 4).
+- [ ] differs from the game (claude-data): No 'Resists Chaos' line under the plate name; no real picture of the Fire-eater was found to compare his look.
+- [ ] differs from the game (claude-data): Walk and speed scale (MovementSpeed/37 x 7 px, 8.7 px per unit) are the project's unverified rules.
+- [ ] fix (claude-look): Later slice: add the torch's flame and glow and the fire breath, as the spec already says; the Fire-eater currently carries only an unlit torch/stick.
+- [ ] differs from the game (claude-look): No real picture of the Fire-eater himself was found (the wiki page fetch timed out); the look was compared with the wiki's generic Cannibals picture only.
+- [ ] differs from the game (claude-look): The torch is unlit and has no flame or glow; no fire breath or fire spray (out of scope).
+- [ ] differs from the game (claude-look): The Fire-eater's body looks darker/greyer than the cannibals in the wiki picture; lighting is the project's own.
+- [ ] differs from the game (claude-look): The 'Monster level: 1' HUD text and missing 'Resists Chaos' plate line are allowed by the spec.

@@ -37,6 +37,8 @@ monster	Savage Crab (large)	beast,crustacean_beast,extra_small_height,fast_movem
 monster	Cannibal (male)	bludgeoning_weapon,fast_movement,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood
 #   MonsterVarieties Metadata/Monsters/Cannibal/CannibalFemale (row 2924), TagsKeys
 monster	Cannibal (female)	fast_movement,has_dagger,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood,slashing_weapon
+#   MonsterVarieties Metadata/Monsters/Cannibal/CannibalMaleChampion (row 2992), TagsKeys
+monster	Cannibal Fire-eater	bludgeoning_weapon,caster,fast_movement,fire_affinity,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,red_blood
 #
 # mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
 #   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).
