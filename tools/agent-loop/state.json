@@ -748,5 +748,10 @@
                                                     "status":  "done",
                                                     "note":  "accepted on attempt 3",
                                                     "date":  "2026-12-12T03:29:46"
-                                                }
+                                                },
+    "151-cannibal-firethrower-monsters":  {
+                                              "status":  "done",
+                                              "note":  "accepted on attempt 1",
+                                              "date":  "2026-12-12T04:07:44"
+                                          }
 }
