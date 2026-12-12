@@ -199,7 +199,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
             events = new StringBuilder();
             hits.clear();
             note(f("run %d: effects %s; on cooldown at the start: Steelskin %b, Vigilant Strike %b (false expected)",
-                    run + 1, run == 0 ? "on" : "off", player.isOnCooldown(steel), player.isOnCooldown(vigil)));
+                    run + 1, run == 0 ? "on" : "off", player.getCooldowns().isOnCooldown(steel), player.getCooldowns().isOnCooldown(vigil)));
         }
 
         private void press(GemType type) {
@@ -308,7 +308,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
 
         private String cooldown(Item gem) {
             // Never used yet reads as ready (0), as after a cooldown that has run out.
-            Engine.Cooldown cooldown = player.getCooldown(gem);
+            Engine.Cooldown cooldown = player.getCooldowns().getCooldown(gem);
             return cooldown == null ? "0" : String.valueOf(cooldown.remaining());
         }
 
@@ -327,7 +327,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
                     }
                 }
                 case 1 -> {
-                    if (guardEnd >= 0 && tick >= guardEnd + AFTER_END + 2 && !player.isOnCooldown(vigil)) {
+                    if (guardEnd >= 0 && tick >= guardEnd + AFTER_END + 2 && !player.getCooldowns().isOnCooldown(vigil)) {
                         pointAtMonster(target);
                         press(GemType.VIGILANT_STRIKE);
                         step = 2;
@@ -349,14 +349,14 @@ public final class Spec093SteelskinFortifyBuffEffect {
                 case 3 -> {
                     // Steelskin again once ready, timed a while after a blow so the Drowned's next one (about 2.4 s
                     // apart) lands on the 1.5 s guard: AC6 compares damage absorbed.
-                    if (firstHitAt >= 0 && tick >= firstHitAt + AT_150 + 1 && !player.isOnCooldown(steel)
+                    if (firstHitAt >= 0 && tick >= firstHitAt + AT_150 + 1 && !player.getCooldowns().isOnCooldown(steel)
                             && tick - lastHitAt >= GUARD_HIT_WAIT && player.getState() != Creature.State.ATTACK) {
                         press(GemType.STEELSKIN);
                         step = 4;
                     }
                 }
                 case 4 -> {
-                    if (guard2At >= 0 && tick >= guard2At + AT_150 + 1 && !player.isOnCooldown(vigil)
+                    if (guard2At >= 0 && tick >= guard2At + AT_150 + 1 && !player.getCooldowns().isOnCooldown(vigil)
                             && player.getState() != Creature.State.ATTACK) {
                         pointAtMonster(target);
                         press(GemType.VIGILANT_STRIKE);
@@ -1069,7 +1069,7 @@ public final class Spec093SteelskinFortifyBuffEffect {
         }
 
         private void guard() {
-            Engine.Cooldown cooldown = player.getCooldown(steel);
+            Engine.Cooldown cooldown = player.getCooldowns().getCooldown(steel);
             if (cooldown != null) {
                 cooldown.reset();
             }

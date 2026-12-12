@@ -10,7 +10,6 @@ import Exile.combat.Defences;
 import Exile.items.Equipment;
 import Exile.items.EquipmentSlot;
 import Exile.GameRandom;
-import Exile.combat.GemLevels;
 import Exile.combat.GemType;
 import Exile.items.Inventory;
 import Exile.items.Item;
@@ -21,6 +20,7 @@ import Exile.combat.PlayerCombat;
 import Exile.combat.Requirements;
 import Exile.combat.Skill;
 import Exile.combat.SkillBar;
+import Exile.combat.SkillCooldowns;
 import Exile.combat.SkillStats;
 import Exile.combat.SkillTag;
 import Exile.audio.SoundEffects;
@@ -324,14 +324,6 @@ public class Player extends Creature implements Damageable {
     private int momentumSpeedBonus;
     private Buff momentumBuff;
     private Buff momentumSpeedBuff;
-    // Skills with a cooldown: one timer per skill (its active gem), made at its first use. A
-    // skill whose cooldown does not recover during its buff (Steelskin) holds its timer while
-    // that buff runs. A skill that just became ready flashes on the skill bar for a few updates.
-    public static final String ON_COOLDOWN = "Skill is on cooldown";
-    public static final int READY_FLASH_UPDATES = 6;
-    private final java.util.Map<Item, Cooldown> cooldowns = new java.util.IdentityHashMap<>();
-    private final java.util.Map<Item, Buff> cooldownHeldBy = new java.util.IdentityHashMap<>();
-    private final java.util.Map<Item, Integer> readyFlashes = new java.util.IdentityHashMap<>();
     // Steelskin's guard: its buff (null when none is up), the damage it can still take, and the
     // share of each hit it takes. Each guarded hit is kept for ZoneScene's floating numbers.
     private static final String GUARD_PICTURE = "poe/skills/steelskin.png";
@@ -415,6 +407,8 @@ public class Player extends Creature implements Damageable {
     private final java.util.List<Recovery> recoveries = new java.util.ArrayList<>();
     // Timed effects running, in the order they started (their icons show in that order).
     private final java.util.List<Buff> buffs = new java.util.ArrayList<>();
+    // The cooldowns of the player's skills (one timer per gem, the holds, the ready flashes).
+    private final SkillCooldowns cooldowns = new SkillCooldowns(buffs);
     private final PassiveAllocation passives;
     private int level = 1;
     // Gold (TODO OD10): what vendors are paid with. Not an item: it takes no cell. A new
@@ -962,6 +956,10 @@ public class Player extends Creature implements Damageable {
         return UPDATES_PER_SECOND;
     }
 
+    public SkillCooldowns getCooldowns() {
+        return cooldowns;
+    }
+
     // Each buff loses one update; an ended one takes its stat changes with it.
     private void updateBuffs() {
         for (int i = buffs.size() - 1; i >= 0; i--) {
@@ -1073,7 +1071,7 @@ public class Player extends Creature implements Damageable {
         if (dash != null) {
             return SkillUse.BUSY;
         }
-        if (isOnCooldown(gem)) {
+        if (cooldowns.isOnCooldown(gem)) {
             return SkillUse.ON_COOLDOWN;
         }
         if (skill.getType().isAura()) {
@@ -1089,13 +1087,7 @@ public class Player extends Creature implements Damageable {
             payArcaneSurge(stats);
         }
         GemType type = skill.getType();
-        int level = gem.getGemLevel();
-        int cooldown = Cooldown.seconds(type.getCooldownMillis(level) / 1000.0);
-        if (cooldown > 0) {
-            GemLevels.CooldownRow row = GemLevels.cooldown(type, level);
-            cooldowns.computeIfAbsent(gem, g -> new Cooldown(row.storedUses())).tryUse(cooldown);
-            readyFlashes.remove(gem);
-        }
+        cooldowns.start(gem);
         if (type.getTags().contains(SkillTag.GUARD)) {
             useGuard(gem);
         }
@@ -1251,14 +1243,7 @@ public class Player extends Creature implements Damageable {
             }
             switchAuraOn(gem);
         }
-        int level = gem.getGemLevel();
-        GemType type = gem.getBase().getGem();
-        int cooldown = Cooldown.seconds(type.getCooldownMillis(level) / 1000.0);
-        if (cooldown > 0) {
-            GemLevels.CooldownRow row = GemLevels.cooldown(type, level);
-            cooldowns.computeIfAbsent(gem, g -> new Cooldown(row.storedUses())).tryUse(cooldown);
-            readyFlashes.remove(gem);
-        }
+        cooldowns.start(gem);
         return SkillUse.USED;
     }
 
@@ -1379,81 +1364,17 @@ public class Player extends Creature implements Damageable {
         guardLeft = type.getGuardLimit(gem.getGemLevel());
         guardShare = GemType.STEELSKIN_ABSORBED_PERCENT / 100.0;
         addBuff(guardBuff);
-        cooldownHeldBy.put(gem, guardBuff);
+        cooldowns.hold(gem, guardBuff);
     }
 
-    // Each cooldown runs one update, except one held by its skill's buff still running. One that
-    // finishes starts its skill's ready flash. A guard whose buff ran out is gone.
+    // A guard whose buff ran out is gone; then the skills' cooldowns run one update (after
+    // updateBuffs, so a holding buff that ended this update no longer holds).
     private void updateCooldowns() {
         if (guardBuff != null && !buffs.contains(guardBuff)) {
             guardBuff = null;
             guardLeft = 0;
         }
-        readyFlashes.replaceAll((gem, left) -> left - 1);
-        readyFlashes.values().removeIf(left -> left <= 0);
-        for (java.util.Map.Entry<Item, Cooldown> entry : cooldowns.entrySet()) {
-            Item gem = entry.getKey();
-            Cooldown cooldown = entry.getValue();
-            if (isCooldownHeld(gem) || cooldown.isReady()) {
-                continue;
-            }
-            cooldown.tick();
-            if (cooldown.isReady()) {
-                readyFlashes.put(gem, READY_FLASH_UPDATES);
-            }
-        }
-    }
-
-    private boolean isCooldownHeld(Item gem) {
-        Buff holder = cooldownHeldBy.get(gem);
-        if (holder != null && !buffs.contains(holder)) {
-            cooldownHeldBy.remove(gem);
-            return false;
-        }
-        return holder != null;
-    }
-
-    // True while the skill of this gem can't be used again: its cooldown runs or is held by its buff.
-    public boolean isOnCooldown(Item gem) {
-        Cooldown cooldown = cooldowns.get(gem);
-        return cooldown != null && cooldown.uses() == 0;
-    }
-
-    // The cooldown's timer of this gem's skill, or null before its first use (or without one).
-    public Cooldown getCooldown(Item gem) {
-        return cooldowns.get(gem);
-    }
-
-    // What the skill bar shows of a skill's wait: the share of the icon the dark sweep covers
-    // (1 just after the use, 0 when ready) and the seconds left. While the buff holds the
-    // cooldown, the wait is the buff's time left plus the whole cooldown, over the buff's
-    // length plus the cooldown; once the cooldown runs, its own share (remaining / cooldown).
-    public double cooldownShare(Item gem) {
-        Cooldown cooldown = cooldowns.get(gem);
-        if (cooldown == null || !isOnCooldown(gem)) {
-            return 0;
-        }
-        Buff holder = cooldownHeldBy.get(gem);
-        if (holder != null && buffs.contains(holder)) {
-            int whole = GemType.STEELSKIN_DURATION_MILLIS * UPDATES_PER_SECOND / 1000 + cooldown.remaining();
-            return Math.min(1, (double) (holder.getUpdatesLeft() + cooldown.remaining()) / whole);
-        }
-        return cooldown.fraction();
-    }
-
-    public double cooldownSecondsLeft(Item gem) {
-        Cooldown cooldown = cooldowns.get(gem);
-        if (cooldown == null || !isOnCooldown(gem)) {
-            return 0;
-        }
-        Buff holder = cooldownHeldBy.get(gem);
-        int held = holder != null && buffs.contains(holder) ? holder.getUpdatesLeft() : 0;
-        return (double) (held + cooldown.remaining()) / UPDATES_PER_SECOND;
-    }
-
-    // Updates left of the flash of a skill that just became ready (0: none).
-    public int readyFlashLeft(Item gem) {
-        return readyFlashes.getOrDefault(gem, 0);
+        cooldowns.update();
     }
 
     // A movement skill's run (Shield Charge): while it lasts the player does nothing else (no

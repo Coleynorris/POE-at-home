@@ -21,6 +21,7 @@ import Exile.items.QuestRewards;
 import Exile.combat.Requirements;
 import Exile.combat.Skill;
 import Exile.combat.SkillBar;
+import Exile.combat.SkillCooldowns;
 import Exile.combat.SkillStats;
 import Exile.combat.Stat;
 import Engine.FrameCapture;
@@ -307,7 +308,7 @@ public final class Spec054VigilantStrikeFortify {
                 Player.SkillUse first = use(who, gem);
                 note(String.format(java.util.Locale.ROOT, "AC4 (%s) update 0: use -> %s, used = %b, mana spent %.0f, "
                                 + "cooldown %d updates, Fortify %s", label, first, first == Player.SkillUse.USED,
-                        before - who.getMana(), who.getCooldown(gem).remaining(), who.isFortified() ? "up" : "not up"));
+                        before - who.getMana(), who.getCooldowns().getCooldown(gem).remaining(), who.isFortified() ? "up" : "not up"));
                 int ready = -1;
                 for (int update = 1; update <= 300; update++) {
                     who.update();
@@ -317,10 +318,10 @@ public final class Spec054VigilantStrikeFortify {
                         note(String.format(java.util.Locale.ROOT, "AC4 (%s) update 120: use -> %s, used = %b, mana "
                                         + "%.2f -> %.2f (unchanged = %b), message \"%s\", sweep cover %.3f, seconds shown %s, "
                                         + "Fortify %s", label, second, second == Player.SkillUse.USED, mana, who.getMana(),
-                                mana == who.getMana(), second == Player.SkillUse.ON_COOLDOWN ? Player.ON_COOLDOWN : "-",
-                                who.cooldownShare(gem), f1(who.cooldownSecondsLeft(gem)), who.isFortified() ? "up" : "not up"));
+                                mana == who.getMana(), second == Player.SkillUse.ON_COOLDOWN ? SkillCooldowns.ON_COOLDOWN : "-",
+                                who.getCooldowns().cooldownShare(gem), f1(who.getCooldowns().cooldownSecondsLeft(gem)), who.isFortified() ? "up" : "not up"));
                     }
-                    if (ready < 0 && !who.isOnCooldown(gem)) {
+                    if (ready < 0 && !who.getCooldowns().isOnCooldown(gem)) {
                         ready = update;
                         note("AC4 (" + label + ") ready at update " + ready + " (240 +-2 = " + (Math.abs(ready - 240) <= 2)
                                 + "), Fortify " + (who.isFortified() ? "up" : "not up"));
@@ -350,7 +351,7 @@ public final class Spec054VigilantStrikeFortify {
                 note(String.format(java.util.Locale.ROOT, "AC7 %s: mana cost %d, cooldown %d ms, two uses in a row -> "
                                 + "%s, %s (mana %.0f -> %.0f), on cooldown after = %b",
                         type.getDisplayName(), skill.computeStats(who).shownManaCost(), type.getCooldownMillis(1), first,
-                        second, mana, who.getMana(), who.isOnCooldown(gem)));
+                        second, mana, who.getMana(), who.getCooldowns().isOnCooldown(gem)));
             }
         }
 
@@ -468,8 +469,8 @@ public final class Spec054VigilantStrikeFortify {
             });
             then(20, () -> {
                 FrameCapture.request("vigilant_strike_use_ready");
-                note("AC9 vigilant_strike_use_ready: on cooldown = " + player.isOnCooldown(vigil) + ", sweep cover "
-                        + player.cooldownShare(vigil) + " (no sweep), Fortify " + fortifyState(player));
+                note("AC9 vigilant_strike_use_ready: on cooldown = " + player.getCooldowns().isOnCooldown(vigil) + ", sweep cover "
+                        + player.getCooldowns().cooldownShare(vigil) + " (no sweep), Fortify " + fortifyState(player));
             });
             then(1, () -> {
                 manaBefore = player.getMana();
@@ -526,7 +527,7 @@ public final class Spec054VigilantStrikeFortify {
                 pressKey(game, key, false);
                 releaseAt = -1;
             }
-            boolean onCooldown = player.isOnCooldown(vigil);
+            boolean onCooldown = player.getCooldowns().isOnCooldown(vigil);
             boolean used = onCooldown && !wasOnCooldown;
             wasOnCooldown = onCooldown;
             Buff fortify = player.getFortifyBuff();
@@ -556,7 +557,7 @@ public final class Spec054VigilantStrikeFortify {
                                 + "(spent %.2f with this update's regeneration %.3f added back), cooldown %d updates, "
                                 + "playing an attack = %b", player.getSkillBar().getKeyName(slot), manaBefore,
                         player.getMana(), manaBefore - player.getMana() + regen, regen,
-                        player.getCooldown(vigil).remaining(), player.getState() == Creature.State.ATTACK));
+                        player.getCooldowns().getCooldown(vigil).remaining(), player.getState() == Creature.State.ATTACK));
             }
             if (granted) {
                 FrameCapture.request("vigilant_strike_use_hit");
@@ -571,18 +572,18 @@ public final class Spec054VigilantStrikeFortify {
                         lifeBefore, target.getLife(), lifeBefore - target.getLife(), target.getArmour(),
                         fortifyState(player), zone.getCombat().getLog().didLastUseFortify()));
                 note(String.format(java.util.Locale.ROOT, "AC9 at the hit shot: sweep cover %.3f, seconds shown %s",
-                        player.cooldownShare(vigil), f1(player.cooldownSecondsLeft(vigil))));
+                        player.getCooldowns().cooldownShare(vigil), f1(player.getCooldowns().cooldownSecondsLeft(vigil))));
             }
             if (sinceUse == 2) {
                 note(String.format(java.util.Locale.ROOT, "AC9 sweep cover drawn on slot %d just after the use: %.3f",
                         slot, zone.getHud().sweepDrawnOn(slot)));
             } else if (sinceUse == 120) {
                 FrameCapture.request("vigilant_strike_use_cooldown");
-                double share = player.cooldownShare(vigil);
+                double share = player.getCooldowns().cooldownShare(vigil);
                 note(String.format(java.util.Locale.ROOT, "AC9 vigilant_strike_use_cooldown (120 updates after the use): "
                                 + "cooldown left %d of 240 updates, sweep fraction %.3f (0.50 +-0.04 = %b), seconds "
-                                + "shown %s; Fortify %s", player.getCooldown(vigil).remaining(), share,
-                        Math.abs(share - 0.5) <= 0.04, f1(player.cooldownSecondsLeft(vigil)), fortifyState(player)));
+                                + "shown %s; Fortify %s", player.getCooldowns().getCooldown(vigil).remaining(), share,
+                        Math.abs(share - 0.5) <= 0.04, f1(player.getCooldowns().cooldownSecondsLeft(vigil)), fortifyState(player)));
             } else if (sinceUse == 122) {
                 note(String.format(java.util.Locale.ROOT, "AC9 sweep fraction drawn on slot %d in the shot's frame: %.3f",
                         slot, zone.getHud().sweepDrawnOn(slot)));
@@ -598,7 +599,7 @@ public final class Spec054VigilantStrikeFortify {
                         + (hovered == null ? "-" : hovered.getDescription()) + "\"");
             } else if (sinceUse == 130) {
                 pointAtMonster(target);
-            } else if (sinceUse > 130 && !player.isOnCooldown(vigil)) {
+            } else if (sinceUse > 130 && !player.getCooldowns().isOnCooldown(vigil)) {
                 note("ready again " + sinceUse + " updates after the use");
                 // A use with nothing in reach: the Drowned moved far away.
                 target.placeAt(standX + 500, standY);
@@ -615,9 +616,9 @@ public final class Spec054VigilantStrikeFortify {
             if (sinceUse == 70) {
                 note(String.format(java.util.Locale.ROOT, "AC3 a use with no monster in reach (the Drowned %.0f px away): "
                                 + "used = %b, strike hit = %b, fortify = %b (%s)", distanceTo(target),
-                        player.getCooldown(vigil) != null && player.isOnCooldown(vigil), zone.getCombat().getLog().didLastStrikeLand(),
+                        player.getCooldowns().getCooldown(vigil) != null && player.getCooldowns().isOnCooldown(vigil), zone.getCombat().getLog().didLastStrikeLand(),
                         zone.getCombat().getLog().didLastUseFortify(), fortifyState(player)));
-            } else if (sinceUse > 70 && !player.isOnCooldown(vigil)) {
+            } else if (sinceUse > 70 && !player.getCooldowns().isOnCooldown(vigil)) {
                 player.respawn(standX, standY);
                 double[] at = openNear(75);
                 target.placeAt(at[0], at[1]);
@@ -638,7 +639,7 @@ public final class Spec054VigilantStrikeFortify {
                                 + "%.1f, fortify = %b (%s)", distanceTo(target), zone.getCombat().getLog().didLastStrikeLand(), lifeBefore,
                         target.getLife(), zone.getCombat().getLog().didLastUseFortify(), fortifyState(player)));
                 zone.getCombat().forceAttackRolls(true);
-            } else if (sinceUse > 70 && !player.isOnCooldown(vigil)) {
+            } else if (sinceUse > 70 && !player.getCooldowns().isOnCooldown(vigil)) {
                 // Two monsters at once: Ancestral Call linked to the strike, a second Drowned near.
                 ancestral = ItemGenerator.gem(GemType.ANCESTRAL_CALL);
                 wearVigilant(player, vigil, ancestral, null);
@@ -673,7 +674,7 @@ public final class Spec054VigilantStrikeFortify {
                         zone.getCombat().getLog().getLastStruck().size(), hits, fortifyState(player), fortifyCount(player),
                         fortifyCount(player) == 1, player.getFortifyBuff().getUpdatesLeft() / 60.0));
             }
-            if (sinceUse > 70 && !player.isOnCooldown(vigil)) {
+            if (sinceUse > 70 && !player.getCooldowns().isOnCooldown(vigil)) {
                 zone.getInstance().removeMonsterNow(second);
                 wearVigilant(player, vigil, null, null);
                 player.respawn(standX, standY);
@@ -695,11 +696,11 @@ public final class Spec054VigilantStrikeFortify {
             if (used) {
                 speedUses++;
             }
-            if (speedUses < SPEED_USES && releaseAt < 0 && !player.isOnCooldown(vigil) && player.canAct()) {
+            if (speedUses < SPEED_USES && releaseAt < 0 && !player.getCooldowns().isOnCooldown(vigil) && player.canAct()) {
                 pointAtMonster(target);
                 press();
             }
-            if (speedUses >= SPEED_USES && !player.isOnCooldown(vigil) && frames.size() >= SAMPLE) {
+            if (speedUses >= SPEED_USES && !player.getCooldowns().isOnCooldown(vigil) && frames.size() >= SAMPLE) {
                 note(frameTimeSummary("AC11 all " + speedUses + " uses", frames));
                 note(frameLimits("AC11 all " + speedUses + " uses", frames));
                 java.util.List<Double> first = frames.subList(0, SAMPLE);

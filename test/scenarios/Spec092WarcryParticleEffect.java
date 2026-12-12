@@ -149,7 +149,7 @@ public final class Spec092WarcryParticleEffect {
                     note(f("run %d: %s, the effect %s (WarcryArt.setShown(%b)); on cooldown before the press: %b (false "
                                     + "expected); seeds reset to %d", thisRun + 1, type.getDisplayName(),
                             RUN_SHOWN[thisRun] ? "on" : "off: the old ring", RUN_SHOWN[thisRun],
-                            player.isOnCooldown(type == GemType.INTIMIDATING_CRY ? intimidating : enduring), SEED));
+                            player.getCooldowns().isOnCooldown(type == GemType.INTIMIDATING_CRY ? intimidating : enduring), SEED));
                     pressKey(game, keyOf(type), true);
                 });
                 then(HOLD_UPDATES, () -> pressKey(game, keyOf(RUN_TYPES[thisRun]), false));

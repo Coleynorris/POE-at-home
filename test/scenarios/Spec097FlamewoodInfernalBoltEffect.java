@@ -168,7 +168,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 pressKey(game, keyOf(GemType.DECOY_TOTEM), false);
                 releaseAt = -1;
             }
-            if (pressWhenReady && !player.isOnCooldown(decoy) && player.getState() != Creature.State.ATTACK
+            if (pressWhenReady && !player.getCooldowns().isOnCooldown(decoy) && player.getState() != Creature.State.ATTACK
                     && player.getTotems().isEmpty() && player.getSinkingTotems().isEmpty()) {
                 pressWhenReady = false;
                 player.placeAt(standX, standY);
@@ -179,7 +179,7 @@ public final class Spec097FlamewoodInfernalBoltEffect {
                 pressKey(game, keyOf(GemType.DECOY_TOTEM), true);
                 releaseAt = tick + 1;
             }
-            if (manaSpent < 0 && player.isOnCooldown(decoy) && !pressWhenReady) {
+            if (manaSpent < 0 && player.getCooldowns().isOnCooldown(decoy) && !pressWhenReady) {
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 manaSpent = manaBefore - player.getMana() + regen;
             }

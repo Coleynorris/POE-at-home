@@ -124,7 +124,7 @@ public final class Spec084DecoyTotemGameModel {
 
         // True when Decoy Totem can be used now.
         protected boolean canCast() {
-            return releaseAt < 0 && !player.isOnCooldown(decoy) && player.canAct();
+            return releaseAt < 0 && !player.getCooldowns().isOnCooldown(decoy) && player.canAct();
         }
 
         // What each monster went for at its last decision, and whether a totem taunts it.

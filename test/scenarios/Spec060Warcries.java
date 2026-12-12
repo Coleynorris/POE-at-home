@@ -418,7 +418,7 @@ public final class Spec060Warcries {
             note(String.format(java.util.Locale.ROOT, "AC6 a use: %s, mana %.2f -> %.2f (spent %.2f = 13: %b, once, at the "
                             + "start of the cast: ZoneScene plays the 800 ms cast after this), cooldown %d updates (480)",
                     first, before, after, before - after, Math.abs(before - after - 13) < 1e-9,
-                    who.getCooldown(gem).remaining()));
+                    who.getCooldowns().getCooldown(gem).remaining()));
             String state = cryState(who);
             run(who, 120);
             double mana = who.getMana();
@@ -426,12 +426,12 @@ public final class Spec060Warcries {
             Player.SkillUse again = use(who, gem);
             note(String.format(java.util.Locale.ROOT, "AC6 a second use 2 s later (cooldown %.2f s left): %s (\"on "
                             + "cooldown\" = %b), mana %.2f -> %.2f (unchanged = %b), changes nothing = %b (state at the use: %s)",
-                    who.cooldownSecondsLeft(gem), again, again == Player.SkillUse.ON_COOLDOWN, mana, who.getMana(),
+                    who.getCooldowns().cooldownSecondsLeft(gem), again, again == Player.SkillUse.ON_COOLDOWN, mana, who.getMana(),
                     mana == who.getMana(), atTwo.equals(cryState(who)), state));
             int ready = -1;
             for (int update = 121; update <= 600 && ready < 0; update++) {
                 who.update();
-                if (!who.isOnCooldown(gem)) {
+                if (!who.getCooldowns().isOnCooldown(gem)) {
                     ready = update;
                 }
             }
@@ -443,7 +443,7 @@ public final class Spec060Warcries {
             Player.SkillUse broke = use(poor, poorGem);
             note(String.format(java.util.Locale.ROOT, "AC6 mana %.0f under the cost 13: %s (refused = %b), mana %.0f (as it "
                     + "was = %b), on cooldown = %b", poorMana, broke, broke == Player.SkillUse.NO_MANA, poor.getMana(),
-                    poorMana == poor.getMana(), poor.isOnCooldown(poorGem)));
+                    poorMana == poor.getMana(), poor.getCooldowns().isOnCooldown(poorGem)));
             Item lowGem = ItemGenerator.gem(GemType.ENDURING_CRY);
             Player low = cryPlayer(lowGem, null, 9);
             double lowMana = low.getMana();
@@ -683,7 +683,7 @@ public final class Spec060Warcries {
                 phase = "speed";
                 note("AC10 speed run: Enduring Cry (slot " + slotOf(GemType.ENDURING_CRY) + ") and Intimidating Cry (slot "
                         + slotOf(GemType.INTIMIDATING_CRY) + ") on the bar, " + pack.size() + " Drowned around; cooldowns "
-                        + f2(player.cooldownSecondsLeft(enduring)) + " / " + f2(player.cooldownSecondsLeft(intimidating))
+                        + f2(player.getCooldowns().cooldownSecondsLeft(enduring)) + " / " + f2(player.getCooldowns().cooldownSecondsLeft(intimidating))
                         + " s left");
             });
             then(2, () -> pressKey(game, keyOf(GemType.ENDURING_CRY), true));
@@ -691,7 +691,7 @@ public final class Spec060Warcries {
             then(490, () -> pressKey(game, keyOf(GemType.ENDURING_CRY), false));
             then(2, () -> {
                 placePackAgain();
-                note("AC10 after Enduring Cry's 8 s cooldown: on cooldown = " + player.isOnCooldown(enduring));
+                note("AC10 after Enduring Cry's 8 s cooldown: on cooldown = " + player.getCooldowns().isOnCooldown(enduring));
                 pressKey(game, keyOf(GemType.ENDURING_CRY), true);
                 frames = new java.util.ArrayList<>();
             });
@@ -719,7 +719,7 @@ public final class Spec060Warcries {
                 placePackAgain();
                 phase = "death";
                 castsSeen = zone.getCombat().getLog().getWarcriesCast();
-                note("AC6 before the cut cast: Enduring Cry on cooldown = " + player.isOnCooldown(enduring) + ", warcries "
+                note("AC6 before the cut cast: Enduring Cry on cooldown = " + player.getCooldowns().isOnCooldown(enduring) + ", warcries "
                         + "ended " + castsSeen + ", taunted " + countTaunted() + ", " + cryState(player));
                 pressKey(game, keyOf(GemType.ENDURING_CRY), true);
             });

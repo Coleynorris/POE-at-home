@@ -10,7 +10,7 @@ writing code and its reviewers fail a change that breaks it. Keep it short: when
 | `Engine` | The course engine (Doctrina). Nothing about this game. | `Game`, `Scene`, `Canvas`, `FrameCapture` |
 | `Exile` | Start-up and what every part shares. | `App`, `ExileGame`, `ExileGamePad`, `DevMode`, `GameFiles`, `GameRandom`, `CharacterSave` |
 | `Exile.actors` | What lives in a zone and its numbers. | `Creature`, `Player`, `Monster` and its kinds, `Npc`, `PassiveTree` |
-| `Exile.combat` | The rules of a fight. | `PlayerCombat` and its helpers (`MovementSkills`, `HolyArmaments`, `ThrownWeapons`, `CombatLog`), `SkillBehaviour` and its classes, `Skill`, `SkillStats`, `Stats`, `Damage`, `Ailment`, `GemType` |
+| `Exile.combat` | The rules of a fight. | `PlayerCombat` and its helpers (`MovementSkills`, `HolyArmaments`, `ThrownWeapons`, `CombatLog`), `SkillCooldowns` (the player's skill cooldowns, owned by `Player`), `SkillBehaviour` and its classes, `Skill`, `SkillStats`, `Stats`, `Damage`, `Ailment`, `GemType` |
 | `Exile.effects` | What a skill looks like. | `ParticleArt` and the `*Art` classes, `ParticlePlayer`, `SkillEffects` and its families of effects (`MoltenEffects`, `MovementEffects`, `CrushEffects`, `ThrowEffects`...) |
 | `Exile.items` | Items, the bag, drops, shops' stock. | `Item`, `ItemGenerator`, `Inventory`, `Equipment`, `MonsterDrops` |
 | `Exile.ui` | Panels, windows, the HUD, the menus. | `UiPanel`, `Window`, `Hud`, `InventoryPanel`, `TitleScreen` |

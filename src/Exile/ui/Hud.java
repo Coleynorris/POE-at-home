@@ -11,6 +11,7 @@ import Exile.actors.Player;
 import Exile.items.Rarity;
 import Exile.combat.Skill;
 import Exile.combat.SkillBar;
+import Exile.combat.SkillCooldowns;
 import Exile.combat.SkillStats;
 import Exile.combat.Totem;
 import Engine.Canvas;
@@ -1399,20 +1400,21 @@ public class Hud {
     // clockwise from the top as the wait runs out (cover = what is left of it), and the seconds
     // left with one decimal in the middle. A skill that just became ready flashes once.
     private void drawCooldown(Canvas canvas, Player player, Item gem, int slot, int x, int y, int size) {
-        double share = player.cooldownShare(gem);
+        SkillCooldowns cooldowns = player.getCooldowns();
+        double share = cooldowns.cooldownShare(gem);
         sweepDrawn[slot] = share;
         if (share > 0) {
             canvas.drawSquareSweep(x, y, size, share, COOLDOWN_SWEEP);
-            String seconds = String.format(java.util.Locale.ROOT, "%.1f", player.cooldownSecondsLeft(gem));
+            String seconds = String.format(java.util.Locale.ROOT, "%.1f", cooldowns.cooldownSecondsLeft(gem));
             canvas.setFontSize(COOLDOWN_TEXT_SIZE);
             int textX = x + (size - canvas.getTextWidth(seconds)) / 2;
             int textY = y + (size + canvas.getTextAscent()) / 2 - 2;
             canvas.drawString(textX + 1, textY + 1, seconds, SHADOW);
             canvas.drawString(textX, textY, seconds, COOLDOWN_TEXT);
         }
-        int flash = player.readyFlashLeft(gem);
+        int flash = cooldowns.readyFlashLeft(gem);
         if (flash > 0) {
-            int alpha = READY_FLASH_ALPHA * flash / Player.READY_FLASH_UPDATES;
+            int alpha = READY_FLASH_ALPHA * flash / SkillCooldowns.READY_FLASH_UPDATES;
             canvas.drawRectangle(x, y, size, size, new Color(255, 250, 230, alpha));
         }
     }

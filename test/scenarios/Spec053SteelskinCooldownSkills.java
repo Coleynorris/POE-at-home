@@ -16,6 +16,7 @@ import Exile.items.QuestRewards;
 import Exile.combat.Requirements;
 import Exile.combat.Skill;
 import Exile.combat.SkillBar;
+import Exile.combat.SkillCooldowns;
 import Exile.combat.Stat;
 import Engine.FrameCapture;
 import Exile.*;
@@ -191,7 +192,7 @@ public final class Spec053SteelskinCooldownSkills {
             note(String.format(java.util.Locale.ROOT, "AC3 update 0: use -> %s, used = %b, mana %.2f -> %.2f "
                             + "(mana spent = %.0f), buff %d updates, cooldown %d updates",
                     first, first == Player.SkillUse.USED, before, who.getMana(), before - who.getMana(),
-                    who.getGuardBuff().getUpdatesLeft(), who.getCooldown(gem).remaining()));
+                    who.getGuardBuff().getUpdatesLeft(), who.getCooldowns().getCooldown(gem).remaining()));
             int ready = -1;
             for (int update = 1; update <= 300; update++) {
                 who.update();
@@ -201,19 +202,19 @@ public final class Spec053SteelskinCooldownSkills {
                     note(String.format(java.util.Locale.ROOT, "AC3 update 30: use -> %s, used = %b, mana %.2f -> %.2f "
                                     + "(unchanged = %b), message \"%s\"", second, second == Player.SkillUse.USED, mana,
                             who.getMana(), mana == who.getMana(),
-                            second == Player.SkillUse.ON_COOLDOWN ? Player.ON_COOLDOWN : "-"));
+                            second == Player.SkillUse.ON_COOLDOWN ? SkillCooldowns.ON_COOLDOWN : "-"));
                 }
                 if (update == 60 || update == 89 || update == 90 || update == 91 || update == 120 || update == 268) {
                     note(String.format(java.util.Locale.ROOT, "AC3 update %d: guard up %b, cooldown left %d updates, "
                                     + "on cooldown %b, sweep cover %.3f, seconds shown %s", update, who.isGuarded(),
-                            who.getCooldown(gem).remaining(), who.isOnCooldown(gem), who.cooldownShare(gem),
-                            f1(who.cooldownSecondsLeft(gem))));
+                            who.getCooldowns().getCooldown(gem).remaining(), who.getCooldowns().isOnCooldown(gem), who.getCooldowns().cooldownShare(gem),
+                            f1(who.getCooldowns().cooldownSecondsLeft(gem))));
                 }
-                if (ready < 0 && !who.isOnCooldown(gem)) {
+                if (ready < 0 && !who.getCooldowns().isOnCooldown(gem)) {
                     ready = update;
                     note("AC3 ready at update " + ready + " (expected 90 + 180 = 270, within 268-272 = "
                             + (ready >= 268 && ready <= 272) + "); flash on the slot for "
-                            + who.readyFlashLeft(gem) + " updates");
+                            + who.getCooldowns().readyFlashLeft(gem) + " updates");
                 }
                 if (update == 271) {
                     double mana = who.getMana();
@@ -240,7 +241,7 @@ public final class Spec053SteelskinCooldownSkills {
                 note(String.format(java.util.Locale.ROOT, "AC4 %s: cooldown = %d, two uses in a row -> %s, %s (mana "
                                 + "%.0f -> %.0f, cost %d each), on cooldown after = %b, \"on cooldown\" message = %b",
                         type.getDisplayName(), type.getCooldownMillis(1), first, second, mana, who.getMana(),
-                        skill.computeStats(who).shownManaCost(), who.isOnCooldown(gem), message));
+                        skill.computeStats(who).shownManaCost(), who.getCooldowns().isOnCooldown(gem), message));
             }
         }
 
@@ -318,8 +319,8 @@ public final class Spec053SteelskinCooldownSkills {
             });
             then(20, () -> {
                 FrameCapture.request("steelskin_use_ready");
-                note("AC5 steelskin_use_ready: on cooldown = " + player.isOnCooldown(steel) + ", sweep cover "
-                        + player.cooldownShare(steel) + " (no sweep), buff icons " + player.getBuffs().size());
+                note("AC5 steelskin_use_ready: on cooldown = " + player.getCooldowns().isOnCooldown(steel) + ", sweep cover "
+                        + player.getCooldowns().cooldownShare(steel) + " (no sweep), buff icons " + player.getBuffs().size());
             });
             then(1, () -> {
                 lastInstant = zone.getCombat().getLog().getUsedInstant();
@@ -390,7 +391,7 @@ public final class Spec053SteelskinCooldownSkills {
                         player.getSkillBar().getKeyName(slot), manaBefore, player.getMana(), manaBefore - player.getMana(),
                         player.isGuarded(), player.getGuardLeft(), player.getState() == Creature.State.ATTACK,
                         player.getGuardBuff().getName(), player.getGuardBuff().getUpdatesLeft(),
-                        player.getCooldown(steel).remaining() == 180));
+                        player.getCooldowns().getCooldown(steel).remaining() == 180));
                 return;
             }
             if (sinceUse == 60) {
@@ -399,20 +400,20 @@ public final class Spec053SteelskinCooldownSkills {
                 note(String.format(java.util.Locale.ROOT, "AC5 steelskin_use_active (60 updates after the use): sweep "
                                 + "cover %.3f (not the whole icon = %b; buff left %d + cooldown %d over 90 + 180), seconds "
                                 + "shown %s; buff icon \"%s\" picture %s, number under it %d; guard left %.0f",
-                        player.cooldownShare(steel), player.cooldownShare(steel) < 1, buff.getUpdatesLeft(),
-                        player.getCooldown(steel).remaining(), f1(player.cooldownSecondsLeft(steel)), buff.getName(),
+                        player.getCooldowns().cooldownShare(steel), player.getCooldowns().cooldownShare(steel) < 1, buff.getUpdatesLeft(),
+                        player.getCooldowns().getCooldown(steel).remaining(), f1(player.getCooldowns().cooldownSecondsLeft(steel)), buff.getName(),
                         buff.getPicture(), buff.getSecondsShown(Player.getUpdatesPerSecond()), player.getGuardLeft()));
             } else if (sinceUse == 62) {
                 note(String.format(java.util.Locale.ROOT, "AC5 sweep cover drawn on slot %d in the shot's frame: %.3f",
                         slot, zone.getHud().sweepDrawnOn(slot)));
             } else if (sinceUse == 120) {
                 FrameCapture.request("steelskin_use_cooldown");
-                double share = player.cooldownShare(steel);
+                double share = player.getCooldowns().cooldownShare(steel);
                 note(String.format(java.util.Locale.ROOT, "AC6 steelskin_use_cooldown (120 updates after the use): "
                                 + "guard up %b, buff icons %d; cooldown left %d of 180 updates, sweep fraction %.3f "
                                 + "(1 - 30/180 = 0.833, within 0.03 = %b), seconds shown %s",
-                        player.isGuarded(), player.getBuffs().size(), player.getCooldown(steel).remaining(), share,
-                        Math.abs(share - (1 - 30.0 / 180)) <= 0.03, f1(player.cooldownSecondsLeft(steel))));
+                        player.isGuarded(), player.getBuffs().size(), player.getCooldowns().getCooldown(steel).remaining(), share,
+                        Math.abs(share - (1 - 30.0 / 180)) <= 0.03, f1(player.getCooldowns().cooldownSecondsLeft(steel))));
             } else if (sinceUse == 122) {
                 note(String.format(java.util.Locale.ROOT, "AC6 sweep fraction drawn on slot %d in the shot's frame: %.3f",
                         slot, zone.getHud().sweepDrawnOn(slot)));
@@ -427,9 +428,9 @@ public final class Spec053SteelskinCooldownSkills {
                                 + "refused %d time(s), used again = %b, mana %.2f -> %.2f (regeneration only), line \"%s\"",
                         zone.getCombat().getLog().getRefusedOnCooldown() - refusedBefore, usesAtRefusal != zone.getCombat().getLog().getUsedInstant(),
                         manaAtRefusal, player.getMana(), zone.getClosedLine()));
-            } else if (sinceUse > 128 && !player.isOnCooldown(steel)) {
+            } else if (sinceUse > 128 && !player.getCooldowns().isOnCooldown(steel)) {
                 note("ready again " + sinceUse + " updates after the use (expected about 270); the slot flashes for "
-                        + player.readyFlashLeft(steel) + " updates");
+                        + player.getCooldowns().readyFlashLeft(steel) + " updates");
                 startHitTest();
             }
         }
@@ -512,7 +513,7 @@ public final class Spec053SteelskinCooldownSkills {
         // AC10: eight standing Drowned around; five uses, each once the last cooldown is over.
         private void speedRun(boolean used) {
             if (frames.isEmpty() && speedUses == 0 && !used) {
-                if (player.isOnCooldown(steel) || player.isGuarded() || drowned != null) {
+                if (player.getCooldowns().isOnCooldown(steel) || player.isGuarded() || drowned != null) {
                     return;
                 }
                 for (int i = 0; i < 8; i++) {
@@ -527,10 +528,10 @@ public final class Spec053SteelskinCooldownSkills {
             if (used) {
                 speedUses++;
             }
-            if (speedUses < SPEED_USES && releaseAt < 0 && !player.isOnCooldown(steel)) {
+            if (speedUses < SPEED_USES && releaseAt < 0 && !player.getCooldowns().isOnCooldown(steel)) {
                 press();
             }
-            if (speedUses >= SPEED_USES && !player.isOnCooldown(steel)) {
+            if (speedUses >= SPEED_USES && !player.getCooldowns().isOnCooldown(steel)) {
                 note(frameTimeSummary("AC10 all " + speedUses + " uses", frames));
                 note(frameLimits("AC10 all " + speedUses + " uses", frames));
                 java.util.List<Double> first = frames.subList(0, Math.min(SAMPLE, frames.size()));
@@ -545,7 +546,7 @@ public final class Spec053SteelskinCooldownSkills {
         public void update(ExileGame game, int updatesInZone) {
             super.update(game, updatesInZone);
             // Between two tries of the hit test: wait for the cooldown, then use again.
-            if (phase == 4 && !player.isOnCooldown(steel)) {
+            if (phase == 4 && !player.getCooldowns().isOnCooldown(steel)) {
                 startHitTest();
             }
         }

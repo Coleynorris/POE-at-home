@@ -464,7 +464,7 @@ public final class PlayerCombat {
             // A totem goes where the cursor is, at most the placement range away; on rock or
             // water nothing is cast and no mana is spent, and the line says why.
             double[] spot = null;
-            if (skill.getType().summonsTotem() && !zone.player.isOnCooldown(skill.getGem())) {
+            if (skill.getType().summonsTotem() && !zone.player.getCooldowns().isOnCooldown(skill.getGem())) {
                 spot = totemSpot();
                 if (spot == null) {
                     log.lastTotemRefused = true;
@@ -517,12 +517,12 @@ public final class PlayerCombat {
                 // Nothing spent, nothing played: the line says why (once per press in the console).
                 if (!lastUseOnCooldown) {
                     System.out.println("Skill: " + skill.getType().getDisplayName() + " not used: on cooldown ("
-                            + String.format(java.util.Locale.ROOT, "%.1f", zone.player.cooldownSecondsLeft(skill.getGem()))
+                            + String.format(java.util.Locale.ROOT, "%.1f", zone.player.getCooldowns().cooldownSecondsLeft(skill.getGem()))
                             + " s left)");
                 }
                 lastUseOnCooldown = true;
                 log.refusedOnCooldown++;
-                zone.closedLine = Player.ON_COOLDOWN;
+                zone.closedLine = SkillCooldowns.ON_COOLDOWN;
                 zone.getExits().closedLineLeft = ZoneExits.CLOSED_LINE_UPDATES;
                 continue;
             }

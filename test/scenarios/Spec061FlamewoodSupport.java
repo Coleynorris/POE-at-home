@@ -416,14 +416,14 @@ public final class Spec061FlamewoodSupport {
                 pressKey(game, keyOf(GemType.DECOY_TOTEM), false);
                 releaseAt = -1;
             }
-            if (pressWhenReady && !player.isOnCooldown(decoy) && player.getState() != Creature.State.ATTACK) {
+            if (pressWhenReady && !player.getCooldowns().isOnCooldown(decoy) && player.getState() != Creature.State.ATTACK) {
                 pressWhenReady = false;
                 player.placeAt(standX, standY);
                 aimAt(300);
                 manaBefore = player.getMana();
                 press();
             }
-            boolean onCooldown = player.isOnCooldown(decoy);
+            boolean onCooldown = player.getCooldowns().isOnCooldown(decoy);
             if (onCooldown && !wasOnCooldown) {
                 double regen = player.getMaximumMana() * player.getStats().get(Stat.MANA_REGENERATION_PERCENT) / 100 / 60;
                 SkillStats stats = skillOf(GemType.DECOY_TOTEM).computeStats(player);

@@ -16,6 +16,7 @@ import Exile.combat.Requirements;
 import Exile.actors.SandSpitter;
 import Exile.combat.Skill;
 import Exile.combat.SkillBar;
+import Exile.combat.SkillCooldowns;
 import Exile.effects.SkillEffects;
 import Exile.combat.SkillStats;
 import Exile.combat.Stat;
@@ -183,7 +184,7 @@ public final class Spec055DecoyTotem {
             Totem firstTotem = who.placeTotem(gem, 100, 0);
             note(String.format(java.util.Locale.ROOT, "AC4 update 0: use -> %s, used = %b, mana spent %.0f, cooldown %d "
                             + "updates; totems alive %d", first, first == Player.SkillUse.USED, before - who.getMana(),
-                    who.getCooldown(gem).remaining(), who.getTotems().size()));
+                    who.getCooldowns().getCooldown(gem).remaining(), who.getTotems().size()));
             int ready = -1;
             for (int update = 1; update <= 300; update++) {
                 who.update();
@@ -193,10 +194,10 @@ public final class Spec055DecoyTotem {
                     note(String.format(java.util.Locale.ROOT, "AC4 update 120: use -> %s, used = %b, mana %.2f -> %.2f "
                                     + "(unchanged = %b), message \"%s\", sweep cover %.3f, seconds shown %s",
                             second, second == Player.SkillUse.USED, mana, who.getMana(), mana == who.getMana(),
-                            second == Player.SkillUse.ON_COOLDOWN ? Player.ON_COOLDOWN : "-", who.cooldownShare(gem),
-                            f1(who.cooldownSecondsLeft(gem))));
+                            second == Player.SkillUse.ON_COOLDOWN ? SkillCooldowns.ON_COOLDOWN : "-", who.getCooldowns().cooldownShare(gem),
+                            f1(who.getCooldowns().cooldownSecondsLeft(gem))));
                 }
-                if (ready < 0 && !who.isOnCooldown(gem)) {
+                if (ready < 0 && !who.getCooldowns().isOnCooldown(gem)) {
                     ready = update;
                     note("AC4 ready at update " + ready + " (240 +-2 = " + (Math.abs(ready - 240) <= 2) + ")");
                 }
@@ -257,7 +258,7 @@ public final class Spec055DecoyTotem {
             note(String.format(java.util.Locale.ROOT, "AC8 not enough mana (%.0f left of 9): use -> %s, refused = %b, mana "
                             + "after %.0f, on cooldown %b, totems placed %d (nothing placed: ZoneScene puts a totem only "
                             + "after a use)", mana, broke, broke != Player.SkillUse.USED, poor.getMana(),
-                    poor.isOnCooldown(poorGem), poor.getTotems().size()));
+                    poor.getCooldowns().isOnCooldown(poorGem), poor.getTotems().size()));
         }
 
         private void shoot(String shot) {
@@ -328,8 +329,8 @@ public final class Spec055DecoyTotem {
             });
             then(20, () -> {
                 FrameCapture.request("decoy_totem_use_ready");
-                note("AC10 decoy_totem_use_ready: on cooldown = " + player.isOnCooldown(decoy) + ", sweep cover "
-                        + player.cooldownShare(decoy) + " (no sweep), totems " + player.getTotems().size());
+                note("AC10 decoy_totem_use_ready: on cooldown = " + player.getCooldowns().isOnCooldown(decoy) + ", sweep cover "
+                        + player.getCooldowns().cooldownShare(decoy) + " (no sweep), totems " + player.getTotems().size());
             });
             then(1, () -> {
                 note("AC5 before the totem: " + targets());
@@ -464,7 +465,7 @@ public final class Spec055DecoyTotem {
                 pressKey(game, key, false);
                 releaseAt = -1;
             }
-            boolean onCooldown = player.isOnCooldown(decoy);
+            boolean onCooldown = player.getCooldowns().isOnCooldown(decoy);
             boolean used = onCooldown && !wasOnCooldown;
             wasOnCooldown = onCooldown;
             if (used) {
@@ -502,7 +503,7 @@ public final class Spec055DecoyTotem {
                                 + "%.3f added back), cooldown %d updates, casting (attack state) = %b, totems now %d",
                         player.getSkillBar().getKeyName(slot), Math.hypot(cursorX - standX, cursorY - standY), manaBefore,
                         player.getMana(), manaBefore - player.getMana() + regen, regen,
-                        player.getCooldown(decoy).remaining(), player.getState() == Creature.State.ATTACK,
+                        player.getCooldowns().getCooldown(decoy).remaining(), player.getState() == Creature.State.ATTACK,
                         player.getTotems().size()));
             }
             if (sinceUse == 30) {
@@ -532,11 +533,11 @@ public final class Spec055DecoyTotem {
             }
             if (sinceUse == 120) {
                 FrameCapture.request("decoy_totem_use_cooldown");
-                double share = player.cooldownShare(decoy);
+                double share = player.getCooldowns().cooldownShare(decoy);
                 note(String.format(java.util.Locale.ROOT, "AC10 decoy_totem_use_cooldown (120 updates after the use): "
                                 + "cooldown left %d of 240 updates, sweep fraction %.3f (0.50 +-0.04 = %b), seconds shown "
-                                + "%s; totem %s", player.getCooldown(decoy).remaining(), share, Math.abs(share - 0.5) <= 0.04,
-                        f1(player.cooldownSecondsLeft(decoy)), totemState(totem)));
+                                + "%s; totem %s", player.getCooldowns().getCooldown(decoy).remaining(), share, Math.abs(share - 0.5) <= 0.04,
+                        f1(player.getCooldowns().cooldownSecondsLeft(decoy)), totemState(totem)));
             } else if (sinceUse == 122) {
                 note(String.format(java.util.Locale.ROOT, "AC10 sweep fraction drawn on slot %d in the shot's frame: %.3f",
                         slot, zone.getHud().sweepDrawnOn(slot)));
@@ -657,7 +658,7 @@ public final class Spec055DecoyTotem {
         // AC3: a use with the cursor 900 px away puts the totem at the range limit; AC6 (2): that
         // totem, left alone, expires.
         private void farUse(boolean used, boolean placed) {
-            if (sinceUse < 0 && totem == null && releaseAt < 0 && !player.isOnCooldown(decoy) && player.canAct()) {
+            if (sinceUse < 0 && totem == null && releaseAt < 0 && !player.getCooldowns().isOnCooldown(decoy) && player.canAct()) {
                 // Sideways on the screen, where the 520 px point is open.
                 int side = zone.isOpenGround(standX + Totem.PLACEMENT_RANGE, standY) ? 1 : -1;
                 cursorX = standX + side * 900;
@@ -691,7 +692,7 @@ public final class Spec055DecoyTotem {
 
         private void rockUse() {
             if (rockAt < 0) {
-                if (player.isOnCooldown(decoy) || !player.canAct()) {
+                if (player.getCooldowns().isOnCooldown(decoy) || !player.canAct()) {
                     return;
                 }
                 double[] rock = rockSpot();
@@ -716,7 +717,7 @@ public final class Spec055DecoyTotem {
                                 + "here refuses (it does not move the totem to the nearest floor)",
                         Math.hypot(cursorX - player.getFeetX(), cursorY - player.getFeetY()), zone.isOpenGround(cursorX, cursorY),
                         zone.getCombat().getLog().wasLastTotemRefused(), zone.getClosedLine(), manaBefore, player.getMana(),
-                        player.getMana() >= manaBefore - 1e-9, player.isOnCooldown(decoy),
+                        player.getMana() >= manaBefore - 1e-9, player.getCooldowns().isOnCooldown(decoy),
                         player.getState() == Creature.State.ATTACK, zone.getCombat().getLog().getTotemsPlaced(), player.getTotems().size()));
                 sinceUse = -1;
                 phase = 4;
@@ -740,7 +741,7 @@ public final class Spec055DecoyTotem {
 
         // AC7: a totem beside three standing Drowned for its whole time: nobody loses life.
         private void standingRun(boolean used, boolean placed) {
-            if (sinceUse < 0 && totem == null && releaseAt < 0 && !player.isOnCooldown(decoy) && player.canAct()) {
+            if (sinceUse < 0 && totem == null && releaseAt < 0 && !player.getCooldowns().isOnCooldown(decoy) && player.canAct()) {
                 aimAt(300);
                 double[][] beside = {{300, -60}, {300, 60}, {360, 0}};
                 for (int i = 0; i < beside.length; i++) {
@@ -805,7 +806,7 @@ public final class Spec055DecoyTotem {
             if (placed) {
                 speedUses++;
             }
-            if (speedUses < SPEED_USES && releaseAt < 0 && !player.isOnCooldown(decoy) && player.canAct()) {
+            if (speedUses < SPEED_USES && releaseAt < 0 && !player.getCooldowns().isOnCooldown(decoy) && player.canAct()) {
                 press();
             }
             if (speedUses >= SPEED_USES && frames.size() >= SAMPLE) {

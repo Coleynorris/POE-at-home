@@ -239,7 +239,7 @@ public final class Spec059VitalityAura {
                             == who.getUnreservedMaximumMana(), full, who.getMana(), who.getUnreservedMaximumMana()));
             run(who, 30);
             String state = auraState(who, gem);
-            double left = who.cooldownSecondsLeft(gem);
+            double left = who.getCooldowns().cooldownSecondsLeft(gem);
             Player.SkillUse again = use(who, gem);
             note(String.format(java.util.Locale.ROOT, "AC4 a second use 0.5 s later (cooldown %.2f s left): use -> %s "
                             + "(\"on cooldown\" = %b), still %s (changes nothing = %b)", left, again,

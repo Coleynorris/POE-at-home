@@ -168,11 +168,11 @@ public final class Spec094VitalityAuraEffect {
             auraEvents = new StringBuilder();
             note(fmt("run %d: effect %s; aura on at the start %b (false expected); on cooldown %b (false expected)",
                     auraRun + 1, auraRun == 0 ? "shown" : "off", player.isAuraOn(vitality),
-                    player.isOnCooldown(vitality)));
+                    player.getCooldowns().isOnCooldown(vitality)));
         }
 
         private String auraCooldown() {
-            Engine.Cooldown cooldown = player.getCooldown(vitality);
+            Engine.Cooldown cooldown = player.getCooldowns().getCooldown(vitality);
             return cooldown == null ? "0" : String.valueOf(cooldown.remaining());
         }
 
@@ -252,27 +252,27 @@ public final class Spec094VitalityAuraEffect {
                     }
                 }
                 case 1 -> {
-                    if (onAt >= 0 && auraTick == onAt + ON_3S + 1 && !player.isOnCooldown(vitality)) {
+                    if (onAt >= 0 && auraTick == onAt + ON_3S + 1 && !player.getCooldowns().isOnCooldown(vitality)) {
                         pressAura();
                         auraStep = 2;
                     }
                 }
                 case 2 -> {
                     // On again once the shot after the end is taken and the cooldown is over.
-                    if (offAt >= 0 && auraTick >= offAt + OFF_300 + 2 && !player.isOnCooldown(vitality)) {
+                    if (offAt >= 0 && auraTick >= offAt + OFF_300 + 2 && !player.getCooldowns().isOnCooldown(vitality)) {
                         pressAura();
                         auraStep = 3;
                     }
                 }
                 case 3 -> {
-                    if (on2At >= 0 && auraTick >= on2At + ON_1S && !player.isOnCooldown(vitality)) {
+                    if (on2At >= 0 && auraTick >= on2At + ON_1S && !player.getCooldowns().isOnCooldown(vitality)) {
                         pressAura();
                         auraStep = 4;
                     }
                 }
                 case 4 -> {
                     // The next run starts as this one did: the cooldown over.
-                    if (off2At >= 0 && auraTick >= off2At + 30 && !player.isOnCooldown(vitality)) {
+                    if (off2At >= 0 && auraTick >= off2At + 30 && !player.getCooldowns().isOnCooldown(vitality)) {
                         endAuraRun(effects);
                         auraStep = 5;
                     }
@@ -563,7 +563,7 @@ public final class Spec094VitalityAuraEffect {
                 int liveOn = effects.getBuffEffects().countLiveAuraPlays();
                 switch (way) {
                     case "used again" -> {
-                        Engine.Cooldown cooldown = who.getCooldown(gem);
+                        Engine.Cooldown cooldown = who.getCooldowns().getCooldown(gem);
                         if (cooldown != null) {
                             cooldown.reset();
                         }
@@ -602,7 +602,7 @@ public final class Spec094VitalityAuraEffect {
             Player switcher = auraPlayer(again, null, 10);
             StringBuilder counts = new StringBuilder();
             for (int i = 0; i < 6; i++) {
-                Engine.Cooldown cooldown = switcher.getCooldown(again);
+                Engine.Cooldown cooldown = switcher.getCooldowns().getCooldown(again);
                 if (cooldown != null) {
                     cooldown.reset();
                 }
@@ -775,7 +775,7 @@ public final class Spec094VitalityAuraEffect {
         }
 
         private void guard() {
-            Engine.Cooldown cooldown = player.getCooldown(steel);
+            Engine.Cooldown cooldown = player.getCooldowns().getCooldown(steel);
             if (cooldown != null) {
                 cooldown.reset();
             }
