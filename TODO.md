@@ -1174,6 +1174,7 @@ Rules for every item of this phase:
     on the ground. Cannibal Fire-eater r2992: 144 / 120 / 120, speed 44, breathes fire
     (`GTCannibalFlameBreathe`).
   - Needs: M05, A04.
+  - Done so far (agent loop, 2026-12-11): spec 144-cannibal-monsters, The male and female Cannibals of The Coast fight in melee with their own numbers.
 - [ ] B10 Fire Fury (The Coast's unique)
   - Values: r2927 `CannibalFemaleBossWitch`: life 180, damage 126, experience 180, speed 44; skills
     `FemaleCannibalBossFireStorm`, `FireFuryFlameWhip`, `FireFurySummonExplodingSkeletons`,
