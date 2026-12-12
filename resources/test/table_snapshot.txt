@@ -300,6 +300,34 @@ monster_kind;Cannibal Fire-eater;Accuracy;100;monstertypes;r1183
 monster_kind;Cannibal Fire-eater;Armour;0;monstertypes;r1183
 monster_kind;Cannibal Fire-eater;Evasion;15;monstertypes;r1183
 monster_kind;Cannibal Fire-eater;TagsKeys;bludgeoning_weapon,caster,fast_movement,fire_affinity,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,red_blood;monstervarieties;r2992
+monster_kind;Cannibal fire-thrower (male);Name;Cannibal;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);Variety;CannibalMaleThrowFire;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);LifeMultiplier;100;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);DamageMultiplier;100;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);ExperienceMultiplier;100;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);AttackSpeed;1995;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);MovementSpeed;38;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);MaximumAttackDistance;12;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);MonsterTypesKey;CannibalMale;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (male);DamageSpread;20;monstertypes;r1174
+monster_kind;Cannibal fire-thrower (male);Accuracy;100;monstertypes;r1174
+monster_kind;Cannibal fire-thrower (male);Armour;0;monstertypes;r1174
+monster_kind;Cannibal fire-thrower (male);Evasion;15;monstertypes;r1174
+monster_kind;Cannibal fire-thrower (male);TagsKeys;bludgeoning_weapon,cannot_be_monolith,fast_movement,fire_affinity,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood;monstervarieties;r2967
+monster_kind;Cannibal fire-thrower (female);Name;Cannibal;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);Variety;CannibalFemaleThrowFire;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);LifeMultiplier;100;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);DamageMultiplier;100;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);ExperienceMultiplier;100;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);AttackSpeed;1995;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);MovementSpeed;38;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);MaximumAttackDistance;6;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);MonsterTypesKey;CannibalFemale;monstervarieties;r2931
+monster_kind;Cannibal fire-thrower (female);DamageSpread;20;monstertypes;r1175
+monster_kind;Cannibal fire-thrower (female);Accuracy;100;monstertypes;r1175
+monster_kind;Cannibal fire-thrower (female);Armour;0;monstertypes;r1175
+monster_kind;Cannibal fire-thrower (female);Evasion;15;monstertypes;r1175
+monster_kind;Cannibal fire-thrower (female);TagsKeys;cannot_be_monolith,fast_movement,fire_affinity,has_dagger,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood,slashing_weapon;monstervarieties;r2931
 monster_kind;Sand Spitter;MinimumAttackDistance;6;monstervarieties;r508
 monster_kind;Gravel Eater;MinimumAttackDistance;6;monstervarieties;r531
 rarity;MAGIC;life;148;mods;r4098

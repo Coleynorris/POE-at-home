@@ -507,6 +507,7 @@ public final class UnitTests {
         }
         cannibalFireEater();
         cannibalRocks();
+        cannibalFireThrowers();
     }
 
     // ---- The Cannibals' thrown rock (spec 146) ----
@@ -528,7 +529,7 @@ public final class UnitTests {
         equal("male throw sheet", "poe/cannibal/cannibal_male_throw", male.throwSheet());
         equal("female throw sheet", "poe/cannibal/cannibal_female_throw", female.throwSheet());
         check("Fire-eater does not throw", !eater.throwsRocks() && eater.throwSheet() == null);
-        int[] sheetCounts = {6, 6, 5};
+        int[] sheetCounts = {6, 6, 5, 5, 5};
         Exile.actors.Cannibal.Variety[] varieties = Exile.actors.Cannibal.Variety.values();
         for (int v = 0; v < varieties.length; v++) {
             String[] sheets = varieties[v].allSheets();
@@ -595,6 +596,68 @@ public final class UnitTests {
         for (int i = 0; i < 200; i++) {
             double hit = eater.rollHit().physical();
             check("Fire-eater rolled hit " + hit, hit >= 5.2 && hit <= 8.1);
+        }
+    }
+
+    // ---- The fire-throwing Cannibals of The Coast as monsters (spec 151) ----
+    // T:monstervarieties r2967 / r2931 (life, damage, experience 100 %, 1995 ms, movement 38, reach 12 / 6), types
+    // r1174 / r1175 (spread 20, accuracy 100, armour 0, evasion 15), on T:defaultmonsterstats level 2; the rigs'
+    // attack_torch_01: contact at 766 / 699 of 1333 ms. No ScavengerThrow.
+    private static void cannibalFireThrowers() {
+        Exile.actors.Cannibal.Variety[] varieties = {Exile.actors.Cannibal.Variety.FIRE_THROWER_MALE,
+                Exile.actors.Cannibal.Variety.FIRE_THROWER_FEMALE};
+        String[] keys = {"Cannibal fire-thrower (male)", "Cannibal fire-thrower (female)"};
+        String[] arts = {"firethrower_male", "firethrower_female"};
+        String[] tags = {"[bludgeoning_weapon, cannot_be_monolith, fast_movement, fire_affinity, has_one_hand_mace, "
+                + "has_one_handed_melee, human, humanoid, light_armour, medium_height, melee, not_int, not_str, "
+                + "physical_affinity, ranged, red_blood]",
+                "[cannot_be_monolith, fast_movement, fire_affinity, has_dagger, has_one_handed_melee, human, humanoid, "
+                + "light_armour, medium_height, melee, not_int, not_str, physical_affinity, ranged, red_blood, "
+                + "slashing_weapon]"};
+        double[] reach = {104.4, 52.2};
+        double[] moment = {766.0 / 1333, 699.0 / 1333};
+        Rarity[] rarities = {Rarity.NORMAL, Rarity.MAGIC, Rarity.RARE};
+        double[] lives = {26, 64, 127};
+        double[] experience = {20, 70, 170};
+        int[] updates = {120, 100, 90};
+        for (int v = 0; v < varieties.length; v++) {
+            String key = keys[v];
+            Exile.actors.Cannibal.Variety variety = varieties[v];
+            equal(key + " kind", key, variety.kind());
+            equal(key + " tags", tags[v],
+                    new java.util.TreeSet<>(Exile.actors.MonsterModifiers.tagsOf(key)).toString());
+            for (int i = 0; i < rarities.length; i++) {
+                Exile.actors.MonsterStats stats = Exile.actors.MonsterStats.of(key, 2, rarities[i]);
+                String r = key + " " + rarities[i].name();
+                near(r + " life", lives[i], stats.maximumLife());
+                near(r + " experience", experience[i], stats.experience());
+                equal(r + " attack updates", updates[i], stats.attackTimeUpdates());
+                near(r + " accuracy", 15, stats.accuracy());
+                near(r + " armour", 0, stats.armour());
+                near(r + " evasion", 12.9, stats.evasion());
+            }
+            Exile.actors.MonsterStats normal = Exile.actors.MonsterStats.of(key, 2, Rarity.NORMAL);
+            near(key + " base hit", 5.56, normal.baseHit());
+            near(key + " smallest hit", 5.56 * 0.8, normal.minHit());
+            near(key + " largest hit", 5.56 * 1.2, normal.maxHit());
+            equal(key + " shown name", "Cannibal", normal.kind().shownName());
+            Exile.actors.Cannibal made = new Exile.actors.Cannibal(0, 0, 151, 2, variety);
+            equal(key + " getName", "Cannibal", made.getName());
+            equal(key + " walk sheet", "poe/cannibal/cannibal_" + arts[v] + "_walk",
+                    variety.sheet(Exile.actors.Creature.State.WALK));
+            equal(key + " attack sheet", "poe/cannibal/cannibal_" + arts[v] + "_attack",
+                    variety.sheet(Exile.actors.Creature.State.ATTACK));
+            check(key + " does not throw rocks", !variety.throwsRocks() && variety.throwSheet() == null);
+            near(key + " speed", 7.0 * 38 / 37, made.getSpeed());
+            near(key + " attackReach", reach[v], made.getAttackReach());
+            near(key + " hitReach", reach[v] + 25, made.getHitReach());
+            near(key + " hitMoment", moment[v], made.getHitMoment());
+            near(key + " evasion", 12.9, made.getEvasion());
+            near(key + " armour", 0, made.getArmour());
+            for (int i = 0; i < 200; i++) {
+                double hit = made.rollHit().physical();
+                check(key + " rolled hit " + hit, hit >= 4.3 && hit <= 6.8);
+            }
         }
     }
 

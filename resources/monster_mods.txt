@@ -39,6 +39,10 @@ monster	Cannibal (male)	bludgeoning_weapon,fast_movement,has_one_hand_mace,has_o
 monster	Cannibal (female)	fast_movement,has_dagger,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood,slashing_weapon
 #   MonsterVarieties Metadata/Monsters/Cannibal/CannibalMaleChampion (row 2992), TagsKeys
 monster	Cannibal Fire-eater	bludgeoning_weapon,caster,fast_movement,fire_affinity,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,red_blood
+#   MonsterVarieties Metadata/Monsters/Cannibal/CannibalMaleThrowFire (row 2967), TagsKeys
+monster	Cannibal fire-thrower (male)	bludgeoning_weapon,cannot_be_monolith,fast_movement,fire_affinity,has_one_hand_mace,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood
+#   MonsterVarieties Metadata/Monsters/Cannibal/CannibalFemaleThrowFire (row 2931), TagsKeys
+monster	Cannibal fire-thrower (female)	cannot_be_monolith,fast_movement,fire_affinity,has_dagger,has_one_handed_melee,human,humanoid,light_armour,medium_height,melee,not_int,not_str,physical_affinity,ranged,red_blood,slashing_weapon
 #
 # mod <Mods Id> <PREFIX|SUFFIX> <weight> <tags it never rolls on, or -> <name shown> <stat=value>...
 #   Mods rows with Domain MONSTER, Level 1, a weight on tag "default" (the ones that roll at area level 1).

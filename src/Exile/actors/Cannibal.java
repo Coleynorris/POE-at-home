@@ -11,17 +11,18 @@ import Engine.Facing;
 
 import java.util.List;
 
-// The Cannibals of The Coast, male, female and the Fire-eater: they walk up to the player and strike him, a plain
-// melee attack (the taunt and the Fire-eater's fire come later). Each variety has its own table row (MonsterStats
-// kind lines "Cannibal (male)" and "Cannibal (female)", both shown as "Cannibal", and "Cannibal Fire-eater") and its
-// own sheets (specs 141, 142 and 143). Everything else (notice range, chasing, rest between swings, stun, ailments,
+// The Cannibals of The Coast, male, female, the Fire-eater and the fire-throwing male and female: they walk up to the
+// player and strike him, a plain melee attack (the taunt and the fire come later). Each variety has its own table row
+// (MonsterStats kind lines "Cannibal (male)", "Cannibal (female)", "Cannibal fire-thrower (male)" and "Cannibal
+// fire-thrower (female)", all shown as "Cannibal", and "Cannibal Fire-eater") and its own sheets (specs 141, 142,
+// 143, 147 and 150). Everything else (notice range, chasing, rest between swings, stun, ailments,
 // death, drops, body size) is the Monster's.
 //
 // The male and the female also throw a rock (spec 146, T:grantedeffects r803 ScavengerThrow): walking in, once the
 // player is out of melee reach but within the throw distance with a clear line, they stop and throw it with their
 // `throw` sheet; the rock is a monster projectile like the Sand Spitter's spit, an attack dealing 40 % less than
 // their melee hit. The throw takes the same attack rest as a swing, so in practice they throw once on the way in.
-// The Fire-eater has no ScavengerThrow (T:monstervarieties r2992).
+// The Fire-eater and the fire-throwers have no ScavengerThrow (T:monstervarieties r2992, r2967, r2931).
 public class Cannibal extends Monster {
 
     public enum Variety {
@@ -33,7 +34,13 @@ public class Cannibal extends Monster {
         FEMALE("Cannibal (female)", "female", 699, 1333, 466, 1166),
         // MonsterVarieties r2992 CannibalMaleChampion (type r1183); MaleCannibalChampion.act swings
         // attack_torch_01 of the male rig.amd: 1333 ms, event "contact" at 766 ms. No ScavengerThrow.
-        FIRE_EATER("Cannibal Fire-eater", "fireeater", 766, 1333, 0, 0);
+        FIRE_EATER("Cannibal Fire-eater", "fireeater", 766, 1333, 0, 0),
+        // MonsterVarieties r2967 CannibalMaleThrowFire (type r1174); swings attack_torch_01 of the male rig.amd:
+        // 1333 ms, event "contact" at 766 ms. No ScavengerThrow (its ScavengerThrowFire comes later).
+        FIRE_THROWER_MALE("Cannibal fire-thrower (male)", "firethrower_male", 766, 1333, 0, 0),
+        // MonsterVarieties r2931 CannibalFemaleThrowFire (type r1175); swings attack_torch_01 of the female rig.amd:
+        // 1333 ms, event "contact" at 699 ms. No ScavengerThrow.
+        FIRE_THROWER_FEMALE("Cannibal fire-thrower (female)", "firethrower_female", 699, 1333, 0, 0);
 
         private final String kind;
         private final String[] sheets;

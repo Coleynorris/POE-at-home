@@ -646,3 +646,21 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): She wears spec 142's 03 body parts rather than the game's random choice.
 - [ ] differs from the game (claude-look): The death sheet is soul_suck without its black soul effect, blood or decals.
 - [ ] differs from the game (claude-look): Sprites are about half the on-screen size of the real game's figures in the comparison picture (project-wide 80 px per metre, TODO R1), and the real skin is warmer under the beach light.
+
+## 151-cannibal-firethrower-monsters (2026-12-12)
+- [ ] fix (claude-code): Add the 209 generator lines that earlier specs never put in the snapshot (202 gem lines for ARCANE_SURGE, BURNING_ARROW, CHANCE_TO_POISON, DOUBLE_STRIKE, HALLOW, HOLY_STRIKE, PRISMATIC_BURST, SPECTRAL_THROW, VIPER_STRIKE, and 7 music_sfx lines) and settle the 6 audit mismatches they bring (PRISMATIC_BURST GemTags, five music/sfx lines) in the specs that own those gems and sounds, so the committed snapshot equals the exporter's full output.
+- [ ] differs from the game (claude-code): The fire-throwers only swing: no ScavengerThrowFire lob, no burning ground, no flame on the torch (next M06 slices).
+- [ ] differs from the game (claude-code): MinimumAttackDistance (4) is not modelled.
+- [ ] differs from the game (claude-code): No 'Resists Chaos' line under the plate.
+- [ ] differs from the game (claude-code): The look and the swing are not compared with the real game (no reference found).
+- [ ] fix (claude-data): The 209 lines the generator emits that the committed snapshot lacks (202 gem lines, 7 music_sfx lines; 6 audit mismatches) still need adding by the specs that own those gems and sounds.
+- [ ] differs from the game (claude-data): No thrown burning driftwood, burning ground or torch flame (ScavengerThrowFire / ScavengerThrowFireGround are the next slices).
+- [ ] differs from the game (claude-data): No 'Resists Chaos' line under the plate; MinimumAttackDistance 4 is not a field.
+- [ ] differs from the game (claude-data): The pixel scale 8.7 px per unit and the MovementSpeed/37 speed scale remain UNVERIFIED project rules.
+- [ ] fix (claude-look): Add the fire-thrower's flame and glow on the torch when the next M06 slices land (it still reads as an unlit stick in the shots, as the spec allows).
+- [ ] fix (claude-look): Add the 'Resists Chaos' line under the plate name when a chaos resistance for Cannibals is found.
+- [ ] differs from the game (claude-look): The plate is larger than the real game's and has no 'Resists Chaos' line (the spec allows it).
+- [ ] differs from the game (claude-look): The torch is unlit, with no flame or glow (out of scope).
+- [ ] differs from the game (claude-look): The HUD reads 'Monster level: 1' while the fire-throwers are level 2 (allowed).
+- [ ] differs from the game (claude-look): The Cannibals are about the size of the Marauder here; no real picture shows a torch-carrier, so their look was judged only against the spec and the earlier sprite specs.
+- [ ] differs from the game (claude-look): The 8 fire-throwers overlap in a pile (allowed).

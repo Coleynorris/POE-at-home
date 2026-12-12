@@ -119,7 +119,8 @@ def monster_kind(snap):
             snap.add('monster_kind', name, field, type_row[field], 'monstertypes', type_row_number)
         if name in ('Drowned', 'Sand Spitter', 'Gravel Eater', 'Kelp Crab', 'Shore Crab', 'Coconut Crab', 'Spider Crab',
                     'Savage Crab (small)', 'Savage Crab (medium)', 'Savage Crab (large)', 'Cannibal (male)',
-                    'Cannibal (female)', 'Cannibal Fire-eater'):
+                    'Cannibal (female)', 'Cannibal Fire-eater', 'Cannibal fire-thrower (male)',
+                    'Cannibal fire-thrower (female)'):
             # The kinds monster_mods.txt lists the tags of (what a modifier rolls on).
             snap.add('monster_kind', name, 'TagsKeys', sorted(ref_ids(row['TagsKeys'])), 'monstervarieties',
                      row_number)

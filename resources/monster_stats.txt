@@ -77,6 +77,13 @@ kind	Cannibal (female)	CannibalFemale	100	100	100	1995	38	6	CannibalFemale	20	10
 #            CannibalChampion: MonsterTypes row 1183. His MinimumAttackDistance (4) is not a field here.
 #            The Cannibals of The Coast (Cannibal).
 kind	Cannibal Fire-eater	CannibalMaleChampion	144	120	120	1995	44	12	CannibalChampion	20	100	0	15	Cannibal Fire-eater
+#   Cannibal fire-thrower, male and female, both called "Cannibal" by the game (the keys are ours):
+#            MonsterVarieties rows 2967 (Metadata/Monsters/Cannibal/CannibalMaleThrowFire) and 2931
+#            (Metadata/Monsters/Cannibal/CannibalFemaleThrowFire); their types CannibalMale and CannibalFemale:
+#            MonsterTypes rows 1174 and 1175. Their MinimumAttackDistance (4) is not a field here.
+#            The Cannibals of The Coast (Cannibal).
+kind	Cannibal fire-thrower (male)	CannibalMaleThrowFire	100	100	100	1995	38	12	CannibalMale	20	100	0	15	Cannibal
+kind	Cannibal fire-thrower (female)	CannibalFemaleThrowFire	100	100	100	1995	38	6	CannibalFemale	20	100	0	15	Cannibal
 #
 # unique <life +% final> <experience +%> <damage +% final>
 #   Mods MonsterUnique2 (row 4121) monster_life_+%_final_from_rarity,
