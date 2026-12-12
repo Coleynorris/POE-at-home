@@ -682,3 +682,20 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Flames merge into one dense cloud with heavy dark smoke at close range. Real streaks read as separate lines of yellow sparks (allowed: fewer and smaller flames than V1/V2).
 - [ ] differs from the game (claude-look): Flames fly 95 world px up (114 screen px), above the head, not out of the mouth bone (allowed).
 - [ ] differs from the game (claude-look): HUD reads 'Monster level: 1' (allowed).
+
+## 154-tidal-island-map (2026-12-12)
+- [ ] fix (claude-code): Spec 154's AC7 should say 'from P down the neck towards the island's west side' or start the 300 updates nearer the island, so the criterion can be met literally.
+- [ ] differs from the game (claude-code): The island is drawn as the project's solid rock; three rocks east of it are holes where the overlay shows about four small outlines.
+- [ ] differs from the game (claude-code): The default exit has no art: only the hover label marks it (spec 075 default).
+- [ ] differs from the game (claude-code): The exit's radius is 3 tiles (12 tiles) instead of The Coast's 5, so the door is a small spot.
+- [ ] fix (claude-data): Reword the AC7 spec so the 300-update walk starts nearer the island or only heads toward its west side.
+- [ ] differs from the game (claude-data): Tide Striders (Act1-WaterElementalTidalCoast), the island's cannibals, Hailrake, the medicine chest and the placed packs are missing (out of scope, M06/M08/B11).
+- [ ] differs from the game (claude-data): The island uses the Strand's beach ground, light and decoration; the game has its own 1_1_2a.env, the grassy mound, a wreck and a whale skeleton.
+- [ ] differs from the game (claude-data): The exit has no art of its own, only the default exit label.
+- [ ] differs from the game (claude-data): The exit radius is 3 (12 tiles) instead of the Coast's 5, to keep the centre within 6 tiles of the door icon.
+- [ ] fix (claude-look): Reword AC7 of the spec so the 300-update walk goes from P down the neck toward the island's west side, or starts nearer the island, so the criterion can be met literally.
+- [ ] fix (claude-look): Give the island's exit a drawn object (exitArt) in a later spec so the door can be seen without hovering, as the Strand's gate is.
+- [ ] differs from the game (claude-look): The island's ground is the Strand's night beach and the island is a rock block, not the game's grassy mound with shrubs, wreck and whale skeleton (allowed, out of scope).
+- [ ] differs from the game (claude-look): The exit has no drawn art, only the hover label; the minimap and Tab map use the small orange door mark.
+- [ ] differs from the game (claude-look): The Tab map shows only small explored patches over the world view, as the project's overlay map does everywhere.
+- [ ] differs from the game (claude-look): The water edge and the island's outline are smoother than the game's rocky edge, and there is no cliff band outside the outline.

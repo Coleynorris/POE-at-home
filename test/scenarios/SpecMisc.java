@@ -33,6 +33,7 @@ public final class SpecMisc {
         registry.register("strand_look_place", StrandLookPlace::new);
         registry.register("strand_look_click", StrandLookClick::new);
         registry.register("town_look_place", TownLookPlace::new);
+        registry.register("tidal_map_build", TidalMapBuild::new);
         registry.register("table_snapshot_export", TableSnapshotWrite::new);
         registry.register("particle_player_slam_frame_time", ParticlePlayerSlamFrameTime::new);
     }
@@ -249,6 +250,39 @@ public final class SpecMisc {
                     throw new RuntimeException(e);
                 }
                 FrameCapture.request("strand_look_place");
+            } else if (updatesInZone == 3) {
+                game.stop();
+            }
+        }
+    }
+
+    // 154: the tool steps of The Tidal Island's map, from the repo folder (Spec154TidalIslandMap's
+    // marks): writes the overlay's warm copy for overlay_to_map.py; once the script's map is in
+    // resources/maps, stamps the exit and P on it; once place_doodads.py wrote the .objects,
+    // comments out the pieces near the marks. Run after each of those steps.
+    static class TidalMapBuild implements CaptureScenario {
+        @Override
+        public void update(ExileGame game, int updatesInZone) {
+            if (updatesInZone == 1) {
+                try {
+                    FrameCapture.note("tidal_map_build: " + Exile.tools.OverlayWarmCopy.write(
+                            java.nio.file.Path.of(Spec154TidalIslandMap.OVERLAY),
+                            java.nio.file.Path.of(Spec154TidalIslandMap.WARM_COPY), Spec154TidalIslandMap.GREY_PATCHES,
+                            Spec154TidalIslandMap.SEALS));
+                    java.nio.file.Path map = java.nio.file.Path.of("resources/maps/tidal_island.map");
+                    if (java.nio.file.Files.exists(map)) {
+                        FrameCapture.note("tidal_map_build: " + Exile.tools.MapDoorStamp.stamp(map,
+                                Spec154TidalIslandMap.DOOR_MARKS).replace("\n", "; "));
+                    }
+                    java.nio.file.Path objects = java.nio.file.Path.of("resources/maps/tidal_island.objects");
+                    if (java.nio.file.Files.exists(objects)) {
+                        FrameCapture.note("tidal_map_build: " + Exile.tools.ClearAroundMarks.clear(
+                                ZoneMap.load("tidal_island"), objects, Spec154TidalIslandMap.DECORATION_CLEAR));
+                    }
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
+                FrameCapture.request("tidal_map_build");
             } else if (updatesInZone == 3) {
                 game.stop();
             }

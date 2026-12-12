@@ -51,6 +51,7 @@ public final class UnitTests {
         run("PassiveTreeScreen", UnitTests::passiveTreeScreen);
         run("ExploredExits", UnitTests::exploredExits);
         run("CoastMap", UnitTests::coastMap);
+        run("TidalIslandMap", UnitTests::tidalIslandMap);
         run("MeleeEffectTiming", UnitTests::meleeEffectTiming);
         run("ShieldChargeDome", UnitTests::shieldChargeDome);
         run("HalfLight", UnitTests::halfLight);
@@ -1235,8 +1236,7 @@ public final class UnitTests {
             check("exit to " + targets[i] + " unlocked", exit.getLock() == null);
             arrivalNear(map, targets[i], exit);
         }
-        check("The Mud Flats and The Tidal Island have no map yet", !act1.get("1_1_3").hasMap()
-                && !act1.get("1_1_2a").hasMap());
+        check("The Mud Flats has no map yet", !act1.get("1_1_3").hasMap());
         String[] waypoint = map.getSettings().getProperty("waypoint").split(",");
         check("the waypoint on walkable ground", map.isWalkable(Double.parseDouble(waypoint[0]),
                 Double.parseDouble(waypoint[1])));
@@ -1248,6 +1248,37 @@ public final class UnitTests {
         }
         Exile.audio.MusicTable.Line line = Exile.audio.MusicTable.load().lineFor("1_1_2");
         check("The Coast's music line", line != null && line.trackId().equals("Act1_SandBeach"));
+    }
+
+    // ---- TidalIslandMap: The Tidal Island's own map (spec 154) ----
+    // T:worldareas r7 1_1_2a (level 3, no waypoint, Connections 1_1_2 only) plays on maps/tidal_island; its one
+    // exit leads to The Coast, unlocked, with the arrival from it walkable, off the exit tiles and within 250 px of
+    // its centre; the exit's centre lies within 6 tiles of the overlay's door (995, 244) through the map's formula
+    // (column (x - 760) / 4, row (y - 110) / 2.832); no waypoint= line; the music line is T:music r7
+    // Act1_TidalIsland; The Coast's arrival from the island is unchanged (441, 206).
+    private static void tidalIslandMap() {
+        Exile.world.AreaGraph act1 = Exile.world.AreaGraph.load("areas/act1.areas");
+        Exile.world.AreaDefinition island = act1.get("1_1_2a");
+        check("The Tidal Island has its map", island.hasMap());
+        equal("its map", "tidal_island", island.getMapName());
+        equal("its level", 3, island.getLevel());
+        Exile.world.ZoneMap map = Exile.world.ZoneMap.load("tidal_island");
+        equal("one exit", 1, map.getExits().size());
+        Exile.world.ZoneMap.Exit exit = map.getExits().get(0);
+        equal("the exit's target", "1_1_2", exit.getTarget());
+        check("the exit unlocked", exit.getLock() == null);
+        arrivalNear(map, "1_1_2", exit);
+        double doorColumn = (995 - 760) / 4.0;
+        double doorRow = (244 - 110) / (32 / 11.3);
+        double off = Math.hypot(exit.getCentreX() / map.getTileSize() - doorColumn,
+                exit.getCentreY() / map.getTileSize() - doorRow);
+        check("the exit's centre within 6 tiles of the overlay's door (" + Math.round(off * 10) / 10.0 + ")", off <= 6);
+        check("no waypoint", map.getSettings().getProperty("waypoint") == null);
+        Exile.audio.MusicTable.Line line = Exile.audio.MusicTable.load().lineFor("1_1_2a");
+        check("The Tidal Island's music line", line != null && line.trackId().equals("Act1_TidalIsland"));
+        equal("its map names the same track", "Act1_TidalIsland", map.getSettings().getProperty("music"));
+        equal("The Coast's arrival from the island", "441,206",
+                Exile.world.ZoneMap.load("the_coast").getSettings().getProperty("entrance.1_1_2a"));
     }
 
     private static void arrivalNear(Exile.world.ZoneMap map, String from, Exile.world.ZoneMap.Exit exit) {
