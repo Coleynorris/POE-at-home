@@ -33,7 +33,7 @@ import static scenarios.ScenarioSupport.frameLimits;
 import static scenarios.ScenarioSupport.frameTimeSummary;
 import static scenarios.ScenarioSupport.paintGroundAround;
 
-// The capture scenarios shared by the Cannibals of The Coast (specs 141, 142 and 143): each kind's
+// The capture scenarios shared by the Cannibals of The Coast (specs 141, 142, 143 and 147): each kind's
 // sprites rendered by the same pipeline from the game's files, measured against other figures and
 // shown in the Twilight Strand. Each spec gives only its kind's values (a Kind) and registers
 // Facings and InZone with it. Shares its measures and figures with the crabs' scenarios
@@ -67,6 +67,12 @@ final class CannibalSpriteCaptures {
     record Held(String part, String bone, String[][] files, int triangles) {
     }
 
+    // One held item left out of a second render of the walk and attack clips (renders is that
+    // render's file prefix under the extract folder; texture the item's colour texture there):
+    // comparing the two tells, pixel by pixel, where the item shows in the frames drawn.
+    record Without(String part, String renders, String texture) {
+    }
+
     // One kind of Cannibal. prefix names the scenarios and shots; label and pronoun are the notes'
     // words for it; name is the row's Name; rowText is AC1's row line after "ModelSizeMultiplier
     // ..."; held are the items in its hands; parts are the glTF's mesh names wanted; gltf and
@@ -76,10 +82,112 @@ final class CannibalSpriteCaptures {
     // null) is a looping sheet held on frame 0 facing DOWN in the zone's row, played by the second
     // ring of the speed check (idle without it) and checked to wrap. redAbove (or null) is a figure
     // whose walk frame 0 red-over-blue must be at least 5 above this one's (a recolour); speed is
-    // the criterion the load, speed and switch lines are logged under.
+    // the criterion the load, speed and switch lines are logged under. without (or null) is a held
+    // item measured and marked in the facings picture (rows 4 and 5).
     record Kind(String prefix, Crab crab, String label, String pronoun, String name, String rowText, List<Held> held,
                 List<String> parts, String gltf, String renders, double contactMillis, int attackMillis,
-                Compare[] compares, String cast, Crab redAbove, String speed) {
+                Compare[] compares, String cast, Crab redAbove, String speed, Without without) {
+        // A kind built one named step at a time (cast, redAbove and without stay null unless given).
+        static Builder of(String prefix, Crab crab) {
+            return new Builder(prefix, crab);
+        }
+
+        static final class Builder {
+            private final String prefix;
+            private final Crab crab;
+            private String label;
+            private String pronoun;
+            private String name;
+            private String rowText;
+            private List<Held> held = List.of();
+            private List<String> parts = List.of();
+            private String gltf;
+            private String renders;
+            private double contactMillis;
+            private int attackMillis;
+            private Compare[] compares = new Compare[0];
+            private String cast;
+            private Crab redAbove;
+            private String speed;
+            private Without without;
+
+            private Builder(String prefix, Crab crab) {
+                this.prefix = prefix;
+                this.crab = crab;
+            }
+
+            // The notes' words for it and the row's Name.
+            Builder words(String label, String pronoun, String name) {
+                this.label = label;
+                this.pronoun = pronoun;
+                this.name = name;
+                return this;
+            }
+
+            // AC1's row line after "ModelSizeMultiplier ...".
+            Builder row(String rowText) {
+                this.rowText = rowText;
+                return this;
+            }
+
+            Builder held(Held... held) {
+                this.held = List.of(held);
+                return this;
+            }
+
+            // The glTF's mesh names wanted.
+            Builder parts(String... parts) {
+                this.parts = List.of(parts);
+                return this;
+            }
+
+            // The export's glTF and the renders' file prefix, under the extract folder.
+            Builder export(String gltf, String renders) {
+                this.gltf = gltf;
+                this.renders = renders;
+                return this;
+            }
+
+            // The .ao's contact event of the attack sheet's clip, and the clip's length (ms).
+            Builder contact(double contactMillis, int attackMillis) {
+                this.contactMillis = contactMillis;
+                this.attackMillis = attackMillis;
+                return this;
+            }
+
+            Builder compares(Compare... compares) {
+                this.compares = compares;
+                return this;
+            }
+
+            Builder cast(String cast) {
+                this.cast = cast;
+                return this;
+            }
+
+            Builder redAbove(Crab redAbove) {
+                this.redAbove = redAbove;
+                return this;
+            }
+
+            // The criterion the load, speed and switch lines are logged under.
+            Builder speed(String speed) {
+                this.speed = speed;
+                return this;
+            }
+
+            // A held item to find in the frames by a second render without it.
+            Builder without(String part, String renders, String texture) {
+                this.without = new Without(part, renders, texture);
+                return this;
+            }
+
+            Kind build() {
+                return new Kind(prefix, crab, label, pronoun, name, rowText, held, parts, gltf, renders, contactMillis,
+                        attackMillis, compares, cast, redAbove, speed, without);
+            }
+        }
+
         // AC3's contact frame of the attack sheet: round(contact / length x (frameCount - 1)).
         int contactFrame(int frameCount) {
             return (int) Math.round(contactMillis / attackMillis * (frameCount - 1));
@@ -91,8 +199,13 @@ final class CannibalSpriteCaptures {
 
         // The clip the attack sheet was rendered from ("attack1"), from the clip table.
         String attackClip() {
+            return clipFor("attack");
+        }
+
+        // The clip a sheet was rendered from, from the clip table.
+        String clipFor(String name) {
             for (String[] sheet : crab.clips()) {
-                if (sheet[0].equals("attack")) {
+                if (sheet[0].equals(name)) {
                     return clipOf(sheet);
                 }
             }
@@ -109,6 +222,84 @@ final class CannibalSpriteCaptures {
             }
             once.add(DEATH);
             return once;
+        }
+    }
+
+    // A render of a clip without a kind's left-out item, as make_sprites.py wrote it (untrimmed).
+    record Bare(BufferedImage image, int width, int height, int anchorX, int anchorY) {
+        // How far apart (in one channel) a pixel and the render without the item may be and still
+        // count as the same: the two renders differ only where the item is (and on its edges).
+        static final int ITEM_STEP = 24;
+        // The colour the facings picture paints the item's visible pixels with.
+        static final Color MARK = new Color(255, 140, 0);
+
+        // The render of the clip a kind's sheet was made from, without the item.
+        static java.io.File file(Kind kind, String sheet) {
+            return new java.io.File(kind.crab().dir(), kind.without().renders() + kind.clipFor(sheet) + ".png");
+        }
+
+        // null when the render or its settings are not found.
+        static Bare load(java.io.File png) {
+            Properties settings = new Properties();
+            java.io.File properties = new java.io.File(png.getPath().replace(".png", ".properties"));
+            try (java.io.Reader reader = new java.io.FileReader(properties)) {
+                settings.load(reader);
+            } catch (java.io.IOException e) {
+                return null;
+            }
+            BufferedImage image = readImage(png);
+            return image == null ? null : new Bare(image, number(settings, "frameWidth"),
+                    number(settings, "frameHeight"), number(settings, "anchorX"), number(settings, "anchorY"));
+        }
+
+        // The pixel at a frame's (x, y) counted from its top left, see-through outside it.
+        private int pixel(int frame, Facing facing, int x, int y) {
+            if (x < 0 || y < 0 || x >= width || y >= height) {
+                return 0;
+            }
+            return image.getRGB(frame * width + x, facing.ordinal() * height + y);
+        }
+
+        // How many of a sheet frame's pixels are the item: opaque in the sheet and, at the same
+        // place from the feet, see-through here or a channel more than ITEM_STEP apart. figure (or
+        // null) gets the frame with those pixels painted MARK; sums (or null) adds their r, g, b
+        // and count.
+        int itemPixels(Sheet sheet, int frame, Facing facing, BufferedImage figure, double[] sums) {
+            int left = frame * sheet.width();
+            int top = facing.ordinal() * sheet.height();
+            int count = 0;
+            for (int y = 0; y < sheet.height(); y++) {
+                for (int x = 0; x < sheet.width(); x++) {
+                    int argb = sheet.image().getRGB(left + x, top + y);
+                    boolean item = false;
+                    if ((argb >>> 24) >= 128) {
+                        int other = pixel(frame, facing, x - sheet.anchorX() + anchorX, y - sheet.anchorY() + anchorY);
+                        item = (other >>> 24) < 128 || channelGap(argb, other) > ITEM_STEP;
+                    }
+                    if (item) {
+                        count++;
+                        if (sums != null) {
+                            sums[0] += (argb >> 16) & 255;
+                            sums[1] += (argb >> 8) & 255;
+                            sums[2] += argb & 255;
+                            sums[3]++;
+                        }
+                    }
+                    if (figure != null) {
+                        figure.setRGB(x, y, item ? MARK.getRGB() : argb);
+                    }
+                }
+            }
+            return count;
+        }
+
+        // The largest gap between two colours' red, green or blue.
+        private static int channelGap(int one, int two) {
+            int gap = 0;
+            for (int shift = 0; shift <= 16; shift += 8) {
+                gap = Math.max(gap, Math.abs(((one >> shift) & 255) - ((two >> shift) & 255)));
+            }
+            return gap;
         }
     }
 
@@ -157,6 +348,8 @@ final class CannibalSpriteCaptures {
         private static final int FOOTER = 36;
         private static final Color BACKGROUND = new Color(22, 22, 26);
         private static final Color GROUND = new Color(70, 70, 80);
+        // The height the left-out item's colour texture is shown at, under the rows.
+        private static final int SWATCH = 160;
         private final Kind kind;
         private final Crab crab;
         private final String name;
@@ -191,9 +384,75 @@ final class CannibalSpriteCaptures {
             Sheet beside = Sheet.load(first.crab(), first.sheet());
             Sheet walk = Sheet.load(crab, "walk");
             Sheet attack = Sheet.load(crab, "attack");
-            drawPicture(beside, walk, attack);
+            int contact = kind.contactFrame(attack.count());
+            List<Marked> marked = new ArrayList<>();
+            if (kind.without() != null) {
+                double[] sums = new double[4];
+                marked.add(mark(walk, "walk", 0, sums));
+                marked.add(mark(attack, "attack", contact, sums));
+                noteItemColour(sums);
+            }
+            drawPicture(beside, walk, attack, marked);
             noteColour(walk);
             noteSize();
+        }
+
+        // The frames of rows 2 and 3 with the left-out item's visible pixels painted MARK (one
+        // figure per facing), how many there are in each facing, and the sheet they belong to.
+        record Marked(Sheet sheet, String label, BufferedImage[] figures, int[] counts) {
+        }
+
+        // The left-out item's visible pixels in one frame of a sheet, in each facing (Bare.itemPixels),
+        // painted MARK on a copy of the frame; their colours are summed into sums (r, g, b, count).
+        private Marked mark(Sheet sheet, String sheetName, int frame, double[] sums) {
+            Without without = kind.without();
+            java.io.File file = Bare.file(kind, sheetName);
+            Bare bare = Bare.load(file);
+            int facings = Facing.values().length;
+            BufferedImage[] figures = new BufferedImage[facings];
+            int[] counts = new int[facings];
+            StringBuilder text = new StringBuilder();
+            for (Facing facing : Facing.values()) {
+                BufferedImage figure = new BufferedImage(sheet.width(), sheet.height(), BufferedImage.TYPE_INT_ARGB);
+                int count = bare == null ? 0 : bare.itemPixels(sheet, frame, facing, figure, sums);
+                figures[facing.ordinal()] = figure;
+                counts[facing.ordinal()] = count;
+                text.append(facing.ordinal() == 0 ? "" : ", ").append(facing.name()).append(' ').append(count);
+            }
+            int shown = 0;
+            for (int count : counts) {
+                shown += count > 0 ? 1 : 0;
+            }
+            String label = sheetName + " frame " + frame;
+            FrameCapture.note(String.format(Locale.ROOT,
+                    "%s: AC3 the %s's visible pixels on %s (this sheet against the same clip rendered without "
+                            + "it, %s (found: %b), aligned on the feet; opaque here and see-through there or a channel "
+                            + "more than %d apart): %s; shown in %d of %d facings", name, without.part(), label,
+                    file.getPath(), bare != null, Bare.ITEM_STEP, text, shown, facings));
+            return new Marked(sheet, label, figures, counts);
+        }
+
+        // The left-out item's visible pixels' colour against its colour texture's painted pixels.
+        private void noteItemColour(double[] sums) {
+            Without without = kind.without();
+            java.io.File file = new java.io.File(crab.dir(), without.texture());
+            BufferedImage texture = readImage(file);
+            if (texture == null || sums[3] == 0) {
+                FrameCapture.note(name + ": AC3 the " + without.part() + "'s colour: texture " + file + " found: "
+                        + (texture != null) + ", visible pixels " + (int) sums[3]);
+                return;
+            }
+            double[] painted = cutTextureStats(texture);
+            double r = sums[0] / sums[3];
+            double g = sums[1] / sums[3];
+            double b = sums[2] / sums[3];
+            FrameCapture.note(String.format(Locale.ROOT,
+                    "%s: AC3 the %s's colour: its %d visible pixels (walk frame 0 and the attack frame, 8 facings) "
+                            + "mean r,g,b %.1f,%.1f,%.1f (blue - red %.1f, brightness %.1f); its colour texture %s "
+                            + "(%d x %d) painted pixels mean r,g,b %.1f,%.1f,%.1f (blue - red %.1f, brightness %.1f); "
+                            + "render brightness / texture brightness %.3f", name, without.part(), (int) sums[3], r, g,
+                    b, b - r, (r + g + b) / 3, file.getPath(), texture.getWidth(), texture.getHeight(), painted[0],
+                    painted[1], painted[2], painted[2] - painted[0], painted[3], (r + g + b) / 3 / painted[3]));
         }
 
         // AC1: every game file read, with where it was read from.
@@ -287,18 +546,28 @@ final class CannibalSpriteCaptures {
         // AC3's picture: the first compared figure's and the Cannibal's first walk frame in each
         // facing, then the Cannibal's attack contact frame in each facing; each figure labelled
         // with its facing.
-        private void drawPicture(Sheet beside, Sheet walk, Sheet attack) {
+        // Rows 4 and 5 (marked, when the kind has a left-out item): rows 2 and 3 again with the
+        // item's visible pixels painted MARK, then its colour texture as the game file paints it.
+        private void drawPicture(Sheet beside, Sheet walk, Sheet attack, List<Marked> marked) {
             int contact = kind.contactFrame(attack.count());
             Compare first = kind.rowFigure();
             String file = first.crab().sheets().substring(first.crab().sheets().lastIndexOf('/') + 1) + first.sheet();
-            Sheet[] rows = {beside, walk, attack};
-            int[] frames = {0, 0, contact};
-            String[] labels = {"Row 1: " + first.title() + " (" + file + ", frame 0)",
+            List<Sheet> rows = new ArrayList<>(List.of(beside, walk, attack));
+            List<Integer> frames = new ArrayList<>(List.of(0, 0, contact));
+            List<String> labels = new ArrayList<>(List.of("Row 1: " + first.title() + " (" + file + ", frame 0)",
                     "Row 2: the " + kind.label() + " (walk, frame 0)",
                     "Row 3: the " + kind.label() + "'s attack at the contact (frame " + contact + " of 0.."
-                            + (attack.count() - 1) + ")"};
+                            + (attack.count() - 1) + ")"));
+            for (int i = 0; i < marked.size(); i++) {
+                rows.add(marked.get(i).sheet());
+                frames.add(-1);
+                labels.add("Row " + (4 + i) + ": row " + (2 + i) + " again, the " + kind.without().part()
+                        + "'s visible pixels painted orange (found against a render without it)");
+            }
+            BufferedImage swatch = marked.isEmpty() ? null
+                    : readImage(new java.io.File(crab.dir(), kind.without().texture()));
             int cell = MIN_CELL;
-            int height = HEADER + FOOTER;
+            int height = HEADER + FOOTER + (swatch == null ? 0 : ROW_LABEL + SWATCH + ROW_GAP);
             for (Sheet sheet : rows) {
                 cell = Math.max(cell, sheet.width() + 8);
                 height += ROW_LABEL + sheet.height() + FACING_LABEL + ROW_GAP;
@@ -314,21 +583,37 @@ final class CannibalSpriteCaptures {
                 canvas.drawString(facing.ordinal() * cell + 6, 26, facing.name(), Color.WHITE);
             }
             int rowTop = HEADER;
-            for (int i = 0; i < rows.length; i++) {
-                Sheet sheet = rows[i];
+            for (int i = 0; i < rows.size(); i++) {
+                Sheet sheet = rows.get(i);
+                Marked mark = i < 3 ? null : marked.get(i - 3);
                 canvas.setFontSize(16);
-                canvas.drawString(6, rowTop + 20, labels[i], Color.LIGHT_GRAY);
+                canvas.drawString(6, rowTop + 20, labels.get(i), Color.LIGHT_GRAY);
                 int feetY = rowTop + ROW_LABEL + sheet.anchorY();
                 int bottom = rowTop + ROW_LABEL + sheet.height();
                 canvas.setFontSize(13);
                 for (Facing facing : Facing.values()) {
                     int left = facing.ordinal() * cell;
+                    int x = left + cell / 2 - sheet.anchorX();
                     canvas.drawRectangle(left + 8, feetY, cell - 16, 1, GROUND);
-                    sheet.frames().draw(canvas, frames[i], facing.ordinal(), left + cell / 2 - sheet.anchorX(),
-                            feetY - sheet.anchorY());
-                    canvas.drawString(left + 6, bottom + 16, facing.name(), Color.GRAY);
+                    if (mark == null) {
+                        sheet.frames().draw(canvas, frames.get(i), facing.ordinal(), x, feetY - sheet.anchorY());
+                        canvas.drawString(left + 6, bottom + 16, facing.name(), Color.GRAY);
+                    } else {
+                        canvas.drawImage(mark.figures()[facing.ordinal()], x, feetY - sheet.anchorY());
+                        canvas.drawString(left + 6, bottom + 16, facing.name() + ": " + kind.without().part() + " "
+                                + mark.counts()[facing.ordinal()] + " px", Color.GRAY);
+                    }
                 }
                 rowTop = bottom + FACING_LABEL + ROW_GAP;
+            }
+            if (swatch != null) {
+                canvas.setFontSize(16);
+                String texture = kind.without().texture();
+                canvas.drawString(6, rowTop + 20, "The " + kind.without().part() + "'s colour texture, the game file "
+                        + texture.substring(texture.lastIndexOf('/') + 1) + " (" + swatch.getWidth() + " x "
+                        + swatch.getHeight() + ", shown at " + SWATCH + " px high)", Color.LIGHT_GRAY);
+                canvas.drawImage(swatch, 6, rowTop + ROW_LABEL, swatch.getWidth() * SWATCH / swatch.getHeight(),
+                        SWATCH);
             }
             canvas.setFontSize(16);
             canvas.drawString(6, height - 12, "At the game's scale (" + plain(crab.pixelsPerMetre())
@@ -343,6 +628,12 @@ final class CannibalSpriteCaptures {
                     name, name, first.title(), first.sheet(), kind.label(), kind.label(), contact, kind.contactMillis(),
                     kind.attackMillis(), attack.count(), kind.contactMillis(), kind.attackClip(),
                     kind.attackMillis()));
+            if (swatch != null) {
+                FrameCapture.note(String.format(Locale.ROOT,
+                        "%s: shot %s.png also has rows 4 and 5 (rows 2 and 3 with the %s's visible pixels painted "
+                                + "orange, each facing labelled with their count) and the %s's colour texture %s under them",
+                        name, name, kind.without().part(), kind.without().part(), kind.without().texture()));
+            }
         }
 
         // AC4: the texture's painted pixels and cut ones, against the walk frame 0 figures in the 8
@@ -467,6 +758,8 @@ final class CannibalSpriteCaptures {
         private int deathLast;
         private int walkHeight;
         private int besideHeight;
+        // The left-out item's visible pixels facing LEFT on each walk frame (null: the kind has none).
+        private int[] itemLeft;
 
         InZone(Kind kind) {
             this.kind = kind;
@@ -608,6 +901,15 @@ final class CannibalSpriteCaptures {
             deathLast = CrabSpriteCaptures.InZone.opaqueOf(sheets + DEATH, -1);
             walkHeight = CrabSpriteCaptures.InZone.statsOf(sheets + "walk", RATIO_FRAME).box().height;
             besideHeight = CrabSpriteCaptures.InZone.statsOf(beside, RATIO_FRAME).box().height;
+            if (kind.without() != null) {
+                Bare bare = Bare.load(Bare.file(kind, "walk"));
+                Sheet walk = Sheet.load(crab, "walk");
+                int[] counts = new int[walk.count()];
+                for (int frame = 0; frame < counts.length; frame++) {
+                    counts[frame] = bare == null ? 0 : bare.itemPixels(walk, frame, Facing.LEFT, null, null);
+                }
+                itemLeft = counts;
+            }
         }
 
         // The player stopped facing right; the compared figure and the walking Cannibal right of
@@ -671,6 +973,19 @@ final class CannibalSpriteCaptures {
                             + "of each sheet: %s %d px, %s %d px; walking %s / %s %.3f (%s: %b)",
                     name, name, kind.label(), row[2].getFrame(), marauder, text, RATIO_FRAME, placed[1], walkHeight,
                     placed[0], besideHeight, kind.label(), first.name(), ratio, first.range(), first.holds(ratio)));
+            if (itemLeft != null) {
+                boolean every = true;
+                for (int count : itemLeft) {
+                    every &= count > 0;
+                }
+                int shown = row[1].getFrame();
+                FrameCapture.note(String.format(Locale.ROOT,
+                        "%s: AC6 the walking %s's %s: visible pixels facing LEFT on each walk frame (the sheet against "
+                                + "%s, the clip rendered without it) %s; on the frame shown at the shot (%d) %d; "
+                                + "shown on every walk frame: %b", name, kind.label(), kind.without().part(),
+                        Bare.file(kind, "walk").getPath(), java.util.Arrays.toString(itemLeft), shown,
+                        shown < itemLeft.length ? itemLeft[shown] : 0, every));
+            }
             List<Rectangle> boxes = new ArrayList<>(List.of(creatureBox(player)));
             List<String> names = new ArrayList<>(List.of("Marauder"));
             for (int i = 0; i < row.length; i++) {

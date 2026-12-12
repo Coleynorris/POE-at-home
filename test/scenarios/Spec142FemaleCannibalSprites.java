@@ -1,6 +1,5 @@
 package scenarios;
 
-import java.util.List;
 import static scenarios.CannibalSpriteCaptures.Compare;
 import static scenarios.CannibalSpriteCaptures.Held;
 import static scenarios.CannibalSpriteCaptures.Kind;
@@ -60,19 +59,22 @@ public final class Spec142FemaleCannibalSprites {
     // triangles (rig_b13a384e.smd.json lod_extents). The .ao's attack1 "contact" event is at
     // 0.699 s of the clip's 1333 ms. Measured against the male Cannibal (AC5, AC6: 0.65 to 1.05)
     // and the Drowned (AC5: 0.70 to 1.25).
-    static final Kind FEMALE = new Kind("cannibal_female", CANNIBAL, "female Cannibal", "her", "Cannibal",
-            "Weapon1_ItemVisualIdentityKeys Dagger1 (T:itemvisualidentity r7793, AOFile2 " + DAGGER_AO
-                    + "), MonsterSegmentsKey CannibalFemale (T:monstersegments r25)",
-            List.of(new Held("dagger", "R_Weapon", new String[][]{{"dagger .ao", DAGGER_AO},
+    static final Kind FEMALE = Kind.of("cannibal_female", CANNIBAL)
+            .words("female Cannibal", "her", "Cannibal")
+            .row("Weapon1_ItemVisualIdentityKeys Dagger1 (T:itemvisualidentity r7793, AOFile2 " + DAGGER_AO
+                    + "), MonsterSegmentsKey CannibalFemale (T:monstersegments r25)")
+            .held(new Held("dagger", "R_Weapon", new String[][]{{"dagger .ao", DAGGER_AO},
                     {"dagger .sm", DAGGER + "Dagger1.sm"}, {"dagger .smd", DAGGER + "rig_b13a384e.smd"},
                     {"dagger .mat", "Art/Textures/Items/weapon/daggers/shardglasscns.mat"},
-                    {"dagger texture", "tex/art/textures/items/weapon/daggers/shardglass_colour.png"}}, 29)),
-            List.of("arms03Shape", "legs03Shape", "skirt03Shape", "torso03Shape", "dagger"),
-            "models/cannibal_female.gltf", "sprites/cannibal_female_", 699, 1333,
-            new Compare[]{
+                    {"dagger texture", "tex/art/textures/items/weapon/daggers/shardglass_colour.png"}}, 29))
+            .parts("arms03Shape", "legs03Shape", "skirt03Shape", "torso03Shape", "dagger")
+            .export("models/cannibal_female.gltf", "sprites/cannibal_female_")
+            .contact(699, 1333)
+            .compares(
                     new Compare("male Cannibal", Spec141CannibalSprites.CANNIBAL, "walk", "the male Cannibal", 0.65,
                             1.05),
                     new Compare("Drowned", Spec141CannibalSprites.DROWNED, Spec141CannibalSprites.DROWNED_WALK,
-                            "the Strand's Drowned", 0.70, 1.25)},
-            null, null, "AC8");
+                            "the Strand's Drowned", 0.70, 1.25))
+            .speed("AC8")
+            .build();
 }

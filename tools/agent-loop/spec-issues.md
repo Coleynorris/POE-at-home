@@ -193,3 +193,9 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 ## 146-cannibal-rock-throw (2026-12-11)
 - claude-code: AC7 asks only for at least 1 rock; it does not say how often a held-off Cannibal may throw again.
 - claude-look: AC1 asks the reviewer to check the unit test, which the look seat cannot run; it was judged from the summary only.
+
+## 147-cannibal-firethrower-male-sprites (2026-12-11)
+- claude-code: The reference expected a 'short brown wooden torch', but the game's own woodburn_colour_dxt1 texture is grey-blue, so the build cannot be brown without inventing a colour.
+- claude-code: The reference's 1.38 size ratio is not seen (the walk ratio is 1.07 and the AC6 ratio 1.000), but the 0.90..1.60 range holds.
+- claude-look: The reference and the earlier review described the torch as 'brown wooden'; the game's own texture (woodburn_colour_dxt1) is charred grey-blue. The spec text should say 'charred grey wood'.
+- claude-look: AC3 does not say how visible the torch must be in each facing; the added orange-marked rows are what make it checkable.

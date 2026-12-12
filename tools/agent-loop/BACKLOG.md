@@ -584,3 +584,24 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): The rock is a placeholder ball with a shadow, not the real scavenger_rock model and its impact effect (allowed).
 - [ ] differs from the game (claude-look): The stone's colour reads tan, near the spit's, rather than grey-brown.
 - [ ] differs from the game (claude-look): In the 8-Cannibal crowd the figures overlap on one spot (allowed).
+
+## 147-cannibal-firethrower-male-sprites (2026-12-11)
+- [ ] fix (claude-code): The torch comparison needs the extra render cannibal_firethrower_male_notorch_* under C:/Projects/poe-extract/out/m05_cannibal/sprites, which is outside the repo. Without it Bare.load returns null and the counts are 0 (the note says 'found: false'). Document how to regenerate that render, or fail the scenario loudly when it is missing.
+- [ ] fix (claude-code): Bare.itemPixels (CannibalSpriteCaptures.java ~line 734) loops over every pixel with getRGB per facing and frame. It is capture-only and runs off the game thread, so this is fine, but a bulk getRGB per frame would be cheaper.
+- [ ] fix (claude-code): The 'Stance stance3' text in the AC1 row line is still hard-coded in Spec147 rather than read from the table (from the previous review).
+- [ ] differs from the game (claude-code): The torch is an unlit, neutral grey-blue stick (the game's woodburn colour texture) with no flame, embers or glow; allowed by the spec.
+- [ ] differs from the game (claude-code): The fire-thrower wears spec 141's body parts, so the skirt choice is unverified (reference F4).
+- [ ] differs from the game (claude-code): Club on R_Weapon and torch on L_Weapon at the rest pose for all clips, including the throw.
+- [ ] differs from the game (claude-code): In several facings the torch is small (33-80 px): it is held upright and points at the camera in the clip.
+- [ ] fix (claude-data): When the fire slices come, add the torch's flame, embers and glow (the material's GlowAdd emissive texture); the plain grey-blue wood is the game's albedo but the real torch burns.
+- [ ] fix (claude-data): Fire-thrower walk frame 0 is almost the same as the plain male's in DOWN and DOWN_RIGHT (the torch is only 39..80 px); check the torch pose against the real game's walk_torch_01 when a picture is found.
+- [ ] differs from the game (claude-data): The torch is an unlit stick with no flame, glow or light (out of scope); its colour is the game's grey-blue charred wood texture, so it does not read as a burning torch.
+- [ ] differs from the game (claude-data): The fire-thrower wears spec 141's four body parts, including skirt02Shape, which male_cannibal.ao hides (reference F4); it is unknown which the game shows.
+- [ ] differs from the game (claude-data): Club on R_Weapon and torch on L_Weapon come from the .ao's sound bones, not from a table.
+- [ ] differs from the game (claude-data): The death has no soul, blood or decals.
+- [ ] differs from the game (claude-data): No real picture of the fire-thrower was found, so the look is unverified against the game.
+- [ ] differs from the game (claude-look): No flame, glow or embers on the torch (spec allows; the real torch burns).
+- [ ] differs from the game (claude-look): The torch reads small and dark at game scale and is only a few pixels in DOWN, UP and DOWN_RIGHT walk frames.
+- [ ] differs from the game (claude-look): Body and skirt choice are spec 141's.
+- [ ] differs from the game (claude-look): Sprites are darker and less saturated than the real game's lighting (project lighting, outside this spec).
+- [ ] differs from the game (claude-look): No real picture of the fire-throwing male himself was found; the comparison is with the Fire-eater's torch.

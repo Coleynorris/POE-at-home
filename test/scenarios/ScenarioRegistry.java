@@ -157,6 +157,7 @@ public final class ScenarioRegistry {
         Spec143CannibalFireEaterSprites.register(this);
         Spec145CannibalFireEaterMonster.register(this);
         Spec146CannibalRockThrow.register(this);
+        Spec147CannibalFireThrowerSprites.register(this);
     }
 
     void register(String name, Supplier<CaptureScenario> scenario) {

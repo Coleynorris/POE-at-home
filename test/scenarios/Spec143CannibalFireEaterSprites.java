@@ -1,6 +1,5 @@
 package scenarios;
 
-import java.util.List;
 import static scenarios.CannibalSpriteCaptures.Compare;
 import static scenarios.CannibalSpriteCaptures.Held;
 import static scenarios.CannibalSpriteCaptures.Kind;
@@ -54,9 +53,9 @@ public final class Spec143CannibalFireEaterSprites {
     // The torch: T:monstervarieties r2992 Weapon2_ItemVisualIdentityKeys ScavengerThrowTorch =
     // T:itemvisualidentity r10000, whose AOFile2 is this .ao; it names the fixed mesh, whose
     // material is woodburncns.mat. Its one shape is 270 indices = 90 triangles (.fmt.json).
-    private static final String TORCH_AO = "Metadata/Items/Weapons/OneHandWeapons/throw/monster/scavthrowtourch.ao";
+    static final String TORCH_AO = "Metadata/Items/Weapons/OneHandWeapons/throw/monster/scavthrowtourch.ao";
     private static final String TORCH = "Art/Models/Items/Weapons/OneHandWeapons/throw/monsters/scavthrowtourch.fmt";
-    private static final String[][] TORCH_FILES = {{"torch .ao", TORCH_AO}, {"torch .fmt", TORCH},
+    static final String[][] TORCH_FILES = {{"torch .ao", TORCH_AO}, {"torch .fmt", TORCH},
             {"torch .fmt.json", "json/" + TORCH + ".json"},
             {"torch .mat", "Art/Textures/Environment/beach/woodburncns.mat"},
             {"torch texture", "tex/art/textures/environment/beach/woodburn_colour_dxt1.png"}};
@@ -67,22 +66,26 @@ public final class Spec143CannibalFireEaterSprites {
     // on L_Weapon). The .ao's attack_torch_01 "contact" event is at 0.766 s of the clip's 1333 ms.
     // Measured against the male Cannibal (walk 0.90 to 1.40, idle 1.05 to 1.27) and the Drowned
     // (0.90 to 1.55); his recoloured skin and cloth read bluer than the male's.
-    static final Kind FIRE_EATER = new Kind("cannibal_fireeater", CANNIBAL, "Cannibal Fire-eater", "his",
-            "Cannibal Fire-eater",
-            "MonsterSegmentsKey CannibalMale (T:monstersegments r28), Weapon1_ItemVisualIdentityKeys CannibalMace_ "
+    static final Kind FIRE_EATER = Kind.of("cannibal_fireeater", CANNIBAL)
+            .words("Cannibal Fire-eater", "his", "Cannibal Fire-eater")
+            .row("MonsterSegmentsKey CannibalMale (T:monstersegments r28), Weapon1_ItemVisualIdentityKeys CannibalMace_ "
                     + "(T:itemvisualidentity r14873, AOFile2 " + Spec141CannibalSprites.CLUB
                     + "), Weapon2_ItemVisualIdentityKeys ScavengerThrowTorch (T:itemvisualidentity r10000, AOFile2 "
-                    + TORCH_AO + ")",
-            List.of(new Held("club", "R_Weapon", Spec141CannibalSprites.CLUB_FILES, 264),
-                    new Held("torch", "L_Weapon", TORCH_FILES, 90)),
-            List.of("arms03Shape", "legs03Shape", "pants03Shape", "torso03Shape", "club", "torch"),
-            "models/cannibal_fireeater.gltf", "sprites/cannibal_fireeater_", 766, 1333,
-            new Compare[]{
+                    + TORCH_AO + ")")
+            .held(new Held("club", "R_Weapon", Spec141CannibalSprites.CLUB_FILES, 264),
+                    new Held("torch", "L_Weapon", TORCH_FILES, 90))
+            .parts("arms03Shape", "legs03Shape", "pants03Shape", "torso03Shape", "club", "torch")
+            .export("models/cannibal_fireeater.gltf", "sprites/cannibal_fireeater_")
+            .contact(766, 1333)
+            .compares(
                     new Compare("male Cannibal", Spec141CannibalSprites.CANNIBAL, "walk", "the male Cannibal", 0.90,
                             1.40),
                     new Compare("Drowned", Spec141CannibalSprites.DROWNED, Spec141CannibalSprites.DROWNED_WALK,
                             "the Strand's Drowned", 0.90, 1.55),
                     new Compare("male Cannibal", Spec141CannibalSprites.CANNIBAL, "idle", "the male Cannibal", 1.05,
-                            1.27, "idle")},
-            "breath", Spec141CannibalSprites.CANNIBAL, "AC7");
+                            1.27, "idle"))
+            .cast("breath")
+            .redAbove(Spec141CannibalSprites.CANNIBAL)
+            .speed("AC7")
+            .build();
 }

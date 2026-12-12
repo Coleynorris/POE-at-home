@@ -1,6 +1,5 @@
 package scenarios;
 
-import java.util.List;
 import static scenarios.CannibalSpriteCaptures.Compare;
 import static scenarios.CannibalSpriteCaptures.Held;
 import static scenarios.CannibalSpriteCaptures.Kind;
@@ -65,12 +64,15 @@ public final class Spec141CannibalSprites {
     // The male Cannibal: the first choice of each group of T:monstersegments r28 CannibalMale and
     // the club on R_Weapon; the .ao's attack1 "contact" event at 0.766 s of the clip's 1333 ms;
     // measured against the Drowned (spec 141 AC5, AC6: 0.80 to 1.35).
-    static final Kind MALE = new Kind("cannibal_male", CANNIBAL, "Cannibal", "his", "Cannibal",
-            "Weapon1_ItemVisualIdentityKeys CannibalMace_ (T:itemvisualidentity r14873, AOFile2 " + CLUB
-                    + "), MonsterSegmentsKey CannibalMale (T:monstersegments r28)",
-            List.of(new Held("club", "R_Weapon", CLUB_FILES, 0)),
-            List.of("arms02Shape", "legs02Shape", "skirt02Shape", "torso02Shape", "club"),
-            "models/cannibal_male.gltf", "sprites/cannibal_male_", 766, 1333,
-            new Compare[]{new Compare("Drowned", DROWNED, DROWNED_WALK, "the Strand's Drowned", 0.80, 1.35)},
-            null, null, "AC8");
+    static final Kind MALE = Kind.of("cannibal_male", CANNIBAL)
+            .words("Cannibal", "his", "Cannibal")
+            .row("Weapon1_ItemVisualIdentityKeys CannibalMace_ (T:itemvisualidentity r14873, AOFile2 " + CLUB
+                    + "), MonsterSegmentsKey CannibalMale (T:monstersegments r28)")
+            .held(new Held("club", "R_Weapon", CLUB_FILES, 0))
+            .parts("arms02Shape", "legs02Shape", "skirt02Shape", "torso02Shape", "club")
+            .export("models/cannibal_male.gltf", "sprites/cannibal_male_")
+            .contact(766, 1333)
+            .compares(new Compare("Drowned", DROWNED, DROWNED_WALK, "the Strand's Drowned", 0.80, 1.35))
+            .speed("AC8")
+            .build();
 }
