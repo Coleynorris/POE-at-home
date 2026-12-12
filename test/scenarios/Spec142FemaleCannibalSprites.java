@@ -33,12 +33,12 @@ public final class Spec142FemaleCannibalSprites {
     // The female rig.amd's animation_time of those clips, in order (ms).
     private static final int[] CLIP_MILLIS = {2866, 800, 1333, 666, 1766, 1166};
 
-    private static final String MODEL = "Art/Models/MONSTERS/Cannibals/female/";
+    static final String MODEL = "Art/Models/MONSTERS/Cannibals/female/";
 
     // T:monstervarieties r2924: Name "Cannibal", ModelSizeMultiplier 100, AOFiles Female_Cannibal.ao,
     // ACTFiles FemaleCannibal.act. The .ao names Rig.amd, Rig.ast and female_cannibal.sm, with no
     // scale line; the .sm names Rig_c4833359.smd and the material.
-    private static final Crab CANNIBAL = new Crab("female Cannibal", "poe/cannibal/cannibal_female_",
+    static final Crab CANNIBAL = new Crab("female Cannibal", "poe/cannibal/cannibal_female_",
             "T:monstervarieties r2924 Metadata/Monsters/Cannibal/CannibalFemale", 100,
             CrabSpriteCaptures.PIXELS_PER_METRE, "out/m05_cannibal/", CLIPS,
             "Metadata/Monsters/Cannibal/Female_Cannibal.ao", "Metadata/Monsters/Cannibal/FemaleCannibal.act",
@@ -51,8 +51,12 @@ public final class Spec142FemaleCannibalSprites {
     // T:itemvisualidentity r7793, whose AOFile2 is this .ao; it names Dagger1.sm, which names the
     // skinned mesh and the material.
     private static final String DAGGER = "Art/Models/Items/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger1/";
-    private static final String DAGGER_AO = "Metadata/Items/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger1/"
+    static final String DAGGER_AO = "Metadata/Items/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger1/"
             + "Dagger1Held.ao";
+    static final String[][] DAGGER_FILES = {{"dagger .ao", DAGGER_AO}, {"dagger .sm", DAGGER + "Dagger1.sm"},
+            {"dagger .smd", DAGGER + "rig_b13a384e.smd"},
+            {"dagger .mat", "Art/Textures/Items/weapon/daggers/shardglasscns.mat"},
+            {"dagger texture", "tex/art/textures/items/weapon/daggers/shardglass_colour.png"}};
 
     // The visible parts of female_cannibal.ao's hide_segments (one of each group of
     // T:monstersegments r25 CannibalFemale) and the dagger; its first LOD's 87 indices are 29
@@ -63,10 +67,7 @@ public final class Spec142FemaleCannibalSprites {
             .words("female Cannibal", "her", "Cannibal")
             .row("Weapon1_ItemVisualIdentityKeys Dagger1 (T:itemvisualidentity r7793, AOFile2 " + DAGGER_AO
                     + "), MonsterSegmentsKey CannibalFemale (T:monstersegments r25)")
-            .held(new Held("dagger", "R_Weapon", new String[][]{{"dagger .ao", DAGGER_AO},
-                    {"dagger .sm", DAGGER + "Dagger1.sm"}, {"dagger .smd", DAGGER + "rig_b13a384e.smd"},
-                    {"dagger .mat", "Art/Textures/Items/weapon/daggers/shardglasscns.mat"},
-                    {"dagger texture", "tex/art/textures/items/weapon/daggers/shardglass_colour.png"}}, 29))
+            .held(new Held("dagger", "R_Weapon", DAGGER_FILES, 29))
             .parts("arms03Shape", "legs03Shape", "skirt03Shape", "torso03Shape", "dagger")
             .export("models/cannibal_female.gltf", "sprites/cannibal_female_")
             .contact(699, 1333)

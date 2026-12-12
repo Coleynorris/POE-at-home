@@ -207,3 +207,10 @@ criterion can't be met as written), problems reviewers found in the spec, and sp
 - claude-data: overlay_1.png has a gap under the Tidal Island door icon, so the script leaks unless that icon is patched; the spec does not say so.
 - claude-look: Scope 1 gives --crop as 'x y w h' but overlay_to_map.py takes X0 Y0 X1 Y1 (the implementer noted this).
 - claude-look: overlay_1.png needs a small patch over the Tidal Island door icon for the script not to leak; the spec does not say so.
+
+## 150-cannibal-firethrower-female-sprites (2026-12-12)
+- claude-code: The spec's capture-scenario text numbers AC1, AC2, AC4, AC5, AC6 but the shared code keeps the older AC labels; the implementer's summary documents the mapping.
+- claude-code: AC4 requires 'No MISSING line' but gives no way to exercise the new MISSING path.
+- claude-data: The notes lines still use the older specs' AC numbers (code AC3 = spec AC3/AC4, etc.); the summary maps them.
+- claude-look: The reference says no real picture of the female fire-thrower exists, but her pack's women (same body, dagger and death pose) can be seen in video Aa77oOxjd2I; the spec could point to it. No real frame shows the torch itself, so the torch can only be judged from the game files.
+- claude-look: The in-zone picture cannot show the torch at its size, so AC7 proves only position, scale and distances; the torch itself is proven by the facings picture and the notes.

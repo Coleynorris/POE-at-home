@@ -49,6 +49,32 @@ public final class Spec147CannibalFireThrowerSprites {
             "Art/Textures/Monsters/Cannibals/malemerge_colour.dds", CLIP_MILLIS, 1,
             new double[]{0, Double.MAX_VALUE});
 
+    // The commands that make the no-torch renders (scripts in C:\Projects\poe-extract\scripts, run
+    // from the extract folder out/m05_cannibal): the export of the sheets' glTF without the torch's
+    // --attach and --part-texture, then the walk and attack clips rendered with the sheets' settings:
+    //   python -X utf8 smd_to_gltf.py json/art/models/monsters/cannibals/male/rig_101b0b2d.smd.json
+    //     art/models/monsters/cannibals/male/rig_101b0b2d.smd json/art/models/monsters/cannibals/male/rig.ast.json
+    //     models cannibal_firethrower_male_notorch --texture tex/art/textures/monsters/cannibals/malemerge_colour.png
+    //     --alpha-clip 0.5 --mirror --tracks cannibal.tracks.bin --parts "^(arms02|legs02|skirt02|torso02)Shape"
+    //     --part-texture "^club=tex/art/models/items/weapons/monsters/cannibalclub/textures/cannibalclub_colour_dxt5.png"
+    //     --attach json/art/models/items/weapons/monsters/cannibalclub/cannibalclub.fmt.json
+    //     art/models/items/weapons/monsters/cannibalclub/cannibalclub.fmt R_Weapon club
+    //   python -X utf8 make_sprites.py models/cannibal_firethrower_male_notorch.gltf sprites
+    //     cannibal_firethrower_male_notorch walk_torch_01 --once attack_torch_01 --step 3 --elevation 45
+    //     --pixels-per-metre 80
+    // The same commands on one line, written in the notes when a render is missing.
+    private static final String NO_TORCH_COMMANDS = "in out/m05_cannibal, python -X utf8 smd_to_gltf.py "
+            + "json/art/models/monsters/cannibals/male/rig_101b0b2d.smd.json "
+            + "art/models/monsters/cannibals/male/rig_101b0b2d.smd json/art/models/monsters/cannibals/male/rig.ast.json "
+            + "models cannibal_firethrower_male_notorch --texture tex/art/textures/monsters/cannibals/malemerge_colour.png "
+            + "--alpha-clip 0.5 --mirror --tracks cannibal.tracks.bin --parts \"^(arms02|legs02|skirt02|torso02)Shape\" "
+            + "--part-texture \"^club=tex/art/models/items/weapons/monsters/cannibalclub/textures/"
+            + "cannibalclub_colour_dxt5.png\" --attach json/art/models/items/weapons/monsters/cannibalclub/"
+            + "cannibalclub.fmt.json art/models/items/weapons/monsters/cannibalclub/cannibalclub.fmt R_Weapon club; "
+            + "then python -X utf8 make_sprites.py models/cannibal_firethrower_male_notorch.gltf sprites "
+            + "cannibal_firethrower_male_notorch walk_torch_01 --once attack_torch_01 --step 3 --elevation 45 "
+            + "--pixels-per-metre 80";
+
     // Spec 141's four body parts, the club (Weapon1, main hand: Male_Cannibal.ao's attack_torch_01
     // swing sound plays on R_hand; 264 triangles) and the torch (Weapon2: its throw_torch sound
     // plays on L_Weapon; 90 triangles). The .ao's attack_torch_01 "contact" event is at 0.766 s of
@@ -76,6 +102,6 @@ public final class Spec147CannibalFireThrowerSprites {
                             1.60, "idle"))
             .speed("AC7")
             .without("torch", "sprites/cannibal_firethrower_male_notorch_",
-                    "tex/art/textures/environment/beach/woodburn_colour_dxt1.png")
+                    "tex/art/textures/environment/beach/woodburn_colour_dxt1.png", NO_TORCH_COMMANDS)
             .build();
 }

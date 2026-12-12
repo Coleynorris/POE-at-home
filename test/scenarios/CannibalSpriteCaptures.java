@@ -33,7 +33,7 @@ import static scenarios.ScenarioSupport.frameLimits;
 import static scenarios.ScenarioSupport.frameTimeSummary;
 import static scenarios.ScenarioSupport.paintGroundAround;
 
-// The capture scenarios shared by the Cannibals of The Coast (specs 141, 142, 143 and 147): each kind's
+// The capture scenarios shared by the Cannibals of The Coast (specs 141, 142, 143, 147 and 150): each kind's
 // sprites rendered by the same pipeline from the game's files, measured against other figures and
 // shown in the Twilight Strand. Each spec gives only its kind's values (a Kind) and registers
 // Facings and InZone with it. Shares its measures and figures with the crabs' scenarios
@@ -69,8 +69,14 @@ final class CannibalSpriteCaptures {
 
     // One held item left out of a second render of the walk and attack clips (renders is that
     // render's file prefix under the extract folder; texture the item's colour texture there):
-    // comparing the two tells, pixel by pixel, where the item shows in the frames drawn.
-    record Without(String part, String renders, String texture) {
+    // comparing the two tells, pixel by pixel, where the item shows in the frames drawn. regenerate
+    // is the commands that make that render, written out when it is missing.
+    record Without(String part, String renders, String texture, String regenerate) {
+        // The line for a render not found: without it every count would only read 0.
+        void noteMissing(String scenario, java.io.File file) {
+            FrameCapture.note("MISSING no-item render: " + file.getPath() + " (" + scenario + ", the " + part
+                    + " left out); regenerate it with: " + regenerate);
+        }
     }
 
     // One kind of Cannibal. prefix names the scenarios and shots; label and pronoun are the notes'
@@ -176,9 +182,10 @@ final class CannibalSpriteCaptures {
                 return this;
             }
 
-            // A held item to find in the frames by a second render without it.
-            Builder without(String part, String renders, String texture) {
-                this.without = new Without(part, renders, texture);
+            // A held item to find in the frames by a second render without it, and the commands
+            // that make that render.
+            Builder without(String part, String renders, String texture, String regenerate) {
+                this.without = new Without(part, renders, texture, regenerate);
                 return this;
             }
 
@@ -341,6 +348,9 @@ final class CannibalSpriteCaptures {
     // colours and the size against the other figures.
     static class Facings implements CaptureScenario {
         private static final int MIN_CELL = 160;
+        // Rows 4 and 5 label each figure with its count ("DOWN_RIGHT: torch 167 px"), wider than
+        // a facing's name alone.
+        private static final int MARKED_CELL = 196;
         private static final int HEADER = 40;
         private static final int ROW_LABEL = 30;
         private static final int FACING_LABEL = 22;
@@ -408,6 +418,9 @@ final class CannibalSpriteCaptures {
             Without without = kind.without();
             java.io.File file = Bare.file(kind, sheetName);
             Bare bare = Bare.load(file);
+            if (bare == null) {
+                without.noteMissing(name, file);
+            }
             int facings = Facing.values().length;
             BufferedImage[] figures = new BufferedImage[facings];
             int[] counts = new int[facings];
@@ -566,7 +579,7 @@ final class CannibalSpriteCaptures {
             }
             BufferedImage swatch = marked.isEmpty() ? null
                     : readImage(new java.io.File(crab.dir(), kind.without().texture()));
-            int cell = MIN_CELL;
+            int cell = marked.isEmpty() ? MIN_CELL : MARKED_CELL;
             int height = HEADER + FOOTER + (swatch == null ? 0 : ROW_LABEL + SWATCH + ROW_GAP);
             for (Sheet sheet : rows) {
                 cell = Math.max(cell, sheet.width() + 8);
@@ -902,7 +915,11 @@ final class CannibalSpriteCaptures {
             walkHeight = CrabSpriteCaptures.InZone.statsOf(sheets + "walk", RATIO_FRAME).box().height;
             besideHeight = CrabSpriteCaptures.InZone.statsOf(beside, RATIO_FRAME).box().height;
             if (kind.without() != null) {
-                Bare bare = Bare.load(Bare.file(kind, "walk"));
+                java.io.File file = Bare.file(kind, "walk");
+                Bare bare = Bare.load(file);
+                if (bare == null) {
+                    kind.without().noteMissing(name, file);
+                }
                 Sheet walk = Sheet.load(crab, "walk");
                 int[] counts = new int[walk.count()];
                 for (int frame = 0; frame < counts.length; frame++) {

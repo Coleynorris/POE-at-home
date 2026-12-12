@@ -625,3 +625,24 @@ Tick a line when a later spec takes care of it. Lines carried over by hand from 
 - [ ] differs from the game (claude-look): Cliff faces show stretched vertical texture streaks, as already on the Strand.
 - [ ] differs from the game (claude-look): The waypoint stone is the project's blue ring plate, not PoE 1's tall waypoint monolith, as in town.
 - [ ] differs from the game (claude-look): The Tab map draws only small revealed patches near the player, as spec 125 built it.
+
+## 150-cannibal-firethrower-female-sprites (2026-12-12)
+- [ ] fix (claude-code): The MISSING no-item render branch (CannibalSpriteCaptures Without.noteMissing) was never executed in a capture because both renders exist; add a check that makes it fire once.
+- [ ] fix (claude-code): Notes label lines with older specs' AC numbers (AC3 torch, AC4 colour, AC5 size, AC6/AC7 zone and playback); make the shared labels follow each spec's numbering.
+- [ ] differs from the game (claude-code): Torch is an unlit grey-blue stick with no flame or glow; the hands (dagger R_Weapon, torch L_Weapon) are deduced from sound bones and unverified.
+- [ ] differs from the game (claude-code): Plain female's body parts are used; the game picks one part per group.
+- [ ] differs from the game (claude-code): The facings picture's cells are 196 px wide when rows 4 and 5 are drawn, which also widens the male's picture (capture only).
+- [ ] differs from the game (claude-code): Sprite scale is the project's 80 px per metre, about 0.55x the real footage on screen (TODO R1, unverified).
+- [ ] fix (claude-data): The MISSING no-item render: path is not exercised by any run (both renders exist); add a scenario or unit check that triggers it once.
+- [ ] differs from the game (claude-data): No torch flame, embers, glow or light; the torch is an unlit grey-blue stick (spec out of scope).
+- [ ] differs from the game (claude-data): Hands (dagger on R_Weapon, torch on L_Weapon) are deduced from the .ao sound bones, not a table.
+- [ ] differs from the game (claude-data): Death sheet is soul_suck without soul, blood or decals.
+- [ ] differs from the game (claude-data): Her body parts are spec 142's 03 parts; the game picks one per group.
+- [ ] differs from the game (claude-data): No real picture of her holding the torch was found; the implementer's footage comparison covers only her pack's women, and shows our figure about 0.55x the real ones' on-screen size (project scale, TODO R1).
+- [ ] fix (claude-look): Find real PoE 1 footage of the fire-throwing female Cannibal holding her torch and compare the torch (size, grip, how it sits in her left hand) when the fire slices add the flame.
+- [ ] fix (claude-look): Check the project's 80 px per metre against the real camera (TODO R1): in the real-vs-ours comparison picture our figure is about 0.55x the real one's on-screen size.
+- [ ] differs from the game (claude-look): The torch is an unlit dark grey-blue stick with no flame, glow or light (allowed by the spec); the real fire-thrower's torch burns.
+- [ ] differs from the game (claude-look): Dagger and torch are fixed at the bones' rest pose, so they do not follow the hands' grip in the real animations.
+- [ ] differs from the game (claude-look): She wears spec 142's 03 body parts rather than the game's random choice.
+- [ ] differs from the game (claude-look): The death sheet is soul_suck without its black soul effect, blood or decals.
+- [ ] differs from the game (claude-look): Sprites are about half the on-screen size of the real game's figures in the comparison picture (project-wide 80 px per metre, TODO R1), and the real skin is warmer under the beach light.
