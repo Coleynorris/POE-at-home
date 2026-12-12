@@ -1189,7 +1189,7 @@ Rules for every item of this phase:
     373.
   - Needs: M06.
 - [x] Z03-CAP [USER] Capture The Tidal Island (`1_1_2a`) (2026-12-09: `C:\Projects\poe-extract\captures\1_1_2a\`, one screenshot per section, doors in `doors.txt`; read `captures\ACT1_ZONES.md` first)
-- [ ] Z03-MAP Build The Tidal Island (level 3, no waypoint, exit to The Coast)
+- [x] Z03-MAP Build The Tidal Island (level 3, no waypoint, exit to The Coast) (agent loop, 2026-12-12)
   - Needs: Z03-CAP, Z02-MAP.
 - [ ] M07 [ART] Water elementals
   - Values: T:monstervarieties r1144 (Tide Strider); the same model serves r1161, r1135, r1151.
